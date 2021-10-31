@@ -21,8 +21,11 @@ package com.nimbusds.oauth2.sdk.util;
 import java.net.URI;
 import java.util.*;
 
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.client.ClientType;
+import com.nimbusds.oauth2.sdk.id.Actor;
+
 import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
@@ -583,5 +586,29 @@ public class JSONObjectUtilsTest extends TestCase {
 		assertEquals(value, JSONObjectUtils.getJSONObject(o, "key", null));
 		
 		assertEquals(value, JSONObjectUtils.getJSONObject(o, "key", def));
+	}
+	
+	
+	public void testJWTClaimsSetToJSONObjectScenario()
+		throws ParseException, java.text.ParseException {
+		
+		Map<String,Object> actObject = new HashMap<>();
+		actObject.put("sub", "bob");
+		actObject = com.nimbusds.jose.util.JSONObjectUtils.parse(JSONObject.toJSONString(actObject));
+		
+		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
+			.subject("alice")
+			.claim("act", actObject)
+			.build();
+		
+		JSONObject jsonObject = new JSONObject(jwtClaimsSet.toJSONObject());
+		assertEquals("alice", JSONObjectUtils.getString(jsonObject, "sub"));
+		
+		Actor actor = Actor.parseTopLevel(jsonObject);
+		assertEquals("bob", actor.getSubject().getValue());
+		
+		JSONObject actJSONObject = JSONObjectUtils.getJSONObject(jsonObject, "act");
+		assertEquals("bob", JSONObjectUtils.getString(actJSONObject, "sub"));
+		assertEquals(1, actJSONObject.size());
 	}
 }
