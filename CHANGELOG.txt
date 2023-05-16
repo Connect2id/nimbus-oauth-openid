@@ -2091,3 +2091,6 @@ version 9.43.2 (2023-05-11)
     * Updates Nimbus JOSE+JWT to 9.31
     * Updates optional Google Tink to 1.8.0
     * Updates optional Apache Santuario XMLSec to 2.3.3
+
+version 9.43.3 (2023-05-16)
+    * Reverts Nimbus JOSE+JWT to 9.24.4
