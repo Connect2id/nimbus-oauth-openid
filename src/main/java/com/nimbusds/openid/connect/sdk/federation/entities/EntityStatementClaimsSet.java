@@ -27,7 +27,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.MetadataPolicy;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainConstraints;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkIssuerMetadata;
@@ -510,7 +510,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 			if (policyJSONObject == null) {
 				return null;
 			}
-			return MetadataPolicy.parse(policyJSONObject);
+			return MetadataPolicy.parse(policyJSONObject, null); // TODO
 		} catch (ParseException e) {
 			return null;
 		}
@@ -525,7 +525,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * @param metadataPolicy The metadata policy, {@code null} if not
 	 *                       specified.
 	 */
-	public void setMetadataPolicy(final EntityType type, final MetadataPolicy metadataPolicy) {
+	public void setMetadataPolicy(final EntityType type, final MetadataPolicy metadataPolicy) throws PolicyViolationException {
 		
 		JSONObject o = getMetadataPolicyJSONObject();
 		

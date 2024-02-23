@@ -1,0 +1,103 @@
+/*
+ * oauth2-oidc-sdk
+ *
+ * Copyright 2012-2016, Connect2id Ltd and contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the
+ * License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed
+ * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+ * CONDITIONS OF ANY KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations under the License.
+ */
+
+package com.nimbusds.openid.connect.sdk.federation.policy.framework;
+
+
+import com.nimbusds.oauth2.sdk.ParseException;
+
+import java.util.Map;
+
+
+/**
+ * Metadata parameter policy operator.
+ */
+public interface Operator {
+	
+	
+	/**
+	 * Returns the name identifying the operator.
+	 *
+	 * @return The operator name.
+	 */
+	OperatorName getOperatorName();
+	
+	
+	/**
+	 * Parses and applies an operator configuration from the specified JSON
+	 * entity.
+	 *
+	 * @param jsonEntity The JSON entity. Must not be {@code null}.
+	 *
+	 * @throws ParseException On a parse exception.
+	 */
+	void parseConfiguration(final Object jsonEntity)
+		throws ParseException;
+	
+	
+	/**
+	 * Returns a JSON object entry representation of the operator.
+	 *
+	 * @return The JSON object entry.
+	 */
+	Map.Entry<String,Object> toJSONObjectEntry();
+
+
+	/**
+	 * Ensures the combination with the specified operator is allowed.
+	 *
+	 * @param other The other operator. Must not be {@code null}.
+	 *
+	 * @throws PolicyViolationException If the combination is not allowed.
+	 */
+	void ensureCombinationIsAllowed(final Operator other)
+		throws PolicyViolationException;
+	
+	
+	/**
+	 * Merges an operator from a subordinate entity.
+	 *
+	 * @param other The operator to merge. Must have the same name operator
+	 *              name, be from a subordinate entity and not be
+	 *              {@code null}.
+	 *
+	 * @return The resulting new operator.
+	 *
+	 * @throws PolicyViolationException On a merge exception.
+	 */
+	Operator mergeSubordinate(final Operator other)
+		throws PolicyViolationException;
+
+
+	/**
+	 * Applies an operator to the specified metadata parameter value.
+	 *
+	 * @param value The metadata parameter value, {@code null} if the
+	 *              metadata parameter is absent (removed). When not
+	 *              {@code null} must represent a valid JSON entity.
+	 *
+	 * @return The resulting value, {@code null} if the value was removed.
+	 *         When not {@code null} must represent a valid JSON entity.
+	 *
+	 * @throws PolicyViolationException If the operator couldn't be
+	 *                                  applied, for example due to an
+	 *                                  unsupported JSON type of the
+	 *                                  metadata parameter value.
+	 */
+	Object apply(final Object value)
+		throws PolicyViolationException;
+}

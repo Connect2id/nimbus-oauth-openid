@@ -43,7 +43,7 @@ import com.nimbusds.oauth2.sdk.client.ClientMetadata;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.policy.MetadataPolicy;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainConstraints;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
@@ -880,22 +880,24 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		assertNull(stmt.getMetadataPolicy(EntityType.OPENID_PROVIDER));
 		assertNull(stmt.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY));
 		
-		String opPolicyJSON = "{" +
+		String opPolicyJSON =
+			"{" +
 			"    \"contacts\": {" +
-			"      \"add\": \"ops@edugain.geant.org\"" +
+			"      \"add\": [\"ops@edugain.geant.org\"]" +
 			"    }" +
 			"}";
 		JSONObject opJSONObject = JSONObjectUtils.parse(opPolicyJSON);
 		
-		String rpPolicyJSON = "{" +
+		String rpPolicyJSON =
+			"{" +
 			"    \"contacts\": {" +
-			"      \"add\": \"ops@edugain.geant.org\"" +
+			"      \"add\": [\"ops@edugain.geant.org\"]" +
 			"   }" +
 			"}";
 		JSONObject rpJSONObject = JSONObjectUtils.parse(rpPolicyJSON);
 		
-		MetadataPolicy opPolicy = MetadataPolicy.parse(rpJSONObject);
-		MetadataPolicy rpPolicy = MetadataPolicy.parse(rpJSONObject);
+		MetadataPolicy opPolicy = MetadataPolicy.parse(rpJSONObject, null);
+		MetadataPolicy rpPolicy = MetadataPolicy.parse(rpJSONObject, null);
 		
 		// set
 		stmt.setMetadataPolicy(EntityType.OPENID_PROVIDER, opPolicy);

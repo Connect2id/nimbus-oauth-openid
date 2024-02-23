@@ -18,15 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
-import java.security.ProviderException;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
-
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -41,19 +32,24 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import com.nimbusds.openid.connect.sdk.federation.policy.MetadataPolicy;
-import com.nimbusds.openid.connect.sdk.federation.policy.MetadataPolicyEntry;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.DefaultPolicyOperationCombinationValidator;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.PolicyOperationCombinationValidator;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import net.jcip.annotations.Immutable;
+
+import java.security.ProviderException;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 
 /**
- * Federation entity trust chain.
+ * Trust chain.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, sections 3.2 and 7.1.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -239,57 +235,42 @@ public final class TrustChain {
 	
 	
 	/**
-	 * Resolves the combined metadata policy for this trust chain. Uses the
-	 * {@link DefaultPolicyOperationCombinationValidator default policy
-	 * combination validator}.
+	 * Resolves the metadata policy for the specified entity type.
 	 *
 	 * @param type The entity type, such as {@code openid_relying_party}.
 	 *             Must not be {@code null}.
 	 *
-	 * @return The combined metadata policy, with no policy operations if
+	 * @return The resolved metadata policy, with no policy operations if
 	 *         no policies were found.
 	 *
 	 * @throws PolicyViolationException On a policy violation exception.
 	 */
-	public MetadataPolicy resolveCombinedMetadataPolicy(final EntityType type)
+	public MetadataPolicy resolveMetadataPolicy(final EntityType type)
 		throws PolicyViolationException {
-		
-		return resolveCombinedMetadataPolicy(type, MetadataPolicyEntry.DEFAULT_POLICY_COMBINATION_VALIDATOR);
-	}
-	
-	
-	/**
-	 * Resolves the combined metadata policy for this trust chain.
-	 *
-	 * @param type                 The entity type, such as
-	 *                             {@code openid_relying_party}. Must not
-	 *                             be {@code null}.
-	 * @param combinationValidator The policy operation combination
-	 *                             validator. Must not be {@code null}.
-	 *
-	 * @return The combined metadata policy, with no policy operations if
-	 *         no policies were found.
-	 *
-	 * @throws PolicyViolationException On a policy violation exception.
-	 */
-	public MetadataPolicy resolveCombinedMetadataPolicy(final EntityType type,
-							    final PolicyOperationCombinationValidator combinationValidator)
-		throws PolicyViolationException {
-		
-		List<MetadataPolicy> policies = new LinkedList<>();
-		
+
+		List<MetadataPolicy> orderedSuperiorFirst = new LinkedList<>();
+
 		for (EntityStatement stmt: getSuperiorStatements()) {
-			
 			MetadataPolicy metadataPolicy = stmt.getClaimsSet().getMetadataPolicy(type);
-			
 			if (metadataPolicy == null) {
 				continue;
 			}
-			
-			policies.add(metadataPolicy);
+			// Add as first
+			orderedSuperiorFirst.add(0, metadataPolicy);
 		}
-		
-		return MetadataPolicy.combine(policies, combinationValidator);
+
+		if (orderedSuperiorFirst.isEmpty()) {
+			return new MetadataPolicy();
+		}
+
+		Iterator<MetadataPolicy> it = orderedSuperiorFirst.iterator();
+		MetadataPolicy combined = it.next();
+		while (it.hasNext()) {
+			MetadataPolicy subordinatePolicy = it.next();
+			combined = combined.combineSubordinate(subordinatePolicy);
+		}
+
+		return combined;
 	}
 	
 	

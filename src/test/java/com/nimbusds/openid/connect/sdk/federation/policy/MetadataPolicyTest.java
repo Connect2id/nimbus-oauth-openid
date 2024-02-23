@@ -18,20 +18,19 @@
 package com.nimbusds.openid.connect.sdk.federation.policy;
 
 
-import java.net.URI;
-import java.util.*;
-
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyOperation;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.*;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.*;
 import com.nimbusds.openid.connect.sdk.rp.ApplicationType;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.*;
 
 
 public class MetadataPolicyTest extends TestCase {
@@ -40,185 +39,144 @@ public class MetadataPolicyTest extends TestCase {
 	public void testEmpty() throws ParseException, PolicyViolationException {
 		
 		MetadataPolicy metadataPolicy = new MetadataPolicy();
-		
-		assertNull(metadataPolicy.get("no-such-parameter"));
-		assertNull(metadataPolicy.getEntry("no-such-parameter"));
-		
-		assertTrue(metadataPolicy.entrySet().isEmpty());
-		
-		assertNull(metadataPolicy.remove("no-such-parameter"));
+
+		assertNull(metadataPolicy.getMetadataParameterPolicy("no-such-parameter"));
+		assertTrue(metadataPolicy.getMetadataParameterPolicies().isEmpty());
 		
 		assertTrue(metadataPolicy.toJSONObject().isEmpty());
 		assertEquals("{}", metadataPolicy.toJSONString());
 		
-		metadataPolicy = MetadataPolicy.parse("{}");
-		
-		assertTrue(metadataPolicy.entrySet().isEmpty());
+		metadataPolicy = MetadataPolicy.parse("{}", null);
+
+		assertTrue(metadataPolicy.getMetadataParameterPolicies().isEmpty());
 	}
 	
 	
-	public void testWithOneEntry() throws ParseException, PolicyViolationException {
-		
-		MetadataPolicy metadataPolicy = new MetadataPolicy();
-		
-		String parameterName = "id_token_signing_alg";
-		OneOfOperation op = new OneOfOperation();
-		op.configure(Arrays.asList("RS256", "RS384", "RS512"));
-		
-		// put
-		metadataPolicy.put(parameterName, op);
-		
-		assertEquals(Collections.singletonList(op), metadataPolicy.get(parameterName));
-		
-		assertEquals(parameterName, metadataPolicy.getEntry(parameterName).getParameterName());
-		assertEquals(Collections.singletonList(op), metadataPolicy.getEntry(parameterName).getPolicyOperations());
-		
-		assertEquals(1, metadataPolicy.entrySet().size());
-		
-		// remove
-		assertEquals(Collections.singletonList(op), metadataPolicy.remove(parameterName));
-		
-		assertTrue(metadataPolicy.entrySet().isEmpty());
-		
-		// put back in
-		metadataPolicy.put(parameterName, op);
-		
-		Map<String,Object> jsonObject = metadataPolicy.toJSONObject();
-		
-		String json = JSONObject.toJSONString(jsonObject);
+	public void testWithOneMetadataParameterPolicy() throws ParseException, PolicyViolationException {
+
+		// Construct
+		String nameIDTokenJWSAlg = "id_token_signing_alg";
+		OneOfOperator oneOf = new OneOfOperator();
+		oneOf.configure(Arrays.asList("RS256", "RS384", "RS512"));
+		MetadataParameterPolicy idTokenJWSAlgPolicy = new MetadataParameterPolicy(nameIDTokenJWSAlg, Collections.<Operator>singletonList(oneOf));
+
+		MetadataPolicy metadataPolicy = new MetadataPolicy(Collections.singleton(idTokenJWSAlgPolicy));
+
+		// Getters
+		assertEquals(idTokenJWSAlgPolicy, metadataPolicy.getMetadataParameterPolicy(nameIDTokenJWSAlg));
+
+		assertTrue(metadataPolicy.getMetadataParameterPolicies().contains(idTokenJWSAlgPolicy));
+		assertEquals(1, metadataPolicy.getMetadataParameterPolicies().size());
+
+		// Output to JSON
+		String json = metadataPolicy.toJSONString();
 		assertEquals("{\"id_token_signing_alg\":{\"one_of\":[\"RS256\",\"RS384\",\"RS512\"]}}", json);
-		
-		metadataPolicy = MetadataPolicy.parse(json);
-		
-		assertEquals(op.getOperationName(), metadataPolicy.getEntry(parameterName).getPolicyOperations().get(0).getOperationName());
-		assertEquals(op.getStringListConfiguration(), ((OneOfOperation)metadataPolicy.getEntry(parameterName).getPolicyOperations().get(0)).getStringListConfiguration());
-		
-		assertEquals(1, metadataPolicy.entrySet().size());
-		
-		Iterator<MetadataPolicyEntry> it = metadataPolicy.entrySet().iterator();
-		MetadataPolicyEntry en = it.next();
-		assertEquals(parameterName, en.getParameterName());
-		assertEquals(op.getOperationName(), en.getPolicyOperations().get(0).getOperationName());
-		assertEquals(op.getStringListConfiguration(), ((OneOfOperation)en.getPolicyOperations().get(0)).getStringListConfiguration());
-		assertFalse(it.hasNext());
+
+		// Parse
+		assertEquals(metadataPolicy.toJSONObject(), MetadataPolicy.parse(json, null).toJSONObject());
 	}
 	
 	
-	public void testExampleCreate() throws ParseException, PolicyViolationException {
+	public void testRecreateExample() throws ParseException, PolicyViolationException {
 		
-		String expected = "{" +
+		String expected =
+			"{" +
 			"  \"scopes\": {" +
-			"    \"subset_of\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"," +
-			"      \"phone\"" +
-			"    ]," +
-			"    \"superset_of\": [" +
-			"      \"openid\"" +
-			"    ]," +
-			"    \"default\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"" +
-			"    ]" +
+			"    \"subset_of\": [\"openid\",\"eduperson\",\"phone\"]," +
+			"    \"superset_of\": [\"openid\"]," +
+			"    \"default\": [\"openid\",\"eduperson\"]" +
 			"  }," +
 			"  \"id_token_signed_response_alg\": {" +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"," +
-			"      \"ES512\"" +
-			"    ]" +
+			"    \"one_of\": [\"ES256\",\"ES384\",\"ES512\"]" +
 			"  }," +
 			"  \"contacts\": {" +
-			"    \"add\": \"helpdesk@federation.example.org\"" +
+			"    \"add\": [\"helpdesk@federation.example.org\"]" +
 			"  }," +
 			"  \"application_type\": {" +
 			"    \"value\": \"web\"" +
 			"  }" +
 			"}";
 		
-		MetadataPolicy policy = new MetadataPolicy();
-		
 		// Policy for the scope values
-		SubsetOfOperation subsetOf = new SubsetOfOperation();
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		subsetOf.configure(Arrays.asList("openid", "eduperson", "phone"));
-		SupersetOfOperation supersetOf = new SupersetOfOperation();
+		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		supersetOf.configure(Collections.singletonList("openid"));
-		DefaultOperation defaultOp = new DefaultOperation();
+		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Arrays.asList("openid", "eduperson"));
 		
-		List<PolicyOperation> ops = new LinkedList<>();
-		ops.add(subsetOf);
-		ops.add(supersetOf);
-		ops.add(defaultOp);
-		
-		policy.put("scopes", ops);
+		MetadataParameterPolicy scopesPolicy = new MetadataParameterPolicy("scopes", Arrays.asList((Operator) subsetOf, supersetOf, defaultOp));
 		
 		// Policy for the ID token JWS algs
-		OneOfOperation oneOf = new OneOfOperation();
+		OneOfOperator oneOf = new OneOfOperator();
 		oneOf.configure(Arrays.asList(JWSAlgorithm.ES256.getName(), JWSAlgorithm.ES384.getName(), JWSAlgorithm.ES512.getName()));
-		
-		policy.put("id_token_signed_response_alg", oneOf);
-		
+
+		MetadataParameterPolicy idTokenJWSAlgPolicy = new MetadataParameterPolicy("id_token_signed_response_alg", oneOf);
+
 		// Policy for the contacts
-		AddOperation addOp = new AddOperation();
-		addOp.configure("helpdesk@federation.example.org");
+		AddOperator addOp = new AddOperator();
+		addOp.configure(Collections.singletonList("helpdesk@federation.example.org"));
 		
-		policy.put("contacts", addOp);
+		MetadataParameterPolicy contactsPolicy = new MetadataParameterPolicy("contacts", addOp);
 		
 		// Policy for the application type
-		ValueOperation valueOp = new ValueOperation();
+		ValueOperator valueOp = new ValueOperator();
 		valueOp.configure(ApplicationType.WEB.toString());
-		
-		policy.put("application_type", valueOp);
+
+		MetadataParameterPolicy appTypePolicy = new MetadataParameterPolicy("application_type", valueOp);
+
+		MetadataPolicy metadataPolicy = new MetadataPolicy(Arrays.asList(scopesPolicy, idTokenJWSAlgPolicy, contactsPolicy, appTypePolicy));
 		
 		// To print the metadata policy
-		String json = policy.toJSONString();
+		String json = metadataPolicy.toJSONString();
 		assertEquals(JSONObjectUtils.parse(expected), JSONObjectUtils.parse(json));
 		
 		// To parse a metadata policy
-		policy = MetadataPolicy.parse(json);
-		assertEquals(JSONObjectUtils.parse(expected), policy.toJSONObject());
+		metadataPolicy = MetadataPolicy.parse(json, null);
+		assertEquals(JSONObjectUtils.parse(expected), metadataPolicy.toJSONObject());
 	}
 	
 	
 	public void testExample() throws ParseException, PolicyViolationException {
 		
-		String json = "{"+
+		String json =
+			"{"+
 			"\"scopes\":{"+
-			"\"subset_of\":[\"openid\",\"eduperson\",\"phone\"],"+
-			"\"superset_of\":[\"openid\"],"+
-			"\"default\":[\"openid\",\"eduperson\"]},"+
+			"  \"subset_of\":[\"openid\",\"eduperson\",\"phone\"],"+
+			"  \"superset_of\":[\"openid\"],"+
+			"  \"default\":[\"openid\",\"eduperson\"]},"+
 			"\"id_token_signed_response_alg\":{"+
-			"\"one_of\":[\"ES256\",\"ES384\",\"ES512\"]},"+
-			"\"contacts\":{"+
-			"\"add\":\"helpdesk@federation.example.org\"},"+
-			"\"application_type\":{\"value\":\"web\"}"+
+			"  \"one_of\":[\"ES256\",\"ES384\",\"ES512\"]},"+
+			"\"contacts\":{" +
+			"  \"add\":[\"helpdesk@federation.example.org\"]},"+
+			"\"application_type\":{" +
+			"  \"value\":\"web\"}"+
 			"}";
 		
-		MetadataPolicy metadataPolicy = MetadataPolicy.parse(json);
+		MetadataPolicy metadataPolicy = MetadataPolicy.parse(json, null);
 		
 		// scopes
-		MetadataPolicyEntry en = metadataPolicy.getEntry("scopes");
-		assertEquals("scopes", en.getParameterName());
-		List<PolicyOperation> ops = en.getPolicyOperations();
+		MetadataParameterPolicy en = metadataPolicy.getMetadataParameterPolicy("scopes");
+		assertEquals("scopes", en.getMetadataParameterName());
+		List<Operator> ops = en.getOperators();
 		assertEquals(3, ops.size());
 		
-		for (PolicyOperation op: ops) {
+		for (Operator op: ops) {
 			
-			if (op instanceof SubsetOfOperation) {
+			if (op instanceof SubsetOfOperator) {
 				
-				SubsetOfOperation subsetOfOperation = (SubsetOfOperation)op;
-				assertEquals(Arrays.asList("openid", "eduperson", "phone"), subsetOfOperation.getStringListConfiguration());
+				SubsetOfOperator subsetOf = (SubsetOfOperator)op;
+				assertEquals(Arrays.asList("openid", "eduperson", "phone"), subsetOf.getConfiguredStringList());
 				
-			} else if (op instanceof SupersetOfOperation) {
+			} else if (op instanceof SupersetOfOperator) {
 				
-				SupersetOfOperation supersetOfOperation = (SupersetOfOperation)op;
-				assertEquals(Collections.singletonList("openid"), supersetOfOperation.getStringListConfiguration());
+				SupersetOfOperator supersetOf = (SupersetOfOperator)op;
+				assertEquals(Collections.singletonList("openid"), supersetOf.getConfiguredStringList());
 				
-			} else if (op instanceof DefaultOperation) {
+			} else if (op instanceof DefaultOperator) {
 				
-				DefaultOperation defaultOperation = (DefaultOperation)op;
-				assertEquals(Arrays.asList("openid", "eduperson"), defaultOperation.getStringListConfiguration());
+				DefaultOperator defaultOp = (DefaultOperator)op;
+				assertEquals(Arrays.asList("openid", "eduperson"), defaultOp.getConfiguredValue());
 				
 			} else {
 				fail();
@@ -226,42 +184,42 @@ public class MetadataPolicyTest extends TestCase {
 		}
 		
 		// id_token_signed_response_alg
-		en = metadataPolicy.getEntry("id_token_signed_response_alg");
-		assertEquals("id_token_signed_response_alg", en.getParameterName());
-		ops = en.getPolicyOperations();
+		en = metadataPolicy.getMetadataParameterPolicy("id_token_signed_response_alg");
+		assertEquals("id_token_signed_response_alg", en.getMetadataParameterName());
+		ops = en.getOperators();
 		
-		OneOfOperation oneOfOperation = (OneOfOperation) ops.get(0);
-		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), oneOfOperation.getStringListConfiguration());
+		OneOfOperator oneOf = (OneOfOperator) ops.get(0);
+		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), oneOf.getConfiguredStringList());
 		
 		assertEquals(1, ops.size());
 		
 		// contacts
-		en = metadataPolicy.getEntry("contacts");
-		assertEquals("contacts", en.getParameterName());
-		ops = en.getPolicyOperations();
+		en = metadataPolicy.getMetadataParameterPolicy("contacts");
+		assertEquals("contacts", en.getMetadataParameterName());
+		ops = en.getOperators();
 		
-		AddOperation addOperation = (AddOperation) ops.get(0);
-		assertEquals("helpdesk@federation.example.org", addOperation.getStringConfiguration());
+		AddOperator add = (AddOperator) ops.get(0);
+		assertEquals(Collections.singletonList("helpdesk@federation.example.org"), add.getConfiguredStringList());
 		
 		assertEquals(1, ops.size());
 		
 		// application_type
-		en = metadataPolicy.getEntry("application_type");
-		assertEquals("application_type", en.getParameterName());
-		ops = en.getPolicyOperations();
+		en = metadataPolicy.getMetadataParameterPolicy("application_type");
+		assertEquals("application_type", en.getMetadataParameterName());
+		ops = en.getOperators();
 		
-		ValueOperation valueOperation = (ValueOperation) ops.get(0);
-		assertEquals("web", valueOperation.getStringConfiguration());
+		ValueOperator value = (ValueOperator) ops.get(0);
+		assertEquals("web", value.getConfiguredValue());
 		
 		assertEquals(1, ops.size());
 		
 		// Iterator test
-		Iterator<MetadataPolicyEntry> it = metadataPolicy.entrySet().iterator();
+		Iterator<MetadataParameterPolicy> it = metadataPolicy.getMetadataParameterPolicies().iterator();
 		
 		Set<String> paramNamesToIterate = new HashSet<>(Arrays.asList("scopes", "id_token_signed_response_alg", "contacts", "application_type"));
 		while (it.hasNext()) {
-			MetadataPolicyEntry entry = it.next();
-			paramNamesToIterate.remove(entry.getParameterName());
+			MetadataParameterPolicy entry = it.next();
+			paramNamesToIterate.remove(entry.getMetadataParameterName());
 		}
 		assertTrue(paramNamesToIterate.isEmpty());
 		
@@ -270,10 +228,9 @@ public class MetadataPolicyTest extends TestCase {
 	}
 	
 	
-	public void testApply_copyOnly() throws PolicyViolationException {
-		
-		
-		MetadataPolicy policy = new MetadataPolicy();
+	public void testApply_copyVerbatim() throws PolicyViolationException {
+
+		MetadataPolicy policy = new MetadataPolicy(Collections.<MetadataParameterPolicy>emptySet());
 		
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.setRedirectionURI(URI.create("https://example.com/cb"));
@@ -284,90 +241,95 @@ public class MetadataPolicyTest extends TestCase {
 	}
 	
 	
-	public void testApply_copyAndApply() throws PolicyViolationException {
+	public void testApply() throws PolicyViolationException {
+
+		DefaultOperator defaultOp = new DefaultOperator();
+		defaultOp.configure(URI.create("https://example.com/policy.html").toString());
+		MetadataParameterPolicy policyURIPolicy = new MetadataParameterPolicy("policy_uri", defaultOp);
+
+		MetadataPolicy rpPolicy = new MetadataPolicy(Collections.singleton(policyURIPolicy));
+
+		OIDCClientMetadata rpMetadata = new OIDCClientMetadata();
+		rpMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		rpMetadata.setEmailContacts(Collections.singletonList("admin@example.com"));
+		rpMetadata.applyDefaults();
 		
+		rpMetadata.setPolicyURI(URI.create("https://example.com/policy.html"));
+		JSONObject expectedOut = rpMetadata.toJSONObject();
 		
-		MetadataPolicy policy = new MetadataPolicy();
-		DefaultOperation defaultOperation = new DefaultOperation();
-		defaultOperation.configure(URI.create("https://example.com/policy.html").toString());
-		policy.put("policy_uri", defaultOperation);
-		
-		OIDCClientMetadata metadata = new OIDCClientMetadata();
-		metadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		metadata.setEmailContacts(Collections.singletonList("admin@example.com"));
-		metadata.applyDefaults();
-		JSONObject in = metadata.toJSONObject();
-		
-		metadata.setPolicyURI(URI.create("https://example.com/policy.html"));
-		JSONObject expectedOut = metadata.toJSONObject();
-		
-		assertEquals(expectedOut, policy.apply(in));
+		assertEquals(expectedOut, rpPolicy.apply(rpMetadata.toJSONObject()));
 	}
 	
-	
-	// https://openid.net/specs/openid-connect-federation-1_0.html#rfc.section.4.1.6
-	public void testApply_example() throws ParseException, PolicyViolationException {
+
+	// TODO example needs fixing - contacts - add MUST be an array!
+	// https://openid.net/specs/openid-federation-1_0.html#section-6.1.5
+	public void testCombine_example() throws ParseException, PolicyViolationException {
 		
-		String policyJSON = "{" +
-			"  \"contacts\": {" +
-			"    \"add\": \"helpdesk@example.com\"" +
-			"  }," +
-			"  \"logo_uri\": {" +
-			"    \"one_of\": [" +
-			"      \"https://example.com/logo_small.jpg\"," +
-			"      \"https://example.com/logo_big.jpg\"" +
-			"    ]," +
-			"    \"default\": \"https://example.com/logo_small.jpg\"" +
-			"  }," +
-			"  \"policy_uri\": {" +
-			"    \"value\": \"https://example.com/policy.html\"" +
-			"  }," +
-			"  \"tos_uri\": {" +
-			"    \"value\": \"https://example.com/tos.html\"" +
-			"  }" +
+		String federationPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"      \"subset_of\": [\"authorization_code\", \"implicit\", \"refresh_token\"]," +
+			"      \"superset_of\": [\"authorization_code\"]," +
+			"      \"default\": [\"authorization_code\", \"refresh_token\"]" +
+			"    }," +
+			"    \"token_endpoint_auth_method\": {" +
+			"      \"one_of\": [" +
+			"        \"client_secret_post\"," +
+			"        \"client_secret_basic\"" +
+			"      ]" +
+			"    }," +
+			"    \"contacts\": {" +
+			"      \"add\": [\"helpdesk@federation.example.org\"]" +
+			"    }" +
 			"}";
-		
-		String rpMetadataJSON = "{" +
-			"  \"contacts\": [" +
-			"    \"rp_admins@cs.example.com\"" +
-			"  ]," +
-			"  \"redirect_uris\": [" +
-			"    \"https://cs.example.com/rp1\"" +
-			"  ]," +
-			"  \"response_types\": [" +
-			"    \"code\"" +
-			"  ]" +
+
+		String orgPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"      \"subset_of\": [\"authorization_code\", \"refresh_token\"]," +
+			"      \"default\": [\"authorization_code\", \"refresh_token\"]" +
+			"    }," +
+			"    \"token_endpoint_auth_method\": {" +
+			"      \"one_of\": [" +
+			"        \"client_secret_post\"," +
+			"        \"client_secret_basic\"" +
+			"      ]," +
+			"      \"default\": \"client_secret_basic\"" +
+			"    }," +
+			"    \"contacts\": {" +
+			"      \"add\": [\"helpdesk@org.example.org\"]" +
+			"    }" +
 			"}";
-		
-		String expectedEndMetadataJSON = "{" +
-			"  \"contacts\": [" +
-			"    \"rp_admins@cs.example.com\"," +
-			"    \"helpdesk@example.com\"" +
-			"  ]," +
-			"  \"logo_uri\": \"https://example.com/logo_small.jpg\"," +
-			"  \"policy_uri\": \"https://example.com/policy.html\"," +
-			"  \"tos_uri\": \"https://example.com/tos.html\"," +
-// TODO bug?		"  \"scopes\": [" +
-//			"    \"openid\"," +
-//			"    \"eduperson\"" +
-//			"  ]," +
-			"  \"response_types\": [" +
-			"    \"code\"" +
-			"  ]," +
-			"  \"redirect_uris\": [" +
-			"    \"https://cs.example.com/rp1\"" +
-			"  ]" +
+
+		String combinedPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"      \"subset_of\": [\"authorization_code\", \"refresh_token\"]," +
+			"      \"superset_of\": [\"authorization_code\"]," +
+			"      \"default\": [\"authorization_code\", \"refresh_token\"]" +
+			"    }," +
+			"    \"token_endpoint_auth_method\": {" +
+			"      \"one_of\": [" +
+			"        \"client_secret_post\"," +
+			"        \"client_secret_basic\"" +
+			"      ]," +
+			"      \"default\": \"client_secret_basic\"" +
+			"    }," +
+			"    \"contacts\": {" +
+			"      \"add\": [" +
+			"        \"helpdesk@federation.example.org\"," +
+			"        \"helpdesk@org.example.org\"" +
+			"      ]" +
+			"    }" +
 			"}";
-		
-		MetadataPolicy policy = MetadataPolicy.parse(policyJSON);
-		
-		JSONObject metadata = JSONObjectUtils.parse(rpMetadataJSON);
-		
-		JSONObject endMetadata = policy.apply(metadata);
-		
-		JSONObject expectedEndMetadata = JSONObjectUtils.parse(expectedEndMetadataJSON);
-		
-		assertEquals(expectedEndMetadata, endMetadata);
+
+		MetadataPolicy federationPolicy = MetadataPolicy.parse(federationPolicyJSON, null);
+
+		MetadataPolicy orgPolicy = MetadataPolicy.parse(orgPolicyJSON, null);
+
+		MetadataPolicy combinedPolicy = federationPolicy.combineSubordinate(orgPolicy);
+
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), combinedPolicy.toJSONObject());
 	}
 	
 	
@@ -410,46 +372,44 @@ public class MetadataPolicyTest extends TestCase {
 			"    ]" +
 			"  }," +
 			"  \"contacts\": {" +
-			"    \"add\": \"operations@feide.no\"" +
+			"    \"add\": [\"operations@feide.no\"]" +
 			"  }" +
 			"}";
 		
-		MetadataPolicy.parse(policySpec);
+		MetadataPolicy policy = MetadataPolicy.parse(policySpec, null);
 		
-		MetadataPolicy policy = MetadataPolicy.parse(policySpec);
-		
-		MetadataPolicyEntry en;
+		MetadataParameterPolicy en;
 		JSONObject expected;
 		
-		en = policy.getEntry("token_endpoint_auth_signing_alg_values_supported");
+		en = policy.getMetadataParameterPolicy("token_endpoint_auth_signing_alg_values_supported");
 		expected = new JSONObject();
 		expected.put("default", Collections.singletonList("ES256"));
 		expected.put("subset_of", Arrays.asList("ES256", "ES384", "ES512"));
 		assertEquals(expected, en.toJSONObject());
 		
-		en = policy.getEntry("userinfo_signing_alg_values_supported");
+		en = policy.getMetadataParameterPolicy("userinfo_signing_alg_values_supported");
 		expected = new JSONObject();
 		expected.put("default", Collections.singletonList("ES256"));
 		expected.put("subset_of", Arrays.asList("ES256", "ES384", "ES512"));
 		assertEquals(expected, en.toJSONObject());
 		
-		en = policy.getEntry("id_token_signing_alg_values_supported");
+		en = policy.getMetadataParameterPolicy("id_token_signing_alg_values_supported");
 		expected = new JSONObject();
 		expected.put("default", Collections.singletonList("ES256"));
 		expected.put("subset_of", Arrays.asList("ES256", "ES384", "ES512"));
 		assertEquals(expected, en.toJSONObject());
 		
-		en = policy.getEntry("token_endpoint_auth_methods_supported");
+		en = policy.getMetadataParameterPolicy("token_endpoint_auth_methods_supported");
 		expected = new JSONObject();
 		expected.put("value", Collections.singletonList("private_key_jwt"));
 		assertEquals(expected, en.toJSONObject());
 		
-		en = policy.getEntry("contacts");
+		en = policy.getMetadataParameterPolicy("contacts");
 		expected = new JSONObject();
-		expected.put("add", "operations@feide.no");
+		expected.put("add", Collections.singletonList("operations@feide.no"));
 		assertEquals(expected, en.toJSONObject());
 		
-		assertEquals(5, policy.entrySet().size());
+		assertEquals(5, policy.getMetadataParameterPolicies().size());
 	}
 	
 	
@@ -490,93 +450,35 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 		
-		MetadataPolicy policy = MetadataPolicy.parse(policySpec);
+		MetadataPolicy policy = MetadataPolicy.parse(policySpec, null);
 		
-		MetadataPolicyEntry en;
+		MetadataParameterPolicy en;
 		JSONObject expected;
 		
-		en = policy.getEntry("token_endpoint_auth_signing_alg");
+		en = policy.getMetadataParameterPolicy("token_endpoint_auth_signing_alg");
 		expected = new JSONObject();
 		expected.put("default", "ES256");
 		expected.put("one_of", Arrays.asList("ES256", "ES384", "ES512"));
 		assertEquals(expected, en.toJSONObject());
 		
-		en = policy.getEntry("request_object_signing_alg");
+		en = policy.getMetadataParameterPolicy("request_object_signing_alg");
 		expected = new JSONObject();
 		expected.put("default", "ES256");
 		expected.put("one_of", Arrays.asList("ES256", "ES384", "ES512"));
 		assertEquals(expected, en.toJSONObject());
 		
-		en = policy.getEntry("userinfo_signed_response_alg");
+		en = policy.getMetadataParameterPolicy("userinfo_signed_response_alg");
 		expected = new JSONObject();
 		expected.put("default", "ES256");
 		expected.put("one_of", Arrays.asList("ES256", "ES384", "ES512"));
 		assertEquals(expected, en.toJSONObject());
 		
-		en = policy.getEntry("id_token_signed_response_alg");
+		en = policy.getMetadataParameterPolicy("id_token_signed_response_alg");
 		expected = new JSONObject();
 		expected.put("default", "ES256");
 		expected.put("one_of", Arrays.asList("ES256", "ES384", "ES512"));
 		assertEquals(expected, en.toJSONObject());
 		
-		assertEquals(4, policy.entrySet().size());
-	}
-	
-	
-	// TODO incomplete
-	public void testValueOverridesAll()
-		throws PolicyViolationException {
-		
-		MetadataPolicy policy = new MetadataPolicy();
-		
-		ValueOperation valueOp = new ValueOperation();
-		valueOp.configure("ES256");
-		
-		// value only
-		policy.put("id_token_signed_response_alg", valueOp);
-		
-		// value ON empty metadata
-		JSONObject metadata = new JSONObject();
-		
-		JSONObject out = policy.apply(metadata);
-		assertEquals("ES256", out.get("id_token_signed_response_alg"));
-		assertEquals(1, out.size());
-		
-		// value - set metadata
-		metadata = new JSONObject();
-		metadata.put("id_token_signed_response_alg", "RS256");
-		out = policy.apply(metadata);
-		assertEquals("ES256", out.get("id_token_signed_response_alg"));
-		assertEquals(1, out.size());
-		
-		// value + default
-		DefaultOperation defaultOp = new DefaultOperation();
-		defaultOp.configure("PS256");
-		
-		policy.put("id_token_signed_response_alg", Arrays.asList((PolicyOperation) defaultOp, valueOp));
-		
-		// value + default ON empty metadata
-		metadata = new JSONObject();
-		
-		out = policy.apply(metadata);
-		assertEquals("ES256", out.get("id_token_signed_response_alg"));
-		assertEquals(1, out.size());
-	}
-	
-	
-	public void testEmulateEqualityPolicy() throws ParseException, PolicyViolationException {
-		
-		String json =
-			"{" +
-			"\"value\": [\"automatic\"]" +
-			"}";
-		
-		JSONObject spec = JSONObjectUtils.parse(json);
-		
-		MetadataPolicyEntry policyEntry = MetadataPolicyEntry.parse("client_registration_types", spec);
-		
-		assertEquals(Collections.singletonList("automatic"), policyEntry.apply(Arrays.asList("automatic")));
-		assertEquals(Collections.singletonList("automatic"), policyEntry.apply(Arrays.asList("explicit")));
-		assertEquals(Collections.singletonList("automatic"), policyEntry.apply(Arrays.asList("automatic", "explicit")));
+		assertEquals(4, policy.getMetadataParameterPolicies().size());
 	}
 }

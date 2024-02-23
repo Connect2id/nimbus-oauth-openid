@@ -18,12 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
-import java.net.URI;
-import java.util.*;
-
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -42,14 +36,20 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.entities.*;
+import com.nimbusds.openid.connect.sdk.federation.policy.MetadataParameterPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.MetadataPolicy;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyOperation;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.AddOperation;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.DefaultOperation;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.OneOfOperation;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.SubsetOfOperation;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.AddOperator;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.DefaultOperator;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.OneOfOperator;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.SubsetOfOperator;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.*;
 
 
 public class TrustChainTest extends TestCase {
@@ -219,8 +219,8 @@ public class TrustChainTest extends TestCase {
 		
 		assertEquals(1, trustChain.length());
 		
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_PROVIDER).entrySet().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_RELYING_PARTY).entrySet().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).getMetadataParameterPolicies().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).getMetadataParameterPolicies().isEmpty());
 		
 		// Serialise and parse
 		List<String> serializedJWTs = trustChain.toSerializedJWTs();
@@ -276,8 +276,8 @@ public class TrustChainTest extends TestCase {
 		
 		assertEquals(2, trustChain.length());
 		
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_PROVIDER).entrySet().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_RELYING_PARTY).entrySet().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).getMetadataParameterPolicies().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).getMetadataParameterPolicies().isEmpty());
 		
 		// Serialise and parse
 		List<String> serializedJWTs = trustChain.toSerializedJWTs();
@@ -329,8 +329,8 @@ public class TrustChainTest extends TestCase {
 		
 		assertEquals(1, trustChain.length());
 		
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_PROVIDER).entrySet().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_RELYING_PARTY).entrySet().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).getMetadataParameterPolicies().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).getMetadataParameterPolicies().isEmpty());
 		
 		// Serialise and parse
 		List<String> serializedJWTs = trustChain.toSerializedJWTs();
@@ -389,8 +389,8 @@ public class TrustChainTest extends TestCase {
 		
 		assertEquals(2, trustChain.length());
 		
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_PROVIDER).entrySet().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_RELYING_PARTY).entrySet().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).getMetadataParameterPolicies().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).getMetadataParameterPolicies().isEmpty());
 		
 		// Serialise and parse
 		List<String> serializedJWTs = trustChain.toSerializedJWTs();
@@ -740,27 +740,20 @@ public class TrustChainTest extends TestCase {
 		// Anchor about OP
 		EntityStatementClaimsSet anchorClaimsAboutLeaf = createOPStatementClaimsSet(new Issuer(ANCHOR_ENTITY_ID.getValue()), ANCHOR_ENTITY_ID);
 		
-		MetadataPolicy opMetadataPolicy = new MetadataPolicy();
-		List<PolicyOperation> opsList = new LinkedList<>();
-		DefaultOperation defaultOperation = new DefaultOperation();
-		defaultOperation.configure(Collections.singletonList("ES256"));
-		opsList.add(defaultOperation);
-		SubsetOfOperation subsetOfOperation = new SubsetOfOperation();
-		subsetOfOperation.configure(Arrays.asList("ES256", "ES384", "ES512"));
-		opsList.add(subsetOfOperation);
-		opMetadataPolicy.put("id_token_signing_alg_values_supported", opsList);
-		
-		MetadataPolicy rpMetadataPolicy = new MetadataPolicy();
-		opsList = new LinkedList<>();
-		defaultOperation = new DefaultOperation();
-		defaultOperation.configure("ES256");
-		opsList.add(defaultOperation);
-		OneOfOperation oneOfOperation = new OneOfOperation();
-		oneOfOperation.configure(Arrays.asList("ES256", "ES384", "ES512"));
-		opsList.add(oneOfOperation);
-		rpMetadataPolicy.put("id_token_signed_response_alg", opsList);
-		
-		
+		DefaultOperator defaultOp = new DefaultOperator();
+		defaultOp.configure(Collections.singletonList("ES256"));
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		subsetOf.configure(Arrays.asList("ES256", "ES384", "ES512"));
+		MetadataParameterPolicy idTokenJWSAlgSupportPolicy = new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, subsetOf));
+		MetadataPolicy opMetadataPolicy = new MetadataPolicy(Collections.singleton(idTokenJWSAlgSupportPolicy));
+
+		defaultOp = new DefaultOperator();
+		defaultOp.configure("ES256");
+		OneOfOperator oneOf = new OneOfOperator();
+		oneOf.configure(Arrays.asList("ES256", "ES384", "ES512"));
+		MetadataParameterPolicy idTokenJWSAlgPolicy = new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, oneOf));
+		MetadataPolicy rpMetadataPolicy = new MetadataPolicy(Collections.singleton(idTokenJWSAlgPolicy));
+
 		JSONObject metadataPolicyJSONObject = new JSONObject();
 		metadataPolicyJSONObject.put("openid_provider", opMetadataPolicy.toJSONObject());
 		metadataPolicyJSONObject.put("openid_relying_party", rpMetadataPolicy.toJSONObject());
@@ -803,12 +796,12 @@ public class TrustChainTest extends TestCase {
 		
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
 		
-		assertEquals(opMetadataPolicy.toJSONObject(), trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
-		assertEquals(rpMetadataPolicy.toJSONObject(), trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_RELYING_PARTY).toJSONObject());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.FEDERATION_ENTITY).toJSONObject().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OAUTH_AUTHORIZATION_SERVER).toJSONObject().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OAUTH_CLIENT).toJSONObject().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OAUTH_RESOURCE).toJSONObject().isEmpty());
+		assertEquals(opMetadataPolicy.toJSONObject(), trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
+		assertEquals(rpMetadataPolicy.toJSONObject(), trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).toJSONObject());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.FEDERATION_ENTITY).toJSONObject().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_AUTHORIZATION_SERVER).toJSONObject().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_CLIENT).toJSONObject().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_RESOURCE).toJSONObject().isEmpty());
 	}
 	
 	
@@ -820,26 +813,20 @@ public class TrustChainTest extends TestCase {
 		
 		// Intermediate about OP
 		EntityStatementClaimsSet intermediateClaimsAboutLeaf = createOPStatementClaimsSet(new Issuer(INTERMEDIATE_ENTITY_ID), INTERMEDIATE_ENTITY_ID);
-		
-		MetadataPolicy opMetadataPolicy = new MetadataPolicy();
-		List<PolicyOperation> opsList = new LinkedList<>();
-		DefaultOperation defaultOperation = new DefaultOperation();
-		defaultOperation.configure(Collections.singletonList("ES256"));
-		opsList.add(defaultOperation);
-		SubsetOfOperation subsetOfOperation = new SubsetOfOperation();
-		subsetOfOperation.configure(Arrays.asList("ES256", "ES384", "ES512"));
-		opsList.add(subsetOfOperation);
-		opMetadataPolicy.put("id_token_signing_alg_values_supported", opsList);
-		
-		MetadataPolicy rpMetadataPolicy = new MetadataPolicy();
-		opsList = new LinkedList<>();
-		defaultOperation = new DefaultOperation();
-		defaultOperation.configure("ES256");
-		opsList.add(defaultOperation);
-		OneOfOperation oneOfOperation = new OneOfOperation();
-		oneOfOperation.configure(Arrays.asList("ES256", "ES384", "ES512"));
-		opsList.add(oneOfOperation);
-		rpMetadataPolicy.put("id_token_signed_response_alg", opsList);
+
+		DefaultOperator defaultOp = new DefaultOperator();
+		defaultOp.configure(Collections.singletonList("ES256"));
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		subsetOf.configure(Arrays.asList("ES256", "ES384", "ES512"));
+		MetadataParameterPolicy idTokenJWSAlgSupportPolicy = new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, subsetOf));
+		MetadataPolicy opMetadataPolicy = new MetadataPolicy(Collections.singleton(idTokenJWSAlgSupportPolicy));
+
+		defaultOp = new DefaultOperator();
+		defaultOp.configure("ES256");
+		OneOfOperator oneOf = new OneOfOperator();
+		oneOf.configure(Arrays.asList("ES256", "ES384", "ES512"));
+		MetadataParameterPolicy idTokenJWSAlgPolicy = new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, oneOf));
+		MetadataPolicy rpMetadataPolicy = new MetadataPolicy(Collections.singleton(idTokenJWSAlgPolicy));
 		
 		
 		JSONObject metadataPolicyJSONObject = new JSONObject();
@@ -877,20 +864,18 @@ public class TrustChainTest extends TestCase {
 		
 		EntityStatementClaimsSet anchorClaimsAboutIntermediate = createIntermediateStatementClaimsSet(ANCHOR_ENTITY_ID);
 		
-		opMetadataPolicy = new MetadataPolicy();
-		opsList = new LinkedList<>();
-		AddOperation addOperation = new AddOperation();
-		addOperation.configure("support@federation.example.com");
-		opsList.add(addOperation);
-		opMetadataPolicy.put("contacts", opsList);
-		
+		AddOperator add = new AddOperator();
+		add.configure(Collections.singletonList("support@federation.example.com"));
+		MetadataParameterPolicy contactsPolicy = new MetadataParameterPolicy("contacts", add);
+		opMetadataPolicy = new MetadataPolicy(Collections.singleton(contactsPolicy));
+
 		metadataPolicyJSONObject = new JSONObject();
 		metadataPolicyJSONObject.put("openid_provider", opMetadataPolicy.toJSONObject());
 		
 		// {
 		//  "openid_provider": {
 		//    "contacts": {
-		//      "add": "support@federation.example.com"
+		//      "add": ["support@federation.example.com"]
 		//    }
 		//  }
 		//}
@@ -909,7 +894,8 @@ public class TrustChainTest extends TestCase {
 		
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
 		
-		String expectedCombinedOPMetadataPolicyJSON = "{" +
+		String expectedCombinedOPMetadataPolicyJSON =
+			"{" +
 			"  \"id_token_signing_alg_values_supported\": {" +
 			"    \"default\": [" +
 			"      \"ES256\"" +
@@ -921,16 +907,16 @@ public class TrustChainTest extends TestCase {
 			"    ]" +
 			"  }," +
 			"  \"contacts\": {" +
-			"    \"add\": \"support@federation.example.com\"" +
+			"    \"add\": [\"support@federation.example.com\"]" +
 			"  }" +
 			"}";
 		
-		assertEquals(JSONObjectUtils.parse(expectedCombinedOPMetadataPolicyJSON), trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
-		assertEquals(rpMetadataPolicy.toJSONObject(), trustChain.resolveCombinedMetadataPolicy(EntityType.OPENID_RELYING_PARTY).toJSONObject());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.FEDERATION_ENTITY).toJSONObject().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OAUTH_AUTHORIZATION_SERVER).toJSONObject().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OAUTH_CLIENT).toJSONObject().isEmpty());
-		assertTrue(trustChain.resolveCombinedMetadataPolicy(EntityType.OAUTH_RESOURCE).toJSONObject().isEmpty());
+		assertEquals(JSONObjectUtils.parse(expectedCombinedOPMetadataPolicyJSON), trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
+		assertEquals(rpMetadataPolicy.toJSONObject(), trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).toJSONObject());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.FEDERATION_ENTITY).toJSONObject().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_AUTHORIZATION_SERVER).toJSONObject().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_CLIENT).toJSONObject().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_RESOURCE).toJSONObject().isEmpty());
 	}
 	
 	

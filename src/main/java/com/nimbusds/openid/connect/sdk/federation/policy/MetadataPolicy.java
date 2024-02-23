@@ -18,23 +18,20 @@
 package com.nimbusds.openid.connect.sdk.federation.policy;
 
 
-import java.util.*;
-
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.DefaultOperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.OperatorFactory;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyOperation;
-import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.DefaultPolicyOperationCombinationValidator;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.DefaultPolicyOperationFactory;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.PolicyOperationCombinationValidator;
-import com.nimbusds.openid.connect.sdk.federation.policy.operations.PolicyOperationFactory;
+import java.util.*;
 
 
 /**
- * Policy for a federation entity metadata.
+ * Metadata policy for a federation entity.
  *
  * <p>Example:
  *
@@ -49,9 +46,10 @@ import com.nimbusds.openid.connect.sdk.federation.policy.operations.PolicyOperat
  *       "one_of" : [ "ES256", "ES384", "ES512" ]
  *   },
  *   "contacts" : {
- *       "add" : "helpdesk@federation.example.org"
+ *       "add" : [ "helpdesk@federation.example.org" ]
  *   },
- *   "application_type" : { "value": "web"
+ *   "application_type" : {
+ *       "value": "web"
  *   }
  * }
  * </pre>
@@ -59,22 +57,86 @@ import com.nimbusds.openid.connect.sdk.federation.policy.operations.PolicyOperat
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 5.1.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public class MetadataPolicy implements JSONAware {
+public final class MetadataPolicy implements JSONAware {
 	
 	
 	/**
-	 * The policy entries, keyed by metadata parameter name.
+	 * The metadata parameter policies, keyed by metadata parameter name.
 	 */
-	private final Map<String,List<PolicyOperation>> entries = new LinkedHashMap<>();
+	private final Map<String,MetadataParameterPolicy> policyMap;
+
+
+	/**
+	 * Creates a new empty metadata policy for a federation entity.
+	 */
+	public MetadataPolicy() {
+		policyMap = Collections.emptyMap();
+	}
+
+
+	/**
+	 * Creates a new metadata policy for a federation entity.
+	 *
+	 * @param metadataParameterPolicies The metadata parameter policies,
+	 *                                  empty collection or {@code null} if
+	 *                                  none.
+	 *
+	 * @throws IllegalArgumentException If there is more than metadata
+	 *                                  parameter policy for a given
+	 *                                  metadata parameter name.
+	 */
+	public MetadataPolicy(final Collection<MetadataParameterPolicy> metadataParameterPolicies) {
+
+		if (metadataParameterPolicies == null) {
+			policyMap = Collections.emptyMap();
+			return;
+		}
+
+		Map<String, MetadataParameterPolicy> map = new LinkedHashMap<>();
+
+		for (MetadataParameterPolicy parameterPolicy: metadataParameterPolicies) {
+			if (map.get(parameterPolicy.getMetadataParameterName()) != null) {
+				throw new IllegalArgumentException("Found more than one policy for a metadata parameter");
+			}
+			map.put(parameterPolicy.getMetadataParameterName(), parameterPolicy);
+		}
+
+		policyMap = Collections.unmodifiableMap(map);
+	}
 	
 	
 	/**
-	 * Applies this policy to the specified metadata.
+	 * Returns the metadata policy entry for the specified metadata
+	 * parameter name.
 	 *
-	 * @param metadata The metadata as JSON object. May be {@code null}.
+	 * @param parameterName The parameter name. Must not be {@code null}.
+	 *
+	 * @return The policy entry for the parameter, {@code null} if none.
+	 */
+	public MetadataParameterPolicy getMetadataParameterPolicy(final String parameterName) {
+		
+		return policyMap.get(parameterName);
+	}
+	
+	
+	/**
+	 * Returns the metadata parameter policies.
+	 *
+	 * @return The metadata parameter policies.
+	 */
+	public Collection<MetadataParameterPolicy> getMetadataParameterPolicies() {
+		
+		return policyMap.values();
+	}
+
+
+	/**
+	 * Applies this metadata policy to the specified metadata.
+	 *
+	 * @param metadata The metadata as a JSON object. May be {@code null}.
 	 *
 	 * @return The resulting metadata, {@code null} if not specified.
 	 *
@@ -82,131 +144,34 @@ public class MetadataPolicy implements JSONAware {
 	 */
 	public JSONObject apply(final JSONObject metadata)
 		throws PolicyViolationException {
-		
+
 		if (metadata == null) {
 			return null;
 		}
-		
-		JSONObject out = new JSONObject();
-		
-		// Copy params not subject to policy
-		for (String key: metadata.keySet()) {
-			if (! entries.containsKey(key)) {
-				out.put(key, metadata.get(key));
-			}
-		}
-		
-		// Apply policy
-		for (String key: entries.keySet()) {
-			
-			Object metadataValue = metadata.get(key);
-			MetadataPolicyEntry en = getEntry(key);
-			
-			Object outputValue = en.apply(metadataValue);
-			
-			if (outputValue != null) {
-				out.put(key, outputValue);
-			}
-		}
-		
-		return out;
-	}
-	
-	
-	/**
-	 * Puts a policy entry for a metadata parameter.
-	 *
-	 * @param parameterName   The parameter name. Must not be {@code null}.
-	 * @param policyOperation The policy operation for the parameter,
-	 *                        {@code null} if none.
-	 */
-	public void put(final String parameterName, final PolicyOperation policyOperation) {
-		put(new MetadataPolicyEntry(parameterName, Collections.singletonList(policyOperation)));
-	}
-	
-	
-	/**
-	 * Puts a policy entry for a metadata parameter.
-	 *
-	 * @param parameterName    The parameter name. Must not be {@code null}.
-	 * @param policyOperations The ordered policy operations for the
-	 *                         parameter, {@code null} if none.
-	 */
-	public void put(final String parameterName, final List<PolicyOperation> policyOperations) {
-		put(new MetadataPolicyEntry(parameterName, policyOperations));
-	}
-	
-	
-	/**
-	 * Puts a policy entry for a metadata parameter.
-	 *
-	 * @param entry The policy entry. Must not be {@code null}.
-	 */
-	public void put(final MetadataPolicyEntry entry) {
-		entries.put(entry.getKey(), entry.getValue());
-	}
-	
-	
-	/**
-	 * Gets the policy operations for the specified metadata parameter
-	 * name.
-	 *
-	 * @param parameterName The parameter name. Must not be {@code null}.
-	 *
-	 * @return The ordered policy operations for the parameter,
-	 *         {@code null} if none.
-	 */
-	public List<PolicyOperation> get(final String parameterName) {
 
-		return entries.get(parameterName);
-	}
-	
-	
-	/**
-	 * Gets the policy entry for the specified metadata parameter name.
-	 *
-	 * @param parameterName The parameter name. Must not be {@code null}.
-	 *
-	 * @return The policy entry for the parameter, {@code null} if none.
-	 */
-	public MetadataPolicyEntry getEntry(final String parameterName) {
-		
-		List<PolicyOperation> policyOperations = entries.get(parameterName);
-		
-		if (policyOperations == null) {
-			return null;
+		JSONObject result = new JSONObject();
+
+		// Copy all metadata parameters that are not subject to policy
+		for (String metadataParameterName: metadata.keySet()) {
+			if (! policyMap.containsKey(metadataParameterName)) {
+				result.put(metadataParameterName, metadata.get(metadataParameterName));
+			}
 		}
-		
-		return new MetadataPolicyEntry(parameterName, policyOperations);
-	}
-	
-	
-	/**
-	 * Gets the policy entries set.
-	 *
-	 * @return The policy entries set.
-	 */
-	public Set<MetadataPolicyEntry> entrySet() {
-		
-		Set<MetadataPolicyEntry> set = new LinkedHashSet<>();
-		for (Map.Entry<String,List<PolicyOperation>> en: entries.entrySet()) {
-			set.add(new MetadataPolicyEntry(en.getKey(), en.getValue()));
+
+		// Apply policy
+		for (String metadataParameterName: policyMap.keySet()) {
+
+			Object metadataValue = metadata.get(metadataParameterName);
+			MetadataParameterPolicy policy = getMetadataParameterPolicy(metadataParameterName);
+
+			Object resultValue = policy.apply(metadataValue);
+
+			if (resultValue != null) {
+				result.put(metadataParameterName, resultValue);
+			}
 		}
-		return set;
-	}
-	
-	
-	/**
-	 * Removes a policy entry.
-	 *
-	 * @param parameterName The parameter name. Must not be {@code null}.
-	 *
-	 * @return The ordered policy operations for the removed parameter,
-	 *         {@code null} if not found.
-	 */
-	public List<PolicyOperation> remove(final String parameterName) {
-		
-		return entries.remove(parameterName);
+
+		return result;
 	}
 	
 	
@@ -219,12 +184,12 @@ public class MetadataPolicy implements JSONAware {
 		
 		JSONObject jsonObject = new JSONObject();
 		
-		for (MetadataPolicyEntry en: entrySet()) {
-			JSONObject policyEntryJSONObject = en.toJSONObject();
-			if (policyEntryJSONObject == null) {
-				continue; // skip
+		for (MetadataParameterPolicy parameterPolicy: getMetadataParameterPolicies()) {
+			JSONObject parameterPolicyJSONObject = parameterPolicy.toJSONObject();
+			if (parameterPolicyJSONObject == null) {
+				continue;
 			}
-			jsonObject.put(en.getKey(), en.toJSONObject());
+			jsonObject.put(parameterPolicy.getKey(), parameterPolicyJSONObject);
 		}
 		
 		return jsonObject;
@@ -244,162 +209,157 @@ public class MetadataPolicy implements JSONAware {
 	
 	
 	/**
-	 * Combines the specified list of metadata policies. Uses the
-	 * {@link DefaultPolicyOperationCombinationValidator default policy
-	 * combination validator}.
+	 * Combines this metadata policy with another from a subordinate
+	 * entity.
 	 *
-	 * @param policies The metadata policies. Must not be empty or
-	 *                 {@code null}.
-	 *
-	 * @return The new combined metadata policy.
-	 *
-	 * @throws PolicyViolationException On a policy violation.
-	 */
-	public static MetadataPolicy combine(final List<MetadataPolicy> policies)
-		throws PolicyViolationException {
-		
-		return combine(policies, MetadataPolicyEntry.DEFAULT_POLICY_COMBINATION_VALIDATOR);
-	}
-	
-	
-	/**
-	 * Combines the specified list of metadata policies.
-	 *
-	 * @param policies             The metadata policies. Must not be empty
-	 *                             or {@code null}.
-	 * @param combinationValidator The policy operation combination
-	 *                             validator. Must not be {@code null}.
+	 * @param other The metadata policy of the subordinate entity. Must not
+	 *              be {@code null}.
 	 *
 	 * @return The new combined metadata policy.
 	 *
-	 * @throws PolicyViolationException On a policy violation.
+	 * @throws PolicyViolationException On a metadata policy violation.
 	 */
-	public static MetadataPolicy combine(final List<MetadataPolicy> policies,
-					     final PolicyOperationCombinationValidator combinationValidator)
+	public MetadataPolicy combineSubordinate(final MetadataPolicy other)
 		throws PolicyViolationException {
-		
-		MetadataPolicy out = new MetadataPolicy();
-		
-		for (MetadataPolicy p: policies) {
-			for (MetadataPolicyEntry entry: p.entrySet()) {
-				MetadataPolicyEntry existingEntry = out.getEntry(entry.getParameterName());
-				if (existingEntry == null) {
-					// add
-					out.put(entry);
-				} else {
-					// merge
-					out.put(existingEntry.combine(entry, combinationValidator));
-				}
+
+		Map<String, MetadataParameterPolicy> combined = new LinkedHashMap<>();
+
+		for (MetadataParameterPolicy parameterPolicy: getMetadataParameterPolicies()) {
+
+			// Check if the subordinate entity has a policy for the metadata parameter
+			MetadataParameterPolicy subordinateParameterPolicy = other.getMetadataParameterPolicy(parameterPolicy.getMetadataParameterName());
+
+			if (subordinateParameterPolicy != null) {
+				// Combine and add
+				MetadataParameterPolicy combinedParameterPolicy = parameterPolicy.combineSubordinate(subordinateParameterPolicy);
+				combined.put(parameterPolicy.getMetadataParameterName(), combinedParameterPolicy);
+			} else {
+				// The subordinate entity has no policy for the metadata parameter
+				combined.put(parameterPolicy.getMetadataParameterName(), parameterPolicy);
 			}
 		}
-		
-		return out;
-	}
-	
-	
-	/**
-	 * Parses a policy for a federation entity metadata. This method is
-	 * intended for policies with standard {@link PolicyOperation}s only.
-	 * Uses the default {@link DefaultPolicyOperationFactory policy
-	 * operation} and {@link DefaultPolicyOperationCombinationValidator
-	 * policy combination validator} factories.
-	 *
-	 * @param policySpec The JSON object string for the policy
-	 *                   specification. Must not be {@code null}.
-	 *
-	 * @return The metadata policy.
-	 *
-	 * @throws ParseException           On JSON parsing exception.
-	 * @throws PolicyViolationException On a policy violation.
-	 */
-	public static MetadataPolicy parse(final JSONObject policySpec)
-		throws ParseException, PolicyViolationException {
-		
-		return parse(policySpec,
-			MetadataPolicyEntry.DEFAULT_POLICY_OPERATION_FACTORY,
-			MetadataPolicyEntry.DEFAULT_POLICY_COMBINATION_VALIDATOR);
-	}
-	
-	
-	/**
-	 * Parses a policy for a federation entity metadata. This method is
-	 * intended for policies including non-standard
-	 * {@link PolicyOperation}s.
-	 *
-	 * @param policySpec           The JSON object for the policy
-	 *                             specification. Must not be {@code null}.
-	 * @param factory              The policy operation factory. Must not
-	 *                             be {@code null}.
-	 * @param combinationValidator The policy operation combination
-	 *                             validator. Must not be {@code null}.
-	 *
-	 * @return The metadata policy.
-	 *
-	 * @throws ParseException           On JSON parsing exception.
-	 * @throws PolicyViolationException On a policy violation.
-	 */
-	public static MetadataPolicy parse(final JSONObject policySpec,
-					   final PolicyOperationFactory factory,
-					   final PolicyOperationCombinationValidator combinationValidator)
-		throws ParseException, PolicyViolationException {
-		
-		MetadataPolicy metadataPolicy = new MetadataPolicy();
-		
-		for (String parameterName: policySpec.keySet()) {
-			JSONObject entrySpec = JSONObjectUtils.getJSONObject(policySpec, parameterName);
-			metadataPolicy.put(MetadataPolicyEntry.parse(parameterName, entrySpec, factory, combinationValidator));
+
+		// Copy the remaining metadata parameter policies from the subordinate
+		for (MetadataParameterPolicy subordinateParameterPolicy: other.getMetadataParameterPolicies()) {
+			if (combined.containsKey(subordinateParameterPolicy.getMetadataParameterName())) {
+				continue; // already present, skip
+			}
+			combined.put(subordinateParameterPolicy.getMetadataParameterName(), subordinateParameterPolicy);
 		}
 		
-		return metadataPolicy;
+		return new MetadataPolicy(combined.values());
 	}
 	
 	
 	/**
-	 * Parses a policy for a federation entity metadata. This method is
-	 * intended for policies with standard {@link PolicyOperation}s only.
-	 * Uses the default {@link DefaultPolicyOperationFactory policy
-	 * operation} and {@link DefaultPolicyOperationCombinationValidator
-	 * policy combination validator} factories.
+	 * Parses a metadata policy for a federation entity. This method uses
+	 * the {@link DefaultOperatorFactory default policy operator factory}.
 	 *
-	 * @param policySpec The JSON object string for the policy
-	 *                   specification. Must not be {@code null}.
+	 * @param policyObject The metadata policy JSON object. Must not be
+	 *                     {@code null}.
+	 * @param critical     Critical non-standard operators, empty list or
+	 *                     {@code null} if none.
+	 *
+	 * @return The metadata policy.
+	 *
+	 * @throws ParseException           On a JSON parsing exception.
+	 * @throws PolicyViolationException On a policy violation.
+	 */
+	public static MetadataPolicy parse(final JSONObject policyObject,
+					   final List<OperatorName> critical)
+		throws ParseException, PolicyViolationException {
+		
+		return parse(policyObject, critical, MetadataParameterPolicy.DEFAULT_OPERATOR_FACTORY);
+	}
+	
+	
+	/**
+	 * Parses a metadata policy for a federation entity. To parse and
+	 * support non-standard operators pass a custom {@link OperatorFactory
+	 * policy operator factory}.
+	 *
+	 * @param policyObject The metadata policy JSON object. Must not be
+	 *                     {@code null}.
+	 * @param critical     Critical non-standard operators, empty list or
+	 *                     {@code null} if none.
+	 * @param factory      The policy operator factory. Must not be
+	 *                     {@code null}.
 	 *
 	 * @return The metadata policy.
 	 *
 	 * @throws ParseException           On JSON parsing exception.
 	 * @throws PolicyViolationException On a policy violation.
 	 */
-	public static MetadataPolicy parse(final String policySpec)
+	public static MetadataPolicy parse(final JSONObject policyObject,
+					   final List<OperatorName> critical,
+					   final OperatorFactory factory)
+		throws ParseException, PolicyViolationException {
+
+		Collection<MetadataParameterPolicy> metadataParameterPolicies = new LinkedHashSet<>();
+		
+		for (String metadataParameterName: policyObject.keySet()) {
+
+			JSONObject parameterPolicyJSONObject = JSONObjectUtils.getJSONObject(
+				policyObject,
+				metadataParameterName);
+
+			metadataParameterPolicies.add(
+				MetadataParameterPolicy.parse(
+					metadataParameterName,
+					parameterPolicyJSONObject,
+					critical,
+					factory)
+			);
+		}
+		
+		return new MetadataPolicy(metadataParameterPolicies);
+	}
+
+
+	/**
+	 * Parses a metadata policy for a federation entity. This method uses
+	 * the {@link DefaultOperatorFactory default policy operator factory}.
+	 *
+	 * @param policyObjectString The metadata policy JSON object string.
+	 *                           Must not be {@code null}.
+	 * @param critical           Critical non-standard operators, empty
+	 *                           list or {@code null} if none.
+	 *
+	 * @return The metadata policy.
+	 *
+	 * @throws ParseException           On a JSON parsing exception.
+	 * @throws PolicyViolationException On a policy violation.
+	 */
+	public static MetadataPolicy parse(final String policyObjectString,
+					   final List<OperatorName> critical)
 		throws ParseException, PolicyViolationException {
 		
-		return parse(policySpec,
-			MetadataPolicyEntry.DEFAULT_POLICY_OPERATION_FACTORY,
-			MetadataPolicyEntry.DEFAULT_POLICY_COMBINATION_VALIDATOR);
+		return parse(policyObjectString, critical, MetadataParameterPolicy.DEFAULT_OPERATOR_FACTORY);
 	}
-	
-	
+
+
 	/**
-	 * Parses a policy for a federation entity metadata. This method is
-	 * intended for policies including non-standard
-	 * {@link PolicyOperation}s.
+	 * Parses a metadata policy for a federation entity. To parse and
+	 * support non-standard operators pass a custom {@link OperatorFactory
+	 * policy operator factory}.
 	 *
-	 * @param policySpec           The JSON object for the policy
-	 *                             specification. Must not be {@code null}.
-	 * @param factory              The policy operation factory. Must not
-	 *                             be {@code null}.
-	 * @param combinationValidator The policy operation combination
-	 *                             validator. Must not be {@code null}.
+	 * @param policyObjectString The metadata policy JSON object string.
+	 *                           Must not be {@code null}.
+	 * @param critical           Critical non-standard operators, empty
+	 *                           list or {@code null} if none.
+	 * @param factory            The policy operator factory. Must not be
+	 *                           {@code null}.
 	 *
 	 * @return The metadata policy.
 	 *
 	 * @throws ParseException           On JSON parsing exception.
 	 * @throws PolicyViolationException On a policy violation.
 	 */
-	public static MetadataPolicy parse(final String policySpec,
-					   final PolicyOperationFactory factory,
-					   final PolicyOperationCombinationValidator combinationValidator)
+	public static MetadataPolicy parse(final String policyObjectString,
+					   final List<OperatorName> critical,
+					   final OperatorFactory factory)
 		throws ParseException, PolicyViolationException {
 		
-		return parse(JSONObjectUtils.parse(policySpec), factory, combinationValidator);
+		return parse(JSONObjectUtils.parse(policyObjectString), critical, factory);
 	}
 }
