@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2020, Connect2id Ltd and contributors.
+ * Copyright 2012-2023, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -15,11 +15,10 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.connect.sdk.federation.policy.operators;
+package com.nimbusds.openid.connect.sdk.federation.policy.framework;
 
 
-import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.StandardOperatorFactory;
 
 
 /**

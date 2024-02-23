@@ -23,7 +23,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.operators.StandardOperatorFactory;
-import com.nimbusds.openid.connect.sdk.federation.policy.operators.OperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorFactory;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
 

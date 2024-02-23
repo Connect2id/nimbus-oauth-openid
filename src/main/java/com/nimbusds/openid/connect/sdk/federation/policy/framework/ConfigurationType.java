@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2020, Connect2id Ltd and contributors.
+ * Copyright 2012-2023, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -15,7 +15,7 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.connect.sdk.federation.policy.operators;
+package com.nimbusds.openid.connect.sdk.federation.policy.framework;
 
 
 import net.minidev.json.JSONObject;
@@ -26,7 +26,7 @@ import java.util.List;
  * Enumeration of the JSON types for configuring metadata parameter policy
  * operators.
  */
-enum ConfigurationType {
+public enum ConfigurationType {
 
 
 	/**

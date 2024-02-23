@@ -23,6 +23,7 @@ import com.nimbusds.oauth2.sdk.util.JSONUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.Utils;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.configurables.StringListConfigurable;
 
 import java.util.*;

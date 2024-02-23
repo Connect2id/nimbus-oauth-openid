@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2023, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -15,12 +15,10 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.connect.sdk.federation.policy.operators;
+package com.nimbusds.openid.connect.sdk.federation.policy.framework;
 
 
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
-import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
 
 import java.util.Collection;
 import java.util.List;
@@ -29,7 +27,7 @@ import java.util.List;
 /**
  * Policy operator utilities.
  */
-class Utils {
+public class Utils {
 
 
 	/**
@@ -39,7 +37,7 @@ class Utils {
 	 * @param configValue The configured value, {@code null} if the
 	 *                     operator is not configured.
 	 */
-	static void ensureOperatorIsConfigured(final Object configValue) {
+	public static void ensureOperatorIsConfigured(final Object configValue) {
 		if (configValue == null) {
 			throw new IllegalStateException("The operator must be configured");
 		}
@@ -53,7 +51,7 @@ class Utils {
 	 * @param configType The configuration type, {@code null} if the
 	 *                   operator is not configured.
 	 */
-	static void ensureOperatorIsConfigured(final ConfigurationType configType) {
+	public static void ensureOperatorIsConfigured(final ConfigurationType configType) {
 		if (configType == null) {
 			throw new IllegalStateException("The operator must be configured");
 		}
@@ -69,7 +67,7 @@ class Utils {
 	 * @throws PolicyViolationException If the metadata parameter value is
 	 *                                  {@code null}.
 	 */
-	static void ensureNonNullMetadataParameter(final Object paramValue)
+	public static void ensureNonNullMetadataParameter(final Object paramValue)
 		throws PolicyViolationException {
 
 		if (paramValue == null) {
@@ -89,7 +87,7 @@ class Utils {
 	 *
 	 * @throws PolicyViolationException If the cast failed.
 	 */
-	static <T> T castForMerge(final Operator op, final Class<T> clazz)
+	public static <T> T castForMerge(final Operator op, final Class<T> clazz)
 		throws PolicyViolationException {
 		try {
 			return (T) op;
@@ -109,7 +107,7 @@ class Utils {
 	 * @return The first found operator of the specified type, {@code null}
 	 *         if not found.
 	 */
-	static <T extends Operator> T getOperatorByType(final List<Operator> opList, final Class<T> clazz) {
+	public static <T extends Operator> T getOperatorByType(final List<Operator> opList, final Class<T> clazz) {
 		
 		if (CollectionUtils.isEmpty(opList)) {
 			return null;
@@ -136,7 +134,7 @@ class Utils {
 	 *
 	 * @throws PolicyViolationException If the cast failed.
 	 */
-	static List<?> configuredOperatorValueToList(final Object value)
+	public static List<?> configuredOperatorValueToList(final Object value)
 		throws PolicyViolationException {
 
 		if (value instanceof List) {
@@ -157,7 +155,7 @@ class Utils {
 	 * @return {@code true} if the first collection is a subset of the
 	 *         second.
 	 */
-	static boolean isSubset(final Collection c1, Collection c2) {
+	public static boolean isSubset(final Collection c1, Collection c2) {
 
 		return c2.containsAll(c1);
 	}
@@ -173,7 +171,7 @@ class Utils {
 	 * @return {@code true} if the first collection is a superset of the
 	 *         second.
 	 */
-	static boolean isSuperset(final Collection c1, final Collection c2) {
+	public static boolean isSuperset(final Collection c1, final Collection c2) {
 
 		return c1.containsAll(c2);
 	}

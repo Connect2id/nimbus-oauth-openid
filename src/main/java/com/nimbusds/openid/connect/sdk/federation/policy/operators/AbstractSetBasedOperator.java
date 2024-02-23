@@ -20,7 +20,9 @@ package com.nimbusds.openid.connect.sdk.federation.policy.operators;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONUtils;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.ConfigurationType;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.Utils;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.configurables.StringListConfigurable;
 
 import java.util.*;

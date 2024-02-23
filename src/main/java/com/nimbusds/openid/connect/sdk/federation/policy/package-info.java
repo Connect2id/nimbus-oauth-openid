@@ -15,6 +15,6 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * OpenID Connect Federation 1.0 policy.
+ * OpenID Federation 1.0 metadata policy.
  */
 package com.nimbusds.openid.connect.sdk.federation.policy;

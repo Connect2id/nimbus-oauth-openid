@@ -18,6 +18,7 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.operators;
 
 
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.ConfigurationType;
 import junit.framework.TestCase;
 
 

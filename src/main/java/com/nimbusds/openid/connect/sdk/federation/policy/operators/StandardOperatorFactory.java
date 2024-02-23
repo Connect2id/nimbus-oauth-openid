@@ -19,6 +19,7 @@ package com.nimbusds.openid.connect.sdk.federation.policy.operators;
 
 
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 
 

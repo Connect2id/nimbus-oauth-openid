@@ -21,6 +21,7 @@ package com.nimbusds.openid.connect.sdk.federation.policy.operators;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.Utils;
 
 import java.util.LinkedHashSet;
 import java.util.LinkedList;

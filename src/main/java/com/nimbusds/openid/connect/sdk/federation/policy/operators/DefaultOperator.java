@@ -22,6 +22,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.Utils;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.configurables.GenericConfigurable;
 
 import java.util.AbstractMap;

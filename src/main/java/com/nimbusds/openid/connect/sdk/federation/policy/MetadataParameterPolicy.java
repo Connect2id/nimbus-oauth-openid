@@ -25,7 +25,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.operators.StandardOperatorFactory;
-import com.nimbusds.openid.connect.sdk.federation.policy.operators.OperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.operators.StandardOperators;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
