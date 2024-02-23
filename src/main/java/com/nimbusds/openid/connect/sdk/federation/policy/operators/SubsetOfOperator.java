@@ -58,6 +58,21 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 	
 	
 	public static final OperatorName NAME = new OperatorName("subset_of");
+
+
+	/**
+	 * Creates a new {@code subset_of} operator with the specified
+	 * configuration.
+	 *
+	 * @param value The configured value. Must not be {@code null}.
+	 *
+	 * @return The new operator.
+	 */
+	public static SubsetOfOperator create(final List<String> value) {
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		subsetOf.configure(value);
+		return subsetOf;
+	}
 	
 	
 	@Override

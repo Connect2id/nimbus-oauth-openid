@@ -61,6 +61,20 @@ public class AddOperator implements Operator, StringListConfigurable {
 	public static final OperatorName NAME = new OperatorName("add");
 
 
+	/**
+	 * Creates a new {@code add} operator with the specified configuration.
+	 *
+	 * @param value The configured value. Must not be {@code null}.
+	 *
+	 * @return The new operator.
+	 */
+	public static AddOperator create(final List<String> value) {
+		AddOperator add = new AddOperator();
+		add.configure(value);
+		return add;
+	}
+
+
 	private List<String> config;
 	
 	

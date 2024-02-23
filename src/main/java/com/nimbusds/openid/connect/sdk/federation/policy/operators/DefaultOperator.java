@@ -61,6 +61,21 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 	public static final OperatorName NAME = new OperatorName("default");
 
 
+	/**
+	 * Creates a new {@code default} operator with the specified
+	 * configuration.
+	 *
+	 * @param value The configured default value. Must not be {@code null}.
+	 *
+	 * @return The new operator.
+	 */
+	public static DefaultOperator create(final Object value) {
+		DefaultOperator defaultOp = new DefaultOperator();
+		defaultOp.configure(value);
+		return defaultOp;
+	}
+
+
 	private Object config;
 	
 	
@@ -72,6 +87,9 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 
 	@Override
 	public void configure(final Object value) {
+		if (value == null) {
+			throw new IllegalArgumentException("The default value must not be null");
+		}
 		config = value;
 	}
 
@@ -79,6 +97,10 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 	@Override
 	public void parseConfiguration(final Object jsonEntity)
 		throws ParseException {
+
+		if (jsonEntity == null) {
+			throw new ParseException("The default value must not be null");
+		}
 
 		config = jsonEntity;
 	}

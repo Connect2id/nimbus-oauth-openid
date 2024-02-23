@@ -59,6 +59,21 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements Stri
 	
 	
 	public static final OperatorName NAME = new OperatorName("superset_of");
+
+
+	/**
+	 * Creates a new {@code superset_of} operator with the specified
+	 * configuration.
+	 *
+	 * @param value The configured value. Must not be {@code null}.
+	 *
+	 * @return The new operator.
+	 */
+	public static SupersetOfOperator create(final List<String> value) {
+		SupersetOfOperator supersetOf = new SupersetOfOperator();
+		supersetOf.configure(value);
+		return supersetOf;
+	}
 	
 	
 	@Override

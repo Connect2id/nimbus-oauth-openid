@@ -83,6 +83,25 @@ public class DefaultOperatorTest extends TestCase {
 		assertEquals(stringListParam, defaultOp.apply(null));
 		assertEquals(Arrays.asList("support@example.com", "admin@example.com"), defaultOp.apply(Arrays.asList("support@example.com", "admin@example.com")));
 	}
+
+
+	public void testValueMustNotBeNull() {
+
+		try {
+			DefaultOperator.create(null);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The default value must not be null", e.getMessage());
+		}
+
+		try {
+			DefaultOperator defaultOp = new DefaultOperator();
+			defaultOp.configure(null);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The default value must not be null", e.getMessage());
+		}
+	}
 	
 	
 	public void testIllegalState()
@@ -125,55 +144,50 @@ public class DefaultOperatorTest extends TestCase {
 	}
 
 
+	public void testParseNull() {
+
+		DefaultOperator defaultOp = new DefaultOperator();
+		try {
+			defaultOp.parseConfiguration(null);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The default value must not be null", e.getMessage());
+		}
+	}
+
+
 	public void testCombinationIsAllowed_string()
 		throws PolicyViolationException {
 
-		DefaultOperator defaultOp = new DefaultOperator();
-		defaultOp.configure("RS256");
+		DefaultOperator defaultOp = DefaultOperator.create("RS256");
 
 		try {
-			ValueOperator value = new ValueOperator();
-			value.configure("RS256");
-			defaultOp.ensureCombinationIsAllowed(value);
+			defaultOp.ensureCombinationIsAllowed(ValueOperator.create("RS256"));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Combination with value is not allowed", e.getMessage());
 		}
 
-		AddOperator add = new AddOperator();
-		add.configure(Collections.singletonList("ES256"));
-		defaultOp.ensureCombinationIsAllowed(add);
+		defaultOp.ensureCombinationIsAllowed(AddOperator.create(Collections.singletonList("ES256")));
+		defaultOp.ensureCombinationIsAllowed(AddOperator.create(Collections.singletonList("RS256")));
+		defaultOp.ensureCombinationIsAllowed(OneOfOperator.create(Arrays.asList("RS256", "ES256")));
 
-		add = new AddOperator();
-		add.configure(Collections.singletonList("RS256"));
-		defaultOp.ensureCombinationIsAllowed(add);
-
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("RS256", "ES256"));
-		defaultOp.ensureCombinationIsAllowed(oneOf);
-
-		oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("PS256", "PS384", "PS512"));
 		try {
-			defaultOp.ensureCombinationIsAllowed(oneOf);
+			defaultOp.ensureCombinationIsAllowed(OneOfOperator.create(Arrays.asList("PS256", "PS384", "PS512")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with one_of is not allowed: The value of default MUST be among the one_of values", e.getMessage());
 		}
 
 		try {
-			SubsetOfOperator subsetOf = new SubsetOfOperator();
-			subsetOf.configure(Collections.singletonList("RS256"));
-			defaultOp.ensureCombinationIsAllowed(subsetOf);
+			defaultOp.ensureCombinationIsAllowed(SubsetOfOperator.create(Collections.singletonList("RS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("The configured operator value is not an array", e.getMessage());
 		}
 
 		try {
-			SupersetOfOperator supersetOf = new SupersetOfOperator();
-			supersetOf.configure(Collections.singletonList("RS256"));
-			defaultOp.ensureCombinationIsAllowed(supersetOf);
+			defaultOp.ensureCombinationIsAllowed(SupersetOfOperator.create(Collections.singletonList("RS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("The configured operator value is not an array", e.getMessage());
@@ -184,64 +198,42 @@ public class DefaultOperatorTest extends TestCase {
 	public void testCombinationIsAllowed_stringArray()
 		throws PolicyViolationException {
 
-		DefaultOperator defaultOp = new DefaultOperator();
-		defaultOp.configure(Arrays.asList("RS256", "ES256"));
+		DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("RS256", "ES256"));
 
 		try {
-			ValueOperator value = new ValueOperator();
-			value.configure(Arrays.asList("RS256", "ES256"));
-			defaultOp.ensureCombinationIsAllowed(value);
+			defaultOp.ensureCombinationIsAllowed(ValueOperator.create(Arrays.asList("RS256", "ES256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Combination with value is not allowed", e.getMessage());
 		}
 
-		AddOperator add = new AddOperator();
-		add.configure(Collections.singletonList("ES256"));
-		defaultOp.ensureCombinationIsAllowed(add);
+		defaultOp.ensureCombinationIsAllowed(AddOperator.create(Collections.singletonList("ES256")));
+		defaultOp.ensureCombinationIsAllowed(AddOperator.create(Collections.singletonList("RS256")));
+		defaultOp.ensureCombinationIsAllowed(AddOperator.create(Collections.singletonList("PS256")));
 
-		add = new AddOperator();
-		add.configure(Collections.singletonList("RS256"));
-		defaultOp.ensureCombinationIsAllowed(add);
+		defaultOp.ensureCombinationIsAllowed(EssentialOperator.create(true));
+		defaultOp.ensureCombinationIsAllowed(EssentialOperator.create(false));
 
-		add = new AddOperator();
-		add.configure(Collections.singletonList("PS256"));
-		defaultOp.ensureCombinationIsAllowed(add);
-
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(true);
-		defaultOp.ensureCombinationIsAllowed(essential);
-
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("RS256", "ES256"));
 		try {
-			defaultOp.ensureCombinationIsAllowed(oneOf);
+			defaultOp.ensureCombinationIsAllowed(OneOfOperator.create(Arrays.asList("RS256", "ES256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with one_of is not allowed: The value of default MUST be among the one_of values", e.getMessage());
 		}
 
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("RS256", "ES256", "PS256"));
-		defaultOp.ensureCombinationIsAllowed(subsetOf);
+		defaultOp.ensureCombinationIsAllowed(SubsetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256")));
 
-		subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Collections.singletonList("RS256"));
 		try {
-			defaultOp.ensureCombinationIsAllowed(subsetOf);
+			defaultOp.ensureCombinationIsAllowed(SubsetOfOperator.create(Collections.singletonList("RS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with subset_of is not allowed: The values of default MUST be subset of the values of subset_of", e.getMessage());
 		}
 
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Collections.singletonList("RS256"));
-		defaultOp.ensureCombinationIsAllowed(supersetOf);
+		defaultOp.ensureCombinationIsAllowed(SupersetOfOperator.create(Collections.singletonList("RS256")));
 
-		supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Collections.singletonList("PS256"));
 		try {
-			defaultOp.ensureCombinationIsAllowed(supersetOf);
+			defaultOp.ensureCombinationIsAllowed(SupersetOfOperator.create(Collections.singletonList("PS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with superset_of is not allowed: The values of default MUST be a superset of the values of superset_of", e.getMessage());
@@ -251,21 +243,11 @@ public class DefaultOperatorTest extends TestCase {
 	
 	public void testMerge_boolean() throws PolicyViolationException {
 		
-		DefaultOperator o1 = new DefaultOperator();
-		o1.configure(true);
-		
-		DefaultOperator o2 = new DefaultOperator();
-		o2.configure(true);
-
-		DefaultOperator merged = (DefaultOperator) o1.mergeSubordinate(o2);
-		
+		DefaultOperator merged = (DefaultOperator) DefaultOperator.create(true).mergeSubordinate(DefaultOperator.create(true));
 		assertEquals(true, merged.getConfiguredValue());
 		
-		DefaultOperator o3 = new DefaultOperator();
-		o3.configure(false);
-		
 		try {
-			o1.mergeSubordinate(o3);
+			DefaultOperator.create(true).mergeSubordinate(DefaultOperator.create(false));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Subordinate default operator does not match", e.getMessage());
@@ -275,21 +257,11 @@ public class DefaultOperatorTest extends TestCase {
 	
 	public void testMerge_string() throws PolicyViolationException {
 		
-		DefaultOperator o1 = new DefaultOperator();
-		o1.configure("a");
-		
-		DefaultOperator o2 = new DefaultOperator();
-		o2.configure("a");
-
-		DefaultOperator merged = (DefaultOperator) o1.mergeSubordinate(o2);
-
+		DefaultOperator merged = (DefaultOperator) DefaultOperator.create("a").mergeSubordinate(DefaultOperator.create("a"));
 		assertEquals("a", merged.getConfiguredValue());
 		
-		DefaultOperator o3 = new DefaultOperator();
-		o3.configure("b");
-		
 		try {
-			o1.mergeSubordinate(o3);
+			DefaultOperator.create("a").mergeSubordinate(DefaultOperator.create("b"));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Subordinate default operator does not match", e.getMessage());
@@ -299,21 +271,13 @@ public class DefaultOperatorTest extends TestCase {
 	
 	public void testMerge_stringList() throws PolicyViolationException {
 		
-		DefaultOperator o1 = new DefaultOperator();
-		o1.configure(Arrays.asList("a", "b"));
-		
-		DefaultOperator o2 = new DefaultOperator();
-		o2.configure(Arrays.asList("a", "b"));
-
-		DefaultOperator merged = (DefaultOperator) o1.mergeSubordinate(o2);
+		DefaultOperator merged = (DefaultOperator) DefaultOperator.create(Arrays.asList("a", "b"))
+			.mergeSubordinate(DefaultOperator.create(Arrays.asList("a", "b")));
 		
 		assertEquals(Arrays.asList("a", "b"), merged.getConfiguredValue());
 		
-		DefaultOperator o3 = new DefaultOperator();
-		o3.configure(Arrays.asList("c", "d"));
-		
 		try {
-			o1.mergeSubordinate(o3);
+			DefaultOperator.create(Arrays.asList("a", "b")).mergeSubordinate(DefaultOperator.create(Arrays.asList("c", "d")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Subordinate default operator does not match", e.getMessage());

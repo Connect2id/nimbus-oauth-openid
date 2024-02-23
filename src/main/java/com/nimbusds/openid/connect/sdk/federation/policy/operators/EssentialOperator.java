@@ -60,6 +60,22 @@ public class EssentialOperator implements Operator, BooleanConfigurable {
 	
 	
 	public static final OperatorName NAME = new OperatorName("essential");
+
+
+	/**
+	 * Creates a new {@code essential} operator with the specified
+	 * configuration.
+	 *
+	 * @param value {@code true} if the metadata parameter is essential,
+	 *              {@code false} if voluntary.
+	 *
+	 * @return The new operator.
+	 */
+	public static EssentialOperator create(final boolean value) {
+		EssentialOperator essential = new EssentialOperator();
+		essential.configure(value);
+		return essential;
+	}
 	
 	
 	private boolean isEssential = false;

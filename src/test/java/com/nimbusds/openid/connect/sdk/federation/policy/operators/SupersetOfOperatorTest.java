@@ -147,13 +147,8 @@ public class SupersetOfOperatorTest extends TestCase {
 
 	public void testSupersetOf_unsupportedType_boolean() {
 
-		List<String> config = Arrays.asList("ES256", "RS256");
-
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(config);
-
 		try {
-			assertNull(supersetOf.apply(true));
+			assertNull(SupersetOfOperator.create(Arrays.asList("ES256", "RS256")).apply(true));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Unsupported type", e.getMessage());
@@ -163,13 +158,8 @@ public class SupersetOfOperatorTest extends TestCase {
 
 	public void testSupersetOf_unsupportedType_number() {
 
-		List<String> config = Arrays.asList("ES256", "RS256");
-
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(config);
-
 		try {
-			assertNull(supersetOf.apply(3.14));
+			assertNull(SupersetOfOperator.create(Arrays.asList("ES256", "RS256")).apply(3.14));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Unsupported type", e.getMessage());
@@ -206,108 +196,71 @@ public class SupersetOfOperatorTest extends TestCase {
 	public void testEnsureCombinationIsAllowed()
 		throws PolicyViolationException {
 
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Arrays.asList("RS256", "ES256"));
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Arrays.asList("RS256", "ES256"));
 
-		ValueOperator value = new ValueOperator();
-		value.configure(Arrays.asList("RS256", "ES256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(value);
+			supersetOf.ensureCombinationIsAllowed(ValueOperator.create(Arrays.asList("RS256", "ES256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Combination with value is not allowed", e.getMessage());
 		}
 
-		AddOperator add = new AddOperator();
-		add.configure(Arrays.asList("RS256", "ES256"));
-		supersetOf.ensureCombinationIsAllowed(add);
+		supersetOf.ensureCombinationIsAllowed(AddOperator.create(Arrays.asList("RS256", "ES256")));
+		supersetOf.ensureCombinationIsAllowed(AddOperator.create(Arrays.asList("RS256", "ES256", "PS256")));
 
-		add = new AddOperator();
-		add.configure(Arrays.asList("RS256", "ES256", "PS256"));
-		supersetOf.ensureCombinationIsAllowed(add);
-
-		add = new AddOperator();
-		add.configure(Arrays.asList("RS256", "PS256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(add);
+			supersetOf.ensureCombinationIsAllowed(AddOperator.create(Arrays.asList("RS256", "PS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with add is not allowed: The values of add MUST be a superset of the values of superset_of", e.getMessage());
 		}
 
-		add = new AddOperator();
-		add.configure(Collections.singletonList("RS256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(add);
+			supersetOf.ensureCombinationIsAllowed(AddOperator.create(Collections.singletonList("RS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with add is not allowed: The values of add MUST be a superset of the values of superset_of", e.getMessage());
 		}
 
-		DefaultOperator defaultOp = new DefaultOperator();
-		defaultOp.configure(Arrays.asList("RS256", "ES256"));
-		supersetOf.ensureCombinationIsAllowed(defaultOp);
+		supersetOf.ensureCombinationIsAllowed(DefaultOperator.create(Arrays.asList("RS256", "ES256")));
+		supersetOf.ensureCombinationIsAllowed(DefaultOperator.create(Arrays.asList("RS256", "ES256", "PS256")));
 
-		defaultOp = new DefaultOperator();
-		defaultOp.configure(Arrays.asList("RS256", "ES256", "PS256"));
-		supersetOf.ensureCombinationIsAllowed(defaultOp);
-
-		defaultOp = new DefaultOperator();
-		defaultOp.configure(Arrays.asList("RS256", "PS256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(defaultOp);
+			supersetOf.ensureCombinationIsAllowed(DefaultOperator.create(Arrays.asList("RS256", "PS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with default is not allowed: The values of default MUST be a superset of the values of superset_of", e.getMessage());
 		}
 
-		defaultOp = new DefaultOperator();
-		defaultOp.configure(Collections.singletonList("RS256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(defaultOp);
+			supersetOf.ensureCombinationIsAllowed(DefaultOperator.create(Collections.singletonList("RS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with default is not allowed: The values of default MUST be a superset of the values of superset_of", e.getMessage());
 		}
 
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(true);
-		supersetOf.ensureCombinationIsAllowed(essential);
+		supersetOf.ensureCombinationIsAllowed(EssentialOperator.create(true));
+		supersetOf.ensureCombinationIsAllowed(EssentialOperator.create(false));
 
-		essential = new EssentialOperator();
-		essential.configure(false);
-		supersetOf.ensureCombinationIsAllowed(essential);
-
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("RS256", "ES256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(oneOf);
+			supersetOf.ensureCombinationIsAllowed(OneOfOperator.create(Arrays.asList("RS256", "ES256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Combination with one_of is not allowed", e.getMessage());
 		}
 
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("RS256", "ES256"));
-		supersetOf.ensureCombinationIsAllowed(subsetOf);
+		supersetOf.ensureCombinationIsAllowed(SubsetOfOperator.create(Arrays.asList("RS256", "ES256")));
+		supersetOf.ensureCombinationIsAllowed(SubsetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256")));
 
-		subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("RS256", "ES256", "PS256"));
-		supersetOf.ensureCombinationIsAllowed(subsetOf);
-
-		subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("RS256", "PS256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(subsetOf);
+			supersetOf.ensureCombinationIsAllowed(SubsetOfOperator.create(Arrays.asList("RS256", "PS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with subset_of is not allowed: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
 		}
 
-		subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Collections.singletonList("RS256"));
 		try {
-			supersetOf.ensureCombinationIsAllowed(subsetOf);
+			supersetOf.ensureCombinationIsAllowed(SubsetOfOperator.create(Collections.singletonList("RS256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with subset_of is not allowed: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());

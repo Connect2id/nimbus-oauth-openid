@@ -24,6 +24,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolati
 
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Set;
 
 
@@ -58,6 +59,21 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 	
 	
 	public static final OperatorName NAME = new OperatorName("one_of");
+
+
+	/**
+	 * Creates a new {@code one_of} operator with the specified
+	 * configuration.
+	 *
+	 * @param value The configured value. Must not be {@code null}.
+	 *
+	 * @return The new operator.
+	 */
+	public static OneOfOperator create(final List<String> value) {
+		OneOfOperator oneOf = new OneOfOperator();
+		oneOf.configure(value);
+		return oneOf;
+	}
 	
 	
 	@Override

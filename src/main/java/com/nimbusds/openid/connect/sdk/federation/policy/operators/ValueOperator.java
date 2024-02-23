@@ -59,6 +59,22 @@ public class ValueOperator implements Operator, GenericConfigurable {
 	
 	
 	public static final OperatorName NAME = new OperatorName("value");
+
+
+	/**
+	 * Creates a new {@code value} operator with the specified
+	 * configuration.
+	 *
+	 * @param value The configured value, {@code null} to remove the
+	 *              metadata parameter.
+	 *
+	 * @return The new operator.
+	 */
+	public static ValueOperator create(final Object value) {
+		ValueOperator valueOp = new ValueOperator();
+		valueOp.configure(value);
+		return valueOp;
+	}
 	
 	
 	private Object config;

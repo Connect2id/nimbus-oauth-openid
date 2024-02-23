@@ -55,13 +55,31 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
+	public void testStringListParam_staticCreate()
+		throws PolicyViolationException {
+
+		List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
+
+		AddOperator add = AddOperator.create(config);
+		assertEquals(new OperatorName("add"), add.getOperatorName());
+
+		assertEquals(add.getOperatorName().getValue(), add.toJSONObjectEntry().getKey());
+		assertEquals(config, add.toJSONObjectEntry().getValue());
+
+		assertEquals(config, add.apply(null));
+		assertEquals(config, add.apply(Collections.<String>emptyList()));
+		assertEquals(Arrays.asList("support@example.com", config.get(0), config.get(1)), add.apply(Collections.singletonList("support@example.com")));
+		assertEquals(Arrays.asList("admin@example.com", "support@example.com", config.get(0), config.get(1)), add.apply(Arrays.asList("admin@example.com", "support@example.com")));
+
+		// Must not add value already present
+		assertEquals(config, add.apply(Collections.singletonList("support@federation.example.com")));
+	}
+
+
 	public void testResultImmutable()
 		throws PolicyViolationException {
 
-		AddOperator add = new AddOperator();
-		add.configure(Collections.singletonList("c"));
-
-		List<String> result = (List<String>)add.apply(Arrays.asList("a", "b"));
+		List<String> result = (List<String>)AddOperator.create(Collections.singletonList("c")).apply(Arrays.asList("a", "b"));
 
 		try {
 			result.add("d");
@@ -126,24 +144,20 @@ public class AddOperatorTest extends TestCase {
 	public void testCombinationIsAllowed()
 		throws PolicyViolationException {
 
-		AddOperator add = new AddOperator();
-		add.configure(Arrays.asList("support@example.com", "admin@example.com"));
+		AddOperator add = AddOperator.create(Arrays.asList("support@example.com", "admin@example.com"));
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure("webmaster@example.com");
 		add.ensureCombinationIsAllowed(defaultOp);
 
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(true);
+		EssentialOperator essential = EssentialOperator.create(true);
 		add.ensureCombinationIsAllowed(essential);
 
-		essential = new EssentialOperator();
-		essential.configure(false);
+		essential = EssentialOperator.create(false);
 		add.ensureCombinationIsAllowed(essential);
 
 		try {
-			OneOfOperator oneOf = new OneOfOperator();
-			oneOf.configure(Arrays.asList("RS256", "ES256"));
+			OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("RS256", "ES256"));
 			add.ensureCombinationIsAllowed(oneOf);
 			fail();
 		} catch (PolicyViolationException e) {
@@ -151,13 +165,11 @@ public class AddOperatorTest extends TestCase {
 		}
 
 		// subset_of check
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("support@example.com", "admin@example.com", "webmaster@example.com"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("support@example.com", "admin@example.com", "webmaster@example.com"));
 		add.ensureCombinationIsAllowed(subsetOf);
 
 		// subset_of check fails
-		subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Collections.singletonList("support@example.com"));
+		subsetOf = SubsetOfOperator.create(Collections.singletonList("support@example.com"));
 		try {
 			add.ensureCombinationIsAllowed(subsetOf);
 			fail();
@@ -166,12 +178,10 @@ public class AddOperatorTest extends TestCase {
 		}
 
 		// superset_of check
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Collections.singletonList("support@example.com"));
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("support@example.com"));
 		add.ensureCombinationIsAllowed(supersetOf);
 
-		supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Collections.singletonList("webmaster@example.com"));
+		supersetOf = SupersetOfOperator.create(Collections.singletonList("webmaster@example.com"));
 		try {
 			add.ensureCombinationIsAllowed(supersetOf);
 			fail();
@@ -184,11 +194,9 @@ public class AddOperatorTest extends TestCase {
 	public void testMerge_singletonStringList_singletonStringList()
 		throws PolicyViolationException {
 		
-		AddOperator o1 = new AddOperator();
-		o1.configure(Collections.singletonList("a"));
+		AddOperator o1 = AddOperator.create(Collections.singletonList("a"));
 		
-		AddOperator o2 = new AddOperator();
-		o2.configure(Collections.singletonList("b"));
+		AddOperator o2 = AddOperator.create(Collections.singletonList("b"));
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 		
@@ -198,11 +206,9 @@ public class AddOperatorTest extends TestCase {
 	
 	public void testMerge_singletonStringList_stringList() throws PolicyViolationException {
 		
-		AddOperator o1 = new AddOperator();
-		o1.configure(Collections.singletonList("a"));
+		AddOperator o1 = AddOperator.create(Collections.singletonList("a"));
 		
-		AddOperator o2 = new AddOperator();
-		o2.configure(Arrays.asList("b", "c"));
+		AddOperator o2 = AddOperator.create(Arrays.asList("b", "c"));
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 		
@@ -212,11 +218,9 @@ public class AddOperatorTest extends TestCase {
 	
 	public void testMerge_stringList_stringList() throws PolicyViolationException {
 		
-		AddOperator o1 = new AddOperator();
-		o1.configure(Arrays.asList("a", "b"));
+		AddOperator o1 = AddOperator.create(Arrays.asList("a", "b"));
 		
-		AddOperator o2 = new AddOperator();
-		o2.configure(Arrays.asList("c", "d"));
+		AddOperator o2 = AddOperator.create(Arrays.asList("c", "d"));
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 		
@@ -226,11 +230,9 @@ public class AddOperatorTest extends TestCase {
 
 	public void testMerge_stringList_stringList_noDuplicates() throws PolicyViolationException {
 
-		AddOperator o1 = new AddOperator();
-		o1.configure(Arrays.asList("a", "b"));
+		AddOperator o1 = AddOperator.create(Arrays.asList("a", "b"));
 
-		AddOperator o2 = new AddOperator();
-		o2.configure(Arrays.asList("b", "c"));
+		AddOperator o2 = AddOperator.create(Arrays.asList("b", "c"));
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 

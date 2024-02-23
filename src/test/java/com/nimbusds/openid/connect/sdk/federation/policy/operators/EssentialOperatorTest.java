@@ -64,9 +64,8 @@ public class EssentialOperatorTest extends TestCase {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
 
-			EssentialOperator essential = new EssentialOperator();
+			EssentialOperator essential = EssentialOperator.create(isEssential);
 			assertEquals(new OperatorName("essential"), essential.getOperatorName());
-			essential.configure(isEssential);
 
 			assertEquals(essential.getOperatorName().getValue(), essential.toJSONObjectEntry().getKey());
 			assertEquals(isEssential, essential.toJSONObjectEntry().getValue());
@@ -81,9 +80,8 @@ public class EssentialOperatorTest extends TestCase {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
 
-			EssentialOperator essential = new EssentialOperator();
+			EssentialOperator essential = EssentialOperator.create(isEssential);
 			assertEquals(new OperatorName("essential"), essential.getOperatorName());
-			essential.configure(isEssential);
 
 			assertEquals(essential.getOperatorName().getValue(), essential.toJSONObjectEntry().getKey());
 			assertEquals(isEssential, essential.toJSONObjectEntry().getValue());
@@ -97,9 +95,8 @@ public class EssentialOperatorTest extends TestCase {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
 
-			EssentialOperator essential = new EssentialOperator();
+			EssentialOperator essential = EssentialOperator.create(isEssential);
 			assertEquals(new OperatorName("essential"), essential.getOperatorName());
-			essential.configure(isEssential);
 
 			assertEquals(essential.getOperatorName().getValue(), essential.toJSONObjectEntry().getKey());
 			assertEquals(isEssential, essential.toJSONObjectEntry().getValue());
@@ -122,12 +119,8 @@ public class EssentialOperatorTest extends TestCase {
 	
 	public void testMerge_true_true() throws PolicyViolationException {
 		
-		EssentialOperator o1 = new EssentialOperator();
-		o1.configure(true);
-		EssentialOperator o2 = new EssentialOperator();
-		o2.configure(true);
-
-		EssentialOperator merged = (EssentialOperator) o1.mergeSubordinate(o2);
+		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(true)
+			.mergeSubordinate(EssentialOperator.create(true));
 
                 assertTrue(merged.getConfiguredBoolean());
 	}
@@ -135,12 +128,8 @@ public class EssentialOperatorTest extends TestCase {
 	
 	public void testMerge_false_false() throws PolicyViolationException {
 		
-		EssentialOperator o1 = new EssentialOperator();
-		o1.configure(false);
-		EssentialOperator o2 = new EssentialOperator();
-		o2.configure(false);
-
-		EssentialOperator merged = (EssentialOperator) o1.mergeSubordinate(o2);
+		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(false)
+			.mergeSubordinate(EssentialOperator.create(false));
 		
 		assertFalse(merged.getConfiguredBoolean());
 	}
@@ -148,12 +137,8 @@ public class EssentialOperatorTest extends TestCase {
 
 	public void testMerge_false_true() throws PolicyViolationException {
 
-		EssentialOperator o1 = new EssentialOperator();
-		o1.configure(false);
-		EssentialOperator o2 = new EssentialOperator();
-		o2.configure(true);
-
-		EssentialOperator merged = (EssentialOperator) o1.mergeSubordinate(o2);
+		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(false)
+			.mergeSubordinate(EssentialOperator.create(true));
 
 		assertTrue(merged.getConfiguredBoolean());
 	}
@@ -161,13 +146,9 @@ public class EssentialOperatorTest extends TestCase {
 	
 	public void testMerge_true_false() {
 		
-		EssentialOperator o1 = new EssentialOperator();
-		o1.configure(true);
-		EssentialOperator o2 = new EssentialOperator();
-		o2.configure(false);
-		
 		try {
-			o1.mergeSubordinate(o2);
+			EssentialOperator.create(true)
+				.mergeSubordinate(EssentialOperator.create(false));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Subordinate essential operator must not change the metadata parameter to voluntary", e.getMessage());
