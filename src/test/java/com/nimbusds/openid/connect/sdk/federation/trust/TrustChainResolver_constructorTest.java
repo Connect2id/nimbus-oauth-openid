@@ -25,7 +25,7 @@ import com.nimbusds.oauth2.sdk.http.ApacheHTTPClient;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
 import junit.framework.TestCase;
 
 import java.net.URI;

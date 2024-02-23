@@ -31,8 +31,8 @@ import com.nimbusds.oauth2.sdk.util.ListUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
-import com.nimbusds.openid.connect.sdk.federation.policy.MetadataPolicy;
-import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import net.jcip.annotations.Immutable;
 
 import java.security.ProviderException;

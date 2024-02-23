@@ -18,13 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
@@ -36,10 +29,16 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.entities.FederationEntityMetadata;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.EntityIDConstraint;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.ExactMatchEntityIDConstraint;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.EntityIDConstraint;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.ExactMatchEntityIDConstraint;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import junit.framework.TestCase;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
 
 public class TrustChainResolver_withIntermediateTest extends TestCase {

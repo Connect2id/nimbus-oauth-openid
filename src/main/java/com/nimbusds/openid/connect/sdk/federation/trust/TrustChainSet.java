@@ -18,10 +18,10 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
-import java.util.HashSet;
-
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+
+import java.util.HashSet;
 
 
 /**

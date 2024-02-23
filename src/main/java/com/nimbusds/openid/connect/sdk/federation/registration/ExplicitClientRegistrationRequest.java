@@ -18,10 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.registration;
 
 
-import java.net.URI;
-
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.AbstractRequest;
@@ -30,6 +26,9 @@ import com.nimbusds.oauth2.sdk.SerializeException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
+import net.jcip.annotations.Immutable;
+
+import java.net.URI;
 
 
 /**
@@ -38,7 +37,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 9.2.
+ *     <li>OpenID Federation 1.0, section 9.2.
  * </ul>
  */
 @Immutable
@@ -111,7 +110,7 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_JOSE);
 		
-		String jwtString = httpRequest.getQuery();
+		String jwtString = httpRequest.getBody();
 		if (StringUtils.isBlank(jwtString)) {
 			throw new ParseException("Missing entity body");
 		}

@@ -18,15 +18,15 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
-import java.util.*;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+
+import java.util.*;
 
 
 /**
@@ -35,7 +35,7 @@ import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainCo
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 9.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 public class TrustChainResolver {

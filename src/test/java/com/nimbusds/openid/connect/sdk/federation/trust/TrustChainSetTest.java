@@ -18,21 +18,20 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
+import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.EntityIDConstraint;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.ExactMatchEntityIDConstraint;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import junit.framework.TestCase;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static com.nimbusds.openid.connect.sdk.federation.trust.TrustChainTest.*;
-
-import junit.framework.TestCase;
-
-import com.nimbusds.jose.JOSEException;
-import com.nimbusds.oauth2.sdk.id.Issuer;
-import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
-import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.EntityIDConstraint;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.ExactMatchEntityIDConstraint;
-import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainConstraints;
 
 
 public class TrustChainSetTest extends TestCase {

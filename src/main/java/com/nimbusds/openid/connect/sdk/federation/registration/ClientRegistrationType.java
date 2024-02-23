@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 
 
 /**
- * OpenID Connect Federation 1.0 client registration type.
+ * OpenID Federation 1.0 client registration type.
  */
 @Immutable
 public final class ClientRegistrationType extends Identifier {

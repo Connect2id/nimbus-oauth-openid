@@ -18,15 +18,14 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import net.jcip.annotations.NotThreadSafe;
-
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
+import net.jcip.annotations.NotThreadSafe;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 /**

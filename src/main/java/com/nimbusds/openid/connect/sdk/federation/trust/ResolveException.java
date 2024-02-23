@@ -18,11 +18,11 @@
 package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
-import java.util.Collections;
-import java.util.List;
-
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.GeneralException;
+
+import java.util.Collections;
+import java.util.List;
 
 
 /**
