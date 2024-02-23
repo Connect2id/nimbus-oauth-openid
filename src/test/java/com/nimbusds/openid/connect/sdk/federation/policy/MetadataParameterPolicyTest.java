@@ -39,8 +39,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 	public void testConstructor_1() throws PolicyViolationException {
 		
 		String name = "scope";
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("openid", "eduperson", "phone"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "eduperson", "phone"));
 		
 		MetadataParameterPolicy policy = new MetadataParameterPolicy(name, subsetOf);
 		
@@ -62,10 +61,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	public void testConstructor_2() throws PolicyViolationException {
 
 		String name = "scope";
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(true);
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Collections.singletonList("openid"));
+		EssentialOperator essential = EssentialOperator.create(true);
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("openid"));
 		List<Operator> operators = Arrays.asList((Operator)essential, supersetOf);
 
 		MetadataParameterPolicy policy = new MetadataParameterPolicy(name, operators);
@@ -101,10 +98,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 
 	public void testConstructor_illegalCombination() {
 
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("RS256", "ES256"));
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Collections.singletonList("openid"));
+		OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("RS256", "ES256"));
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("openid"));
 		List<Operator> operators = Arrays.asList((Operator)oneOf, supersetOf);
 
 		try {
@@ -183,12 +178,11 @@ public class MetadataParameterPolicyTest extends TestCase {
 	public void testEssentialOperator_voluntary_ignoreOpsWhenMetadataParameterIsMissing()
 		throws PolicyViolationException {
 
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(false); // explicit voluntary
+		// explicit voluntary
+		final EssentialOperator essential = EssentialOperator.create(false);
 
 		// one_of
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("a", "b"));
+		OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("a", "b"));
 		MetadataParameterPolicy policy = new MetadataParameterPolicy(
 			"some_param",
 			Arrays.asList((Operator)essential, (Operator)oneOf)
@@ -196,8 +190,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		assertNull(policy.apply(null));
 
 		// superset_of
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Arrays.asList("a", "b"));
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Arrays.asList("a", "b"));
 		policy = new MetadataParameterPolicy(
 			"some_param",
 			Arrays.asList((Operator)essential, (Operator)supersetOf)
@@ -205,8 +198,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		assertNull(policy.apply(null));
 
 		// subset_of
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("a", "b"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("a", "b"));
 		policy = new MetadataParameterPolicy(
 			"some_param",
 			Arrays.asList((Operator)essential, (Operator)subsetOf)
@@ -219,8 +211,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		throws PolicyViolationException {
 
 		// one_of
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("a", "b"));
+		OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("a", "b"));
 		MetadataParameterPolicy policyEntry = new MetadataParameterPolicy(
 			"some_param",
 			Collections.singletonList((Operator) oneOf)
@@ -228,8 +219,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		assertNull(policyEntry.apply(null));
 
 		// superset_of
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Arrays.asList("a", "b"));
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Arrays.asList("a", "b"));
 		policyEntry = new MetadataParameterPolicy(
 			"some_param",
 			Collections.singletonList((Operator) supersetOf)
@@ -237,8 +227,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		assertNull(policyEntry.apply(null));
 
 		// subset_of
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("a", "b"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("a", "b"));
 		policyEntry = new MetadataParameterPolicy(
 			"some_param",
 			Collections.singletonList((Operator) subsetOf)
@@ -249,11 +238,9 @@ public class MetadataParameterPolicyTest extends TestCase {
 
 	public void testCombination_default_essential() throws PolicyViolationException {
 
-		DefaultOperator defaultOp = new DefaultOperator();
-		defaultOp.configure("a");
+		DefaultOperator defaultOp = DefaultOperator.create("a");
 
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(true);
+		EssentialOperator essential = EssentialOperator.create(true);
 
 		MetadataParameterPolicy policyEntry = new MetadataParameterPolicy(
 			"some_param",
@@ -269,12 +256,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 	public void testPolicyViolationException_essential_subsetOfRemovingParameter() throws PolicyViolationException {
 
 		// essential
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(true);
+		EssentialOperator essential = EssentialOperator.create(true);
 
 		// subset_of
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("a", "b"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("a", "b"));
 
 		MetadataParameterPolicy policyEntry = new MetadataParameterPolicy(
 			"some_param",

@@ -56,8 +56,7 @@ public class MetadataPolicyTest extends TestCase {
 
 		// Construct
 		String nameIDTokenJWSAlg = "id_token_signing_alg";
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList("RS256", "RS384", "RS512"));
+		OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("RS256", "RS384", "RS512"));
 		MetadataParameterPolicy idTokenJWSAlgPolicy = new MetadataParameterPolicy(nameIDTokenJWSAlg, Collections.<Operator>singletonList(oneOf));
 
 		MetadataPolicy metadataPolicy = new MetadataPolicy(Collections.singleton(idTokenJWSAlgPolicy));
@@ -98,30 +97,24 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 		
 		// Policy for the scope values
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(Arrays.asList("openid", "eduperson", "phone"));
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(Collections.singletonList("openid"));
-		DefaultOperator defaultOp = new DefaultOperator();
-		defaultOp.configure(Arrays.asList("openid", "eduperson"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "eduperson", "phone"));
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("openid"));
+		DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("openid", "eduperson"));
 		
 		MetadataParameterPolicy scopesPolicy = new MetadataParameterPolicy("scopes", Arrays.asList((Operator) subsetOf, supersetOf, defaultOp));
 		
 		// Policy for the ID token JWS algs
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(Arrays.asList(JWSAlgorithm.ES256.getName(), JWSAlgorithm.ES384.getName(), JWSAlgorithm.ES512.getName()));
+		OneOfOperator oneOf = OneOfOperator.create(Arrays.asList(JWSAlgorithm.ES256.getName(), JWSAlgorithm.ES384.getName(), JWSAlgorithm.ES512.getName()));
 
 		MetadataParameterPolicy idTokenJWSAlgPolicy = new MetadataParameterPolicy("id_token_signed_response_alg", oneOf);
 
 		// Policy for the contacts
-		AddOperator addOp = new AddOperator();
-		addOp.configure(Collections.singletonList("helpdesk@federation.example.org"));
+		AddOperator addOp = AddOperator.create(Collections.singletonList("helpdesk@federation.example.org"));
 		
 		MetadataParameterPolicy contactsPolicy = new MetadataParameterPolicy("contacts", addOp);
 		
 		// Policy for the application type
-		ValueOperator valueOp = new ValueOperator();
-		valueOp.configure(ApplicationType.WEB.toString());
+		ValueOperator valueOp = ValueOperator.create(ApplicationType.WEB.toString());
 
 		MetadataParameterPolicy appTypePolicy = new MetadataParameterPolicy("application_type", valueOp);
 
@@ -243,8 +236,7 @@ public class MetadataPolicyTest extends TestCase {
 	
 	public void testApply() throws PolicyViolationException {
 
-		DefaultOperator defaultOp = new DefaultOperator();
-		defaultOp.configure(URI.create("https://example.com/policy.html").toString());
+		DefaultOperator defaultOp = DefaultOperator.create(URI.create("https://example.com/policy.html").toString());
 		MetadataParameterPolicy policyURIPolicy = new MetadataParameterPolicy("policy_uri", defaultOp);
 
 		MetadataPolicy rpPolicy = new MetadataPolicy(Collections.singleton(policyURIPolicy));
