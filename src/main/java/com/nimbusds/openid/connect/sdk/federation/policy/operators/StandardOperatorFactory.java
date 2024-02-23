@@ -23,7 +23,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 
 
 /**
- * The default policy operator factory.
+ * The standard policy operator factory.
  *
  * <p>Supports all standard OpenID Federation 1.0 policy operators:
  *
@@ -46,7 +46,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public class DefaultOperatorFactory implements OperatorFactory {
+public class StandardOperatorFactory implements OperatorFactory {
 	
 	
 	@Override

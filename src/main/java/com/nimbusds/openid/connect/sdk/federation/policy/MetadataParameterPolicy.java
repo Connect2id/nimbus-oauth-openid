@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.framework.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.operators.DefaultOperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.operators.StandardOperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.operators.StandardOperators;
 import net.jcip.annotations.Immutable;
@@ -51,7 +51,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	/**
 	 * The default operator factory.
 	 */
-	public final static OperatorFactory DEFAULT_OPERATOR_FACTORY = new DefaultOperatorFactory();
+	public final static OperatorFactory DEFAULT_OPERATOR_FACTORY = new StandardOperatorFactory();
 	
 	
 	/**

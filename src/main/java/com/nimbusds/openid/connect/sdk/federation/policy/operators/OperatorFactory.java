@@ -26,7 +26,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.framework.OperatorName;
  * Policy operator factory.
  *
  * <p>To support non-standard metadata parameter policy operators override
- * {@link DefaultOperatorFactory#createForName}.
+ * {@link StandardOperatorFactory#createForName}.
  *
  * <p>Related specifications:
  *
