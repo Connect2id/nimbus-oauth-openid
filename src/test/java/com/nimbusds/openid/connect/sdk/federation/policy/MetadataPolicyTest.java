@@ -251,6 +251,87 @@ public class MetadataPolicyTest extends TestCase {
 		
 		assertEquals(expectedOut, rpPolicy.apply(rpMetadata.toJSONObject()));
 	}
+
+
+	// https://openid.bitbucket.io/connect/openid-federation-1_0.html#section-6.1.8
+	public void testApply_example() throws ParseException, PolicyViolationException {
+
+		String federationRpPolicyJSON =
+			"{" +
+			"    \"id_token_signed_response_alg\": {" +
+			"      \"one_of\": [" +
+			"        \"ES256\"," +
+			"        \"ES384\"" +
+			"      ]," +
+			"      \"default\": \"ES256\"" +
+			"    }," +
+			"    \"response_types\": {" +
+			"      \"subset_of\": [" +
+			"        \"code\"," +
+			"        \"code id_token\"" +
+			"      ]" +
+			"    }" +
+			"}";
+
+		String orgRpPolicyJSON =
+			"{" +
+			"      \"contacts\": {" +
+			"        \"add\": [\"helpdesk@example.com\"]" +
+			"      }," +
+			"      \"logo_uri\": {" +
+			"        \"one_of\": [" +
+			"          \"https://example.com/logo_small.svg\"," +
+			"          \"https://example.com/logo_big.svg\"" +
+			"        ]," +
+			"        \"default\": \"https://example.com/logo_small.svg\"" +
+			"      }" +
+			"}";
+
+		MetadataPolicy federationRpPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
+		assertEquals(JSONObjectUtils.parse(federationRpPolicyJSON), federationRpPolicy.toJSONObject());
+
+		MetadataPolicy orgRpPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
+		assertEquals(JSONObjectUtils.parse(orgRpPolicyJSON), orgRpPolicy.toJSONObject());
+
+		MetadataPolicy combinedPolicy = federationRpPolicy.combineSubordinate(orgRpPolicy);
+
+		String rpMetadataJSON =
+			"{" +
+			"    \"contacts\": [" +
+			"      \"rp_admins@cs.example.com\"" +
+			"    ]," +
+			"    \"redirect_uris\": [" +
+			"      \"https://cs.example.com/rp1\"" +
+			"    ]," +
+			"    \"response_types\": [" +
+			"      \"code\"" +
+			"    ]" +
+			"}";
+
+		JSONObject rpMetadata = JSONObjectUtils.parse(rpMetadataJSON);
+
+		String expectedResolvedRpMetadataJSON =
+			"{" +
+			"    \"contacts\": [" +
+			"      \"rp_admins@cs.example.com\"," +
+			"      \"helpdesk@example.com\"" +
+			"    ]," +
+			"    \"logo_uri\": \"https://example.com/logo_small.svg\"," +
+//			"    \"policy_uri\": \"https://example.com/policy.html\"," +
+//			"    \"tos_uri\": \"https://example.com/tos.html\"," +
+			"    \"id_token_signed_response_alg\": \"ES256\"," +
+			"    \"response_types\": [" +
+			"      \"code\"" +
+			"    ]," +
+			"    \"redirect_uris\": [" +
+			"      \"https://cs.example.com/rp1\"" +
+			"    ]" +
+			"}";
+
+		JSONObject expectedResolvedRpMetadata = JSONObjectUtils.parse(expectedResolvedRpMetadataJSON);
+
+		assertEquals(expectedResolvedRpMetadata, combinedPolicy.apply(rpMetadata));
+	}
 	
 
 	// TODO example needs fixing - contacts - add MUST be an array!

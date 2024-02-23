@@ -146,44 +146,34 @@ public class AddOperatorTest extends TestCase {
 
 		AddOperator add = AddOperator.create(Arrays.asList("support@example.com", "admin@example.com"));
 
-		DefaultOperator defaultOp = new DefaultOperator();
-		defaultOp.configure("webmaster@example.com");
-		add.ensureCombinationIsAllowed(defaultOp);
+		add.ensureCombinationIsAllowed(DefaultOperator.create("webmaster@example.com"));
 
-		EssentialOperator essential = EssentialOperator.create(true);
-		add.ensureCombinationIsAllowed(essential);
-
-		essential = EssentialOperator.create(false);
-		add.ensureCombinationIsAllowed(essential);
+		add.ensureCombinationIsAllowed(EssentialOperator.create(true));
+		add.ensureCombinationIsAllowed(EssentialOperator.create(false));
 
 		try {
-			OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("RS256", "ES256"));
-			add.ensureCombinationIsAllowed(oneOf);
+			add.ensureCombinationIsAllowed(OneOfOperator.create(Arrays.asList("RS256", "ES256")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Combination with one_of is not allowed", e.getMessage());
 		}
 
 		// subset_of check
-		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("support@example.com", "admin@example.com", "webmaster@example.com"));
-		add.ensureCombinationIsAllowed(subsetOf);
+		add.ensureCombinationIsAllowed(SubsetOfOperator.create(Arrays.asList("support@example.com", "admin@example.com", "webmaster@example.com")));
 
 		// subset_of check fails
-		subsetOf = SubsetOfOperator.create(Collections.singletonList("support@example.com"));
 		try {
-			add.ensureCombinationIsAllowed(subsetOf);
+			add.ensureCombinationIsAllowed(SubsetOfOperator.create(Collections.singletonList("support@example.com")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with subset_of is not allowed: The values of add must be a subset of the values of subset_of", e.getMessage());
 		}
 
 		// superset_of check
-		SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("support@example.com"));
-		add.ensureCombinationIsAllowed(supersetOf);
+		add.ensureCombinationIsAllowed(SupersetOfOperator.create(Collections.singletonList("support@example.com")));
 
-		supersetOf = SupersetOfOperator.create(Collections.singletonList("webmaster@example.com"));
 		try {
-			add.ensureCombinationIsAllowed(supersetOf);
+			add.ensureCombinationIsAllowed(SupersetOfOperator.create(Collections.singletonList("webmaster@example.com")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("This combination with subset_of is not allowed: The values of add must be a superset of the values of superset_of", e.getMessage());

@@ -30,7 +30,8 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	// https://openid.net/specs/openid-connect-federation-1_0.html#rfc.section.4.1.3.1
 	public void testExample() throws ParseException, PolicyViolationException {
 	
-		String federationRpPolicyJSON = "{" +
+		String federationRpPolicyJSON =
+			"{" +
 			"  \"scopes\": {" +
 			"    \"subset_of\": [" +
 			"      \"openid\"," +
