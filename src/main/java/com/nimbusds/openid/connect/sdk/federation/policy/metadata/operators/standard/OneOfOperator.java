@@ -131,7 +131,7 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 	public Object apply(final Object value)
 		throws PolicyViolationException {
 
-		Utils.ensureOperatorIsConfigured(configType);
+		Utils.ensureOperatorIsConfigured(config);
 
 		if (value == null) {
 			return null;

@@ -21,7 +21,6 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.ConfigurationType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.JSONArrayConfigurable;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util.Utils;
 
@@ -40,15 +39,8 @@ abstract class AbstractSetBasedOperator implements Operator, JSONArrayConfigurab
 	protected Set<?> config;
 	
 	
-	/**
-	 * The configuration type.
-	 */
-	protected ConfigurationType configType;
-	
-	
 	@Override
 	public void configure(final List<?> value) {
-		configType = ConfigurationType.STRING_ARRAY;
 		config = Collections.unmodifiableSet(new LinkedHashSet<>(value));
 	}
 	
@@ -67,7 +59,7 @@ abstract class AbstractSetBasedOperator implements Operator, JSONArrayConfigurab
 
 	@Override
 	public Map.Entry<String, Object> toJSONObjectEntry() {
-		Utils.ensureOperatorIsConfigured(configType);
+		Utils.ensureOperatorIsConfigured(config);
 		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredJSONArray());
 	}
 	

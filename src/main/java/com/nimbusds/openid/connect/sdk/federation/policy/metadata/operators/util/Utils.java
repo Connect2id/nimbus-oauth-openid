@@ -21,7 +21,6 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.uti
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.ConfigurationType;
 
 import java.util.Collection;
 import java.util.List;
@@ -42,20 +41,6 @@ public class Utils {
 	 */
 	public static void ensureOperatorIsConfigured(final Object configValue) {
 		if (configValue == null) {
-			throw new IllegalStateException("The operator must be configured");
-		}
-	}
-
-
-	/**
-	 * Throws an {@link IllegalStateException} if the operator is not
-	 * configured.
-	 *
-	 * @param configType The configuration type, {@code null} if the
-	 *                   operator is not configured.
-	 */
-	public static void ensureOperatorIsConfigured(final ConfigurationType configType) {
-		if (configType == null) {
 			throw new IllegalStateException("The operator must be configured");
 		}
 	}

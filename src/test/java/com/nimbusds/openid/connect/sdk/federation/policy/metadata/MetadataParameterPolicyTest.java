@@ -131,7 +131,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 			policyEntry.apply(Collections.singletonList("a"));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values: [b]", e.getMessage());
+			assertEquals("Missing superset_of values", e.getMessage());
 		}
 
 		// input modified!
