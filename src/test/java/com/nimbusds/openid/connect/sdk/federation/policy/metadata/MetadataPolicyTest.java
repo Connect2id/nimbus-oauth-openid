@@ -159,12 +159,12 @@ public class MetadataPolicyTest extends TestCase {
 			if (op instanceof SubsetOfOperator) {
 				
 				SubsetOfOperator subsetOf = (SubsetOfOperator)op;
-				assertEquals(Arrays.asList("openid", "eduperson", "phone"), subsetOf.getConfiguredStringList());
+				assertEquals(Arrays.asList("openid", "eduperson", "phone"), subsetOf.getConfiguredJSONArray());
 				
 			} else if (op instanceof SupersetOfOperator) {
 				
 				SupersetOfOperator supersetOf = (SupersetOfOperator)op;
-				assertEquals(Collections.singletonList("openid"), supersetOf.getConfiguredStringList());
+				assertEquals(Collections.singletonList("openid"), supersetOf.getConfiguredJSONArray());
 				
 			} else if (op instanceof DefaultOperator) {
 				
@@ -182,7 +182,7 @@ public class MetadataPolicyTest extends TestCase {
 		ops = en.getOperators();
 		
 		OneOfOperator oneOf = (OneOfOperator) ops.get(0);
-		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), oneOf.getConfiguredStringList());
+		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), oneOf.getConfiguredJSONArray());
 		
 		assertEquals(1, ops.size());
 		
@@ -192,7 +192,7 @@ public class MetadataPolicyTest extends TestCase {
 		ops = en.getOperators();
 		
 		AddOperator add = (AddOperator) ops.get(0);
-		assertEquals(Collections.singletonList("helpdesk@federation.example.org"), add.getConfiguredStringList());
+		assertEquals(Collections.singletonList("helpdesk@federation.example.org"), add.getConfiguredJSONArray());
 		
 		assertEquals(1, ops.size());
 		

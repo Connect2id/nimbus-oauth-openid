@@ -22,6 +22,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -31,7 +32,7 @@ import java.util.List;
 public class OneOfOperatorTest extends TestCase {
 	
 	
-	public void testOneOf()
+	public void testOneOf_string()
 		throws PolicyViolationException {
 		
 		List<String> config = Arrays.asList("ES256", "ES384", "ES512");
@@ -39,39 +40,85 @@ public class OneOfOperatorTest extends TestCase {
 		OneOfOperator oneOf = new OneOfOperator();
 		assertEquals(new OperatorName("one_of"), oneOf.getOperatorName());
 		oneOf.configure(config);
-		assertEquals(config, oneOf.getConfiguredStringList());
-		
+		assertEquals(config, oneOf.getConfiguredJSONArray());
+
+		// no parameter
+		assertNull(oneOf.apply(null));
+
+		// parameter present
 		assertEquals("ES384", oneOf.apply("ES384"));
-	}
-	
-	
-	public void testOneOfNegative() {
-		
-		List<String> config = Arrays.asList("ES256", "ES384", "ES512");
-		
-		OneOfOperator oneOf = new OneOfOperator();
-		assertEquals(new OperatorName("one_of"), oneOf.getOperatorName());
-		oneOf.configure(config);
-		assertEquals(config, oneOf.getConfiguredStringList());
-		
+
+		// fail
 		try {
 			oneOf.apply("PS256");
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value PS256 not in one_of: [ES256, ES384, ES512]", e.getMessage());
+			assertEquals("Value not in one_of", e.getMessage());
 		}
 	}
 
 
-	public void testOneOf_noMetadataParameter()
+	public void testOneOf_number()
 		throws PolicyViolationException {
 
-		List<String> config = Arrays.asList("ES256", "ES384", "ES512");
+		List<Integer> config = Arrays.asList(1, 2, 3);
 
-		OneOfOperator oneOf = new OneOfOperator();
-		oneOf.configure(config);
+		OneOfOperator oneOf = OneOfOperator.create(config);
+		assertEquals(config, oneOf.getConfiguredJSONArray());
 
+		// no parameter
 		assertNull(oneOf.apply(null));
+
+		// parameter present
+		assertEquals(1, oneOf.apply(1));
+		assertEquals(2, oneOf.apply(2));
+		assertEquals(3, oneOf.apply(3));
+
+		// fail
+		try {
+			oneOf.apply(4);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Value not in one_of", e.getMessage());
+		}
+	}
+
+
+	public void testOneOf_jsonObject()
+		throws PolicyViolationException {
+
+		JSONObject o1 = new JSONObject();
+		o1.put("one", 1);
+
+		JSONObject o2 = new JSONObject();
+		o2.put("two", 2);
+
+		JSONObject o3 = new JSONObject();
+		o3.put("three", 3);
+
+		List<JSONObject> config = Arrays.asList(o1, o2, o3);
+
+		OneOfOperator oneOf = OneOfOperator.create(config);
+		assertEquals(config, oneOf.getConfiguredJSONArray());
+
+		// no parameter
+		assertNull(oneOf.apply(null));
+
+		// parameter present
+		assertEquals(o1, oneOf.apply(o1));
+		assertEquals(o2, oneOf.apply(o2));
+		assertEquals(o3, oneOf.apply(o3));
+
+		// fail
+		JSONObject o4 = new JSONObject();
+		o3.put("four", 4);
+
+		try {
+			oneOf.apply(o4);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Value not in one_of", e.getMessage());
+		}
 	}
 
 
@@ -81,35 +128,35 @@ public class OneOfOperatorTest extends TestCase {
 
 		OneOfOperator oneOf = new OneOfOperator();
 		oneOf.configure(config);
-		assertEquals(config, oneOf.getConfiguredStringList());
+		assertEquals(config, oneOf.getConfiguredJSONArray());
 
 		try {
 			oneOf.apply("PS256");
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value PS256 not in one_of: []", e.getMessage());
+			assertEquals("Value not in one_of", e.getMessage());
 		}
 	}
 
 
-	public void testOneOf_unsupportedType_boolean() {
+	public void testOneOf_stringArrayConfig_booleanMetadataParameter() {
 
 		try {
 			OneOfOperator.create(Arrays.asList("ES256", "ES384", "ES512")).apply(true);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value true not in one_of: [ES256, ES384, ES512]", e.getMessage());
+			assertEquals("Value not in one_of", e.getMessage());
 		}
 	}
 
 
-	public void testOneOf_unsupportedType_number() {
+	public void testOneOf_stringArrayConfig_numberMetadataParameter() {
 
 		try {
 			OneOfOperator.create(Arrays.asList("ES256", "ES384", "ES512")).apply(3.14);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value 3.14 not in one_of: [ES256, ES384, ES512]", e.getMessage());
+			assertEquals("Value not in one_of", e.getMessage());
 		}
 	}
 	
@@ -127,15 +174,35 @@ public class OneOfOperatorTest extends TestCase {
 	
 	
 	public void testParseConfiguration()
-		throws ParseException {
-		
-		OneOfOperator oneOf = new OneOfOperator();
-		List<String> config = Arrays.asList("ES256", "ES384", "ES512");
-		oneOf.parseConfiguration(config);
-		assertEquals(config, oneOf.getConfiguredStringList());
-		
-		assertEquals(oneOf.getOperatorName().getValue(), oneOf.toJSONObjectEntry().getKey());
-		assertEquals(config, oneOf.toJSONObjectEntry().getValue());
+		throws ParseException, PolicyViolationException {
+
+		List<?> stringArray = Arrays.asList("ES256", "ES384", "ES512");
+		List<?> numberArray = Arrays.asList(1,2,3.14);
+		List<?> booleanArray = Arrays.asList(true, false);
+
+		JSONObject o1 = new JSONObject();
+		o1.put("one", 1);
+
+		JSONObject o2 = new JSONObject();
+		o2.put("two", 2);
+
+		JSONObject o3 = new JSONObject();
+		o3.put("three", 3);
+
+		List<?> objectArray = Arrays.asList(o1, o2, o3);
+
+		List<List<?>> candidates = Arrays.asList(stringArray, numberArray, booleanArray, objectArray);
+
+		for (List<?> config: candidates) {
+			OneOfOperator oneOf = new OneOfOperator();
+			oneOf.parseConfiguration(config);
+			assertEquals(config, oneOf.getConfiguredJSONArray());
+
+			assertEquals(oneOf.getOperatorName().getValue(), oneOf.toJSONObjectEntry().getKey());
+			assertEquals(config, oneOf.toJSONObjectEntry().getValue());
+
+			assertEquals(config.get(0), oneOf.apply(config.get(0)));
+		}
 	}
 
 
@@ -198,7 +265,7 @@ public class OneOfOperatorTest extends TestCase {
 
 		OneOfOperator merged = (OneOfOperator) o1.mergeSubordinate(o2);
 		
-		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), merged.getConfiguredJSONArray());
 	}
 	
 	

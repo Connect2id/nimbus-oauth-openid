@@ -24,7 +24,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationExceptio
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.StringListConfigurable;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.JSONArrayConfigurable;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util.Utils;
 
 import java.util.*;
@@ -57,7 +57,7 @@ import java.util.*;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public class SupersetOfOperator extends AbstractSetBasedOperator implements StringListConfigurable {
+public class SupersetOfOperator extends AbstractSetBasedOperator implements JSONArrayConfigurable {
 	
 	
 	public static final OperatorName NAME = new OperatorName("superset_of");
@@ -71,7 +71,7 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements Stri
 	 *
 	 * @return The new operator.
 	 */
-	public static SupersetOfOperator create(final List<String> value) {
+	public static SupersetOfOperator create(final List<?> value) {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		supersetOf.configure(value);
 		return supersetOf;
@@ -96,7 +96,7 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements Stri
 		if (AddOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "add" MUST be a superset of the values of "superset_of"
 			AddOperator add = (AddOperator) other;
-			if (Utils.isSuperset(add.getConfiguredStringList(), getConfiguredStringList())) {
+			if (Utils.isSuperset(add.getConfiguredJSONArray(), getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with add is not allowed: The values of add MUST be a superset of the values of superset_of");
@@ -105,7 +105,7 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements Stri
 		if (DefaultOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "default" MUST be a superset of the values of "superset_of"
 			DefaultOperator defaultOp = (DefaultOperator) other;
-			if (Utils.isSuperset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), getConfiguredStringList())) {
+			if (Utils.isSuperset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with default is not allowed: The values of default MUST be a superset of the values of superset_of");
@@ -118,7 +118,7 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements Stri
 		if (SubsetOfOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "subset_of" MUST be a superset of the values of "superset_of"
 			SubsetOfOperator subsetOf = (SubsetOfOperator) other;
-			if (Utils.isSuperset(subsetOf.getConfiguredStringList(), getConfiguredStringList())) {
+			if (Utils.isSuperset(subsetOf.getConfiguredJSONArray(), getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of subset_of MUST be a superset of the values of superset_of");
@@ -135,8 +135,8 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements Stri
 		SupersetOfOperator otherTyped = Utils.castForMerge(other, SupersetOfOperator.class);
 		
 		// union
-		Set<String> union = new LinkedHashSet<>(config);
-		union.addAll(otherTyped.getConfiguredStringList());
+		Set<Object> union = new LinkedHashSet<>(config);
+		union.addAll(otherTyped.getConfiguredJSONArray());
 		
 		SupersetOfOperator merged = new SupersetOfOperator();
 		merged.configure(new LinkedList<>(union));
@@ -154,24 +154,24 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements Stri
 			return null;
 		}
 
-		List<String> stringListValue;
+		List<?> list;
 		try {
-			stringListValue = JSONUtils.toStringList(value);
+			list = JSONUtils.toList(value);
 		} catch (ParseException e) {
 			throw new PolicyViolationException("Unsupported type");
 		}
 
-		List<String> missingValues = new LinkedList<>();
-		for (String requiredValue: config) {
-			if (! stringListValue.contains(requiredValue)) {
-				missingValues.add(requiredValue);
+		List<Object> missingItems = new LinkedList<>();
+		for (Object requiredItem: config) {
+			if (! list.contains(requiredItem)) {
+				missingItems.add(requiredItem);
 			}
 		}
 
-		if (! missingValues.isEmpty()) {
-			throw new PolicyViolationException("Missing superset_of values: " + missingValues);
+		if (! missingItems.isEmpty()) {
+			throw new PolicyViolationException("Missing superset_of values");
 		}
 
-		return Collections.unmodifiableList(stringListValue);
+		return Collections.unmodifiableList(list);
 	}
 }

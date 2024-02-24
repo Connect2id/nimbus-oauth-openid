@@ -20,10 +20,10 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONUtils;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.ConfigurationType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.ConfigurationType;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.JSONArrayConfigurable;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util.Utils;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.StringListConfigurable;
 
 import java.util.*;
 
@@ -31,13 +31,13 @@ import java.util.*;
 /**
  * Abstract set based policy operation.
  */
-abstract class AbstractSetBasedOperator implements Operator, StringListConfigurable {
+abstract class AbstractSetBasedOperator implements Operator, JSONArrayConfigurable {
 	
 	
 	/**
 	 * The configuration.
 	 */
-	protected Set<String> config;
+	protected Set<?> config;
 	
 	
 	/**
@@ -47,7 +47,7 @@ abstract class AbstractSetBasedOperator implements Operator, StringListConfigura
 	
 	
 	@Override
-	public void configure(final List<String> value) {
+	public void configure(final List<?> value) {
 		configType = ConfigurationType.STRING_ARRAY;
 		config = Collections.unmodifiableSet(new LinkedHashSet<>(value));
 	}
@@ -58,7 +58,7 @@ abstract class AbstractSetBasedOperator implements Operator, StringListConfigura
 		throws ParseException {
 
 		try {
-			configure(JSONUtils.toStringList(jsonEntity));
+			configure(JSONUtils.toList(jsonEntity));
 		} catch (ParseException e) {
 			throw new ParseException("Illegal " + getOperatorName() + " operator configuration");
 		}
@@ -68,12 +68,12 @@ abstract class AbstractSetBasedOperator implements Operator, StringListConfigura
 	@Override
 	public Map.Entry<String, Object> toJSONObjectEntry() {
 		Utils.ensureOperatorIsConfigured(configType);
-		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredStringList());
+		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredJSONArray());
 	}
 	
 	
 	@Override
-	public List<String> getConfiguredStringList() {
+	public List<?> getConfiguredJSONArray() {
 		return new LinkedList<>(config);
 	}
 }

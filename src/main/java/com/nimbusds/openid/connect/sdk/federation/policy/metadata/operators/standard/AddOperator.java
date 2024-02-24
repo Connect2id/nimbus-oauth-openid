@@ -20,12 +20,12 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONUtils;
+import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.JSONArrayConfigurable;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util.Utils;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.StringListConfigurable;
 
 import java.util.*;
 
@@ -57,7 +57,7 @@ import java.util.*;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public class AddOperator implements Operator, StringListConfigurable {
+public class AddOperator implements Operator, JSONArrayConfigurable {
 	
 	
 	public static final OperatorName NAME = new OperatorName("add");
@@ -70,14 +70,14 @@ public class AddOperator implements Operator, StringListConfigurable {
 	 *
 	 * @return The new operator.
 	 */
-	public static AddOperator create(final List<String> value) {
+	public static AddOperator create(final List<?> value) {
 		AddOperator add = new AddOperator();
 		add.configure(value);
 		return add;
 	}
 
 
-	private List<String> config;
+	private List<?> config;
 	
 	
 	@Override
@@ -92,7 +92,7 @@ public class AddOperator implements Operator, StringListConfigurable {
 	}
 
 	@Override
-	public void configure(final List<String> value) {
+	public void configure(final List<?> value) {
 		this.config = Collections.unmodifiableList(value);
 	}
 	
@@ -101,7 +101,7 @@ public class AddOperator implements Operator, StringListConfigurable {
 	public void parseConfiguration(final Object jsonEntity)
 		throws ParseException {
 		try {
-			configure(JSONUtils.toStringList(jsonEntity));
+			configure(JSONUtils.toList(jsonEntity));
 		} catch (ParseException e) {
 			throw new ParseException("Illegal add operator configuration");
 		}
@@ -111,12 +111,12 @@ public class AddOperator implements Operator, StringListConfigurable {
 	@Override
 	public Map.Entry<String,Object> toJSONObjectEntry() {
 		Utils.ensureOperatorIsConfigured(config);
-		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredStringList());
+		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredJSONArray());
 	}
 
 
 	@Override
-	public List<String> getConfiguredStringList() {
+	public List<?> getConfiguredJSONArray() {
 		return config;
 	}
 
@@ -136,7 +136,7 @@ public class AddOperator implements Operator, StringListConfigurable {
 		if (SubsetOfOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "add" MUST be a subset of the values of "subset_of"
 			SubsetOfOperator subsetOf = (SubsetOfOperator) other;
-			if (Utils.isSubset(getConfiguredStringList(), subsetOf.getConfiguredStringList())) {
+			if (Utils.isSubset(getConfiguredJSONArray(), subsetOf.getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of add must be a subset of the values of subset_of");
@@ -145,7 +145,7 @@ public class AddOperator implements Operator, StringListConfigurable {
 		if (SupersetOfOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "add" MUST be a superset of the values of "superset_of"
 			SupersetOfOperator supersetOf = (SupersetOfOperator) other;
-			if (Utils.isSuperset(getConfiguredStringList(), supersetOf.getConfiguredStringList())) {
+			if (Utils.isSuperset(getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of add must be a superset of the values of superset_of");
@@ -161,16 +161,14 @@ public class AddOperator implements Operator, StringListConfigurable {
 		
 		AddOperator otherTyped = Utils.castForMerge(other, AddOperator.class);
 
-                List<String> union = new LinkedList<>(getConfiguredStringList());
-		for (String s: otherTyped.getConfiguredStringList()) {
-			if (! union.contains(s)) {
-				union.add(s);
+                List<Object> union = new LinkedList<>(getConfiguredJSONArray());
+		for (Object item: otherTyped.getConfiguredJSONArray()) {
+			if (! union.contains(item)) {
+				union.add(item);
 			}
 		}
 		
-		AddOperator merged = new AddOperator();
-		merged.configure(union);
-		return merged;
+		return AddOperator.create(union);
 	}
 
 
@@ -185,17 +183,17 @@ public class AddOperator implements Operator, StringListConfigurable {
 			return Collections.unmodifiableList(new LinkedList<>(config));
 		}
 
-		List<String> stringListValue;
+		List<?> list;
 		try {
-			stringListValue = JSONUtils.toStringList(value);
+			list = JSONUtils.toList(value);
 		} catch (ParseException e) {
 			throw new PolicyViolationException("Unsupported type");
 		}
 
-		List<String> result = new LinkedList<>(stringListValue);
-		for (String s: config) {
-			if (! stringListValue.contains(s)) {
-				result.add(s);
+		List<Object> result = new LinkedList<>(list);
+		for (Object item: config) {
+			if (! list.contains(item)) {
+				result.add(item);
 			}
 		}
 

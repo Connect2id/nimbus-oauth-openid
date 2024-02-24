@@ -22,6 +22,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -38,7 +39,7 @@ public class SupersetOfOperatorTest extends TestCase {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
 		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 		
 		List<String> param = Arrays.asList("ES256", "ES384", "RS256", "RS512");
 		
@@ -53,7 +54,7 @@ public class SupersetOfOperatorTest extends TestCase {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
 		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 
 		List<String> param = Collections.singletonList("ES256");
 
@@ -68,7 +69,7 @@ public class SupersetOfOperatorTest extends TestCase {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
 		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 
 		List<String> param = Arrays.asList("ES256", "ES384", "ES512");
 
@@ -83,13 +84,13 @@ public class SupersetOfOperatorTest extends TestCase {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
 		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 
 		try {
 			supersetOf.apply(Collections.<String>emptyList());
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values: [ES256, RS256]", e.getMessage());
+			assertEquals("Missing superset_of values", e.getMessage());
 		}
 	}
 
@@ -100,14 +101,14 @@ public class SupersetOfOperatorTest extends TestCase {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
 		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 
 		List<String> param = Collections.singletonList("ES256");
 
 		try {
 			assertEquals(param, supersetOf.apply(param));
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values: [RS256]", e.getMessage());
+			assertEquals("Missing superset_of values", e.getMessage());
 		}
 	}
 
@@ -119,14 +120,14 @@ public class SupersetOfOperatorTest extends TestCase {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
 		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 
 		List<String> param = Collections.singletonList("PS256");
 
 		try {
 			assertEquals(param, supersetOf.apply(param));
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values: [ES256, RS256]", e.getMessage());
+			assertEquals("Missing superset_of values", e.getMessage());
 		}
 	}
 
@@ -139,7 +140,7 @@ public class SupersetOfOperatorTest extends TestCase {
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
 		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 
 		assertNull(supersetOf.apply(null));
 	}
@@ -179,17 +180,60 @@ public class SupersetOfOperatorTest extends TestCase {
 	}
 	
 	
-	public void testParseConfiguration()
-		throws ParseException {
+	public void testParseConfiguration_stringArray()
+		throws ParseException, PolicyViolationException {
 		
 		List<String> config = Arrays.asList("ES256", "RS256");
 		
 		SupersetOfOperator supersetOf = new SupersetOfOperator();
 		supersetOf.parseConfiguration(config);
-		assertEquals(config, supersetOf.getConfiguredStringList());
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
 		
 		assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
 		assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
+
+		assertEquals(config, supersetOf.apply(config));
+	}
+
+
+	public void testParseConfiguration_numberArray()
+		throws ParseException, PolicyViolationException {
+
+		List<Number> config = Arrays.asList((Number)1, 2, 3.14);
+
+		SupersetOfOperator supersetOf = new SupersetOfOperator();
+		supersetOf.parseConfiguration(config);
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
+
+		assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
+		assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
+
+		assertEquals(config, supersetOf.apply(config));
+	}
+
+
+	public void testParseConfiguration_objectArray()
+		throws ParseException, PolicyViolationException {
+
+		JSONObject o1 = new JSONObject();
+		o1.put("one", 1);
+
+		JSONObject o2 = new JSONObject();
+		o2.put("two", 2);
+
+		JSONObject o3 = new JSONObject();
+		o3.put("three", 3);
+
+		List<?> config = Arrays.asList(o1, o2, o3);
+
+		SupersetOfOperator supersetOf = new SupersetOfOperator();
+		supersetOf.parseConfiguration(config);
+		assertEquals(config, supersetOf.getConfiguredJSONArray());
+
+		assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
+		assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
+
+		assertEquals(config, supersetOf.apply(config));
 	}
 
 
@@ -281,7 +325,7 @@ public class SupersetOfOperatorTest extends TestCase {
 
 		SupersetOfOperator merged = (SupersetOfOperator) o1.mergeSubordinate(o2);
 		
-		assertEquals(Arrays.asList("openid", "eduperson", "phone", "address"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("openid", "eduperson", "phone", "address"), merged.getConfiguredJSONArray());
 	}
 	
 	
@@ -298,6 +342,6 @@ public class SupersetOfOperatorTest extends TestCase {
 
 		SupersetOfOperator merged = (SupersetOfOperator) o1.mergeSubordinate(o2);
 		
-		assertEquals(Arrays.asList("openid", "eduperson", "phone", "email", "address"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("openid", "eduperson", "phone", "email", "address"), merged.getConfiguredJSONArray());
 	}
 }

@@ -23,6 +23,7 @@ import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -32,7 +33,7 @@ import java.util.List;
 public class AddOperatorTest extends TestCase {
 	
 
-	public void testStringListParam()
+	public void testStringArrayParam()
 		throws PolicyViolationException {
 		
 		AddOperator add = new AddOperator();
@@ -55,7 +56,7 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
-	public void testStringListParam_staticCreate()
+	public void testStringArrayParam_staticCreate()
 		throws PolicyViolationException {
 
 		List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
@@ -73,6 +74,52 @@ public class AddOperatorTest extends TestCase {
 
 		// Must not add value already present
 		assertEquals(config, add.apply(Collections.singletonList("support@federation.example.com")));
+	}
+
+
+	public void testNumberArrayParam_staticCreate()
+		throws PolicyViolationException {
+
+		List<Number> config = Arrays.asList((Number) 2, 3);
+
+		AddOperator add = AddOperator.create(config);
+		assertEquals(new OperatorName("add"), add.getOperatorName());
+
+		assertEquals(add.getOperatorName().getValue(), add.toJSONObjectEntry().getKey());
+		assertEquals(config, add.toJSONObjectEntry().getValue());
+
+		assertEquals(config, add.apply(null));
+		assertEquals(config, add.apply(Collections.<String>emptyList()));
+		assertEquals(Arrays.asList((Number)1, config.get(0), config.get(1)), add.apply(Collections.singletonList(1)));
+		assertEquals(Arrays.asList((Number)0, 1, config.get(0), config.get(1)), add.apply(Arrays.asList(0, 1)));
+	}
+
+
+	public void testJSONObjectArrayParam_staticCreate()
+		throws PolicyViolationException {
+
+		JSONObject o1 = new JSONObject();
+		o1.put("one", 1);
+
+		JSONObject o2 = new JSONObject();
+		o2.put("two", 2);
+
+		List<JSONObject> config = Arrays.asList(o1, o2);
+
+		AddOperator add = AddOperator.create(config);
+		assertEquals(new OperatorName("add"), add.getOperatorName());
+
+		assertEquals(add.getOperatorName().getValue(), add.toJSONObjectEntry().getKey());
+		assertEquals(config, add.toJSONObjectEntry().getValue());
+
+		assertEquals(config, add.apply(null));
+		assertEquals(config, add.apply(Collections.<String>emptyList()));
+
+		JSONObject o3 = new JSONObject();
+		o3.put("three", 3);
+
+		assertEquals(Arrays.asList((JSONObject)o1, o2), add.apply(Collections.singletonList(o1)));
+		assertEquals(Arrays.asList((JSONObject)o1, o3, o2), add.apply(Arrays.asList(o1, o3)));
 	}
 
 
@@ -120,24 +167,30 @@ public class AddOperatorTest extends TestCase {
 	}
 	
 	
-	public void testParseConfig_stringList()
+	public void testParseConfig_stringArray()
 		throws ParseException {
 		
 		AddOperator add = new AddOperator();
-		String json = "[\"support@federation.example.com\",\"admin@federation.example.com\"]";
-		add.parseConfiguration(JSONArrayUtils.parse(json));
-		assertEquals(Arrays.asList("support@federation.example.com", "admin@federation.example.com"), add.getConfiguredStringList());
+		add.parseConfiguration(JSONArrayUtils.parse("[\"support@federation.example.com\",\"admin@federation.example.com\"]"));
+		assertEquals(Arrays.asList("support@federation.example.com", "admin@federation.example.com"), add.getConfiguredJSONArray());
+	}
+
+
+	public void testParseConfig_numberArray()
+		throws ParseException {
+
+		AddOperator add = new AddOperator();
+		add.parseConfiguration(JSONArrayUtils.parse("[1,2,3]"));
+		assertEquals(Arrays.asList(1L, 2L, 3L), add.getConfiguredJSONArray());
 	}
 	
 	
-	public void testParseConfig_stringList_itemNotString() {
-		
-		try {
-			new AddOperator().parseConfiguration(JSONArrayUtils.parse("[\"support@federation.example.com\", 1]"));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Illegal add operator configuration", e.getMessage());
-		}
+	public void testParseConfig_mixedArray()
+		throws ParseException {
+
+		AddOperator add = new AddOperator();
+		add.parseConfiguration(JSONArrayUtils.parse("[\"support@federation.example.com\", 1]"));
+		assertEquals(Arrays.asList("support@federation.example.com", 1L), add.getConfiguredJSONArray());
 	}
 
 
@@ -181,7 +234,7 @@ public class AddOperatorTest extends TestCase {
 	}
 	
 	
-	public void testMerge_singletonStringList_singletonStringList()
+	public void testMerge_singletonStringArray_singletonStringArray()
 		throws PolicyViolationException {
 		
 		AddOperator o1 = AddOperator.create(Collections.singletonList("a"));
@@ -190,11 +243,11 @@ public class AddOperatorTest extends TestCase {
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 		
-		assertEquals(Arrays.asList("a", "b"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("a", "b"), merged.getConfiguredJSONArray());
 	}
 	
 	
-	public void testMerge_singletonStringList_stringList() throws PolicyViolationException {
+	public void testMerge_singletonStringArray_stringArray() throws PolicyViolationException {
 		
 		AddOperator o1 = AddOperator.create(Collections.singletonList("a"));
 		
@@ -202,11 +255,11 @@ public class AddOperatorTest extends TestCase {
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 		
-		assertEquals(Arrays.asList("a", "b", "c"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("a", "b", "c"), merged.getConfiguredJSONArray());
 	}
 	
 	
-	public void testMerge_stringList_stringList() throws PolicyViolationException {
+	public void testMerge_stringArray_stringArray() throws PolicyViolationException {
 		
 		AddOperator o1 = AddOperator.create(Arrays.asList("a", "b"));
 		
@@ -214,11 +267,11 @@ public class AddOperatorTest extends TestCase {
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 		
-		assertEquals(Arrays.asList("a", "b", "c", "d"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("a", "b", "c", "d"), merged.getConfiguredJSONArray());
 	}
 
 
-	public void testMerge_stringList_stringList_noDuplicates() throws PolicyViolationException {
+	public void testMerge_stringArray_stringArray_noDuplicates() throws PolicyViolationException {
 
 		AddOperator o1 = AddOperator.create(Arrays.asList("a", "b"));
 
@@ -226,6 +279,6 @@ public class AddOperatorTest extends TestCase {
 
 		AddOperator merged = (AddOperator) o1.mergeSubordinate(o2);
 
-		assertEquals(Arrays.asList("a", "b", "c"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("a", "b", "c"), merged.getConfiguredJSONArray());
 	}
 }

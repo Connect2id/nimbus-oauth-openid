@@ -22,6 +22,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -39,7 +40,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 		
 		assertNull(subsetOf.apply(null));
 	}
@@ -53,7 +54,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 
 		List<String> param = Arrays.asList("code", "code id_token token", "code id_token");
 
@@ -69,7 +70,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 
 		List<String> param = Collections.singletonList("code");
 
@@ -85,11 +86,27 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 
 		List<String> param = Arrays.asList("code", "code id_token token", "code id_token");
 
 		assertEquals(Collections.singletonList("code"), subsetOf.apply(param));
+	}
+
+
+	public void testSubset_4()
+		throws PolicyViolationException {
+
+		List<Number> config = Collections.singletonList((Number) 1);
+
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
+		subsetOf.configure(config);
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
+
+		List<Number> param = Arrays.asList((Number) 1, 2, 3);
+
+		assertEquals(Collections.singletonList((Number) 1), subsetOf.apply(param));
 	}
 	
 	
@@ -101,7 +118,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 
 		List<String> param = Collections.singletonList("id_token");
 
@@ -117,7 +134,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 
 		List<String> param = config;
 
@@ -154,7 +171,7 @@ public class SubsetOfOperatorTest extends TestCase {
 
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		subsetOf.configure(Collections.<String>emptyList());
-		assertTrue(subsetOf.getConfiguredStringList().isEmpty());
+		assertTrue(subsetOf.getConfiguredJSONArray().isEmpty());
 
 		assertNull(subsetOf.apply(Arrays.asList("code", "id_token")));
 	}
@@ -168,7 +185,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 		
 		assertNull(subsetOf.apply(Collections.<String>emptyList()));
 	}
@@ -182,7 +199,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
 		subsetOf.configure(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 		
 		assertNull(subsetOf.apply(null));
 	}
@@ -200,17 +217,47 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 	
 	
-	public void testParseConfiguration()
-		throws ParseException {
+	public void testParseConfiguration_stringArray()
+		throws ParseException, PolicyViolationException {
 		
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 		
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		subsetOf.parseConfiguration(config);
-		assertEquals(config, subsetOf.getConfiguredStringList());
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
 		
 		assertEquals(subsetOf.getOperatorName().getValue(), subsetOf.toJSONObjectEntry().getKey());
 		assertEquals(config, subsetOf.toJSONObjectEntry().getValue());
+
+		assertEquals(Arrays.asList("code", "code id_token"), subsetOf.apply(Arrays.asList("code", "code id_token", "id_token")));
+	}
+
+
+	public void testParseConfiguration_objectArray()
+		throws ParseException, PolicyViolationException {
+
+		JSONObject o1 = new JSONObject();
+		o1.put("one", 1);
+
+		JSONObject o2 = new JSONObject();
+		o2.put("two", 2);
+
+		JSONObject o3 = new JSONObject();
+		o3.put("three", 3);
+
+		JSONObject o4 = new JSONObject();
+		o3.put("four", 4);
+
+		List<?> config = Arrays.asList(o1, o2, o3);
+
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		subsetOf.parseConfiguration(config);
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
+
+		assertEquals(subsetOf.getOperatorName().getValue(), subsetOf.toJSONObjectEntry().getKey());
+		assertEquals(config, subsetOf.toJSONObjectEntry().getValue());
+
+		assertEquals(Arrays.asList(o1, o2), subsetOf.apply(Arrays.asList(o1, o2, o4)));
 	}
 
 
@@ -289,7 +336,7 @@ public class SubsetOfOperatorTest extends TestCase {
 
 		SubsetOfOperator merged = (SubsetOfOperator) o1.mergeSubordinate(o2);
 		
-		assertEquals(Arrays.asList("openid", "eduperson"), merged.getConfiguredStringList());
+		assertEquals(Arrays.asList("openid", "eduperson"), merged.getConfiguredJSONArray());
 	}
 	
 	

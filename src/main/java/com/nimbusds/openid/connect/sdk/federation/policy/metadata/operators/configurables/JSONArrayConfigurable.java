@@ -22,23 +22,23 @@ import java.util.List;
 
 
 /**
- * String list configuration.
+ * JSON array configurable.
  */
-public interface StringListConfigurable extends Configurable {
+public interface JSONArrayConfigurable extends Configurable {
 	
 	
 	/**
 	 * Configures.
 	 *
-	 * @param value The string list value. Must not be {@code null}.
+	 * @param value The JSON array value. Must not be {@code null}.
 	 */
-	void configure(final List<String> value);
+	void configure(final List<?> value);
 	
 	
 	/**
-	 * Gets the configured string list.
+	 * Gets the configured JSON array.
 	 *
-	 * @return The string list value.
+	 * @return The JSON array  value.
 	 */
-	List<String> getConfiguredStringList();
+	List<?> getConfiguredJSONArray();
 }

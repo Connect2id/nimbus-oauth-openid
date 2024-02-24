@@ -70,7 +70,7 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 	 *
 	 * @return The new operator.
 	 */
-	public static SubsetOfOperator create(final List<String> value) {
+	public static SubsetOfOperator create(final List<?> value) {
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		subsetOf.configure(value);
 		return subsetOf;
@@ -95,7 +95,7 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		if (AddOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "add" MUST be a subset of the values of "subset_of"
 			AddOperator add = (AddOperator) other;
-			if (Utils.isSubset(add.getConfiguredStringList(), getConfiguredStringList())) {
+			if (Utils.isSubset(add.getConfiguredJSONArray(), getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with add is not allowed: The values of add MUST be a subset of the values of subset_of");
@@ -104,7 +104,7 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		if (DefaultOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "default" MUST be subset of the values of "subset_of"
 			DefaultOperator defaultOp = (DefaultOperator) other;
-			if (Utils.isSubset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), getConfiguredStringList())) {
+			if (Utils.isSubset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with default is not allowed: The values of default MUST be subset of the values of subset_of");
@@ -117,7 +117,7 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		if (SupersetOfOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "subset_of" MUST be a superset of the values of "superset_of"
 			SupersetOfOperator supersetOf = (SupersetOfOperator) other;
-			if (Utils.isSuperset(getConfiguredStringList(), supersetOf.getConfiguredStringList())) {
+			if (Utils.isSuperset(getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with superset_of is not allowed: The values of subset_of MUST be a superset of the values of superset_of");
@@ -134,8 +134,8 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		SubsetOfOperator otherTyped = Utils.castForMerge(other, SubsetOfOperator.class);
 		
 		// intersect
-		Set<String> intersection = new LinkedHashSet<>(config);
-		intersection.retainAll(otherTyped.getConfiguredStringList());
+		Set<Object> intersection = new LinkedHashSet<>(config);
+		intersection.retainAll(otherTyped.getConfiguredJSONArray());
 
 		if (intersection.isEmpty()) {
 			throw new PolicyViolationException("Subordinate subset_of operator merge resulted in empty intersection");
@@ -157,14 +157,14 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 			return null;
 		}
 
-		List<String> stringListValue;
+		List<?> list;
 		try {
-			stringListValue = JSONUtils.toStringList(value);
+			list = JSONUtils.toList(value);
 		} catch (ParseException e) {
 			throw new PolicyViolationException("Unsupported type");
 		}
 
-		Set<String> intersection = new LinkedHashSet<>(stringListValue);
+		Set<Object> intersection = new LinkedHashSet<>(list);
 		intersection.retainAll(config);
 
 		if (intersection.isEmpty()) {

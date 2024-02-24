@@ -18,10 +18,10 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard;
 
 
+import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util.Utils;
 
 import java.util.*;
@@ -68,7 +68,7 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 	 *
 	 * @return The new operator.
 	 */
-	public static OneOfOperator create(final List<String> value) {
+	public static OneOfOperator create(final List<?> value) {
 		OneOfOperator oneOf = new OneOfOperator();
 		oneOf.configure(value);
 		return oneOf;
@@ -93,7 +93,7 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 		if (DefaultOperator.NAME.equals(other.getOperatorName())) {
 			// The value of "default" MUST be among the "one_of" values
 			DefaultOperator defaultOp = (DefaultOperator) other;
-			if (getConfiguredStringList().contains(defaultOp.getConfiguredValue())) {
+			if (getConfiguredJSONArray().contains(defaultOp.getConfiguredValue())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with default is not allowed: The value of default MUST be among the one_of values");
@@ -114,8 +114,8 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 		OneOfOperator otherTyped = Utils.castForMerge(other, OneOfOperator.class);
 		
 		// intersect
-		Set<String> intersection = new LinkedHashSet<>(config);
-		intersection.retainAll(otherTyped.getConfiguredStringList());
+		Set<Object> intersection = new LinkedHashSet<>(config);
+		intersection.retainAll(otherTyped.getConfiguredJSONArray());
 
 		if (intersection.isEmpty()) {
 			throw new PolicyViolationException("Subordinate one_of operator merge resulted in empty intersection");
@@ -138,7 +138,7 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 		}
 		
 		if (! config.contains(value)) {
-			throw new PolicyViolationException("Value " + value + " not in one_of: " + config);
+			throw new PolicyViolationException("Value not in one_of");
 		}
 		
 		return value;

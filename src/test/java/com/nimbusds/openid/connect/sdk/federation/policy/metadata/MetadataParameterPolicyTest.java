@@ -293,10 +293,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		for (Operator op: federationPolicy.getOperators()) {
 			if (op instanceof SubsetOfOperator) {
 				SubsetOfOperator subsetOf = (SubsetOfOperator) op;
-				assertEquals(Arrays.asList("authorization_code", "implicit", "refresh_token"), subsetOf.getConfiguredStringList());
+				assertEquals(Arrays.asList("authorization_code", "implicit", "refresh_token"), subsetOf.getConfiguredJSONArray());
 			} else if (op instanceof SupersetOfOperator) {
 				SupersetOfOperator supersetOf = (SupersetOfOperator) op;
-				assertEquals(Collections.singletonList("authorization_code"), supersetOf.getConfiguredStringList());
+				assertEquals(Collections.singletonList("authorization_code"), supersetOf.getConfiguredJSONArray());
 			} else if (op instanceof DefaultOperator) {
 				DefaultOperator defaultOp = (DefaultOperator) op;
 				assertEquals(Arrays.asList("authorization_code", "refresh_token"), defaultOp.getConfiguredValue());
@@ -318,7 +318,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		for (Operator op: orgPolicy.getOperators()) {
 			if (op instanceof SubsetOfOperator) {
 				SubsetOfOperator subsetOf = (SubsetOfOperator) op;
-				assertEquals(Arrays.asList("authorization_code", "refresh_token"), subsetOf.getConfiguredStringList());
+				assertEquals(Arrays.asList("authorization_code", "refresh_token"), subsetOf.getConfiguredJSONArray());
 			} else if (op instanceof DefaultOperator) {
 				DefaultOperator defaultOp = (DefaultOperator) op;
 				assertEquals(Arrays.asList("authorization_code", "refresh_token"), defaultOp.getConfiguredValue());
@@ -336,10 +336,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		for (Operator op: combined.getOperators()) {
 			if (op instanceof SubsetOfOperator) {
 				SubsetOfOperator subsetOf = (SubsetOfOperator) op;
-				assertEquals(Arrays.asList("authorization_code", "refresh_token"), subsetOf.getConfiguredStringList());
+				assertEquals(Arrays.asList("authorization_code", "refresh_token"), subsetOf.getConfiguredJSONArray());
 			} else if (op instanceof SupersetOfOperator) {
 				SupersetOfOperator supersetOf = (SupersetOfOperator) op;
-				assertEquals(Collections.singletonList("authorization_code"), supersetOf.getConfiguredStringList());
+				assertEquals(Collections.singletonList("authorization_code"), supersetOf.getConfiguredJSONArray());
 			} else if (op instanceof DefaultOperator) {
 				DefaultOperator defaultOp = (DefaultOperator) op;
 				assertEquals(Arrays.asList("authorization_code", "refresh_token"), defaultOp.getConfiguredValue());
@@ -366,7 +366,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		for (Operator op: federationPolicy.getOperators()) {
 			if (op instanceof OneOfOperator) {
 				OneOfOperator oneOf = (OneOfOperator) op;
-				assertEquals(Arrays.asList("client_secret_post","client_secret_basic"), oneOf.getConfiguredStringList());
+				assertEquals(Arrays.asList("client_secret_post","client_secret_basic"), oneOf.getConfiguredJSONArray());
 			}
 		}
 		assertEquals(1, federationPolicy.getOperators().size());
@@ -385,7 +385,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		for (Operator op: orgPolicy.getOperators()) {
 			if (op instanceof OneOfOperator) {
 				OneOfOperator oneOf = (OneOfOperator) op;
-				assertEquals(Arrays.asList("client_secret_post","client_secret_basic"), oneOf.getConfiguredStringList());
+				assertEquals(Arrays.asList("client_secret_post","client_secret_basic"), oneOf.getConfiguredJSONArray());
 			} else if (op instanceof DefaultOperator) {
 				DefaultOperator defaultOp = (DefaultOperator) op;
 				assertEquals("client_secret_basic", defaultOp.getConfiguredValue());
@@ -405,7 +405,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		for (Operator op: combined.getOperators()) {
 			if (op instanceof OneOfOperator) {
 				OneOfOperator oneOf = (OneOfOperator) op;
-				assertEquals(Arrays.asList("client_secret_post","client_secret_basic"), oneOf.getConfiguredStringList());
+				assertEquals(Arrays.asList("client_secret_post","client_secret_basic"), oneOf.getConfiguredJSONArray());
 			} else if (op instanceof DefaultOperator) {
 				DefaultOperator defaultOp = (DefaultOperator) op;
 				assertEquals("client_secret_basic", defaultOp.getConfiguredValue());
@@ -445,10 +445,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		assertEquals("scopes", combined.getMetadataParameterName());
 		
 		SubsetOfOperator subsetOf = (SubsetOfOperator) combined.getOperatorsMap().get(SubsetOfOperator.NAME);
-		assertEquals(Arrays.asList("openid", "eduperson"), subsetOf.getConfiguredStringList());
+		assertEquals(Arrays.asList("openid", "eduperson"), subsetOf.getConfiguredJSONArray());
 		
 		SupersetOfOperator supersetOf = (SupersetOfOperator) combined.getOperatorsMap().get(SupersetOfOperator.NAME);
-		assertEquals(Collections.singletonList("openid"), supersetOf.getConfiguredStringList());
+		assertEquals(Collections.singletonList("openid"), supersetOf.getConfiguredJSONArray());
 		
 		DefaultOperator defaultOp = (DefaultOperator) combined.getOperatorsMap().get(DefaultOperator.NAME);
 		assertEquals(Arrays.asList("openid", "eduperson"), defaultOp.getConfiguredValue());
@@ -485,7 +485,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		assertEquals("id_token_signed_response_alg", combined.getMetadataParameterName());
 		
 		OneOfOperator oneOf = (OneOfOperator) combined.getOperatorsMap().get(OneOfOperator.NAME);
-		assertEquals(Arrays.asList("ES256", "ES384"), oneOf.getConfiguredStringList());
+		assertEquals(Arrays.asList("ES256", "ES384"), oneOf.getConfiguredJSONArray());
 		
 		DefaultOperator defaultOp = (DefaultOperator) combined.getOperatorsMap().get(DefaultOperator.NAME);
 		assertEquals("ES256", defaultOp.getConfiguredValue());
@@ -521,7 +521,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		assertEquals("contacts", combined.getMetadataParameterName());
 		
 		AddOperator addOperation = (AddOperator) combined.getOperatorsMap().get(AddOperator.NAME);
-		assertEquals(Arrays.asList("helpdesk@federation.example.org", "helpdesk@org.example.org"), addOperation.getConfiguredStringList());
+		assertEquals(Arrays.asList("helpdesk@federation.example.org", "helpdesk@org.example.org"), addOperation.getConfiguredJSONArray());
 		
 		assertEquals(1, combined.getOperators().size());
 	}

@@ -19,12 +19,12 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util.Utils;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.configurables.GenericConfigurable;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util.Utils;
 
 import java.util.AbstractMap;
 import java.util.Collections;
@@ -143,7 +143,7 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 		if (OneOfOperator.NAME.equals(other.getOperatorName())) {
 			// The value of "default" MUST be among the "one_of" values
 			OneOfOperator oneOf = (OneOfOperator) other;
-			if (oneOf.getConfiguredStringList().contains(getConfiguredValue())) {
+			if (oneOf.getConfiguredJSONArray().contains(getConfiguredValue())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with one_of is not allowed: The value of default MUST be among the one_of values");
@@ -152,7 +152,7 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 		if (SubsetOfOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "default" MUST be subset of the values of "subset_of"
 			SubsetOfOperator subsetOf = (SubsetOfOperator) other;
-			if (Utils.isSubset(Utils.configuredOperatorValueToList(getConfiguredValue()), subsetOf.getConfiguredStringList())) {
+			if (Utils.isSubset(Utils.configuredOperatorValueToList(getConfiguredValue()), subsetOf.getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of default MUST be subset of the values of subset_of");
@@ -161,7 +161,7 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 		if (SupersetOfOperator.NAME.equals(other.getOperatorName())) {
 			// The values of "default" MUST be a superset of the values of "superset_of"
 			SupersetOfOperator supersetOf = (SupersetOfOperator) other;
-			if (Utils.isSuperset(Utils.configuredOperatorValueToList(getConfiguredValue()), supersetOf.getConfiguredStringList())) {
+			if (Utils.isSuperset(Utils.configuredOperatorValueToList(getConfiguredValue()), supersetOf.getConfiguredJSONArray())) {
 				return;
 			}
 			throw new PolicyViolationException("This combination with superset_of is not allowed: The values of default MUST be a superset of the values of superset_of");
@@ -178,9 +178,8 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 		DefaultOperator otherTyped = Utils.castForMerge(other, DefaultOperator.class);
 
 		if (config.equals(otherTyped.config)) {
-			DefaultOperator copy = new DefaultOperator();
-			copy.configure(config);
-			return copy;
+			// Copy
+			return DefaultOperator.create(config);
 		}
 		
 		throw new PolicyViolationException("Subordinate default operator does not match");
