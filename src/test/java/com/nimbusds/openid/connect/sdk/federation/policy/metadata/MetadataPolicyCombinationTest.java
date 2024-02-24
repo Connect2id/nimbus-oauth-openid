@@ -33,25 +33,12 @@ public class MetadataPolicyCombinationTest extends TestCase {
 		String federationRpPolicyJSON =
 			"{" +
 			"  \"scopes\": {" +
-			"    \"subset_of\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"," +
-			"      \"phone\"" +
-			"    ]," +
-			"    \"superset_of\": [" +
-			"      \"openid\"" +
-			"    ]," +
-			"    \"default\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"" +
-			"    ]" +
+			"    \"subset_of\": [\"openid\",\"eduperson\",\"phone\"]," +
+			"    \"superset_of\": [\"openid\"]," +
+			"    \"default\": [\"openid\",\"eduperson\"]" +
 			"  }," +
 			"  \"id_token_signed_response_alg\": {" +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"," +
-			"      \"ES512\"" +
-			"    ]" +
+			"    \"one_of\": [\"ES256\",\"ES384\",\"ES512\"]" +
 			"  }," +
 			"  \"contacts\": {" +
 			"    \"add\": [\"helpdesk@federation.example.org\"]" +
@@ -64,21 +51,11 @@ public class MetadataPolicyCombinationTest extends TestCase {
 		String intermediateRpPolicyJSON =
 			"{" +
 			"  \"scopes\": {" +
-			"    \"subset_of\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"," +
-			"      \"address\"" +
-			"    ]," +
-			"    \"default\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"" +
-			"    ]" +
+			"    \"subset_of\": [\"openid\",\"eduperson\",\"address\"]," +
+			"    \"default\": [\"openid\",\"eduperson\"]" +
 			"  }," +
 			"  \"id_token_signed_response_alg\": {" +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"" +
-			"    ]," +
+			"    \"one_of\": [\"ES256\",\"ES384\"]," +
 			"    \"default\": \"ES256\"" +
 			"  }," +
 			"  \"contacts\": {" +
@@ -94,30 +71,16 @@ public class MetadataPolicyCombinationTest extends TestCase {
 		String expectedCombinedRpPolicyJSON =
 			"{" +
 			"  \"scopes\": {" +
-			"    \"subset_of\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"" +
-			"    ]," +
-			"    \"superset_of\": [" +
-			"      \"openid\"" +
-			"    ]," +
-			"    \"default\": [" +
-			"      \"openid\"," +
-			"      \"eduperson\"" +
-			"    ]" +
+			"    \"subset_of\": [\"openid\",\"eduperson\"]," +
+			"    \"superset_of\": [\"openid\"]," +
+			"    \"default\": [\"openid\",\"eduperson\"]" +
 			"  }," +
 			"  \"id_token_signed_response_alg\": {" +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"" +
-			"    ]," +
+			"    \"one_of\": [\"ES256\",\"ES384\"]," +
 			"    \"default\": \"ES256\"" +
 			"  }," +
 			"  \"contacts\": {" +
-			"    \"add\": [" +
-			"      \"helpdesk@federation.example.org\"," +
-			"      \"helpdesk@org.example.org\"" +
-			"    ]" +
+			"    \"add\": [\"helpdesk@federation.example.org\",\"helpdesk@org.example.org\"]" +
 			"  }," +
 			"  \"application_type\": {" +
 			"    \"value\": \"web\"" +
