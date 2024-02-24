@@ -23,9 +23,9 @@ import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperatorFactory;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
@@ -302,8 +302,14 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 		Object updatedValue = metadataParameterValue;
 
 		for (Map.Entry<OperatorName, Operator> en: getOperatorsMap().entrySet()) {
+
 			Operator operator = en.getValue();
-			updatedValue = operator.apply(updatedValue);
+
+			try {
+				updatedValue = operator.apply(updatedValue);
+			} catch (PolicyViolationException e) {
+				throw new PolicyViolationException("Invalid " + getMetadataParameterName() + ": " + e.getMessage());
+			}
 		}
 
 		return updatedValue;

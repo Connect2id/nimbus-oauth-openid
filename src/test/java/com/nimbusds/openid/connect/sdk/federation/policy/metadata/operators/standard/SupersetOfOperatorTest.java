@@ -90,7 +90,7 @@ public class SupersetOfOperatorTest extends TestCase {
 			supersetOf.apply(Collections.<String>emptyList());
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values", e.getMessage());
+			assertEquals("Failed superset_of check", e.getMessage());
 		}
 	}
 
@@ -108,7 +108,7 @@ public class SupersetOfOperatorTest extends TestCase {
 		try {
 			assertEquals(param, supersetOf.apply(param));
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values", e.getMessage());
+			assertEquals("Failed superset_of check", e.getMessage());
 		}
 	}
 
@@ -127,7 +127,7 @@ public class SupersetOfOperatorTest extends TestCase {
 		try {
 			assertEquals(param, supersetOf.apply(param));
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values", e.getMessage());
+			assertEquals("Failed superset_of check", e.getMessage());
 		}
 	}
 

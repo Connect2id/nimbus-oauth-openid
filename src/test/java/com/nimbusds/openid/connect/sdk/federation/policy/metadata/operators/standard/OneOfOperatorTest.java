@@ -53,7 +53,7 @@ public class OneOfOperatorTest extends TestCase {
 			oneOf.apply("PS256");
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value not in one_of", e.getMessage());
+			assertEquals("Failed one_of check", e.getMessage());
 		}
 	}
 
@@ -79,7 +79,7 @@ public class OneOfOperatorTest extends TestCase {
 			oneOf.apply(4);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value not in one_of", e.getMessage());
+			assertEquals("Failed one_of check", e.getMessage());
 		}
 	}
 
@@ -117,7 +117,7 @@ public class OneOfOperatorTest extends TestCase {
 			oneOf.apply(o4);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value not in one_of", e.getMessage());
+			assertEquals("Failed one_of check", e.getMessage());
 		}
 	}
 
@@ -134,7 +134,7 @@ public class OneOfOperatorTest extends TestCase {
 			oneOf.apply("PS256");
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value not in one_of", e.getMessage());
+			assertEquals("Failed one_of check", e.getMessage());
 		}
 	}
 
@@ -145,7 +145,7 @@ public class OneOfOperatorTest extends TestCase {
 			OneOfOperator.create(Arrays.asList("ES256", "ES384", "ES512")).apply(true);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value not in one_of", e.getMessage());
+			assertEquals("Failed one_of check", e.getMessage());
 		}
 	}
 
@@ -156,7 +156,7 @@ public class OneOfOperatorTest extends TestCase {
 			OneOfOperator.create(Arrays.asList("ES256", "ES384", "ES512")).apply(3.14);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Value not in one_of", e.getMessage());
+			assertEquals("Failed one_of check", e.getMessage());
 		}
 	}
 	

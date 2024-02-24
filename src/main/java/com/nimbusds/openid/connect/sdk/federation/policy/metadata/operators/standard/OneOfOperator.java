@@ -138,7 +138,7 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 		}
 		
 		if (! config.contains(value)) {
-			throw new PolicyViolationException("Value not in one_of");
+			throw new PolicyViolationException("Failed one_of check");
 		}
 		
 		return value;

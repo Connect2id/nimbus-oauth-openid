@@ -131,7 +131,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 			policyEntry.apply(Collections.singletonList("a"));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Missing superset_of values", e.getMessage());
+			assertEquals("Invalid some_param: Failed superset_of check", e.getMessage());
 		}
 
 		// input modified!
@@ -270,7 +270,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 			policyEntry.apply(Arrays.asList("c", "d"));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Essential metadata parameter not present", e.getMessage());
+			assertEquals("Invalid some_param: Failed essential check", e.getMessage());
 		}
 	}
 	

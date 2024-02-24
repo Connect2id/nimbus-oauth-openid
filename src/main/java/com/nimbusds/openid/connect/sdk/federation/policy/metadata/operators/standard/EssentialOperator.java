@@ -164,7 +164,7 @@ public class EssentialOperator implements Operator, BooleanConfigurable {
 		throws PolicyViolationException {
 	
 		if (isEssential && value == null) {
-			throw new PolicyViolationException("Essential metadata parameter not present");
+			throw new PolicyViolationException("Failed essential check");
 		}
 		
 		return value;

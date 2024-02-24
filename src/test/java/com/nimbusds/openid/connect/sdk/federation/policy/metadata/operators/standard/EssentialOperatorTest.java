@@ -49,14 +49,14 @@ public class EssentialOperatorTest extends TestCase {
 			essential.apply(null);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Essential metadata parameter not present", e.getMessage());
+			assertEquals("Failed essential check", e.getMessage());
 		}
 
 		try {
 			essential.apply(null);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Essential metadata parameter not present", e.getMessage());
+			assertEquals("Failed essential check", e.getMessage());
 		}
 	}
 	

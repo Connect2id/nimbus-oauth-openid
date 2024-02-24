@@ -169,7 +169,7 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements JSON
 		}
 
 		if (! missingItems.isEmpty()) {
-			throw new PolicyViolationException("Missing superset_of values");
+			throw new PolicyViolationException("Failed superset_of check");
 		}
 
 		return Collections.unmodifiableList(list);
