@@ -55,9 +55,15 @@ public class StandardOperators implements OperatorFactory {
 
 
 	/**
+	 * An instance of this class.
+	 */
+	public static StandardOperators INSTANCE = new StandardOperators();
+
+
+	/**
 	 * The operator names, in the order they must be processed.
 	 */
-	public static final List<OperatorName> NAMES_IN_PROCESSING_ORDER = Collections.unmodifiableList(
+	private static final List<OperatorName> NAMES_IN_PROCESSING_ORDER = Collections.unmodifiableList(
 		Arrays.asList(
 			ValueOperator.NAME,
 			AddOperator.NAME,

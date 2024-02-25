@@ -21,9 +21,9 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
 
@@ -269,7 +269,7 @@ public final class MetadataPolicy implements JSONAware {
 					   final List<OperatorName> critical)
 		throws ParseException, PolicyViolationException {
 		
-		return parse(policyObject, critical, MetadataParameterPolicy.DEFAULT_OPERATOR_FACTORY);
+		return parse(policyObject, critical, StandardOperators.INSTANCE);
 	}
 	
 	
@@ -334,7 +334,7 @@ public final class MetadataPolicy implements JSONAware {
 					   final List<OperatorName> critical)
 		throws ParseException, PolicyViolationException {
 		
-		return parse(policyObjectString, critical, MetadataParameterPolicy.DEFAULT_OPERATOR_FACTORY);
+		return parse(policyObjectString, critical, StandardOperators.INSTANCE);
 	}
 
 

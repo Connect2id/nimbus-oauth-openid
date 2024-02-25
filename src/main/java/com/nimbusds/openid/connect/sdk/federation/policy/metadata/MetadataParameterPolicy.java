@@ -48,12 +48,6 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	
 	
 	/**
-	 * The default factory supports the standard operators.
-	 */
-	public final static OperatorFactory DEFAULT_OPERATOR_FACTORY = new StandardOperators();
-	
-	
-	/**
 	 * The metadata parameter name.
 	 */
 	private final String parameterName;
@@ -195,7 +189,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	
 	/**
 	 * Returns a map of the operators for this metadata parameter policy,
-	 * in their {@link StandardOperators#NAMES_IN_PROCESSING_ORDER
+	 * in their {@link StandardOperators#processingOrder()
 	 * standard processing order}. Non-standard (custom) policy operations
 	 * will be appended at the end, in no particular order.
 	 *
@@ -209,7 +203,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			return map;
 		}
 
-		for (OperatorName opName: StandardOperators.NAMES_IN_PROCESSING_ORDER) {
+		for (OperatorName opName: StandardOperators.INSTANCE.processingOrder()) {
 			for (Operator op: getOperators()) {
 				if (opName.equals(op.getOperatorName())) {
 					map.put(opName, op);
@@ -219,7 +213,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 
 		// Append any custom operators at the end
 		for (Operator op: getOperators()) {
-			if (! StandardOperators.NAMES_IN_PROCESSING_ORDER.contains(op.getOperatorName())) {
+			if (! StandardOperators.INSTANCE.processingOrder().contains(op.getOperatorName())) {
 				map.put(op.getOperatorName(), op);
 			}
 		}
@@ -342,7 +336,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	/**
 	 * Parses a metadata parameter policy. This method is intended for
 	 * metadata parameter policies that include standard {@link Operator}s
-	 * only.
+	 * only, to be instantiated via the {@link StandardOperators} factory.
 	 *
 	 * @param metadataParameterName The metadata parameter name. Must not
 	 *                              be {@code null}.
@@ -361,7 +355,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 						    final List<OperatorName> critical)
 		throws ParseException, PolicyViolationException {
 		
-		return parse(metadataParameterName, policySpec, critical, DEFAULT_OPERATOR_FACTORY);
+		return parse(metadataParameterName, policySpec, critical, StandardOperators.INSTANCE);
 	}
 	
 	

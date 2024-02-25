@@ -40,10 +40,8 @@ public class StandardOperatorsTest extends TestCase {
                                 new OperatorName("superset_of"),
                                 new OperatorName("essential")
                                 ),
-                        StandardOperators.NAMES_IN_PROCESSING_ORDER
+                        StandardOperators.INSTANCE.processingOrder()
                 );
-
-                assertEquals(StandardOperators.NAMES_IN_PROCESSING_ORDER, new StandardOperators().processingOrder());
         }
 
 
@@ -51,7 +49,7 @@ public class StandardOperatorsTest extends TestCase {
 
                 OperatorFactory factory = new StandardOperators();
 
-                for (OperatorName operatorName: StandardOperators.NAMES_IN_PROCESSING_ORDER) {
+                for (OperatorName operatorName: StandardOperators.INSTANCE.processingOrder()) {
 
                         Operator operator = factory.createForName(operatorName);
 
