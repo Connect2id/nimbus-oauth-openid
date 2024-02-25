@@ -25,7 +25,6 @@ import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationExceptio
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
@@ -49,9 +48,9 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	
 	
 	/**
-	 * The default operator factory.
+	 * The default factory supports the standard operators.
 	 */
-	public final static OperatorFactory DEFAULT_OPERATOR_FACTORY = new StandardOperatorFactory();
+	public final static OperatorFactory DEFAULT_OPERATOR_FACTORY = new StandardOperators();
 	
 	
 	/**
@@ -196,9 +195,9 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	
 	/**
 	 * Returns a map of the operators for this metadata parameter policy,
-	 * in their {@link StandardOperators#NAMES_IN_PROCESSING_ORDER standard
-	 * processing order}. Non-standard (custom) policy operations will be
-	 * appended at the end, in no particular order.
+	 * in their {@link StandardOperators#NAMES_IN_PROCESSING_ORDER
+	 * standard processing order}. Non-standard (custom) policy operations
+	 * will be appended at the end, in no particular order.
 	 *
 	 * @return The map, empty if no operations.
 	 */

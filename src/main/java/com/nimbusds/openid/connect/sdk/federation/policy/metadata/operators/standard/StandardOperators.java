@@ -17,6 +17,9 @@
 
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard;
 
+
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 
 import java.util.Arrays;
@@ -25,8 +28,22 @@ import java.util.List;
 
 
 /**
- * The standard metadata parameter policy operators specified in OpenID
- * Federation 1.0.
+ * The standard policy operator factory.
+ *
+ * <p>Supports all standard OpenID Federation 1.0 policy operators:
+ *
+ * <ul>
+ *     <li>{@link ValueOperator value}
+ *     <li>{@link AddOperator add}
+ *     <li>{@link DefaultOperator default}
+ *     <li>{@link EssentialOperator essential}
+ *     <li>{@link OneOfOperator one_of}
+ *     <li>{@link SubsetOfOperator subset_of}
+ *     <li>{@link SupersetOfOperator superset_of}
+ * </ul>
+ *
+ * <p>Override the {@link #createForName} method to support additional
+ * operators.
  *
  * <p>Related specifications:
  *
@@ -34,24 +51,50 @@ import java.util.List;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public final class StandardOperators {
+public class StandardOperators implements OperatorFactory {
 
 
-        /**
-         * The operator names, in the order they must be processed.
-         */
-        public static final List<OperatorName> NAMES_IN_PROCESSING_ORDER = Collections.unmodifiableList(
-                Arrays.asList(
-                        ValueOperator.NAME,
-                        AddOperator.NAME,
-                        DefaultOperator.NAME,
-                        OneOfOperator.NAME,
-                        SubsetOfOperator.NAME,
-                        SupersetOfOperator.NAME,
-                        EssentialOperator.NAME
-                )
-        );
+	/**
+	 * The operator names, in the order they must be processed.
+	 */
+	public static final List<OperatorName> NAMES_IN_PROCESSING_ORDER = Collections.unmodifiableList(
+		Arrays.asList(
+			ValueOperator.NAME,
+			AddOperator.NAME,
+			DefaultOperator.NAME,
+			OneOfOperator.NAME,
+			SubsetOfOperator.NAME,
+			SupersetOfOperator.NAME,
+			EssentialOperator.NAME
+		)
+	);
 
 
-        private StandardOperators() {}
+	@Override
+	public List<OperatorName> processingOrder() {
+		return NAMES_IN_PROCESSING_ORDER;
+	}
+
+
+	@Override
+	public Operator createForName(final OperatorName name) {
+
+		if (ValueOperator.NAME.equals(name)) {
+			return new ValueOperator();
+		} else if (AddOperator.NAME.equals(name)) {
+			return new AddOperator();
+		} else if (DefaultOperator.NAME.equals(name)) {
+			return new DefaultOperator();
+		} else if (OneOfOperator.NAME.equals(name)) {
+			return new OneOfOperator();
+		} else if (SubsetOfOperator.NAME.equals(name)) {
+			return new SubsetOfOperator();
+		} else if (SupersetOfOperator.NAME.equals(name)) {
+			return new SupersetOfOperator();
+		} else if (EssentialOperator.NAME.equals(name)) {
+			return new EssentialOperator();
+		} else {
+			return null;
+		}
+	}
 }

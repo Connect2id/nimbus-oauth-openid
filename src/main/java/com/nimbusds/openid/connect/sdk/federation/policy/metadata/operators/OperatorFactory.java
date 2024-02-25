@@ -18,14 +18,17 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators;
 
 
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
+
+import java.util.List;
 
 
 /**
  * Policy operator factory.
  *
  * <p>To support non-standard metadata parameter policy operators override
- * {@link StandardOperatorFactory#createForName}.
+ * {@link StandardOperators#processingOrder()} and
+ * {@link StandardOperators#createForName}.
  *
  * <p>Related specifications:
  *
@@ -34,6 +37,15 @@ import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.stan
  * </ul>
  */
 public interface OperatorFactory {
+
+
+	/**
+	 * Returns the processing order of the operators.
+	 *
+	 * @return The names of the operators, in the order they must be
+	 *         processed.
+	 */
+	List<OperatorName> processingOrder();
 	
 	
 	/**
@@ -43,5 +55,5 @@ public interface OperatorFactory {
 	 *
 	 * @return The policy operator, {@code null} if not supported.
 	 */
-	Operator createForName(OperatorName name);
+	Operator createForName(final OperatorName name);
 }

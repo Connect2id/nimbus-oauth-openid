@@ -22,7 +22,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
@@ -253,7 +253,7 @@ public final class MetadataPolicy implements JSONAware {
 	
 	/**
 	 * Parses a metadata policy for a federation entity. This method uses
-	 * the {@link StandardOperatorFactory default policy operator factory}.
+	 * the {@link StandardOperators default policy operator factory}.
 	 *
 	 * @param policyObject The metadata policy JSON object. Must not be
 	 *                     {@code null}.
@@ -318,7 +318,7 @@ public final class MetadataPolicy implements JSONAware {
 
 	/**
 	 * Parses a metadata policy for a federation entity. This method uses
-	 * the {@link StandardOperatorFactory default policy operator factory}.
+	 * the {@link StandardOperators default policy operator factory}.
 	 *
 	 * @param policyObjectString The metadata policy JSON object string.
 	 *                           Must not be {@code null}.

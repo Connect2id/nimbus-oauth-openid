@@ -17,16 +17,18 @@
 
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard;
 
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import junit.framework.TestCase;
 
 import java.util.Arrays;
 
+
 public class StandardOperatorsTest extends TestCase {
 
 
-        public void testOperatorOrder() {
+        public void testProcessingOrder() {
 
                 assertEquals(
                         Arrays.asList(
@@ -40,5 +42,20 @@ public class StandardOperatorsTest extends TestCase {
                                 ),
                         StandardOperators.NAMES_IN_PROCESSING_ORDER
                 );
+
+                assertEquals(StandardOperators.NAMES_IN_PROCESSING_ORDER, new StandardOperators().processingOrder());
+        }
+
+
+        public void testCreateForName() {
+
+                OperatorFactory factory = new StandardOperators();
+
+                for (OperatorName operatorName: StandardOperators.NAMES_IN_PROCESSING_ORDER) {
+
+                        Operator operator = factory.createForName(operatorName);
+
+                        assertEquals(operatorName, operator.getOperatorName());
+                }
         }
 }
