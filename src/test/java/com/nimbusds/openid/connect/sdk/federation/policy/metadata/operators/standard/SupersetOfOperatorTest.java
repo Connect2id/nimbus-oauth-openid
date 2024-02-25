@@ -20,6 +20,7 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
@@ -30,6 +31,12 @@ import java.util.List;
 
 
 public class SupersetOfOperatorTest extends TestCase {
+
+
+	public void testActionType() {
+
+		assertEquals(Collections.singleton(ActionType.CHECK), new SupersetOfOperator().getActionTypes());
+	}
 	
 	
 	public void testSupersetOf() throws PolicyViolationException {

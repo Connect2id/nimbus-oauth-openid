@@ -20,16 +20,24 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 
 
 public class SubsetOfOperatorTest extends TestCase {
+
+
+	public void testActionType() {
+
+		assertEquals(new HashSet<>(Arrays.asList(ActionType.CHECK, ActionType.MODIFIER)), new SubsetOfOperator().getActionTypes());
+	}
 	
 	
 	public void testSubset_noMetadataParameter()

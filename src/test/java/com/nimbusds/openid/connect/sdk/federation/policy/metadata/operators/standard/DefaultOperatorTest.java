@@ -20,6 +20,7 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
 
@@ -29,6 +30,12 @@ import java.util.List;
 
 
 public class DefaultOperatorTest extends TestCase {
+
+
+	public void testActionType() {
+
+		assertEquals(Collections.singleton(ActionType.MODIFIER), new DefaultOperator().getActionTypes());
+	}
 	
 	
 	public void testBooleanMetadataParameter()

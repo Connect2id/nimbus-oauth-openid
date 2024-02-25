@@ -19,6 +19,7 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.sta
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.EssentialOperator;
@@ -29,6 +30,12 @@ import java.util.Collections;
 
 
 public class EssentialOperatorTest extends TestCase {
+
+
+	public void testActionType() {
+
+		assertEquals(Collections.singleton(ActionType.CHECK), new EssentialOperator().getActionTypes());
+	}
 
 
 	public void testDefaultConfiguration() {
