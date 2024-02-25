@@ -17,10 +17,12 @@
 
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.DefaultOperator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.SubsetOfOperator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 
 import java.util.Arrays;
@@ -62,8 +64,82 @@ public class MetadataPolicyProcessingTest extends TestCase {
         }
 
 
-        public void testOrder_subsetOf_default_withMerge() {
+        public void testOrder_default_subsetOf_withMerge()
+                throws ParseException, PolicyViolationException {
+
+                String federationRpPolicyJSON =
+                        "{" +
+                        "  \"grant_types\": {" +
+                        "    \"subset_of\": [\"code\", \"refresh_token\"]," +
+                        "    \"default\": [\"code\", \"refresh_token\"]" +
+                        "  }" +
+                        "}";
+                
+                String orgRpPolicyJSON =
+                        "{" +
+                        "  \"grant_types\": {" +
+                        "    \"subset_of\": [\"implicit\"]" +
+                        "  }" +
+                        "}";
+
+                List<OperatorName> crit = null;
+                
+                MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, crit);
+                MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, crit);
+
+                try {
+                        federationPolicy.combineSubordinate(orgPolicy);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
+                }
+        }
 
 
+        public void testOrder_subsetOf_default_withMerge()
+                throws ParseException, PolicyViolationException {
+
+                String federationRpPolicyJSON =
+                        "{" +
+                        "  \"grant_types\": {" +
+                        "    \"subset_of\": [\"code\", \"refresh_token\"]," +
+                        "    \"default\": [\"code\", \"refresh_token\"]" +
+                        "  }" +
+                        "}";
+
+                String orgRpPolicyJSON =
+                        "{" +
+                        "  \"grant_types\": {" +
+                        "    \"subset_of\": [\"implicit\"]" +
+                        "  }" +
+                        "}";
+
+                OperatorFactory rolandOrder = new StandardOperators() {
+                        @Override
+                        public List<OperatorName> processingOrder() {
+                                return Collections.unmodifiableList(
+                                        Arrays.asList(
+                                                ValueOperator.NAME,
+                                                AddOperator.NAME,
+                                                OneOfOperator.NAME,
+                                                SubsetOfOperator.NAME,
+                                                SupersetOfOperator.NAME,
+                                                DefaultOperator.NAME, // <-- default moved second last
+                                                EssentialOperator.NAME
+                                        ));
+                        }
+                };
+
+                List<OperatorName> crit = null;
+
+                MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, crit, rolandOrder);
+                MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, crit, rolandOrder);
+
+                try {
+                        federationPolicy.combineSubordinate(orgPolicy);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
+                }
         }
 }

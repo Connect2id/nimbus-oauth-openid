@@ -332,6 +332,65 @@ public class MetadataPolicyTest extends TestCase {
 
 		assertEquals(expectedResolvedRpMetadata, combinedPolicy.apply(rpMetadata));
 	}
+
+
+	public void testCombine_illegalCombination() throws ParseException, PolicyViolationException {
+
+		String federationRpPolicyJSON =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"subset_of\": [\"code\", \"refresh_token\"]," +
+			"    \"default\": [\"code\"]" +
+			"  }" +
+			"}";
+
+		String orgRpPolicyJSON =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"value\": [\"implicit\"]" +
+			"  }" +
+			"}";
+
+
+		MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
+		MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
+
+		try {
+			federationPolicy.combineSubordinate(orgPolicy);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subordinate grant_types policy: Illegal default operator combination: Combination with value is not allowed", e.getMessage());
+		}
+	}
+
+
+	public void testCombine_illegalMerge() throws ParseException, PolicyViolationException {
+
+		String federationRpPolicyJSON =
+			"{" +
+			"  \"id_token_signed_response_alg\": {" +
+			"    \"one_of\": [\"RS256\", \"RS384\", \"RS512\"]" +
+			"  }" +
+			"}";
+
+		String orgRpPolicyJSON =
+			"{" +
+			"  \"id_token_signed_response_alg\": {" +
+			"    \"one_of\": [\"ES256\", \"ES384\", \"ES512\"]" +
+			"  }" +
+			"}";
+
+
+		MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
+		MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
+
+		try {
+			federationPolicy.combineSubordinate(orgPolicy);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subordinate id_token_signed_response_alg policy: Subordinate one_of operator merge resulted in empty intersection", e.getMessage());
+		}
+	}
 	
 
 	// TODO example needs fixing - contacts - add MUST be an array!

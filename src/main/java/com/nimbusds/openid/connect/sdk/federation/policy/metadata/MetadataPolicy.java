@@ -231,7 +231,13 @@ public final class MetadataPolicy implements JSONAware {
 
 			if (subordinateParameterPolicy != null) {
 				// Combine and add
-				MetadataParameterPolicy combinedParameterPolicy = parameterPolicy.combineSubordinate(subordinateParameterPolicy);
+				MetadataParameterPolicy combinedParameterPolicy;
+
+				try {
+					combinedParameterPolicy = parameterPolicy.combineSubordinate(subordinateParameterPolicy);
+				} catch (PolicyViolationException e) {
+					throw new PolicyViolationException("Illegal subordinate " + parameterPolicy.getMetadataParameterName() + " policy: " + e.getMessage());
+				}
 				combined.put(parameterPolicy.getMetadataParameterName(), combinedParameterPolicy);
 			} else {
 				// The subordinate entity has no policy for the metadata parameter
