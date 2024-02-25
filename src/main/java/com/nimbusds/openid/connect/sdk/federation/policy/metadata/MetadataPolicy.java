@@ -278,12 +278,12 @@ public final class MetadataPolicy implements JSONAware {
 	 * support non-standard operators pass a custom {@link OperatorFactory
 	 * policy operator factory}.
 	 *
-	 * @param policyObject The metadata policy JSON object. Must not be
-	 *                     {@code null}.
-	 * @param critical     Critical non-standard operators, empty list or
-	 *                     {@code null} if none.
-	 * @param factory      The policy operator factory. Must not be
-	 *                     {@code null}.
+	 * @param policyObject    The metadata policy JSON object. Must not be
+	 *                        {@code null}.
+	 * @param critical        Critical non-standard operators, empty list
+	 *                        or {@code null} if none.
+	 * @param operatorFactory The policy operator factory. Must not be
+	 *                        {@code null}.
 	 *
 	 * @return The metadata policy.
 	 *
@@ -292,7 +292,7 @@ public final class MetadataPolicy implements JSONAware {
 	 */
 	public static MetadataPolicy parse(final JSONObject policyObject,
 					   final List<OperatorName> critical,
-					   final OperatorFactory factory)
+					   final OperatorFactory operatorFactory)
 		throws ParseException, PolicyViolationException {
 
 		Collection<MetadataParameterPolicy> metadataParameterPolicies = new LinkedHashSet<>();
@@ -308,7 +308,7 @@ public final class MetadataPolicy implements JSONAware {
 					metadataParameterName,
 					parameterPolicyJSONObject,
 					critical,
-					factory)
+					operatorFactory)
 			);
 		}
 		
@@ -347,7 +347,7 @@ public final class MetadataPolicy implements JSONAware {
 	 *                           Must not be {@code null}.
 	 * @param critical           Critical non-standard operators, empty
 	 *                           list or {@code null} if none.
-	 * @param factory            The policy operator factory. Must not be
+	 * @param operatorFactory    The policy operator factory. Must not be
 	 *                           {@code null}.
 	 *
 	 * @return The metadata policy.
@@ -357,9 +357,9 @@ public final class MetadataPolicy implements JSONAware {
 	 */
 	public static MetadataPolicy parse(final String policyObjectString,
 					   final List<OperatorName> critical,
-					   final OperatorFactory factory)
+					   final OperatorFactory operatorFactory)
 		throws ParseException, PolicyViolationException {
 		
-		return parse(JSONObjectUtils.parse(policyObjectString), critical, factory);
+		return parse(JSONObjectUtils.parse(policyObjectString), critical, operatorFactory);
 	}
 }

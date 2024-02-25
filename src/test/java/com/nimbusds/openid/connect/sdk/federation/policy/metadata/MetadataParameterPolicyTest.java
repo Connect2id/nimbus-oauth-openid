@@ -22,6 +22,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
@@ -42,6 +43,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "eduperson", "phone"));
 		
 		MetadataParameterPolicy policy = new MetadataParameterPolicy(name, subsetOf);
+		assertEquals(StandardOperators.INSTANCE, policy.getOperatorFactory());
 		
 		assertEquals(name, policy.getKey());
 		assertEquals(name, policy.getMetadataParameterName());
@@ -66,6 +68,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		List<Operator> operators = Arrays.asList((Operator)essential, supersetOf);
 
 		MetadataParameterPolicy policy = new MetadataParameterPolicy(name, operators);
+		assertEquals(StandardOperators.INSTANCE, policy.getOperatorFactory());
 
 		assertEquals(name, policy.getKey());
 		assertEquals(name, policy.getMetadataParameterName());
@@ -84,15 +87,26 @@ public class MetadataParameterPolicyTest extends TestCase {
 	
 	public void testConstructor_nullOperators() throws PolicyViolationException {
 		
-		MetadataParameterPolicy entry = new MetadataParameterPolicy("scope", (List<Operator>)null);
+		MetadataParameterPolicy policy = new MetadataParameterPolicy("scope", (List<Operator>)null);
+		assertEquals(StandardOperators.INSTANCE, policy.getOperatorFactory());
 		
-		assertEquals("scope", entry.getKey());
-		assertEquals("scope", entry.getMetadataParameterName());
+		assertEquals("scope", policy.getKey());
+		assertEquals("scope", policy.getMetadataParameterName());
 		
-		assertTrue(entry.getValue().isEmpty());
-		assertTrue(entry.getOperators().isEmpty());
+		assertTrue(policy.getValue().isEmpty());
+		assertTrue(policy.getOperators().isEmpty());
 		
-		assertTrue(entry.getOperatorsMap().isEmpty());
+		assertTrue(policy.getOperatorsMap().isEmpty());
+	}
+
+
+	public void testConstructor_operatorFactoryArgument() throws PolicyViolationException {
+
+		OperatorFactory overriddenFactory = new StandardOperators() {};
+
+		MetadataParameterPolicy policy = new MetadataParameterPolicy("scope", Collections.<Operator>emptyList(), overriddenFactory);
+		assertEquals(overriddenFactory, policy.getOperatorFactory());
+		assertNotSame(StandardOperators.INSTANCE, policy.getOperatorFactory());
 	}
 
 
