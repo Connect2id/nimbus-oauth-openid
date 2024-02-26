@@ -89,4 +89,63 @@ public class MetadataPolicyCombinationTest extends TestCase {
 		
 		assertEquals(JSONObjectUtils.parse(expectedCombinedRpPolicyJSON), combinedRpPolicy.toJSONObject());
 	}
+
+
+	public void testScenario_add_add_supersetOf() throws Exception {
+
+		String policy_TA_JSON = "{\"add\": [\"A\"]}";
+		String policy_INT1_JSON = "{\"add\": [\"B\"]}";
+		String policy_INT2_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+		MetadataParameterPolicy policy_3 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT2_JSON), null);
+
+		MetadataParameterPolicy merged = policy_1.combineSubordinate(policy_2);
+		merged = merged.combineSubordinate(policy_3);
+
+		assertEquals("{\"add\":[\"A\",\"B\"],\"superset_of\":[\"A\",\"B\"]}", merged.toJSONObject().toJSONString());
+	}
+
+
+	public void testScenario_add_supersetOf_add() throws Exception {
+
+		String policy_TA_JSON = "{\"add\": [\"A\"]}";
+		String policy_INT1_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
+		String policy_INT2_JSON = "{\"add\": [\"B\"]}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+		MetadataParameterPolicy policy_3 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT2_JSON), null);
+
+		try {
+			policy_1.combineSubordinate(policy_2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal add operator combination: " +
+				"This combination with subset_of is not allowed: " +
+				"The values of add must be a superset of the values of superset_of",
+				e.getMessage());
+		}
+	}
+
+
+	public void testScenario_add_supersetOf() throws Exception {
+
+		String policy_TA_JSON = "{\"add\": [\"A\"]}";
+		String policy_INT_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT_JSON), null);
+
+		try {
+			policy_1.combineSubordinate(policy_2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal add operator combination: " +
+				"This combination with subset_of is not allowed: " +
+				"The values of add must be a superset of the values of superset_of",
+				e.getMessage());
+		}
+	}
 }
