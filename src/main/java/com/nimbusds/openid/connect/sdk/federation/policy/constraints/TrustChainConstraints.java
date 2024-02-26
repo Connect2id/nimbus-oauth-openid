@@ -101,7 +101,7 @@ public final class TrustChainConstraints implements JSONAware {
 	 * Creates a new trust chain constraints instance.
 	 *
 	 * @param maxPathLength The maximum number of entities between this and
-	 *                      the leaf entity in the chain, -1 if not
+	 *                      the last entity in the chain, -1 if not
 	 *                      specified.
 	 */
 	public TrustChainConstraints(final int maxPathLength) {
@@ -113,7 +113,7 @@ public final class TrustChainConstraints implements JSONAware {
 	 * Creates a new trust chain constraints instance.
 	 *
 	 * @param maxPathLength            The maximum number of entities
-	 *                                 between this and the leaf entity in
+	 *                                 between this and the last entity in
 	 *                                 the chain, -1 if not specified.
 	 * @param permittedEntityIDs       The permitted entity IDs,
 	 *                                 {@code null} if not specified.
@@ -165,7 +165,8 @@ public final class TrustChainConstraints implements JSONAware {
 		if (getExcludedEntityIDs().isEmpty() && getPermittedEntityIDs().isEmpty()) {
 			return true;
 		}
-		
+
+		// The excluded check comes before the permitted check
 		if (! getExcludedEntityIDs().isEmpty()) {
 			
 			for (EntityIDConstraint constraint: getExcludedEntityIDs()) {
@@ -192,14 +193,13 @@ public final class TrustChainConstraints implements JSONAware {
 	
 	
 	/**
-	 * Checks if the entity ID with the given number of intermediates is
-	 * permitted.
+	 * Checks if the entity ID with the given number of intermediate
+	 * entities is permitted.
 	 *
 	 * @param numIntermediatesInPath The number of intermediate entities
 	 *                               between the entity specifying the
 	 *                               constraints and the specified entity.
 	 *                               Must be zero or greater.
-	 *
 	 * @param entityID               The entity ID. Must not be
 	 *                               {@code null}.
 	 *
