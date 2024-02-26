@@ -93,7 +93,7 @@ public final class TrustChainConstraints implements JSONAware {
 	 * Creates a new no constraints instance.
 	 */
 	public TrustChainConstraints() {
-		this(-1, null, null, LeafEntityTypeConstraint.ANY);
+		this(-1, null, null, LeafEntityTypeConstraint.ALLOW_ANY);
 	}
 	
 	
@@ -129,7 +129,7 @@ public final class TrustChainConstraints implements JSONAware {
 		this.maxPathLength = maxPathLength;
 		this.permittedEntityIDs = permittedEntityIDs != null ? permittedEntityIDs : Collections.<EntityIDConstraint>emptyList();
 		this.excludedEntityIDs = excludedEntityIDs != null ? excludedEntityIDs : Collections.<EntityIDConstraint>emptyList();
-		this.leafEntityTypeConstraint = leafEntityTypeConstraint != null ? leafEntityTypeConstraint : LeafEntityTypeConstraint.ANY;
+		this.leafEntityTypeConstraint = leafEntityTypeConstraint != null ? leafEntityTypeConstraint : LeafEntityTypeConstraint.ALLOW_ANY;
 	}
 	
 	

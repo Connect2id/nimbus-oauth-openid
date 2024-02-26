@@ -36,7 +36,7 @@ import java.util.Set;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -46,7 +46,7 @@ public final class LeafEntityTypeConstraint {
 	/**
 	 * Any leaf entity types allowed constant.
 	 */
-	public static final LeafEntityTypeConstraint ANY = new LeafEntityTypeConstraint(null);
+	public static final LeafEntityTypeConstraint ALLOW_ANY = new LeafEntityTypeConstraint(null);
 	
 	
 	/**
@@ -151,7 +151,7 @@ public final class LeafEntityTypeConstraint {
 		throws ParseException {
 		
 		if (CollectionUtils.isEmpty(values)) {
-			return ANY;
+			return ALLOW_ANY;
 		}
 		
 		Set<EntityType> types = new HashSet<>();

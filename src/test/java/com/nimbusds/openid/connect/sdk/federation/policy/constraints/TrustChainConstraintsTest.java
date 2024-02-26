@@ -116,7 +116,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(LeafEntityTypeConstraint.ANY, c.getLeafEntityTypeConstraint());
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, c.getLeafEntityTypeConstraint());
 	}
 	
 	
@@ -130,7 +130,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(LeafEntityTypeConstraint.ANY, c.getLeafEntityTypeConstraint());
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, c.getLeafEntityTypeConstraint());
 	}
 	
 	
@@ -148,7 +148,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(LeafEntityTypeConstraint.ANY, c.getLeafEntityTypeConstraint());
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, c.getLeafEntityTypeConstraint());
 	}
 	
 	

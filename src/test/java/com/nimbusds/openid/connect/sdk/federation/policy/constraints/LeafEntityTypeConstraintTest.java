@@ -34,18 +34,18 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 	
 	public void testAnyConstant() throws ParseException {
 		
-		assertTrue(LeafEntityTypeConstraint.ANY.allowsAny());
-		assertNull(LeafEntityTypeConstraint.ANY.getAllowed());
-		assertNull(LeafEntityTypeConstraint.ANY.getAllowedAsStringList());
+		assertTrue(LeafEntityTypeConstraint.ALLOW_ANY.allowsAny());
+		assertNull(LeafEntityTypeConstraint.ALLOW_ANY.getAllowed());
+		assertNull(LeafEntityTypeConstraint.ALLOW_ANY.getAllowedAsStringList());
 		
-		assertTrue(LeafEntityTypeConstraint.ANY.isAllowed(EntityType.OPENID_PROVIDER));
-		assertTrue(LeafEntityTypeConstraint.ANY.isAllowed(EntityType.OPENID_RELYING_PARTY));
+		assertTrue(LeafEntityTypeConstraint.ALLOW_ANY.isAllowed(EntityType.OPENID_PROVIDER));
+		assertTrue(LeafEntityTypeConstraint.ALLOW_ANY.isAllowed(EntityType.OPENID_RELYING_PARTY));
 		
-		assertEquals(LeafEntityTypeConstraint.ANY, new LeafEntityTypeConstraint(null));
-		assertEquals(LeafEntityTypeConstraint.ANY.hashCode(), new LeafEntityTypeConstraint(null).hashCode());
-		assertEquals("null", LeafEntityTypeConstraint.ANY.toString());
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, new LeafEntityTypeConstraint(null));
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY.hashCode(), new LeafEntityTypeConstraint(null).hashCode());
+		assertEquals("null", LeafEntityTypeConstraint.ALLOW_ANY.toString());
 		
-		assertEquals(LeafEntityTypeConstraint.ANY, LeafEntityTypeConstraint.parse(null));
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, LeafEntityTypeConstraint.parse(null));
 	}
 	
 	
@@ -62,11 +62,11 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		
 		assertEquals(constraint, new LeafEntityTypeConstraint(null));
 		assertEquals(constraint.hashCode(), new LeafEntityTypeConstraint(null).hashCode());
-		assertEquals("null", LeafEntityTypeConstraint.ANY.toString());
+		assertEquals("null", LeafEntityTypeConstraint.ALLOW_ANY.toString());
 		
 		assertEquals(constraint, LeafEntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
 		
-		assertEquals(LeafEntityTypeConstraint.ANY, constraint);
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, constraint);
 	}
 	
 	
@@ -83,11 +83,11 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		
 		assertEquals(constraint, new LeafEntityTypeConstraint(Collections.<EntityType>emptySet()));
 		assertEquals(constraint.hashCode(), new LeafEntityTypeConstraint(null).hashCode());
-		assertEquals("null", LeafEntityTypeConstraint.ANY.toString());
+		assertEquals("null", LeafEntityTypeConstraint.ALLOW_ANY.toString());
 		
 		assertEquals(constraint, LeafEntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
 		
-		assertEquals(LeafEntityTypeConstraint.ANY, constraint);
+		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, constraint);
 	}
 	
 	
