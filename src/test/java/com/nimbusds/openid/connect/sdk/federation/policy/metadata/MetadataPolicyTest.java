@@ -276,7 +276,9 @@ public class MetadataPolicyTest extends TestCase {
 		String orgRpPolicyJSON =
 			"{" +
 			"      \"contacts\": {" +
-			"        \"add\": [\"helpdesk@example.com\"]" +
+			"        \"add\": [" +
+			"          \"helpdesk@example.com\"" +
+			"        ]" +
 			"      }," +
 			"      \"logo_uri\": {" +
 			"        \"one_of\": [" +
@@ -317,8 +319,6 @@ public class MetadataPolicyTest extends TestCase {
 			"      \"helpdesk@example.com\"" +
 			"    ]," +
 			"    \"logo_uri\": \"https://example.com/logo_small.svg\"," +
-//			"    \"policy_uri\": \"https://example.com/policy.html\"," +
-//			"    \"tos_uri\": \"https://example.com/tos.html\"," +
 			"    \"id_token_signed_response_alg\": \"ES256\"," +
 			"    \"response_types\": [" +
 			"      \"code\"" +
@@ -467,7 +467,8 @@ public class MetadataPolicyTest extends TestCase {
 	
 	public void testParseInterOpExample_OP() throws ParseException, PolicyViolationException {
 		
-		String policySpec = "{" +
+		String policySpec =
+			"{" +
 			"  \"token_endpoint_auth_signing_alg_values_supported\": {" +
 			"    \"default\": [" +
 			"      \"ES256\"" +
@@ -547,7 +548,8 @@ public class MetadataPolicyTest extends TestCase {
 	
 	public void testParseInterOpExample_RP() throws ParseException, PolicyViolationException {
 		
-		String policySpec = "{" +
+		String policySpec =
+			"{" +
 			"  \"token_endpoint_auth_signing_alg\": {" +
 			"    \"default\": \"ES256\"," +
 			"    \"one_of\": [" +
