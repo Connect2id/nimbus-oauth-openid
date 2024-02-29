@@ -29,29 +29,29 @@ import java.util.HashSet;
 import java.util.Set;
 
 
-public class LeafEntityTypeConstraintTest extends TestCase {
+public class EntityTypeConstraintTest extends TestCase {
 	
 	
 	public void testAnyConstant() throws ParseException {
 		
-		assertTrue(LeafEntityTypeConstraint.ALLOW_ANY.allowsAny());
-		assertNull(LeafEntityTypeConstraint.ALLOW_ANY.getAllowed());
-		assertNull(LeafEntityTypeConstraint.ALLOW_ANY.getAllowedAsStringList());
+		assertTrue(EntityTypeConstraint.ALLOW_ANY.allowsAny());
+		assertNull(EntityTypeConstraint.ALLOW_ANY.getAllowed());
+		assertNull(EntityTypeConstraint.ALLOW_ANY.getAllowedAsStringList());
 		
-		assertTrue(LeafEntityTypeConstraint.ALLOW_ANY.isAllowed(EntityType.OPENID_PROVIDER));
-		assertTrue(LeafEntityTypeConstraint.ALLOW_ANY.isAllowed(EntityType.OPENID_RELYING_PARTY));
+		assertTrue(EntityTypeConstraint.ALLOW_ANY.isAllowed(EntityType.OPENID_PROVIDER));
+		assertTrue(EntityTypeConstraint.ALLOW_ANY.isAllowed(EntityType.OPENID_RELYING_PARTY));
 		
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, new LeafEntityTypeConstraint(null));
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY.hashCode(), new LeafEntityTypeConstraint(null).hashCode());
-		assertEquals("null", LeafEntityTypeConstraint.ALLOW_ANY.toString());
+		assertEquals(EntityTypeConstraint.ALLOW_ANY, new EntityTypeConstraint(null));
+		assertEquals(EntityTypeConstraint.ALLOW_ANY.hashCode(), new EntityTypeConstraint(null).hashCode());
+		assertEquals("null", EntityTypeConstraint.ALLOW_ANY.toString());
 		
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, LeafEntityTypeConstraint.parse(null));
+		assertEquals(EntityTypeConstraint.ALLOW_ANY, EntityTypeConstraint.parse(null));
 	}
 	
 	
 	public void testAllowAny() throws ParseException {
 		
-		LeafEntityTypeConstraint constraint = new LeafEntityTypeConstraint(null);
+		EntityTypeConstraint constraint = new EntityTypeConstraint(null);
 		
 		assertTrue(constraint.allowsAny());
 		assertNull(constraint.getAllowed());
@@ -60,19 +60,19 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		assertTrue(constraint.isAllowed(EntityType.OPENID_PROVIDER));
 		assertTrue(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));
 		
-		assertEquals(constraint, new LeafEntityTypeConstraint(null));
-		assertEquals(constraint.hashCode(), new LeafEntityTypeConstraint(null).hashCode());
-		assertEquals("null", LeafEntityTypeConstraint.ALLOW_ANY.toString());
+		assertEquals(constraint, new EntityTypeConstraint(null));
+		assertEquals(constraint.hashCode(), new EntityTypeConstraint(null).hashCode());
+		assertEquals("null", EntityTypeConstraint.ALLOW_ANY.toString());
 		
-		assertEquals(constraint, LeafEntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+		assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
 		
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, constraint);
+		assertEquals(EntityTypeConstraint.ALLOW_ANY, constraint);
 	}
 	
 	
 	public void testAllowAny_emptySet() throws ParseException {
 		
-		LeafEntityTypeConstraint constraint = new LeafEntityTypeConstraint(Collections.<EntityType>emptySet());
+		EntityTypeConstraint constraint = new EntityTypeConstraint(Collections.<EntityType>emptySet());
 		
 		assertTrue(constraint.allowsAny());
 		assertNull(constraint.getAllowed());
@@ -81,13 +81,13 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		assertTrue(constraint.isAllowed(EntityType.OPENID_PROVIDER));
 		assertTrue(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));
 		
-		assertEquals(constraint, new LeafEntityTypeConstraint(Collections.<EntityType>emptySet()));
-		assertEquals(constraint.hashCode(), new LeafEntityTypeConstraint(null).hashCode());
-		assertEquals("null", LeafEntityTypeConstraint.ALLOW_ANY.toString());
+		assertEquals(constraint, new EntityTypeConstraint(Collections.<EntityType>emptySet()));
+		assertEquals(constraint.hashCode(), new EntityTypeConstraint(null).hashCode());
+		assertEquals("null", EntityTypeConstraint.ALLOW_ANY.toString());
 		
-		assertEquals(constraint, LeafEntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+		assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
 		
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, constraint);
+		assertEquals(EntityTypeConstraint.ALLOW_ANY, constraint);
 	}
 	
 	
@@ -95,7 +95,7 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		
-		LeafEntityTypeConstraint constraint = new LeafEntityTypeConstraint(Collections.singleton(entityType));
+		EntityTypeConstraint constraint = new EntityTypeConstraint(Collections.singleton(entityType));
 		
 		assertFalse(constraint.allowsAny());
 		
@@ -109,11 +109,11 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		assertFalse(constraint.isAllowed(EntityType.OAUTH_CLIENT));
 		assertFalse(constraint.isAllowed(EntityType.OAUTH_RESOURCE));
 		
-		assertEquals(constraint, new LeafEntityTypeConstraint(Collections.singleton(entityType)));
-		assertEquals(constraint.hashCode(), new LeafEntityTypeConstraint(Collections.singleton(entityType)).hashCode());
+		assertEquals(constraint, new EntityTypeConstraint(Collections.singleton(entityType)));
+		assertEquals(constraint.hashCode(), new EntityTypeConstraint(Collections.singleton(entityType)).hashCode());
 		assertEquals(constraint.getAllowed().toString(), constraint.toString());
 		
-		assertEquals(constraint, LeafEntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+		assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
 	}
 	
 	
@@ -121,7 +121,7 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		
 		Set<EntityType> allowed = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		
-		LeafEntityTypeConstraint constraint = new LeafEntityTypeConstraint(allowed);
+		EntityTypeConstraint constraint = new EntityTypeConstraint(allowed);
 		
 		assertFalse(constraint.allowsAny());
 		
@@ -130,15 +130,15 @@ public class LeafEntityTypeConstraintTest extends TestCase {
 		assertEquals(Identifier.toStringList(allowed), constraint.getAllowedAsStringList());
 		
 		assertTrue(constraint.isAllowed(EntityType.OPENID_PROVIDER));
-		assertTrue(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));;
+		assertTrue(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));
 		assertFalse(constraint.isAllowed(EntityType.OAUTH_AUTHORIZATION_SERVER));
 		assertFalse(constraint.isAllowed(EntityType.OAUTH_CLIENT));
 		assertFalse(constraint.isAllowed(EntityType.OAUTH_RESOURCE));
 		
-		assertEquals(constraint, new LeafEntityTypeConstraint(allowed));
-		assertEquals(constraint.hashCode(), new LeafEntityTypeConstraint(allowed).hashCode());
+		assertEquals(constraint, new EntityTypeConstraint(allowed));
+		assertEquals(constraint.hashCode(), new EntityTypeConstraint(allowed).hashCode());
 		assertEquals(constraint.getAllowed().toString(), constraint.toString());
 		
-		assertEquals(constraint, LeafEntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+		assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
 	}
 }

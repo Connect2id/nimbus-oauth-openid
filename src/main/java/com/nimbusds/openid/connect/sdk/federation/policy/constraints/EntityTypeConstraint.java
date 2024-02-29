@@ -31,7 +31,7 @@ import java.util.Set;
 
 
 /**
- * Leaf entity type constraint.
+ * Entity type constraint.
  *
  * <p>Related specifications:
  *
@@ -40,36 +40,36 @@ import java.util.Set;
  * </ul>
  */
 @Immutable
-public final class LeafEntityTypeConstraint {
+public final class EntityTypeConstraint {
 	
 	
 	/**
-	 * Any leaf entity types allowed constant.
+	 * Any entity types allowed constant.
 	 */
-	public static final LeafEntityTypeConstraint ALLOW_ANY = new LeafEntityTypeConstraint(null);
+	public static final EntityTypeConstraint ALLOW_ANY = new EntityTypeConstraint(null);
 	
 	
 	/**
-	 * The allowed leaf entity types, {@code null} or empty for any.
+	 * The allowed entity types, {@code null} or empty for any.
 	 */
 	private final Set<EntityType> allowed;
 	
 	
 	/**
-	 * Creates a new leaf entity type constraint.
+	 * Creates a new entity type constraint.
 	 *
-	 * @param allowed The allowed leaf entity types, {@code null} or empty
+	 * @param allowed The allowed entity types, {@code null} or empty
 	 *                for any.
 	 */
-	public LeafEntityTypeConstraint(final Set<EntityType> allowed) {
+	public EntityTypeConstraint(final Set<EntityType> allowed) {
 		this.allowed = CollectionUtils.isNotEmpty(allowed) ? allowed : null;
 	}
 	
 	
 	/**
-	 * Returns {@code true} if any leaf entity types are allowed.
+	 * Returns {@code true} if any entity types are allowed.
 	 *
-	 * @return {@code true} if any leaf entity types are allowed.
+	 * @return {@code true} if any entity types are allowed.
 	 */
 	public boolean allowsAny() {
 		return CollectionUtils.isEmpty(allowed);
@@ -77,9 +77,9 @@ public final class LeafEntityTypeConstraint {
 	
 	
 	/**
-	 * Returns the allowed leaf entity types.
+	 * Returns the allowed entity types.
 	 *
-	 * @return The allowed leaf entity types, {@code null} for any.
+	 * @return The allowed entity types, {@code null} for any.
 	 */
 	public Set<EntityType> getAllowed() {
 		return allowed;
@@ -87,10 +87,10 @@ public final class LeafEntityTypeConstraint {
 	
 	
 	/**
-	 * Returns the allowed leaf entity types as a string list.
+	 * Returns the allowed entity types as a string list.
 	 *
-	 * @return The allowed leaf entity types as a string list, {@code null}
-	 *         for any.
+	 * @return The allowed entity types as a string list, {@code null} for
+	 *         any.
 	 */
 	public List<String> getAllowedAsStringList() {
 		if (allowsAny()) {
@@ -102,7 +102,7 @@ public final class LeafEntityTypeConstraint {
 	
 	/**
 	 * Returns {@code true} if the specified entity type is allowed for a
-	 * leaf entity.
+	 * entity.
 	 *
 	 * @param type The entity type.
 	 *
@@ -126,8 +126,8 @@ public final class LeafEntityTypeConstraint {
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
-		if (!(o instanceof LeafEntityTypeConstraint)) return false;
-		LeafEntityTypeConstraint that = (LeafEntityTypeConstraint) o;
+		if (!(o instanceof EntityTypeConstraint)) return false;
+		EntityTypeConstraint that = (EntityTypeConstraint) o;
 		return Objects.equals(getAllowed(), that.getAllowed());
 	}
 	
@@ -139,15 +139,15 @@ public final class LeafEntityTypeConstraint {
 	
 	
 	/**
-	 * Parses a leaf entity type constraint.
+	 * Parses an entity type constraint.
 	 *
 	 * @param values The string values, {@code null} if not specified.
 	 *
-	 * @return The parsed leaf entity type constraint.
+	 * @return The parsed entity type constraint.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static LeafEntityTypeConstraint parse(final List<String> values)
+	public static EntityTypeConstraint parse(final List<String> values)
 		throws ParseException {
 		
 		if (CollectionUtils.isEmpty(values)) {
@@ -160,6 +160,6 @@ public final class LeafEntityTypeConstraint {
 			types.add(new EntityType(v));
 		}
 		
-		return new LeafEntityTypeConstraint(types);
+		return new EntityTypeConstraint(types);
 	}
 }

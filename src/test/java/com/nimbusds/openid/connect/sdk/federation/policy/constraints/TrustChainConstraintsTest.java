@@ -36,7 +36,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(-1, TrustChainConstraints.NO_CONSTRAINTS.getMaxPathLength());
 		assertTrue(TrustChainConstraints.NO_CONSTRAINTS.getPermittedEntityIDs().isEmpty());
 		assertTrue(TrustChainConstraints.NO_CONSTRAINTS.getExcludedEntityIDs().isEmpty());
-		assertTrue(TrustChainConstraints.NO_CONSTRAINTS.getLeafEntityTypeConstraint().allowsAny());
+		assertTrue(TrustChainConstraints.NO_CONSTRAINTS.getEntityTypeConstraint().allowsAny());
 	}
 	
 	
@@ -49,7 +49,7 @@ public class TrustChainConstraintsTest extends TestCase {
 			assertEquals(-1, c.getMaxPathLength());
 			assertTrue(c.getPermittedEntityIDs().isEmpty());
 			assertTrue(c.getExcludedEntityIDs().isEmpty());
-			assertTrue(c.getLeafEntityTypeConstraint().allowsAny());
+			assertTrue(c.getEntityTypeConstraint().allowsAny());
 			
 			JSONObject jsonObject = c.toJSONObject();
 			assertTrue(jsonObject.isEmpty());
@@ -60,7 +60,7 @@ public class TrustChainConstraintsTest extends TestCase {
 			assertEquals(-1, c.getMaxPathLength());
 			assertTrue(c.getPermittedEntityIDs().isEmpty());
 			assertTrue(c.getExcludedEntityIDs().isEmpty());
-			assertTrue(c.getLeafEntityTypeConstraint().allowsAny());
+			assertTrue(c.getEntityTypeConstraint().allowsAny());
 		}
 	}
 	
@@ -77,13 +77,13 @@ public class TrustChainConstraintsTest extends TestCase {
 		excluded.add(new SubtreeEntityIDConstraint("https://.xyz.example.org"));
 		
 		Set<EntityType> leafTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
-		LeafEntityTypeConstraint leafEntityTypeConstraint = new LeafEntityTypeConstraint(leafTypes);
+		EntityTypeConstraint leafEntityTypeConstraint = new EntityTypeConstraint(leafTypes);
 		
 		TrustChainConstraints c = new TrustChainConstraints(3, permitted, excluded, leafEntityTypeConstraint);
 		assertEquals(maxPathLength, c.getMaxPathLength());
 		assertEquals(permitted, c.getPermittedEntityIDs());
 		assertEquals(excluded, c.getExcludedEntityIDs());
-		assertEquals(leafEntityTypeConstraint, c.getLeafEntityTypeConstraint());
+		assertEquals(leafEntityTypeConstraint, c.getEntityTypeConstraint());
 		
 		JSONObject jsonObject = c.toJSONObject();
 		assertEquals(3, JSONObjectUtils.getInt(jsonObject, "max_path_length"));
@@ -93,7 +93,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(Arrays.asList(excluded.get(0).toString(), excluded.get(1).toString()), JSONObjectUtils.getStringList(namingConstraints, "excluded"));
 		assertEquals(2, namingConstraints.size());
 		
-		assertEquals(leafEntityTypeConstraint.getAllowedAsStringList(), JSONObjectUtils.getStringList(jsonObject, "allowed_leaf_entity_types"));
+		assertEquals(leafEntityTypeConstraint.getAllowedAsStringList(), JSONObjectUtils.getStringList(jsonObject, "allowed_entity_types"));
 		
 		assertEquals(3, jsonObject.size());
 		
@@ -102,7 +102,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(maxPathLength, c.getMaxPathLength());
 		assertEquals(permitted, c.getPermittedEntityIDs());
 		assertEquals(excluded, c.getExcludedEntityIDs());
-		assertEquals(leafEntityTypeConstraint, c.getLeafEntityTypeConstraint());
+		assertEquals(leafEntityTypeConstraint, c.getEntityTypeConstraint());
 	}
 	
 	
@@ -116,7 +116,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, c.getLeafEntityTypeConstraint());
+		assertEquals(EntityTypeConstraint.ALLOW_ANY, c.getEntityTypeConstraint());
 	}
 	
 	
@@ -130,7 +130,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, c.getLeafEntityTypeConstraint());
+		assertEquals(EntityTypeConstraint.ALLOW_ANY, c.getEntityTypeConstraint());
 	}
 	
 	
@@ -148,7 +148,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(LeafEntityTypeConstraint.ALLOW_ANY, c.getLeafEntityTypeConstraint());
+		assertEquals(EntityTypeConstraint.ALLOW_ANY, c.getEntityTypeConstraint());
 	}
 	
 	
@@ -179,13 +179,13 @@ public class TrustChainConstraintsTest extends TestCase {
 			10,
 				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
 				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
-				new LeafEntityTypeConstraint(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
+				new EntityTypeConstraint(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
 			),
 			new TrustChainConstraints(
 				10,
 				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
 				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
-				new LeafEntityTypeConstraint(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
+				new EntityTypeConstraint(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
 			)
 		);
 	}
@@ -343,7 +343,7 @@ public class TrustChainConstraintsTest extends TestCase {
 			"    ]" +
 			"  }," +
 			"  \"max_path_length\": 2," +
-			"  \"allowed_leaf_entity_types\": [\"openid_provider\", \"openid_relying_party\"]" +
+			"  \"allowed_entity_types\": [\"openid_provider\", \"openid_relying_party\"]" +
 			"}";
 		
 		TrustChainConstraints c = TrustChainConstraints.parse(JSONObjectUtils.parse(json));
@@ -353,6 +353,6 @@ public class TrustChainConstraintsTest extends TestCase {
 		assertEquals(Collections.singletonList(new SubtreeEntityIDConstraint("https://.example.com")), c.getPermittedEntityIDs());
 		assertEquals(Collections.singletonList(new ExactMatchEntityIDConstraint(new EntityID("https://east.example.com"))), c.getExcludedEntityIDs());
 		
-		assertEquals(new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY)), c.getLeafEntityTypeConstraint().getAllowed());
+		assertEquals(new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY)), c.getEntityTypeConstraint().getAllowed());
 	}
 }

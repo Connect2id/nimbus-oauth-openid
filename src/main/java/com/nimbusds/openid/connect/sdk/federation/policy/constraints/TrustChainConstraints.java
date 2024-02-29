@@ -84,16 +84,16 @@ public final class TrustChainConstraints implements JSONAware {
 	
 	
 	/**
-	 * The leaf entity type constraint.
+	 * The leaf type constraint.
 	 */
-	private final LeafEntityTypeConstraint leafEntityTypeConstraint;
+	private final EntityTypeConstraint entityTypeConstraint;
 	
 	
 	/**
 	 * Creates a new no constraints instance.
 	 */
 	public TrustChainConstraints() {
-		this(-1, null, null, LeafEntityTypeConstraint.ALLOW_ANY);
+		this(-1, null, null, EntityTypeConstraint.ALLOW_ANY);
 	}
 	
 	
@@ -112,24 +112,24 @@ public final class TrustChainConstraints implements JSONAware {
 	/**
 	 * Creates a new trust chain constraints instance.
 	 *
-	 * @param maxPathLength            The maximum number of entities
-	 *                                 between this and the last entity in
-	 *                                 the chain, -1 if not specified.
-	 * @param permittedEntityIDs       The permitted entity IDs,
-	 *                                 {@code null} if not specified.
-	 * @param excludedEntityIDs        The excluded entities, {@code null}
-	 *                                 if not specified.
-	 * @param leafEntityTypeConstraint The leaf entity type constraint,
-	 *                                 {@code null} if not specified.
+	 * @param maxPathLength        The maximum number of entities between
+	 *                             this and the last entity in the chain,
+	 *                             -1 if not specified.
+	 * @param permittedEntityIDs   The permitted entity IDs, {@code null}
+	 *                             if not specified.
+	 * @param excludedEntityIDs    The excluded entities, {@code null} if
+	 *                             not specified.
+	 * @param entityTypeConstraint The leaf entity type constraint,
+	 *                             {@code null} if not specified.
 	 */
 	public TrustChainConstraints(final int maxPathLength,
 				     final List<EntityIDConstraint> permittedEntityIDs,
 				     final List<EntityIDConstraint> excludedEntityIDs,
-				     final LeafEntityTypeConstraint leafEntityTypeConstraint) {
+				     final EntityTypeConstraint entityTypeConstraint) {
 		this.maxPathLength = maxPathLength;
 		this.permittedEntityIDs = permittedEntityIDs != null ? permittedEntityIDs : Collections.<EntityIDConstraint>emptyList();
 		this.excludedEntityIDs = excludedEntityIDs != null ? excludedEntityIDs : Collections.<EntityIDConstraint>emptyList();
-		this.leafEntityTypeConstraint = leafEntityTypeConstraint != null ? leafEntityTypeConstraint : LeafEntityTypeConstraint.ALLOW_ANY;
+		this.entityTypeConstraint = entityTypeConstraint != null ? entityTypeConstraint : EntityTypeConstraint.ALLOW_ANY;
 	}
 	
 	
@@ -244,12 +244,12 @@ public final class TrustChainConstraints implements JSONAware {
 	
 	
 	/**
-	 * Returns the leaf entity type constraint.
+	 * Returns the entity type constraint.
 	 *
-	 * @return The leaf entity type constraint.
+	 * @return The entity type constraint.
 	 */
-	public LeafEntityTypeConstraint getLeafEntityTypeConstraint() {
-		return leafEntityTypeConstraint;
+	public EntityTypeConstraint getEntityTypeConstraint() {
+		return entityTypeConstraint;
 	}
 	
 	
@@ -289,8 +289,8 @@ public final class TrustChainConstraints implements JSONAware {
 			o.put("naming_constraints", namingConstraints);
 		}
 		
-		if (! leafEntityTypeConstraint.allowsAny()) {
-			o.put("allowed_leaf_entity_types", leafEntityTypeConstraint.getAllowedAsStringList());
+		if (! entityTypeConstraint.allowsAny()) {
+			o.put("allowed_entity_types", entityTypeConstraint.getAllowedAsStringList());
 		}
 		
 		return o;
@@ -311,13 +311,13 @@ public final class TrustChainConstraints implements JSONAware {
 		return getMaxPathLength() == that.getMaxPathLength() &&
 			Objects.equals(getPermittedEntityIDs(), that.getPermittedEntityIDs()) &&
 			Objects.equals(getExcludedEntityIDs(), that.getExcludedEntityIDs()) &&
-			getLeafEntityTypeConstraint().equals(that.getLeafEntityTypeConstraint());
+			getEntityTypeConstraint().equals(that.getEntityTypeConstraint());
 	}
 	
 	
 	@Override
 	public int hashCode() {
-		return Objects.hash(getMaxPathLength(), getPermittedEntityIDs(), getExcludedEntityIDs(), getLeafEntityTypeConstraint());
+		return Objects.hash(getMaxPathLength(), getPermittedEntityIDs(), getExcludedEntityIDs(), getEntityTypeConstraint());
 	}
 	
 	
@@ -360,10 +360,10 @@ public final class TrustChainConstraints implements JSONAware {
 			}
 		}
 		
-		LeafEntityTypeConstraint leafEntityTypes = LeafEntityTypeConstraint.parse(
-			JSONObjectUtils.getStringList(jsonObject, "allowed_leaf_entity_types", null)
+		EntityTypeConstraint entityTypes = EntityTypeConstraint.parse(
+			JSONObjectUtils.getStringList(jsonObject, "allowed_entity_types", null)
 		);
 		
-		return new TrustChainConstraints(maxPathLength, permitted, excluded, leafEntityTypes);
+		return new TrustChainConstraints(maxPathLength, permitted, excluded, entityTypes);
 	}
 }
