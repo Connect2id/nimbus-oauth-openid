@@ -122,40 +122,6 @@ public class AddOperator implements Operator, JSONArrayConfigurable {
 
 
 	@Override
-	public void ensureCombinationIsAllowed(final Operator other)
-		throws PolicyViolationException {
-
-		if (DefaultOperator.NAME.equals(other.getOperatorName())) {
-			return;
-		}
-
-		if (EssentialOperator.NAME.equals(other.getOperatorName())) {
-			return;
-		}
-
-		if (SubsetOfOperator.NAME.equals(other.getOperatorName())) {
-			// The values of "add" MUST be a subset of the values of "subset_of"
-			SubsetOfOperator subsetOf = (SubsetOfOperator) other;
-			if (Utils.isSubset(getConfiguredJSONArray(), subsetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of add must be a subset of the values of subset_of");
-		}
-
-		if (SupersetOfOperator.NAME.equals(other.getOperatorName())) {
-			// The values of "add" MUST be a superset of the values of "superset_of"
-			SupersetOfOperator supersetOf = (SupersetOfOperator) other;
-			if (Utils.isSuperset(getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of add must be a superset of the values of superset_of");
-		}
-
-		throw new PolicyViolationException("Combination with " + other.getOperatorName() + " is not allowed");
-	}
-
-
-	@Override
 	public Operator mergeSubordinate(final Operator other)
 		throws PolicyViolationException {
 		

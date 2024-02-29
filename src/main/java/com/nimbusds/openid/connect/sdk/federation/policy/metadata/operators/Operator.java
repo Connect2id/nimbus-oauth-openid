@@ -66,17 +66,6 @@ public interface Operator {
 	 */
 	Map.Entry<String,Object> toJSONObjectEntry();
 
-
-	/**
-	 * Ensures the combination with the specified operator is allowed.
-	 *
-	 * @param other The other operator. Must not be {@code null}.
-	 *
-	 * @throws PolicyViolationException If the combination is not allowed.
-	 */
-	void ensureCombinationIsAllowed(final Operator other)
-		throws PolicyViolationException;
-	
 	
 	/**
 	 * Merges an operator from a subordinate entity.

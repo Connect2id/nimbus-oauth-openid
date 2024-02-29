@@ -22,8 +22,8 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
@@ -43,7 +43,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "eduperson", "phone"));
 		
 		MetadataParameterPolicy policy = new MetadataParameterPolicy(name, subsetOf);
-		assertEquals(StandardOperators.INSTANCE, policy.getOperatorFactory());
+		assertEquals(StandardOperators.INSTANCE, policy.getOperatorSchema());
 		
 		assertEquals(name, policy.getKey());
 		assertEquals(name, policy.getMetadataParameterName());
@@ -68,7 +68,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 		List<Operator> operators = Arrays.asList((Operator)essential, supersetOf);
 
 		MetadataParameterPolicy policy = new MetadataParameterPolicy(name, operators);
-		assertEquals(StandardOperators.INSTANCE, policy.getOperatorFactory());
+		assertEquals(StandardOperators.INSTANCE, policy.getOperatorSchema());
 
 		assertEquals(name, policy.getKey());
 		assertEquals(name, policy.getMetadataParameterName());
@@ -88,7 +88,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 	public void testConstructor_nullOperators() throws PolicyViolationException {
 		
 		MetadataParameterPolicy policy = new MetadataParameterPolicy("scope", (List<Operator>)null);
-		assertEquals(StandardOperators.INSTANCE, policy.getOperatorFactory());
+		assertEquals(StandardOperators.INSTANCE, policy.getOperatorSchema());
 		
 		assertEquals("scope", policy.getKey());
 		assertEquals("scope", policy.getMetadataParameterName());
@@ -102,11 +102,11 @@ public class MetadataParameterPolicyTest extends TestCase {
 
 	public void testConstructor_operatorFactoryArgument() throws PolicyViolationException {
 
-		OperatorFactory overriddenFactory = new StandardOperators() {};
+		OperatorSchema overriddenFactory = new StandardOperators() {};
 
 		MetadataParameterPolicy policy = new MetadataParameterPolicy("scope", Collections.<Operator>emptyList(), overriddenFactory);
-		assertEquals(overriddenFactory, policy.getOperatorFactory());
-		assertNotSame(StandardOperators.INSTANCE, policy.getOperatorFactory());
+		assertEquals(overriddenFactory, policy.getOperatorSchema());
+		assertNotSame(StandardOperators.INSTANCE, policy.getOperatorSchema());
 	}
 
 
@@ -120,7 +120,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 			new MetadataParameterPolicy("scope", operators);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal one_of operator combination: Combination with superset_of is not allowed", e.getMessage());
+			assertEquals("Illegal one_of / superset_of operator combination", e.getMessage());
 		}
 	}
 
@@ -135,21 +135,21 @@ public class MetadataParameterPolicyTest extends TestCase {
 
 		JSONObject spec = JSONObjectUtils.parse(json);
 
-		MetadataParameterPolicy policyEntry = MetadataParameterPolicy.parse("some_param", spec, null);
+		MetadataParameterPolicy policy = MetadataParameterPolicy.parse("some_param", spec, null);
 
 		// ok
-		assertEquals(Arrays.asList("a", "b"), policyEntry.apply(Arrays.asList("a", "b")));
+		assertEquals(Arrays.asList("a", "b"), policy.apply(Arrays.asList("a", "b")));
 
 		// ok
 		try {
-			policyEntry.apply(Collections.singletonList("a"));
+			policy.apply(Collections.singletonList("a"));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid some_param: Failed superset_of check", e.getMessage());
 		}
 
 		// input modified!
-		assertEquals(Arrays.asList("a", "b"), policyEntry.apply(Arrays.asList("a", "b", "c")));
+		assertEquals(Arrays.asList("a", "b"), policy.apply(Arrays.asList("a", "b", "c")));
 	}
 
 
@@ -162,11 +162,266 @@ public class MetadataParameterPolicyTest extends TestCase {
 
 		JSONObject spec = JSONObjectUtils.parse(json);
 
-		MetadataParameterPolicy policyEntry = MetadataParameterPolicy.parse("some_param", spec, null);
+		MetadataParameterPolicy policy = MetadataParameterPolicy.parse("some_param", spec, null);
 
-		assertEquals("a", policyEntry.apply("b"));
-		assertEquals("a", policyEntry.apply(null));
-		assertEquals("a", policyEntry.apply("a"));
+		assertEquals("a", policy.apply("b"));
+		assertEquals("a", policy.apply(null));
+		assertEquals("a", policy.apply("a"));
+	}
+
+
+	public void testValueOperator_combinations()
+		throws PolicyViolationException {
+
+		ValueOperator value = ValueOperator.create("PS256");
+
+		// pass
+		new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) value, EssentialOperator.create(true)));
+		new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) value, EssentialOperator.create(false)));
+
+		// fail
+		DefaultOperator defaultOp = DefaultOperator.create("PS256");
+		AddOperator add = AddOperator.create(Arrays.asList("ES256", "ES384", "ES512"));
+		OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("PS256", "RS256", "ES256"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("PS256", "RS256"));
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Arrays.asList("PS256", "RS256"));
+
+		for (Operator other: Arrays.asList((Operator)defaultOp, add, oneOf, subsetOf, supersetOf)) {
+			try {
+				new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList(value, other));
+				fail();
+			} catch (PolicyViolationException e) {
+				assertEquals("Illegal value / " + other.getOperatorName() + " operator combination", e.getMessage());
+			}
+		}
+	}
+
+
+	public void testDefaultOperator_stringConfig_combinations()
+		throws PolicyViolationException {
+
+		DefaultOperator defaultOp = DefaultOperator.create("RS256");
+
+		// pass
+		new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, AddOperator.create(Collections.singletonList("ES256"))));
+		new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, AddOperator.create(Collections.singletonList("RS256"))));
+		new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, OneOfOperator.create(Arrays.asList("RS256", "ES256"))));
+
+		try {
+			new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, ValueOperator.create("RS256")));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / value operator combination", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, OneOfOperator.create(Arrays.asList("PS256", "PS384", "PS512"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / one_of operator combination: The value of default MUST be among the one_of values", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, SubsetOfOperator.create(Collections.singletonList("RS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / subset_of operator combination: The configured operator value is not an array", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, SupersetOfOperator.create(Collections.singletonList("RS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / superset_of operator combination: The configured operator value is not an array", e.getMessage());
+		}
+	}
+
+
+	public void testDefaultOperator_stringArrayConfig_combinations()
+		throws PolicyViolationException {
+
+		DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("RS256", "ES256"));
+
+		// pass
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, AddOperator.create(Collections.singletonList("ES256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, AddOperator.create(Collections.singletonList("RS256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, AddOperator.create(Collections.singletonList("PS256"))));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, EssentialOperator.create(true)));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, EssentialOperator.create(false)));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, SubsetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"))));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, SupersetOfOperator.create(Collections.singletonList("RS256"))));
+
+		// fail
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, ValueOperator.create(Arrays.asList("RS256", "ES256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / value operator combination", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, OneOfOperator.create(Arrays.asList("RS256", "ES256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / one_of operator combination: The value of default MUST be among the one_of values", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, SubsetOfOperator.create(Collections.singletonList("RS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / subset_of operator combination: The values of default MUST be subset of the values of subset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, SupersetOfOperator.create(Collections.singletonList("PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal default / superset_of operator combination: The values of default MUST be a superset of the values of superset_of", e.getMessage());
+		}
+	}
+
+
+	public void testSubsetOfOperator_combinations()
+		throws PolicyViolationException {
+
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("RS256", "ES256"));
+
+		// pass
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, AddOperator.create(Arrays.asList("RS256", "ES256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, AddOperator.create(Collections.singletonList("RS256"))));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, DefaultOperator.create(Arrays.asList("RS256", "ES256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, DefaultOperator.create(Collections.singletonList("RS256"))));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, EssentialOperator.create(true)));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, EssentialOperator.create(false)));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, SupersetOfOperator.create(Arrays.asList("RS256", "ES256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, SupersetOfOperator.create(Collections.singletonList("RS256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, SupersetOfOperator.create(Collections.singletonList("ES256"))));
+
+		// fail
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, ValueOperator.create(Arrays.asList("RS256", "ES256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subset_of / value operator combination", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, AddOperator.create(Arrays.asList("RS256", "PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subset_of / add operator combination: The values of add must be a subset of the values of subset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, DefaultOperator.create(Arrays.asList("RS256", "PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subset_of / default operator combination: The values of default MUST be subset of the values of subset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, OneOfOperator.create(Arrays.asList("RS256", "ES256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subset_of / one_of operator combination", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, SupersetOfOperator.create(Collections.singletonList("PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subset_of / superset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, SupersetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subset_of / superset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+		}
+	}
+
+
+	public void testSupersetOfOperator_combinations()
+		throws PolicyViolationException {
+
+		SupersetOfOperator supersetOf = SupersetOfOperator.create(Arrays.asList("RS256", "ES256"));
+
+		// pass
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Arrays.asList("RS256", "ES256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Arrays.asList("RS256", "ES256", "PS256"))));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Arrays.asList("RS256", "ES256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Arrays.asList("RS256", "ES256", "PS256"))));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, EssentialOperator.create(true)));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, EssentialOperator.create(false)));
+
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Arrays.asList("RS256", "ES256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"))));
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, ValueOperator.create(Arrays.asList("RS256", "ES256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / value operator combination", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Arrays.asList("RS256", "PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / add operator combination: The values of add must be a superset of the values of superset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Collections.singletonList("RS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / add operator combination: The values of add must be a superset of the values of superset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Arrays.asList("RS256", "PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / default operator combination: The values of default MUST be a superset of the values of superset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Collections.singletonList("RS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / default operator combination: The values of default MUST be a superset of the values of superset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, OneOfOperator.create(Arrays.asList("RS256", "ES256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / one_of operator combination", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Arrays.asList("RS256", "PS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / subset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+		}
+
+		try {
+			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Collections.singletonList("RS256"))));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal superset_of / subset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+		}
 	}
 
 
@@ -184,7 +439,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 			MetadataParameterPolicy.parse("some_param", spec, null);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal default operator combination: Combination with value is not allowed", e.getMessage());
+			assertEquals("Illegal default / value operator combination", e.getMessage());
 		}
 	}
 

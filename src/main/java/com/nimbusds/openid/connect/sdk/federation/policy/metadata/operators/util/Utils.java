@@ -90,7 +90,6 @@ public class Utils {
 	 *
 	 * @param opList The operators list. May be {@code null}.
 	 * @param clazz  The target class. Must not be {@code null}.
-	 * @param <T>    The operator type.
 	 *
 	 * @return The first found operator of the specified type, {@code null}
 	 *         if not found.
@@ -108,6 +107,31 @@ public class Utils {
 		}
 		
 		return null;
+	}
+
+
+	/**
+	 * Returns the operator that matches the specified type.
+	 *
+	 * @param o1    The first operator. May be {@code null}.
+	 * @param o2    The second operator. May be {@code null}.
+	 * @param clazz The target class. Must not be {@code null}.
+	 *
+	 * @return The operator of the specified type.
+	 *
+	 * @throws PolicyViolationException If neither operator is of the
+	 *                                  expected type.
+	 */
+	public static <T extends Operator> T getOperatorByType(final Operator o1, final Operator o2, final Class<T> clazz)
+		throws PolicyViolationException {
+
+		if (clazz.isAssignableFrom(o1.getClass())) {
+			return (T) o1;
+		} else if (clazz.isAssignableFrom(o2.getClass())) {
+			return (T) o2;
+		} else {
+			throw new PolicyViolationException("Unexpected operators");
+		}
 	}
 
 

@@ -359,7 +359,7 @@ public class MetadataPolicyTest extends TestCase {
 			federationPolicy.combineSubordinate(orgPolicy);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal subordinate grant_types policy: Illegal default operator combination: Combination with value is not allowed", e.getMessage());
+			assertEquals("Illegal subordinate grant_types policy: Illegal default / value operator combination", e.getMessage());
 		}
 	}
 

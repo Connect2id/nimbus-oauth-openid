@@ -20,11 +20,13 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.ConditionalCombination;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
@@ -60,15 +62,15 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 
 
 	/**
-	 * The operator factory.
+	 * The operator schema.
 	 */
-	private final OperatorFactory operatorFactory;
+	private final OperatorSchema operatorSchema;
 
 
 	/**
 	 * Creates a new metadata parameter policy with a single operator. Uses
-	 * the {@link StandardOperators default policy operator factory} to
-	 * determine the {@link OperatorFactory#processingOrder() operator
+	 * the {@link StandardOperators default policy operator schema} to
+	 * determine the {@link OperatorSchema#processingOrder() operator
 	 * processing order}.
 	 *
 	 * @param metadataParameterName The metadata parameter name. Must not
@@ -83,14 +85,14 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 
 		operators = Collections.singletonList(operator);
 
-		this.operatorFactory = StandardOperators.INSTANCE;
+		this.operatorSchema = StandardOperators.INSTANCE;
 	}
 	
 	
 	/**
 	 * Creates a new metadata parameter policy. Uses the {@link
-	 * StandardOperators default policy operator factory} to determine the
-	 * {@link OperatorFactory#processingOrder() operator processing order}.
+	 * StandardOperators default policy operator schema} to determine the
+	 * {@link OperatorSchema#processingOrder() operator processing order}.
 	 *
 	 * @param metadataParameterName The metadata parameter name. Must not
 	 *                              be {@code null}.
@@ -109,14 +111,14 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 
 	/**
 	 * Creates a new metadata parameter policy. Uses the specified
-	 * {@link OperatorFactory operator factory} to determine the
-	 * {@link OperatorFactory#processingOrder() operator processing order}.
+	 * {@link OperatorSchema operator schema} to determine the
+	 * {@link OperatorSchema#processingOrder() operator processing order}.
 	 *
 	 * @param metadataParameterName The metadata parameter name. Must not
 	 *                              be {@code null}.
 	 * @param operators             The policy operators, empty list or
 	 *                              {@code null} if none.
-	 * @param operatorFactory       The policy operator factory. Must not
+	 * @param operatorSchema        The policy operator schema. Must not
 	 *                              be {@code null}.
 	 *
 	 * @throws PolicyViolationException If an illegal policy operator
@@ -124,7 +126,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 */
 	public MetadataParameterPolicy(final String metadataParameterName,
 				       final List<Operator> operators,
-				       final OperatorFactory operatorFactory)
+				       final OperatorSchema operatorSchema)
 		throws PolicyViolationException {
 
 		ensureMetadataParameterName(metadataParameterName);
@@ -136,7 +138,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			this.operators = Collections.emptyList();
 		}
 
-		this.operatorFactory = Objects.requireNonNull(operatorFactory);
+		this.operatorSchema = Objects.requireNonNull(operatorSchema);
 
 		ensureCombinationsAreAllowed();
 	}
@@ -166,13 +168,26 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 					continue; // skip self
 				}
 
+				Pair<OperatorName, OperatorName> pair = new Pair<>(operator.getOperatorName(), otherOperator.getOperatorName());
+				if (operatorSchema.unconditionalCombinations().contains(pair)) {
+					continue; // Allowed unconditional combination
+				}
+
+				ConditionalCombination conditionalCombination = ConditionalCombination.get(pair, operatorSchema.conditionalCombinations());
+
+				if (conditionalCombination == null) {
+					throw new PolicyViolationException(
+						"Illegal " + operator.getOperatorName() + " / " +
+						otherOperator.getOperatorName() + " operator combination");
+				}
+
 				try {
-					operator.ensureCombinationIsAllowed(otherOperator);
+					conditionalCombination.ensureCombinationIsAllowed(operator, otherOperator);
 				} catch (PolicyViolationException e) {
 					throw new PolicyViolationException(
-						"Illegal " + operator.getOperatorName() +
-							" operator combination: " +
-							e.getMessage(),
+						"Illegal " + operator.getOperatorName() + " / " +
+						otherOperator.getOperatorName() + " operator combination: " +
+						e.getMessage(),
 						e);
 				}
 			}
@@ -228,9 +243,9 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	
 	/**
 	 * Returns a map of the operators for this metadata parameter policy,
-	 * in their {@link OperatorFactory#processingOrder() processing order}.
+	 * in their {@link OperatorSchema#processingOrder() processing order}.
 	 * Policy operators that are not supported by the configured
-	 * {@link OperatorFactory} will be appended at the end, in no
+	 * {@link OperatorSchema} will be appended at the end, in no
 	 * particular order.
 	 *
 	 * @return The map, empty if no operations.
@@ -243,7 +258,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			return map;
 		}
 
-		for (OperatorName opName: operatorFactory.processingOrder()) {
+		for (OperatorName opName: operatorSchema.processingOrder()) {
 			for (Operator op: getOperators()) {
 				if (opName.equals(op.getOperatorName())) {
 					map.put(opName, op);
@@ -253,7 +268,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 
 		// Append any custom operators at the end
 		for (Operator op: getOperators()) {
-			if (! operatorFactory.processingOrder().contains(op.getOperatorName())) {
+			if (! operatorSchema.processingOrder().contains(op.getOperatorName())) {
 				map.put(op.getOperatorName(), op);
 			}
 		}
@@ -263,12 +278,12 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 
 
 	/**
-	 * Returns the configured policy operator factory.
+	 * Returns the configured policy operator schema.
 	 *
-	 * @return The policy operator factory.
+	 * @return The policy operator schema.
 	 */
-	public OperatorFactory getOperatorFactory() {
-		return operatorFactory;
+	public OperatorSchema getOperatorSchema() {
+		return operatorSchema;
 	}
 
 
@@ -386,7 +401,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	/**
 	 * Parses a metadata parameter policy. This method is intended for
 	 * metadata parameter policies that include standard {@link Operator}s
-	 * only, to be instantiated via the {@link StandardOperators} factory.
+	 * only, to be instantiated via the {@link StandardOperators} schema.
 	 *
 	 * @param metadataParameterName The metadata parameter name. Must not
 	 *                              be {@code null}.
@@ -413,7 +428,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 * Parses a metadata parameter policy. This method is intended for
 	 * metadata parameter policies that include non-standard
 	 * {@link Operator}s, to be instantiated via the supplied
-	 * {@link OperatorFactory}.
+	 * {@link OperatorSchema}.
 	 *
 	 * @param metadataParameterName The metadata parameter name. Must not
 	 *                              be {@code null}.
@@ -421,7 +436,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 *                              be {@code null}.
 	 * @param critical              Critical non-standard operators, empty
 	 *                              list or {@code null} if none.
-	 * @param operatorFactory       The policy operator factory. Must not
+	 * @param operatorSchema        The policy operator schema. Must not
 	 *                              be {@code null}.
 	 *
 	 * @return The metadata parameter policy.
@@ -432,14 +447,14 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	public static MetadataParameterPolicy parse(final String metadataParameterName,
 						    final JSONObject policySpec,
 						    final List<OperatorName> critical,
-						    final OperatorFactory operatorFactory)
+						    final OperatorSchema operatorSchema)
 		throws ParseException, PolicyViolationException {
 		
 		List<Operator> operators = new LinkedList<>();
 		
 		for (String opNameString: policySpec.keySet()) {
 
-			Operator op = operatorFactory.createForName(new OperatorName(opNameString));
+			Operator op = operatorSchema.createForName(new OperatorName(opNameString));
 
 			if (op == null) {
 				// Operator is not supported
@@ -454,6 +469,6 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			operators.add(op);
 		}
 		
-		return new MetadataParameterPolicy(metadataParameterName, operators, operatorFactory);
+		return new MetadataParameterPolicy(metadataParameterName, operators, operatorSchema);
 	}
 }

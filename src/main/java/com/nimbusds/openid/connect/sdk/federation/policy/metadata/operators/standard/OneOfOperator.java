@@ -86,26 +86,6 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 		return Collections.singleton(ActionType.CHECK);
 	}
 
-	@Override
-	public void ensureCombinationIsAllowed(final Operator other)
-		throws PolicyViolationException {
-
-		if (DefaultOperator.NAME.equals(other.getOperatorName())) {
-			// The value of "default" MUST be among the "one_of" values
-			DefaultOperator defaultOp = (DefaultOperator) other;
-			if (getConfiguredJSONArray().contains(defaultOp.getConfiguredValue())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with default is not allowed: The value of default MUST be among the one_of values");
-		}
-
-		if (EssentialOperator.NAME.equals(other.getOperatorName())) {
-			return;
-		}
-
-		throw new PolicyViolationException("Combination with " + other.getOperatorName() + " is not allowed");
-	}
-
 
 	@Override
 	public Operator mergeSubordinate(final Operator other)

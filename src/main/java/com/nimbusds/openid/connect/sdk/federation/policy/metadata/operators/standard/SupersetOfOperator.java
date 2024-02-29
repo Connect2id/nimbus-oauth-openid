@@ -89,44 +89,6 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements JSON
 		return Collections.singleton(ActionType.CHECK);
 	}
 
-	@Override
-	public void ensureCombinationIsAllowed(final Operator other)
-		throws PolicyViolationException {
-
-		if (AddOperator.NAME.equals(other.getOperatorName())) {
-			// The values of "add" MUST be a superset of the values of "superset_of"
-			AddOperator add = (AddOperator) other;
-			if (Utils.isSuperset(add.getConfiguredJSONArray(), getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with add is not allowed: The values of add MUST be a superset of the values of superset_of");
-		}
-
-		if (DefaultOperator.NAME.equals(other.getOperatorName())) {
-			// The values of "default" MUST be a superset of the values of "superset_of"
-			DefaultOperator defaultOp = (DefaultOperator) other;
-			if (Utils.isSuperset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with default is not allowed: The values of default MUST be a superset of the values of superset_of");
-		}
-
-		if (EssentialOperator.NAME.equals(other.getOperatorName())) {
-			return;
-		}
-
-		if (SubsetOfOperator.NAME.equals(other.getOperatorName())) {
-			// The values of "subset_of" MUST be a superset of the values of "superset_of"
-			SubsetOfOperator subsetOf = (SubsetOfOperator) other;
-			if (Utils.isSuperset(subsetOf.getConfiguredJSONArray(), getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of subset_of MUST be a superset of the values of superset_of");
-		}
-
-		throw new PolicyViolationException("Combination with " + other.getOperatorName() + " is not allowed");
-	}
-
 
 	@Override
 	public Operator mergeSubordinate(final Operator other)

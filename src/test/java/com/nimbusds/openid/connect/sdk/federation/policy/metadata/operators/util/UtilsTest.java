@@ -18,7 +18,9 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.util;
 
 
+import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.AddOperator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.DefaultOperator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.SubsetOfOperator;
 import junit.framework.TestCase;
@@ -30,13 +32,13 @@ import java.util.Collections;
 public class UtilsTest extends TestCase {
 	
 	
-	public void testGetPolicyOperationByType_null() {
+	public void testGetOperatorByType_null() {
 		
 		assertNull(Utils.getOperatorByType(null, SubsetOfOperator.class));
 	}
 	
 	
-	public void testGetPolicyOperationByType_one() {
+	public void testGetOperatorByType_one() {
 		
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "email"));
 		
@@ -44,10 +46,42 @@ public class UtilsTest extends TestCase {
 	}
 	
 	
-	public void testGetPolicyOperationByType_noneFound() {
+	public void testGetOperatorByType_noneFound() {
 		
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "email"));
 		
 		assertNull(Utils.getOperatorByType(Collections.singletonList((Operator) subsetOf), DefaultOperator.class));
+	}
+
+
+	public void testGetOperatorByType_2args_foundFirst() throws PolicyViolationException {
+
+		AddOperator add = AddOperator.create(Arrays.asList("A", "B"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("A", "B"));
+
+		assertEquals(add, Utils.getOperatorByType(add, subsetOf, AddOperator.class));
+	}
+
+
+	public void testGetOperatorByType_2args_foundSecond() throws PolicyViolationException {
+
+		AddOperator add = AddOperator.create(Arrays.asList("A", "B"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("A", "B"));
+
+		assertEquals(subsetOf, Utils.getOperatorByType(add, subsetOf, SubsetOfOperator.class));
+	}
+
+
+	public void testGetOperatorByType_2args_noneFound() {
+
+		AddOperator add = AddOperator.create(Arrays.asList("A", "B"));
+		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("A", "B"));
+
+		try {
+			Utils.getOperatorByType(add, subsetOf, DefaultOperator.class);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Unexpected operators", e.getMessage());
+		}
 	}
 }

@@ -18,17 +18,14 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators;
 
 
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
+import com.nimbusds.oauth2.sdk.util.Pair;
 
 import java.util.List;
+import java.util.Set;
 
 
 /**
- * Policy operator factory.
- *
- * <p>To support non-standard metadata parameter policy operators override
- * {@link StandardOperators#processingOrder()} and
- * {@link StandardOperators#createForName}.
+ * Policy operator schema.
  *
  * <p>Related specifications:
  *
@@ -36,7 +33,7 @@ import java.util.List;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public interface OperatorFactory {
+public interface OperatorSchema {
 
 
 	/**
@@ -56,4 +53,20 @@ public interface OperatorFactory {
 	 * @return The policy operator, {@code null} if not supported.
 	 */
 	Operator createForName(final OperatorName name);
+
+
+	/**
+	 * Returns the unconditionally allowed operator combinations.
+	 *
+	 * @return The unconditional combinations. Not {@code null}.
+	 */
+	Set<Pair<OperatorName, OperatorName>> unconditionalCombinations();
+
+
+	/**
+	 * Returns the conditionally allowed operator combinations.
+	 *
+	 * @return The conditional combinations. Not {@code null}.
+	 */
+	Set<ConditionalCombination> conditionalCombinations();
 }

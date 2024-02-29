@@ -133,18 +133,6 @@ public class ValueOperator implements Operator, GenericConfigurable {
 
 
 	@Override
-	public void ensureCombinationIsAllowed(final Operator other)
-		throws PolicyViolationException {
-
-		if (EssentialOperator.NAME.equals(other.getOperatorName())) {
-			return;
-		}
-
-		throw new PolicyViolationException("Combination with " + other.getOperatorName() + " is not allowed");
-	}
-
-
-	@Override
 	public Operator mergeSubordinate(final Operator other)
 		throws PolicyViolationException {
 		

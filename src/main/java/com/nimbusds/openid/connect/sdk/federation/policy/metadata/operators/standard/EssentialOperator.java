@@ -127,14 +127,6 @@ public class EssentialOperator implements Operator, BooleanConfigurable {
 
 
 	@Override
-	public void ensureCombinationIsAllowed(final Operator other)
-		throws PolicyViolationException {
-
-
-	}
-
-
-	@Override
 	public Operator mergeSubordinate(final Operator other)
 		throws PolicyViolationException {
 		

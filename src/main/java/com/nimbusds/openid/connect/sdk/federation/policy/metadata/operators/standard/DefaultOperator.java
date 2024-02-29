@@ -129,49 +129,6 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 
 
 	@Override
-	public void ensureCombinationIsAllowed(final Operator other)
-		throws PolicyViolationException {
-
-		if (AddOperator.NAME.equals(other.getOperatorName())) {
-			return;
-		}
-
-		if (EssentialOperator.NAME.equals(other.getOperatorName())) {
-			return;
-		}
-
-		if (OneOfOperator.NAME.equals(other.getOperatorName())) {
-			// The value of "default" MUST be among the "one_of" values
-			OneOfOperator oneOf = (OneOfOperator) other;
-			if (oneOf.getConfiguredJSONArray().contains(getConfiguredValue())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with one_of is not allowed: The value of default MUST be among the one_of values");
-		}
-
-		if (SubsetOfOperator.NAME.equals(other.getOperatorName())) {
-			// The values of "default" MUST be subset of the values of "subset_of"
-			SubsetOfOperator subsetOf = (SubsetOfOperator) other;
-			if (Utils.isSubset(Utils.configuredOperatorValueToList(getConfiguredValue()), subsetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with subset_of is not allowed: The values of default MUST be subset of the values of subset_of");
-		}
-
-		if (SupersetOfOperator.NAME.equals(other.getOperatorName())) {
-			// The values of "default" MUST be a superset of the values of "superset_of"
-			SupersetOfOperator supersetOf = (SupersetOfOperator) other;
-			if (Utils.isSuperset(Utils.configuredOperatorValueToList(getConfiguredValue()), supersetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("This combination with superset_of is not allowed: The values of default MUST be a superset of the values of superset_of");
-		}
-
-		throw new PolicyViolationException("Combination with " + other.getOperatorName() + " is not allowed");
-	}
-
-
-	@Override
 	public Operator mergeSubordinate(final Operator other)
 		throws PolicyViolationException {
 		

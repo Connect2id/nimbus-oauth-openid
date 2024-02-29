@@ -20,7 +20,7 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorFactory;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
@@ -114,7 +114,7 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         "  }" +
                         "}";
 
-                OperatorFactory rolandOrder = new StandardOperators() {
+                OperatorSchema rolandOrder = new StandardOperators() {
                         @Override
                         public List<OperatorName> processingOrder() {
                                 return Collections.unmodifiableList(

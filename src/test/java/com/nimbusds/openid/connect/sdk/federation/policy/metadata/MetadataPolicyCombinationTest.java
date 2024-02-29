@@ -122,8 +122,8 @@ public class MetadataPolicyCombinationTest extends TestCase {
 			policy_1.combineSubordinate(policy_2);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal add operator combination: " +
-				"This combination with subset_of is not allowed: " +
+			assertEquals(
+				"Illegal add / superset_of operator combination: " +
 				"The values of add must be a superset of the values of superset_of",
 				e.getMessage());
 		}
@@ -142,8 +142,8 @@ public class MetadataPolicyCombinationTest extends TestCase {
 			policy_1.combineSubordinate(policy_2);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal add operator combination: " +
-				"This combination with subset_of is not allowed: " +
+			assertEquals(
+				"Illegal add / superset_of operator combination: " +
 				"The values of add must be a superset of the values of superset_of",
 				e.getMessage());
 		}

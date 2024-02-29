@@ -199,46 +199,6 @@ public class AddOperatorTest extends TestCase {
 		add.parseConfiguration(JSONArrayUtils.parse("[\"support@federation.example.com\", 1]"));
 		assertEquals(Arrays.asList("support@federation.example.com", 1L), add.getConfiguredJSONArray());
 	}
-
-
-	public void testCombinationIsAllowed()
-		throws PolicyViolationException {
-
-		AddOperator add = AddOperator.create(Arrays.asList("support@example.com", "admin@example.com"));
-
-		add.ensureCombinationIsAllowed(DefaultOperator.create("webmaster@example.com"));
-
-		add.ensureCombinationIsAllowed(EssentialOperator.create(true));
-		add.ensureCombinationIsAllowed(EssentialOperator.create(false));
-
-		try {
-			add.ensureCombinationIsAllowed(OneOfOperator.create(Arrays.asList("RS256", "ES256")));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Combination with one_of is not allowed", e.getMessage());
-		}
-
-		// subset_of check
-		add.ensureCombinationIsAllowed(SubsetOfOperator.create(Arrays.asList("support@example.com", "admin@example.com", "webmaster@example.com")));
-
-		// subset_of check fails
-		try {
-			add.ensureCombinationIsAllowed(SubsetOfOperator.create(Collections.singletonList("support@example.com")));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("This combination with subset_of is not allowed: The values of add must be a subset of the values of subset_of", e.getMessage());
-		}
-
-		// superset_of check
-		add.ensureCombinationIsAllowed(SupersetOfOperator.create(Collections.singletonList("support@example.com")));
-
-		try {
-			add.ensureCombinationIsAllowed(SupersetOfOperator.create(Collections.singletonList("webmaster@example.com")));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("This combination with subset_of is not allowed: The values of add must be a superset of the values of superset_of", e.getMessage());
-		}
-	}
 	
 	
 	public void testMerge_singletonStringArray_singletonStringArray()
