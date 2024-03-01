@@ -21,7 +21,10 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
+
+import java.util.List;
 
 
 public class MetadataPolicyCombinationTest extends TestCase {
@@ -146,6 +149,41 @@ public class MetadataPolicyCombinationTest extends TestCase {
 				"Illegal add / superset_of operator combination: " +
 				"The values of add must be a superset of the values of superset_of",
 				e.getMessage());
+		}
+	}
+
+
+	public void testScenario_specDevelopment_2024_03_01() throws Exception {
+
+		List<OperatorName> crit = null;
+
+		String taMetadataPolicyJSON =
+			"{}";
+
+		String taMetadataJSON =
+			"{" +
+			" \"foo\": [\"B\"]" +
+			"}";
+
+		String intMetadataPolicyJSON =
+			"{" +
+			" \"foo\": {" +
+			"   \"add\": [\"A\"]," +
+			"   \"superset_of\": [\"A\", \"B\"]" +
+			" }" +
+			"}";
+
+		String intMetadataJSON =
+			"";
+
+		MetadataPolicy taMetadataPolicy = MetadataPolicy.parse(taMetadataPolicyJSON, crit);
+
+		try {
+			MetadataPolicy.parse(intMetadataPolicyJSON, crit);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal add / superset_of operator combination: " +
+				"The values of add must be a superset of the values of superset_of", e.getMessage());
 		}
 	}
 }
