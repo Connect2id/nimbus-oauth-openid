@@ -134,9 +134,9 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 		
 		DefaultOperator otherTyped = Utils.castForMerge(other, DefaultOperator.class);
 
-		if (config.equals(otherTyped.config)) {
+		if (getConfiguredValue().equals(otherTyped.getConfiguredValue())) {
 			// Copy
-			return DefaultOperator.create(config);
+			return DefaultOperator.create(getConfiguredValue());
 		}
 		
 		throw new PolicyViolationException("Subordinate default operator does not match");

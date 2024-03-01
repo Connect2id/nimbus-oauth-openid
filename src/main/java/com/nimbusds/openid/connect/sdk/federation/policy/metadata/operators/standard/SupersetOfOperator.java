@@ -97,12 +97,9 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements JSON
 		SupersetOfOperator otherTyped = Utils.castForMerge(other, SupersetOfOperator.class);
 		
 		// union
-		Set<Object> union = new LinkedHashSet<>(config);
+		Set<Object> union = new LinkedHashSet<>(getConfiguredJSONArray());
 		union.addAll(otherTyped.getConfiguredJSONArray());
-		
-		SupersetOfOperator merged = new SupersetOfOperator();
-		merged.configure(new LinkedList<>(union));
-		return merged;
+		return SupersetOfOperator.create(new LinkedList<>(union));
 	}
 
 

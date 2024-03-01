@@ -96,16 +96,14 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		SubsetOfOperator otherTyped = Utils.castForMerge(other, SubsetOfOperator.class);
 		
 		// intersect
-		Set<Object> intersection = new LinkedHashSet<>(config);
+		Set<Object> intersection = new LinkedHashSet<>(getConfiguredJSONArray());
 		intersection.retainAll(otherTyped.getConfiguredJSONArray());
 
 		if (intersection.isEmpty()) {
 			throw new PolicyViolationException("Subordinate subset_of operator merge resulted in empty intersection");
 		}
 		
-		SubsetOfOperator merged = new SubsetOfOperator();
-		merged.configure(new LinkedList<>(intersection));
-		return merged;
+		return SubsetOfOperator.create(new LinkedList<>(intersection));
 	}
 	
 	

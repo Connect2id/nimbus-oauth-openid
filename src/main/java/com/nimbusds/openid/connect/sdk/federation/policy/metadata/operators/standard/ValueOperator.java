@@ -141,10 +141,8 @@ public class ValueOperator implements Operator, GenericConfigurable {
 		ensureOperatorIsConfigured();
 		otherTyped.ensureOperatorIsConfigured();
 
-		if (config.equals(otherTyped.config)) {
-			ValueOperator copy = new ValueOperator();
-			copy.configure(config);
-			return copy;
+		if (getConfiguredValue().equals(otherTyped.getConfiguredValue())) {
+			return ValueOperator.create(otherTyped.getConfiguredValue());
 		}
 		
 		throw new PolicyViolationException("Value mismatch");

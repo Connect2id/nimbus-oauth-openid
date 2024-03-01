@@ -101,9 +101,7 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 			throw new PolicyViolationException("Subordinate one_of operator merge resulted in empty intersection");
 		}
 
-		OneOfOperator merged = new OneOfOperator();
-		merged.configure(new LinkedList<>(intersection));
-		return merged;
+		return OneOfOperator.create(new LinkedList<>(intersection));
 	}
 	
 	
