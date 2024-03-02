@@ -818,4 +818,110 @@ public class MetadataPolicyTest extends TestCase {
 		result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(expectedMetadataJSON), result);
 	}
+
+
+	public void testAdditionalOperators_gte_combinationWithOneOf()
+		throws Exception {
+
+		String taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"gte\": 600," +
+			"    \"default\": 3600," +
+			"    \"one_of\": [600, 1800, 3600]" +
+			"  }" +
+			"}";
+
+		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+
+		String metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+
+		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3000" +
+			"}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed one_of check", e.getMessage());
+		}
+
+
+		taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"gte\": 600," +
+			"    \"one_of\": [599]" +
+			"  }" +
+			"}";
+
+		try {
+			MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal gte / one_of operator combination: The one_of values must be greater than or equal to the gte value", e.getMessage());
+		}
+	}
+
+
+	public void testAdditionalOperators_lte_combinationWithOneOf()
+		throws Exception {
+
+		String taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 3600," +
+			"    \"default\": 3600," +
+			"    \"one_of\": [600, 1800, 3600]" +
+			"  }" +
+			"}";
+
+		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+
+		String metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+
+		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3000" +
+			"}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed one_of check", e.getMessage());
+		}
+
+
+		taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 3600," +
+			"    \"one_of\": [3601]" +
+			"  }" +
+			"}";
+
+		try {
+			MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal lte / one_of operator combination: The one_of values must be less than or equal to the lte value", e.getMessage());
+		}
+	}
 }

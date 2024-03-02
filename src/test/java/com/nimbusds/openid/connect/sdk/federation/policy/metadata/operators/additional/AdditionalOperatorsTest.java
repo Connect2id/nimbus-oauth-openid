@@ -23,6 +23,8 @@ import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Oper
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 
+import java.util.Arrays;
+
 public class AdditionalOperatorsTest extends TestCase {
 
 
@@ -85,8 +87,14 @@ public class AdditionalOperatorsTest extends TestCase {
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
                         AdditionalOperators.Combination_GTE_LTE.INSTANCE));
 
+                assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
+                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE));
+
+                assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
+                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE));
+
                 assertEquals(
-                        3 + StandardOperators.INSTANCE.conditionalCombinations().size(),
+                        5 + StandardOperators.INSTANCE.conditionalCombinations().size(),
                         AdditionalOperators.INSTANCE.conditionalCombinations().size()
                 );
         }
@@ -261,6 +269,119 @@ public class AdditionalOperatorsTest extends TestCase {
                 } catch (PolicyViolationException e) {
                         assertEquals("Unexpected operators", e.getMessage());
                 }
+        }
 
+
+        public void testCombination_GTE_OneOf()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(GTEOperator.NAME, OneOfOperator.NAME),
+                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE.getPair()
+                );
+
+                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                GTEOperator.create(600L),
+                                OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)));
+                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)),
+                                GTEOperator.create(600L));
+
+                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                GTEOperator.create(600L),
+                                OneOfOperator.create(Arrays.asList(600, 1800, 3600)));
+                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                OneOfOperator.create(Arrays.asList(600, 1800, 3600)),
+                                GTEOperator.create(600L));
+
+                try {
+                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        GTEOperator.create(600L),
+                                        OneOfOperator.create(Arrays.asList(599, 1800, 3600)));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The one_of values must be greater than or equal to the gte value", e.getMessage());
+                }
+                try {
+                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        OneOfOperator.create(Arrays.asList(599, 1800, 3600)),
+                                        GTEOperator.create(600L));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The one_of values must be greater than or equal to the gte value", e.getMessage());
+                }
+
+                try {
+                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        GTEOperator.create(600L),
+                                        DefaultOperator.create(600));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
+        }
+
+
+        public void testCombination_LTE_OneOf()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(LTEOperator.NAME, OneOfOperator.NAME),
+                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE.getPair()
+                );
+
+                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                LTEOperator.create(3600L),
+                                OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)));
+                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)),
+                                LTEOperator.create(3600L));
+
+                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                LTEOperator.create(3600L),
+                                OneOfOperator.create(Arrays.asList(600, 1800, 3600)));
+                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                        .ensureCombinationIsAllowed(
+                                OneOfOperator.create(Arrays.asList(600, 1800, 3600)),
+                                LTEOperator.create(3600L));
+
+                try {
+                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        LTEOperator.create(3600L),
+                                        OneOfOperator.create(Arrays.asList(600, 1800, 3601)));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The one_of values must be less than or equal to the lte value", e.getMessage());
+                }
+                try {
+                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        OneOfOperator.create(Arrays.asList(599, 1800, 3601)),
+                                        LTEOperator.create(600L));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The one_of values must be less than or equal to the lte value", e.getMessage());
+                }
+
+                try {
+                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        LTEOperator.create(600L),
+                                        DefaultOperator.create(600));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
         }
 }

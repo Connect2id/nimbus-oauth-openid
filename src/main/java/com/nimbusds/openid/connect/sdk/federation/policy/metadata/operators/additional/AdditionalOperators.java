@@ -129,7 +129,7 @@ public class AdditionalOperators extends StandardOperators {
                         }
                         GTEOperator gte = Utils.getOperatorByType(o1, o2, GTEOperator.class);
                         // The value of "default" must be greater than or equal than to value of "gte"
-                        if (GTEOperator.isGreaterThanOrEqual(defaultValue, gte.getConfiguredNumber())) {
+                        if (AbstractNumberComparisonOperator.isGreaterThanOrEqual(defaultValue, gte.getConfiguredNumber())) {
                                 return;
                         }
                         throw new PolicyViolationException("The value of default must be greater than or equal to the value of gte");
@@ -163,7 +163,7 @@ public class AdditionalOperators extends StandardOperators {
                         }
                         LTEOperator gte = Utils.getOperatorByType(o1, o2, LTEOperator.class);
                         // The value of "default" must be less than or equal than to value of "lte"
-                        if (LTEOperator.isLessThanOrEqual(defaultValue, gte.getConfiguredNumber())) {
+                        if (AbstractNumberComparisonOperator.isLessThanOrEqual(defaultValue, gte.getConfiguredNumber())) {
                                 return;
                         }
                         throw new PolicyViolationException("The value of default must be less than or equal to the value of lte");
@@ -190,11 +190,83 @@ public class AdditionalOperators extends StandardOperators {
                         throws PolicyViolationException {
                         GTEOperator gte = Utils.getOperatorByType(o1, o2, GTEOperator.class);
                         LTEOperator lte = Utils.getOperatorByType(o1, o2, LTEOperator.class);
-                        if (GTEOperator.isGreaterThanOrEqual(lte.getConfiguredNumber(), gte.getConfiguredNumber())) {
+                        if (AbstractNumberComparisonOperator.isGreaterThanOrEqual(lte.getConfiguredNumber(), gte.getConfiguredNumber())) {
                                 // The value of "lte" must be greater than or equal to the value of "gte"
                                 return;
                         }
                         throw new PolicyViolationException("The values of both gte and lte must be satisfiable");
+                }
+        }
+
+
+        /**
+         * Conditional {@code gte} / {@code one_of} operator combination.
+         */
+        static class Combination_GTE_OneOf extends ConditionalCombination {
+
+
+                public static final ConditionalCombination INSTANCE = new Combination_GTE_OneOf();
+
+
+
+                private Combination_GTE_OneOf() {
+                        super(GTEOperator.NAME, OneOfOperator.NAME);
+                }
+
+
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        GTEOperator gte = Utils.getOperatorByType(o1, o2, GTEOperator.class);
+                        OneOfOperator oneOf = Utils.getOperatorByType(o1, o2, OneOfOperator.class);
+                        for (Object item: oneOf.getConfiguredJSONArray()) {
+                                Number oneOfNumber;
+                                try {
+                                         oneOfNumber = JSONUtils.toNumber(item);
+                                } catch (ParseException e) {
+                                        throw new PolicyViolationException("The one_of values must be numbers");
+                                }
+                                if (AbstractNumberComparisonOperator.isGreaterThanOrEqual(oneOfNumber, gte.getConfiguredNumber())) {
+                                        continue;
+                                }
+                                throw new PolicyViolationException("The one_of values must be greater than or equal to the gte value");
+                        }
+                }
+        }
+
+
+        /**
+         * Conditional {@code lte} / {@code one_of} operator combination.
+         */
+        static class Combination_LTE_OneOf extends ConditionalCombination {
+
+
+                public static final ConditionalCombination INSTANCE = new Combination_LTE_OneOf();
+
+
+
+                private Combination_LTE_OneOf() {
+                        super(LTEOperator.NAME, OneOfOperator.NAME);
+                }
+
+
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        LTEOperator lte = Utils.getOperatorByType(o1, o2, LTEOperator.class);
+                        OneOfOperator oneOf = Utils.getOperatorByType(o1, o2, OneOfOperator.class);
+                        for (Object item: oneOf.getConfiguredJSONArray()) {
+                                Number oneOfNumber;
+                                try {
+                                         oneOfNumber = JSONUtils.toNumber(item);
+                                } catch (ParseException e) {
+                                        throw new PolicyViolationException("The one_of values must be numbers");
+                                }
+                                if (AbstractNumberComparisonOperator.isLessThanOrEqual(oneOfNumber, lte.getConfiguredNumber())) {
+                                        continue;
+                                }
+                                throw new PolicyViolationException("The one_of values must be less than or equal to the lte value");
+                        }
                 }
         }
 
@@ -205,6 +277,8 @@ public class AdditionalOperators extends StandardOperators {
                 combinations.add(Combination_Default_GTE.INSTANCE);
                 combinations.add(Combination_Default_LTE.INSTANCE);
                 combinations.add(Combination_GTE_LTE.INSTANCE);
+                combinations.add(Combination_GTE_OneOf.INSTANCE);
+                combinations.add(Combination_LTE_OneOf.INSTANCE);
                 return Collections.unmodifiableSet(combinations);
         }
 }
