@@ -44,9 +44,7 @@ import java.util.*;
  *     <li>{@link EssentialOperator essential}
  * </ul>
  *
- * <p>To support additional policy operators override
- * {@link StandardOperators#processingOrder()} and
- * {@link StandardOperators#createForName}.
+ * <p>To support additional policy operators extend the methods of this class.
  *
  * <p>Related specifications:
  *
@@ -63,15 +61,16 @@ public class StandardOperators implements OperatorSchema {
 	public static StandardOperators INSTANCE = new StandardOperators();
 
 
-	private static final List<OperatorName> NAMES_IN_PROCESSING_ORDER = Collections.unmodifiableList(
-		Arrays.asList(
-			ValueOperator.NAME,
-			AddOperator.NAME,
-			DefaultOperator.NAME,
-			OneOfOperator.NAME,
-			SubsetOfOperator.NAME,
-			SupersetOfOperator.NAME,
-			EssentialOperator.NAME));
+	private static final List<OperatorName> NAMES_IN_PROCESSING_ORDER =
+		Collections.unmodifiableList(
+			Arrays.asList(
+				ValueOperator.NAME,
+				AddOperator.NAME,
+				DefaultOperator.NAME,
+				OneOfOperator.NAME,
+				SubsetOfOperator.NAME,
+				SupersetOfOperator.NAME,
+				EssentialOperator.NAME));
 
 
 	private static final Set<Pair<OperatorName, OperatorName>> UNCONDITIONAL_COMBINATIONS = Collections.unmodifiableSet(

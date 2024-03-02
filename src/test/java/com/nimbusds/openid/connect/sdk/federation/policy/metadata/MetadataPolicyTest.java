@@ -23,6 +23,10 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.additional.AdditionalOperators;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.additional.GTEOperator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.additional.LTEOperator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.*;
 import com.nimbusds.openid.connect.sdk.rp.ApplicationType;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
@@ -614,5 +618,204 @@ public class MetadataPolicyTest extends TestCase {
 		assertEquals(expected, en.toJSONObject());
 		
 		assertEquals(4, policy.getMetadataParameterPolicies().size());
+	}
+	
+	
+	public void testAdditionalOperators_basic()
+		throws Exception {
+		
+		String taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 3600" +
+			"  }" +
+			"}";
+
+		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+		
+		String metadataJSON = 
+			"{}";
+
+		assertTrue(taPolicy.apply(JSONObjectUtils.parse(metadataJSON)).isEmpty());
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+
+		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3601" +
+			"}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
+		}
+	}
+
+
+	public void testAdditionalOperators_unconditionalCombinationWithEssential()
+		throws Exception {
+
+		String taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 3600," +
+			"    \"essential\": true" +
+			"  }" +
+			"}";
+
+		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+
+		String metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+
+		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
+
+		metadataJSON =
+			"{}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed essential check", e.getMessage());
+		}
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+
+		result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3601" +
+			"}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
+		}
+	}
+
+
+	public void testAdditionalOperators_combinationWithDefault()
+		throws Exception {
+
+		String taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 3600," +
+			"    \"default\": 3600," +
+			"    \"essential\": true" +
+			"  }" +
+			"}";
+
+		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+
+		String metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+
+		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3601" +
+			"}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
+		}
+
+		metadataJSON =
+			"{}";
+		String expectedMetadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+		result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(expectedMetadataJSON), result);
+	}
+
+
+	public void testAdditionalOperators_combinationBetweenThenAndWithDefault()
+		throws Exception {
+
+		String taPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 3600," +
+			"    \"gte\": 600," +
+			"    \"default\": 3600," +
+			"    \"essential\": true" +
+			"  }" +
+			"}";
+
+		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
+
+		String metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+
+		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 3601" +
+			"}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
+		}
+
+		metadataJSON =
+			"{" +
+			"  \"default_max_age\": 599" +
+			"}";
+
+		try {
+			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed gte check", e.getMessage());
+		}
+
+		metadataJSON =
+			"{}";
+		String expectedMetadataJSON =
+			"{" +
+			"  \"default_max_age\": 3600" +
+			"}";
+		result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		assertEquals(JSONObjectUtils.parse(expectedMetadataJSON), result);
 	}
 }
