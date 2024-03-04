@@ -2094,3 +2094,10 @@ version 9.43.2 (2023-05-11)
 
 version 9.43.3 (2023-05-16)
     * Reverts Nimbus JOSE+JWT to 9.24.4
+
+version 9.43.4 (2024-03-04)
+    * Updates Nimbus JOSE+JWT to 9.37.3 which fixes CVE-2023-52428. Note that
+      the CVE does not affect this project (iss #459).
+    * Updates optional BouncyCastle to 1.77.
+    * Updates optional Apache Santuario XMLSec to 2.3.4
+    * Updates optional com.google.guava:guava:32.0.1-jre
