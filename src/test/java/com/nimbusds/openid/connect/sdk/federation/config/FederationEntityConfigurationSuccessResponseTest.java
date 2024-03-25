@@ -24,7 +24,6 @@ import java.util.Date;
 
 import junit.framework.TestCase;
 
-import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -103,11 +102,11 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		
 		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
 		
-		SignedJWT signedJWT = response.getEntityStatement().getSignedStatement();
+		SignedJWT signedJWT = response.getEntityStatement().getSignedJWT();
 		assertEquals(JWSAlgorithm.RS256, signedJWT.getHeader().getAlgorithm());
 		assertEquals(stmt.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
 		
-		response.getEntityStatement().verifySignatureOfSelfStatement();
+		response.getEntityStatement().verifySignatureOfEntityConfiguration();
 		assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getEntityStatement().getClaimsSet().toJWTClaimsSet().getClaims());
 		
 		HTTPResponse httpResponse = response.toHTTPResponse();
@@ -117,9 +116,9 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
-		assertEquals(signedJWT.serialize(), response.getEntityStatement().getSignedStatement().getParsedString());
+		assertEquals(signedJWT.serialize(), response.getEntityStatement().getSignedJWT().getParsedString());
 		
-		response.getEntityStatement().verifySignatureOfSelfStatement();
+		response.getEntityStatement().verifySignatureOfEntityConfiguration();
 		assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getEntityStatement().getClaimsSet().toJWTClaimsSet().getClaims());
 	}
 	
@@ -161,7 +160,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
-			response.getEntityStatement().verifySignatureOfSelfStatement();
+			response.getEntityStatement().verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
@@ -198,7 +197,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
-			response.getEntityStatement().verifySignatureOfSelfStatement();
+			response.getEntityStatement().verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("Entity statement not self-issued", e.getMessage());
@@ -235,7 +234,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
-			response.getEntityStatement().verifySignatureOfSelfStatement();
+			response.getEntityStatement().verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("Expired JWT", e.getMessage());
@@ -272,10 +271,10 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
-			response.getEntityStatement().verifySignatureOfSelfStatement();
+			response.getEntityStatement().verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
-			assertEquals("JWT issue time after current time", e.getMessage());
+			assertEquals("JWT issue time must be before the current time", e.getMessage());
 		}
 	}
 	

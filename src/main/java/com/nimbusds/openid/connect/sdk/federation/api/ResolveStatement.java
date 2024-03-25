@@ -18,20 +18,21 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.openid.connect.sdk.federation.entities.CommonFederationStatement;
 import com.nimbusds.openid.connect.sdk.federation.utils.JWTUtils;
+import net.jcip.annotations.Immutable;
+
+import java.util.Objects;
 
 
 /**
@@ -40,122 +41,69 @@ import com.nimbusds.openid.connect.sdk.federation.utils.JWTUtils;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.2.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
-public final class ResolveStatement {
+public final class ResolveStatement extends CommonFederationStatement {
 	
 	
 	/**
-	 * The resolve statement JOSE object type
-	 * ({@code resolve-response+jwt}).
+	 * The JOSE object type ({@code resolve-response+jwt}).
 	 */
 	public static final JOSEObjectType JOSE_OBJECT_TYPE = new JOSEObjectType("resolve-response+jwt");
 	
 	
 	/**
-	 * The resolve response content type
-	 * ({@code application/resolve-response+jwt}).
+	 * The content type ({@code application/resolve-response+jwt}).
 	 */
 	public static final ContentType CONTENT_TYPE = new ContentType("application", JOSE_OBJECT_TYPE.getType());
 	
 	
 	/**
-	 * The signed statement as signed JWT.
-	 */
-	private final SignedJWT statementJWT;
-	
-	
-	/**
-	 * The statement claims.
-	 */
-	private final ResolveClaimsSet claimsSet;
-	
-	
-	/**
 	 * Creates a new resolve statement.
 	 *
-	 * @param statementJWT The signed statement as signed JWT. Must not be
-	 *                     {@code null}.
-	 * @param claimsSet    The statement claims. Must not be {@code null}.
+	 * @param jwt       The resolve statement as signed JWT. Must not be
+	 *                  {@code null}.
+	 * @param claimsSet The resolve statement claims set. Must not be
+	 *                  {@code null}.
 	 */
-	private ResolveStatement(final SignedJWT statementJWT,
-				 final ResolveClaimsSet claimsSet) {
-		
-		if (statementJWT == null) {
-			throw new IllegalArgumentException("The entity statement must not be null");
-		}
-		if (JWSObject.State.UNSIGNED.equals(statementJWT.getState())) {
-			throw new IllegalArgumentException("The statement is not signed");
-		}
-		this.statementJWT = statementJWT;
-		
-		if (claimsSet == null) {
-			throw new IllegalArgumentException("The entity statement claims set must not be null");
-		}
-		this.claimsSet = claimsSet;
+	private ResolveStatement(final SignedJWT jwt,
+				 final ResolveStatementClaimsSet claimsSet) {
+
+		super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
 	}
 	
 	
-	/**
-	 * Returns the signed statement.
-	 *
-	 * @return The signed statement as signed JWT.
-	 */
-	public SignedJWT getSignedStatement() {
-		return statementJWT;
+	@Override
+	public ResolveStatementClaimsSet getClaimsSet() {
+		return (ResolveStatementClaimsSet) super.getClaimsSet();
 	}
 	
 	
-	/**
-	 * Returns the statement claims.
-	 *
-	 * @return The statement claims.
-	 */
-	public ResolveClaimsSet getClaimsSet() {
-		return claimsSet;
-	}
-	
-	
-	/**
-	 * Verifies the signature and checks the statement type, issue and
-	 * expiration times.
-	 *
-	 * @param jwkSet The JWK set to use for the signature verification.
-	 *               Must not be {@code null}.
-	 *
-	 * @return The SHA-256 thumbprint of the key used to successfully
-	 *         verify the signature.
-	 *
-	 * @throws BadJOSEException If the signature is invalid or the
-	 *                          statement is expired or before the issue
-	 *                          time.
-	 * @throws JOSEException    On an internal JOSE exception.
-	 */
+	@Override
 	public Base64URL verifySignature(final JWKSet jwkSet)
 		throws BadJOSEException, JOSEException {
 		
 		return JWTUtils.verifySignature(
-			statementJWT,
+			getSignedJWT(),
 			JOSE_OBJECT_TYPE,
-			new ResolveClaimsVerifier(),
+			new ResolveStatementClaimsSet.Verifier(),
 			jwkSet);
 	}
 	
 	
 	/**
-	 * Signs the specified resolve claims set.
+	 * Signs the specified resolve statement claims set.
 	 *
 	 * @param claimsSet  The claims set. Must not be {@code null}.
-	 * @param signingJWK The private signing JWK. Must be contained in the
-	 *                   entity JWK set and not {@code null}.
+	 * @param signingJWK The private signing JWK. Must not be {@code null}.
 	 *
 	 * @return The signed resolve statement.
 	 *
-	 * @throws JOSEException On a internal signing exception.
+	 * @throws JOSEException On an internal signing exception.
 	 */
-	public static ResolveStatement sign(final ResolveClaimsSet claimsSet,
+	public static ResolveStatement sign(final ResolveStatementClaimsSet claimsSet,
 					    final JWK signingJWK)
 		throws JOSEException {
 		
@@ -164,7 +112,7 @@ public final class ResolveStatement {
 	
 	
 	/**
-	 * Signs the specified resolve claims set.
+	 * Signs the specified resolve statement claims set.
 	 *
 	 * @param claimsSet  The claims set. Must not be {@code null}.
 	 * @param signingJWK The private signing JWK. Must be contained in the
@@ -176,7 +124,7 @@ public final class ResolveStatement {
 	 *
 	 * @throws JOSEException On an internal signing exception.
 	 */
-	public static ResolveStatement sign(final ResolveClaimsSet claimsSet,
+	public static ResolveStatement sign(final ResolveStatementClaimsSet claimsSet,
 					    final JWK signingJWK,
 					    final JWSAlgorithm jwsAlg)
 		throws JOSEException {
@@ -198,7 +146,7 @@ public final class ResolveStatement {
 	/**
 	 * Parses a resolve statement.
 	 *
-	 * @param signedStmt The signed statement as a signed JWT. Must not be
+	 * @param signedStmt The resolve statement as a signed JWT. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The resolve statement.
@@ -208,14 +156,14 @@ public final class ResolveStatement {
 	public static ResolveStatement parse(final SignedJWT signedStmt)
 		throws ParseException {
 		
-		return new ResolveStatement(signedStmt, new ResolveClaimsSet(JWTUtils.parseSignedJWTClaimsSet(signedStmt)));
+		return new ResolveStatement(signedStmt, new ResolveStatementClaimsSet(JWTUtils.parseSignedJWTClaimsSet(signedStmt)));
 	}
 	
 	
 	/**
 	 * Parses a resolve statement.
 	 *
-	 * @param signedStmtString The signed statement as a signed JWT string.
+	 * @param signedStmtString The resolve statement as a signed JWT string.
 	 *                         Must not be {@code null}.
 	 *
 	 * @return The resolve statement.

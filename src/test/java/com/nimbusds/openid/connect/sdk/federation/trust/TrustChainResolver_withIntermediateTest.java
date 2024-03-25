@@ -130,7 +130,9 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				INTERMEDIATE_JWK_SET.toPublicJWKSet());
-			INTERMEDIATE_SELF_STMT_CLAIMS.setFederationEntityMetadata(new FederationEntityMetadata(INTERMEDIATE_FEDERATION_API_URI));
+			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
+			federationEntityMetadata.setFederationFetchEndpointURI(INTERMEDIATE_FEDERATION_API_URI);
+			INTERMEDIATE_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
 			INTERMEDIATE_SELF_STMT_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
 			
 			INTERMEDIATE_SELF_STMT = EntityStatement.sign(INTERMEDIATE_SELF_STMT_CLAIMS, INTERMEDIATE_JWK_SET.getKeyByKeyId("i1"));
@@ -151,7 +153,9 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
-			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(new FederationEntityMetadata(ANCHOR_FEDERATION_API_URI));
+			federationEntityMetadata = new FederationEntityMetadata();
+			federationEntityMetadata.setFederationFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
+			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
 			
 			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 			

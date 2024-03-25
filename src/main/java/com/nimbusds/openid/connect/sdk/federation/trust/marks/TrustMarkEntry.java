@@ -18,17 +18,14 @@
 package com.nimbusds.openid.connect.sdk.federation.trust.marks;
 
 
-import java.util.Map;
-import java.util.Objects;
-
-import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
-
-import com.nimbusds.jose.JWSObject;
-import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.jcip.annotations.Immutable;
+import net.minidev.json.JSONObject;
+
+import java.util.Map;
+import java.util.Objects;
 
 
 /**
@@ -37,49 +34,36 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, sections 3.1 and 5.3.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
-public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
-	
-	
-	/**
-	 * The trust mark identifier.
-	 */
-	private final Identifier id;
+public final class TrustMarkEntry implements Map.Entry<Identifier, TrustMark> {
 	
 	
 	/**
 	 * The trust mark.
 	 */
-	private final SignedJWT trustMark;
+	private final TrustMark trustMark;
 	
 	
 	/**
 	 * Creates a new trust mark entry.
 	 *
-	 * @param id        The identifier. Must not be {@code null}.
 	 * @param trustMark The trust mark. Must not be {@code null}.
 	 */
-	public TrustMarkEntry(final Identifier id, final SignedJWT trustMark) {
-		Objects.requireNonNull(id);
-		this.id = id;
-		Objects.requireNonNull(trustMark);
-		if (JWSObject.State.UNSIGNED.equals(trustMark.getState())) {
-			throw new IllegalArgumentException("The trust mark must be in a signed state");
-		}
-		this.trustMark = trustMark;
+	public TrustMarkEntry(final TrustMark trustMark) {
+		this.trustMark = Objects.requireNonNull(trustMark, "The trust mark must not be null");
 	}
 	
 	
 	/**
-	 * Returns the identifier.
+	 * Returns the trust mark identifier.
 	 *
-	 * @return The identifier.
+	 * @return The trust mark identifier.
 	 */
 	public Identifier getID() {
-		return id;
+		return trustMark.getID();
 	}
 	
 	
@@ -88,7 +72,7 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 	 *
 	 * @return The trust mark.
 	 */
-	public SignedJWT getTrustMark() {
+	public TrustMark getTrustMark() {
 		return trustMark;
 	}
 	
@@ -100,13 +84,13 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 	
 	
 	@Override
-	public SignedJWT getValue() {
+	public TrustMark getValue() {
 		return getTrustMark();
 	}
 	
 	
 	@Override
-	public SignedJWT setValue(SignedJWT signedJWT) {
+	public TrustMark setValue(TrustMark trustMark) {
 		throw new UnsupportedOperationException();
 	}
 	
@@ -119,7 +103,7 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 	public JSONObject toJSONObject() {
 		JSONObject o = new JSONObject();
 		o.put("id", getID().getValue());
-		o.put("trust_mark", getTrustMark().serialize());
+		o.put("trust_mark", getTrustMark().getSignedJWT().serialize());
 		return o;
 	}
 	
@@ -138,10 +122,13 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 		
 		String idString = JSONObjectUtils.getString(jsonObject, "id");
 		String jwtString = JSONObjectUtils.getString(jsonObject, "trust_mark");
-		try {
-			return new TrustMarkEntry(new Identifier(idString), SignedJWT.parse(jwtString));
-		} catch (java.text.ParseException e) {
-			throw new ParseException(e.getMessage(), e);
+
+		TrustMark tm = TrustMark.parse(jwtString);
+
+		if (! tm.getID().getValue().equals(idString)) {
+			throw new ParseException("The id must must match the trust mark id");
 		}
+
+		return new TrustMarkEntry(tm);
 	}
 }

@@ -18,13 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
@@ -33,10 +26,13 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
-import com.nimbusds.oauth2.sdk.id.Audience;
+import junit.framework.TestCase;
 
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashSet;
 
-public class EntityStatementClaimsVerifierTest extends TestCase {
+public class EntityStatementClaimsSet_VerifierTest extends TestCase {
 	
 	
 	private static final RSAKey RSA_JWK;
@@ -58,9 +54,9 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 	}
 	
 	
-	public void testForSelfIssued() throws BadJWTException {
+	public void testForEntityConfiguration() throws BadJWTException {
 		
-		EntityStatementClaimsVerifier verifier = new EntityStatementClaimsVerifier();
+		EntityStatementClaimsSet.Verifier verifier = new EntityStatementClaimsSet.Verifier(true);
 		assertNull(verifier.getAcceptedAudienceValues());
 		assertEquals(new HashSet<>(Arrays.asList("iss", "sub", "iat", "exp", "jwks")), verifier.getRequiredClaims());
 		assertTrue(verifier.getProhibitedClaims().isEmpty());
@@ -76,7 +72,7 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.claim("jwks", SIMPLE_JWK_SET.toJSONObject())
 			.build();
 		
-		new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
+		new EntityStatementClaimsSet.Verifier(true).verify(jwtClaimsSet, null);
 		
 		// fail due to not-self issued
 		jwtClaimsSet = new JWTClaimsSet.Builder()
@@ -88,10 +84,10 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.build();
 		
 		try {
-			new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
+			new EntityStatementClaimsSet.Verifier(true).verify(jwtClaimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT not self-issued", e.getMessage());
+			assertEquals("JWT must be self-issued", e.getMessage());
 		}
 		
 		// fail due to expired
@@ -104,7 +100,7 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.build();
 		
 		try {
-			new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
+			new EntityStatementClaimsSet.Verifier(true).verify(jwtClaimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
 			assertEquals("Expired JWT", e.getMessage());
@@ -120,20 +116,10 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.build();
 		
 		try {
-			new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
+			new EntityStatementClaimsSet.Verifier(true).verify(jwtClaimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT issue time after current time", e.getMessage());
+			assertEquals("JWT issue time must be before the current time", e.getMessage());
 		}
-	}
-	
-	
-	public void testWithExpectedAudience() {
-		
-		EntityStatementClaimsVerifier verifier = new EntityStatementClaimsVerifier(new Audience("https://c2id.com"));
-		assertEquals(Collections.singleton("https://c2id.com"), verifier.getAcceptedAudienceValues());
-		assertEquals(new HashSet<>(Arrays.asList("aud", "iss", "sub", "iat", "exp")), verifier.getRequiredClaims());
-		assertTrue(verifier.getProhibitedClaims().isEmpty());
-		assertTrue(verifier.getExactMatchClaims().getClaims().isEmpty());
 	}
 }

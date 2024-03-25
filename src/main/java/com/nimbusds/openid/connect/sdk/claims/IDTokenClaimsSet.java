@@ -18,11 +18,6 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.util.*;
-
-import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -32,6 +27,9 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import net.minidev.json.JSONObject;
+
+import java.util.*;
 
 
 /**
@@ -176,18 +174,11 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 				final Date exp,
 				final Date iat) {
 
-		setClaim(ISS_CLAIM_NAME, iss.getValue());
-		setClaim(SUB_CLAIM_NAME, sub.getValue());
-
-		JSONArray audList = new JSONArray();
-
-		for (Audience a: aud)
-			audList.add(a.getValue());
-
-		setClaim(AUD_CLAIM_NAME, audList);
-
+		setIssuer(iss);
+		setSubject(sub);
+		setAudience(aud);
 		setDateClaim(EXP_CLAIM_NAME, exp);
-		setDateClaim(IAT_CLAIM_NAME, iat);
+		setIssueTime(iat);
 	}
 
 
@@ -205,21 +196,20 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 
 		super(jsonObject);
 
-		if (getStringClaim(ISS_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iss claim");
+		if (getIssuer() == null)
+			throw new ParseException("Missing or invalid iss");
 
-		if (getStringClaim(SUB_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid sub claim");
+		if (getSubject() == null)
+			throw new ParseException("Missing or invalid sub");
 
-		if (getStringClaim(AUD_CLAIM_NAME) == null && getStringListClaim(AUD_CLAIM_NAME) == null ||
-		    getStringListClaim(AUD_CLAIM_NAME) != null && getStringListClaim(AUD_CLAIM_NAME).isEmpty())
-			throw new ParseException("Missing or invalid aud claim");
+		if (getAudience() == null || getAudience().isEmpty())
+			throw new ParseException("Missing or invalid aud");
 
-		if (getDateClaim(EXP_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid exp claim");
+		if (getExpirationTime() == null)
+			throw new ParseException("Missing or invalid exp");
 
-		if (getDateClaim(IAT_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iat claim");
+		if (getIssueTime() == null)
+			throw new ParseException("Missing or invalid iat");
 	}
 
 

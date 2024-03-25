@@ -18,9 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.utils;
 
 
-import java.security.PublicKey;
-import java.util.List;
-
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.factories.DefaultJWSSignerFactory;
 import com.nimbusds.jose.crypto.factories.DefaultJWSVerifierFactory;
@@ -30,8 +27,14 @@ import com.nimbusds.jose.proc.JWSVerifierFactory;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.proc.JWTClaimsSetVerifier;
+import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import java.security.PublicKey;
+import java.util.Date;
+import java.util.List;
 
 
 /**
@@ -193,13 +196,52 @@ public class JWTUtils {
 		throws ParseException {
 		
 		if (JWSObject.State.UNSIGNED.equals(jwt.getState())) {
-			throw new ParseException("The JWT is not signed");
+			throw new ParseException("The JWT must be signed");
 		}
 		
 		try {
 			return jwt.getJWTClaimsSet();
 		} catch (java.text.ParseException e) {
 			throw new ParseException(e.getMessage(), e);
+		}
+	}
+
+
+	/**
+	 * Requires the specified JWT to be in a signed state.
+	 *
+	 * @param jwt The signed JWT. Must not be {@code null}.
+	 *
+	 * @return The signed JWT.
+	 *
+	 * @throws IllegalArgumentException If the JWT is not in a signed
+	 *                                  state.
+	 */
+	public static SignedJWT requireSigned(final SignedJWT jwt) {
+
+		if (JWSObject.State.UNSIGNED.equals(jwt.getState())) {
+			throw new IllegalArgumentException("The JWT must be signed");
+		}
+		return jwt;
+	}
+
+
+	/**
+	 * Ensures the {@code iat} (issued-at) claim of the specified JWT
+	 * claims is before the current time.
+	 *
+	 * @param claimsSet    The JWT claims set. Must not be {@code null}.
+	 * @param maxClockSkew The maximum clock skew, in seconds.
+	 *
+	 * @throws BadJWTException If the {@code iat} claim check failed.
+	 */
+	public static void ensureIssueTimeIsBeforeCurrentTime(final JWTClaimsSet claimsSet,
+							      final int maxClockSkew)
+		throws BadJWTException {
+
+		Date now = new Date();
+		if (! DateUtils.isBefore(claimsSet.getIssueTime(), now, maxClockSkew)) {
+			throw new BadJWTException("JWT issue time must be before the current time");
 		}
 	}
 	

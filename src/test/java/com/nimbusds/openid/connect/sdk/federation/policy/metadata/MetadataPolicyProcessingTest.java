@@ -20,14 +20,15 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 public class MetadataPolicyProcessingTest extends TestCase {
 
@@ -82,13 +83,13 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         "  }" +
                         "}";
 
-                List<OperatorName> crit = null;
+                Set<OperatorName> crit = null;
                 
                 MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, crit);
                 MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, crit);
 
                 try {
-                        federationPolicy.combineSubordinate(orgPolicy);
+                        federationPolicy.mergeSubordinate(orgPolicy);
                         fail();
                 } catch (PolicyViolationException e) {
                         assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
@@ -130,13 +131,13 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         }
                 };
 
-                List<OperatorName> crit = null;
+                Set<OperatorName> crit = null;
 
                 MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, crit, rolandOrder);
                 MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, crit, rolandOrder);
 
                 try {
-                        federationPolicy.combineSubordinate(orgPolicy);
+                        federationPolicy.mergeSubordinate(orgPolicy);
                         fail();
                 } catch (PolicyViolationException e) {
                         assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());

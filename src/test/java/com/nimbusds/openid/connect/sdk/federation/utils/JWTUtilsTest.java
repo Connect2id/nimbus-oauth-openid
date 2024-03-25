@@ -18,14 +18,10 @@
 package com.nimbusds.openid.connect.sdk.federation.utils;
 
 
-import java.text.ParseException;
-import java.util.Collections;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
+import com.nimbusds.jose.crypto.bc.BouncyCastleProviderSingleton;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.OctetKeyPairGenerator;
@@ -34,7 +30,14 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
+import com.nimbusds.jwt.util.DateUtils;
+import junit.framework.TestCase;
+
+import java.text.ParseException;
+import java.util.Collections;
+import java.util.Date;
 
 
 public class JWTUtilsTest extends TestCase {
@@ -49,7 +52,7 @@ public class JWTUtilsTest extends TestCase {
 		assertEquals(JWSAlgorithm.ES256, JWTUtils.resolveSigningAlgorithm(new ECKeyGenerator(Curve.P_256).generate()));
 		assertEquals(JWSAlgorithm.ES384, JWTUtils.resolveSigningAlgorithm(new ECKeyGenerator(Curve.P_384).generate()));
 		assertEquals(JWSAlgorithm.ES512, JWTUtils.resolveSigningAlgorithm(new ECKeyGenerator(Curve.P_521).generate()));
-		assertEquals(JWSAlgorithm.ES256K, JWTUtils.resolveSigningAlgorithm(new ECKeyGenerator(Curve.SECP256K1).generate()));
+		assertEquals(JWSAlgorithm.ES256K, JWTUtils.resolveSigningAlgorithm(new ECKeyGenerator(Curve.SECP256K1).provider(BouncyCastleProviderSingleton.getInstance()).generate()));
 		
 		// EdDSA
 		assertEquals(JWSAlgorithm.EdDSA, JWTUtils.resolveSigningAlgorithm(new OctetKeyPairGenerator(Curve.Ed25519).generate()));
@@ -178,7 +181,7 @@ public class JWTUtilsTest extends TestCase {
 			JWTUtils.parseSignedJWTClaimsSet(jwt);
 			fail();
 		} catch (com.nimbusds.oauth2.sdk.ParseException e) {
-			assertEquals("The JWT is not signed", e.getMessage());
+			assertEquals("The JWT must be signed", e.getMessage());
 		}
 	}
 	
@@ -198,5 +201,73 @@ public class JWTUtilsTest extends TestCase {
 		} catch (com.nimbusds.oauth2.sdk.ParseException e) {
 			assertEquals("Payload of JWS object is not a valid JSON object", e.getMessage());
 		}
+	}
+
+
+	public void testRequireSigned() throws JOSEException, ParseException {
+
+		SignedJWT jwt = new SignedJWT(
+			new JWSHeader.Builder(JWSAlgorithm.RS256).build(),
+			new JWTClaimsSet.Builder().subject("alice").build()
+		);
+
+		assertEquals(JWSObject.State.UNSIGNED, jwt.getState());
+
+		try {
+			JWTUtils.requireSigned(jwt);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The JWT must be signed", e.getMessage());
+		}
+
+		RSAKey jwk = new RSAKeyGenerator(2048).generate();
+		jwt.sign(new RSASSASigner(jwk));
+
+		assertEquals(JWSObject.State.SIGNED, jwt.getState());
+
+		JWTUtils.requireSigned(jwt);
+
+		jwt = SignedJWT.parse(jwt.serialize());
+
+		assertEquals(JWSObject.State.SIGNED, jwt.getState());
+
+		JWTUtils.requireSigned(jwt);
+
+		jwt.verify(new RSASSAVerifier(jwk));
+
+		assertEquals(JWSObject.State.VERIFIED, jwt.getState());
+
+		JWTUtils.requireSigned(jwt);
+	}
+
+
+	public void testEnsureIssueTimeIsBeforeCurrentTime() throws BadJWTException {
+
+		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+			.build();
+
+		try {
+			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
+			fail();
+		} catch (NullPointerException e) {
+			assertNotNull(e.getMessage());
+		}
+
+		Date now = DateUtils.nowWithSecondsPrecision();
+		claimsSet = new JWTClaimsSet.Builder().issueTime(now).build();
+
+		JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
+
+		Date oneSecondAhead = new Date(now.getTime() + 1000L);
+		claimsSet = new JWTClaimsSet.Builder().issueTime(oneSecondAhead).build();
+
+		try {
+			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT issue time must be before the current time", e.getMessage());
+		}
+
+		JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 1);
 	}
 }

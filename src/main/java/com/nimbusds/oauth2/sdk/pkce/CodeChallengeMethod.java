@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.pkce;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import net.jcip.annotations.Immutable;
 
@@ -62,6 +63,7 @@ public final class CodeChallengeMethod extends Identifier {
 	
 
 	/**
+	 * Creates a new code challenge method.
 	 *
 	 * @param value The code challenge method value. Must not be
 	 *              {@code null} or empty string.
@@ -73,21 +75,46 @@ public final class CodeChallengeMethod extends Identifier {
 
 
 	/**
-	 * Parses a code challenge method from the specified value.
+	 * Parses a code challenge method from the specified string.
 	 *
-	 * @param value The code challenge method value. Must not be
-	 *              {@code null} or empty string.
+	 * @param s The string.
 	 *
 	 * @return The code challenge method.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
 	 */
-	public static CodeChallengeMethod parse(final String value) {
+	public static CodeChallengeMethod parse(final String s)
+		throws ParseException {
 
-		if (value.equals(PLAIN.getValue())) {
+		if (PLAIN.getValue().equals(s)) {
 			return PLAIN;
-		} else if (value.equals(S256.getValue())) {
+		} else if (S256.getValue().equals(s)) {
 			return S256;
 		} else {
-			return new CodeChallengeMethod(value);
+			try {
+				return new CodeChallengeMethod(s);
+			} catch (IllegalArgumentException e) {
+				throw new ParseException("Illegal code challenge method: " + e.getMessage());
+			}
+		}
+	}
+
+
+	/**
+	 * Parses a code challenge method from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The code challenge method, {@code null} if the string is
+	 *         {@code null} or blank.
+	 */
+	public static CodeChallengeMethod parseOptional(final String s) {
+
+		try {
+			return parse(s);
+		} catch (ParseException e) {
+			return null;
 		}
 	}
 

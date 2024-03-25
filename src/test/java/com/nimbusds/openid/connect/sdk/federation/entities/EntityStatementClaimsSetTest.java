@@ -18,96 +18,115 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
-import java.net.URI;
-import java.util.*;
-
-import com.nimbusds.oauth2.sdk.id.*;
-import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerMetadata;
 import com.nimbusds.oauth2.sdk.client.ClientMetadata;
+import com.nimbusds.oauth2.sdk.id.Identifier;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.additional.LTEOperator;
+import com.nimbusds.openid.connect.sdk.federation.registration.ExplicitClientRegistrationClaimsSet;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMark;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkIssuerMetadata;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkOwner;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.*;
 
 
 public class EntityStatementClaimsSetTest extends TestCase {
 	
-	
+
+	private static final EntityID TA = new EntityID("https://ta.c2id.com");
+
+	private static final EntityID INT = new EntityID("https://int.c2id.com");
+
+	private static final EntityID OP = new EntityID("https://op.c2id.com");
+
+	private static final EntityID RP = new EntityID("https://rp.c2id.com");
+
+	private static final Date NOW = DateUtils.nowWithSecondsPrecision();
+
+	private static final Date IAT = NOW;
+
+	private static final Date EXP = new Date(NOW.getTime() + 3_600_1000);
+
+	private static final RSAKey RSA_JWK;
+
 	private static final JWKSet JWK_SET;
 	
 	
 	static {
 		try {
-			RSAKey rsaJWK = new RSAKeyGenerator(2048)
+			RSA_JWK = new RSAKeyGenerator(2048)
 				.keyIDFromThumbprint(true)
 				.keyUse(KeyUse.SIGNATURE)
 				.generate();
-			JWK_SET = new JWKSet(rsaJWK.toPublicJWK());
+			JWK_SET = new JWKSet(RSA_JWK.toPublicJWK());
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
 	}
 	
 	
-	public void testClaimNames() {
+	public void testConstants() {
 		
 		assertEquals("iss", EntityStatementClaimsSet.ISS_CLAIM_NAME);
 		assertEquals("sub", EntityStatementClaimsSet.SUB_CLAIM_NAME);
 		assertEquals("iat", EntityStatementClaimsSet.IAT_CLAIM_NAME);
 		assertEquals("exp", EntityStatementClaimsSet.EXP_CLAIM_NAME);
 		assertEquals("jwks", EntityStatementClaimsSet.JWKS_CLAIM_NAME);
-		assertEquals("aud", EntityStatementClaimsSet.AUD_CLAIM_NAME);
 		assertEquals("authority_hints", EntityStatementClaimsSet.AUTHORITY_HINTS_CLAIM_NAME);
 		assertEquals("metadata", EntityStatementClaimsSet.METADATA_CLAIM_NAME);
 		assertEquals("metadata_policy", EntityStatementClaimsSet.METADATA_POLICY_CLAIM_NAME);
 		assertEquals("constraints", EntityStatementClaimsSet.CONSTRAINTS_CLAIM_NAME);
-		assertEquals("crit", EntityStatementClaimsSet.CRITICAL_CLAIM_NAME);
-		assertEquals("policy_language_crit", EntityStatementClaimsSet.POLICY_LANGUAGE_CRITICAL_CLAIM_NAME);
+		assertEquals("crit", EntityStatementClaimsSet.CRIT_CLAIM_NAME);
+		assertEquals("metadata_policy_crit", EntityStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME);
 		assertEquals("trust_marks", EntityStatementClaimsSet.TRUST_MARKS_CLAIM_NAME);
-		assertEquals("trust_marks_issuers", EntityStatementClaimsSet.TRUST_MARKS_ISSUERS_CLAIM_NAME);
-		assertEquals("trust_anchor_id", EntityStatementClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME);
-		
-		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.IAT_CLAIM_NAME));
-		
+		assertEquals("trust_mark_issuers", EntityStatementClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME);
+		assertEquals("trust_mark_owners", EntityStatementClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME);
+		assertEquals("source_endpoint", EntityStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME);
+	}
+
+
+	public void testStandardClaimNames() {
+
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.ISS_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.SUB_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.IAT_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.EXP_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.JWKS_CLAIM_NAME));
-		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.AUD_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.AUTHORITY_HINTS_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.METADATA_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.METADATA_POLICY_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.CONSTRAINTS_CLAIM_NAME));
-		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.CRITICAL_CLAIM_NAME));
-		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.POLICY_LANGUAGE_CRITICAL_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.CRIT_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME));
 		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.TRUST_MARKS_CLAIM_NAME));
-		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.TRUST_MARKS_ISSUERS_CLAIM_NAME));
-		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getStandardClaimNames().contains(EntityStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME));
 		assertEquals(15, EntityStatementClaimsSet.getStandardClaimNames().size());
-		
+
 		try {
 			EntityStatementClaimsSet.getStandardClaimNames().add("test");
 			fail();
@@ -115,135 +134,49 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
-	public void testMinimal_withJWKSet()
-		throws Exception {
-		
-		Issuer iss = new Issuer("https://abc-federation.c2id.com");
-		Subject sub = new Subject("https://op.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		// Test ID and EntityID constructors
-		for (EntityStatementClaimsSet stmt: Arrays.asList(
-			new EntityStatementClaimsSet(
-				iss,
-				sub,
-				iat,
-				exp,
-				JWK_SET),
-			new EntityStatementClaimsSet(
-				new EntityID(iss.getValue()),
-				new EntityID(sub.getValue()),
-				iat,
-				exp,
-				JWK_SET))) {
-			
-			stmt.validateRequiredClaimsPresence();
-			assertFalse(stmt.isSelfStatement());
-			assertFalse(stmt.hasMetadata());
-			
-			assertEquals(iss, stmt.getIssuer());
-			assertEquals(iss.getValue(), stmt.getIssuerEntityID().getValue());
-			assertEquals(sub, stmt.getSubject());
-			assertEquals(sub.getValue(), stmt.getSubjectEntityID().getValue());
-			assertEquals(iat, stmt.getIssueTime());
-			assertEquals(exp, stmt.getExpirationTime());
-			assertEquals(JWK_SET.toJSONObject(), stmt.getJWKSet().toJSONObject());
-			
-			assertNull(stmt.getAudience());
-			assertNull(stmt.getAuthorityHints());
-			assertNull(stmt.getRPMetadata());
-			assertNull(stmt.getOPMetadata());
-			assertNull(stmt.getOAuthClientMetadata());
-			assertNull(stmt.getASMetadata());
-			assertNull(stmt.getFederationEntityMetadata());
-			assertNull(stmt.getMetadataPolicyJSONObject());
-			assertNull(stmt.getTrustAnchorID());
-			assertNull(stmt.getConstraints());
-			assertNull(stmt.getTrustMarks());
-			assertNull(stmt.getTrustMarksIssuers());
-			assertNull(stmt.getCriticalExtensionClaims());
-			assertNull(stmt.getCriticalPolicyExtensions());
-			
-			JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
-			
-			assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
-			assertEquals(sub.getValue(), jwtClaimsSet.getSubject());
-			assertEquals(iat, jwtClaimsSet.getIssueTime());
-			assertEquals(exp, jwtClaimsSet.getExpirationTime());
-			assertEquals(JWK_SET.toJSONObject(), jwtClaimsSet.getJSONObjectClaim("jwks"));
-			assertEquals(5, jwtClaimsSet.getClaims().size());
-			
-			stmt = new EntityStatementClaimsSet(jwtClaimsSet);
-			
-			stmt.validateRequiredClaimsPresence();
-			assertFalse(stmt.isSelfStatement());
-			assertFalse(stmt.hasMetadata());
-			
-			assertEquals(iss, stmt.getIssuer());
-			assertEquals(iss.getValue(), stmt.getIssuerEntityID().getValue());
-			assertEquals(sub, stmt.getSubject());
-			assertEquals(sub.getValue(), stmt.getSubjectEntityID().getValue());
-			assertEquals(iat, stmt.getIssueTime());
-			assertEquals(exp, stmt.getExpirationTime());
-			assertEquals(JWK_SET.toJSONObject(), stmt.getJWKSet().toJSONObject());
-			
-			assertNull(stmt.getAudience());
-			assertNull(stmt.getAuthorityHints());
-			assertNull(stmt.getRPMetadata());
-			assertNull(stmt.getOPMetadata());
-			assertNull(stmt.getOAuthClientMetadata());
-			assertNull(stmt.getASMetadata());
-			assertNull(stmt.getFederationEntityMetadata());
-			assertNull(stmt.getMetadataPolicyJSONObject());
-			assertNull(stmt.getTrustAnchorID());
-			assertNull(stmt.getConstraints());
-			assertNull(stmt.getTrustMarks());
-			assertNull(stmt.getTrustMarksIssuers());
-			assertNull(stmt.getCriticalExtensionClaims());
-			assertNull(stmt.getCriticalPolicyExtensions());
+
+
+	public void testRequiredClaimNames() {
+
+		assertTrue(EntityStatementClaimsSet.getRequiredClaimNames().contains(EntityStatementClaimsSet.ISS_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getRequiredClaimNames().contains(EntityStatementClaimsSet.SUB_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getRequiredClaimNames().contains(EntityStatementClaimsSet.IAT_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getRequiredClaimNames().contains(EntityStatementClaimsSet.EXP_CLAIM_NAME));
+		assertTrue(EntityStatementClaimsSet.getRequiredClaimNames().contains(EntityStatementClaimsSet.JWKS_CLAIM_NAME));
+		assertEquals(5, EntityStatementClaimsSet.getRequiredClaimNames().size());
+
+		try {
+			EntityStatementClaimsSet.getRequiredClaimNames().add("test");
+			fail();
+		} catch (UnsupportedOperationException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
 	
-	public void testMinimal_noJWKSet()
+	public void testSS_minimal()
 		throws Exception {
 		
-		Issuer iss = new Issuer("https://op.c2id.com");
-		Subject sub = new Subject("https://rp.example.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
+		Issuer iss = TA.toIssuer();
+		Subject sub = OP.toSubject();
 		
 		// Test ID and EntityID constructors
 		for (EntityStatementClaimsSet stmt: Arrays.asList(
-			new EntityStatementClaimsSet(
-				iss,
-				sub,
-				iat,
-				exp,
-				null),
-			new EntityStatementClaimsSet(
-				new EntityID(iss.getValue()),
-				new EntityID(sub.getValue()),
-				iat,
-				exp,
-				null))) {
+			new EntityStatementClaimsSet(iss, sub, IAT, EXP, JWK_SET),
+			new EntityStatementClaimsSet(TA, OP, IAT, EXP, JWK_SET)
+		)) {
 			
-			stmt.validateRequiredClaimsPresence();
-			assertFalse(stmt.isSelfStatement());
+			assertFalse(stmt.isEntityConfiguration());
+			assertTrue(stmt.isSubordinateStatement());
 			assertFalse(stmt.hasMetadata());
 			
 			assertEquals(iss, stmt.getIssuer());
 			assertEquals(iss.getValue(), stmt.getIssuerEntityID().getValue());
 			assertEquals(sub, stmt.getSubject());
 			assertEquals(sub.getValue(), stmt.getSubjectEntityID().getValue());
-			assertEquals(iat, stmt.getIssueTime());
-			assertEquals(exp, stmt.getExpirationTime());
-			assertNull(stmt.getJWKSet());
+			assertEquals(IAT, stmt.getIssueTime());
+			assertEquals(EXP, stmt.getExpirationTime());
+			assertEquals(JWK_SET.toJSONObject(), stmt.getJWKSet().toJSONObject());
 			
 			assertNull(stmt.getAudience());
 			assertNull(stmt.getAuthorityHints());
@@ -253,35 +186,37 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			assertNull(stmt.getASMetadata());
 			assertNull(stmt.getFederationEntityMetadata());
 			assertNull(stmt.getMetadataPolicyJSONObject());
-			assertNull(stmt.getTrustAnchorID());
 			assertNull(stmt.getConstraints());
 			assertNull(stmt.getTrustMarks());
-			assertNull(stmt.getTrustMarksIssuers());
+			assertNull(stmt.getTrustMarkIssuers());
+			assertNull(stmt.getTrustMarkOwners());
 			assertNull(stmt.getCriticalExtensionClaims());
-			assertNull(stmt.getCriticalPolicyExtensions());
+			assertNull(stmt.getCriticalMetadataPolicyExtensions());
+			assertNull(stmt.getSourceEndpointURI());
 			
 			JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
 			
 			assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
 			assertEquals(sub.getValue(), jwtClaimsSet.getSubject());
-			assertEquals(iat, jwtClaimsSet.getIssueTime());
-			assertEquals(exp, jwtClaimsSet.getExpirationTime());
-			assertEquals(4, jwtClaimsSet.getClaims().size());
+			assertEquals(IAT, jwtClaimsSet.getIssueTime());
+			assertEquals(EXP, jwtClaimsSet.getExpirationTime());
+			assertEquals(JWK_SET.toJSONObject(), jwtClaimsSet.getJSONObjectClaim("jwks"));
+			assertEquals(5, jwtClaimsSet.getClaims().size());
 			
 			stmt = new EntityStatementClaimsSet(jwtClaimsSet);
-			
-			stmt.validateRequiredClaimsPresence();
-			assertFalse(stmt.isSelfStatement());
+
+			assertFalse(stmt.isEntityConfiguration());
+			assertTrue(stmt.isSubordinateStatement());
 			assertFalse(stmt.hasMetadata());
 			
 			assertEquals(iss, stmt.getIssuer());
 			assertEquals(iss.getValue(), stmt.getIssuerEntityID().getValue());
 			assertEquals(sub, stmt.getSubject());
 			assertEquals(sub.getValue(), stmt.getSubjectEntityID().getValue());
-			assertEquals(iat, stmt.getIssueTime());
-			assertEquals(exp, stmt.getExpirationTime());
-			assertNull(stmt.getJWKSet());
-			
+			assertEquals(IAT, stmt.getIssueTime());
+			assertEquals(EXP, stmt.getExpirationTime());
+			assertEquals(JWK_SET.toJSONObject(), stmt.getJWKSet().toJSONObject());
+
 			assertNull(stmt.getAudience());
 			assertNull(stmt.getAuthorityHints());
 			assertNull(stmt.getRPMetadata());
@@ -290,13 +225,86 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			assertNull(stmt.getASMetadata());
 			assertNull(stmt.getFederationEntityMetadata());
 			assertNull(stmt.getMetadataPolicyJSONObject());
-			assertNull(stmt.getTrustAnchorID());
 			assertNull(stmt.getConstraints());
 			assertNull(stmt.getTrustMarks());
-			assertNull(stmt.getTrustMarksIssuers());
+			assertNull(stmt.getTrustMarkIssuers());
+			assertNull(stmt.getTrustMarkOwners());
 			assertNull(stmt.getCriticalExtensionClaims());
-			assertNull(stmt.getCriticalPolicyExtensions());
+			assertNull(stmt.getCriticalMetadataPolicyExtensions());
+			assertNull(stmt.getSourceEndpointURI());
 		}
+	}
+	
+	
+	public void testSS_minimal_noJWKSet() {
+
+		Issuer iss = TA.toIssuer();
+		Subject sub = RP.toSubject();
+		
+		// Test ID and EntityID constructors
+		for (EntityStatementClaimsSet stmt: Arrays.asList(
+			new EntityStatementClaimsSet(iss, sub, IAT, EXP, null),
+			new EntityStatementClaimsSet(new EntityID(iss.getValue()), new EntityID(sub.getValue()), IAT, EXP, null)
+		)) {
+
+			assertFalse(stmt.isEntityConfiguration());
+			assertTrue(stmt.isSubordinateStatement());
+			assertFalse(stmt.hasMetadata());
+			
+			assertEquals(iss, stmt.getIssuer());
+			assertEquals(iss.getValue(), stmt.getIssuerEntityID().getValue());
+			assertEquals(sub, stmt.getSubject());
+			assertEquals(sub.getValue(), stmt.getSubjectEntityID().getValue());
+			assertEquals(IAT, stmt.getIssueTime());
+			assertEquals(EXP, stmt.getExpirationTime());
+			assertNull(stmt.getJWKSet());
+			
+			try {
+				stmt.toJWTClaimsSet();
+				fail();
+			} catch (ParseException e) {
+				assertEquals("Missing or invalid jwks", e.getMessage());
+			}
+		}
+	}
+
+
+	public void testConstructor_preventLeakOfPrivateKeyMaterial() {
+
+		Issuer iss = TA.toIssuer();
+		Subject sub = OP.toSubject();
+
+		JWKSet jwkSet = new JWKSet(RSA_JWK);
+		assertTrue(jwkSet.containsNonPublicKeys());
+
+		// Test ID and EntityID constructors
+		for (EntityStatementClaimsSet stmt: Arrays.asList(
+			new EntityStatementClaimsSet(
+				iss,
+				sub,
+				IAT,
+				EXP,
+				jwkSet),
+			new EntityStatementClaimsSet(
+				new EntityID(iss.getValue()),
+				new EntityID(sub.getValue()),
+				IAT,
+				EXP,
+				jwkSet))) {
+
+
+			assertFalse(stmt.getJWKSet().containsNonPublicKeys());
+			assertNotSame(jwkSet, stmt.getJWKSet());
+			assertEquals(jwkSet.toPublicJWKSet(), stmt.getJWKSet());
+		}
+	}
+
+
+	private static FederationEntityMetadata createFederationEntityMetadata() {
+
+		FederationEntityMetadata metadata = new FederationEntityMetadata();
+		metadata.setFederationFetchEndpointURI(URI.create("https://federation.c2id.com/api"));
+		return metadata;
 	}
 	
 	
@@ -312,7 +320,7 @@ public class EntityStatementClaimsSetTest extends TestCase {
 	private static OIDCProviderMetadata createOPMetadata() {
 		
 		OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
-			new Issuer("https://openid.c2id.com"),
+			OP.toIssuer(),
 			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
 			URI.create("https://openid.c2id.com/jwks.json")
 		);
@@ -332,62 +340,34 @@ public class EntityStatementClaimsSetTest extends TestCase {
 	
 	private static AuthorizationServerMetadata createASMetadata() {
 		
-		AuthorizationServerMetadata asMetadata = new AuthorizationServerMetadata(new Issuer("https://openid.c2id.com"));
+		AuthorizationServerMetadata asMetadata = new AuthorizationServerMetadata(OP.toIssuer());
 		asMetadata.applyDefaults();
 		return asMetadata;
 	}
 	
 	
-	private static FederationEntityMetadata createFederationEntityMetadata() {
-		
-		return new FederationEntityMetadata(URI.create("https://federation.c2id.com/api"));
-	}
-	
-	
-	private static TrustMarkIssuerMetadata createTrustMarkIssuerMetadata() {
-		
-		return new TrustMarkIssuerMetadata(URI.create("https://trust-mark-issuer.c2id.com/status"));
-	}
-	
-	
-	private static JSONObject createMetadataPolicy() throws ParseException {
+	private static JSONObject createOPMetadataPolicy() throws ParseException {
 		
 		return JSONObjectUtils.parse("{\"response_types\":{\"subset_of\": [\"code\"]}}");
 	}
 	
 	
-	public void testWithRPMetadata_selfStated()
+	public void testEC_withRPMetadata()
 		throws Exception {
 		
-		Issuer iss = new Issuer("https://rp.c2id.com");
-		Subject sub = new Subject("https://rp.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(RP, IAT, EXP, JWK_SET);
 		
 		try {
-			stmt.validateRequiredClaimsPresence();
+			new EntityStatementClaimsSet(stmt.toJWTClaimsSet());
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing required metadata claim for self-statement", e.getMessage());
+			assertEquals("Entity configuration requires metadata", e.getMessage());
 		}
-		assertTrue(stmt.isSelfStatement());
+		assertTrue(stmt.isEntityConfiguration());
 		assertFalse(stmt.hasMetadata());
 		
-		// aud
-		List<Audience> audList = new Audience("123").toSingleAudienceList();
-		stmt.setAudience(audList);
-		assertEquals(audList, stmt.getAudience());
-		
 		// authority_hints
-		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://federation.example.com"));
+		List<EntityID> authorityHints = Collections.singletonList(TA);
 		stmt.setAuthorityHints(authorityHints);
 		assertEquals(authorityHints, stmt.getAuthorityHints());
 		
@@ -398,49 +378,33 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		
 		// passes now
 		assertTrue(stmt.hasMetadata());
-		stmt.validateRequiredClaimsPresence();
-		
-		// metadata_policy
-		JSONObject metadataPolicy = createMetadataPolicy();
-		stmt.setMetadataPolicyJSONObject(metadataPolicy);
-		assertEquals(metadataPolicy, stmt.getMetadataPolicyJSONObject());
-		
-		// constraints
-		TrustChainConstraints constraints = new TrustChainConstraints(10, null, null, null);
-		stmt.setConstraints(constraints);
-		assertEquals(constraints, stmt.getConstraints());
+		new EntityStatementClaimsSet(stmt.toJWTClaimsSet());
 		
 		// crit
-		List<String> crit = Collections.singletonList("jti");
+		Set<String> crit = Collections.singleton("jti");
 		stmt.setCriticalExtensionClaims(crit);
 		assertEquals(crit, stmt.getCriticalExtensionClaims());
 		
 		try {
-			stmt.validateRequiredClaimsPresence();
+			new EntityStatementClaimsSet(stmt.toJWTClaimsSet());
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing critical jti claim", e.getMessage());
+			assertEquals("Missing jti", e.getMessage());
 		}
 		
 		// jti
 		stmt.setClaim("jti", "be0Chi8U");
-		
-		stmt.validateRequiredClaimsPresence();
-		
-		// policy_language_crit
-		List<String> policyCrit = Collections.singletonList("regexp");
-		stmt.setCriticalPolicyExtensions(policyCrit);
-		assertEquals(policyCrit, stmt.getCriticalPolicyExtensions());
+
+		new EntityStatementClaimsSet(stmt.toJWTClaimsSet());
 		
 		// output
 		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
 		
-		assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
-		assertEquals(sub.getValue(), jwtClaimsSet.getSubject());
-		assertEquals(iat, jwtClaimsSet.getIssueTime());
-		assertEquals(exp, jwtClaimsSet.getExpirationTime());
+		assertEquals(RP.getValue(), jwtClaimsSet.getIssuer());
+		assertEquals(RP.getValue(), jwtClaimsSet.getSubject());
+		assertEquals(IAT, jwtClaimsSet.getIssueTime());
+		assertEquals(EXP, jwtClaimsSet.getExpirationTime());
 		assertEquals(JWK_SET.toJSONObject(), jwtClaimsSet.getJSONObjectClaim("jwks"));
-		assertEquals(audList.get(0).getValue(), jwtClaimsSet.getAudience().get(0));
 		assertEquals(authorityHints.get(0).getValue(), jwtClaimsSet.getStringListClaim("authority_hints").get(0));
 		
 		Map<String,Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
@@ -448,12 +412,9 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		assertEquals(rpMetadata.toJSONObject(), parsedRPMetadata.toJSONObject());
 		assertEquals(1, metadata.size());
 		
-		assertEquals(metadataPolicy, jwtClaimsSet.getJSONObjectClaim("metadata_policy"));
-		assertEquals(constraints, TrustChainConstraints.parse(new JSONObject(jwtClaimsSet.getJSONObjectClaim("constraints"))));
-		assertEquals(crit, jwtClaimsSet.getStringListClaim("crit"));
+		assertEquals(crit, new HashSet<>(jwtClaimsSet.getStringListClaim("crit")));
 		assertEquals("be0Chi8U", jwtClaimsSet.getJWTID());
-		assertEquals(policyCrit, jwtClaimsSet.getStringListClaim("policy_language_crit"));
-		
+
 		// parse
 		EntityStatementClaimsSet parsed = new EntityStatementClaimsSet(jwtClaimsSet);
 		
@@ -462,244 +423,18 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		assertEquals(stmt.getIssueTime(), parsed.getIssueTime());
 		assertEquals(stmt.getExpirationTime(), parsed.getExpirationTime());
 		assertEquals(stmt.getJWKSet().toJSONObject(), parsed.getJWKSet().toJSONObject());
-		assertEquals(stmt.getAudience(), parsed.getAudience());
 		assertEquals(stmt.getAuthorityHints(), parsed.getAuthorityHints());
 		assertEquals(stmt.getRPMetadata().toJSONObject(), parsed.getRPMetadata().toJSONObject());
 		assertEquals(stmt.getMetadataPolicyJSONObject(), parsed.getMetadataPolicyJSONObject());
-		assertEquals(stmt.getConstraints(), parsed.getConstraints());
 		assertEquals(stmt.getCriticalExtensionClaims(), parsed.getCriticalExtensionClaims());
 		assertEquals(stmt.getStringClaim("jti"), parsed.getStringClaim("jti"));
-		assertEquals(stmt.getCriticalPolicyExtensions(), parsed.getCriticalPolicyExtensions());
-	}
-	
-	
-	// Includes trust_anchor_id
-	public void testWithRPMetadata_OPStated()
-		throws Exception {
-		
-		Issuer iss = new Issuer("https://op.c2id.com");
-		Subject sub = new Subject("https://rp.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
-		
-		stmt.validateRequiredClaimsPresence();
-		
-		assertFalse(stmt.isSelfStatement());
-		assertFalse(stmt.hasMetadata());
-		
-		// aud
-		List<Audience> audList = new Audience("123").toSingleAudienceList();
-		stmt.setAudience(audList);
-		assertEquals(audList, stmt.getAudience());
-		
-		// authority_hints
-		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://federation.example.com"));
-		stmt.setAuthorityHints(authorityHints);
-		assertEquals(authorityHints, stmt.getAuthorityHints());
-		
-		// metadata -> openid_relying_party
-		OIDCClientMetadata rpMetadata = createRPMetadata();
-		stmt.setRPMetadata(rpMetadata);
-		assertEquals(rpMetadata.toJSONObject(), stmt.getRPMetadata().toJSONObject());
-		
-		// passes now
-		assertTrue(stmt.hasMetadata());
-		stmt.validateRequiredClaimsPresence();
-		
-		// metadata_policy
-		JSONObject metadataPolicy = createMetadataPolicy();
-		stmt.setMetadataPolicyJSONObject(metadataPolicy);
-		assertEquals(metadataPolicy, stmt.getMetadataPolicyJSONObject());
-		
-		EntityID trustAnchorID = new EntityID("https://federation.example.com");
-		stmt.setTrustAnchorID(trustAnchorID);
-		assertEquals(trustAnchorID, stmt.getTrustAnchorID());
-		
-		// constraints
-		TrustChainConstraints constraints = new TrustChainConstraints(10, null, null, null);
-		stmt.setConstraints(constraints);
-		assertEquals(constraints, stmt.getConstraints());
-		
-		// crit
-		List<String> crit = Collections.singletonList("jti");
-		stmt.setCriticalExtensionClaims(crit);
-		assertEquals(crit, stmt.getCriticalExtensionClaims());
-		
-		try {
-			stmt.validateRequiredClaimsPresence();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing critical jti claim", e.getMessage());
-		}
-		
-		// jti
-		stmt.setClaim("jti", "be0Chi8U");
-		
-		stmt.validateRequiredClaimsPresence();
-		
-		// policy_language_crit
-		List<String> policyCrit = Collections.singletonList("regexp");
-		stmt.setCriticalPolicyExtensions(policyCrit);
-		assertEquals(policyCrit, stmt.getCriticalPolicyExtensions());
-		
-		// output
-		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
-		
-		assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
-		assertEquals(sub.getValue(), jwtClaimsSet.getSubject());
-		assertEquals(iat, jwtClaimsSet.getIssueTime());
-		assertEquals(exp, jwtClaimsSet.getExpirationTime());
-		assertEquals(JWK_SET.toJSONObject(), jwtClaimsSet.getJSONObjectClaim("jwks"));
-		assertEquals(audList.get(0).getValue(), jwtClaimsSet.getAudience().get(0));
-		assertEquals(authorityHints.get(0).getValue(), jwtClaimsSet.getStringListClaim("authority_hints").get(0));
-		
-		Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-		OIDCClientMetadata parsedRPMetadata = OIDCClientMetadata.parse(new JSONObject(com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(metadata, "openid_relying_party")));
-		assertEquals(rpMetadata.toJSONObject(), parsedRPMetadata.toJSONObject());
-		assertEquals(1, metadata.size());
-		
-		assertEquals(trustAnchorID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor_id"));
-		
-		assertEquals(metadataPolicy, jwtClaimsSet.getJSONObjectClaim("metadata_policy"));
-		assertEquals(constraints, TrustChainConstraints.parse(new JSONObject(jwtClaimsSet.getJSONObjectClaim("constraints"))));
-		assertEquals(crit, jwtClaimsSet.getStringListClaim("crit"));
-		assertEquals("be0Chi8U", jwtClaimsSet.getJWTID());
-		assertEquals(policyCrit, jwtClaimsSet.getStringListClaim("policy_language_crit"));
-		
-		// parse
-		EntityStatementClaimsSet parsed = new EntityStatementClaimsSet(jwtClaimsSet);
-		
-		assertEquals(stmt.getIssuer(), parsed.getIssuer());
-		assertEquals(stmt.getSubject(), parsed.getSubject());
-		assertEquals(stmt.getIssueTime(), parsed.getIssueTime());
-		assertEquals(stmt.getExpirationTime(), parsed.getExpirationTime());
-		assertEquals(stmt.getJWKSet().toJSONObject(), parsed.getJWKSet().toJSONObject());
-		assertEquals(stmt.getAudience(), parsed.getAudience());
-		assertEquals(stmt.getAuthorityHints(), parsed.getAuthorityHints());
-		assertEquals(stmt.getRPMetadata().toJSONObject(), parsed.getRPMetadata().toJSONObject());
-		assertEquals(stmt.getMetadataPolicyJSONObject(), parsed.getMetadataPolicyJSONObject());
-		assertEquals(stmt.getTrustAnchorID(), parsed.getTrustAnchorID());
-		assertEquals(stmt.getConstraints(), parsed.getConstraints());
-		assertEquals(stmt.getCriticalExtensionClaims(), parsed.getCriticalExtensionClaims());
-		assertEquals(stmt.getStringClaim("jti"), parsed.getStringClaim("jti"));
-		assertEquals(stmt.getCriticalPolicyExtensions(), parsed.getCriticalPolicyExtensions());
 	}
 
-
-	// Includes trust_anchor_id
-	public void testWithRPInformation_OPStated()
-		throws Exception {
-
-		Issuer iss = new Issuer("https://op.c2id.com");
-		Subject sub = new Subject("https://rp.c2id.com");
-
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
-
-		stmt.validateRequiredClaimsPresence();
-
-		assertFalse(stmt.isSelfStatement());
-		assertFalse(stmt.hasMetadata());
-
-		// aud
-		List<Audience> audList = new Audience(sub).toSingleAudienceList();
-		stmt.setAudience(audList);
-		assertEquals(audList, stmt.getAudience());
-
-		// authority_hints
-		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://federation.example.com"));
-		stmt.setAuthorityHints(authorityHints);
-		assertEquals(authorityHints, stmt.getAuthorityHints());
-
-		// metadata -> openid_relying_party
-		OIDCClientMetadata rpMetadata = createRPMetadata();
-		OIDCClientInformation rpInfo = new OIDCClientInformation(new ClientID(sub), rpMetadata);
-		stmt.setRPInformation(rpInfo);
-		assertEquals(rpMetadata.toJSONObject(), stmt.getRPMetadata().toJSONObject());
-		assertEquals(rpInfo.toJSONObject(), stmt.getRPInformation().toJSONObject());
-
-		// passes now
-		assertTrue(stmt.hasMetadata());
-		stmt.validateRequiredClaimsPresence();
-
-		EntityID trustAnchorID = new EntityID("https://federation.example.com");
-		stmt.setTrustAnchorID(trustAnchorID);
-		assertEquals(trustAnchorID, stmt.getTrustAnchorID());
-
-		stmt.validateRequiredClaimsPresence();
-
-		// output
-		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
-
-		assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
-		assertEquals(sub.getValue(), jwtClaimsSet.getSubject());
-		assertEquals(iat, jwtClaimsSet.getIssueTime());
-		assertEquals(exp, jwtClaimsSet.getExpirationTime());
-		assertEquals(JWK_SET.toJSONObject(), jwtClaimsSet.getJSONObjectClaim("jwks"));
-		assertEquals(audList.get(0).getValue(), jwtClaimsSet.getAudience().get(0));
-		assertEquals(authorityHints.get(0).getValue(), jwtClaimsSet.getStringListClaim("authority_hints").get(0));
-
-		Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-		OIDCClientMetadata parsedRPMetadata = OIDCClientMetadata.parse(new JSONObject(com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(metadata, "openid_relying_party")));
-		assertEquals(rpMetadata.toJSONObject(), parsedRPMetadata.toJSONObject());
-		assertEquals(1, metadata.size());
-
-		metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-		OIDCClientInformation parsedRPInfo = OIDCClientInformation.parse(new JSONObject(com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(metadata, "openid_relying_party")));
-		assertEquals(rpInfo.toJSONObject(), parsedRPInfo.toJSONObject());
-		assertEquals(1, metadata.size());
-
-		assertEquals(trustAnchorID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor_id"));
-
-		assertEquals(9, jwtClaimsSet.getClaims().size());
-
-
-		// parse
-		EntityStatementClaimsSet parsed = new EntityStatementClaimsSet(jwtClaimsSet);
-
-		assertEquals(stmt.getIssuer(), parsed.getIssuer());
-		assertEquals(stmt.getSubject(), parsed.getSubject());
-		assertEquals(stmt.getIssueTime(), parsed.getIssueTime());
-		assertEquals(stmt.getExpirationTime(), parsed.getExpirationTime());
-		assertEquals(stmt.getJWKSet().toJSONObject(), parsed.getJWKSet().toJSONObject());
-		assertEquals(stmt.getAudience(), parsed.getAudience());
-		assertEquals(stmt.getAuthorityHints(), parsed.getAuthorityHints());
-		assertEquals(stmt.getRPMetadata().toJSONObject(), parsed.getRPMetadata().toJSONObject());
-		assertEquals(stmt.getRPInformation().toJSONObject(), parsed.getRPInformation().toJSONObject());
-		assertEquals(stmt.getTrustAnchorID(), parsed.getTrustAnchorID());
-	}
 	
-	
-	public void testWithOPMetadata_selfStated()
+	public void testEC_withOPMetadata()
 		throws Exception {
 		
-		Issuer iss = new Issuer("https://rp.c2id.com");
-		Subject sub = new Subject("https://rp.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(OP, IAT, EXP, JWK_SET);
 		
 		OIDCProviderMetadata opMetadata = createOPMetadata();
 		
@@ -713,28 +448,15 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
 		assertEquals(opMetadata.toJSONObject(), stmt.getOPMetadata().toJSONObject());
 		
-		stmt.validateRequiredClaimsPresence();
-		
 		stmt.setOPMetadata(null);
 		assertNull(stmt.getOPMetadata());
 	}
 	
 	
-	public void testWithASMetadata_selfStated()
+	public void testEC_withASMetadata()
 		throws Exception {
-		
-		Issuer iss = new Issuer("https://rp.c2id.com");
-		Subject sub = new Subject("https://rp.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(OP, IAT, EXP, JWK_SET);
 		
 		AuthorizationServerMetadata asMetadata = createASMetadata();
 		
@@ -748,28 +470,15 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
 		assertEquals(asMetadata.toJSONObject(), stmt.getASMetadata().toJSONObject());
 		
-		stmt.validateRequiredClaimsPresence();
-		
 		stmt.setASMetadata(null);
 		assertNull(stmt.getASMetadata());
 	}
 	
 	
-	public void testWithOAuthClientMetadata_selfStated()
+	public void testEC_withOAuthClientMetadata()
 		throws Exception {
 		
-		Issuer iss = new Issuer("https://rp.c2id.com");
-		Subject sub = new Subject("https://rp.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(RP, IAT, EXP, JWK_SET);
 		
 		ClientMetadata clientMetadata = createOAuthClientMetadata();
 		
@@ -783,28 +492,17 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
 		assertEquals(clientMetadata.toJSONObject(), stmt.getOAuthClientMetadata().toJSONObject());
 		
-		stmt.validateRequiredClaimsPresence();
-		
 		stmt.setOAuthClientMetadata(null);
 		assertNull(stmt.getOAuthClientMetadata());
 	}
 	
 	
-	public void testWithFederationEntityMetadata_selfStated()
+	public void testEC_withFederationEntityMetadata()
 		throws Exception {
 		
-		Issuer iss = new Issuer("https://fed.c2id.com");
-		Subject sub = new Subject("https://fed.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA, IAT, EXP, JWK_SET);
+		assertTrue(stmt.isEntityConfiguration());
+		assertFalse(stmt.isSubordinateStatement());
 		
 		FederationEntityMetadata fedMetadata = createFederationEntityMetadata();
 		
@@ -818,63 +516,16 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
 		assertEquals(fedMetadata.toJSONObject(), stmt.getFederationEntityMetadata().toJSONObject());
 		
-		stmt.validateRequiredClaimsPresence();
-		
 		stmt.setFederationEntityMetadata(null);
 		assertNull(stmt.getFederationEntityMetadata());
 	}
 	
 	
-	public void testWithTrustMarkIssuer_selfStated()
-		throws Exception {
-		
-		Issuer iss = new Issuer("https://fed.c2id.com");
-		Subject sub = new Subject("https://fed.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
-		
-		TrustMarkIssuerMetadata trustMarkIssuerMetadata = createTrustMarkIssuerMetadata();
-		
-		stmt.setTrustMarkIssuerMetadata(trustMarkIssuerMetadata);
-		assertEquals(trustMarkIssuerMetadata.toJSONObject(), stmt.getTrustMarkIssuerMetadata().toJSONObject());
-		
-		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
-		Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-		assertEquals(trustMarkIssuerMetadata.toJSONObject(), com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(metadata, "trust_mark_issuer"));
-		
-		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
-		assertEquals(trustMarkIssuerMetadata.toJSONObject(), stmt.getTrustMarkIssuerMetadata().toJSONObject());
-		
-		stmt.validateRequiredClaimsPresence();
-		
-		stmt.setTrustMarkIssuerMetadata(null);
-		assertNull(stmt.getTrustMarkIssuerMetadata());
-	}
-	
-	
-	public void testTypedMetadataPolicyGetterAndSetter()
+	public void testTypedMetadataPolicy()
 		throws PolicyViolationException, ParseException {
 		
-		Issuer iss = new Issuer("https://fed.c2id.com");
-		Subject sub = new Subject("https://fed.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			JWK_SET);
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA.toIssuer(), INT.toSubject(), IAT, EXP, JWK_SET);
+		assertTrue(stmt.isSubordinateStatement());
 		
 		// get null
 		assertNull(stmt.getMetadataPolicy(EntityType.OPENID_PROVIDER));
@@ -924,265 +575,423 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		
 		assertNull(stmt.getMetadataPolicyJSONObject());
 	}
+
+
+	public void testMetadataPolicy_parseException_illegalTypedMetadata()
+		throws Exception {
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA.toIssuer(), INT.toSubject(), IAT, EXP, JWK_SET);
+		assertTrue(stmt.isSubordinateStatement());
+
+		JSONObject metadataPolicyJSONObject = new JSONObject();
+
+		JSONObject opMetadataPolicyJSONObject = createOPMetadataPolicy();
+		metadataPolicyJSONObject.put(EntityType.OPENID_PROVIDER.getValue(), opMetadataPolicyJSONObject);
+
+		metadataPolicyJSONObject.put(EntityType.OPENID_RELYING_PARTY.getValue(), "aaa"); // illegal
+
+		stmt.setClaim(EntityStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
+
+		MetadataPolicy opMetadataPolicy = stmt.getMetadataPolicy(EntityType.OPENID_PROVIDER);
+		assertEquals(opMetadataPolicyJSONObject, opMetadataPolicy.toJSONObject());
+
+		assertNull(stmt.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY));
+
+		assertEquals(metadataPolicyJSONObject, stmt.getMetadataPolicyJSONObject());
+	}
+
+
+	public void testConstraints()
+		throws Exception {
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA.toIssuer(), INT.toSubject(), IAT, EXP, JWK_SET);
+		assertTrue(stmt.isSubordinateStatement());
+
+		assertNull(stmt.getConstraints());
+
+		int maxPathLength = 3;
+		TrustChainConstraints constraints = new TrustChainConstraints(maxPathLength);
+
+		stmt.setConstraints(constraints);
+
+		assertEquals(constraints, stmt.getConstraints());
+
+		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
+
+		Map<String, Object> constraintsJSONObject = jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.CONSTRAINTS_CLAIM_NAME);
+		assertEquals(3L, constraintsJSONObject.get("max_path_length"));
+		assertEquals(1, constraintsJSONObject.size());
+
+		// Serialise and parse
+		assertEquals(jwtClaimsSet, new EntityStatementClaimsSet(jwtClaimsSet).toJWTClaimsSet());
+
+		// remove
+		stmt.setConstraints(null);
+
+		assertNull(stmt.getConstraints());
+	}
+
+
+	public void testConstraints_parseException() {
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA.toIssuer(), INT.toSubject(), IAT, EXP, JWK_SET);
+		assertTrue(stmt.isSubordinateStatement());
+
+		stmt.setClaim(EntityStatementClaimsSet.CONSTRAINTS_CLAIM_NAME, "aaa"); // illegal
+
+		assertNull(stmt.getConstraints());
+	}
+
+
+	public void testConstraints_parseException_withinObject() {
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA.toIssuer(), INT.toSubject(), IAT, EXP, JWK_SET);
+		assertTrue(stmt.isSubordinateStatement());
+
+		JSONObject constraintsJSONObject = new JSONObject();
+		constraintsJSONObject.put("max_path_length", "xxx"); // illegal
+		stmt.setClaim(EntityStatementClaimsSet.CONSTRAINTS_CLAIM_NAME, constraintsJSONObject);
+
+		assertNull(stmt.getConstraints());
+	}
+
+
+	public void testCriticalMetadataPolicyExtensions() throws ParseException {
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA.toIssuer(), INT.toSubject(), IAT, EXP, JWK_SET);
+		assertTrue(stmt.isSubordinateStatement());
+
+		assertNull(stmt.getCriticalMetadataPolicyExtensions());
+
+		Set<OperatorName> crit = new HashSet<>(Arrays.asList(new OperatorName("lte"), new OperatorName("gte")));
+
+		stmt.setCriticalMetadataPolicyExtensions(crit);
+
+		assertEquals(crit, stmt.getCriticalMetadataPolicyExtensions());
+
+		// serialise and parse
+		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
+
+		assertEquals(jwtClaimsSet, new EntityStatementClaimsSet(jwtClaimsSet).toJWTClaimsSet());
+
+		// remove
+		stmt.setCriticalMetadataPolicyExtensions(null);
+		assertNull(stmt.getCriticalMetadataPolicyExtensions());
+	}
 	
 	
-	public void testWithTrustMarks()
+	public void testTrustMarks()
 		throws Exception {
 		
+		TrustMarkClaimsSet trustMarkClaimsSet_1 = new TrustMarkClaimsSet(
+			new Issuer("https://tm_1.example.com"),
+			RP.toSubject(),
+			new Identifier("tm_1"),
+			IAT);
+		TrustMarkClaimsSet trustMarkClaimsSet_2 = new TrustMarkClaimsSet(
+			new Issuer("https://tm_2.example.com"),
+			RP.toSubject(),
+			new Identifier("tm_2"),
+			IAT);
+		
+		TrustMark tm_1 = TrustMark.sign(trustMarkClaimsSet_1, new RSAKeyGenerator(2048).generate());
+		TrustMark tm_2 = TrustMark.sign(trustMarkClaimsSet_2, new RSAKeyGenerator(2048).generate());
+
+		List<TrustMarkEntry> marks = new LinkedList<>();
+		marks.add(new TrustMarkEntry(tm_1));
+		marks.add(new TrustMarkEntry(tm_2));
+		
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(RP, IAT, EXP, JWK_SET);
+		stmt.setAuthorityHints(Collections.singletonList(TA));
+		assertTrue(stmt.isEntityConfiguration());
+
+		stmt.setRPMetadata(createRPMetadata());
+		assertTrue(stmt.hasMetadata());
+			
+		stmt.setTrustMarks(marks);
+
+		assertEquals(marks.get(0).getID(), stmt.getTrustMarks().get(0).getID());
+		assertEquals(marks.get(0).getTrustMark().getSignedJWT().serialize(), stmt.getTrustMarks().get(0).getTrustMark().getSignedJWT().serialize());
+		assertEquals(marks.get(1).getID(), stmt.getTrustMarks().get(1).getID());
+		assertEquals(marks.get(1).getTrustMark().getSignedJWT().serialize(), stmt.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
+		assertEquals(2, stmt.getTrustMarks().size());
+
+		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
+
+		List<?> jsonArray = (List<?>)jwtClaimsSet.getClaim(EntityStatementClaimsSet.TRUST_MARKS_CLAIM_NAME);
+		assertEquals(marks.get(0).getID(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(0))).getID());
+		assertEquals(marks.get(0).getTrustMark().getSignedJWT().serialize(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(0))).getTrustMark().getSignedJWT().serialize());
+		assertEquals(marks.get(1).getID(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(1))).getID());
+		assertEquals(marks.get(1).getTrustMark().getSignedJWT().serialize(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(1))).getTrustMark().getSignedJWT().serialize());
+		assertEquals(2, jsonArray.size());
+
+		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
+
+		assertEquals(marks.get(0).getID(), stmt.getTrustMarks().get(0).getID());
+		assertEquals(marks.get(0).getTrustMark().getSignedJWT().serialize(), stmt.getTrustMarks().get(0).getTrustMark().getSignedJWT().serialize());
+		assertEquals(marks.get(1).getID(), stmt.getTrustMarks().get(1).getID());
+		assertEquals(marks.get(1).getTrustMark().getSignedJWT().serialize(), stmt.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
+		assertEquals(2, stmt.getTrustMarks().size());
+
+		// Test set null
+		stmt.setTrustMarks(null);
+		assertNull(stmt.getTrustMarks());
+	}
+
+
+	public void testTrustMarkIssuers()
+		throws Exception {
+
+		Issuer tmIssuer_1 = new Issuer("https://tm_1.example.com");
+		Issuer tmIssuer_2 = new Issuer("https://tm_2.example.com");
+
+		Identifier tm_1 = new Identifier("tm_1");
+		Identifier tm_2 = new Identifier("tm_2");
+
+		Map<Identifier, List<Issuer>> issuers = new HashMap<>();
+		issuers.put(tm_1, Collections.singletonList(tmIssuer_1));
+		issuers.put(tm_2, Collections.singletonList(tmIssuer_2));
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA, IAT, EXP, JWK_SET);
+		stmt.setFederationEntityMetadata(createFederationEntityMetadata());
+		assertTrue(stmt.isEntityConfiguration());
+
+		assertNull(stmt.getTrustMarkIssuers());
+
+		stmt.setTrustMarkIssuers(issuers);
+		assertEquals(issuers, stmt.getTrustMarkIssuers());
+
+		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
+
+		assertEquals(issuers.toString(), jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME).toString());
+		assertEquals(2, jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME).size());
+
+		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
+
+		assertEquals(issuers, stmt.getTrustMarkIssuers());
+
+		stmt.setTrustMarkIssuers(null);
+		assertNull(stmt.getTrustMarkIssuers());
+	}
+
+
+	public void testTrustMarkIssuers_parse_skipIllegalEntry()
+		throws Exception {
+
+		Issuer tmIssuer_1 = new Issuer("https://tm_1.example.com");
+		Issuer tmIssuer_2 = new Issuer("https://tm_2.example.com");
+
+		Identifier tm_1 = new Identifier("tm_1");
+		Identifier tm_2 = new Identifier("tm_2");
+
+		Map<Identifier, List<Issuer>> issuers = new HashMap<>();
+		issuers.put(tm_1, Collections.singletonList(tmIssuer_1));
+		issuers.put(tm_2, Collections.singletonList(tmIssuer_2));
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA, IAT, EXP, JWK_SET);
+		stmt.setFederationEntityMetadata(createFederationEntityMetadata());
+		assertTrue(stmt.isEntityConfiguration());
+
+		assertNull(stmt.getTrustMarkIssuers());
+
+		stmt.setTrustMarkIssuers(issuers);
+		assertEquals(issuers, stmt.getTrustMarkIssuers());
+
+		JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
+
+		assertEquals(issuers.toString(), jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME).toString());
+		assertEquals(2, jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME).size());
+
+		stmt = new EntityStatementClaimsSet(jwtClaimsSet);
+
+		assertEquals(issuers, stmt.getTrustMarkIssuers());
+
+		stmt.setTrustMarkIssuers(null);
+		assertNull(stmt.getTrustMarkIssuers());
+	}
+
+
+	public void testGetJWKSet_parseException() {
+
 		Issuer iss = new Issuer("https://abc-federation.c2id.com");
 		Subject sub = new Subject("https://op.c2id.com");
-		
-		Date iat = DateUtils.fromSecondsSinceEpoch(1000);
-		Date exp = DateUtils.fromSecondsSinceEpoch(2000);
-		
-		TrustMarkClaimsSet trustMarkClaimsSet_1 = new TrustMarkClaimsSet(
-			new Issuer("https://tm1.example.com"),
-			sub,
-			new Identifier("tm-1"),
-			iat);
-		TrustMarkClaimsSet trustMarkClaimsSet_2 = new TrustMarkClaimsSet(
-			new Issuer("https://tm2.example.com"),
-			sub,
-			new Identifier("tm-2"),
-			iat);
-		
-		SignedJWT tm_1 = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet_1.toJWTClaimsSet());
-		tm_1.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
-		
-		SignedJWT tm_2 = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet_2.toJWTClaimsSet());
-		tm_2.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
-		
-		List<TrustMarkEntry> marks = new LinkedList<>();
-		marks.add(new TrustMarkEntry(trustMarkClaimsSet_1.getID(), tm_1));
-		marks.add(new TrustMarkEntry(trustMarkClaimsSet_2.getID(), tm_2));
-		
-		Map<Identifier, List<Issuer>> issuers = new HashMap<>();
-		issuers.put(trustMarkClaimsSet_1.getID(), Collections.singletonList(trustMarkClaimsSet_1.getIssuer()));
-		issuers.put(trustMarkClaimsSet_2.getID(), Collections.singletonList(trustMarkClaimsSet_2.getIssuer()));
-		
-		// Test ID and EntityID constructors
-		for (EntityStatementClaimsSet stmt: Arrays.asList(
-			new EntityStatementClaimsSet(
-				iss,
-				sub,
-				iat,
-				exp,
-				JWK_SET),
-			new EntityStatementClaimsSet(
-				new EntityID(iss.getValue()),
-				new EntityID(sub.getValue()),
-				iat,
-				exp,
-				JWK_SET))) {
-			
-			stmt.setTrustMarks(marks);
-			
-			assertEquals(marks.get(0).getID(), stmt.getTrustMarks().get(0).getID());
-			assertEquals(marks.get(0).getTrustMark().serialize(), stmt.getTrustMarks().get(0).getTrustMark().serialize());
-			assertEquals(marks.get(1).getID(), stmt.getTrustMarks().get(1).getID());
-			assertEquals(marks.get(1).getTrustMark().serialize(), stmt.getTrustMarks().get(1).getTrustMark().serialize());
-			assertEquals(2, stmt.getTrustMarks().size());
-			
-			stmt.setTrustMarksIssuers(issuers);
-			
-			assertEquals(issuers, stmt.getTrustMarksIssuers());
-			
-			JWTClaimsSet jwtClaimsSet = stmt.toJWTClaimsSet();
-			
-			List<?> jsonArray = (List<?>)jwtClaimsSet.getClaim(EntityStatementClaimsSet.TRUST_MARKS_CLAIM_NAME);
-			assertEquals(marks.get(0).getID(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(0))).getID());
-			assertEquals(marks.get(0).getTrustMark().serialize(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(0))).getTrustMark().serialize());
-			assertEquals(marks.get(1).getID(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(1))).getID());
-			assertEquals(marks.get(1).getTrustMark().serialize(), TrustMarkEntry.parse(new JSONObject((Map<String, Object>) jsonArray.get(1))).getTrustMark().serialize());
-			assertEquals(2, jsonArray.size());
-			
-			assertEquals(issuers.toString(), jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.TRUST_MARKS_ISSUERS_CLAIM_NAME).toString());
-			assertEquals(2, jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.TRUST_MARKS_ISSUERS_CLAIM_NAME).size());
-			
-			stmt = new EntityStatementClaimsSet(jwtClaimsSet);
-			
-			assertEquals(marks.get(0).getID(), stmt.getTrustMarks().get(0).getID());
-			assertEquals(marks.get(0).getTrustMark().serialize(), stmt.getTrustMarks().get(0).getTrustMark().serialize());
-			assertEquals(marks.get(1).getID(), stmt.getTrustMarks().get(1).getID());
-			assertEquals(marks.get(1).getTrustMark().serialize(), stmt.getTrustMarks().get(1).getTrustMark().serialize());
-			assertEquals(2, stmt.getTrustMarks().size());
-			
-			assertEquals(issuers, stmt.getTrustMarksIssuers());
-			
-			// Test set null
-			stmt.setTrustMarks(null);
-			assertNull(stmt.getTrustMarks());
-			
-			stmt.setTrustMarksIssuers(null);
-			assertNull(stmt.getTrustMarksIssuers());
-		}
+
+		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(iss, sub, IAT, EXP, null);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, new JSONObject());
+
+		assertNull(claimsSet.getJWKSet());
 	}
-	
-	
-	public void testParseInteropExample() throws java.text.ParseException, ParseException, PolicyViolationException {
-		
-		String json = "{" +
-			"  \"sub\": \"https://federation.catalogix.se:4002/eid/lu.se\"," +
-			"  \"jwks\": {" +
-			"    \"keys\": [" +
-			"      {" +
-			"        \"kty\": \"RSA\"," +
-			"        \"e\": \"AQAB\"," +
-			"        \"use\": \"sig\"," +
-			"        \"kid\": \"SzhWamJCUnJtQy16THpuT0pOYlc1bGlid0FyTlR0RXJIb3pYTUUxVGp1Zw\"," +
-			"        \"n\": \"tgUdKJM7Ddi0cfyH0eVI94r-UMfXX4NLm_FblI2hScYomlp6RdcPeja5GZADUldLTz2x2fuhviqt5oL5uN26d7DV-MBel4wMpN0SuIcLhSvJM0gs3lQhy74uMOgKzgRhpOoAmybnlPQccUzmRnTyJFBG9E6Xr4pF-RH60G7zfJLXPUN71K21twfc2urbfqj9kr3jjFt_bo4g4NIb8N3QSSaF3fpFRRlI1MQyiim3KCPlL2lgI1UEzfGWrA4CnEDeYFg-pDBjKlnEeud7IiO3VEk26mP9IdSHeFDNs9oimfKjDE7R5Yokhls1GvX7Oz0zmEuVCpsA4aBuDbWdkqNdCw\"" +
-			"      }," +
-			"      {" +
-			"        \"kty\": \"EC\"," +
-			"        \"use\": \"sig\"," +
-			"        \"crv\": \"P-256\"," +
-			"        \"kid\": \"bE5rd2VkcnJXc2hKX3lBaEU4VGQ3M0tuZVZob252c3hnSW1KTmJ1RmFBbw\"," +
-			"        \"x\": \"YCdN_RkzgzdXf9jKb5DMOqm8Sw96pCwNYXekMjrrE0Y\"," +
-			"        \"y\": \"gZQvZl8i71CL5HN8YY_Jakcj7Czx-yM_hIPanjuF6SQ\"" +
-			"      }" +
-			"    ]" +
-			"  }," +
-			"  \"metadata_policy\": {" +
-			"    \"openid_provider\": {" +
-			"      \"token_endpoint_auth_signing_alg_values_supported\": {" +
-			"        \"default\": [" +
-			"          \"ES256\"" +
-			"        ]," +
-			"        \"subset_of\": [" +
-			"          \"ES256\"," +
-			"          \"ES384\"," +
-			"          \"ES512\"" +
-			"        ]" +
-			"      }," +
-			"      \"userinfo_signing_alg_values_supported\": {" +
-			"        \"default\": [" +
-			"          \"ES256\"" +
-			"        ]," +
-			"        \"subset_of\": [" +
-			"          \"ES256\"," +
-			"          \"ES384\"," +
-			"          \"ES512\"" +
-			"        ]" +
-			"      }," +
-			"      \"id_token_signing_alg_values_supported\": {" +
-			"        \"default\": [" +
-			"          \"ES256\"" +
-			"        ]," +
-			"        \"subset_of\": [" +
-			"          \"ES256\"," +
-			"          \"ES384\"," +
-			"          \"ES512\"" +
-			"        ]" +
-			"      }," +
-			"      \"token_endpoint_auth_methods_supported\": {" +
-			"        \"default\": [" +
-			"          \"ES256\"" +
-			"        ]," +
-			"        \"subset_of\": [" +
-			"          \"client_secret_jwt\"," +
-			"          \"private_key_jwt\"" +
-			"        ]" +
-			"      }," +
-			"      \"contacts\": {" +
-			"        \"add\": \"operations@feide.no\"" +
-			"      }" +
-			"    }," +
-			"    \"openid_relying_party\": {" +
-			"      \"token_endpoint_auth_signing_alg\": {" +
-			"        \"default\": \"ES256\"," +
-			"        \"one_of\": [" +
-			"          \"ES256\"," +
-			"          \"ES384\"," +
-			"          \"ES512\"" +
-			"        ]" +
-			"      }," +
-			"      \"request_object_signing_alg\": {" +
-			"        \"default\": \"ES256\"," +
-			"        \"one_of\": [" +
-			"          \"ES256\"," +
-			"          \"ES384\"," +
-			"          \"ES512\"" +
-			"        ]" +
-			"      }," +
-			"      \"userinfo_signed_response_alg\": {" +
-			"        \"default\": \"ES256\"," +
-			"        \"one_of\": [" +
-			"          \"ES256\"," +
-			"          \"ES384\"," +
-			"          \"ES512\"" +
-			"        ]" +
-			"      }," +
-			"      \"id_token_signed_response_alg\": {" +
-			"        \"default\": \"ES256\"," +
-			"        \"one_of\": [" +
-			"          \"ES256\"," +
-			"          \"ES384\"," +
-			"          \"ES512\"" +
-			"        ]" +
-			"      }" +
-			"    }" +
-			"  }," +
-			"  \"iss\": \"https://federation.catalogix.se:4002/eid/feide.no\"," +
-			"  \"authority_hints\": [" +
-			"    \"https://federation.catalogix.se:4002/eid/feide.no\"" +
-			"  ]," +
-			"  \"exp\": 1607715732," +
-			"  \"constraints\": {" +
-			"    \"max_path_length\": 1" +
-			"  }," +
-			"  \"iat\": 1607629332" +
-			"}";
-		
-		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
-		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(JWTClaimsSet.parse(jsonObject));
-		
-		assertEquals(jsonObject, claimsSet.toJSONObject());
-		
-		MetadataPolicy metadataRPPolicy = claimsSet.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY);
-		
-		JSONObject expectedMetadataRPPolicyJSONObject = JSONObjectUtils.parse(
-			"{" +
-			"  \"token_endpoint_auth_signing_alg\": {" +
-			"    \"default\": \"ES256\"," +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"," +
-			"      \"ES512\"" +
-			"    ]" +
-			"  }," +
-			"  \"request_object_signing_alg\": {" +
-			"    \"default\": \"ES256\"," +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"," +
-			"      \"ES512\"" +
-			"    ]" +
-			"  }," +
-			"  \"userinfo_signed_response_alg\": {" +
-			"    \"default\": \"ES256\"," +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"," +
-			"      \"ES512\"" +
-			"    ]" +
-			"  }," +
-			"  \"id_token_signed_response_alg\": {" +
-			"    \"default\": \"ES256\"," +
-			"    \"one_of\": [" +
-			"      \"ES256\"," +
-			"      \"ES384\"," +
-			"      \"ES512\"" +
-			"    ]" +
-			"  }" +
-			"}");
-		
-		assertEquals(expectedMetadataRPPolicyJSONObject, metadataRPPolicy.toJSONObject());
+
+
+	public void testAuthorityHints() throws ParseException {
+
+		Issuer iss = OP.toIssuer();
+		Subject sub = OP.toSubject();
+
+		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(iss, sub, IAT, EXP, JWK_SET);
+		claimsSet.setOPMetadata(createOPMetadata());
+
+		assertNull(claimsSet.getAuthorityHints());
+
+		// one
+		EntityID authority_1 = new EntityID("https://ta.c2id.com");
+		claimsSet.setAuthorityHints(Collections.singletonList(authority_1));
+		assertEquals(Collections.singletonList(authority_1), claimsSet.getAuthorityHints());
+
+		// two
+		EntityID authority_2 = new EntityID("https://ta.example.com");
+		claimsSet.setAuthorityHints(Arrays.asList(authority_1, authority_2));
+		assertEquals(Arrays.asList(authority_1, authority_2), claimsSet.getAuthorityHints());
+
+		// serialise and parse
+		assertEquals(claimsSet.toJWTClaimsSet() ,new EntityStatementClaimsSet(claimsSet.toJWTClaimsSet()).toJWTClaimsSet());
+
+		// delete with null
+		claimsSet.setAuthorityHints(null);
+		assertNull(claimsSet.getAuthorityHints());
+
+		// delete with []
+		claimsSet.setAuthorityHints(Collections.<EntityID>emptyList());
+		assertNull(claimsSet.getAuthorityHints());
 	}
-	
-	
+
+
+	public void testTrustMarkOwners() throws Exception {
+
+		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(TA, IAT, EXP, JWK_SET);
+		claimsSet.setFederationEntityMetadata(createFederationEntityMetadata());
+		assertTrue(claimsSet.isEntityConfiguration());
+
+		assertNull(claimsSet.getTrustMarkOwners());
+
+		Identifier tmID_1 = new Identifier("tm-1");
+		Identifier tmID_2 = new Identifier("tm-2");
+
+		TrustMarkOwner tmOwner_1 = new TrustMarkOwner(
+			new Subject("https://tm-owner-1.example.com"),
+			JWK_SET);
+		TrustMarkOwner tmOwner_2 = new TrustMarkOwner(
+			new Subject("https://tm-owner-2.example.com"),
+			JWK_SET);
+
+		Map<Identifier, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
+		tmOwners.put(tmID_1, tmOwner_1);
+		tmOwners.put(tmID_2, tmOwner_2);
+
+		claimsSet.setTrustMarkOwners(tmOwners);
+
+		assertEquals(tmOwners, claimsSet.getTrustMarkOwners());
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		JSONObject tmOwnersJSONObject = new JSONObject(jwtClaimsSet.getJSONObjectClaim(EntityStatementClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME));
+
+		JSONObject tmOwnerJSONObject_1 = JSONObjectUtils.getJSONObject(tmOwnersJSONObject, "tm-1");
+		assertEquals(tmOwner_1.getSubject().getValue(), tmOwnerJSONObject_1.get("sub"));
+		assertEquals(JWK_SET.toJSONObject(), tmOwnerJSONObject_1.get("jwks"));
+
+		JSONObject tmOwnerJSONObject_2 = JSONObjectUtils.getJSONObject(tmOwnersJSONObject, "tm-2");
+		assertEquals(tmOwner_2.getSubject().getValue(), tmOwnerJSONObject_2.get("sub"));
+		assertEquals(JWK_SET.toJSONObject(), tmOwnerJSONObject_2.get("jwks"));
+
+		assertEquals(2, tmOwnersJSONObject.size());
+
+		// Parse and serialise
+		claimsSet = new EntityStatementClaimsSet(jwtClaimsSet);
+		assertEquals(tmOwners, claimsSet.getTrustMarkOwners());
+	}
+
+
+	public void testTrustMarkOwners_remove() throws ParseException {
+
+		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(TA, IAT, EXP, JWK_SET);
+		claimsSet.setFederationEntityMetadata(createFederationEntityMetadata());
+		assertTrue(claimsSet.isEntityConfiguration());
+
+		assertNull(claimsSet.getTrustMarkOwners());
+
+		Identifier tmID_1 = new Identifier("tm-1");
+		Identifier tmID_2 = new Identifier("tm-2");
+
+		TrustMarkOwner tmOwner_1 = new TrustMarkOwner(
+			new Subject("https://tm-owner-1.example.com"),
+			JWK_SET);
+		TrustMarkOwner tmOwner_2 = new TrustMarkOwner(
+			new Subject("https://tm-owner-2.example.com"),
+			JWK_SET);
+
+		Map<Identifier, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
+		tmOwners.put(tmID_1, tmOwner_1);
+		tmOwners.put(tmID_2, tmOwner_2);
+
+		claimsSet.setTrustMarkOwners(tmOwners);
+
+		assertEquals(tmOwners, claimsSet.getTrustMarkOwners());
+
+		// remove
+		claimsSet.setTrustMarkOwners(null);
+
+		assertNull(claimsSet.getTrustMarkOwners());
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		assertNull(jwtClaimsSet.getClaim(EntityStatementClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME));
+	}
+
+
+	public void testTrustMarkOwners_parse_skipIllegalEntry() {
+
+		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(TA, IAT, EXP, JWK_SET);
+		claimsSet.setFederationEntityMetadata(createFederationEntityMetadata());
+		assertTrue(claimsSet.isEntityConfiguration());
+
+		assertNull(claimsSet.getTrustMarkOwners());
+
+		Identifier tmID_1 = new Identifier("tm-1");
+		Identifier tmID_2 = new Identifier("tm-2");
+
+		TrustMarkOwner tmOwner_1 = new TrustMarkOwner(
+			new Subject("https://tm-owner-1.example.com"),
+			JWK_SET);
+
+		JSONObject tmOwnersJSONObject = new JSONObject();
+		tmOwnersJSONObject.put(tmID_1.getValue(), tmOwner_1.toJSONObject());
+		tmOwnersJSONObject.put(tmID_2.getValue(), new JSONObject()); // illegal TM owner
+
+		claimsSet.setClaim(EntityStatementClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME, tmOwnersJSONObject);
+
+		Map<Identifier, TrustMarkOwner> tmOwners = claimsSet.getTrustMarkOwners();
+		assertEquals(tmOwner_1, tmOwners.get(tmID_1));
+		assertEquals(1, tmOwners.size());
+	}
+
+
+	public void testSourceEndpoint() throws ParseException {
+
+		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(TA.toIssuer(), OP.toSubject(), IAT, EXP, JWK_SET);
+		assertNull(claimsSet.getSourceEndpointURI());
+		URI sourceURI = URI.create(TA + "/fed/fetch");
+		claimsSet.setSourceEndpointURI(sourceURI);
+		assertEquals(sourceURI, claimsSet.getSourceEndpointURI());
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		assertEquals(claimsSet.toJSONObject(), new EntityStatementClaimsSet(jwtClaimsSet).toJSONObject());
+	}
+
+
+	public void testSourceEndpoint_parseException() {
+
+		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(TA.toIssuer(), OP.toSubject(), IAT, EXP, JWK_SET);
+		// claim must be string
+		claimsSet.setClaim(ExplicitClientRegistrationClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME, new JSONObject());
+		assertNull(claimsSet.getSourceEndpointURI());
+	}
+
+
 	public void testConstructor_rejectNullIssuer_asEntityID() {
-		
+
 		try {
 			new EntityStatementClaimsSet(
 				null,
@@ -1196,10 +1005,10 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testConstructor_rejectNullSubject_asEntityID() {
-		
+
 		try {
 			new EntityStatementClaimsSet(
 				new EntityID("https://fed.example.com"),
@@ -1213,10 +1022,10 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testConstructor_rejectNullIssueTime() {
-		
+
 		try {
 			new EntityStatementClaimsSet(
 				new EntityID("https://fed.example.com"),
@@ -1226,14 +1035,14 @@ public class EntityStatementClaimsSetTest extends TestCase {
 				null
 			);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The iat (issued-at) claim must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertEquals("The iat must not be null", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testConstructor_rejectNullExpirationTime() {
-		
+
 		try {
 			new EntityStatementClaimsSet(
 				new EntityID("https://fed.example.com"),
@@ -1243,14 +1052,14 @@ public class EntityStatementClaimsSetTest extends TestCase {
 				null
 			);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The exp (expiration) claim must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertEquals("The exp must not be null", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testConstructor_rejectNullIssuer() {
-		
+
 		try {
 			new EntityStatementClaimsSet(
 				null,
@@ -1264,10 +1073,10 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testConstructor_rejectNullSubject() {
-		
+
 		try {
 			new EntityStatementClaimsSet(
 				new Issuer("https://fed.example.com"),
@@ -1279,6 +1088,250 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			fail();
 		} catch (NullPointerException e) {
 			// ok
+		}
+	}
+
+
+	public void testValidate_missingMinimumRequiredClaims() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing or invalid iss", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_missingJWKs() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, OP.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing or invalid jwks", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_emptyJWKs() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, OP.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, new JWKSet().toJSONObject());
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The jwks must not be empty", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_jwksMustContainPublicKeysOnly() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, OP.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, new JWKSet(RSA_JWK).toJSONObject(false));
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The jwks must contain public keys only", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_EC_metadataRequired() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, OP.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, JWK_SET.toJSONObject());
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Entity configuration requires metadata", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_SS_mustNotIncludeAuthorityHints() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, TA.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, JWK_SET.toJSONObject());
+		claimsSet.setClaim(EntityStatementClaimsSet.AUTHORITY_HINTS_CLAIM_NAME, Collections.singletonList(TA.getValue()));
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Subordinate statement must not include authority_hints", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_EC_mustNotIncludeMetadataPolicy() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, OP.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, JWK_SET.toJSONObject());
+
+		JSONObject metadataJSONObject = new JSONObject();
+		metadataJSONObject.put(EntityType.OPENID_PROVIDER.getValue(), createOPMetadata().toJSONObject());
+		claimsSet.setClaim(EntityStatementClaimsSet.METADATA_CLAIM_NAME, metadataJSONObject);
+
+		claimsSet.setClaim(EntityStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, createOPMetadataPolicy());
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Entity configuration must not include metadata_policy", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_EC_mustNotIncludeMetadataPolicyCrit() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, OP.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, JWK_SET.toJSONObject());
+
+		JSONObject metadataJSONObject = new JSONObject();
+		metadataJSONObject.put(EntityType.OPENID_PROVIDER.getValue(), createOPMetadata().toJSONObject());
+		claimsSet.setClaim(EntityStatementClaimsSet.METADATA_CLAIM_NAME, metadataJSONObject);
+
+		claimsSet.setClaim(EntityStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME, Collections.singletonList(LTEOperator.NAME.getValue()));
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Entity configuration must not include metadata_policy_crit", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_SS_mustNotIncludeTrustMarkIssuers() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, TA.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, JWK_SET.toJSONObject());
+
+		JSONObject trustMarkIssuersJSONObject = new JSONObject();
+		trustMarkIssuersJSONObject.put("tm-1", Collections.singletonList(TA.getValue()));
+		claimsSet.setClaim(EntityStatementClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME, trustMarkIssuersJSONObject);
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Subordinate statement must not include trust_mark_issuers", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_SS_mustNotIncludeTrustMarkOwners() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, TA.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, JWK_SET.toJSONObject());
+
+		JSONObject trustMarkOwnersJSONObject = new JSONObject();
+		JSONObject tmJSONObject_1 = new JSONObject();
+		tmJSONObject_1.put("sub", "https://tm_1.example.com");
+		tmJSONObject_1.put("jwks", JWK_SET.toJSONObject());
+		trustMarkOwnersJSONObject.put("tm-1", tmJSONObject_1);
+		claimsSet.setClaim(EntityStatementClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME, trustMarkOwnersJSONObject);
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Subordinate statement must not include trust_mark_owners", e.getMessage());
+		}
+	}
+
+
+	public void testValidate_EC_mustNotIncludeSourceEndpoint() throws ParseException {
+
+		ClaimsSet claimsSet = new ClaimsSet();
+		claimsSet.setClaim(EntityStatementClaimsSet.ISS_CLAIM_NAME, OP.toIssuer().getValue());
+		claimsSet.setClaim(EntityStatementClaimsSet.SUB_CLAIM_NAME, OP.toSubject().getValue());
+		claimsSet.setDateClaim(EntityStatementClaimsSet.IAT_CLAIM_NAME, IAT);
+		claimsSet.setDateClaim(EntityStatementClaimsSet.EXP_CLAIM_NAME, EXP);
+		claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, JWK_SET.toJSONObject());
+
+		JSONObject metadataJSONObject = new JSONObject();
+		metadataJSONObject.put(EntityType.OPENID_PROVIDER.getValue(), createOPMetadata().toJSONObject());
+		claimsSet.setClaim(EntityStatementClaimsSet.METADATA_CLAIM_NAME, metadataJSONObject);
+
+		claimsSet.setClaim(EntityStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME, URI.create(TA.getValue() + "/fed/fetch").toString());
+
+		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+		try {
+			new EntityStatementClaimsSet(jwtClaimsSet);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Entity configuration must not include source_endpoint", e.getMessage());
 		}
 	}
 }

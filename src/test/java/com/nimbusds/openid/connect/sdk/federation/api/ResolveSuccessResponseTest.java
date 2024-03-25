@@ -18,13 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.Date;
-
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
@@ -39,6 +32,14 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class ResolveSuccessResponseTest extends TestCase {
@@ -59,7 +60,7 @@ public class ResolveSuccessResponseTest extends TestCase {
 		URI.create("https://op.c2id.com/jwks.jwt"),
 		null);
 	
-	private static final JSONObject METADATA = new JSONObject();
+	private static final Map<EntityType, JSONObject> METADATA = new HashMap<>();
 	
 	static {
 		try {
@@ -71,13 +72,13 @@ public class ResolveSuccessResponseTest extends TestCase {
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
-		METADATA.put(EntityType.OPENID_PROVIDER.getValue(), OP_METADATA.toJSONObject());
+		METADATA.put(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 	}
 	
 	
 	static ResolveStatement createSampleResolveStatement() {
 		
-		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
 		
 		try {
 			return ResolveStatement.sign(claimsSet, RSA_JWK);
@@ -100,7 +101,7 @@ public class ResolveSuccessResponseTest extends TestCase {
 		assertEquals(ResolveStatement.CONTENT_TYPE, httpResponse.getEntityContentType());
 		
 		response = ResolveSuccessResponse.parse(httpResponse);
-		assertEquals(statement.getSignedStatement().serialize(), response.getResolveStatement().getSignedStatement().serialize());
+		assertEquals(statement.getSignedJWT().serialize(), response.getResolveStatement().getSignedJWT().serialize());
 		assertTrue(response.indicatesSuccess());
 	}
 	

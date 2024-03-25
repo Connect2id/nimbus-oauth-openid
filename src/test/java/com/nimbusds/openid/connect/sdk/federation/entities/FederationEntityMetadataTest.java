@@ -18,40 +18,75 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
 import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
-import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-
 
 public class FederationEntityMetadataTest extends TestCase {
+
+
+	public void testRegisteredParameterNames() {
+
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_fetch_endpoint"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_resolve_endpoint"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_list_endpoint"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_trust_mark_status_endpoint"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_trust_mark_list_endpoint"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_trust_mark_endpoint"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_historical_keys_endpoint"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("organization_name"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("contacts"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("logo_uri"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("policy_uri"));
+		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("homepage_uri"));
+		assertEquals(12, FederationEntityMetadata.getRegisteredParameterNames().size());
+	}
 	
 	
-	public void testConstructorWithEndpoint() throws ParseException {
-		
-		URI fetchEndpoint = URI.create("https://c2id.com/fed");
-		FederationEntityMetadata metadata = new FederationEntityMetadata(fetchEndpoint);
+	public void testGettersAndSetters() throws ParseException {
+
+		FederationEntityMetadata metadata = new FederationEntityMetadata();
+
+		assertNull(metadata.getFederationFetchEndpointURI());
+		URI fetchEndpoint = URI.create("https://c2id.com/fed/fetch");
+		metadata.setFederationFetchEndpointURI(fetchEndpoint);
 		assertEquals(fetchEndpoint, metadata.getFederationFetchEndpointURI());
+
+		assertNull(metadata.getFederationResolveEndpointURI());
+		URI resolveEndpoint = URI.create("https://c2id.com/fed/resolve");
+		metadata.setFederationResolveEndpointURI(resolveEndpoint);
+		assertEquals(resolveEndpoint, metadata.getFederationResolveEndpointURI());
 		
 		assertNull(metadata.getFederationListEndpointURI());
 		URI listEndpoint = URI.create("https://c2id.com/fed/list");
 		metadata.setFederationListEndpointURI(listEndpoint);
 		assertEquals(listEndpoint, metadata.getFederationListEndpointURI());
 		
-		assertNull(metadata.getFederationResolveEndpointURI());
-		URI resolveEndpoint = URI.create("https://c2id.com/fed/resolve");
-		metadata.setFederationResolveEndpointURI(resolveEndpoint);
-		assertEquals(resolveEndpoint, metadata.getFederationResolveEndpointURI());
-		
 		assertNull(metadata.getFederationTrustMarkStatusEndpointURI());
-		URI statusEndpoint = URI.create("https://c2id.com/fed/status");
-		metadata.setFederationTrustMarkStatusEndpointURI(statusEndpoint);
-		assertEquals(statusEndpoint, metadata.getFederationTrustMarkStatusEndpointURI());
+		URI tmStatusEndpoint = URI.create("https://c2id.com/fed/tm-status");
+		metadata.setFederationTrustMarkStatusEndpointURI(tmStatusEndpoint);
+		assertEquals(tmStatusEndpoint, metadata.getFederationTrustMarkStatusEndpointURI());
+
+		assertNull(metadata.getFederationTrustMarkListEndpointURI());
+		URI tmListEndpoint = URI.create("https://c2id.com/fed/tm-list");
+		metadata.setFederationTrustMarkListEndpointURI(tmListEndpoint);
+		assertEquals(tmListEndpoint, metadata.getFederationTrustMarkListEndpointURI());
+
+		assertNull(metadata.getFederationTrustMarkEndpointURI());
+		URI tmEndpoint = URI.create("https://c2id.com/fed/tm");
+		metadata.setFederationTrustMarkEndpointURI(tmEndpoint);
+		assertEquals(tmEndpoint, metadata.getFederationTrustMarkEndpointURI());
+
+		assertNull(metadata.getFederationHistoricalKeysEndpointURI());
+		URI historicalKeysEndpoint = URI.create("https://c2id.com/fed/old-keys");
+		metadata.setFederationHistoricalKeysEndpointURI(historicalKeysEndpoint);
+		assertEquals(historicalKeysEndpoint, metadata.getFederationHistoricalKeysEndpointURI());
 		
 		assertNull(metadata.getOrganizationName());
 		String name = "Org name";
@@ -77,12 +112,17 @@ public class FederationEntityMetadataTest extends TestCase {
 		URI homepageURI = URI.create("https://c2id.com");
 		metadata.setHomepageURI(homepageURI);
 		assertEquals(homepageURI, metadata.getHomepageURI());
+
+		assertTrue(metadata.getCustomFields().isEmpty());
 		
 		JSONObject jsonObject = metadata.toJSONObject();
 		assertEquals(fetchEndpoint.toString(), jsonObject.get("federation_fetch_endpoint"));
-		assertEquals(listEndpoint.toString(), jsonObject.get("federation_list_endpoint"));
 		assertEquals(resolveEndpoint.toString(), jsonObject.get("federation_resolve_endpoint"));
-		assertEquals(statusEndpoint.toString(), jsonObject.get("federation_trust_mark_status_endpoint"));
+		assertEquals(listEndpoint.toString(), jsonObject.get("federation_list_endpoint"));
+		assertEquals(tmStatusEndpoint.toString(), jsonObject.get("federation_trust_mark_status_endpoint"));
+		assertEquals(tmListEndpoint.toString(), jsonObject.get("federation_trust_mark_list_endpoint"));
+		assertEquals(tmEndpoint.toString(), jsonObject.get("federation_trust_mark_endpoint"));
+		assertEquals(historicalKeysEndpoint.toString(), jsonObject.get("federation_historical_keys_endpoint"));
 		assertEquals(name, jsonObject.get("organization_name"));
 		assertEquals(contacts, JSONObjectUtils.getStringList(jsonObject, "contacts"));
 		assertEquals(logoURI.toString(), jsonObject.get("logo_uri"));
@@ -92,64 +132,111 @@ public class FederationEntityMetadataTest extends TestCase {
 		metadata = FederationEntityMetadata.parse(metadata.toJSONObject().toJSONString());
 		
 		assertEquals(fetchEndpoint, metadata.getFederationFetchEndpointURI());
-		assertEquals(listEndpoint, metadata.getFederationListEndpointURI());
 		assertEquals(resolveEndpoint, metadata.getFederationResolveEndpointURI());
-		assertEquals(statusEndpoint, metadata.getFederationTrustMarkStatusEndpointURI());
+		assertEquals(listEndpoint, metadata.getFederationListEndpointURI());
+		assertEquals(tmStatusEndpoint, metadata.getFederationTrustMarkStatusEndpointURI());
+		assertEquals(tmListEndpoint, metadata.getFederationTrustMarkListEndpointURI());
+		assertEquals(tmEndpoint, metadata.getFederationTrustMarkEndpointURI());
+		assertEquals(historicalKeysEndpoint, metadata.getFederationHistoricalKeysEndpointURI());
 		assertEquals(contacts, metadata.getContacts());
 		assertEquals(logoURI, metadata.getLogoURI());
 		assertEquals(policyURI, metadata.getPolicyURI());
 		assertEquals(homepageURI, metadata.getHomepageURI());
+
+		assertEquals(metadata.toString(), FederationEntityMetadata.parse(metadata.toString()).toString());
+
+		assertTrue(metadata.getCustomFields().isEmpty());
 	}
-	
-	
-	public void testConstructorWithNoFetchEndpoint() throws ParseException {
-		
-		FederationEntityMetadata metadata = new FederationEntityMetadata(null);
-		assertNull(metadata.getFederationFetchEndpointURI());
-		
+
+
+	public void testParseEmptyJSONObject() throws ParseException {
+
+		FederationEntityMetadata metadata = FederationEntityMetadata.parse("{}");
+		assertEquals("{}", metadata.toString());
+	}
+
+
+	public void testWithCustomField() throws ParseException {
+
+		FederationEntityMetadata metadata = new FederationEntityMetadata();
+		assertTrue(metadata.getCustomFields().isEmpty());
+
+		assertNull(metadata.getCustomField("x_param"));
+		metadata.setCustomField("x_param", "123");
+		assertEquals("123", metadata.getCustomField("x_param"));
+
+		assertEquals("123", metadata.getCustomFields().get("x_param"));
+		assertEquals(1, metadata.getCustomFields().size());
+
 		JSONObject jsonObject = metadata.toJSONObject();
-		assertTrue(jsonObject.isEmpty());
-		
-		String json = metadata.toJSONObject().toJSONString();
-		assertEquals("{}", json);
-		
-		metadata = FederationEntityMetadata.parse(json);
-		
-		assertNull(metadata.getFederationFetchEndpointURI());
-		assertNull(metadata.getFederationListEndpointURI());
-		assertNull(metadata.getFederationResolveEndpointURI());
-		assertNull(metadata.getFederationTrustMarkStatusEndpointURI());
-		assertNull(metadata.getOrganizationName());
-		assertNull(metadata.getContacts());
-		assertNull(metadata.getPolicyURI());
-		assertNull(metadata.getLogoURI());
-		assertNull(metadata.getHomepageURI());
+		assertEquals("123", jsonObject.get("x_param"));
+		assertEquals(1, jsonObject.size());
+
+		FederationEntityMetadata parsed = FederationEntityMetadata.parse(jsonObject.toJSONString());
+
+		assertEquals("123", parsed.getCustomField("x_param"));
+
+		assertEquals("123", parsed.getCustomFields().get("x_param"));
+		assertEquals(1, parsed.getCustomFields().size());
+
+		assertEquals(metadata.toJSONObject(), parsed.toJSONObject());
 	}
-	
-	
-	public void testDefaultConstructor() {
-		
+
+
+	public void testWithStandardAndTwoCustomFields() throws ParseException {
+
 		FederationEntityMetadata metadata = new FederationEntityMetadata();
-		assertNull(metadata.getFederationFetchEndpointURI());
-		assertNull(metadata.getFederationListEndpointURI());
-		assertNull(metadata.getFederationResolveEndpointURI());
-		assertNull(metadata.getFederationTrustMarkStatusEndpointURI());
-		assertNull(metadata.getOrganizationName());
-		assertNull(metadata.getContacts());
-		assertNull(metadata.getPolicyURI());
-		assertNull(metadata.getLogoURI());
-		assertNull(metadata.getHomepageURI());
-	}
-	
-	
-	public void testSetFetchEndpoint() {
-		
-		FederationEntityMetadata metadata = new FederationEntityMetadata();
-		
-		assertNull(metadata.getFederationFetchEndpointURI());
-		URI fetchEndpoint = URI.create("https://c2id.com/fed");
+		assertTrue(metadata.getCustomFields().isEmpty());
+
+		URI fetchEndpoint = URI.create("https://c2id.com/fed/fetch");
 		metadata.setFederationFetchEndpointURI(fetchEndpoint);
 		assertEquals(fetchEndpoint, metadata.getFederationFetchEndpointURI());
+
+		assertNull(metadata.getCustomField("x_param"));
+		metadata.setCustomField("x_param", "123");
+		assertEquals("123", metadata.getCustomField("x_param"));
+
+		assertNull(metadata.getCustomField("y_param"));
+		metadata.setCustomField("y_param", "456");
+		assertEquals("456", metadata.getCustomField("y_param"));
+
+		assertEquals("123", metadata.getCustomFields().get("x_param"));
+		assertEquals("456", metadata.getCustomFields().get("y_param"));
+		assertEquals(2, metadata.getCustomFields().size());
+
+		JSONObject jsonObject = metadata.toJSONObject();
+		assertEquals(fetchEndpoint.toString(), jsonObject.get("federation_fetch_endpoint"));
+		assertEquals("123", jsonObject.get("x_param"));
+		assertEquals("456", jsonObject.get("y_param"));
+		assertEquals(3, jsonObject.size());
+
+		FederationEntityMetadata parsed = FederationEntityMetadata.parse(jsonObject.toJSONString());
+
+		assertEquals(fetchEndpoint, parsed.getFederationFetchEndpointURI());
+
+		assertEquals("123", parsed.getCustomField("x_param"));
+		assertEquals("456", parsed.getCustomField("y_param"));
+
+		assertEquals("123", parsed.getCustomFields().get("x_param"));
+		assertEquals("456", parsed.getCustomFields().get("y_param"));
+		assertEquals(2, parsed.getCustomFields().size());
+
+		assertEquals(metadata.toJSONObject(), parsed.toJSONObject());
+	}
+
+
+	public void testSetCustomFields() {
+
+		FederationEntityMetadata metadata = new FederationEntityMetadata();
+		assertTrue(metadata.getCustomFields().isEmpty());
+
+		JSONObject customFields = new JSONObject();
+		customFields.put("x_param", "123");
+		customFields.put("y_param", "456");
+		customFields.put("z_param", "789");
+
+		metadata.setCustomFields(customFields);
+		assertEquals(customFields, metadata.getCustomFields());
 	}
 	
 	

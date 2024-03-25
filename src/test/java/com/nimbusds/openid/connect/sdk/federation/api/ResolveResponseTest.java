@@ -36,7 +36,7 @@ public class ResolveResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
 		response = ResolveResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(statement.getSignedStatement().serialize(), response.getResolveStatement().getSignedStatement().serialize());
+		assertEquals(statement.getSignedJWT().serialize(), response.getResolveStatement().getSignedJWT().serialize());
 		assertTrue(response.indicatesSuccess());
 	}
 	

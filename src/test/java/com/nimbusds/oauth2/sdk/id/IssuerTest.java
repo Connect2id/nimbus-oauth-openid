@@ -21,6 +21,7 @@ package com.nimbusds.oauth2.sdk.id;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 
 
@@ -106,7 +107,7 @@ public class IssuerTest extends TestCase {
 	}
 	
 	
-	public void testParse() {
+	public void testParse() throws ParseException {
 		
 		Issuer issuer = new Issuer("https://c2id.com");
 		assertEquals(issuer, Issuer.parse(issuer.getValue()));
@@ -114,14 +115,24 @@ public class IssuerTest extends TestCase {
 	
 	
 	public void testParseNull() {
-		
-		assertNull(Issuer.parse(null));
+
+		try {
+			assertNull(Issuer.parse(null));
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
 	}
 	
 	
 	public void testParseBlank() {
-		
-		assertNull(Issuer.parse(" "));
+
+		try {
+			assertNull(Issuer.parse(" "));
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
 	}
 	
 	

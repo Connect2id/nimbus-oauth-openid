@@ -18,14 +18,13 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
-import java.net.URI;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import junit.framework.TestCase;
+
+import java.net.URI;
 
 
 public class EntityIDTest extends TestCase {
@@ -125,6 +124,28 @@ public class EntityIDTest extends TestCase {
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The entity ID must be an URI: Illegal character in path at index 1: a b c", e.getMessage());
+		}
+	}
+
+
+	public void testParseFromNullString() {
+
+		try {
+			EntityType.parse((String) null);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
+	}
+
+
+	public void testParseFromBlankString() {
+
+		try {
+			EntityType.parse(" ");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
 		}
 	}
 	

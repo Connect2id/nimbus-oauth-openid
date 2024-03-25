@@ -18,18 +18,18 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
-import net.jcip.annotations.Immutable;
-
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
- * Federation entity type.
+ * Entity type identifier.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 4.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -37,6 +37,12 @@ public final class EntityType extends Identifier {
 	
 	
 	private static final long serialVersionUID = 345842707286531482L;
+
+
+	/**
+	 * Federation entity ({@code federation_entity}).
+	 */
+	public static final EntityType FEDERATION_ENTITY = new EntityType("federation_entity");
 	
 	
 	/**
@@ -70,22 +76,9 @@ public final class EntityType extends Identifier {
 	
 	
 	/**
-	 * Federation entity ({@code federation_entity}).
-	 */
-	public static final EntityType FEDERATION_ENTITY = new EntityType("federation_entity");
-	
-	
-	/**
-	 * Trust mark issuer ({@code trust_mark_issuer}).
-	 */
-	@Deprecated
-	public static final EntityType TRUST_MARK_ISSUER = new EntityType("trust_mark_issuer");
-	
-	
-	/**
-	 * Creates a new federation metadata type.
+	 * Creates a new entity type identifier.
 	 *
-	 * @param value The metadata type value. Must not be {@code null}.
+	 * @param value The identifier value. Must not be {@code null}.
 	 */
 	public EntityType(final String value) {
 		super(value);
@@ -97,5 +90,39 @@ public final class EntityType extends Identifier {
 		
 		return object instanceof EntityType &&
 			this.toString().equals(object.toString());
+	}
+
+
+	/**
+	 * Parses an entity type identifier from the specified string.
+	 *
+	 * @param value The string value.
+	 *
+	 * @return The entity type identifier.
+	 *
+	 * @throws ParseException If parsing failed.
+	 */
+	public static EntityType parse(final String value)
+		throws ParseException {
+
+		if (EntityType.FEDERATION_ENTITY.getValue().equals(value)) {
+			return FEDERATION_ENTITY;
+		} else if (EntityType.OPENID_RELYING_PARTY.getValue().equals(value)) {
+			return OPENID_RELYING_PARTY;
+		} else if (EntityType.OPENID_PROVIDER.getValue().equals(value)) {
+			return OPENID_PROVIDER;
+		} else if (EntityType.OAUTH_AUTHORIZATION_SERVER.getValue().equals(value)) {
+			return OAUTH_AUTHORIZATION_SERVER;
+		} else if (EntityType.OAUTH_CLIENT.getValue().equals(value)) {
+			return OAUTH_CLIENT;
+		} else if (EntityType.OAUTH_RESOURCE.getValue().equals(value)) {
+			return OAUTH_RESOURCE;
+		} else {
+			try {
+				return new EntityType(value);
+			} catch (IllegalArgumentException e) {
+				throw new ParseException(e.getMessage());
+			}
+		}
 	}
 }

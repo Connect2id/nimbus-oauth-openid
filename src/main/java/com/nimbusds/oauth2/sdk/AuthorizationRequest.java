@@ -1742,7 +1742,7 @@ public class AuthorizationRequest extends AbstractRequest {
 		// needed if parsing results in a error response
 		final ClientID clientID;
 		URI redirectURI = null;
-		State state = State.parse(MultivaluedMapUtils.getFirstValue(params, "state"));
+		State state = State.parseOptional(MultivaluedMapUtils.getFirstValue(params, "state"));
 		ResponseMode rm = null;
 		ResponseType rt = null;
 		
@@ -1851,22 +1851,9 @@ public class AuthorizationRequest extends AbstractRequest {
 			scope = Scope.parse(v);
 
 
-		// Parse optional code challenge and method for PKCE
-		CodeChallenge codeChallenge = null;
-		CodeChallengeMethod codeChallengeMethod = null;
-
-		v = MultivaluedMapUtils.getFirstValue(params, "code_challenge");
-
-		if (StringUtils.isNotBlank(v))
-			codeChallenge = CodeChallenge.parse(v);
-
-		if (codeChallenge != null) {
-
-			v = MultivaluedMapUtils.getFirstValue(params, "code_challenge_method");
-
-			if (StringUtils.isNotBlank(v))
-				codeChallengeMethod = CodeChallengeMethod.parse(v);
-		}
+		// Parse optional PKCE
+		CodeChallenge codeChallenge = CodeChallenge.parseOptional(MultivaluedMapUtils.getFirstValue(params, "code_challenge"));
+		CodeChallengeMethod codeChallengeMethod = CodeChallengeMethod.parseOptional(MultivaluedMapUtils.getFirstValue(params, "code_challenge_method"));
 
 
 		List<AuthorizationDetail> authorizationDetails = null;

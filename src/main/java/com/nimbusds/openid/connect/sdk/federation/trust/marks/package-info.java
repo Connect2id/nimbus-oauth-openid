@@ -15,6 +15,7 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * Federation trust marks.
+ * OpenID Federation 1.0 trust marks, trust marks owners and trust mark
+ * delegations.
  */
 package com.nimbusds.openid.connect.sdk.federation.trust.marks;

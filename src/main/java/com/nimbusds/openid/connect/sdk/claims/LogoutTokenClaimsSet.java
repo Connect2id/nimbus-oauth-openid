@@ -18,11 +18,6 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.util.*;
-
-import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Audience;
@@ -30,6 +25,9 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONObject;
+
+import java.util.*;
 
 
 /**
@@ -126,22 +124,15 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		if (sub == null && sid == null) {
 			throw new IllegalArgumentException("Either the subject or the session ID must be set, or both");
 		}
-		
-		setClaim(ISS_CLAIM_NAME, iss.getValue());
+
+		setIssuer(Objects.requireNonNull(iss));
 		
 		if (sub != null) {
-			setClaim(SUB_CLAIM_NAME, sub.getValue());
+			setSubject(sub);
 		}
-		
-		JSONArray audList = new JSONArray();
-		
-		for (Audience a: aud)
-			audList.add(a.getValue());
-		
-		setClaim(AUD_CLAIM_NAME, audList);
-		
-		setDateClaim(IAT_CLAIM_NAME, iat);
-		
+
+		setAudience(Objects.requireNonNull(aud));
+		setIssueTime(Objects.requireNonNull(iat));
 		setClaim(JTI_CLAIM_NAME, jti.getValue());
 		
 		JSONObject events = new JSONObject();
@@ -171,23 +162,23 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		super(jsonObject);
 		
 		if (getStringClaim(ISS_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iss claim");
+			throw new ParseException("Missing or invalid iss");
 		
 		if (getStringClaim(SUB_CLAIM_NAME) == null && getStringClaim(SID_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid sub and / or sid claim(s)");
+			throw new ParseException("Missing or invalid sub and / or sid");
 		
 		if (getStringClaim(AUD_CLAIM_NAME) == null && getStringListClaim(AUD_CLAIM_NAME) == null ||
 			getStringListClaim(AUD_CLAIM_NAME) != null && getStringListClaim(AUD_CLAIM_NAME).isEmpty())
-			throw new ParseException("Missing or invalid aud claim");
+			throw new ParseException("Missing or invalid aud");
 		
 		if (getDateClaim(IAT_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iat claim");
+			throw new ParseException("Missing or invalid iat");
 		
 		if (getStringClaim(JTI_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid jti claim");
+			throw new ParseException("Missing or invalid jti");
 		
 		if (getClaim(EVENTS_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid events claim");
+			throw new ParseException("Missing or invalid events");
 		
 		JSONObject events = getClaim(EVENTS_CLAIM_NAME, JSONObject.class);
 		

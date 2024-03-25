@@ -18,12 +18,10 @@
 package com.nimbusds.oauth2.sdk.pkce;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 
 
-/**
- * Code challenge methods test.
- */
 public class CodeChallengeMethodTest extends TestCase {
 	
 
@@ -40,7 +38,7 @@ public class CodeChallengeMethodTest extends TestCase {
 	}
 
 
-	public void testParse() {
+	public void testParse() throws ParseException {
 
 		assertTrue(CodeChallengeMethod.PLAIN.equals(CodeChallengeMethod.parse("plain")));
 		assertTrue(CodeChallengeMethod.S256.equals(CodeChallengeMethod.parse("S256")));
@@ -48,9 +46,29 @@ public class CodeChallengeMethodTest extends TestCase {
 	}
 
 
-	public void testParseEquality() {
+	public void testParseEquality() throws ParseException {
 
 		assertTrue(CodeChallengeMethod.parse("plain") == CodeChallengeMethod.PLAIN);
 		assertTrue(CodeChallengeMethod.parse("S256") == CodeChallengeMethod.S256);
+	}
+
+
+	public void testParseNull() {
+		try {
+			CodeChallengeMethod.parse("");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Illegal code challenge method: The value must not be null or blank", e.getMessage());
+		}
+	}
+
+
+	public void testParseEmpty() {
+		try {
+			CodeChallengeMethod.parse("");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Illegal code challenge method: The value must not be null or blank", e.getMessage());
+		}
 	}
 }

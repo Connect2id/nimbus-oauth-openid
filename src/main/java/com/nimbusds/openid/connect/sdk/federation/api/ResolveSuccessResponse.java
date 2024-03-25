@@ -18,10 +18,11 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.jcip.annotations.Immutable;
+
+import java.util.Objects;
 
 
 /**
@@ -50,10 +51,7 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	 *                         {@code null}.
 	 */
 	public ResolveSuccessResponse(final ResolveStatement resolveStatement) {
-		if (resolveStatement == null) {
-			throw new IllegalArgumentException("The resolve statement must not be null");
-		}
-		this.resolveStatement = resolveStatement;
+		this.resolveStatement = Objects.requireNonNull(resolveStatement);
 	}
 	
 	
@@ -78,7 +76,7 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(ResolveStatement.CONTENT_TYPE);
-		httpResponse.setContent(getResolveStatement().getSignedStatement().serialize());
+		httpResponse.setBody(getResolveStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
@@ -97,6 +95,6 @@ public class ResolveSuccessResponse extends ResolveResponse {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(ResolveStatement.CONTENT_TYPE);
-		return new ResolveSuccessResponse(ResolveStatement.parse(httpResponse.getContent()));
+		return new ResolveSuccessResponse(ResolveStatement.parse(httpResponse.getBody()));
 	}
 }

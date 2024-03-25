@@ -408,7 +408,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 * @param policySpec            The policy as a JSON object. Must not
 	 *                              be {@code null}.
 	 * @param critical              Critical non-standard operators, empty
-	 *                              list or {@code null} if none.
+	 *                              set or {@code null} if none.
 	 *
 	 * @return The policy entry for the metadata parameter.
 	 *
@@ -417,7 +417,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 */
 	public static MetadataParameterPolicy parse(final String metadataParameterName,
 						    final JSONObject policySpec,
-						    final List<OperatorName> critical)
+						    final Set<OperatorName> critical)
 		throws ParseException, PolicyViolationException {
 		
 		return parse(metadataParameterName, policySpec, critical, StandardOperators.INSTANCE);
@@ -435,7 +435,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 * @param policySpec            The policy as a JSON object. Must not
 	 *                              be {@code null}.
 	 * @param critical              Critical non-standard operators, empty
-	 *                              list or {@code null} if none.
+	 *                              set or {@code null} if none.
 	 * @param operatorSchema        The policy operator schema. Must not
 	 *                              be {@code null}.
 	 *
@@ -446,7 +446,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 */
 	public static MetadataParameterPolicy parse(final String metadataParameterName,
 						    final JSONObject policySpec,
-						    final List<OperatorName> critical,
+						    final Set<OperatorName> critical,
 						    final OperatorSchema operatorSchema)
 		throws ParseException, PolicyViolationException {
 		
@@ -454,7 +454,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 		
 		for (String opNameString: policySpec.keySet()) {
 
-			Operator op = operatorSchema.createForName(new OperatorName(opNameString));
+			Operator op = operatorSchema.createForName(OperatorName.parse(opNameString));
 
 			if (op == null) {
 				// Operator is not supported

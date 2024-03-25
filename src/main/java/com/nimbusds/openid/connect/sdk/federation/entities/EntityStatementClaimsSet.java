@@ -19,27 +19,32 @@ package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
 import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.proc.BadJWTException;
+import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.oauth2.sdk.util.MapUtils;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkIssuerMetadata;
-import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
-import net.minidev.json.JSONArray;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkOwner;
+import com.nimbusds.openid.connect.sdk.federation.utils.ClaimsSetValidator;
+import com.nimbusds.openid.connect.sdk.federation.utils.JWTUtils;
+import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
 
+import java.net.URI;
 import java.util.*;
 
 
 /**
- * Federation entity statement claims set, serialisable to a JSON object.
+ * Entity statement (entity configuration, subordinate statement) claims set.
  *
  * <p>Example claims set:
  *
@@ -51,46 +56,46 @@ import java.util.*;
  *   "exp": 1516298022,
  *   "crit": ["jti"],
  *   "jti": "7l2lncFdY6SlhNia",
- *   "policy_language_crit": ["regexp"],
+ *   "source_endpoint": "https://feide.no/federation_api/fetch",
+ *   "metadata_policy_crit": ["regexp"],
  *   "metadata": {
- *      "openid_provider": {
- *         "issuer": "https://ntnu.no",
- *         "organization_name": "NTNU",
- *      },
- *      "oauth_client": {
- *         "organization_name": "NTNU"
- *      }
+ *     "openid_provider": {
+ *   	 "issuer": "https://ntnu.no",
+ *       "organization_name": "NTNU"
+ *     },
+ *     "oauth_client": {
+ *   	 "organization_name": "NTNU"
+ *     }
  *   },
- *   "metadata_policy": {
- *      "openid_provider": {
+ *     "metadata_policy": {
+ *       "openid_provider": {
  *         "id_token_signing_alg_values_supported": {
- *             "subset_of": ["RS256", "RS384", "RS512"]
+ *           "subset_of": ["RS256", "RS384", "RS512"]
  *         },
  *         "op_policy_uri": {
- *             "regexp": "^https:\/\/[\\w-]+\\.example\\.com\/[\\w-]+\\.html"}
- *         },
- *      "oauth_client": {
- *         "grant_types": {
- *         "subset_of": ["authorization_code", "client_credentials"]},
- *         "scope": {
- *         "subset_of": ["openid", "profile", "email", "phone"]}
- *      }
- *   },
- *   "constraints": {
- *      "max_path_length": 2
- *   },
- *   "jwks": {
- *      "keys": [
- *         {
- *            "alg": "RS256",
- *            "e": "AQAB",
- *            "key_ops": ["verify"],
- *            "kid": "key1",
- *            "kty": "RSA",
- *            "n": "pnXBOusEANuug6ewezb9J_...",
- *            "use": "sig"
+ *           "regexp": "^https:\/\/[\\w-]+\\.example\\.com\/[\\w-]+\\.html"
  *         }
- *      ]
+ *       },
+ * 	 "oauth_client": {
+ * 	   "grant_types": {
+ * 	     "subset_of": ["authorization_code", "client_credentials"]
+ *         },
+ *       },
+ * 	 "constraints": {
+ *         "max_path_length": 2
+ *       },
+ *   "jwks": {
+ *     "keys": [
+ *       {
+ *         "alg": "RS256",
+ *         "kty": "RSA",
+ *         "use": "sig",
+ *         "key_ops": ["verify"],
+ *         "kid": "key1",
+ *         "n": "pnXBOusEANuug6ewezb9J_...",
+ *         "e": "AQAB"
+ *       }
+ *     ]
  *   }
  * }
  * </pre>
@@ -98,11 +103,62 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0, section 3.1.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
-	
+
+
+	/**
+	 * Entity statement claims set verifier.
+	 *
+	 * <p>Verifies:
+	 *
+	 * <ul>
+	 *     <li>The presence of the required claims.
+	 *     <li>The current time is within the "iat" and "exp" window.
+	 * </ul>
+	 */
+	@Immutable
+	public static class Verifier extends DefaultJWTClaimsVerifier {
+
+
+		/**
+		 * {@code true} for an entity statement that is an entity
+		 * configuration.
+		 */
+		private final boolean isEntityConfiguration;
+
+
+		/**
+		 * Creates a new entity statement claims set verifier.
+		 *
+		 * @param isEntityConfiguration {@code true} for an entity
+		 *                              configuration, else
+		 *                              {@code false}.
+		 */
+		public Verifier(boolean isEntityConfiguration) {
+			super(null, EntityStatementClaimsSet.getRequiredClaimNames());
+			this.isEntityConfiguration = isEntityConfiguration;
+		}
+
+
+		@Override
+		public void verify(final JWTClaimsSet claimsSet, final SecurityContext context)
+			throws BadJWTException {
+
+			super.verify(claimsSet, context);
+
+			if (isEntityConfiguration) {
+				if (!claimsSet.getIssuer().equals(claimsSet.getSubject())) {
+					throw new BadJWTException("JWT must be self-issued");
+				}
+			}
+
+			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, getMaxClockSkew());
+		}
+	}
+
 	
 	/**
 	 * The JWK set claim name.
@@ -120,63 +176,81 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * The metadata policy claim name.
 	 */
 	public static final String METADATA_POLICY_CLAIM_NAME = "metadata_policy";
-	
-	
-	/**
-	 * The assumed trust anchor in a explicit client registration. Intended
-	 * for entity statements issued by an OP for RP performing explicit
-	 * client registration only.
-	 */
-	public static final String TRUST_ANCHOR_ID_CLAIM_NAME = "trust_anchor_id";
-	
-	
+
+
 	/**
 	 * The constraints claim name.
 	 */
 	public static final String CONSTRAINTS_CLAIM_NAME = "constraints";
-	
-	
-	/**
-	 * The trust marks issuers claim name.
-	 */
-	public static final String TRUST_MARKS_ISSUERS_CLAIM_NAME = "trust_marks_issuers";
-	
-	
+
+
 	/**
 	 * The critical claim name.
 	 */
-	public static final String CRITICAL_CLAIM_NAME = "crit";
+	public static final String CRIT_CLAIM_NAME = "crit";
+
+
+	/**
+	 * The metadata policy critical claim name.
+	 */
+	public static final String METADATA_POLICY_CRIT_CLAIM_NAME = "metadata_policy_crit";
 	
 	
 	/**
-	 * The policy critical claim name.
+	 * The trust mark issuers claim name.
 	 */
-	public static final String POLICY_LANGUAGE_CRITICAL_CLAIM_NAME = "policy_language_crit";
-	
-	
+	public static final String TRUST_MARK_ISSUERS_CLAIM_NAME = "trust_mark_issuers";
+
+
+	/**
+	 * The trust mark owners claim name.
+	 */
+	public static final String TRUST_MARK_OWNERS_CLAIM_NAME = "trust_mark_owners";
+
+
+	/**
+	 * The source endpoint.
+	 */
+	public static final String SOURCE_ENDPOINT_CLAIM_NAME = "source_endpoint";
+
+
 	/**
 	 * The names of the standard top-level claims.
 	 */
 	private static final Set<String> STD_CLAIM_NAMES;
-	
+
+
+	/**
+	 * The names of the required top-level claims.
+	 */
+	private static final Set<String> REQUIRED_CLAIM_NAMES;
+
 	static {
-		Set<String> claimNames = new HashSet<>();
-		claimNames.add(ISS_CLAIM_NAME);
-		claimNames.add(SUB_CLAIM_NAME);
-		claimNames.add(IAT_CLAIM_NAME);
-		claimNames.add(EXP_CLAIM_NAME);
-		claimNames.add(JWKS_CLAIM_NAME);
-		claimNames.add(AUD_CLAIM_NAME);
-		claimNames.add(AUTHORITY_HINTS_CLAIM_NAME);
-		claimNames.add(METADATA_CLAIM_NAME);
-		claimNames.add(METADATA_POLICY_CLAIM_NAME);
-		claimNames.add(CONSTRAINTS_CLAIM_NAME);
-		claimNames.add(CRITICAL_CLAIM_NAME);
-		claimNames.add(POLICY_LANGUAGE_CRITICAL_CLAIM_NAME);
-		claimNames.add(TRUST_MARKS_CLAIM_NAME);
-		claimNames.add(TRUST_MARKS_ISSUERS_CLAIM_NAME);
-		claimNames.add(TRUST_ANCHOR_ID_CLAIM_NAME);
-		STD_CLAIM_NAMES = Collections.unmodifiableSet(claimNames);
+		Set<String> stdClaimNames = new HashSet<>();
+		stdClaimNames.add(ISS_CLAIM_NAME);
+		stdClaimNames.add(SUB_CLAIM_NAME);
+		stdClaimNames.add(IAT_CLAIM_NAME);
+		stdClaimNames.add(EXP_CLAIM_NAME);
+		stdClaimNames.add(JWKS_CLAIM_NAME);
+		stdClaimNames.add(AUTHORITY_HINTS_CLAIM_NAME);
+		stdClaimNames.add(METADATA_CLAIM_NAME);
+		stdClaimNames.add(METADATA_POLICY_CLAIM_NAME);
+		stdClaimNames.add(CONSTRAINTS_CLAIM_NAME);
+		stdClaimNames.add(CRIT_CLAIM_NAME);
+		stdClaimNames.add(METADATA_POLICY_CRIT_CLAIM_NAME);
+		stdClaimNames.add(TRUST_MARKS_CLAIM_NAME);
+		stdClaimNames.add(TRUST_MARK_ISSUERS_CLAIM_NAME);
+		stdClaimNames.add(TRUST_MARK_OWNERS_CLAIM_NAME);
+		stdClaimNames.add(SOURCE_ENDPOINT_CLAIM_NAME);
+		STD_CLAIM_NAMES = Collections.unmodifiableSet(stdClaimNames);
+
+		Set<String> requiredClaimNames = new HashSet<>();
+		requiredClaimNames.add(ISS_CLAIM_NAME);
+		requiredClaimNames.add(SUB_CLAIM_NAME);
+		requiredClaimNames.add(IAT_CLAIM_NAME);
+		requiredClaimNames.add(EXP_CLAIM_NAME);
+		requiredClaimNames.add(JWKS_CLAIM_NAME);
+		REQUIRED_CLAIM_NAMES = Collections.unmodifiableSet(requiredClaimNames);
 	}
 	
 	
@@ -189,11 +263,39 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 		
 		return STD_CLAIM_NAMES;
 	}
+
+
+	/**
+	 * Gets the names of the required top-level claims.
+	 *
+	 * @return The names of the required top-level claims (read-only set).
+	 */
+	public static Set<String> getRequiredClaimNames() {
+
+		return REQUIRED_CLAIM_NAMES;
+	}
+
+
+	/**
+	 * Creates a new entity configuration claims set with the minimum
+	 * required claims.
+	 *
+	 * @param entityID The issuer and subject. Must not be {@code null}.
+	 * @param iat      The issue time. Must not be {@code null}.
+	 * @param exp      The expiration time. Must not be {@code null}.
+	 * @param jwks     The entity public JWK set. Must not be {@code null}.
+	 */
+	public EntityStatementClaimsSet(final EntityID entityID,
+					final Date iat,
+					final Date exp,
+					final JWKSet jwks) {
+		this(entityID.toIssuer(), entityID.toSubject(), iat, exp, Objects.requireNonNull(jwks));
+	}
 	
 	
 	/**
-	 * Creates a new federation entity statement claims set with the
-	 * minimum required claims.
+	 * Creates a new entity statement claims set with the minimum required
+	 * claims.
 	 *
 	 * @param iss  The issuer. Must not be {@code null}.
 	 * @param sub  The subject. Must not be {@code null}.
@@ -212,8 +314,8 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	
 	
 	/**
-	 * Creates a new federation entity statement claims set with the
-	 * minimum required claims.
+	 * Creates a new entity statement claims set with the minimum required
+	 * claims.
 	 *
 	 * @param iss  The issuer. Must not be {@code null}.
 	 * @param sub  The subject. Must not be {@code null}.
@@ -226,100 +328,131 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 					final Date iat,
 					final Date exp,
 					final JWKSet jwks) {
-		
-		setClaim(ISS_CLAIM_NAME, iss.getValue());
-		setClaim(SUB_CLAIM_NAME, sub.getValue());
-		
-		if (iat == null) {
-			throw new IllegalArgumentException("The iat (issued-at) claim must not be null");
-		}
-		setDateClaim(IAT_CLAIM_NAME, iat);
-		
-		if (exp == null) {
-			throw new IllegalArgumentException("The exp (expiration) claim must not be null");
-		}
-		setDateClaim(EXP_CLAIM_NAME, exp);
+
+		setIssuer(new Issuer(iss.getValue()));
+		setSubject(new Subject(sub.getValue()));
+		setDateClaim(IAT_CLAIM_NAME, Objects.requireNonNull(iat, "The iat must not be null"));
+		setDateClaim(EXP_CLAIM_NAME, Objects.requireNonNull(exp, "The exp must not be null"));
 		
 		if (jwks != null) {
-			setClaim(JWKS_CLAIM_NAME, new JSONObject(jwks.toJSONObject(true))); // public JWKs only
+			// Prevent leaking of private JWK material
+			setClaim(JWKS_CLAIM_NAME, new JSONObject(jwks.toJSONObject(true)));
 		}
 	}
 	
 	
 	/**
-	 * Creates a new federation entity statement claims set from the
-	 * specified JWT claims set.
+	 * Creates a new entity statement claims set from the specified JWT
+	 * claims set.
 	 *
 	 * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
 	 *
 	 * @throws ParseException If the JWT claims set doesn't represent a
-	 * 	                  valid federation entity statement claims set.
+	 * 	                  valid entity statement claims set.
 	 */
 	public EntityStatementClaimsSet(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
 		
 		super(JSONObjectUtils.toJSONObject(jwtClaimsSet));
-		
-		validateRequiredClaimsPresence();
+		validate();
 	}
 	
 	
 	/**
-	 * Validates this claims set for having all minimum required claims for
-	 * an entity statement. If a {@link #isSelfStatement() selt-statement}
-	 * check for the {@link #hasMetadata() presence of metadata}. If
-	 * {@link #getCriticalExtensionClaims() critical extension claims} are
-	 * listed their presence is also checked.
+	 * Returns {@code true} if this is an entity configuration.
 	 *
-	 * @throws ParseException If the validation failed and a required claim
-	 *                        is missing.
+	 * @return {@code true} for an entity configuration, else
+	 *         {@code false}.
 	 */
-	public void validateRequiredClaimsPresence()
-		throws ParseException {
-		
-		super.validateRequiredClaimsPresence();
-		
-		// jwks always required for self-statements
-		if (isSelfStatement() && getJWKSet() == null) {
-			throw new ParseException("Missing jwks (JWK set) claim");
-		}
-		
-		if (isSelfStatement() && ! hasMetadata()) {
-			throw new ParseException("Missing required metadata claim for self-statement");
-		}
-		
-		List<String> crit = getCriticalExtensionClaims();
-		
-		if (crit != null) {
-			for (String claimName: crit) {
-				if (getClaim(claimName) == null) {
-					throw new ParseException("Missing critical " + claimName + " claim");
-				}
-			}
-		}
-	}
-	
-	
-	/**
-	 * Returns {@code true} if this is a self-statement (issuer and subject
-	 * match).
-	 *
-	 * @return {@code true} for a self-statement, {@code false} if not.
-	 */
-	public boolean isSelfStatement() {
+	public boolean isEntityConfiguration() {
 		
 		Issuer issuer = getIssuer();
 		Subject subject = getSubject();
 		
 		return issuer != null && subject != null && issuer.getValue().equals(subject.getValue());
 	}
+
+
+	/**
+	 * Returns {@code true} if this is a subordinate statement.
+	 *
+	 * @return {@code true} for a subordinate statement, else
+	 *         {@code false}.
+	 */
+	public boolean isSubordinateStatement() {
+
+		Issuer issuer = getIssuer();
+		Subject subject = getSubject();
+
+		return issuer != null && subject != null && ! issuer.getValue().equals(subject.getValue());
+	}
+
+
+	@Override
+	public void validate()
+		throws ParseException {
+
+		// iss, sub, iat, exp
+		super.validate();
+
+		// jwks
+		JWKSet jwks = getJWKSet();
+		if (jwks == null) {
+			throw new ParseException("Missing or invalid jwks");
+		}
+		if (jwks.isEmpty()) {
+			throw new ParseException("The jwks must not be empty");
+		}
+		if (jwks.containsNonPublicKeys()) {
+			throw new ParseException("The jwks must contain public keys only");
+		}
+
+		// authority_hints
+		if (isSubordinateStatement() && CollectionUtils.isNotEmpty(getAuthorityHints())) {
+			throw new ParseException("Subordinate statement must not include " + AUTHORITY_HINTS_CLAIM_NAME);
+		}
+
+		// metadata
+		if (isEntityConfiguration() && ! hasMetadata()) {
+			throw new ParseException("Entity configuration requires metadata");
+		}
+
+		// metadata_policy
+		if (isEntityConfiguration() && getMetadataPolicyJSONObject() != null) {
+			throw new ParseException("Entity configuration must not include " + METADATA_POLICY_CLAIM_NAME);
+		}
+
+		// crit
+		ClaimsSetValidator.ensureRequiredClaimsPresence(this, getCriticalExtensionClaims());
+
+		// metadata_policy_crit
+		if (isEntityConfiguration() && getCriticalMetadataPolicyExtensions() != null) {
+			throw new ParseException("Entity configuration must not include " + METADATA_POLICY_CRIT_CLAIM_NAME);
+		}
+
+		// trust_mark_issuers
+		if (isSubordinateStatement() && getTrustMarkIssuers() != null) {
+			throw new ParseException("Subordinate statement must not include " + TRUST_MARK_ISSUERS_CLAIM_NAME);
+		}
+
+		// trust_mark owners
+		if (isSubordinateStatement() && getTrustMarkOwners() != null) {
+			throw new ParseException("Subordinate statement must not include " + TRUST_MARK_OWNERS_CLAIM_NAME);
+		}
+
+		// source_endpoint
+		if (isEntityConfiguration() && getSourceEndpointURI() != null) {
+			throw new ParseException("Entity configuration must not include " + SOURCE_ENDPOINT_CLAIM_NAME);
+		}
+	}
 	
 	
 	/**
-	 * Gets the entity JWK set. Corresponds to the {@code jwks} claim.
+	 * Gets the entity public JWK set. Corresponds to the {@code jwks}
+	 * claim.
 	 *
-	 * @return The entity JWK set, {@code null} if not specified or parsing
-	 *         failed.
+	 * @return The entity public JWK set, {@code null} if not specified or
+	 *         parsing failed.
 	 */
 	public JWKSet getJWKSet() {
 		
@@ -336,17 +469,18 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	
 	
 	/**
-	 * Gets the entity IDs of the intermediate entities or trust anchors.
-	 * Corresponds to the {@code authority_hints} claim.
+	 * Gets the entity IDs of the immediate superiors designated as
+	 * authority hints. Corresponds to the {@code authority_hints} claim.
 	 *
-	 * @return The entity IDs, {@code null} or empty list for a trust
-	 *         anchor, or if parsing failed.
+	 * @return The authority hints, {@code null} for a trust anchor or if
+	 *         parsing failed.
 	 */
 	public List<EntityID> getAuthorityHints() {
 		
 		List<String> strings = getStringListClaim(AUTHORITY_HINTS_CLAIM_NAME);
 		
-		if (strings == null) {
+		if (CollectionUtils.isEmpty(strings)) {
+			// Empty JSON array [] prohibited
 			return null;
 		}
 		
@@ -359,106 +493,22 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	
 	
 	/**
-	 * Sets the entity IDs of the intermediate entities or trust anchors.
-	 * Corresponds to the {@code authority_hints} claim.
+	 * Sets the entity IDs of the immediate superiors designated as
+	 * authority hints. Corresponds to the {@code authority_hints} claim.
 	 *
-	 * @param trustChain The entity IDs, {@code null} or empty list for a
-	 *                   trust anchor.
+	 * @param authorityHints The authority hints, {@code null} or empty
+	 *                       list for a trust anchor.
 	 */
-	public void setAuthorityHints(final List<EntityID> trustChain) {
-		
-		if (trustChain != null) {
-			setClaim(AUTHORITY_HINTS_CLAIM_NAME, Identifier.toStringList(trustChain));
+	public void setAuthorityHints(final List<EntityID> authorityHints) {
+
+		// Empty JSON array [] prohibited
+		if (CollectionUtils.isNotEmpty(authorityHints)) {
+			setClaim(AUTHORITY_HINTS_CLAIM_NAME, Identifier.toStringList(authorityHints));
 		} else {
 			setClaim(AUTHORITY_HINTS_CLAIM_NAME, null);
 		}
 	}
-	
-	
-	/**
-	 * Returns {@code true} if a metadata field is present. Corresponds to
-	 * the {@code metadata} claim.
-	 *
-	 * @return {@code true} if a metadata field for an OpenID relying
-	 *         party, an OpenID provider, an OAuth authorisation server, an
-	 *         OAuth client, an OAuth protected resource, a federation
-	 *         entity, or a trust mark issuer is present.
-	 */
-	public boolean hasMetadata() {
-	
-		JSONObject metadataObject = getJSONObjectClaim(METADATA_CLAIM_NAME);
-		
-		if (MapUtils.isEmpty(metadataObject)) {
-			return false;
-		}
-		
-		if (metadataObject.get(EntityType.OPENID_RELYING_PARTY.getValue()) != null) return true;
-		if (metadataObject.get(EntityType.OPENID_PROVIDER.getValue()) != null) return true;
-		if (metadataObject.get(EntityType.OAUTH_AUTHORIZATION_SERVER.getValue()) != null) return true;
-		if (metadataObject.get(EntityType.OAUTH_CLIENT.getValue()) != null) return true;
-		if (metadataObject.get(EntityType.OAUTH_RESOURCE.getValue()) != null) return true;
-		if (metadataObject.get(EntityType.FEDERATION_ENTITY.getValue()) != null) return true;
-		if (metadataObject.get(EntityType.TRUST_MARK_ISSUER.getValue()) != null) return true;
-		
-		return false;
-	}
 
-
-	/**
-	 * Gets the OpenID relying party information (metadata plus {@code
-	 * client_id} and potentially other client information fields) if
-	 * present for this entity. Corresponds to the
-	 * {@code metadata.openid_relying_party} claim.
-	 *
-	 * @return The RP information, {@code null} if not specified or if
-	 *         parsing failed.
-	 */
-	public OIDCClientInformation getRPInformation() {
-
-		JSONObject o = getMetadata(EntityType.OPENID_RELYING_PARTY);
-
-		if (o == null) {
-			return null;
-		}
-
-		try {
-			return OIDCClientInformation.parse(o);
-		} catch (ParseException e) {
-			return null;
-		}
-	}
-
-
-	/**
-	 * Sets the OpenID relying party information (metadata plus {@code
-	 * client_id} and potentially other client information fields) if
-	 * present for this entity. Corresponds to the
-	 * {@code metadata.openid_relying_party} claim.
-	 *
-	 * @param rpInfo  The RP information, {@code null} if not specified or
-	 *                if parsing failed.
-	 */
-	public void setRPInformation(final OIDCClientInformation rpInfo) {
-
-		JSONObject o = rpInfo != null ? rpInfo.toJSONObject() : null;
-		setMetadata(EntityType.OPENID_RELYING_PARTY, o);
-	}
-	
-	
-	/**
-	 * Sets the trust mark issuer metadata for this entity.
-	 * Corresponds to the {@code metadata.trust_mark_issuer} claim.
-	 *
-	 * @param trustMarkIssuerMetadata The trust mark issuer metadata,
-	 *                                {@code null} if not specified.
-	 */
-	@Deprecated
-	public void setTrustMarkIssuerMetadata(final TrustMarkIssuerMetadata trustMarkIssuerMetadata) {
-		
-		JSONObject o = trustMarkIssuerMetadata != null ? trustMarkIssuerMetadata.toJSONObject() : null;
-		setMetadata(EntityType.TRUST_MARK_ISSUER, o);
-	}
-	
 	
 	/**
 	 * Gets the complete metadata policy JSON object. Corresponds to the
@@ -487,10 +537,10 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	
 	
 	/**
-	 * Gets the metadata policy for the specified type. Corresponds to the
-	 * {@code metadata_policy} claim.
+	 * Gets the metadata policy for the specified entity type ID.
+	 * Corresponds to the {@code metadata_policy} claim.
 	 *
-	 * @param type The entity type. Must not be {@code null}.
+	 * @param type The entity type ID. Must not be {@code null}.
 	 *
 	 * @return The metadata policy, {@code null} or if JSON parsing failed.
 	 *
@@ -510,7 +560,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 			if (policyJSONObject == null) {
 				return null;
 			}
-			return MetadataPolicy.parse(policyJSONObject, null); // TODO
+			return MetadataPolicy.parse(policyJSONObject, getCriticalMetadataPolicyExtensions());
 		} catch (ParseException e) {
 			return null;
 		}
@@ -518,14 +568,14 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	
 	
 	/**
-	 * Sets the metadata policy for the specified type. Corresponds to the
-	 * {@code metadata_policy} claim.
+	 * Sets the metadata policy for the specified entity type ID.
+	 * Corresponds to the {@code metadata_policy} claim.
 	 *
-	 * @param type           The entity type. Must not be {@code null}.
+	 * @param type           The entity type ID. Must not be {@code null}.
 	 * @param metadataPolicy The metadata policy, {@code null} if not
 	 *                       specified.
 	 */
-	public void setMetadataPolicy(final EntityType type, final MetadataPolicy metadataPolicy) throws PolicyViolationException {
+	public void setMetadataPolicy(final EntityType type, final MetadataPolicy metadataPolicy) {
 		
 		JSONObject o = getMetadataPolicyJSONObject();
 		
@@ -550,47 +600,8 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	
 	
 	/**
-	 * Gets the used trust anchor in a explicit client registration in
-	 * OpenID Connect Federation 1.0. Intended for entity statements issued
-	 * by an OpenID provider for a Relying party performing explicit client
-	 * registration only. Corresponds to the {@code trust_anchor_id} claim.
-	 *
-	 * @return The trust anchor ID, {@code null} if not specified.
-	 */
-	public EntityID getTrustAnchorID() {
-		
-		String value = getStringClaim(TRUST_ANCHOR_ID_CLAIM_NAME);
-		
-		try {
-			return EntityID.parse(value);
-		} catch (ParseException e) {
-			return null;
-		}
-	}
-	
-	
-	/**
-	 * Sets the used trust anchor in a explicit client registration in
-	 * OpenID Connect Federation 1.0. Intended for entity statements issued
-	 * by an OpenID provider for a Relying party performing explicit client
-	 * registration only. Corresponds to the {@code trust_anchor_id} claim.
-	 *
-	 * @param trustAnchorID The trust anchor ID, {@code null} if not
-	 *                      specified.
-	 */
-	public void setTrustAnchorID(final EntityID trustAnchorID) {
-		
-		if (trustAnchorID != null) {
-			setClaim(TRUST_ANCHOR_ID_CLAIM_NAME, trustAnchorID.getValue());
-		} else {
-			setClaim(TRUST_ANCHOR_ID_CLAIM_NAME, null);
-		}
-	}
-	
-	
-	/**
-	 * Gets the trust chain constraints for subordinate entities.
-	 * Corresponds to the {@code constraints} claim.
+	 * Gets the trust chain constraints. Corresponds to the
+	 * {@code constraints} claim.
 	 *
 	 * @return The trust chain constraints, {@code null} if not specified
 	 *          or if parsing failed.
@@ -612,8 +623,8 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	
 	
 	/**
-	 * Sets the trust chain constraint for subordinate entities.
-	 * Corresponds to the {@code constraints} claim.
+	 * Sets the trust chain constraints. Corresponds to the
+	 * {@code constraints} claim.
 	 *
 	 * @param constraints The trust chain constraints, {@code null} if not
 	 *                    specified.
@@ -626,139 +637,226 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 			setClaim(CONSTRAINTS_CLAIM_NAME, null);
 		}
 	}
-	
-	
-	/**
-	 * Sets the trust marks. Corresponds to the {@code trust_marks} claim.
-	 *
-	 * @param marks The trust marks, {@code null} if not specified.
-	 */
-	public void setTrustMarks(final List<TrustMarkEntry> marks) {
-		
-		if (marks != null) {
-			JSONArray array = new JSONArray();
-			for (TrustMarkEntry en: marks) {
-				array.add(en.toJSONObject());
-			}
-			setClaim(TRUST_MARKS_CLAIM_NAME, array);
-		} else {
-			setClaim(TRUST_MARKS_CLAIM_NAME, null);
-		}
-	}
-	
-	
-	/**
-	 * Gets the trust marks issuers. Corresponds to the
-	 * {@code trust_marks_issuers} claim.
-	 *
-	 * @return The trust marks issuers, {@code null} if not specified or
-	 *         parsing failed.
-	 */
-	public Map<Identifier, List<Issuer>> getTrustMarksIssuers() {
-		
-		JSONObject o = getJSONObjectClaim(TRUST_MARKS_ISSUERS_CLAIM_NAME);
-		
-		if (o == null) {
-			return null;
-		}
-		
-		Map<Identifier, List<Issuer>> issuers = new HashMap<>();
-		
-		for (String id: o.keySet()) {
-			try {
-				List<Issuer> issuerList = new LinkedList<>();
-				for (String issuerString: JSONObjectUtils.getStringList(o, id)) {
-					issuerList.add(new Issuer(issuerString));
-				}
-				issuers.put(new Identifier(id), issuerList);
-			} catch (ParseException e) {
-				return null;
-			}
-		}
-		
-		return issuers;
-	}
-	
-	
-	/**
-	 * Sets the trust marks issuers. Corresponds to the
-	 * {@code trust_marks_issuers} claim.
-	 *
-	 * @param issuers The trust marks issuers, {@code null} if not
-	 *                specified.
-	 */
-	public void setTrustMarksIssuers(final Map<Identifier, List<Issuer>> issuers) {
-		
-		if (issuers != null) {
-			JSONObject issuersObject = new JSONObject();
-			for (Map.Entry<Identifier, List<Issuer>> en: issuers.entrySet()) {
-				issuersObject.put(en.getKey().getValue(), Issuer.toStringList(en.getValue()));
-				setClaim(TRUST_MARKS_ISSUERS_CLAIM_NAME, issuersObject);
-			}
-		} else {
-			setClaim(TRUST_MARKS_ISSUERS_CLAIM_NAME, null);
-		}
-	}
-	
-	
+
+
 	/**
 	 * Gets the names of the critical extension claims. Corresponds to the
 	 * {@code crit} claim.
 	 *
 	 * @return The names of the critical extension claims, {@code null} if
-	 *         not specified or if parsing failed.
+	 *         none or if parsing failed.
 	 */
-	public List<String> getCriticalExtensionClaims() {
-		
-		return getStringListClaim(CRITICAL_CLAIM_NAME);
+	public Set<String> getCriticalExtensionClaims() {
+
+		Set<String> stringSet = getStringSetClaim(CRIT_CLAIM_NAME);
+
+		if (CollectionUtils.isEmpty(stringSet)) {
+			// Empty JSON array [] prohibited
+			return null;
+		}
+
+		return stringSet;
 	}
-	
-	
+
+
 	/**
 	 * Sets the names of the critical extension claims. Corresponds to the
 	 * {@code crit} claim.
 	 *
 	 * @param claimNames The names of the critical extension claims,
-	 *                   {@code null} if not specified. Must not be an
-	 *                   empty list.
+	 *                   {@code null} if not none.
 	 */
-	public void setCriticalExtensionClaims(final List<String> claimNames) {
-	
-		if (claimNames != null && claimNames.isEmpty()) {
-			throw new IllegalArgumentException("The critical extension claim names must not be empty");
+	public void setCriticalExtensionClaims(final Set<String> claimNames) {
+
+		// Empty JSON array [] prohibited
+		if (CollectionUtils.isNotEmpty(claimNames)) {
+			setClaim(CRIT_CLAIM_NAME, new LinkedList<>(claimNames));
+		} else {
+			setClaim(CRIT_CLAIM_NAME, null);
 		}
-		
-		setClaim(CRITICAL_CLAIM_NAME, claimNames);
+	}
+
+
+	/**
+	 * Gets the names of the critical metadata policy operators.
+	 * Corresponds to the {@code metadata_policy_crit} claim.
+	 *
+	 * @return The names of the critical metadata policy operators,
+	 *         {@code null} if none or if parsing failed.
+	 */
+	public Set<OperatorName> getCriticalMetadataPolicyExtensions() {
+
+		Set<String> stringSet = getStringSetClaim(METADATA_POLICY_CRIT_CLAIM_NAME);
+
+		if (CollectionUtils.isEmpty(stringSet)) {
+			// Empty JSON array [] prohibited
+			return null;
+		}
+
+		Set<OperatorName> operatorNames = new HashSet<>();
+		for (String s: stringSet) {
+			OperatorName name;
+			try {
+				name = OperatorName.parse(s);
+			} catch (ParseException e) {
+				continue; // skip
+			}
+			operatorNames.add(name);
+		}
+
+		return CollectionUtils.isNotEmpty(operatorNames) ? Collections.unmodifiableSet(operatorNames) : null;
+	}
+
+
+	/**
+	 * Sets the names of the critical metadata policy operators.
+	 * Corresponds to the {@code metadata_policy_crit} claim.
+	 *
+	 * @param operatorNames The names of the critical metadata policy
+	 *                      operators, {@code null} if none.
+	 */
+	public void setCriticalMetadataPolicyExtensions(final Set<OperatorName> operatorNames) {
+
+		// Empty JSON array [] prohibited
+		if (CollectionUtils.isNotEmpty(operatorNames)) {
+			List<String> stringList = new LinkedList<>();
+			for (OperatorName name : operatorNames) {
+				if (name != null) {
+					stringList.add(name.getValue());
+				}
+			}
+			setClaim(METADATA_POLICY_CRIT_CLAIM_NAME, stringList);
+		} else {
+			setClaim(METADATA_POLICY_CRIT_CLAIM_NAME, null);
+		}
 	}
 	
 	
 	/**
-	 * Gets the names of the critical policy extensions. Corresponds to the
-	 * {@code policy_language_crit} claim.
+	 * Gets the trust mark issuers. Corresponds to the
+	 * {@code trust_mark_issuers} claim.
 	 *
-	 * @return The names of the critical policy extensions or if parsing
-	 *         failed.
+	 * @return The trust mark issuers, {@code null} if not specified or
+	 *         parsing failed.
 	 */
-	public List<String> getCriticalPolicyExtensions() {
+	public Map<Identifier, List<Issuer>> getTrustMarkIssuers() {
 		
-		return getStringListClaim(POLICY_LANGUAGE_CRITICAL_CLAIM_NAME);
+		JSONObject o = getJSONObjectClaim(TRUST_MARK_ISSUERS_CLAIM_NAME);
+		
+		if (o == null) {
+			return null;
+		}
+		
+		Map<Identifier, List<Issuer>> tmIssuers = new LinkedHashMap<>();
+		
+		for (String idString: o.keySet()) {
+			try {
+				List<Issuer> issuerList = new LinkedList<>();
+				for (String issuerString: JSONObjectUtils.getStringList(o, idString)) {
+					issuerList.add(Issuer.parse(issuerString));
+				}
+				tmIssuers.put(Identifier.parse(idString), issuerList);
+			} catch (ParseException e) {
+				// continue
+			}
+		}
+		
+		return tmIssuers;
 	}
 	
 	
 	/**
-	 * Sets the names of the critical policy extensions. Corresponds to the
-	 * {@code policy_language_crit} claim.
+	 * Sets the trust marks issuers. Corresponds to the
+	 * {@code trust_mark_issuers} claim.
 	 *
-	 * @param extNames The names of the critical policy extensions,
-	 *                 {@code null} if not specified. Must not be an empty
-	 *                 list.
+	 * @param tmIssuers The trust mark issuers, {@code null} if not
+	 *                  specified.
 	 */
-	public void setCriticalPolicyExtensions(final List<String> extNames) {
-	
-		if (extNames != null && extNames.isEmpty()) {
-			throw new IllegalArgumentException("The critical policy extension names must not be empty");
-		}
+	public void setTrustMarkIssuers(final Map<Identifier, List<Issuer>> tmIssuers) {
 		
-		setClaim(POLICY_LANGUAGE_CRITICAL_CLAIM_NAME, extNames);
+		if (tmIssuers != null) {
+			JSONObject jsonObject = new JSONObject();
+			for (Map.Entry<Identifier, List<Issuer>> en: tmIssuers.entrySet()) {
+				jsonObject.put(en.getKey().getValue(), Issuer.toStringList(en.getValue()));
+			}
+			setClaim(TRUST_MARK_ISSUERS_CLAIM_NAME, jsonObject);
+		} else {
+			setClaim(TRUST_MARK_ISSUERS_CLAIM_NAME, null);
+		}
+	}
+
+
+	/**
+	 * Gets the trust mark owners. Corresponds to the
+	 * {@code trust_mark_owners} claim.
+	 *
+	 * @return The trust marks owners, {@code null} if not specified or
+	 *         parsing failed.
+	 */
+	public Map<Identifier, TrustMarkOwner> getTrustMarkOwners() {
+
+		JSONObject o = getJSONObjectClaim(TRUST_MARK_OWNERS_CLAIM_NAME);
+
+		if (o == null) {
+			return null;
+		}
+
+		Map<Identifier, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
+
+		for (String idString: o.keySet()) {
+			try {
+				tmOwners.put(Identifier.parse(idString), TrustMarkOwner.parse(JSONObjectUtils.getJSONObject(o, idString)));
+			} catch (ParseException e) {
+				// continue
+			}
+		}
+
+		return tmOwners;
+	}
+
+
+	/**
+	 * Sets the trust mark owners. Corresponds to the
+	 * {@code trust_mark_owners} claim.
+	 *
+	 * @param tmOwners The trust mark owners, {@code null} if not
+	 *                 specified.
+	 */
+	public void setTrustMarkOwners(final Map<Identifier, TrustMarkOwner> tmOwners) {
+
+		if (tmOwners != null) {
+			JSONObject jsonObject = new JSONObject();
+			for (Map.Entry<Identifier, TrustMarkOwner> en: tmOwners.entrySet()) {
+				jsonObject.put(en.getKey().getValue(), en.getValue().toJSONObject());
+			}
+			setClaim(TRUST_MARK_OWNERS_CLAIM_NAME, jsonObject);
+		} else {
+			setClaim(TRUST_MARK_OWNERS_CLAIM_NAME, null);
+		}
+	}
+
+
+	/**
+	 * Gets the source endpoint. Corresponds to the {@code source_endpoint}
+	 * claim.
+	 *
+	 * @return The source endpoint, {@code null} if not specified or
+	 *         parsing failed.
+	 */
+	public URI getSourceEndpointURI() {
+
+		return getURIClaim(SOURCE_ENDPOINT_CLAIM_NAME);
+	}
+
+
+	/**
+	 * Sets the source endpoint. Corresponds to the {@code source_endpoint}
+	 * claim.
+	 *
+	 * @param sourceURI The source endpoint, {@code null} if not specified.
+	 */
+	public void setSourceEndpointURI(final URI sourceURI) {
+
+		setURIClaim(SOURCE_ENDPOINT_CLAIM_NAME, sourceURI);
 	}
 }

@@ -19,6 +19,7 @@ package com.nimbusds.oauth2.sdk.id;
 
 
 import com.nimbusds.jose.util.Base64URL;
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONValue;
@@ -86,12 +87,12 @@ public class Identifier implements Serializable, Comparable<Identifier>, JSONAwa
 	/**
 	 * Creates a new identifier with the specified value.
 	 *
-	 * @param value The value. Must not be {@code null} or empty string.
+	 * @param value The value. Must not be {@code null} or blank string.
 	 */
 	public Identifier(final String value) {
 
 		if (StringUtils.isBlank(value))
-			throw new IllegalArgumentException("The value must not be null or empty string");
+			throw new IllegalArgumentException("The value must not be null or blank");
 
 		this.value = value;
 	}
@@ -182,5 +183,38 @@ public class Identifier implements Serializable, Comparable<Identifier>, JSONAwa
 	@Override
 	public int hashCode() {
 		return getValue() != null ? getValue().hashCode() : 0;
+	}
+
+
+	/**
+	 * Parses an identifier from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The identifier.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
+	 */
+	public static Identifier parse(final String s)
+		throws ParseException {
+		try {
+			return new Identifier(s);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
+	}
+
+
+	/**
+	 * Parses an identifier from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The identifier, {@code null} if the string is {@code null}
+	 *         or blank.
+	 */
+	public static Identifier parseOptional(final String s) {
+		return StringUtils.isNotBlank(s) ? new Identifier(s) : null;
 	}
 }

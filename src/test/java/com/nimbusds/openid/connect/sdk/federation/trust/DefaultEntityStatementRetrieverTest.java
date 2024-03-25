@@ -116,7 +116,8 @@ public class DefaultEntityStatementRetrieverTest {
 			OP_JWK_SET);
 		stmt.setAuthorityHints(authorityHints);
 		
-		FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata(URI.create(opIssuer + "/federation"));
+		FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
+		federationEntityMetadata.setFederationFetchEndpointURI(URI.create(opIssuer + "/federation"));
 		federationEntityMetadata.setOrganizationName("Federated OpenID Provider");
 		stmt.setFederationEntityMetadata(federationEntityMetadata);
 		
@@ -162,13 +163,13 @@ public class DefaultEntityStatementRetrieverTest {
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(entityStatement.getSignedStatement().serialize());
+			.withBody(entityStatement.getSignedJWT().serialize());
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
 		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 		
-		out.verifySignatureOfSelfStatement();
+		out.verifySignatureOfEntityConfiguration();
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 		
@@ -191,13 +192,13 @@ public class DefaultEntityStatementRetrieverTest {
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(entityStatement.getSignedStatement().serialize());
+			.withBody(entityStatement.getSignedJWT().serialize());
 
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever(new ApacheHTTPClient());
 
 		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 
-		out.verifySignatureOfSelfStatement();
+		out.verifySignatureOfEntityConfiguration();
 
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 
@@ -232,13 +233,13 @@ public class DefaultEntityStatementRetrieverTest {
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(entityStatement.getSignedStatement().serialize());
+			.withBody(entityStatement.getSignedJWT().serialize());
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
 		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 		
-		out.verifySignatureOfSelfStatement();
+		out.verifySignatureOfEntityConfiguration();
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 		
@@ -261,13 +262,13 @@ public class DefaultEntityStatementRetrieverTest {
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(entityStatement.getSignedStatement().serialize());
+			.withBody(entityStatement.getSignedJWT().serialize());
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
 		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 		
-		out.verifySignatureOfSelfStatement();
+		out.verifySignatureOfEntityConfiguration();
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 		
@@ -416,7 +417,7 @@ public class DefaultEntityStatementRetrieverTest {
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(intermediateStatementAboutOP.getSignedStatement().serialize());
+			.withBody(intermediateStatementAboutOP.getSignedJWT().serialize());
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		

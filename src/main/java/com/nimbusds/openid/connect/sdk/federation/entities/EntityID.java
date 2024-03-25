@@ -18,26 +18,25 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
-import java.net.URI;
-import java.net.URISyntaxException;
-
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
+import net.jcip.annotations.Immutable;
+
+import java.net.URI;
+import java.net.URISyntaxException;
 
 
 /**
- * Federation entity identifier.
+ * Entity identifier.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 1.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -52,7 +51,7 @@ public final class EntityID extends Identifier {
 	 *
 	 * @param value The URI. Must not be {@code null}.
 	 *
-	 * @throws IllegalArgumentException On a illegal entity ID.
+	 * @throws IllegalArgumentException On an illegal entity ID.
 	 */
 	public EntityID(final URI value) {
 		this(value.toString());
@@ -63,10 +62,10 @@ public final class EntityID extends Identifier {
 	 * Creates a new entity identifier from the specified issuer
 	 * identifier.
 	 *
-	 * @param issuer The issuer. Must represent an URI and must not be
+	 * @param issuer The issuer. Must represent a URI and must not be
 	 *               {@code null}.
 	 *
-	 * @throws IllegalArgumentException On a illegal entity ID.
+	 * @throws IllegalArgumentException On an illegal entity ID.
 	 */
 	public EntityID(final Issuer issuer) {
 		this(issuer.getValue());
@@ -77,10 +76,10 @@ public final class EntityID extends Identifier {
 	 * Creates a new entity identifier from the specified subject
 	 * identifier.
 	 *
-	 * @param subject The subject. Must represent an URI and must not be
+	 * @param subject The subject. Must represent a URI and must not be
 	 *                {@code null}.
 	 *
-	 * @throws IllegalArgumentException On a illegal entity ID.
+	 * @throws IllegalArgumentException On an illegal entity ID.
 	 */
 	public EntityID(final Subject subject) {
 		this(subject.getValue());
@@ -91,7 +90,7 @@ public final class EntityID extends Identifier {
 	 * Creates a new entity identifier from the specified client
 	 * identifier.
 	 *
-	 * @param clientID The client ID. Must represent an URI and must not be
+	 * @param clientID The client ID. Must represent a URI and must not be
 	 *                 {@code null}.
 	 */
 	public EntityID(final ClientID clientID) {
@@ -102,10 +101,10 @@ public final class EntityID extends Identifier {
 	/**
 	 * Creates a new entity identifier with the specified value.
 	 *
-	 * @param value The identifier value. Must represent an URI and must
+	 * @param value The identifier value. Must represent a URI and must
 	 *              not be {@code null}.
 	 *
-	 * @throws IllegalArgumentException On a illegal entity ID.
+	 * @throws IllegalArgumentException On an illegal entity ID.
 	 */
 	public EntityID(final String value) {
 		super(value);
@@ -128,14 +127,15 @@ public final class EntityID extends Identifier {
 	
 	
 	/**
-	 * Returns the entity identifier as an URI.
+	 * Returns the entity identifier as a URI.
 	 *
 	 * @return The entity identifier URI.
 	 */
 	public URI toURI() {
 		return URI.create(getValue());
 	}
-	
+
+
 	/**
 	 * Returns the entity identifier as an issuer.
 	 *
@@ -177,11 +177,11 @@ public final class EntityID extends Identifier {
 	/**
 	 * Parses an entity ID from the specified string.
 	 *
-	 * @param value The string value. Must not be {@code null}.
+	 * @param value The string value.
 	 *
 	 * @return The entity ID.
 	 *
-	 * @throws ParseException On a illegal entity ID.
+	 * @throws ParseException If parsing failed.
 	 */
 	public static EntityID parse(final String value)
 		throws ParseException {
@@ -200,7 +200,7 @@ public final class EntityID extends Identifier {
 	 *
 	 * @return The entity ID.
 	 *
-	 * @throws ParseException On a illegal entity ID.
+	 * @throws ParseException On an illegal entity ID.
 	 */
 	public static EntityID parse(final Issuer issuer)
 		throws ParseException {
@@ -215,7 +215,7 @@ public final class EntityID extends Identifier {
 	 *
 	 * @return The entity ID.
 	 *
-	 * @throws ParseException On a illegal entity ID.
+	 * @throws ParseException On an illegal entity ID.
 	 */
 	public static EntityID parse(final Subject subject)
 		throws ParseException {
@@ -230,7 +230,7 @@ public final class EntityID extends Identifier {
 	 *
 	 * @return The entity ID.
 	 *
-	 * @throws ParseException On a illegal entity ID.
+	 * @throws ParseException On an illegal entity ID.
 	 */
 	public static EntityID parse(final ClientID clientID)
 		throws ParseException {

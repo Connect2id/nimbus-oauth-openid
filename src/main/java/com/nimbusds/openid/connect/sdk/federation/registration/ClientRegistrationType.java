@@ -18,9 +18,8 @@
 package com.nimbusds.openid.connect.sdk.federation.registration;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
@@ -28,31 +27,24 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class ClientRegistrationType extends Identifier {
-	
-	
-	private static final long serialVersionUID = 1L;
+
+
+	private static final long serialVersionUID = -6029640374256528635L;
 	
 	
 	/**
-	 * Automatic federation. No negotiation between the RP and the OP is
-	 * made regarding what features the client should use in future
-	 * requests to the OP. The RP's published metadata filtered by the
-	 * chosen trust chain's metadata policies defines the metadata that is
-	 * to be used.
+	 * Automatic client registration.
 	 */
 	public static final ClientRegistrationType AUTOMATIC = new ClientRegistrationType("automatic");
 	
 	
 	/**
-	 * Explicit federation. The RP will access the
-	 * {@code federation_registration_endpoint}, which provides the
-	 * metadata for the RP to use. The OP may return a metadata policy that
-	 * adds restrictions over and above what the trust chain already has
-	 * defined.
+	 * Explicit client registration at the
+	 * {@code federation_registration_endpoint}.
 	 */
 	public static final ClientRegistrationType EXPLICIT = new ClientRegistrationType("explicit");
-	
-	
+
+
 	/**
 	 * Creates a new federation type with the specified identifier value.
 	 *

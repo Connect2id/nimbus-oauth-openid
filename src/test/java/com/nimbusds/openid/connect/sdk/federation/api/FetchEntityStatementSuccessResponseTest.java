@@ -115,10 +115,10 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals(signedStmt.getSignedStatement().serialize(), httpResponse.getContent());
+		assertEquals(signedStmt.getSignedJWT().serialize(), httpResponse.getContent());
 		
 		response = FetchEntityStatementSuccessResponse.parse(httpResponse);
-		assertEquals(signedStmt.getSignedStatement().serialize(), response.getEntityStatement().getSignedStatement().getParsedString());
+		assertEquals(signedStmt.getSignedJWT().serialize(), response.getEntityStatement().getSignedJWT().getParsedString());
 		assertTrue(response.indicatesSuccess());
 		
 		response.getEntityStatement().verifySignature(JWK_SET);
@@ -140,7 +140,7 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpResponse.setContent(createSignedEntityStatement().getSignedStatement().serialize());
+		httpResponse.setContent(createSignedEntityStatement().getSignedJWT().serialize());
 		
 		try {
 			FetchEntityStatementSuccessResponse.parse(httpResponse);

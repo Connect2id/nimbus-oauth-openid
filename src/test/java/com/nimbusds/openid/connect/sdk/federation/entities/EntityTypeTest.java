@@ -18,37 +18,96 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
-import static org.junit.Assert.assertNotEquals;
-
+import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
+
+import static org.junit.Assert.assertNotEquals;
 
 
 public class EntityTypeTest extends TestCase {
 	
 	
 	public void testConstants() {
-		
+
+		assertEquals("federation_entity", EntityType.FEDERATION_ENTITY.getValue());
 		assertEquals("openid_relying_party", EntityType.OPENID_RELYING_PARTY.getValue());
 		assertEquals("openid_provider", EntityType.OPENID_PROVIDER.getValue());
 		assertEquals("oauth_authorization_server", EntityType.OAUTH_AUTHORIZATION_SERVER.getValue());
 		assertEquals("oauth_client", EntityType.OAUTH_CLIENT.getValue());
 		assertEquals("oauth_resource", EntityType.OAUTH_RESOURCE.getValue());
-		assertEquals("federation_entity", EntityType.FEDERATION_ENTITY.getValue());
-		assertEquals("trust_mark_issuer", EntityType.TRUST_MARK_ISSUER.getValue()); // deprecated
 	}
 	
-	public void testConstructor() {
+	public void testConstructor() throws ParseException {
 		
 		EntityType type = new EntityType("some-value");
 		assertEquals("some-value", type.getValue());
 		
 		assertEquals(type, new EntityType("some-value"));
 		assertEquals(type.hashCode(), new EntityType("some-value").hashCode());
+
+		assertEquals(type, EntityType.parse(type.getValue()));
 	}
 	
 	
 	public void testInequality() {
 		
 		assertNotEquals(new EntityType("a"), new EntityType("b"));
+		assertNotEquals(new EntityType("a").hashCode(), new EntityType("b").hashCode());
+	}
+
+
+	public void testParse() throws ParseException {
+
+		assertEquals(EntityType.FEDERATION_ENTITY, EntityType.parse(EntityType.FEDERATION_ENTITY.getValue()));
+		assertEquals(EntityType.OPENID_RELYING_PARTY, EntityType.parse(EntityType.OPENID_RELYING_PARTY.getValue()));
+		assertEquals(EntityType.OPENID_PROVIDER, EntityType.parse(EntityType.OPENID_PROVIDER.getValue()));
+		assertEquals(EntityType.OAUTH_AUTHORIZATION_SERVER, EntityType.parse(EntityType.OAUTH_AUTHORIZATION_SERVER.getValue()));
+		assertEquals(EntityType.OAUTH_CLIENT, EntityType.parse(EntityType.OAUTH_CLIENT.getValue()));
+		assertEquals(EntityType.OAUTH_RESOURCE, EntityType.parse(EntityType.OAUTH_RESOURCE.getValue()));
+		assertEquals(new EntityType("iot_device"), EntityType.parse("iot_device"));
+	}
+
+
+	public void testConstructFromEmptyString() {
+
+		try {
+			new EntityType("");
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
+	}
+
+
+	public void testParseFromEmptyString() {
+
+		try {
+			EntityType.parse("");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
+	}
+
+
+	public void testConstructFromNullString() {
+
+		try {
+			new EntityType(null);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
+	}
+
+
+	public void testParseFromNullString() {
+
+		try {
+			EntityType.parse(null);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
 	}
 }

@@ -24,7 +24,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationExceptio
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
 
-import java.util.List;
+import java.util.Set;
 
 
 public class MetadataPolicyCombinationTest extends TestCase {
@@ -69,9 +69,9 @@ public class MetadataPolicyCombinationTest extends TestCase {
 		MetadataPolicy federationRpPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
 		MetadataPolicy intermediateRpPolicy = MetadataPolicy.parse(intermediateRpPolicyJSON, null);
 		
-		MetadataPolicy combinedRpPolicy = federationRpPolicy.combineSubordinate(intermediateRpPolicy);
+		MetadataPolicy combinedRpPolicy = federationRpPolicy.mergeSubordinate(intermediateRpPolicy);
 		
-		String expectedCombinedRpPolicyJSON =
+		String expectedMergedRpPolicyJSON =
 			"{" +
 			"  \"scopes\": {" +
 			"    \"subset_of\": [\"openid\",\"eduperson\"]," +
@@ -90,7 +90,7 @@ public class MetadataPolicyCombinationTest extends TestCase {
 			"  }" +
 			"}";
 		
-		assertEquals(JSONObjectUtils.parse(expectedCombinedRpPolicyJSON), combinedRpPolicy.toJSONObject());
+		assertEquals(JSONObjectUtils.parse(expectedMergedRpPolicyJSON), combinedRpPolicy.toJSONObject());
 	}
 
 
@@ -155,7 +155,7 @@ public class MetadataPolicyCombinationTest extends TestCase {
 
 	public void testScenario_specDevelopment_2024_03_01() throws Exception {
 
-		List<OperatorName> crit = null;
+		Set<OperatorName> crit = null;
 
 		String taMetadataPolicyJSON =
 			"{}";

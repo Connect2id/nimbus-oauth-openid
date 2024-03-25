@@ -18,15 +18,6 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
@@ -36,6 +27,14 @@ import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
+import net.jcip.annotations.Immutable;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -298,12 +297,12 @@ public class AuthorizationSuccessResponse
 		}
 		
 		// Parse optional state parameter
-		State state = State.parse(MultivaluedMapUtils.getFirstValue(params, "state"));
+		State state = State.parseOptional(MultivaluedMapUtils.getFirstValue(params, "state"));
 		
 		// Parse optional issuer, OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
-		Issuer issuer = Issuer.parse(MultivaluedMapUtils.getFirstValue(params, "iss"));
+		Issuer issuer = Issuer.parseOptional(MultivaluedMapUtils.getFirstValue(params, "iss"));
 		
-		return new AuthorizationSuccessResponse(redirectURI, code, accessToken, state, issuer,null);
+		return new AuthorizationSuccessResponse(redirectURI, code, accessToken, state, issuer, null);
 	}
 	
 	

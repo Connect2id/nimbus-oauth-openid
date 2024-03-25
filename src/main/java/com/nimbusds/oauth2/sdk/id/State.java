@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.Immutable;
 
@@ -79,17 +80,35 @@ public final class State extends Identifier {
 	/**
 	 * Parses a state from the specified string.
 	 *
-	 * @param s The string to parse, {@code null} or empty if no state is
-	 *          specified.
+	 * @param s The string.
 	 *
-	 * @return The state, {@code null} if the parsed string was 
-	 *         {@code null} or empty.
+	 * @return The state, {@code null} if the string is {@code null} or
+	 *         blank.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
 	 */
-	public static State parse(final String s) {
-	
-		if (StringUtils.isBlank(s))
-			return null;
-		
-		return new State(s);
+	public static State parse(final String s)
+		throws ParseException {
+
+		try {
+			return new State(s);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
+	}
+
+
+	/**
+	 * Parses a state from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The state, {@code null} if the string is {@code null} or
+	 *         blank.
+	 */
+	public static State parseOptional(final String s) {
+
+		return StringUtils.isNotBlank(s) ? new State(s) : null;
 	}
 }

@@ -79,7 +79,7 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setContent(getEntityStatement().getSignedStatement().serialize());
+		httpResponse.setContent(getEntityStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	

@@ -55,9 +55,9 @@ public abstract class EntityIDConstraint {
 	
 	
 	/**
-	 * Parses an entity ID constraint.
+	 * Parses an entity ID constraint from the specified value.
 	 *
-	 * @param value The string value.
+	 * @param value The value.
 	 *
 	 * @return The parsed {@link ExactMatchEntityIDConstraint} or
 	 *         {@link SubtreeEntityIDConstraint}.

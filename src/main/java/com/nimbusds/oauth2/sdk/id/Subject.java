@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import net.jcip.annotations.Immutable;
 
 
@@ -71,5 +72,25 @@ public final class Subject extends Identifier {
 	
 		return object instanceof Subject &&
 		       this.toString().equals(object.toString());
+	}
+
+
+	/**
+	 * Parses a subject identifier from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The subject identifier.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
+	 */
+	public static Subject parse(final String s)
+		throws ParseException {
+		try {
+			return new Subject(s);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
 	}
 }

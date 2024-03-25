@@ -67,7 +67,7 @@ public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
                         new IdentifierWithOptionalURIRepresentation((URI)null);
                         fail();
                 } catch (NullPointerException e) {
-                        assertNull(e.getMessage());
+                        assertNotNull(e.getMessage());
                 }
         }
 
@@ -78,7 +78,7 @@ public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
                         new IdentifierWithOptionalURIRepresentation((String)null);
                         fail();
                 } catch (IllegalArgumentException e) {
-                        assertEquals("The value must not be null or empty string", e.getMessage());
+                        assertEquals("The value must not be null or blank", e.getMessage());
                 }
         }
 }

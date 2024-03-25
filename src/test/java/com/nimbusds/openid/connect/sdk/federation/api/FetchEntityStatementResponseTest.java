@@ -34,7 +34,7 @@ public class FetchEntityStatementResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
 		response = FetchEntityStatementResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(signedStmt.getSignedStatement().serialize(), response.getEntityStatement().getSignedStatement().serialize());
+		assertEquals(signedStmt.getSignedJWT().serialize(), response.getEntityStatement().getSignedJWT().serialize());
 	}
 	
 	

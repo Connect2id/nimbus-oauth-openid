@@ -44,7 +44,7 @@ public class NameTest extends TestCase {
 			new Name(null);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or empty string", e.getMessage());
+			assertEquals("The value must not be null or blank", e.getMessage());
 		}
 	}
 }

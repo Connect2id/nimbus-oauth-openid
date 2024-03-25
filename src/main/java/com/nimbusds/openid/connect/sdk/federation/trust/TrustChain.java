@@ -125,7 +125,7 @@ public final class TrustChain {
 		if (leaf == null) {
 			throw new IllegalArgumentException("The leaf entity configuration must not be null");
 		}
-		if (! leaf.getClaimsSet().isSelfStatement()) {
+		if (! leaf.getClaimsSet().isEntityConfiguration()) {
 			throw new IllegalArgumentException("The leaf entity configuration must be a self-statement");
 		}
 		this.leaf = leaf;
@@ -139,7 +139,7 @@ public final class TrustChain {
 		// optional trust anchor config checks
 		this.trustAnchor = trustAnchor;
 		
-		if (trustAnchor != null && ! trustAnchor.getClaimsSet().isSelfStatement()) {
+		if (trustAnchor != null && ! trustAnchor.getClaimsSet().isEntityConfiguration()) {
 			throw new IllegalArgumentException("The trust anchor entity configuration must be a self-statement");
 		}
 		
@@ -267,7 +267,7 @@ public final class TrustChain {
 		MetadataPolicy combined = it.next();
 		while (it.hasNext()) {
 			MetadataPolicy subordinatePolicy = it.next();
-			combined = combined.combineSubordinate(subordinatePolicy);
+			combined = combined.mergeSubordinate(subordinatePolicy);
 		}
 
 		return combined;
@@ -373,7 +373,7 @@ public final class TrustChain {
 		
 		Base64URL signingJWKThumbprint;
 		try {
-			signingJWKThumbprint = leaf.verifySignatureOfSelfStatement();
+			signingJWKThumbprint = leaf.verifySignatureOfEntityConfiguration();
 		} catch (BadJOSEException e) {
 			throw new BadJOSEException("Invalid leaf entity configuration: " + e.getMessage(), e);
 		}
@@ -408,7 +408,7 @@ public final class TrustChain {
 			}
 			
 			try {
-				trustAnchor.verifySignatureOfSelfStatement();
+				trustAnchor.verifySignatureOfEntityConfiguration();
 			} catch (BadJOSEException e) {
 				throw new BadJOSEException("Invalid trust anchor entity configuration: " + e.getMessage(), e);
 			}
@@ -444,12 +444,12 @@ public final class TrustChain {
 	public List<SignedJWT> toJWTs() {
 	
 		List<SignedJWT> out = new LinkedList<>();
-		out.add(leaf.getSignedStatement());
+		out.add(leaf.getSignedJWT());
 		for (EntityStatement s: superiors) {
-			out.add(s.getSignedStatement());
+			out.add(s.getSignedJWT());
 		}
 		if (trustAnchor != null) {
-			out.add(trustAnchor.getSignedStatement());
+			out.add(trustAnchor.getSignedJWT());
 		}
 		return out;
 	}
@@ -505,7 +505,7 @@ public final class TrustChain {
 				} catch (ParseException e) {
 					throw new ParseException("Invalid superior entity statement: " + e.getMessage(), e);
 				}
-				if (! statement.getClaimsSet().isSelfStatement()) {
+				if (! statement.getClaimsSet().isEntityConfiguration()) {
 					superiors.add(statement);
 				} else {
 					trustAnchor = statement; // assume optional TA config

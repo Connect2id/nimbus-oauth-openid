@@ -110,28 +110,6 @@ public class EntityStatementTest extends TestCase {
 	}
 	
 	
-	public static EntityStatementClaimsSet createOPAboutRPEntityStatementClaimsSet() {
-		
-		Date now = new Date();
-		long nowTS = DateUtils.toSecondsSinceEpoch(now);
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-		
-		Issuer iss = OP_METADATA.getIssuer();
-		Subject sub = new Subject("https://rp.example.com");
-		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://federation.example.com"));
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			null);
-		stmt.setAuthorityHints(authorityHints);
-		return stmt;
-	}
-	
-	
 	public void testTypeConstant() {
 		
 		assertEquals(new JOSEObjectType("entity-statement+jwt"), EntityStatement.JOSE_OBJECT_TYPE);
@@ -148,13 +126,13 @@ public class EntityStatementTest extends TestCase {
 		assertEquals(OP_METADATA.getIssuer().getValue(), entityStatement.getEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), entityStatement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
-		JWSHeader jwsHeader = entityStatement.getSignedStatement().getHeader();
+		JWSHeader jwsHeader = entityStatement.getSignedJWT().getHeader();
 		assertEquals(JWSAlgorithm.RS256, jwsHeader.getAlgorithm());
 		assertEquals(EntityStatement.JOSE_OBJECT_TYPE, jwsHeader.getType());
 		assertEquals(RSA_JWK.getKeyID(), jwsHeader.getKeyID());
 		assertEquals(3,  jwsHeader.toJSONObject().size());
 		
-		SignedJWT signedJWT = entityStatement.getSignedStatement();
+		SignedJWT signedJWT = entityStatement.getSignedJWT();
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
 		assertTrue(signedJWT.verify(new RSASSAVerifier(RSA_JWK.toRSAPublicKey())));
 		
@@ -163,7 +141,7 @@ public class EntityStatementTest extends TestCase {
 		assertEquals(OP_METADATA.getIssuer().getValue(), entityStatement.getEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), entityStatement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
-		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignatureOfSelfStatement());
+		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignatureOfEntityConfiguration());
 		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignature(SIMPLE_JWK_SET));
 	}
 	
@@ -177,13 +155,13 @@ public class EntityStatementTest extends TestCase {
 		assertEquals(OP_METADATA.getIssuer().getValue(), entityStatement.getEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), entityStatement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
-		JWSHeader jwsHeader = entityStatement.getSignedStatement().getHeader();
+		JWSHeader jwsHeader = entityStatement.getSignedJWT().getHeader();
 		assertEquals(JWSAlgorithm.RS512, jwsHeader.getAlgorithm());
 		assertEquals(EntityStatement.JOSE_OBJECT_TYPE, jwsHeader.getType());
 		assertEquals(RSA_JWK.getKeyID(), jwsHeader.getKeyID());
 		assertEquals(3,  jwsHeader.toJSONObject().size());
 		
-		SignedJWT signedJWT = entityStatement.getSignedStatement();
+		SignedJWT signedJWT = entityStatement.getSignedJWT();
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
 		assertTrue(signedJWT.verify(new RSASSAVerifier(RSA_JWK.toRSAPublicKey())));
 		
@@ -192,32 +170,8 @@ public class EntityStatementTest extends TestCase {
 		assertEquals(OP_METADATA.getIssuer().getValue(), entityStatement.getEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), entityStatement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
-		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignatureOfSelfStatement());
+		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignatureOfEntityConfiguration());
 		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignature(SIMPLE_JWK_SET));
-	}
-	
-	
-	public void testLifeCycle_OPAboutRP() throws Exception {
-		
-		EntityStatementClaimsSet claimsSet = createOPAboutRPEntityStatementClaimsSet();
-		
-		OIDCClientMetadata origMetadata = new OIDCClientMetadata();
-		origMetadata.setRedirectionURI(URI.create("https://rp.example.com/cb"));
-		
-		claimsSet.setRPMetadata(origMetadata);
-		
-		OIDCClientMetadata registeredMetadata = new OIDCClientMetadata(origMetadata);
-		registeredMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(
-			new ClientID("123"),
-			claimsSet.getIssueTime(),
-			registeredMetadata,
-			null);
-
-		claimsSet.setRPMetadata(clientInfo.getOIDCMetadata()); // TODO
-		
-		EntityStatement registrationStatement = EntityStatement.sign(claimsSet, RSA_JWK);
-		assertEquals(RSA_JWK_THUMBPRINT, registrationStatement.verifySignature(SIMPLE_JWK_SET));
 	}
 	
 	
@@ -239,7 +193,7 @@ public class EntityStatementTest extends TestCase {
 		EntityStatement entityStatement = EntityStatement.sign(claimsSet, RSA_JWK);
 		
 		try {
-			EntityStatement.parse(entityStatement.getSignedStatement()).verifySignatureOfSelfStatement();
+			EntityStatement.parse(entityStatement.getSignedJWT()).verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("Expired JWT", e.getMessage());
@@ -258,7 +212,7 @@ public class EntityStatementTest extends TestCase {
 		signedJWT.sign(new RSASSASigner(RSA_JWK));
 		
 		try {
-			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfSelfStatement();
+			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid or missing JWT typ (type) header", e.getMessage());
@@ -277,7 +231,7 @@ public class EntityStatementTest extends TestCase {
 		signedJWT.sign(new RSASSASigner(RSA_JWK));
 		
 		try {
-			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfSelfStatement();
+			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid or missing JWT typ (type) header", e.getMessage());
@@ -300,7 +254,7 @@ public class EntityStatementTest extends TestCase {
 		signedJWT.sign(new RSASSASigner(rsaJWK));
 		
 		try {
-			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfSelfStatement();
+			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
@@ -323,7 +277,7 @@ public class EntityStatementTest extends TestCase {
 		signedJWT.sign(new RSASSASigner(rsaJWK)); // sign with non-registered key
 		
 		try {
-			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfSelfStatement();
+			EntityStatement.parse(signedJWT.serialize()).verifySignatureOfEntityConfiguration();
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());

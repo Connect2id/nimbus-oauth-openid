@@ -18,6 +18,7 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import net.jcip.annotations.Immutable;
 
@@ -47,5 +48,24 @@ public final class OperatorName extends Identifier {
 		
 		return object instanceof OperatorName &&
 			this.toString().equals(object.toString());
+	}
+
+
+	/**
+	 * Parses an operator name from the specified string.
+	 *
+	 * @param value The string value. Must not be {@code null}.
+	 *
+	 * @return The operator name.
+	 *
+	 * @throws ParseException If parsing failed.
+	 */
+	public static OperatorName parse(final String value)
+		throws ParseException {
+		try {
+			return new OperatorName(value);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
 	}
 }

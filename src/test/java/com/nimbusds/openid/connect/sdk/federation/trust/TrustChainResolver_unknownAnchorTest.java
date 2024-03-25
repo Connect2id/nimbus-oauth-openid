@@ -105,7 +105,9 @@ public class TrustChainResolver_unknownAnchorTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
-			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(new FederationEntityMetadata(ANCHOR_FEDERATION_API_URI));
+			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
+			federationEntityMetadata.setFederationFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
+			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
 			
 			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 			

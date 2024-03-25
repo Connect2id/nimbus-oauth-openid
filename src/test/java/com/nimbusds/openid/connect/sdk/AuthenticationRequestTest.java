@@ -2692,10 +2692,10 @@ public class AuthenticationRequestTest extends TestCase {
 	// OIDC Federation 1.0
 	static TrustChain createSampleTrustChain() throws JOSEException {
 		
-		EntityStatementClaimsSet leafClaims = TrustChainTest.createOPSelfStatementClaimsSet(TrustChainTest.ANCHOR_ENTITY_ID);
+		EntityStatementClaimsSet leafClaims = TrustChainTest.createOPSelfStatementClaimsSet();
 		EntityStatement leafStmt = EntityStatement.sign(leafClaims, TrustChainTest.OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = TrustChainTest.createOPStatementClaimsSet(new Issuer(TrustChainTest.ANCHOR_ENTITY_ID.getValue()), TrustChainTest.ANCHOR_ENTITY_ID);
+		EntityStatementClaimsSet anchorClaimsAboutLeaf = TrustChainTest.createOPStatementClaimsSet(new Issuer(TrustChainTest.ANCHOR_ENTITY_ID.getValue()));
 		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, TrustChainTest.ANCHOR_RSA_JWK);
 		
 		List<EntityStatement> superiorStatements = Collections.singletonList(anchorStmtAboutLeaf);

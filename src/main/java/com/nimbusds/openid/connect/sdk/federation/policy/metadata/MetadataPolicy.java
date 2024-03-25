@@ -21,8 +21,8 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
@@ -209,17 +209,16 @@ public final class MetadataPolicy implements JSONAware {
 	
 	
 	/**
-	 * Combines this metadata policy with another from a subordinate
-	 * entity.
+	 * Merges the specified subordinate metadata policy into this one.
 	 *
 	 * @param other The metadata policy of the subordinate entity. Must not
 	 *              be {@code null}.
 	 *
-	 * @return The new combined metadata policy.
+	 * @return The new merged metadata policy.
 	 *
 	 * @throws PolicyViolationException On a metadata policy violation.
 	 */
-	public MetadataPolicy combineSubordinate(final MetadataPolicy other)
+	public MetadataPolicy mergeSubordinate(final MetadataPolicy other)
 		throws PolicyViolationException {
 
 		Map<String, MetadataParameterPolicy> combined = new LinkedHashMap<>();
@@ -263,7 +262,7 @@ public final class MetadataPolicy implements JSONAware {
 	 *
 	 * @param policyObject The metadata policy JSON object. Must not be
 	 *                     {@code null}.
-	 * @param critical     Critical non-standard operators, empty list or
+	 * @param critical     Critical non-standard operators, empty set or
 	 *                     {@code null} if none.
 	 *
 	 * @return The metadata policy.
@@ -272,7 +271,7 @@ public final class MetadataPolicy implements JSONAware {
 	 * @throws PolicyViolationException On a policy violation.
 	 */
 	public static MetadataPolicy parse(final JSONObject policyObject,
-					   final List<OperatorName> critical)
+					   final Set<OperatorName> critical)
 		throws ParseException, PolicyViolationException {
 		
 		return parse(policyObject, critical, StandardOperators.INSTANCE);
@@ -286,7 +285,7 @@ public final class MetadataPolicy implements JSONAware {
 	 *
 	 * @param policyObject   The metadata policy JSON object. Must not be
 	 *                       {@code null}.
-	 * @param critical       Critical non-standard operators, empty list or
+	 * @param critical       Critical non-standard operators, empty set or
 	 *                       {@code null} if none.
 	 * @param operatorSchema The policy operator schema. Must not be
 	 *                       {@code null}.
@@ -297,7 +296,7 @@ public final class MetadataPolicy implements JSONAware {
 	 * @throws PolicyViolationException On a policy violation.
 	 */
 	public static MetadataPolicy parse(final JSONObject policyObject,
-					   final List<OperatorName> critical,
+					   final Set<OperatorName> critical,
 					   final OperatorSchema operatorSchema)
 		throws ParseException, PolicyViolationException {
 
@@ -328,8 +327,8 @@ public final class MetadataPolicy implements JSONAware {
 	 *
 	 * @param policyObjectString The metadata policy JSON object string.
 	 *                           Must not be {@code null}.
-	 * @param critical           Critical non-standard operators, empty
-	 *                           list or {@code null} if none.
+	 * @param critical           Critical non-standard operators, empty set
+	 *                           or {@code null} if none.
 	 *
 	 * @return The metadata policy.
 	 *
@@ -337,7 +336,7 @@ public final class MetadataPolicy implements JSONAware {
 	 * @throws PolicyViolationException On a policy violation.
 	 */
 	public static MetadataPolicy parse(final String policyObjectString,
-					   final List<OperatorName> critical)
+					   final Set<OperatorName> critical)
 		throws ParseException, PolicyViolationException {
 		
 		return parse(policyObjectString, critical, StandardOperators.INSTANCE);
@@ -351,8 +350,8 @@ public final class MetadataPolicy implements JSONAware {
 	 *
 	 * @param policyObjectString The metadata policy JSON object string.
 	 *                           Must not be {@code null}.
-	 * @param critical           Critical non-standard operators, empty
-	 *                           list or {@code null} if none.
+	 * @param critical           Critical non-standard operators, empty set
+	 *                           or {@code null} if none.
 	 * @param operatorSchema     The policy operator schema. Must not be
 	 *                           {@code null}.
 	 *
@@ -362,7 +361,7 @@ public final class MetadataPolicy implements JSONAware {
 	 * @throws PolicyViolationException On a policy violation.
 	 */
 	public static MetadataPolicy parse(final String policyObjectString,
-					   final List<OperatorName> critical,
+					   final Set<OperatorName> critical,
 					   final OperatorSchema operatorSchema)
 		throws ParseException, PolicyViolationException {
 		

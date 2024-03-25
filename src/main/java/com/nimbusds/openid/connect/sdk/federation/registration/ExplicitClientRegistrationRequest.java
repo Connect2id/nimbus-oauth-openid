@@ -18,8 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.registration;
 
 
-import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.AbstractRequest;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.SerializeException;
@@ -32,12 +30,13 @@ import java.net.URI;
 
 
 /**
- * Explicit client registration request for a federation entity.
+ * Explicit client registration request for an OpenID relying party or OAuth
+ * 2.0 client federation entity.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0, section 9.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -85,8 +84,8 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 		}
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JOSE);
-		httpRequest.setBody(getEntityStatement().getSignedStatement().serialize());
+		httpRequest.setEntityContentType(EntityStatement.CONTENT_TYPE);
+		httpRequest.setBody(getEntityStatement().getSignedJWT().serialize());
 		return httpRequest;
 	}
 	
@@ -108,20 +107,13 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 		// Only HTTP POST accepted
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
-		httpRequest.ensureEntityContentType(ContentType.APPLICATION_JOSE);
+		httpRequest.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
 		
 		String jwtString = httpRequest.getBody();
 		if (StringUtils.isBlank(jwtString)) {
 			throw new ParseException("Missing entity body");
 		}
 		
-		SignedJWT signedJWT;
-		try {
-			signedJWT = SignedJWT.parse(jwtString);
-		} catch (java.text.ParseException e) {
-			throw new ParseException("Invalid entity statement: " + e.getMessage(), e);
-		}
-		
-		return new ExplicitClientRegistrationRequest(uri, EntityStatement.parse(signedJWT));
+		return new ExplicitClientRegistrationRequest(uri, EntityStatement.parse(jwtString));
 	}
 }

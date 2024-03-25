@@ -18,26 +18,32 @@
 package com.nimbusds.openid.connect.sdk.federation.entities;
 
 
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerMetadata;
 import com.nimbusds.oauth2.sdk.client.ClientMetadata;
+import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.connect.sdk.claims.CommonClaimsSet;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMark;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkIssuerMetadata;
+import com.nimbusds.openid.connect.sdk.federation.utils.ClaimsSetValidator;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 
 
 /**
- * Common federation claims set.
+ * Common claims set for use in OpenID Federation 1.0 JWTs.
  */
 public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	
@@ -77,36 +83,17 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	protected CommonFederationClaimsSet(final JSONObject jsonObject) {
 		super(jsonObject);
 	}
-	
-	
+
+
 	/**
-	 * Validates this claims set for having all minimum required claims.
+	 * Validates this claims set.
 	 *
-	 * @throws ParseException If the validation failed and a required claim
-	 *                        is missing.
+	 * @throws ParseException If the claims set is invalid.
 	 */
-	protected void validateRequiredClaimsPresence()
+	protected void validate()
 		throws ParseException {
-		
-		if (getIssuer() == null) {
-			throw new ParseException("Missing iss (issuer) claim");
-		}
-		
-		EntityID.parse(getIssuer()); // ensure URI
-		
-		if (getSubject() == null) {
-			throw new ParseException("Missing sub (subject) claim");
-		}
-		
-		EntityID.parse(getSubject()); // ensure URI
-		
-		if (getIssueTime() == null) {
-			throw new ParseException("Missing iat (issued-at) claim");
-		}
-		
-		if (getExpirationTime() == null) {
-			throw new ParseException("Missing exp (expiration) claim");
-		}
+
+		ClaimsSetValidator.validate(this);
 	}
 	
 	
@@ -148,11 +135,11 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	
 	
 	/**
-	 * Gets the metadata for the specified entity type. Use a typed getter,
-	 * such as {@link #getRPMetadata}, when available. Corresponds to the
-	 * {@code metadata} claim.
+	 * Gets the metadata for the specified entity type ID. Use a typed
+	 * getter, such as {@link #getRPMetadata}, when available. Corresponds
+	 * to the {@code metadata} claim.
 	 *
-	 * @param type The entity type. Must not be {@code null}.
+	 * @param type The entity type ID. Must not be {@code null}.
 	 *
 	 * @return The metadata, {@code null} if not specified or if parsing
 	 *         failed.
@@ -174,27 +161,83 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 
 
 	/**
-	 * Sets the metadata for the specified entity type. Use a typed setter,
-	 * such as {@link #setRPMetadata}, when available. Corresponds to the
-	 * {@code metadata} claim.
+	 * Sets the metadata for the specified entity type ID. Use a typed
+	 * setter, such as {@link #setRPMetadata}, when available. Corresponds
+	 * to the {@code metadata} claim.
 	 *
-	 * @param type     The type. Must not be {@code null}.
+	 * @param type     The type ID. Must not be {@code null}.
 	 * @param metadata The metadata, {@code null} if not specified.
 	 */
 	public void setMetadata(final EntityType type, final JSONObject metadata) {
 
-		JSONObject o = getJSONObjectClaim(METADATA_CLAIM_NAME);
+		JSONObject metadataJSONObject = getJSONObjectClaim(METADATA_CLAIM_NAME);
 
-		if (o == null) {
+		if (metadataJSONObject == null) {
 			if (metadata == null) {
 				return; // nothing to clear
 			}
-			o = new JSONObject();
+			metadataJSONObject = new JSONObject();
 		}
 
-		o.put(type.getValue(), metadata);
+		if (metadata != null) {
+			metadataJSONObject.put(type.getValue(), metadata);
+		} else {
+			metadataJSONObject.remove(type.getValue());
+		}
 
-		setClaim(METADATA_CLAIM_NAME, o);
+		setClaim(METADATA_CLAIM_NAME, metadataJSONObject);
+	}
+
+
+	/**
+	 * Returns {@code true} if a metadata field is present. Corresponds to
+	 * the {@code metadata} claim.
+	 *
+	 * @return {@code true} if a metadata field is present, else
+	 *         {@code false}.
+	 */
+	public boolean hasMetadata() {
+
+		JSONObject metadataObject = getJSONObjectClaim(METADATA_CLAIM_NAME);
+
+		return ! MapUtils.isEmpty(metadataObject);
+	}
+
+
+	/**
+	 * Gets the federation entity metadata if present for this entity.
+	 * Corresponds to the {@code metadata.federation_entity} claim.
+	 *
+	 * @return The federation entity metadata, {@code null} if not
+	 *         specified or if parsing failed.
+	 */
+	public FederationEntityMetadata getFederationEntityMetadata() {
+
+		JSONObject o = getMetadata(EntityType.FEDERATION_ENTITY);
+
+		if (o == null) {
+			return null;
+		}
+
+		try {
+			return FederationEntityMetadata.parse(o);
+		} catch (ParseException e) {
+			return null;
+		}
+	}
+
+
+	/**
+	 * Sets the federation entity metadata if present for this entity.
+	 * Corresponds to the {@code metadata.federation_entity} claim.
+	 *
+	 * @param entityMetadata The federation entity metadata, {@code null}
+	 *                       if not specified.
+	 */
+	public void setFederationEntityMetadata(final FederationEntityMetadata entityMetadata) {
+
+		JSONObject o = entityMetadata != null ? entityMetadata.toJSONObject() : null;
+		setMetadata(EntityType.FEDERATION_ENTITY, o);
 	}
 	
 	
@@ -238,6 +281,11 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	 * Gets the OpenID provider metadata if present for this entity.
 	 * Corresponds to the {@code metadata.openid_provider} claim.
 	 *
+	 * <p>Note, subordinate statements may contain partial metadata. In
+	 * such cases the parsing of the OpenID provider metadata into a
+	 * complete object representation may fail, use the generic
+	 * {@link #getMetadata(EntityType)}.
+	 *
 	 * @return The OP metadata, {@code null} if not specified or if parsing
 	 * 	   failed.
 	 */
@@ -260,6 +308,10 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	/**
 	 * Gets the OpenID provider metadata if present for this entity.
 	 * Corresponds to the {@code metadata.openid_provider} claim.
+	 *
+	 * <p>Note, subordinate statements may contain partial metadata. In
+	 * such cases the generic {@link #setMetadata(EntityType, JSONObject)}
+	 * may be more appropriate.
 	 *
 	 * @param opMetadata The OP metadata, {@code null} if not specified.
 	 */
@@ -312,6 +364,11 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	 * entity. Corresponds to the
 	 * {@code metadata.oauth_authorization_server} claim.
 	 *
+	 * <p>Note, subordinate statements may contain partial metadata. In
+	 * such cases the parsing of the OAuth 2.0 authorisation server
+	 * metadata into a complete object representation may fail, use the
+	 * generic {@link #getMetadata(EntityType)}.
+	 *
 	 * @return The AS metadata, {@code null} if not specified or if parsing
 	 * 	   failed.
 	 */
@@ -336,6 +393,10 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	 * entity. Corresponds to the
 	 * {@code metadata.oauth_authorization_server} claim.
 	 *
+	 * <p>Note, subordinate statements may contain partial metadata. In
+	 * such cases the generic {@link #setMetadata(EntityType, JSONObject)}
+	 * may be more appropriate.
+	 *
 	 * @param asMetadata The AS metadata, {@code null} if not specified.
 	 */
 	public void setASMetadata(final AuthorizationServerMetadata asMetadata) {
@@ -346,116 +407,137 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	
 	
 	/**
-	 * Gets the federation entity metadata if present for this entity.
-	 * Corresponds to the {@code metadata.federation_entity} claim.
-	 *
-	 * @return The federation entity metadata, {@code null} if not
-	 *         specified or if parsing failed.
-	 */
-	public FederationEntityMetadata getFederationEntityMetadata() {
-		
-		JSONObject o = getMetadata(EntityType.FEDERATION_ENTITY);
-		
-		if (o == null) {
-			return null;
-		}
-		
-		try {
-			return FederationEntityMetadata.parse(o);
-		} catch (ParseException e) {
-			return null;
-		}
-	}
-
-
-	/**
-	 * Sets the federation entity metadata if present for this entity.
-	 * Corresponds to the {@code metadata.federation_entity} claim.
-	 *
-	 * @param entityMetadata The federation entity metadata, {@code null}
-	 *                       if not specified.
-	 */
-	public void setFederationEntityMetadata(final FederationEntityMetadata entityMetadata) {
-
-		JSONObject o = entityMetadata != null ? entityMetadata.toJSONObject() : null;
-		setMetadata(EntityType.FEDERATION_ENTITY, o);
-	}
-	
-	
-	/**
-	 * Gets the trust mark issuer metadata if present for this entity.
-	 * Corresponds to the {@code metadata.trust_mark_issuer} claim.
-	 *
-	 * @return The trust mark issuer metadata, {@code null} if not
-	 *         specified or if parsing failed.
-	 */
-	@Deprecated
-	public TrustMarkIssuerMetadata getTrustMarkIssuerMetadata() {
-		
-		JSONObject o = getMetadata(EntityType.TRUST_MARK_ISSUER);
-		
-		if (o == null) {
-			return null;
-		}
-		
-		try {
-			return TrustMarkIssuerMetadata.parse(o);
-		} catch (ParseException e) {
-			return null;
-		}
-	}
-	
-	
-	/**
 	 * Gets the trust marks. Corresponds to the {@code trust_marks} claim.
+	 * Illegal trust mark entries are skipped.
 	 *
 	 * @return The trust marks, {@code null} if not specified or parsing
 	 *         failed.
 	 */
 	public List<TrustMarkEntry> getTrustMarks() {
 		
-		JSONArray array = getJSONArrayClaim(TRUST_MARKS_CLAIM_NAME);
+		List<JSONObject> jsonObjects = getTrustMarksJSONObjects();
+
+		if (jsonObjects == null) {
+			return null;
+		}
 		
+		List<TrustMarkEntry> trustMarkEntries = new LinkedList<>();
+		
+		for (JSONObject o: jsonObjects) {
+			TrustMarkEntry entry;
+			try {
+				entry = TrustMarkEntry.parse(o);
+			} catch (ParseException e) {
+				continue; // skip invalid entry
+			}
+			trustMarkEntries.add(entry);
+		}
+		
+		return trustMarkEntries;
+	}
+
+
+	/**
+	 * Gets the trust mark IDs. The IDs are obtained from the
+	 * {@code trust_marks} claim.
+	 *
+	 * @return The trust mark IDs, empty list if none found.
+	 */
+	public List<Identifier> getTrustMarkIDs() {
+
+		List<JSONObject> jsonObjects = getTrustMarksJSONObjects();
+
+		if (jsonObjects == null) {
+			return Collections.emptyList();
+		}
+
+		List<Identifier> ids = new LinkedList<>();
+		for (JSONObject o: jsonObjects) {
+			try {
+				String idString = JSONObjectUtils.getString(o, TrustMarkClaimsSet.ID_CLAIM_NAME);
+				ids.add(Identifier.parse(idString));
+			} catch (ParseException e) {
+				// skip
+			}
+		}
+		return Collections.unmodifiableList(ids);
+	}
+
+
+	/**
+	 * Gets a trust mark with the specified ID. The trust mark is searched
+	 * for in the {@code trust_marks} claims.
+	 *
+	 * @param id The trust mark ID. Must not be {@code null}.
+	 *
+	 * @return The trust mark, {@code null} if not found or parsing failed.
+	 */
+	public TrustMark getTrustMarkByID(final Identifier id) {
+
+		List<JSONObject> jsonObjects = getTrustMarksJSONObjects();
+
+		if (jsonObjects == null) {
+			return null;
+		}
+
+		for (JSONObject o: jsonObjects) {
+			if (o != null && id.getValue().equals(o.get(TrustMarkClaimsSet.ID_CLAIM_NAME))) {
+				TrustMarkEntry entry;
+				try {
+					entry = TrustMarkEntry.parse(o);
+				} catch (ParseException e) {
+					return null;
+				}
+				if (!id.equals(entry.getID())) {
+					return null; // IDs don't match
+				}
+				return entry.getTrustMark();
+			}
+		}
+		return null;
+	}
+
+
+	private List<JSONObject> getTrustMarksJSONObjects() {
+
+		JSONArray array = getJSONArrayClaim(TRUST_MARKS_CLAIM_NAME);
+
 		if (array == null) {
 			return null;
 		}
-		
-		List<JSONObject> jsonObjects;
 		try {
-			jsonObjects = JSONArrayUtils.toJSONObjectList(array);
+			return JSONArrayUtils.toJSONObjectList(array);
 		} catch (ParseException e) {
 			return null;
 		}
-		
-		List<TrustMarkEntry> marks = new LinkedList<>();
-		
-		for (JSONObject o: jsonObjects) {
-			try {
-				marks.add(TrustMarkEntry.parse(o));
-			} catch (ParseException e) {
-				return null;
-			}
-		}
-		
-		return marks;
 	}
 	
 	
 	/**
 	 * Sets the trust marks. Corresponds to the {@code trust_marks} claim.
 	 *
-	 * @param marks The trust marks, {@code null} if not specified.
+	 * @param trustMarks The trust marks, {@code null} if not specified.
 	 */
-	public void setTrustMarks(final List<TrustMarkEntry> marks) {
+	public void setTrustMarks(final List<TrustMarkEntry> trustMarks) {
 		
-		if (marks != null) {
+		if (trustMarks != null) {
 			JSONArray array = new JSONArray();
-			for (TrustMarkEntry en: marks) {
+			for (TrustMarkEntry en: trustMarks) {
 				array.add(en.toJSONObject());
 			}
 			setClaim(TRUST_MARKS_CLAIM_NAME, array);
 		} else {
 			setClaim(TRUST_MARKS_CLAIM_NAME, null);
 		}
+	}
+
+
+	@Override
+	public JWTClaimsSet toJWTClaimsSet()
+		throws ParseException {
+
+		validate();
+
+		return super.toJWTClaimsSet();
 	}
 }

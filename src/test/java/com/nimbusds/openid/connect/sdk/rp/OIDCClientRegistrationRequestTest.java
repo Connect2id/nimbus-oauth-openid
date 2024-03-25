@@ -167,10 +167,12 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 		assertEquals(JWEAlgorithm.RSA1_5, metadata.getUserInfoJWEAlg());
 		assertEquals(EncryptionMethod.A128CBC_HS256, metadata.getUserInfoJWEEnc());
 		
-		List<String> contacts = metadata.getEmailContacts();
+		List<String> contacts = metadata.getContacts();
 		assertTrue(contacts.contains("ve7jtb@example.org"));
 		assertTrue(contacts.contains("mary@example.org"));
 		assertEquals(2, contacts.size());
+
+		assertEquals(contacts, metadata.getEmailContacts());
 		
 		Set<URI> requestObjectURIs = metadata.getRequestObjectURIs();
 		assertTrue(requestObjectURIs.contains(new URI("https://client.example.org/rf.txt#qpXaRLh_n93TTR9F252ValdatUQvQiJi5BDub2BeznA")));

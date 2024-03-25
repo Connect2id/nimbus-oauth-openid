@@ -18,24 +18,17 @@
 package com.nimbusds.openid.connect.sdk.federation.trust.marks;
 
 
-import java.util.UUID;
-
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.RSASSASigner;
-import com.nimbusds.jose.crypto.RSASSAVerifier;
-import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
-import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.util.UUID;
 
 
 public class TrustMarkEntryTest extends TestCase {
@@ -43,19 +36,18 @@ public class TrustMarkEntryTest extends TestCase {
 
 	public void testConstructor() throws JOSEException, ParseException {
 		
-		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
+		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
 			new Identifier("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
+
+		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).generate());
 		
-		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
-		tm.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
+		TrustMarkEntry entry = new TrustMarkEntry(tm);
 		
-		TrustMarkEntry entry = new TrustMarkEntry(trustMarkClaimsSet.getID(), tm);
-		
-		assertEquals(trustMarkClaimsSet.getID(), entry.getID());
-		assertEquals(trustMarkClaimsSet.getID(), entry.getKey());
+		assertEquals(claimsSet.getID(), entry.getID());
+		assertEquals(claimsSet.getID(), entry.getKey());
 		
 		assertEquals(tm, entry.getTrustMark());
 		assertEquals(tm, entry.getValue());
@@ -68,82 +60,46 @@ public class TrustMarkEntryTest extends TestCase {
 		}
 		
 		JSONObject jsonObject = entry.toJSONObject();
-		assertEquals(trustMarkClaimsSet.getID().getValue(), jsonObject.get("id"));
-		assertEquals(tm.serialize(), jsonObject.get("trust_mark"));
+		assertEquals(claimsSet.getID().getValue(), jsonObject.get("id"));
+		assertEquals(tm.getSignedJWT().serialize(), jsonObject.get("trust_mark"));
 		assertEquals(2, jsonObject.size());
 		
 		entry = TrustMarkEntry.parse(jsonObject);
 		
-		assertEquals(trustMarkClaimsSet.getID(), entry.getID());
-		assertEquals(tm.serialize(), entry.getTrustMark().serialize());
+		assertEquals(claimsSet.getID(), entry.getID());
+		assertEquals(tm.getSignedJWT().serialize(), entry.getTrustMark().getSignedJWT().serialize());
 	}
-	
-	
-	public void testConstructor_nullID() throws JOSEException, ParseException {
-		
-		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
+
+
+	public void testParse_id_and_tmID_doNotMatch() throws JOSEException {
+
+		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
 			new Identifier("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
-		
-		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
-		tm.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
-		
+
+		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).generate());
+
+		JSONObject jsonObject = tm.toEntry().toJSONObject();
+		jsonObject.put("id", UUID.randomUUID().toString()); // change ID
+
 		try {
-			new TrustMarkEntry(null, tm);
+			TrustMarkEntry.parse(jsonObject);
 			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
+		} catch (ParseException e) {
+			assertEquals("The id must must match the trust mark id", e.getMessage());
 		}
 	}
 	
 	
 	public void testConstructor_nullTrustMark() {
 		try {
-			new TrustMarkEntry(new Identifier("tm-1"), null);
+			new TrustMarkEntry(null);
 			fail();
 		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
+			assertEquals("The trust mark must not be null", e.getMessage());
 		}
-	}
-	
-	
-	public void testConstructor_trustMarkNotSigned() throws ParseException {
-		
-		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
-			new Issuer("https://tm.example.com"),
-			new Subject("https://op.example.com"),
-			new Identifier("tm-1"),
-			DateUtils.fromSecondsSinceEpoch(1000));
-		
-		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
-		
-		try {
-			new TrustMarkEntry(new Identifier("tm-1"), tm);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust mark must be in a signed state", e.getMessage());
-		}
-	}
-	
-	
-	public void testConstructor_trustMarkVerified() throws ParseException, JOSEException {
-		
-		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
-			new Issuer("https://tm.example.com"),
-			new Subject("https://op.example.com"),
-			new Identifier("tm-1"),
-			DateUtils.fromSecondsSinceEpoch(1000));
-		
-		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
-		RSAKey key = new RSAKeyGenerator(2048).generate();
-		tm.sign(new RSASSASigner(key.toRSAPrivateKey()));
-		assertTrue(tm.verify(new RSASSAVerifier(key.toRSAPublicKey())));
-		
-		TrustMarkEntry entry = new TrustMarkEntry(new Identifier("tm-1"), tm);
-		assertEquals(new Identifier("tm-1"), entry.getID());
-		assertEquals(tm, entry.getTrustMark());
 	}
 	
 	
@@ -156,7 +112,8 @@ public class TrustMarkEntryTest extends TestCase {
 			assertEquals("Missing JSON object member with key id", e.getMessage());
 		}
 	}
-	
+
+
 	public void testParse_illegalJWT() {
 		
 		JSONObject o = new JSONObject();
@@ -167,7 +124,7 @@ public class TrustMarkEntryTest extends TestCase {
 			TrustMarkEntry.parse(o);
 			fail();
 		} catch (ParseException e) {
-			assertTrue(e.getMessage().startsWith("Invalid JWS header:"));
+			assertTrue(e.getMessage().startsWith("Invalid trust mark: Invalid JWS header: Invalid JSON:"));
 		}
 	}
 }

@@ -231,7 +231,7 @@ public class MetadataPolicyTest extends TestCase {
 		
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		metadata.setEmailContacts(Collections.singletonList("admin@example.com"));
+		metadata.setContacts(Collections.singletonList("admin@example.com"));
 		metadata.applyDefaults();
 		
 		assertEquals(metadata.toJSONObject(), policy.apply(metadata.toJSONObject()));
@@ -247,7 +247,7 @@ public class MetadataPolicyTest extends TestCase {
 
 		OIDCClientMetadata rpMetadata = new OIDCClientMetadata();
 		rpMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		rpMetadata.setEmailContacts(Collections.singletonList("admin@example.com"));
+		rpMetadata.setContacts(Collections.singletonList("admin@example.com"));
 		rpMetadata.applyDefaults();
 		
 		rpMetadata.setPolicyURI(URI.create("https://example.com/policy.html"));
@@ -299,7 +299,7 @@ public class MetadataPolicyTest extends TestCase {
 		MetadataPolicy orgRpPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
 		assertEquals(JSONObjectUtils.parse(orgRpPolicyJSON), orgRpPolicy.toJSONObject());
 
-		MetadataPolicy combinedPolicy = federationRpPolicy.combineSubordinate(orgRpPolicy);
+		MetadataPolicy mergedPolicy = federationRpPolicy.mergeSubordinate(orgRpPolicy);
 
 		String rpMetadataJSON =
 			"{" +
@@ -334,7 +334,7 @@ public class MetadataPolicyTest extends TestCase {
 
 		JSONObject expectedResolvedRpMetadata = JSONObjectUtils.parse(expectedResolvedRpMetadataJSON);
 
-		assertEquals(expectedResolvedRpMetadata, combinedPolicy.apply(rpMetadata));
+		assertEquals(expectedResolvedRpMetadata, mergedPolicy.apply(rpMetadata));
 	}
 
 
@@ -360,7 +360,7 @@ public class MetadataPolicyTest extends TestCase {
 		MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
 
 		try {
-			federationPolicy.combineSubordinate(orgPolicy);
+			federationPolicy.mergeSubordinate(orgPolicy);
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Illegal subordinate grant_types policy: Illegal default / value operator combination", e.getMessage());
@@ -389,7 +389,7 @@ public class MetadataPolicyTest extends TestCase {
 		MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
 
 		try {
-			federationPolicy.combineSubordinate(orgPolicy);
+			federationPolicy.mergeSubordinate(orgPolicy);
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Illegal subordinate id_token_signed_response_alg policy: Subordinate one_of operator merge resulted in empty intersection", e.getMessage());
@@ -463,9 +463,9 @@ public class MetadataPolicyTest extends TestCase {
 
 		MetadataPolicy orgPolicy = MetadataPolicy.parse(orgPolicyJSON, null);
 
-		MetadataPolicy combinedPolicy = federationPolicy.combineSubordinate(orgPolicy);
+		MetadataPolicy mergedPolicy = federationPolicy.mergeSubordinate(orgPolicy);
 
-		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), combinedPolicy.toJSONObject());
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
 	}
 	
 	
@@ -631,7 +631,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 
-		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		Set<OperatorName> crit = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
 		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
 		
 		String metadataJSON = 
@@ -672,7 +672,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 
-		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		Set<OperatorName> crit = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
 		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
 
 		String metadataJSON =
@@ -727,7 +727,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 
-		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		Set<OperatorName> crit = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
 		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
 
 		String metadataJSON =
@@ -774,7 +774,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 
-		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		Set<OperatorName> crit = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
 		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
 
 		String metadataJSON =
@@ -832,7 +832,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 
-		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		Set<OperatorName> crit = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
 		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
 
 		String metadataJSON =
@@ -885,7 +885,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 
-		List<OperatorName> crit = Arrays.asList(GTEOperator.NAME, LTEOperator.NAME);
+		Set<OperatorName> crit = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
 		MetadataPolicy taPolicy = MetadataPolicy.parse(taPolicyJSON, crit, AdditionalOperators.INSTANCE);
 
 		String metadataJSON =

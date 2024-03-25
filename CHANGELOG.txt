@@ -2400,3 +2400,30 @@ version 11.9.1 (2024-01-06)
 version 11.10 (2024-02-18)
     * Adds OAuth 2.0 Rich Authorization Requests (RAR) (RFC 9396) support to
       CIBARequest.
+
+version 12.0 (2024-03-xx)
+    * Breaking change: Rewrites the entire OpenID Federation 1.0 implementation
+      for the next anticipated Implementers' draft.
+    * Adds static Identifier.parse(String) method that throws a ParseException
+      if the string is null or blank.
+    * Adds static Identifier.parseOptional(String) method that returns null if
+      the string is null or blank.
+    * The static Issuer.parse(String) method is modified to throw a
+      ParseException if the string is null or blank.
+    * Adds static Issuer.parseOptional(String) method that returns null if the
+      string is null or blank.
+    * Adds static Subject.parse(String) method that throws a ParseException if
+      the string is null or blank.
+    * Adds static State.parseOptional(String) method that returns null if
+      the string is null or blank.
+    * The static State.parse(String) method is modified to throw a
+      ParseException if the string is null or blank.
+    * The static ClientAuthenticationMethod.parse(String) is modified to throw
+      a ParseException if the string is null or blank.
+    * The static CodeChallengeMethod.parse is modified to throw a
+      ParseException if the string is null or blank.
+    * Adds CommonClaimsSet.setSubject(Subject) helper method.
+    * Adds CommonClaimsSet.setIssueTime(Subject) helper method.
+    * Adds ClaimsSet.getStringSetClaim(String) helper method.
+    * Adds ClientMetadata.getContacts and setContacts, deprecating the
+      getEmailContacts and setEmailContacts methods.

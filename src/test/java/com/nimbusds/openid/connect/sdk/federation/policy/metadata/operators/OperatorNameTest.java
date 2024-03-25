@@ -18,20 +18,23 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 
 
 public class OperatorNameTest extends TestCase {
 	
 	
-	public void testConstructor() {
+	public void testConstructor() throws ParseException {
 		
-		OperatorName operationName = new OperatorName("subset_of");
-		assertEquals("subset_of", operationName.getValue());
-		assertEquals("subset_of", operationName.toString());
+		OperatorName subsetOf = new OperatorName("subset_of");
+		assertEquals("subset_of", subsetOf.getValue());
+		assertEquals("subset_of", subsetOf.toString());
 		
-		assertEquals(operationName, new OperatorName("subset_of"));
-		assertEquals(operationName.hashCode(), new OperatorName("subset_of").hashCode());
+		assertEquals(subsetOf, new OperatorName("subset_of"));
+		assertEquals(subsetOf.hashCode(), new OperatorName("subset_of").hashCode());
+
+		assertEquals(subsetOf, OperatorName.parse(subsetOf.getValue()));
 	}
 	
 	
@@ -39,5 +42,27 @@ public class OperatorNameTest extends TestCase {
 		
 		assertNotSame(new OperatorName("value"), new OperatorName("VALUE"));
 		assertNotSame(new OperatorName("value").hashCode(), new OperatorName("VALUE").hashCode());
+	}
+
+
+	public void testEmptyOperatorName() {
+
+		try {
+			new OperatorName("");
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
+	}
+
+
+	public void testParseEmptyOperatorName() {
+
+		try {
+			OperatorName.parse("");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
 	}
 }

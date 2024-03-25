@@ -18,12 +18,12 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import java.net.URI;
-import java.net.URISyntaxException;
-
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.Immutable;
 
-import com.nimbusds.oauth2.sdk.util.StringUtils;
+import java.net.URI;
+import java.net.URISyntaxException;
 
 
 /**
@@ -116,7 +116,7 @@ public final class Issuer extends Identifier {
 	 * Creates a new issuer identifier with the specified value.
 	 *
 	 * @param value The issuer identifier value. Must not be {@code null}
-	 *              or empty string.
+	 *              or blank string.
 	 */
 	public Issuer(final String value) {
 
@@ -169,17 +169,34 @@ public final class Issuer extends Identifier {
 	/**
 	 * Parses an issuer from the specified string.
 	 *
-	 * @param s The string to parse, {@code null} or empty if no issuer is
-	 *          specified.
+	 * @param s The string.
 	 *
-	 * @return The issuer, {@code null} if the parsed string was
-	 *         {@code null} or empty.
+	 * @return The issuer.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
 	 */
-	public static Issuer parse(final String s) {
-		
-		if (StringUtils.isBlank(s))
-			return null;
-		
-		return new Issuer(s);
+	public static Issuer parse(final String s)
+		throws ParseException {
+
+		try {
+			return new Issuer(s);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
+	}
+
+
+	/**
+	 * Parses an issuer from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The issuer, {@code null} if the string is {@code null} or
+	 *         blank.
+	 */
+	public static Issuer parseOptional(final String s) {
+
+		return StringUtils.isNotBlank(s) ? new Issuer(s) : null;
 	}
 }

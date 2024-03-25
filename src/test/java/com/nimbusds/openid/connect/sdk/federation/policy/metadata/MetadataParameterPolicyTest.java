@@ -818,7 +818,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 			MetadataParameterPolicy.parse("scope", null, null);
 			fail();
 		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
+			assertNotNull(e.getMessage());
 		}
 	}
 	
@@ -843,10 +843,40 @@ public class MetadataParameterPolicyTest extends TestCase {
 		spec.put("regex", "read_[\\w]+");
 
 		try {
-			MetadataParameterPolicy.parse("scope", spec, Collections.singletonList(new OperatorName("regex")));
+			MetadataParameterPolicy.parse("scope", spec, Collections.singleton(new OperatorName("regex")));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Unsupported critical policy operator: regex", e.getMessage());
+		}
+	}
+
+
+	public void testEmulateSetEquals()
+		throws PolicyViolationException {
+
+		MetadataParameterPolicy grantTypesPolicy = new MetadataParameterPolicy(
+			"grant_types",
+			Arrays.asList(
+				(Operator) SubsetOfOperator.create(Arrays.asList("authorization_code", "refresh_token")),
+				(Operator) SupersetOfOperator.create(Arrays.asList("authorization_code", "refresh_token"))
+			)
+		);
+
+		assertEquals(
+			Arrays.asList("authorization_code", "refresh_token"),
+			grantTypesPolicy.apply(Arrays.asList("authorization_code", "refresh_token"))
+		);
+
+		assertEquals(
+			Arrays.asList("authorization_code", "refresh_token"),
+			grantTypesPolicy.apply(Arrays.asList("authorization_code", "refresh_token", "implicit"))
+		);
+
+		try {
+			grantTypesPolicy.apply(Collections.singletonList("authorization_code"));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid grant_types: Failed superset_of check", e.getMessage());
 		}
 	}
 }

@@ -665,12 +665,38 @@ public class ClientMetadata {
 
 
 	/**
+	 * Gets the administrator contacts for the client. Corresponds to the
+	 * {@code contacts} client metadata field.
+	 *
+	 * @return The administrator contacts, {@code null} if not specified.
+	 */
+	public List<String> getContacts() {
+
+		return contacts;
+	}
+
+
+	/**
+	 * Sets the email contacts for the client. Corresponds to the
+	 * {@code contacts} client metadata field.
+	 *
+	 * @param contacts The administrator contacts, {@code null} if not
+	 *                 specified.
+	 */
+	public void setContacts(final List<String> contacts) {
+
+		this.contacts = contacts;
+	}
+
+
+	/**
 	 * Gets the administrator email contacts for the client. Corresponds to
 	 * the {@code contacts} client metadata field.
 	 *
 	 * @return The administrator email contacts, {@code null} if not
 	 *         specified.
 	 */
+	@Deprecated
 	public List<String> getEmailContacts() {
 
 		return contacts;
@@ -684,6 +710,7 @@ public class ClientMetadata {
 	 * @param contacts The administrator email contacts, {@code null} if
 	 *                 not specified.
 	 */
+	@Deprecated
 	public void setEmailContacts(final List<String> contacts) {
 
 		this.contacts = contacts;
@@ -2383,7 +2410,7 @@ public class ClientMetadata {
 
 
 			if (jsonObject.get("contacts") != null) {
-				metadata.setEmailContacts(JSONObjectUtils.getStringList(jsonObject, "contacts"));
+				metadata.setContacts(JSONObjectUtils.getStringList(jsonObject, "contacts"));
 				jsonObject.remove("contacts");
 			}
 

@@ -20,8 +20,6 @@ package com.nimbusds.openid.connect.sdk.federation.registration;
 
 import junit.framework.TestCase;
 
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
-
 
 public class ClientRegistrationTypeTest extends TestCase {
 	

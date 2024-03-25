@@ -22,6 +22,8 @@ import java.net.URI;
 import java.text.ParseException;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
@@ -63,7 +65,7 @@ public class ResolveStatementTest extends TestCase {
 		URI.create("https://op.c2id.com/jwks.jwt"),
 		null);
 	
-	private static final JSONObject METADATA = new JSONObject();
+	private static final Map<EntityType, JSONObject> METADATA = new HashMap<>();
 	
 	static {
 		try {
@@ -75,7 +77,7 @@ public class ResolveStatementTest extends TestCase {
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
-		METADATA.put(EntityType.OPENID_PROVIDER.getValue(), OP_METADATA.toJSONObject());
+		METADATA.put(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 	}
 	
 	
@@ -88,13 +90,13 @@ public class ResolveStatementTest extends TestCase {
 
 	public void testLifeCycle_defaultJWSAlg() throws JOSEException, BadJOSEException, ParseException, com.nimbusds.oauth2.sdk.ParseException {
 		
-		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
 		
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK);
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
-		SignedJWT jwt = resolveStatement.getSignedStatement();
+		SignedJWT jwt = resolveStatement.getSignedJWT();
 		assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
 		assertEquals(ResolveStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
 		assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
@@ -116,13 +118,13 @@ public class ResolveStatementTest extends TestCase {
 		
 		JWSAlgorithm alg = JWSAlgorithm.PS256;
 		
-		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
 		
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK, alg);
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
-		SignedJWT jwt = resolveStatement.getSignedStatement();
+		SignedJWT jwt = resolveStatement.getSignedJWT();
 		assertEquals(alg, jwt.getHeader().getAlgorithm());
 		assertEquals(ResolveStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
 		assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
@@ -145,12 +147,12 @@ public class ResolveStatementTest extends TestCase {
 		Date iat = new Date(0); // in the past
 		Date exp = new Date(1000); // in the past
 		
-		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, iat, exp, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, iat, exp, METADATA);
 		
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK);
 		
 		try {
-			ResolveStatement.parse(resolveStatement.getSignedStatement()).verifySignature(SIMPLE_JWK_SET);
+			ResolveStatement.parse(resolveStatement.getSignedJWT()).verifySignature(SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("Expired JWT", e.getMessage());
@@ -160,7 +162,7 @@ public class ResolveStatementTest extends TestCase {
 	
 	public void testInvalidSignature_signature() throws Exception {
 		
-		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
 		
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID(RSA_JWK.getKeyID()) // copy kid
@@ -169,7 +171,7 @@ public class ResolveStatementTest extends TestCase {
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, rsaJWK); // sign with non-registered key
 		
 		try {
-			ResolveStatement.parse(resolveStatement.getSignedStatement().serialize()).verifySignature(SIMPLE_JWK_SET);
+			ResolveStatement.parse(resolveStatement.getSignedJWT().serialize()).verifySignature(SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());

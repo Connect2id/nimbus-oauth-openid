@@ -18,14 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.registration;
 
 
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -41,6 +33,13 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import junit.framework.TestCase;
+
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
 
 public class ExplicitClientRegistrationRequestTest extends TestCase {
@@ -111,12 +110,12 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(endpoint, httpRequest.getURI());
 		assertEquals(endpoint.toURL(), httpRequest.getURL());
-		assertEquals(ContentType.APPLICATION_JOSE, httpRequest.getEntityContentType());
-		assertEquals(entityStatement.getSignedStatement().serialize(), httpRequest.getQuery());
+		assertEquals(ExplicitClientRegistration.CONTENT_TYPE, httpRequest.getEntityContentType());
+		assertEquals(entityStatement.getSignedJWT().serialize(), httpRequest.getQuery());
 		
 		request = ExplicitClientRegistrationRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(entityStatement.getSignedStatement().serialize(), request.getEntityStatement().getSignedStatement().getParsedString());
+		assertEquals(entityStatement.getSignedJWT().serialize(), request.getEntityStatement().getSignedJWT().getParsedString());
 	}
 	
 	
@@ -141,7 +140,7 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint.toURL());
-		httpRequest.setBody(entityStatement.getSignedStatement().serialize());
+		httpRequest.setBody(entityStatement.getSignedJWT().serialize());
 		
 		try {
 			ExplicitClientRegistrationRequest.parse(httpRequest);
@@ -152,7 +151,7 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 	}
 	
 	
-	public void testParse_contentTypeHeaderNotJOSE()
+	public void testParse_contentTypeHeaderNotAccepted()
 		throws Exception {
 		
 		EntityStatementClaimsSet claimsSet = createRPEntityStatementClaimsSet();
@@ -162,13 +161,13 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint.toURL());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JWT);
-		httpRequest.setBody(entityStatement.getSignedStatement().serialize());
+		httpRequest.setBody(entityStatement.getSignedJWT().serialize());
 		
 		try {
 			ExplicitClientRegistrationRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/jose, received application/jwt", e.getMessage());
+			assertEquals("The HTTP Content-Type header must be application/entity-statement+jwt, received application/jwt", e.getMessage());
 		}
 	}
 	
@@ -179,7 +178,7 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint.toURL());
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JOSE);
+		httpRequest.setEntityContentType(ExplicitClientRegistration.CONTENT_TYPE);
 		httpRequest.setBody("not-a-jwt");
 		
 		try {
