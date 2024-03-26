@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2024, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -15,14 +15,14 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.connect.sdk.federation.config;
+package com.nimbusds.openid.connect.sdk.federation.api;
 
 
 import junit.framework.TestCase;
 
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.openid.connect.sdk.federation.config.FederationEntityConfigurationRequest;
+import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationRequest;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 
 

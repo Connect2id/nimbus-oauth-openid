@@ -27,8 +27,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.api.FetchEntityStatementRequest;
 import com.nimbusds.openid.connect.sdk.federation.api.FetchEntityStatementResponse;
-import com.nimbusds.openid.connect.sdk.federation.config.FederationEntityConfigurationRequest;
-import com.nimbusds.openid.connect.sdk.federation.config.FederationEntityConfigurationResponse;
+import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationRequest;
+import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationResponse;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 
