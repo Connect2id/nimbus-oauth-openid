@@ -38,7 +38,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 6.1.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -46,7 +46,7 @@ public class FederationEntityConfigurationRequest extends AbstractConfigurationR
 	
 	
 	/**
-	 * The well-known path for federation entity metadata.
+	 * The well-known path for federation entity configurations.
 	 */
 	public static final String OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH = "/.well-known/openid-federation";
 	

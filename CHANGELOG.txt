@@ -2427,3 +2427,4 @@ version 12.0 (2024-03-xx)
     * Adds ClaimsSet.getStringSetClaim(String) helper method.
     * Adds ClientMetadata.getContacts and setContacts, deprecating the
       getEmailContacts and setEmailContacts methods.
+    * Adds HTTPMessage.getBodyAsSignedJWT method.

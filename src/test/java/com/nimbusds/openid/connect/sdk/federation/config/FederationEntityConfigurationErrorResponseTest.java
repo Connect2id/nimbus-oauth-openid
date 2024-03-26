@@ -18,14 +18,11 @@
 package com.nimbusds.openid.connect.sdk.federation.config;
 
 
-import junit.framework.TestCase;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.connect.sdk.federation.config.FederationEntityConfigurationErrorResponse;
-import com.nimbusds.openid.connect.sdk.federation.config.FederationEntityConfigurationResponse;
+import junit.framework.TestCase;
 
 
 public class FederationEntityConfigurationErrorResponseTest extends TestCase {
@@ -43,7 +40,7 @@ public class FederationEntityConfigurationErrorResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(500, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
-		assertEquals(errorObject.toJSONObject(), httpResponse.getContentAsJSONObject());
+		assertEquals(errorObject.toJSONObject(), httpResponse.getBodyAsJSONObject());
 		
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toErrorResponse();
 		assertFalse(response.indicatesSuccess());
@@ -63,7 +60,7 @@ public class FederationEntityConfigurationErrorResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertNull(httpResponse.getEntityContentType());
-		assertNull(httpResponse.getContent());
+		assertNull(httpResponse.getBody());
 		
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toErrorResponse();
 		assertFalse(response.indicatesSuccess());

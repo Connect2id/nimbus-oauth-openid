@@ -18,12 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.config;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.Date;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -44,6 +38,11 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import junit.framework.TestCase;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.Date;
 
 
 public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
@@ -288,7 +287,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			FederationEntityConfigurationSuccessResponse.parse(httpResponse);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Empty HTTP entity body", e.getMessage());
+			assertEquals("Missing or empty HTTP message body", e.getMessage());
 		}
 	}
 }

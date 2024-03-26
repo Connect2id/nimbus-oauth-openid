@@ -21,6 +21,7 @@ package com.nimbusds.oauth2.sdk.http;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
+import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.*;
 import net.minidev.json.JSONArray;
@@ -323,7 +324,7 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 	 *                        {@code application/jwt} or has no
 	 *                        {@code +jwt} suffix, the response content is
 	 *                        {@code null}, empty or couldn't be parsed to
-	 *                        a valid JSON Web Token (JWT).
+	 *                        a JSON Web Token (JWT).
 	 */
 	public JWT getBodyAsJWT()
 		throws ParseException {
@@ -339,6 +340,29 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 
 			throw new ParseException(e.getMessage(), e);
 		}
+	}
+
+
+	/**
+	 * Gets the response body as a signed JSON Web Token (JWT).
+	 *
+	 * @return The response body as a signed JSON Web Token (JWT).
+	 *
+	 * @throws ParseException If the Content-Type header isn't
+	 *                        {@code application/jwt} or has no
+	 *                        {@code +jwt} suffix, the response content is
+	 *                        {@code null}, empty or couldn't be parsed to
+	 *                        a signed JSON Web Token (JWT).
+	 */
+	public SignedJWT getBodyAsSignedJWT()
+		throws ParseException {
+
+		JWT jwt = getBodyAsJWT();
+
+		if (! (jwt instanceof SignedJWT)) {
+			throw new ParseException("The HTTP message body is not a signed JWT");
+		}
+		return (SignedJWT) jwt;
 	}
 	
 	

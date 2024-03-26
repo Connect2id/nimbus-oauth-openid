@@ -18,11 +18,12 @@
 package com.nimbusds.openid.connect.sdk.federation.config;
 
 
-import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ErrorResponse;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+
+import java.util.Objects;
 
 
 /**
@@ -31,7 +32,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 6.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 public class FederationEntityConfigurationErrorResponse extends FederationEntityConfigurationResponse implements ErrorResponse {
@@ -49,10 +50,7 @@ public class FederationEntityConfigurationErrorResponse extends FederationEntity
 	 * @param error The error. Must not be {@code null}.
 	 */
 	public FederationEntityConfigurationErrorResponse(final ErrorObject error) {
-		if (error == null) {
-			throw new IllegalArgumentException("The error must not be null");
-		}
-		this.error = error;
+		this.error = Objects.requireNonNull(error);
 	}
 	
 	
@@ -90,16 +88,6 @@ public class FederationEntityConfigurationErrorResponse extends FederationEntity
 		throws ParseException {
 		
 		httpResponse.ensureStatusCodeNotOK();
-		
-		ErrorObject errorObject;
-		if (httpResponse.getEntityContentType() != null && ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType())) {
-			errorObject = ErrorObject.parse(httpResponse.getContentAsJSONObject());
-		} else {
-			errorObject = new ErrorObject(null);
-		}
-		
-		errorObject = errorObject.setHTTPStatusCode(httpResponse.getStatusCode());
-		
-		return new FederationEntityConfigurationErrorResponse(errorObject);
+		return new FederationEntityConfigurationErrorResponse(ErrorObject.parse(httpResponse));
 	}
 }

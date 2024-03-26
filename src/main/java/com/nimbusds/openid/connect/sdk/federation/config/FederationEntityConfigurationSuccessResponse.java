@@ -18,12 +18,11 @@
 package com.nimbusds.openid.connect.sdk.federation.config;
 
 
-import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
+
+import java.util.Objects;
 
 
 /**
@@ -32,16 +31,10 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 6.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 public class FederationEntityConfigurationSuccessResponse extends FederationEntityConfigurationResponse {
-	
-	
-	/**
-	 * The content type.
-	 */
-	private static final ContentType CONTENT_TYPE = EntityStatement.CONTENT_TYPE;
 	
 	
 	/**
@@ -58,10 +51,7 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 	 */
 	public FederationEntityConfigurationSuccessResponse(final EntityStatement entityStatement) {
 		
-		if (entityStatement == null) {
-			throw new IllegalArgumentException("The federation entity statement must not be null");
-		}
-		this.entityStatement = entityStatement;
+		this.entityStatement = Objects.requireNonNull(entityStatement, "The federation entity statement must not be null");
 	}
 	
 	
@@ -87,8 +77,8 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 	public HTTPResponse toHTTPResponse() {
 		
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(CONTENT_TYPE);
-		httpResponse.setContent(entityStatement.getSignedJWT().serialize());
+		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
+		httpResponse.setBody(entityStatement.getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
@@ -109,21 +99,9 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 		throws ParseException {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		httpResponse.ensureEntityContentType(CONTENT_TYPE);
-		
-		String content = httpResponse.getContent();
-		
-		if (StringUtils.isBlank(content)) {
-			throw new ParseException("Empty HTTP entity body");
-		}
-		
-		SignedJWT signedJWT;
-		try {
-			signedJWT = SignedJWT.parse(httpResponse.getContent());
-		} catch (java.text.ParseException e) {
-			throw new ParseException(e.getMessage(), e);
-		}
-		
-		return new FederationEntityConfigurationSuccessResponse(EntityStatement.parse(signedJWT));
+		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
+		return new FederationEntityConfigurationSuccessResponse(
+			EntityStatement.parse(httpResponse.getBodyAsSignedJWT())
+		);
 	}
 }

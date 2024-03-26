@@ -20,7 +20,11 @@ package com.nimbusds.oauth2.sdk.http;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.PlainHeader;
 import com.nimbusds.jwt.JWT;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.PlainJWT;
+import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import junit.framework.TestCase;
@@ -136,6 +140,9 @@ public class HTTPResponseTest extends TestCase {
 
 		JWT jwt = response.getBodyAsJWT();
 		assertEquals(JWSAlgorithm.HS256, jwt.getHeader().getAlgorithm());
+
+		SignedJWT signedJWT = response.getBodyAsSignedJWT();
+		assertEquals(JWSAlgorithm.HS256, signedJWT.getHeader().getAlgorithm());
 	}
 
 
@@ -405,6 +412,21 @@ public class HTTPResponseTest extends TestCase {
 		assertEquals("apples", array.get(0));
 		assertEquals("pears", array.get(1));
 		assertEquals(2, array.size());
+	}
+
+
+	public void testGetBodyAsSignedJWT_notSignedJWT() {
+
+		HTTPResponse response = new HTTPResponse(200);
+		response.setEntityContentType(ContentType.APPLICATION_JWT);
+		response.setBody(new PlainJWT(new PlainHeader(), new JWTClaimsSet.Builder().subject("alice").build()).serialize());
+
+		try {
+			response.getBodyAsSignedJWT();
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The HTTP message body is not a signed JWT", e.getMessage());
+		}
 	}
 
 
