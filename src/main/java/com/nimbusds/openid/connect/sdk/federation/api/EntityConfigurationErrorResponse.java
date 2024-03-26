@@ -35,7 +35,7 @@ import java.util.Objects;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public class FederationEntityConfigurationErrorResponse extends FederationEntityConfigurationResponse implements ErrorResponse {
+public class EntityConfigurationErrorResponse extends EntityConfigurationResponse implements ErrorResponse {
 	
 	
 	/**
@@ -49,7 +49,7 @@ public class FederationEntityConfigurationErrorResponse extends FederationEntity
 	 *
 	 * @param error The error. Must not be {@code null}.
 	 */
-	public FederationEntityConfigurationErrorResponse(final ErrorObject error) {
+	public EntityConfigurationErrorResponse(final ErrorObject error) {
 		this.error = Objects.requireNonNull(error);
 	}
 	
@@ -84,10 +84,10 @@ public class FederationEntityConfigurationErrorResponse extends FederationEntity
 	 *                        federation entity configuration error
 	 *                        response.
 	 */
-	public static FederationEntityConfigurationErrorResponse parse(final HTTPResponse httpResponse)
+	public static EntityConfigurationErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		httpResponse.ensureStatusCodeNotOK();
-		return new FederationEntityConfigurationErrorResponse(ErrorObject.parse(httpResponse));
+		return new EntityConfigurationErrorResponse(ErrorObject.parse(httpResponse));
 	}
 }

@@ -22,12 +22,10 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationErrorResponse;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationResponse;
 import junit.framework.TestCase;
 
 
-public class FederationEntityConfigurationErrorResponseTest extends TestCase {
+public class EntityConfigurationErrorResponseTest extends TestCase {
 	
 	
 	public void testWithErrorCode()
@@ -35,7 +33,7 @@ public class FederationEntityConfigurationErrorResponseTest extends TestCase {
 		
 		ErrorObject errorObject = OAuth2Error.SERVER_ERROR;
 		
-		FederationEntityConfigurationErrorResponse response = new FederationEntityConfigurationErrorResponse(errorObject);
+		EntityConfigurationErrorResponse response = new EntityConfigurationErrorResponse(errorObject);
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
 		
@@ -44,7 +42,7 @@ public class FederationEntityConfigurationErrorResponseTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
 		assertEquals(errorObject.toJSONObject(), httpResponse.getBodyAsJSONObject());
 		
-		response = FederationEntityConfigurationResponse.parse(httpResponse).toErrorResponse();
+		response = EntityConfigurationResponse.parse(httpResponse).toErrorResponse();
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
 	}
@@ -55,7 +53,7 @@ public class FederationEntityConfigurationErrorResponseTest extends TestCase {
 		
 		ErrorObject errorObject = new ErrorObject(null);
 		
-		FederationEntityConfigurationErrorResponse response = new FederationEntityConfigurationErrorResponse(new ErrorObject(null));
+		EntityConfigurationErrorResponse response = new EntityConfigurationErrorResponse(new ErrorObject(null));
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
 		
@@ -64,7 +62,7 @@ public class FederationEntityConfigurationErrorResponseTest extends TestCase {
 		assertNull(httpResponse.getEntityContentType());
 		assertNull(httpResponse.getBody());
 		
-		response = FederationEntityConfigurationResponse.parse(httpResponse).toErrorResponse();
+		response = EntityConfigurationResponse.parse(httpResponse).toErrorResponse();
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
 	}

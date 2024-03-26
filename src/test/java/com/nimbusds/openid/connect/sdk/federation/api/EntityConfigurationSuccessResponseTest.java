@@ -35,8 +35,6 @@ import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationResponse;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationSuccessResponse;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
@@ -47,7 +45,7 @@ import java.util.Collections;
 import java.util.Date;
 
 
-public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
+public class EntityConfigurationSuccessResponseTest extends TestCase {
 	
 	
 	private static final RSAKey RSA_JWK;
@@ -101,7 +99,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
 		
-		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
+		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
 		
 		SignedJWT signedJWT = response.getEntityStatement().getSignedJWT();
 		assertEquals(JWSAlgorithm.RS256, signedJWT.getHeader().getAlgorithm());
@@ -115,7 +113,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
 		assertEquals(signedJWT.serialize(), httpResponse.getContent());
 		
-		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		assertEquals(signedJWT.serialize(), response.getEntityStatement().getSignedJWT().getParsedString());
 		
@@ -156,9 +154,9 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			stmt.toJWTClaimsSet());
 		signedStatement.sign(new RSASSASigner(signingJWK));
 		
-		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(EntityStatement.parse(signedStatement));
+		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(EntityStatement.parse(signedStatement));
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
 			response.getEntityStatement().verifySignatureOfEntityConfiguration();
@@ -193,9 +191,9 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
 		
-		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
+		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
 			response.getEntityStatement().verifySignatureOfEntityConfiguration();
@@ -230,9 +228,9 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
 		
-		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
+		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
 			response.getEntityStatement().verifySignatureOfEntityConfiguration();
@@ -267,9 +265,9 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
 		
-		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
+		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 		
 		try {
 			response.getEntityStatement().verifySignatureOfEntityConfiguration();
@@ -286,7 +284,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
 		
 		try {
-			FederationEntityConfigurationSuccessResponse.parse(httpResponse);
+			EntityConfigurationSuccessResponse.parse(httpResponse);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing or empty HTTP message body", e.getMessage());

@@ -22,22 +22,21 @@ import junit.framework.TestCase;
 
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationRequest;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 
 
-public class FederationEntityConfigurationRequestTest extends TestCase {
+public class EntityConfigurationRequestTest extends TestCase {
 	
 	
 	public void testWellKnownConstant() {
-		assertEquals("/.well-known/openid-federation", FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH);
+		assertEquals("/.well-known/openid-federation", EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH);
 	}
 	
 	
 	public void testConstruct() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com");
-		FederationEntityConfigurationRequest request = new FederationEntityConfigurationRequest(entityID);
+		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
@@ -48,7 +47,7 @@ public class FederationEntityConfigurationRequestTest extends TestCase {
 	public void testConstruct_defaultPostfix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
-		FederationEntityConfigurationRequest request = new FederationEntityConfigurationRequest(entityID);
+		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
@@ -59,7 +58,7 @@ public class FederationEntityConfigurationRequestTest extends TestCase {
 	public void testConstruct_postfix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
-		FederationEntityConfigurationRequest request = new FederationEntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.POSTFIX);
+		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.POSTFIX);
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
@@ -70,7 +69,7 @@ public class FederationEntityConfigurationRequestTest extends TestCase {
 	public void testConstruct_infix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
-		FederationEntityConfigurationRequest request = new FederationEntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.INFIX);
+		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.INFIX);
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
@@ -81,7 +80,7 @@ public class FederationEntityConfigurationRequestTest extends TestCase {
 	public void testConstruct_trailingSlashInURI() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/");
-		FederationEntityConfigurationRequest request = new FederationEntityConfigurationRequest(entityID);
+		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());

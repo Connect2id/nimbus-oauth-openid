@@ -34,7 +34,7 @@ import java.util.Objects;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public class FederationEntityConfigurationSuccessResponse extends FederationEntityConfigurationResponse {
+public class EntityConfigurationSuccessResponse extends EntityConfigurationResponse {
 	
 	
 	/**
@@ -49,7 +49,7 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 	 * @param entityStatement The entity statement. Must not be
 	 *                        {@code null}.
 	 */
-	public FederationEntityConfigurationSuccessResponse(final EntityStatement entityStatement) {
+	public EntityConfigurationSuccessResponse(final EntityStatement entityStatement) {
 		
 		this.entityStatement = Objects.requireNonNull(entityStatement, "The federation entity statement must not be null");
 	}
@@ -95,12 +95,12 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 	 *                        federation entity configuration success
 	 *                        response.
 	 */
-	public static FederationEntityConfigurationSuccessResponse parse(final HTTPResponse httpResponse)
+	public static EntityConfigurationSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
-		return new FederationEntityConfigurationSuccessResponse(
+		return new EntityConfigurationSuccessResponse(
 			EntityStatement.parse(httpResponse.getBodyAsSignedJWT())
 		);
 	}

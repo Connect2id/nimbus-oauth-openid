@@ -27,8 +27,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.api.FetchEntityStatementRequest;
 import com.nimbusds.openid.connect.sdk.federation.api.FetchEntityStatementResponse;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationRequest;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationResponse;
+import com.nimbusds.openid.connect.sdk.federation.api.EntityConfigurationRequest;
+import com.nimbusds.openid.connect.sdk.federation.api.EntityConfigurationResponse;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 
@@ -156,7 +156,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	public EntityStatement fetchEntityConfiguration(final EntityID target)
 		throws ResolveException {
 		
-		FederationEntityConfigurationRequest request = new FederationEntityConfigurationRequest(target);
+		EntityConfigurationRequest request = new EntityConfigurationRequest(target);
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);
 		
@@ -175,7 +175,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		
 		if (StringUtils.isNotBlank(target.toURI().getPath()) && HTTPResponse.SC_NOT_FOUND == httpResponse.getStatusCode()) {
 			// We have a path in the entity ID URL, try infix strategy
-			request = new FederationEntityConfigurationRequest(target, WellKnownPathComposeStrategy.INFIX);
+			request = new EntityConfigurationRequest(target, WellKnownPathComposeStrategy.INFIX);
 			httpRequest = request.toHTTPRequest();
 			applyTimeouts(httpRequest);
 			
@@ -188,9 +188,9 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 			}
 		}
 		
-		FederationEntityConfigurationResponse response;
+		EntityConfigurationResponse response;
 		try {
-			response = FederationEntityConfigurationResponse.parse(httpResponse);
+			response = EntityConfigurationResponse.parse(httpResponse);
 		} catch (ParseException e) {
 			throw new ResolveException("Error parsing entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}

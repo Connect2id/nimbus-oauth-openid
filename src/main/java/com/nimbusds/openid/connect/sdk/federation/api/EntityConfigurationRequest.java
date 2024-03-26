@@ -42,7 +42,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
  * </ul>
  */
 @Immutable
-public class FederationEntityConfigurationRequest extends AbstractConfigurationRequest {
+public class EntityConfigurationRequest extends AbstractConfigurationRequest {
 	
 	
 	/**
@@ -59,7 +59,7 @@ public class FederationEntityConfigurationRequest extends AbstractConfigurationR
 	 * @param entityID The entity ID. Must represent a valid URL. Must not
 	 *                 be {@code null}.
 	 */
-	public FederationEntityConfigurationRequest(final EntityID entityID) {
+	public EntityConfigurationRequest(final EntityID entityID) {
 		this(entityID, WellKnownPathComposeStrategy.POSTFIX);
 	}
 	
@@ -72,7 +72,7 @@ public class FederationEntityConfigurationRequest extends AbstractConfigurationR
 	 * @param strategy The well-known path composition strategy. Must not
 	 *                 be {@code null}.
 	 */
-	public FederationEntityConfigurationRequest(final EntityID entityID, final WellKnownPathComposeStrategy strategy) {
+	public EntityConfigurationRequest(final EntityID entityID, final WellKnownPathComposeStrategy strategy) {
 		super(entityID.toURI(), OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH, strategy);
 	}
 }

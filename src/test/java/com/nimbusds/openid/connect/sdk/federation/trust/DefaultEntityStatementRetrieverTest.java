@@ -30,7 +30,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.api.FederationAPIError;
-import com.nimbusds.openid.connect.sdk.federation.api.FederationEntityConfigurationRequest;
+import com.nimbusds.openid.connect.sdk.federation.api.EntityConfigurationRequest;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
@@ -159,7 +159,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
-			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
@@ -188,7 +188,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 		onRequest()
 			.havingMethodEqualTo("GET")
-			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
@@ -229,7 +229,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/op" + FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.havingPathEqualTo("/op" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
@@ -258,7 +258,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
-			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/op")
+			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/op")
 			.respond()
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
@@ -291,7 +291,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
-			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {
@@ -331,7 +331,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/rp" + FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.havingPathEqualTo("/rp" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {
@@ -351,7 +351,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
-			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/rp")
+			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/rp")
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {

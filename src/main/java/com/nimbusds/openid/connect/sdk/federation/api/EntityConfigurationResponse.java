@@ -32,7 +32,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public abstract class FederationEntityConfigurationResponse implements Response {
+public abstract class EntityConfigurationResponse implements Response {
 	
 	
 	/**
@@ -41,9 +41,9 @@ public abstract class FederationEntityConfigurationResponse implements Response 
 	 *
 	 * @return The federation entity configuration success response.
 	 */
-	public FederationEntityConfigurationSuccessResponse toSuccessResponse() {
+	public EntityConfigurationSuccessResponse toSuccessResponse() {
 		
-		return (FederationEntityConfigurationSuccessResponse) this;
+		return (EntityConfigurationSuccessResponse) this;
 	}
 	
 	
@@ -53,9 +53,9 @@ public abstract class FederationEntityConfigurationResponse implements Response 
 	 *
 	 * @return The federation entity configuration error response.
 	 */
-	public FederationEntityConfigurationErrorResponse toErrorResponse() {
+	public EntityConfigurationErrorResponse toErrorResponse() {
 		
-		return (FederationEntityConfigurationErrorResponse) this;
+		return (EntityConfigurationErrorResponse) this;
 	}
 	
 	
@@ -71,13 +71,13 @@ public abstract class FederationEntityConfigurationResponse implements Response 
 	 * @throws ParseException If the HTTP response couldn't be parsed to a
 	 *                        federation entity configuration response.
 	 */
-	public static FederationEntityConfigurationResponse parse(final HTTPResponse httpResponse)
+	public static EntityConfigurationResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		if (httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
-			return FederationEntityConfigurationSuccessResponse.parse(httpResponse);
+			return EntityConfigurationSuccessResponse.parse(httpResponse);
 		} else {
-			return FederationEntityConfigurationErrorResponse.parse(httpResponse);
+			return EntityConfigurationErrorResponse.parse(httpResponse);
 		}
 	}
 }
