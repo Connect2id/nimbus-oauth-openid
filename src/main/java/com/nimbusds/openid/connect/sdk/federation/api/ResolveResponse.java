@@ -24,21 +24,21 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 /**
- * Resolve entity statement response.
+ * Resolve response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, sections 7.5.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 public abstract class ResolveResponse implements Response {
 	
 	
 	/**
-	 * Casts this response to a resolve entity statement success response.
+	 * Casts this response to a resolve success response.
 	 *
-	 * @return The resolve entity statement success response.
+	 * @return The resolve success response.
 	 */
 	public ResolveSuccessResponse toSuccessResponse() {
 		return (ResolveSuccessResponse)this;
@@ -46,9 +46,9 @@ public abstract class ResolveResponse implements Response {
 	
 	
 	/**
-	 * Casts this response to a resolve entity statement error response.
+	 * Casts this response to a resolve error response.
 	 *
-	 * @return The resolve entity statement error response.
+	 * @return The resolve error response.
 	 */
 	public ResolveErrorResponse toErrorResponse() {
 		return (ResolveErrorResponse)this;
@@ -56,12 +56,11 @@ public abstract class ResolveResponse implements Response {
 	
 	
 	/**
-	 * Parses a resolve entity statement response from the specified HTTP
-	 * response.
+	 * Parses a resolve response from the specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The resolve entity statement response.
+	 * @return The resolve response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */

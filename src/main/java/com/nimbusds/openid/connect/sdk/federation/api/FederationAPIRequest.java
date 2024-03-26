@@ -18,13 +18,14 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
-
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.AbstractRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -33,7 +34,7 @@ import com.nimbusds.oauth2.sdk.util.URLUtils;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 public abstract class FederationAPIRequest extends AbstractRequest {
@@ -56,10 +57,27 @@ public abstract class FederationAPIRequest extends AbstractRequest {
 	 * @return The request parameters.
 	 */
 	public abstract Map<String, List<String>> toParameters();
+
+
+	/**
+	 * Returns {@code true} if HTTP POST is required.
+	 *
+	 * @return {@code true} if HTTP POST is required, {@code false} implies
+	 *         the default HTTP GET.
+	 */
+	protected abstract boolean requiresPOST();
 	
 	
 	@Override
 	public HTTPRequest toHTTPRequest() {
+
+		if (requiresPOST()) {
+			HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
+			httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+			httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
+			return httpRequest;
+		}
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
 		httpRequest.appendQueryParameters(toParameters());
 		return httpRequest;

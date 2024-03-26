@@ -18,13 +18,12 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.jcip.annotations.Immutable;
+import net.minidev.json.JSONObject;
 
 
 /**
@@ -33,7 +32,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.4.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -80,7 +79,7 @@ public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("active", isActive());
-		httpResponse.setContent(jsonObject.toJSONString());
+		httpResponse.setBody(jsonObject.toJSONString());
 		return httpResponse;
 	}
 	
@@ -98,7 +97,7 @@ public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 	public static TrustMarkStatusSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		boolean active = JSONObjectUtils.getBoolean(jsonObject, "active");
 		return new TrustMarkStatusSuccessResponse(active);
 	}

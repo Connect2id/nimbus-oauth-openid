@@ -18,10 +18,11 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.jcip.annotations.Immutable;
+
+import java.util.Objects;
 
 
 /**
@@ -30,7 +31,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.5.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -49,10 +50,7 @@ public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
 	public TrustMarkStatusErrorResponse(final FederationAPIError error) {
-		if (error == null) {
-			throw new IllegalArgumentException("The error object must not be null");
-		}
-		this.error = error;
+		this.error = Objects.requireNonNull(error);
 	}
 	
 	

@@ -18,14 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import java.net.URI;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -45,6 +37,13 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.rp.ApplicationType;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import junit.framework.TestCase;
+
+import java.net.URI;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
 
 
 public class FetchEntityStatementSuccessResponseTest extends TestCase {
@@ -115,7 +114,7 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals(signedStmt.getSignedJWT().serialize(), httpResponse.getContent());
+		assertEquals(signedStmt.getSignedJWT().serialize(), httpResponse.getBody());
 		
 		response = FetchEntityStatementSuccessResponse.parse(httpResponse);
 		assertEquals(signedStmt.getSignedJWT().serialize(), response.getEntityStatement().getSignedJWT().getParsedString());
@@ -140,7 +139,7 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpResponse.setContent(createSignedEntityStatement().getSignedJWT().serialize());
+		httpResponse.setBody(createSignedEntityStatement().getSignedJWT().serialize());
 		
 		try {
 			FetchEntityStatementSuccessResponse.parse(httpResponse);
@@ -155,7 +154,7 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setContent("invalid-signed-jwt");
+		httpResponse.setBody("invalid-signed-jwt");
 		
 		try {
 			FetchEntityStatementSuccessResponse.parse(httpResponse);

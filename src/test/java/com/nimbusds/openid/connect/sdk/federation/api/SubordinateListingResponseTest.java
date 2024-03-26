@@ -27,16 +27,16 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class EntityListingResponseTest extends TestCase {
+public class SubordinateListingResponseTest extends TestCase {
 	
 	
 	public void testParseSuccess() throws ParseException {
 		
-		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
+		SubordinateListingSuccessResponse response = new SubordinateListingSuccessResponse(ENTITY_IDS);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(ENTITY_IDS, response.getEntityListing());
+		response = SubordinateListingResponse.parse(httpResponse).toSuccessResponse();
+		assertEquals(ENTITY_IDS, response.getEntityIDs());
 		assertTrue(response.indicatesSuccess());
 	}
 	
@@ -48,10 +48,10 @@ public class EntityListingResponseTest extends TestCase {
 			"Unsupported parameter")
 			.withStatusCode(400);
 		
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		
@@ -66,10 +66,10 @@ public class EntityListingResponseTest extends TestCase {
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
 		
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		

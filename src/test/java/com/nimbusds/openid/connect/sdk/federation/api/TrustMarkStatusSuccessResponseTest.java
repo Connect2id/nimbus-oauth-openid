@@ -18,12 +18,11 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
 
 
 public class TrustMarkStatusSuccessResponseTest extends TestCase {
@@ -38,7 +37,7 @@ public class TrustMarkStatusSuccessResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "active"));
 		assertEquals(1, jsonObject.size());
 		
@@ -57,7 +56,7 @@ public class TrustMarkStatusSuccessResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		assertFalse(JSONObjectUtils.getBoolean(jsonObject, "active"));
 		assertEquals(1, jsonObject.size());
 		

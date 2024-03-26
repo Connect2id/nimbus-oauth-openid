@@ -26,12 +26,12 @@ import java.util.Objects;
 
 
 /**
- * Resolve entity statement success response.
+ * Resolve success response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.2.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -45,7 +45,7 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	
 	
 	/**
-	 * Creates a new trust negotiation success response.
+	 * Creates a new resolve success response.
 	 *
 	 * @param resolveStatement The resolve statement. Must not be
 	 *                         {@code null}.

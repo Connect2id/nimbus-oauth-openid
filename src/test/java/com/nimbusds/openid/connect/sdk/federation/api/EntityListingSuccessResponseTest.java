@@ -41,8 +41,8 @@ public class EntityListingSuccessResponseTest extends TestCase {
 	
 	public void testLifecycle() throws ParseException {
 		
-		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
-		assertEquals(ENTITY_IDS, response.getEntityListing());
+		SubordinateListingSuccessResponse response = new SubordinateListingSuccessResponse(ENTITY_IDS);
+		assertEquals(ENTITY_IDS, response.getEntityIDs());
 		assertTrue(response.indicatesSuccess());
 		
 		HTTPResponse httpResponse = response.toHTTPResponse();
@@ -54,16 +54,16 @@ public class EntityListingSuccessResponseTest extends TestCase {
 		assertEquals(ENTITY_IDS.get(2).getValue(), jsonArray.get(2));
 		assertEquals(3, jsonArray.size());
 		
-		response = EntityListingSuccessResponse.parse(httpResponse);
-		assertEquals(ENTITY_IDS, response.getEntityListing());
+		response = SubordinateListingSuccessResponse.parse(httpResponse);
+		assertEquals(ENTITY_IDS, response.getEntityIDs());
 		assertTrue(response.indicatesSuccess());
 	}
 	
 	
 	public void testLifecycle_emptyList() throws ParseException {
 		
-		EntityListingSuccessResponse response = new EntityListingSuccessResponse(Collections.<EntityID>emptyList());
-		assertTrue(response.getEntityListing().isEmpty());
+		SubordinateListingSuccessResponse response = new SubordinateListingSuccessResponse(Collections.<EntityID>emptyList());
+		assertTrue(response.getEntityIDs().isEmpty());
 		assertTrue(response.indicatesSuccess());
 		
 		HTTPResponse httpResponse = response.toHTTPResponse();
@@ -71,8 +71,8 @@ public class EntityListingSuccessResponseTest extends TestCase {
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertTrue(httpResponse.getBodyAsJSONArray().isEmpty());
 		
-		response = EntityListingSuccessResponse.parse(httpResponse);
-		assertTrue(response.getEntityListing().isEmpty());
+		response = SubordinateListingSuccessResponse.parse(httpResponse);
+		assertTrue(response.getEntityIDs().isEmpty());
 		assertTrue(response.indicatesSuccess());
 	}
 	
@@ -80,7 +80,7 @@ public class EntityListingSuccessResponseTest extends TestCase {
 	public void testRejectNotOK() {
 		
 		try {
-			EntityListingSuccessResponse.parse(new HTTPResponse(400));
+			SubordinateListingSuccessResponse.parse(new HTTPResponse(400));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code 400, must be [200]", e.getMessage());

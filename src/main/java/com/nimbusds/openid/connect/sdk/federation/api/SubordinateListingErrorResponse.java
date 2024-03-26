@@ -18,23 +18,24 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.jcip.annotations.Immutable;
+
+import java.util.Objects;
 
 
 /**
- * Entity listing error response.
+ * Subordinate listing error response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, sections 7.3.2 and 7.5.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
-public class EntityListingErrorResponse extends EntityListingResponse {
+public class SubordinateListingErrorResponse extends SubordinateListingResponse {
 	
 	
 	/**
@@ -44,15 +45,12 @@ public class EntityListingErrorResponse extends EntityListingResponse {
 	
 	
 	/**
-	 * Creates a new entity listing error response.
+	 * Creates a new subordinate listing error response.
 	 *
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
-	public EntityListingErrorResponse(final FederationAPIError error) {
-		if (error == null) {
-			throw new IllegalArgumentException("The error object must not be null");
-		}
-		this.error = error;
+	public SubordinateListingErrorResponse(final FederationAPIError error) {
+		this.error = Objects.requireNonNull(error);
 	}
 	
 	
@@ -79,17 +77,18 @@ public class EntityListingErrorResponse extends EntityListingResponse {
 	
 	
 	/**
-	 * Parses an entity listing error response from the specified HTTP response.
+	 * Parses a subordinate listing error response from the specified HTTP
+	 * response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The entity listing error response.
+	 * @return The subordinate listing error response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static EntityListingErrorResponse parse(final HTTPResponse httpResponse)
+	public static SubordinateListingErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		httpResponse.ensureStatusCodeNotOK();
-		return new EntityListingErrorResponse(FederationAPIError.parse(httpResponse));
+		return new SubordinateListingErrorResponse(FederationAPIError.parse(httpResponse));
 	}
 }

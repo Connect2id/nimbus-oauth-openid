@@ -18,19 +18,20 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.jcip.annotations.Immutable;
+
+import java.util.Objects;
 
 
 /**
- * Trust negotiation error response.
+ * Resolve error response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, sections 6.2.2 and 6.4.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -44,15 +45,12 @@ public class ResolveErrorResponse extends ResolveResponse {
 	
 	
 	/**
-	 * Creates a new resolve entity statement error response.
+	 * Creates a new resolve error response.
 	 *
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
 	public ResolveErrorResponse(final FederationAPIError error) {
-		if (error == null) {
-			throw new IllegalArgumentException("The error object must not be null");
-		}
-		this.error = error;
+		this.error = Objects.requireNonNull(error);
 	}
 	
 	
@@ -79,12 +77,11 @@ public class ResolveErrorResponse extends ResolveResponse {
 	
 	
 	/**
-	 * Parses a resolve entity statement error response from the specified
-	 * HTTP response.
+	 * Parses a resolve error response from the specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The resolve entity statement error response.
+	 * @return The resolve error response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */

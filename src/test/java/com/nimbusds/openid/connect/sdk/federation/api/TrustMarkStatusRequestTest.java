@@ -176,8 +176,8 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		try {
 			new TrustMarkStatusRequest(ENDPOINT, null, ID, null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The subject must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -187,8 +187,8 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		try {
 			new TrustMarkStatusRequest(ENDPOINT, SUBJECT, null, null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The ID must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -198,8 +198,8 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		try {
 			new TrustMarkStatusRequest(ENDPOINT, null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust mark must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -244,7 +244,7 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			TrustMarkStatusRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid request: The subject must not be null", e.getMessage());
+			assertEquals("Invalid request", e.getMessage());
 		}
 	}
 	
@@ -262,7 +262,7 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			TrustMarkStatusRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid request: The ID must not be null", e.getMessage());
+			assertEquals("Invalid request", e.getMessage());
 		}
 	}
 }

@@ -18,10 +18,9 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import junit.framework.TestCase;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import junit.framework.TestCase;
 
 
 public class TrustMarkStatusErrorResponseTest extends TestCase {
@@ -41,7 +40,7 @@ public class TrustMarkStatusErrorResponseTest extends TestCase {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		assertEquals(error.toJSONObject(), httpResponse.getContentAsJSONObject());
+		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 		
 		response = TrustMarkStatusErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
@@ -75,8 +74,8 @@ public class TrustMarkStatusErrorResponseTest extends TestCase {
 		try {
 			new TrustMarkStatusErrorResponse(null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The error object must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 }

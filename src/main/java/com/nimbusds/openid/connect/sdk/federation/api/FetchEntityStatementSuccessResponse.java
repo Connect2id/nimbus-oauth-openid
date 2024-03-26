@@ -23,6 +23,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import net.jcip.annotations.Immutable;
 
+import java.util.Objects;
+
 
 /**
  * Fetch entity statement success response.
@@ -30,7 +32,7 @@ import net.jcip.annotations.Immutable;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.1.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -50,10 +52,7 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 	 *                        {@code null}.
 	 */
 	public FetchEntityStatementSuccessResponse(final EntityStatement entityStatement) {
-		if (entityStatement == null) {
-			throw new IllegalArgumentException("The federation entity statement must not be null");
-		}
-		this.entityStatement = entityStatement;
+		this.entityStatement = Objects.requireNonNull(entityStatement);
 	}
 	
 	
@@ -79,7 +78,7 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setContent(getEntityStatement().getSignedJWT().serialize());
+		httpResponse.setBody(getEntityStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
@@ -99,6 +98,7 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
-		return new FetchEntityStatementSuccessResponse(EntityStatement.parse(httpResponse.getBody()));
+		EntityStatement entityStatement = EntityStatement.parse(httpResponse.getBody());
+		return new FetchEntityStatementSuccessResponse(entityStatement);
 	}
 }

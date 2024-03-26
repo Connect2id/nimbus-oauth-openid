@@ -27,7 +27,6 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
-import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import net.jcip.annotations.Immutable;
 
@@ -41,7 +40,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.4.1.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -49,25 +48,25 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * The trust mark subject.
+	 * The optional trust mark subject.
 	 */
 	private final Subject subject;
 	
 	
 	/**
-	 * The trust mark identifier.
+	 * The optional trust mark identifier.
 	 */
 	private final Identifier id;
 	
 	
 	/**
-	 * The trust mark issue time.
+	 * The optional trust mark issue time.
 	 */
 	private final Date iat;
 	
 	
 	/**
-	 * The trust mark.
+	 * The optional trust mark.
 	 */
 	private final SignedJWT trustMark;
 	
@@ -88,19 +87,9 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 				      final Date iat) {
 		
 		super(endpoint);
-		
-		if (subject == null) {
-			throw new IllegalArgumentException("The subject must not be null");
-		}
-		this.subject = subject;
-		
-		if (id == null) {
-			throw new IllegalArgumentException("The ID must not be null");
-		}
-		this.id = id;
-		
+		this.subject = Objects.requireNonNull(subject);
+		this.id = Objects.requireNonNull(id);
 		this.iat = iat;
-		
 		trustMark = null;
 	}
 	
@@ -115,12 +104,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public TrustMarkStatusRequest(final URI endpoint,
 				      final SignedJWT trustMark) {
 		super(endpoint);
-		
-		if (trustMark == null) {
-			throw new IllegalArgumentException("The trust mark must not be null");
-		}
-		this.trustMark = trustMark;
-		
+		this.trustMark = Objects.requireNonNull(trustMark);
 		subject = null;
 		id = null;
 		iat = null;
@@ -195,14 +179,11 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		}
 		return params;
 	}
-	
-	
+
+
 	@Override
-	public HTTPRequest toHTTPRequest() {
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
-		return httpRequest;
+	protected boolean requiresPOST() {
+		return true;
 	}
 	
 	
@@ -257,8 +238,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		
 		try {
 			return new TrustMarkStatusRequest(null, subject, id, iat);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException("Invalid request: " + e.getMessage());
+		} catch (NullPointerException e) {
+			throw new ParseException("Invalid request");
 		}
 	}
 	

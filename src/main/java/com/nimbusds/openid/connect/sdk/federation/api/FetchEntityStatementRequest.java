@@ -28,10 +28,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 /**
@@ -40,7 +37,7 @@ import java.util.Map;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.1.1.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -48,7 +45,7 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * The optional issuer.
+	 * The issuer.
 	 */
 	private final Issuer issuer;
 	
@@ -60,36 +57,36 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * Creates a new fetch entity request.
+	 * Creates a new fetch entity statement request.
 	 *
 	 * @param endpoint The federation fetch endpoint. Must not be
 	 *                 {@code null}.
-	 * @param issuer   The issuer entity identifier, {@code null} if not
-	 *                 specified.
+	 * @param issuer   The issuer entity identifier. Must not be
+	 *                 {@code null}.
 	 * @param subject  The subject entity identifier, {@code null} if not
 	 *                 specified.
 	 */
 	public FetchEntityStatementRequest(final URI endpoint, final Issuer issuer, final Subject subject) {
 		super(endpoint);
-		this.issuer = issuer;
+		this.issuer = Objects.requireNonNull(issuer);
 		this.subject = subject;
 	}
 	
 	
 	/**
-	 * Creates a new entity fetch request.
+	 * Creates a new fetch entity statement request.
 	 *
 	 * @param endpoint The federation fetch endpoint. Must not be
 	 *                 {@code null}.
-	 * @param issuer   The issuer entity identifier, {@code null} if not
-	 *                 specified.
+	 * @param issuer   The issuer entity identifier. Must not be
+	 *                 {@code null}..
 	 * @param subject  The subject entity identifier, {@code null} if not
 	 *                 specified.
 	 */
 	public FetchEntityStatementRequest(final URI endpoint, final EntityID issuer, final EntityID subject) {
 		this(
 			endpoint,
-			issuer != null ? new Issuer(issuer.getValue()) : null,
+			new Issuer(issuer.getValue()),
 			subject != null ? new Subject(subject.getValue()) : null
 		);
 	}
@@ -98,7 +95,7 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	/**
 	 * Returns the issuer.
 	 *
-	 * @return The issuer, {@code null} if not specified.
+	 * @return The issuer.
 	 */
 	public Issuer getIssuer() {
 		return issuer;
@@ -108,10 +105,10 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	/**
 	 * Returns the issuer entity ID.
 	 *
-	 * @return The issuer entity ID, {@code null} if not specified.
+	 * @return The issuer entity ID.
 	 */
 	public EntityID getIssuerEntityID() {
-		return getIssuer() != null ? new EntityID(getIssuer().getValue()) : null;
+		return new EntityID(getIssuer().getValue());
 	}
 	
 	
@@ -139,16 +136,20 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	public Map<String, List<String>> toParameters() {
 		
 		Map<String, List<String>> params = new HashMap<>();
-		if (getIssuer() != null) {
-			params.put("iss", Collections.singletonList(getIssuer().getValue()));
-		}
+		params.put("iss", Collections.singletonList(getIssuer().getValue()));
 		if (getSubject() != null) {
 			params.put("sub", Collections.singletonList(getSubject().getValue()));
 		}
 		return params;
 	}
-	
-	
+
+
+	@Override
+	protected boolean requiresPOST() {
+		return false;
+	}
+
+
 	/**
 	 * Parses a fetch entity statement request from the specified query
 	 * string parameters.

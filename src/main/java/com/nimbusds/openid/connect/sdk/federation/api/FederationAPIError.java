@@ -18,19 +18,18 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.jcip.annotations.Immutable;
+import net.minidev.json.JSONObject;
 
 
 /**
  * Federation API error.
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.5.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -106,7 +105,7 @@ public class FederationAPIError extends ErrorObject {
 	public static FederationAPIError parse(final HTTPResponse httpResponse) {
 		JSONObject jsonObject;
 		try {
-			jsonObject = httpResponse.getContentAsJSONObject();
+			jsonObject = httpResponse.getBodyAsJSONObject();
 		} catch (ParseException e) {
 			jsonObject = new JSONObject();
 		}

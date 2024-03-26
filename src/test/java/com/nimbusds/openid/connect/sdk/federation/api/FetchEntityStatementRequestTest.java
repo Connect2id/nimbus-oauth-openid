@@ -32,94 +32,67 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
+import org.w3c.dom.css.CSSFontFaceRule;
 
 
 public class FetchEntityStatementRequestTest extends TestCase {
-	
-	
+
+	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/federation_api_endpoint");
+
+	private static final Issuer ISSUER = new Issuer("https://openid.sunet.se");
+
+	private static final Subject SUBJECT = new Subject("https://https://ntnu.andreas.labs.uninett.no/");
+
+
 	public void testConstructorMinimal() throws Exception {
-		URI endpoint = new URI("https://openid.sunet.se/federation_api_endpoint");
-		FetchEntityStatementRequest request = new FetchEntityStatementRequest(endpoint, (Issuer) null, null);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertNull(request.getIssuer());
-		assertNull(request.getIssuerEntityID());;
+		FetchEntityStatementRequest request = new FetchEntityStatementRequest(ENDPOINT, ISSUER, null);
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(ISSUER, request.getIssuer());
+		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());;
 		assertNull(request.getSubject());
-		assertNull(request.getSubjectEntityID());;
-		
-		assertTrue(request.toParameters().isEmpty());
+		assertNull(request.getSubjectEntityID());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals(endpoint, httpRequest.getURI());
-		assertTrue(httpRequest.getQueryStringParameters().isEmpty());
-		
+		assertTrue(httpRequest.getURI().toString().startsWith(ENDPOINT.toString()));
+		Map<String, List<String>> params = httpRequest.getQueryStringParameters();
+		assertEquals(Collections.singletonList(ISSUER.getValue()), params.get("iss"));
+		assertEquals(1, params.size());
+
 		request = FetchEntityStatementRequest.parse(httpRequest);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertNull(request.getIssuer());
-		assertNull(request.getIssuerEntityID());;
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(ISSUER, request.getIssuer());
+		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());;
 		assertNull(request.getSubject());
-		assertNull(request.getSubjectEntityID());;
-	}
-	
-	
-	public void testConstructor() throws Exception {
-		URI endpoint = new URI("https://openid.sunet.se/federation_api_endpoint");
-		Issuer issuer = new Issuer("https://openid.sunet.se");
-		Subject subject = new Subject("https://https://ntnu.andreas.labs.uninett.no/");
-		FetchEntityStatementRequest request = new FetchEntityStatementRequest(endpoint, issuer, subject);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(issuer, request.getIssuer());
-		assertEquals(new EntityID(issuer.getValue()), request.getIssuerEntityID());
-		assertEquals(subject, request.getSubject());
-		assertEquals(subject.getValue(), request.getSubjectEntityID().getValue());
-		
-		Map<String,List<String>> params = request.toParameters();
-		assertEquals(Collections.singletonList(issuer.getValue()), params.get("iss"));
-		assertEquals(Collections.singletonList(subject.getValue()), params.get("sub"));
-		assertEquals(2, params.size());
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertTrue(httpRequest.getURI().toString().startsWith(endpoint.toString()));
-		assertEquals(params, httpRequest.getQueryStringParameters());
-		
-		request = FetchEntityStatementRequest.parse(httpRequest);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(issuer, request.getIssuer());
-		assertEquals(new EntityID(issuer.getValue()), request.getIssuerEntityID());
-		assertEquals(subject, request.getSubject());
-		assertEquals(subject.getValue(), request.getSubjectEntityID().getValue());
+		assertNull(request.getSubjectEntityID());
 	}
 	
 	
 	public void testEntityIDConstructor() throws Exception {
 		
-		URI endpoint = new URI("https://openid.sunet.se/federation_api_endpoint");
-		EntityID issuer = new EntityID("https://openid.sunet.se");
-		EntityID subject = new EntityID("https://https://ntnu.andreas.labs.uninett.no/");
-		FetchEntityStatementRequest request = new FetchEntityStatementRequest(endpoint, issuer, subject);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(issuer.getValue(), request.getIssuer().getValue());
-		assertEquals(issuer, request.getIssuerEntityID());
-		assertEquals(subject.getValue(), request.getSubject().getValue());
-		assertEquals(subject, request.getSubjectEntityID());
+		FetchEntityStatementRequest request = new FetchEntityStatementRequest(ENDPOINT, new EntityID(ISSUER), new EntityID(SUBJECT));
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(ISSUER.getValue(), request.getIssuer().getValue());
+		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());
+		assertEquals(SUBJECT.getValue(), request.getSubject().getValue());
+		assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
 		
 		Map<String,List<String>> params = request.toParameters();
-		assertEquals(Collections.singletonList(issuer.getValue()), params.get("iss"));
-		assertEquals(Collections.singletonList(subject.getValue()), params.get("sub"));
+		assertEquals(Collections.singletonList(ISSUER.getValue()), params.get("iss"));
+		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
 		assertEquals(2, params.size());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertTrue(httpRequest.getURI().toString().startsWith(endpoint.toString()));
+		assertTrue(httpRequest.getURI().toString().startsWith(ENDPOINT.toString()));
 		assertEquals(params, httpRequest.getQueryStringParameters());
 		
 		request = FetchEntityStatementRequest.parse(httpRequest);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(issuer.getValue(), request.getIssuer().getValue());
-		assertEquals(issuer, request.getIssuerEntityID());
-		assertEquals(subject.getValue(), request.getSubject().getValue());
-		assertEquals(subject, request.getSubjectEntityID());
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(ISSUER.getValue(), request.getIssuer().getValue());
+		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());
+		assertEquals(SUBJECT.getValue(), request.getSubject().getValue());
+		assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
 	}
 	
 	

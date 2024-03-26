@@ -29,7 +29,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, sections 7.4.2 and 7.5.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 public abstract class TrustMarkStatusResponse implements Response {

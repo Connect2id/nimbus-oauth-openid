@@ -75,8 +75,8 @@ public class ResolveErrorResponseTest extends TestCase {
 		try {
 			new ResolveErrorResponse(null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The error object must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 }

@@ -22,25 +22,27 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONArray;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
- * Entity listing success response.
+ * Subordinate listing success response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.3.2.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
-public class EntityListingSuccessResponse extends EntityListingResponse {
+public class SubordinateListingSuccessResponse extends SubordinateListingResponse {
 	
 	
 	/**
@@ -50,15 +52,12 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 	
 	
 	/**
-	 * Creates a new entity listing success response.
+	 * Creates a new subordinate listing success response.
 	 *
 	 * @param entityIDS The entity IDs. Must not be {@code null}.
 	 */
-	public EntityListingSuccessResponse(final List<EntityID> entityIDS) {
-		if (entityIDS == null) {
-			throw new IllegalArgumentException("The entity listing must not be null");
-		}
-		this.entityIDS = entityIDS;
+	public SubordinateListingSuccessResponse(final List<EntityID> entityIDS) {
+		this.entityIDS = Objects.requireNonNull(entityIDS);
 	}
 	
 	
@@ -67,7 +66,7 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 	 *
 	 * @return The entity IDs.
 	 */
-	public List<EntityID> getEntityListing() {
+	public List<EntityID> getEntityIDs() {
 		return entityIDS;
 	}
 	
@@ -83,10 +82,10 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
 		JSONArray jsonArray = new JSONArray();
-		for (EntityID entityID: getEntityListing()) {
+		for (EntityID entityID: getEntityIDs()) {
 			jsonArray.add(entityID.getValue());
 		}
-		httpResponse.setContent(jsonArray.toJSONString());
+		httpResponse.setBody(jsonArray.toJSONString());
 		return httpResponse;
 	}
 	
@@ -99,15 +98,17 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 	 *
 	 * @return The entity listing success response.
 	 */
-	public static EntityListingSuccessResponse parse(final JSONArray jsonArray) {
+	public static SubordinateListingSuccessResponse parse(final JSONArray jsonArray) {
 		
 		List<String> values = JSONArrayUtils.toStringList(jsonArray);
 		
 		List<EntityID> entityIDS = new LinkedList<>();
 		for (String v: values) {
-			entityIDS.add(new EntityID(v));
+			if (StringUtils.isNotBlank(v)) {
+				entityIDS.add(new EntityID(v));
+			}
 		}
-		return new EntityListingSuccessResponse(entityIDS);
+		return new SubordinateListingSuccessResponse(entityIDS);
 	}
 	
 	
@@ -121,10 +122,10 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static EntityListingSuccessResponse parse(final HTTPResponse httpResponse)
+	public static SubordinateListingSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		return EntityListingSuccessResponse.parse(httpResponse.getBodyAsJSONArray());
+		return SubordinateListingSuccessResponse.parse(httpResponse.getBodyAsJSONArray());
 	}
 }

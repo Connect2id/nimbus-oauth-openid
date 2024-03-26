@@ -34,16 +34,16 @@ public class EntityListingErrorResponseTest extends TestCase {
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
 		
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 		
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		assertEquals(error.toJSONObject(), httpResponse.getContentAsJSONObject());
+		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 		
-		response = EntityListingErrorResponse.parse(httpResponse);
+		response = SubordinateListingErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
@@ -52,7 +52,7 @@ public class EntityListingErrorResponseTest extends TestCase {
 	public void testRejectHTTPSuccess() {
 		
 		try {
-			EntityListingErrorResponse.parse(new HTTPResponse(200));
+			SubordinateListingErrorResponse.parse(new HTTPResponse(200));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
@@ -62,7 +62,7 @@ public class EntityListingErrorResponseTest extends TestCase {
 	
 	public void testNoErrorObject() throws ParseException {
 		
-		EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
+		SubordinateListingErrorResponse response = SubordinateListingErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
@@ -73,10 +73,10 @@ public class EntityListingErrorResponseTest extends TestCase {
 	public void testRejectNullErrorObject() {
 		
 		try {
-			new EntityListingErrorResponse(null);
+			new SubordinateListingErrorResponse(null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The error object must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 }

@@ -29,19 +29,16 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 /**
- * Resolve entity statement request.
+ * Resolve request.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Federation 1.0, section 7.2.1.
+ *     <li>OpenID Federation 1.0.
  * </ul>
  */
 @Immutable
@@ -61,13 +58,13 @@ public class ResolveRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * The entity type to resolve.
+	 * The optional entity type to resolve.
 	 */
 	private final EntityType entityType;
 	
 	
 	/**
-	 * Creates a new resolve entity statement request.
+	 * Creates a new resolve request.
 	 *
 	 * @param endpoint   The federation resolve endpoint. Must not be
 	 *                   {@code null}.
@@ -82,17 +79,8 @@ public class ResolveRequest extends FederationAPIRequest {
 			      final EntityType entityType) {
 		
 		super(endpoint);
-		
-		if (subject == null) {
-			throw new IllegalArgumentException("The subject must not be null");
-		}
-		this.subject = subject;
-		
-		if (anchor == null) {
-			throw new IllegalArgumentException("The anchor must not be null");
-		}
-		this.anchor = anchor;
-		
+		this.subject = Objects.requireNonNull(subject);
+		this.anchor = Objects.requireNonNull(anchor);
 		this.entityType = entityType;
 	}
 	
@@ -147,15 +135,20 @@ public class ResolveRequest extends FederationAPIRequest {
 		}
 		return params;
 	}
-	
-	
+
+
+	@Override
+	protected boolean requiresPOST() {
+		return false;
+	}
+
+
 	/**
-	 * Parses a resolve entity statement request from the specified query
-	 * string parameters.
+	 * Parses a resolve request from the specified query string parameters.
 	 *
 	 * @param params The query string parameters. Must not be {@code null}.
 	 *
-	 * @return The resolve entity statement request.
+	 * @return The resolve request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
@@ -185,12 +178,11 @@ public class ResolveRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * Parses a resolve entity statement request from the specified HTTP
-	 * request.
+	 * Parses a resolve request from the specified HTTP request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
 	 *
-	 * @return The resolve entity statement request.
+	 * @return The resolve request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
