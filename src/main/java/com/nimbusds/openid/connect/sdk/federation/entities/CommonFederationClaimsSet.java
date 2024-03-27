@@ -22,7 +22,6 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerMetadata;
 import com.nimbusds.oauth2.sdk.client.ClientMetadata;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
@@ -30,6 +29,7 @@ import com.nimbusds.openid.connect.sdk.claims.CommonClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMark;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import com.nimbusds.openid.connect.sdk.federation.utils.ClaimsSetValidator;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
@@ -443,7 +443,7 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	 *
 	 * @return The trust mark IDs, empty list if none found.
 	 */
-	public List<Identifier> getTrustMarkIDs() {
+	public List<TrustMarkID> getTrustMarkIDs() {
 
 		List<JSONObject> jsonObjects = getTrustMarksJSONObjects();
 
@@ -451,11 +451,11 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 			return Collections.emptyList();
 		}
 
-		List<Identifier> ids = new LinkedList<>();
+		List<TrustMarkID> ids = new LinkedList<>();
 		for (JSONObject o: jsonObjects) {
 			try {
 				String idString = JSONObjectUtils.getString(o, TrustMarkClaimsSet.ID_CLAIM_NAME);
-				ids.add(Identifier.parse(idString));
+				ids.add(TrustMarkID.parse(idString));
 			} catch (ParseException e) {
 				// skip
 			}
@@ -472,7 +472,7 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	 *
 	 * @return The trust mark, {@code null} if not found or parsing failed.
 	 */
-	public TrustMark getTrustMarkByID(final Identifier id) {
+	public TrustMark getTrustMarkByID(final TrustMarkID id) {
 
 		List<JSONObject> jsonObjects = getTrustMarksJSONObjects();
 

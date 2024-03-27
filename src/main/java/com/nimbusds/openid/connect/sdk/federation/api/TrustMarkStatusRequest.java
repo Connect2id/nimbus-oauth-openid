@@ -23,11 +23,11 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -56,7 +56,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	/**
 	 * The optional trust mark ID.
 	 */
-	private final Identifier trustMarkID;
+	private final TrustMarkID trustMarkID;
 	
 	
 	/**
@@ -83,7 +83,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 */
 	public TrustMarkStatusRequest(final URI endpoint,
 				      final Subject subject,
-				      final Identifier trustMarkID,
+				      final TrustMarkID trustMarkID,
 				      final Date iat) {
 		super(endpoint);
 		this.subject = Objects.requireNonNull(subject);
@@ -136,7 +136,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 *
 	 * @return The trust mark ID, {@code null} if not specified.
 	 */
-	public Identifier getTrustMarkID() {
+	public TrustMarkID getTrustMarkID() {
 		return trustMarkID;
 	}
 	
@@ -205,10 +205,10 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 			subject = new Subject(value);
 		}
 		
-		Identifier id = null;
+		TrustMarkID trustMarkID = null;
 		value = MultivaluedMapUtils.getFirstValue(params, "trust_mark_id");
 		if (StringUtils.isNotBlank(value)) {
-			id = new Identifier(value);
+			trustMarkID = new TrustMarkID(value);
 		}
 		
 		Date iat = null;
@@ -236,7 +236,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		}
 		
 		try {
-			return new TrustMarkStatusRequest(null, subject, id, iat);
+			return new TrustMarkStatusRequest(null, subject, trustMarkID, iat);
 		} catch (NullPointerException e) {
 			throw new ParseException("Invalid request");
 		}

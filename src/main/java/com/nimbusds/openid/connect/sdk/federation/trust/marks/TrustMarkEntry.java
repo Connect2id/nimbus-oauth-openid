@@ -19,7 +19,6 @@ package com.nimbusds.openid.connect.sdk.federation.trust.marks;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
@@ -38,7 +37,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public final class TrustMarkEntry implements Map.Entry<Identifier, TrustMark> {
+public final class TrustMarkEntry implements Map.Entry<TrustMarkID, TrustMark> {
 	
 	
 	/**
@@ -58,11 +57,11 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, TrustMark> {
 	
 	
 	/**
-	 * Returns the trust mark identifier.
+	 * Returns the trust mark ID.
 	 *
-	 * @return The trust mark identifier.
+	 * @return The trust mark ID.
 	 */
-	public Identifier getID() {
+	public TrustMarkID getID() {
 		return trustMark.getID();
 	}
 	
@@ -78,7 +77,7 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, TrustMark> {
 	
 	
 	@Override
-	public Identifier getKey() {
+	public TrustMarkID getKey() {
 		return getID();
 	}
 	

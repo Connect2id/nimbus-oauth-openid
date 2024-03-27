@@ -66,7 +66,7 @@ public class TrustMarkExamplesTest extends TestCase {
 		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(trustMark.getJWTClaimsSet());
 		assertEquals(new Issuer("https://www.agid.gov.it"), trustMarkClaimsSet.getIssuer());
 		assertEquals(new Subject("https://rp.example.it/spid"), trustMarkClaimsSet.getSubject());
-		assertEquals(new Identifier("https://www.spid.gov.it/certification/rp"), trustMarkClaimsSet.getID());
+		assertEquals(new TrustMarkID("https://www.spid.gov.it/certification/rp"), trustMarkClaimsSet.getID());
 		assertEquals(DateUtils.fromSecondsSinceEpoch(1579621160), trustMarkClaimsSet.getIssueTime());
 		assertEquals(URI.create("https://docs.italia.it/docs/spid-cie-oidc-docs/it/versione-corrente/"), trustMarkClaimsSet.getReference());
 		assertEquals(URI.create("https://www.agid.gov.it/themes/custom/agid/logo.svg"), trustMarkClaimsSet.getLogoURI());

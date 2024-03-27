@@ -22,6 +22,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -33,7 +34,7 @@ public class SubordinateListingRequestTest extends TestCase {
 
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/federation_api_endpoint");
 
-	private static final Identifier TRUST_MARK_ID = new Identifier("tm-1");
+	private static final TrustMarkID TRUST_MARK_ID = new TrustMarkID("tm-1");
 	
 	
 	public void testLifecycle()

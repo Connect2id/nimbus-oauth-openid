@@ -40,7 +40,7 @@ public class TrustMarkClaimsSetTest extends TestCase {
 
 	private static final Issuer ISS = new Issuer("https://federation.com");
 	private static final Subject SUB = new Subject("https://op.c2id.com");
-	private static final Identifier ID =	new Identifier("https://federation.com/mark.jpg");
+	private static final TrustMarkID ID = new TrustMarkID("https://federation.com/mark.jpg");
 	private static final Date NOW = DateUtils.nowWithSecondsPrecision();
 	private static final Date IAT = NOW;
 	private static final URI LOGO_URI = URI.create("https://federation.com/mark.jpg");
@@ -119,7 +119,7 @@ public class TrustMarkClaimsSetTest extends TestCase {
 		assertEquals(new Issuer("https://example.com/op"), claimsSet.getIssuer());
 		assertEquals(new Subject("https://example.com/op"), claimsSet.getSubject());
 		assertEquals(1579621160L, claimsSet.getIssueTime().getTime() / 1000L);
-		assertEquals(new Identifier("https://openid.net/certification/op"), claimsSet.getID());
+		assertEquals(new TrustMarkID("https://openid.net/certification/op"), claimsSet.getID());
 		assertEquals(new URI("https://openid.net/wordpress-content/uploads/2016/05/oid-l-certification-mark-l-cmyk-150dpi-90mm.jpg"), claimsSet.getLogoURI());
 		assertEquals(new URI("https://openid.net/wordpress-content/uploads/2015/09/RolandHedberg-pyoidc-0.7.7-Basic-26-Sept-2015.zip"), claimsSet.getReference());
 		assertEquals(6, claimsSet.toJSONObject().size());
@@ -143,7 +143,7 @@ public class TrustMarkClaimsSetTest extends TestCase {
 		
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(JWTClaimsSet.parse(json));
 		
-		assertEquals(new Identifier("https://federation.id/openid_relying_party/public/"), claimsSet.getID());
+		assertEquals(new TrustMarkID("https://federation.id/openid_relying_party/public/"), claimsSet.getID());
 		assertEquals(new Issuer("https://trust-anchor.gov.id"), claimsSet.getIssuer());
 		assertEquals(new Subject("https://rp.cie.id"), claimsSet.getSubject());
 		assertEquals(1579621160, claimsSet.getIssueTime().getTime() / 1000L);
@@ -171,7 +171,7 @@ public class TrustMarkClaimsSetTest extends TestCase {
 		
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(JWTClaimsSet.parse(json));
 		
-		assertEquals(new Identifier("https://federation.id/openid_relying_party/private/under-age"), claimsSet.getID());
+		assertEquals(new TrustMarkID("https://federation.id/openid_relying_party/private/under-age"), claimsSet.getID());
 		assertEquals(new Issuer("https://trust-anchor.gov.id"), claimsSet.getIssuer());
 		assertEquals(new Subject("https://rp.cie.id"), claimsSet.getSubject());
 		assertEquals(1579621160, claimsSet.getIssueTime().getTime() / 1000L);
@@ -199,7 +199,7 @@ public class TrustMarkClaimsSetTest extends TestCase {
 		assertEquals(new Subject("https://umu.se/op"), claimsSet.getSubject());
 		assertEquals(1577833200L, claimsSet.getIssueTime().getTime() / 1000);
 		assertEquals(1609369200, claimsSet.getExpirationTime().getTime() / 1000);
-		assertEquals(new Identifier("https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf"), claimsSet.getID());
+		assertEquals(new TrustMarkID("https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf"), claimsSet.getID());
 		assertEquals(5, claimsSet.toJSONObject().size());
 	}
 	

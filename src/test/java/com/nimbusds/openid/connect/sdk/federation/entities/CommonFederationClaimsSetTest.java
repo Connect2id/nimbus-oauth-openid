@@ -24,7 +24,6 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerMetadata;
 import com.nimbusds.oauth2.sdk.client.ClientMetadata;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
@@ -32,6 +31,7 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMark;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import junit.framework.TestCase;
@@ -256,13 +256,13 @@ public class CommonFederationClaimsSetTest extends TestCase {
                 TrustMarkClaimsSet tmClaims_1 = new TrustMarkClaimsSet(
                         new Issuer("https://tm-1.example.com"),
                         sub,
-                        new Identifier("tm-1"),
+                        new TrustMarkID("tm-1"),
                         iat);
 
                 TrustMarkClaimsSet tmClaims_2 = new TrustMarkClaimsSet(
                         new Issuer("https://tm-1.example.com"),
                         sub,
-                        new Identifier("tm-2"),
+                        new TrustMarkID("tm-2"),
                         iat);
 
                 TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).generate());
@@ -281,7 +281,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
 
                 assertEquals(tm_1.getSignedJWT().serialize(), implementation.getTrustMarkByID(tm_1.getID()).getSignedJWT().serialize());
                 assertEquals(tm_2.getSignedJWT().serialize(), implementation.getTrustMarkByID(tm_2.getID()).getSignedJWT().serialize());
-                assertNull(implementation.getTrustMarkByID(new Identifier("tm-3")));
+                assertNull(implementation.getTrustMarkByID(new TrustMarkID("tm-3")));
 
                 assertEquals(Arrays.asList(tm_1.getID(), tm_2.getID()), implementation.getTrustMarkIDs());
         }
@@ -296,7 +296,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
                 assertTrue(implementation.getTrustMarks().isEmpty());
                 assertTrue(implementation.getTrustMarkIDs().isEmpty());
 
-                assertNull(implementation.getTrustMarkByID(new Identifier("tm-1")));
+                assertNull(implementation.getTrustMarkByID(new TrustMarkID("tm-1")));
         }
 
 
@@ -309,7 +309,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
                 assertTrue(implementation.getTrustMarks().isEmpty());
                 assertTrue(implementation.getTrustMarkIDs().isEmpty());
 
-                assertNull(implementation.getTrustMarkByID(new Identifier("tm-1")));
+                assertNull(implementation.getTrustMarkByID(new TrustMarkID("tm-1")));
         }
 
 
@@ -332,7 +332,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
                 TrustMarkClaimsSet tmClaims_1 = new TrustMarkClaimsSet(
                         new Issuer("https://tm-1.example.com"),
                         sub,
-                        new Identifier("tm-1"),
+                        new TrustMarkID("tm-1"),
                         iat);
 
                 TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).generate());
@@ -345,8 +345,8 @@ public class CommonFederationClaimsSetTest extends TestCase {
 
                 assertEquals(Collections.singletonList(tm_1.getID()), implementation.getTrustMarkIDs());
 
-                assertEquals(tm_1.getSignedJWT().serialize(), implementation.getTrustMarkByID(new Identifier("tm-1")).getSignedJWT().serialize());
-                assertNull(implementation.getTrustMarkByID(new Identifier("tm-2")));
+                assertEquals(tm_1.getSignedJWT().serialize(), implementation.getTrustMarkByID(new TrustMarkID("tm-1")).getSignedJWT().serialize());
+                assertNull(implementation.getTrustMarkByID(new TrustMarkID("tm-2")));
         }
 
 
@@ -369,7 +369,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
                 TrustMarkClaimsSet tmClaims_1 = new TrustMarkClaimsSet(
                         new Issuer("https://tm-1.example.com"),
                         sub,
-                        new Identifier("tm-1"),
+                        new TrustMarkID("tm-1"),
                         iat);
 
                 TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).generate());
@@ -382,9 +382,9 @@ public class CommonFederationClaimsSetTest extends TestCase {
 
                 assertTrue(implementation.getTrustMarks().isEmpty());
 
-                assertNull(implementation.getTrustMarkByID(new Identifier("xxx")));
+                assertNull(implementation.getTrustMarkByID(new TrustMarkID("xxx")));
 
-                assertEquals(Collections.singletonList(new Identifier("xxx")), implementation.getTrustMarkIDs());
+                assertEquals(Collections.singletonList(new TrustMarkID("xxx")), implementation.getTrustMarkIDs());
         }
 
 
@@ -407,10 +407,10 @@ public class CommonFederationClaimsSetTest extends TestCase {
 
                 implementation.setClaim("trust_marks", Arrays.asList(tmEntry_1, tmEntry_2));
 
-                assertEquals(Arrays.asList(new Identifier("tm-1"), new Identifier("tm-2")), implementation.getTrustMarkIDs());
+                assertEquals(Arrays.asList(new TrustMarkID("tm-1"), new TrustMarkID("tm-2")), implementation.getTrustMarkIDs());
 
-                assertNull(implementation.getTrustMarkByID(new Identifier("tm-1")));
-                assertNull(implementation.getTrustMarkByID(new Identifier("tm-2")));
+                assertNull(implementation.getTrustMarkByID(new TrustMarkID("tm-1")));
+                assertNull(implementation.getTrustMarkByID(new TrustMarkID("tm-2")));
 
                 assertTrue(implementation.getTrustMarks().isEmpty());
         }

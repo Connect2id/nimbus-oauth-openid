@@ -33,6 +33,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationExceptio
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkOwner;
 import com.nimbusds.openid.connect.sdk.federation.utils.ClaimsSetValidator;
 import com.nimbusds.openid.connect.sdk.federation.utils.JWTUtils;
@@ -739,7 +740,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * @return The trust mark issuers, {@code null} if not specified or
 	 *         parsing failed.
 	 */
-	public Map<Identifier, List<Issuer>> getTrustMarkIssuers() {
+	public Map<TrustMarkID, List<Issuer>> getTrustMarkIssuers() {
 		
 		JSONObject o = getJSONObjectClaim(TRUST_MARK_ISSUERS_CLAIM_NAME);
 		
@@ -747,7 +748,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 			return null;
 		}
 		
-		Map<Identifier, List<Issuer>> tmIssuers = new LinkedHashMap<>();
+		Map<TrustMarkID, List<Issuer>> tmIssuers = new LinkedHashMap<>();
 		
 		for (String idString: o.keySet()) {
 			try {
@@ -755,7 +756,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 				for (String issuerString: JSONObjectUtils.getStringList(o, idString)) {
 					issuerList.add(Issuer.parse(issuerString));
 				}
-				tmIssuers.put(Identifier.parse(idString), issuerList);
+				tmIssuers.put(TrustMarkID.parse(idString), issuerList);
 			} catch (ParseException e) {
 				// continue
 			}
@@ -772,11 +773,11 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * @param tmIssuers The trust mark issuers, {@code null} if not
 	 *                  specified.
 	 */
-	public void setTrustMarkIssuers(final Map<Identifier, List<Issuer>> tmIssuers) {
+	public void setTrustMarkIssuers(final Map<TrustMarkID, List<Issuer>> tmIssuers) {
 		
 		if (tmIssuers != null) {
 			JSONObject jsonObject = new JSONObject();
-			for (Map.Entry<Identifier, List<Issuer>> en: tmIssuers.entrySet()) {
+			for (Map.Entry<TrustMarkID, List<Issuer>> en: tmIssuers.entrySet()) {
 				jsonObject.put(en.getKey().getValue(), Issuer.toStringList(en.getValue()));
 			}
 			setClaim(TRUST_MARK_ISSUERS_CLAIM_NAME, jsonObject);
@@ -793,7 +794,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * @return The trust marks owners, {@code null} if not specified or
 	 *         parsing failed.
 	 */
-	public Map<Identifier, TrustMarkOwner> getTrustMarkOwners() {
+	public Map<TrustMarkID, TrustMarkOwner> getTrustMarkOwners() {
 
 		JSONObject o = getJSONObjectClaim(TRUST_MARK_OWNERS_CLAIM_NAME);
 
@@ -801,11 +802,11 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 			return null;
 		}
 
-		Map<Identifier, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
+		Map<TrustMarkID, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
 
 		for (String idString: o.keySet()) {
 			try {
-				tmOwners.put(Identifier.parse(idString), TrustMarkOwner.parse(JSONObjectUtils.getJSONObject(o, idString)));
+				tmOwners.put(TrustMarkID.parse(idString), TrustMarkOwner.parse(JSONObjectUtils.getJSONObject(o, idString)));
 			} catch (ParseException e) {
 				// continue
 			}
@@ -822,11 +823,11 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * @param tmOwners The trust mark owners, {@code null} if not
 	 *                 specified.
 	 */
-	public void setTrustMarkOwners(final Map<Identifier, TrustMarkOwner> tmOwners) {
+	public void setTrustMarkOwners(final Map<TrustMarkID, TrustMarkOwner> tmOwners) {
 
 		if (tmOwners != null) {
 			JSONObject jsonObject = new JSONObject();
-			for (Map.Entry<Identifier, TrustMarkOwner> en: tmOwners.entrySet()) {
+			for (Map.Entry<TrustMarkID, TrustMarkOwner> en: tmOwners.entrySet()) {
 				jsonObject.put(en.getKey().getValue(), en.getValue().toJSONObject());
 			}
 			setClaim(TRUST_MARK_OWNERS_CLAIM_NAME, jsonObject);

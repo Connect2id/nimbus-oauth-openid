@@ -28,7 +28,6 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.openid.connect.sdk.federation.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
@@ -91,11 +90,11 @@ public final class TrustMark {
 
 
 	/**
-	 * Returns the identifier. Corresponds to the {@code id} claim.
+	 * Returns the ID. Corresponds to the {@code id} claim.
 	 *
-	 * @return The identifier.
+	 * @return The ID.
 	 */
-	public Identifier getID() {
+	public TrustMarkID getID() {
 		return getClaimsSet().getID();
 	}
 	

@@ -26,6 +26,7 @@ import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -60,7 +61,7 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	/**
 	 * Optional trust mark ID to filter the entities.
 	 */
-	private final Identifier trustMarkID;
+	private final TrustMarkID trustMarkID;
 
 
 	/**
@@ -97,7 +98,7 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	public SubordinateListingRequest(final URI endpoint,
 					 final Set<EntityType> entityTypes,
 					 final boolean trustMarked,
-					 final Identifier trustMarkID,
+					 final TrustMarkID trustMarkID,
 					 final boolean intermediate) {
 		super(endpoint);
 		this.entityTypes = entityTypes != null ? entityTypes : Collections.<EntityType>emptySet();
@@ -134,7 +135,7 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	 * @return The trust mark ID to filter the entities, {@code null} if
 	 *         none.
 	 */
-	public Identifier getTrustMarkID() {
+	public TrustMarkID getTrustMarkID() {
 		return trustMarkID;
 	}
 
@@ -203,7 +204,7 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 
 		boolean trustMarked = "true".equals(MultivaluedMapUtils.getFirstValue(params, "trust_marked"));
 
-		Identifier trustMarkID = Identifier.parseOptional(MultivaluedMapUtils.getFirstValue(params, "trust_mark_id"));
+		TrustMarkID trustMarkID = TrustMarkID.parseOptional(MultivaluedMapUtils.getFirstValue(params, "trust_mark_id"));
 
 		boolean intermediate = "true".equals(MultivaluedMapUtils.getFirstValue(params, "intermediate"));
 

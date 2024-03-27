@@ -22,7 +22,6 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import junit.framework.TestCase;
@@ -39,7 +38,7 @@ public class TrustMarkEntryTest extends TestCase {
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
-			new Identifier("tm-1"),
+			new TrustMarkID("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
 
 		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).generate());
@@ -76,7 +75,7 @@ public class TrustMarkEntryTest extends TestCase {
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
-			new Identifier("tm-1"),
+			new TrustMarkID("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
 
 		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).generate());

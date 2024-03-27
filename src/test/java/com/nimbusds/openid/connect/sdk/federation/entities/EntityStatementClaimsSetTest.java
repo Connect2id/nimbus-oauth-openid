@@ -28,7 +28,6 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerMetadata;
 import com.nimbusds.oauth2.sdk.client.ClientMetadata;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
@@ -40,10 +39,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.additional.LTEOperator;
 import com.nimbusds.openid.connect.sdk.federation.registration.ExplicitClientRegistrationClaimsSet;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMark;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
-import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkOwner;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.*;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import junit.framework.TestCase;
@@ -686,12 +682,12 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		TrustMarkClaimsSet trustMarkClaimsSet_1 = new TrustMarkClaimsSet(
 			new Issuer("https://tm_1.example.com"),
 			RP.toSubject(),
-			new Identifier("tm_1"),
+			new TrustMarkID("tm_1"),
 			IAT);
 		TrustMarkClaimsSet trustMarkClaimsSet_2 = new TrustMarkClaimsSet(
 			new Issuer("https://tm_2.example.com"),
 			RP.toSubject(),
-			new Identifier("tm_2"),
+			new TrustMarkID("tm_2"),
 			IAT);
 		
 		TrustMark tm_1 = TrustMark.sign(trustMarkClaimsSet_1, new RSAKeyGenerator(2048).generate());
@@ -746,10 +742,10 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		Issuer tmIssuer_1 = new Issuer("https://tm_1.example.com");
 		Issuer tmIssuer_2 = new Issuer("https://tm_2.example.com");
 
-		Identifier tm_1 = new Identifier("tm_1");
-		Identifier tm_2 = new Identifier("tm_2");
+		TrustMarkID tm_1 = new TrustMarkID("tm_1");
+		TrustMarkID tm_2 = new TrustMarkID("tm_2");
 
-		Map<Identifier, List<Issuer>> issuers = new HashMap<>();
+		Map<TrustMarkID, List<Issuer>> issuers = new HashMap<>();
 		issuers.put(tm_1, Collections.singletonList(tmIssuer_1));
 		issuers.put(tm_2, Collections.singletonList(tmIssuer_2));
 
@@ -782,10 +778,10 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		Issuer tmIssuer_1 = new Issuer("https://tm_1.example.com");
 		Issuer tmIssuer_2 = new Issuer("https://tm_2.example.com");
 
-		Identifier tm_1 = new Identifier("tm_1");
-		Identifier tm_2 = new Identifier("tm_2");
+		TrustMarkID tm_1 = new TrustMarkID("tm_1");
+		TrustMarkID tm_2 = new TrustMarkID("tm_2");
 
-		Map<Identifier, List<Issuer>> issuers = new HashMap<>();
+		Map<TrustMarkID, List<Issuer>> issuers = new HashMap<>();
 		issuers.put(tm_1, Collections.singletonList(tmIssuer_1));
 		issuers.put(tm_2, Collections.singletonList(tmIssuer_2));
 
@@ -865,8 +861,8 @@ public class EntityStatementClaimsSetTest extends TestCase {
 
 		assertNull(claimsSet.getTrustMarkOwners());
 
-		Identifier tmID_1 = new Identifier("tm-1");
-		Identifier tmID_2 = new Identifier("tm-2");
+		TrustMarkID tmID_1 = new TrustMarkID("tm-1");
+		TrustMarkID tmID_2 = new TrustMarkID("tm-2");
 
 		TrustMarkOwner tmOwner_1 = new TrustMarkOwner(
 			new Subject("https://tm-owner-1.example.com"),
@@ -875,7 +871,7 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			new Subject("https://tm-owner-2.example.com"),
 			JWK_SET);
 
-		Map<Identifier, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
+		Map<TrustMarkID, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
 		tmOwners.put(tmID_1, tmOwner_1);
 		tmOwners.put(tmID_2, tmOwner_2);
 
@@ -911,8 +907,8 @@ public class EntityStatementClaimsSetTest extends TestCase {
 
 		assertNull(claimsSet.getTrustMarkOwners());
 
-		Identifier tmID_1 = new Identifier("tm-1");
-		Identifier tmID_2 = new Identifier("tm-2");
+		TrustMarkID tmID_1 = new TrustMarkID("tm-1");
+		TrustMarkID tmID_2 = new TrustMarkID("tm-2");
 
 		TrustMarkOwner tmOwner_1 = new TrustMarkOwner(
 			new Subject("https://tm-owner-1.example.com"),
@@ -921,7 +917,7 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			new Subject("https://tm-owner-2.example.com"),
 			JWK_SET);
 
-		Map<Identifier, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
+		Map<TrustMarkID, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
 		tmOwners.put(tmID_1, tmOwner_1);
 		tmOwners.put(tmID_2, tmOwner_2);
 
@@ -948,8 +944,8 @@ public class EntityStatementClaimsSetTest extends TestCase {
 
 		assertNull(claimsSet.getTrustMarkOwners());
 
-		Identifier tmID_1 = new Identifier("tm-1");
-		Identifier tmID_2 = new Identifier("tm-2");
+		TrustMarkID tmID_1 = new TrustMarkID("tm-1");
+		TrustMarkID tmID_2 = new TrustMarkID("tm-2");
 
 		TrustMarkOwner tmOwner_1 = new TrustMarkOwner(
 			new Subject("https://tm-owner-1.example.com"),
@@ -961,7 +957,7 @@ public class EntityStatementClaimsSetTest extends TestCase {
 
 		claimsSet.setClaim(EntityStatementClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME, tmOwnersJSONObject);
 
-		Map<Identifier, TrustMarkOwner> tmOwners = claimsSet.getTrustMarkOwners();
+		Map<TrustMarkID, TrustMarkOwner> tmOwners = claimsSet.getTrustMarkOwners();
 		assertEquals(tmOwner_1, tmOwners.get(tmID_1));
 		assertEquals(1, tmOwners.size());
 	}

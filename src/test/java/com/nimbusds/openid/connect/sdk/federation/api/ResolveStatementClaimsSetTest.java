@@ -23,7 +23,6 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
@@ -36,6 +35,7 @@ import com.nimbusds.openid.connect.sdk.federation.trust.TrustChain;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMark;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
+import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
@@ -185,12 +185,12 @@ public class ResolveStatementClaimsSetTest extends TestCase {
 		TrustMarkClaimsSet trustMarkClaimsSet_1 = new TrustMarkClaimsSet(
 			new Issuer("https://tm1.example.com"),
 			SUB,
-			new Identifier("tm-1"),
+			new TrustMarkID("tm-1"),
 			IAT);
 		TrustMarkClaimsSet trustMarkClaimsSet_2 = new TrustMarkClaimsSet(
 			new Issuer("https://tm2.example.com"),
 			SUB,
-			new Identifier("tm-2"),
+			new TrustMarkID("tm-2"),
 			IAT);
 		
 		TrustMark tm_1 = TrustMark.sign(trustMarkClaimsSet_1, new RSAKeyGenerator(2048).generate());

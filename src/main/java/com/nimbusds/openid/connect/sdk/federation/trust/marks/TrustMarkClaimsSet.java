@@ -24,7 +24,6 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
@@ -100,7 +99,7 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	
 	
 	/**
-	 * The identifier claim name.
+	 * The ID claim name.
 	 */
 	public static final String ID_CLAIM_NAME = "id";
 	
@@ -191,14 +190,14 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 *             not be {@code null}.
 	 * @param sub  The subject. Corresponds to the {@code sub} claim. Must
 	 *             not be {@code null}.
-	 * @param id   The identifier. Corresponds to the {@code id} claim.
-	 *             Must not be {@code null}.
+	 * @param id   The ID. Corresponds to the {@code id} claim. Must not be
+	 *             {@code null}.
 	 * @param iat  The issue time. Corresponds to the {@code iat} claim.
 	 *             Must not be {@code null}.
 	 */
 	public TrustMarkClaimsSet(final Issuer iss,
 				  final Subject sub,
-				  final Identifier id,
+				  final TrustMarkID id,
 				  final Date iat) {
 		
 		setClaim(ISS_CLAIM_NAME, iss.getValue());
@@ -239,14 +238,13 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	
 	
 	/**
-	 * Returns the identifier. Corresponds to the {@code id} claim.
+	 * Returns the ID. Corresponds to the {@code id} claim.
 	 *
-	 * @return The identifier, {@code null} if not specified or parsing
-	 *         failed.
+	 * @return The ID, {@code null} if not specified or parsing failed.
 	 */
-	public Identifier getID() {
+	public TrustMarkID getID() {
 		
-		return Identifier.parseOptional(getStringClaim(ID_CLAIM_NAME));
+		return TrustMarkID.parseOptional(getStringClaim(ID_CLAIM_NAME));
 	}
 	
 	

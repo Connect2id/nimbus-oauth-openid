@@ -29,7 +29,6 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import junit.framework.TestCase;
@@ -42,7 +41,7 @@ public class TrustMarkTest extends TestCase {
 
         private static final Issuer ISS = new Issuer("https://tm-issuer.example.com");
         private static final Subject SUB = new Subject("https://tm-holder.example.com");
-        private static final Identifier ID = new Identifier("https://tm-issuer.example.com/spec-xyz-compliant");
+        private static final TrustMarkID ID = new TrustMarkID("https://tm-issuer.example.com/spec-xyz-compliant");
         private static final Date NOW = DateUtils.nowWithSecondsPrecision();
         private static final URI LOGO_URI = URI.create("https://tm-issuer.example.com/spec-xyz-compliant.png");
         private static final Date IAT = NOW;
