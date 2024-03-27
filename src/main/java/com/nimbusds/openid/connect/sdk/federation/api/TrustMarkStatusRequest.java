@@ -248,7 +248,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
 	 *
-	 * @return The trust negotiation request.
+	 * @return The trust mark status request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
