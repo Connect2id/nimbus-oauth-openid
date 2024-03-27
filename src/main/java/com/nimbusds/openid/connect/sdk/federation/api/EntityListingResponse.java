@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 /**
- * Subordinate listing response.
+ * Entity (subordinate and trust marked entities) listing response.
  *
  * <p>Related specifications:
  *
@@ -32,45 +32,44 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public abstract class SubordinateListingResponse implements Response {
+public abstract class EntityListingResponse implements Response {
 	
 	
 	/**
-	 * Casts this response to a subordinate listing success response.
+	 * Casts this response to an entity listing success response.
 	 *
-	 * @return The subordinate listing success response.
+	 * @return The entity listing success response.
 	 */
-	public SubordinateListingSuccessResponse toSuccessResponse() {
-		return (SubordinateListingSuccessResponse)this;
+	public EntityListingSuccessResponse toSuccessResponse() {
+		return (EntityListingSuccessResponse)this;
 	}
 	
 	
 	/**
-	 * Casts this response to a subordinate listing error response.
+	 * Casts this response to an entity listing error response.
 	 *
-	 * @return The subordinate listing error response.
+	 * @return The entity listing error response.
 	 */
-	public SubordinateListingErrorResponse toErrorResponse() {
-		return (SubordinateListingErrorResponse)this;
+	public EntityListingErrorResponse toErrorResponse() {
+		return (EntityListingErrorResponse)this;
 	}
 	
 	
 	/**
-	 * Parses a subordinate listing response from the specified HTTP
-	 * response.
+	 * Parses an entity listing response from the specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The subordinate listing response.
+	 * @return The entity listing response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static SubordinateListingResponse parse(final HTTPResponse httpResponse)
+	public static EntityListingResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		if (httpResponse.indicatesSuccess()) {
-			return SubordinateListingSuccessResponse.parse(httpResponse);
+			return EntityListingSuccessResponse.parse(httpResponse);
 		} else {
-			return SubordinateListingErrorResponse.parse(httpResponse);
+			return EntityListingErrorResponse.parse(httpResponse);
 		}
 	}
 }

@@ -18,7 +18,7 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import static com.nimbusds.openid.connect.sdk.federation.api.SubordinateListingSuccessResponseTest.ENTITY_IDS;
+import static com.nimbusds.openid.connect.sdk.federation.api.EntityListingSuccessResponseTest.ENTITY_IDS;
 
 import junit.framework.TestCase;
 
@@ -27,15 +27,15 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class SubordinateListingResponseTest extends TestCase {
+public class EntityListingResponseTest extends TestCase {
 	
 	
 	public void testParseSuccess() throws ParseException {
 		
-		SubordinateListingSuccessResponse response = new SubordinateListingSuccessResponse(ENTITY_IDS);
+		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = SubordinateListingResponse.parse(httpResponse).toSuccessResponse();
+		response = EntityListingResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(ENTITY_IDS, response.getEntityIDs());
 		assertTrue(response.indicatesSuccess());
 	}
@@ -48,10 +48,10 @@ public class SubordinateListingResponseTest extends TestCase {
 			"Unsupported parameter")
 			.withStatusCode(400);
 		
-		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
+		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		
@@ -66,10 +66,10 @@ public class SubordinateListingResponseTest extends TestCase {
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
 		
-		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
+		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		

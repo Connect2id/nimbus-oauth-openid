@@ -33,7 +33,7 @@ import java.util.Objects;
 
 
 /**
- * Subordinate listing success response.
+ * Entity (subordinate and trust marked entities) listing success response.
  *
  * <p>Related specifications:
  *
@@ -42,7 +42,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public class SubordinateListingSuccessResponse extends SubordinateListingResponse {
+public class EntityListingSuccessResponse extends EntityListingResponse {
 	
 	
 	/**
@@ -52,11 +52,11 @@ public class SubordinateListingSuccessResponse extends SubordinateListingRespons
 	
 	
 	/**
-	 * Creates a new subordinate listing success response.
+	 * Creates a new entity listing success response.
 	 *
 	 * @param entityIDS The entity IDs. Must not be {@code null}.
 	 */
-	public SubordinateListingSuccessResponse(final List<EntityID> entityIDS) {
+	public EntityListingSuccessResponse(final List<EntityID> entityIDS) {
 		this.entityIDS = Objects.requireNonNull(entityIDS);
 	}
 	
@@ -98,7 +98,7 @@ public class SubordinateListingSuccessResponse extends SubordinateListingRespons
 	 *
 	 * @return The entity listing success response.
 	 */
-	public static SubordinateListingSuccessResponse parse(final JSONArray jsonArray) {
+	public static EntityListingSuccessResponse parse(final JSONArray jsonArray) {
 		
 		List<String> values = JSONArrayUtils.toStringList(jsonArray);
 		
@@ -108,7 +108,7 @@ public class SubordinateListingSuccessResponse extends SubordinateListingRespons
 				entityIDS.add(new EntityID(v));
 			}
 		}
-		return new SubordinateListingSuccessResponse(entityIDS);
+		return new EntityListingSuccessResponse(entityIDS);
 	}
 	
 	
@@ -122,10 +122,10 @@ public class SubordinateListingSuccessResponse extends SubordinateListingRespons
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static SubordinateListingSuccessResponse parse(final HTTPResponse httpResponse)
+	public static EntityListingSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		return SubordinateListingSuccessResponse.parse(httpResponse.getBodyAsJSONArray());
+		return EntityListingSuccessResponse.parse(httpResponse.getBodyAsJSONArray());
 	}
 }

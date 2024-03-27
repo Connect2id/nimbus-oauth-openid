@@ -26,7 +26,7 @@ import java.util.Objects;
 
 
 /**
- * Subordinate listing error response.
+ * Entity (subordinate and trust marked entities) listing error response.
  *
  * <p>Related specifications:
  *
@@ -35,7 +35,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public class SubordinateListingErrorResponse extends SubordinateListingResponse {
+public class EntityListingErrorResponse extends EntityListingResponse {
 	
 	
 	/**
@@ -45,11 +45,11 @@ public class SubordinateListingErrorResponse extends SubordinateListingResponse 
 	
 	
 	/**
-	 * Creates a new subordinate listing error response.
+	 * Creates a new entity listing error response.
 	 *
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
-	public SubordinateListingErrorResponse(final FederationAPIError error) {
+	public EntityListingErrorResponse(final FederationAPIError error) {
 		this.error = Objects.requireNonNull(error);
 	}
 	
@@ -77,18 +77,18 @@ public class SubordinateListingErrorResponse extends SubordinateListingResponse 
 	
 	
 	/**
-	 * Parses a subordinate listing error response from the specified HTTP
+	 * Parses an entity listing error response from the specified HTTP
 	 * response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The subordinate listing error response.
+	 * @return The entity listing error response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static SubordinateListingErrorResponse parse(final HTTPResponse httpResponse)
+	public static EntityListingErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		httpResponse.ensureStatusCodeNotOK();
-		return new SubordinateListingErrorResponse(FederationAPIError.parse(httpResponse));
+		return new EntityListingErrorResponse(FederationAPIError.parse(httpResponse));
 	}
 }

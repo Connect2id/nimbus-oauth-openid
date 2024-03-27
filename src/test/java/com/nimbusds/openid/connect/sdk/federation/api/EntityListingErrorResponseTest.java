@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class SubordinateListingErrorResponseTest extends TestCase {
+public class EntityListingErrorResponseTest extends TestCase {
 	
 	
 	public void testLifecycle() throws Exception {
@@ -34,7 +34,7 @@ public class SubordinateListingErrorResponseTest extends TestCase {
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
 		
-		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
+		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 		
@@ -43,7 +43,7 @@ public class SubordinateListingErrorResponseTest extends TestCase {
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 		
-		response = SubordinateListingErrorResponse.parse(httpResponse);
+		response = EntityListingErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
@@ -52,7 +52,7 @@ public class SubordinateListingErrorResponseTest extends TestCase {
 	public void testRejectHTTPSuccess() {
 		
 		try {
-			SubordinateListingErrorResponse.parse(new HTTPResponse(200));
+			EntityListingErrorResponse.parse(new HTTPResponse(200));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
@@ -62,7 +62,7 @@ public class SubordinateListingErrorResponseTest extends TestCase {
 	
 	public void testNoErrorObject() throws ParseException {
 		
-		SubordinateListingErrorResponse response = SubordinateListingErrorResponse.parse(new HTTPResponse(400));
+		EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
@@ -73,7 +73,7 @@ public class SubordinateListingErrorResponseTest extends TestCase {
 	public void testRejectNullErrorObject() {
 		
 		try {
-			new SubordinateListingErrorResponse(null);
+			new EntityListingErrorResponse(null);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
