@@ -115,8 +115,8 @@ public final class ResolveStatement extends CommonFederationStatement {
 	 * Signs the specified resolve statement claims set.
 	 *
 	 * @param claimsSet  The claims set. Must not be {@code null}.
-	 * @param signingJWK The private signing JWK. Must be contained in the
-	 *                   entity JWK set and not {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID and
+	 *                   not be {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
 	 *                   JWK and not {@code null}.
 	 *
@@ -133,6 +133,7 @@ public final class ResolveStatement extends CommonFederationStatement {
 			return new ResolveStatement(
 				JWTUtils.sign(
 					signingJWK,
+					true,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),

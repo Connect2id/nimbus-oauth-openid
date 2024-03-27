@@ -118,8 +118,10 @@ public final class EntityStatement extends CommonFederationStatement {
 	 *
 	 * @param claimsSet  The entity statement claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must be contained in the
-	 *                   entity JWK set and not {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   For an entity configuration the JWK must be
+	 *                   contained in the entity JWK set. Must not be
+	 *                   {@code null}.
 	 *
 	 * @return The signed entity statement.
 	 *
@@ -138,8 +140,10 @@ public final class EntityStatement extends CommonFederationStatement {
 	 *
 	 * @param claimsSet  The entity statement claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must be contained in the
-	 *                   entity JWK set and not {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   For an entity configuration the JWK must be
+	 *                   contained in the entity JWK set. Must not be
+	 *                   {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
 	 *                   JWK and not {@code null}.
 	 *
@@ -160,6 +164,7 @@ public final class EntityStatement extends CommonFederationStatement {
 			return new EntityStatement(
 				JWTUtils.sign(
 					signingJWK,
+					true,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),

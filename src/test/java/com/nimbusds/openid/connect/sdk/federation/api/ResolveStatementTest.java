@@ -18,16 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import java.net.URI;
-import java.text.ParseException;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
@@ -45,6 +35,15 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.text.ParseException;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class ResolveStatementTest extends TestCase {
@@ -139,6 +138,23 @@ public class ResolveStatementTest extends TestCase {
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
+	}
+
+
+	public void testSign_requireKeyID() {
+
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+
+		RSAKey keyWithoutID = new RSAKey.Builder(RSA_JWK)
+			.keyID(null)
+			.build();
+
+		try {
+			ResolveStatement.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
+			fail();
+		} catch (JOSEException e) {
+			assertEquals("The signing JWK must have a kid", e.getMessage());
+		}
 	}
 	
 	

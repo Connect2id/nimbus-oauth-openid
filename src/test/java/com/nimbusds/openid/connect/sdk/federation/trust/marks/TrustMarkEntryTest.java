@@ -41,7 +41,7 @@ public class TrustMarkEntryTest extends TestCase {
 			new TrustMarkID("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
 
-		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).generate());
+		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 		
 		TrustMarkEntry entry = new TrustMarkEntry(tm);
 		
@@ -78,7 +78,7 @@ public class TrustMarkEntryTest extends TestCase {
 			new TrustMarkID("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
 
-		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).generate());
+		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
 		JSONObject jsonObject = tm.toEntry().toJSONObject();
 		jsonObject.put("id", UUID.randomUUID().toString()); // change ID

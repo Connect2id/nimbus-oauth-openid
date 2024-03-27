@@ -54,7 +54,6 @@ public class TrustMarkDelegationTest extends TestCase {
                 try {
                         RSA_JWK = new RSAKeyGenerator(2048)
                                 .keyUse(KeyUse.SIGNATURE)
-                                .keyIDFromThumbprint(true)
                                 .generate();
                         JWK_SET = new JWKSet(RSA_JWK);
                 } catch (JOSEException e) {
@@ -84,8 +83,7 @@ public class TrustMarkDelegationTest extends TestCase {
 
                 assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
                 assertEquals(TrustMarkDelegation.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
-                assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
-                assertEquals(3, jwt.getHeader().toJSONObject().size());
+                assertEquals(2, jwt.getHeader().toJSONObject().size());
 
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 
@@ -112,8 +110,7 @@ public class TrustMarkDelegationTest extends TestCase {
 
                 assertEquals(JWSAlgorithm.PS256, jwt.getHeader().getAlgorithm());
                 assertEquals(TrustMarkDelegation.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
-                assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
-                assertEquals(3, jwt.getHeader().toJSONObject().size());
+                assertEquals(2, jwt.getHeader().toJSONObject().size());
 
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 

@@ -176,6 +176,7 @@ public final class TrustMarkDelegation {
 			return new TrustMarkDelegation(
 				JWTUtils.sign(
 					signingJWK,
+					false,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),

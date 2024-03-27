@@ -36,6 +36,7 @@ import com.nimbusds.jwt.util.DateUtils;
 import junit.framework.TestCase;
 
 import java.text.ParseException;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 
@@ -73,18 +74,37 @@ public class JWTUtilsTest extends TestCase {
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
 		JOSEObjectType type = JOSEObjectType.JWT;
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
-		
-		SignedJWT jwt = JWTUtils.sign(jwk, alg, type, claimsSet);
-		assertEquals(JWSObject.State.SIGNED, jwt.getState());
-		
-		assertEquals(alg, jwt.getHeader().getAlgorithm());
-		assertEquals(type, jwt.getHeader().getType());
-		assertEquals(jwk.getKeyID(), jwt.getHeader().getKeyID());
-		assertEquals(3, jwt.getHeader().toJSONObject().size());
-		
-		assertEquals(claimsSet, JWTUtils.parseSignedJWTClaimsSet(jwt));
-		
-		assertTrue(jwt.verify(new RSASSAVerifier(jwk.toRSAKey().toPublicJWK())));
+
+		for (boolean requireKeyID: Arrays.asList(true, false)) {
+			SignedJWT jwt = JWTUtils.sign(jwk, requireKeyID, alg, type, claimsSet);
+			assertEquals(JWSObject.State.SIGNED, jwt.getState());
+
+			assertEquals(alg, jwt.getHeader().getAlgorithm());
+			assertEquals(type, jwt.getHeader().getType());
+			assertEquals(jwk.getKeyID(), jwt.getHeader().getKeyID());
+			assertEquals(3, jwt.getHeader().toJSONObject().size());
+
+			assertEquals(claimsSet, JWTUtils.parseSignedJWTClaimsSet(jwt));
+
+			assertTrue(jwt.verify(new RSASSAVerifier(jwk.toRSAKey().toPublicJWK())));
+		}
+	}
+
+
+	public void testSign_missingKeyID() throws JOSEException {
+
+		JWK jwk = new RSAKeyGenerator(2048).generate();
+		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
+		JOSEObjectType type = JOSEObjectType.JWT;
+		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
+
+		try {
+			JWTUtils.sign(jwk, true, alg, type, claimsSet);
+			fail();
+		} catch (JOSEException e) {
+			assertEquals("The signing JWK must have a kid", e.getMessage());
+		}
+
 	}
 	
 	
@@ -95,7 +115,7 @@ public class JWTUtilsTest extends TestCase {
 		JOSEObjectType type = JOSEObjectType.JWT;
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
 		
-		SignedJWT jwt = JWTUtils.sign(jwk, alg, type, claimsSet);
+		SignedJWT jwt = JWTUtils.sign(jwk, true, alg, type, claimsSet);
 		
 		assertEquals(
 			ThumbprintUtils.compute(jwk),
@@ -156,7 +176,7 @@ public class JWTUtilsTest extends TestCase {
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
 		
-		SignedJWT jwt = JWTUtils.sign(jwk, alg, null, claimsSet);
+		SignedJWT jwt = JWTUtils.sign(jwk, true, alg, null, claimsSet);
 		
 		// Bad type
 		try {

@@ -265,8 +265,8 @@ public class CommonFederationClaimsSetTest extends TestCase {
                         new TrustMarkID("tm-2"),
                         iat);
 
-                TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).generate());
-                TrustMark tm_2 = TrustMark.sign(tmClaims_2, new RSAKeyGenerator(2048).generate());
+                TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+                TrustMark tm_2 = TrustMark.sign(tmClaims_2, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
                 assertNull(implementation.getTrustMarkByID(tmClaims_1.getID()));
                 assertNull(implementation.getTrustMarkByID(tmClaims_2.getID()));
@@ -335,7 +335,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
                         new TrustMarkID("tm-1"),
                         iat);
 
-                TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).generate());
+                TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
                 implementation.setClaim("trust_marks", Arrays.asList(new JSONObject(), tm_1.toEntry().toJSONObject()));
 
@@ -372,7 +372,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
                         new TrustMarkID("tm-1"),
                         iat);
 
-                TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).generate());
+                TrustMark tm_1 = TrustMark.sign(tmClaims_1, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
                 JSONObject entryJSONObject = new JSONObject();
                 entryJSONObject.put("id", "xxx");

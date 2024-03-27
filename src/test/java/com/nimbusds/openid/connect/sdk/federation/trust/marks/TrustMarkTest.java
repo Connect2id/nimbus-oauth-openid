@@ -138,6 +138,23 @@ public class TrustMarkTest extends TestCase {
         }
 
 
+        public void testSign_requireKeyID() {
+
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, ID, IAT);
+
+                RSAKey keyWithoutID = new RSAKey.Builder(RSA_JWK)
+                        .keyID(null)
+                        .build();
+
+                try {
+                        TrustMark.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
+                        fail();
+                } catch (JOSEException e) {
+                        assertEquals("The signing JWK must have a kid", e.getMessage());
+                }
+        }
+
+
         public void testParse_illegalJWT() {
 
                 try {

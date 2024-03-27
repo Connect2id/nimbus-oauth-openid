@@ -690,8 +690,8 @@ public class EntityStatementClaimsSetTest extends TestCase {
 			new TrustMarkID("tm_2"),
 			IAT);
 		
-		TrustMark tm_1 = TrustMark.sign(trustMarkClaimsSet_1, new RSAKeyGenerator(2048).generate());
-		TrustMark tm_2 = TrustMark.sign(trustMarkClaimsSet_2, new RSAKeyGenerator(2048).generate());
+		TrustMark tm_1 = TrustMark.sign(trustMarkClaimsSet_1, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+		TrustMark tm_2 = TrustMark.sign(trustMarkClaimsSet_2, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
 		List<TrustMarkEntry> marks = new LinkedList<>();
 		marks.add(new TrustMarkEntry(tm_1));

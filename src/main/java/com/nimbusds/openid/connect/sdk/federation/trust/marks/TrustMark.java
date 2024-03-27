@@ -159,7 +159,8 @@ public final class TrustMark {
 	 *
 	 * @param claimsSet  The trust mark claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must not be {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID and
+	 *                   not be {@code null}.
 	 *
 	 * @return The signed trust mark.
 	 *
@@ -178,7 +179,8 @@ public final class TrustMark {
 	 *
 	 * @param claimsSet  The trust mark claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must not be {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID and
+	 *                   not be {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
 	 *                   JWK and not {@code null}.
 	 *
@@ -195,6 +197,7 @@ public final class TrustMark {
 			return new TrustMark(
 				JWTUtils.sign(
 					signingJWK,
+					true,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),

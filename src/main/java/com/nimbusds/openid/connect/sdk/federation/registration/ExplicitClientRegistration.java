@@ -122,6 +122,7 @@ public final class ExplicitClientRegistration extends CommonFederationStatement 
 			return new ExplicitClientRegistration(
 				JWTUtils.sign(
 					signingJWK,
+					true,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),

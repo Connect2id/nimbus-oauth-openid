@@ -173,6 +173,23 @@ public class EntityStatementTest extends TestCase {
 		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignatureOfEntityConfiguration());
 		assertEquals(RSA_JWK_THUMBPRINT, entityStatement.verifySignature(SIMPLE_JWK_SET));
 	}
+
+
+	public void testSign_requireKeyID() {
+
+		EntityStatementClaimsSet claimsSet = createSelfIssuedEntityStatementClaimsSet();
+
+		RSAKey keyWithoutID = new RSAKey.Builder(RSA_JWK)
+			.keyID(null)
+			.build();
+
+		try {
+			EntityStatement.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
+			fail();
+		} catch (JOSEException e) {
+			assertEquals("The signing JWK must have a kid", e.getMessage());
+		}
+	}
 	
 	
 	public void testExpired() throws Exception {

@@ -96,21 +96,27 @@ public class JWTUtils {
 	/**
 	 * Signs the specified JWT claims set.
 	 *
-	 * @param signingJWK The signing JWK. Must not be {@code null}.
-	 * @param alg        The JWS algorithm. Must not be {@code null}.
-	 * @param type       The JOSE object type, {@code null} if not
-	 *                   specified,
-	 * @param claimsSet  The JWT claims set.
+	 * @param signingJWK   The signing JWK. Must not be {@code null}.
+	 * @param requireKeyID Whether the JWK must include a key ID.
+	 * @param alg          The JWS algorithm. Must not be {@code null}.
+	 * @param type         The JOSE object type, {@code null} if not
+	 *                     specified,
+	 * @param claimsSet    The JWT claims set.
 	 *
 	 * @return The signed JWT.
 	 *
 	 * @throws JOSEException If signing failed.
 	 */
 	public static SignedJWT sign(final JWK signingJWK,
+				     final boolean requireKeyID,
 				     final JWSAlgorithm alg,
 				     final JOSEObjectType type,
 				     final JWTClaimsSet claimsSet)
 		throws JOSEException{
+
+		if (requireKeyID && signingJWK.getKeyID() == null) {
+			throw new JOSEException("The signing JWK must have a kid");
+		}
 		
 		JWSSigner jwsSigner = new DefaultJWSSignerFactory().createJWSSigner(signingJWK, alg);
 		
