@@ -48,13 +48,13 @@ public class TrustMarkStatusRequestTest extends TestCase {
 	private static final URI ENDPOINT = URI.create("https://tm.example.com/status");
 	private static final Issuer ISSUER = new Issuer("https://tm.example.com");
 	private static final Subject SUBJECT = new Subject("https://op.example.com");
-	private static final Identifier ID = new Identifier("123");
+	private static final Identifier TrustMarkID = new Identifier("123");
 	private static final Date IAT = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
 	
 	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(
 		ISSUER,
 		SUBJECT,
-		ID,
+		TrustMarkID,
 		IAT);
 
 	private static final SignedJWT TRUST_MARK;
@@ -73,18 +73,18 @@ public class TrustMarkStatusRequestTest extends TestCase {
 	
 	public void testByTrustMarkID() throws ParseException {
 	
-		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, ID, null);
+		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, TrustMarkID, null);
 		
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(ID, request.getID());
+		assertEquals(TrustMarkID, request.getTrustMarkID());
 		assertNull(request.getIssueTime());
 		assertNull(request.getTrustMark());
 		
 		Map<String, List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(ID.getValue()), params.get("id"));
+		assertEquals(Collections.singletonList(TrustMarkID.getValue()), params.get("trust_mark_id"));
 		assertEquals(2, params.size());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
@@ -93,13 +93,13 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
 		params = httpRequest.getBodyAsFormParameters();
 		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(ID.getValue()), params.get("id"));
+		assertEquals(Collections.singletonList(TrustMarkID.getValue()), params.get("trust_mark_id"));
 		assertEquals(2, params.size());
 		
 		request = TrustMarkStatusRequest.parse(httpRequest);
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(ID, request.getID());
+		assertEquals(TrustMarkID, request.getTrustMarkID());
 		assertNull(request.getIssueTime());
 		assertNull(request.getTrustMark());
 	}
@@ -107,18 +107,18 @@ public class TrustMarkStatusRequestTest extends TestCase {
 	
 	public void testByTrustMarkID_withOptionalIssueTime() throws ParseException {
 	
-		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, ID, IAT);
+		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, TrustMarkID, IAT);
 		
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(ID, request.getID());
+		assertEquals(TrustMarkID, request.getTrustMarkID());
 		assertEquals(IAT, request.getIssueTime());
 		assertNull(request.getTrustMark());
 		
 		Map<String, List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(ID.getValue()), params.get("id"));
+		assertEquals(Collections.singletonList(TrustMarkID.getValue()), params.get("trust_mark_id"));
 		assertEquals(Collections.singletonList(DateUtils.toSecondsSinceEpoch(IAT) + ""), params.get("iat"));
 		assertEquals(3, params.size());
 		
@@ -128,14 +128,14 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
 		params = httpRequest.getBodyAsFormParameters();
 		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(ID.getValue()), params.get("id"));
+		assertEquals(Collections.singletonList(TrustMarkID.getValue()), params.get("trust_mark_id"));
 		assertEquals(Collections.singletonList(DateUtils.toSecondsSinceEpoch(IAT) + ""), params.get("iat"));
 		assertEquals(3, params.size());
 		
 		request = TrustMarkStatusRequest.parse(httpRequest);
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(ID, request.getID());
+		assertEquals(TrustMarkID, request.getTrustMarkID());
 		assertEquals(IAT, request.getIssueTime());
 		assertNull(request.getTrustMark());
 	}
@@ -147,7 +147,7 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		assertEquals(TRUST_MARK, request.getTrustMark());
 		assertNull(request.getSubject());
 		assertNull(request.getSubjectEntityID());
-		assertNull(request.getID());
+		assertNull(request.getTrustMarkID());
 		assertNull(request.getIssueTime());
 		
 		Map<String, List<String>> params = request.toParameters();
@@ -166,7 +166,7 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		assertEquals(TRUST_MARK.serialize(), request.getTrustMark().serialize());
 		assertNull(request.getSubject());
 		assertNull(request.getSubjectEntityID());
-		assertNull(request.getID());
+		assertNull(request.getTrustMarkID());
 		assertNull(request.getIssueTime());
 	}
 	
@@ -174,7 +174,7 @@ public class TrustMarkStatusRequestTest extends TestCase {
 	public void testSubjectConstructor_nullSubject() {
 		
 		try {
-			new TrustMarkStatusRequest(ENDPOINT, null, ID, null);
+			new TrustMarkStatusRequest(ENDPOINT, null, TrustMarkID, null);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
@@ -249,13 +249,13 @@ public class TrustMarkStatusRequestTest extends TestCase {
 	}
 	
 	
-	public void testParse_missingID() {
+	public void testParse_missingTrustMarkID() {
 		
-		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, ID, null);
+		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, TrustMarkID, null);
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		Map<String, List<String>> params = request.toParameters();
-		params.remove("id");
+		params.remove("trust_mark_id");
 		httpRequest.setBody(URLUtils.serializeParameters(params));
 		
 		try {

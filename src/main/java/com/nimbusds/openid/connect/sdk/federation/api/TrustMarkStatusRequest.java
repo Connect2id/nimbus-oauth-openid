@@ -54,9 +54,9 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * The optional trust mark identifier.
+	 * The optional trust mark ID.
 	 */
-	private final Identifier id;
+	private final Identifier trustMarkID;
 	
 	
 	/**
@@ -74,21 +74,20 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	/**
 	 * Creates a new trust mark status request.
 	 *
-	 * @param endpoint The trust mark status endpoint. Must not be
-	 *                 {@code null}.
-	 * @param subject  The subject. Must not be {@code null}.
-	 * @param id       The trust mark identifier. Must not be {@code null}.
-	 * @param iat      The trust mark issue time, {@code null} if not
-	 *                 specified.
+	 * @param endpoint    The trust mark status endpoint. Must not be
+	 *                    {@code null}.
+	 * @param subject     The subject. Must not be {@code null}.
+	 * @param trustMarkID The trust mark ID. Must not be {@code null}.
+	 * @param iat         The trust mark issue time, {@code null} if not
+	 *                    specified.
 	 */
 	public TrustMarkStatusRequest(final URI endpoint,
 				      final Subject subject,
-				      final Identifier id,
+				      final Identifier trustMarkID,
 				      final Date iat) {
-		
 		super(endpoint);
 		this.subject = Objects.requireNonNull(subject);
-		this.id = Objects.requireNonNull(id);
+		this.trustMarkID = Objects.requireNonNull(trustMarkID);
 		this.iat = iat;
 		trustMark = null;
 	}
@@ -106,7 +105,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		super(endpoint);
 		this.trustMark = Objects.requireNonNull(trustMark);
 		subject = null;
-		id = null;
+		trustMarkID = null;
 		iat = null;
 	}
 	
@@ -137,8 +136,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 *
 	 * @return The trust mark ID, {@code null} if not specified.
 	 */
-	public Identifier getID() {
-		return id;
+	public Identifier getTrustMarkID() {
+		return trustMarkID;
 	}
 	
 	
@@ -168,8 +167,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		if (getSubject() != null) {
 			params.put("sub", Collections.singletonList(getSubject().getValue()));
 		}
-		if (getID() != null) {
-			params.put("id", Collections.singletonList(getID().getValue()));
+		if (getTrustMarkID() != null) {
+			params.put("trust_mark_id", Collections.singletonList(getTrustMarkID().getValue()));
 		}
 		if (getIssueTime() != null) {
 			params.put("iat", Collections.singletonList(DateUtils.toSecondsSinceEpoch(getIssueTime()) + ""));
@@ -207,7 +206,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		}
 		
 		Identifier id = null;
-		value = MultivaluedMapUtils.getFirstValue(params, "id");
+		value = MultivaluedMapUtils.getFirstValue(params, "trust_mark_id");
 		if (StringUtils.isNotBlank(value)) {
 			id = new Identifier(value);
 		}
@@ -270,7 +269,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 			return new TrustMarkStatusRequest(
 				httpRequest.getURI(),
 				request.getSubject(),
-				request.getID(),
+				request.getTrustMarkID(),
 				request.getIssueTime()
 			);
 		}
