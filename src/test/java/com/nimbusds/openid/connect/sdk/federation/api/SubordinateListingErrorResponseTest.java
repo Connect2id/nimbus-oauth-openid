@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class EntityListingErrorResponseTest extends TestCase {
+public class SubordinateListingErrorResponseTest extends TestCase {
 	
 	
 	public void testLifecycle() throws Exception {

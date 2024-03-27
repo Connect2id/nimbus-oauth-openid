@@ -29,7 +29,7 @@ import java.util.Collections;
 import java.util.List;
 
 
-public class EntityListingSuccessResponseTest extends TestCase {
+public class SubordinateListingSuccessResponseTest extends TestCase {
 	
 	
 	static final List<EntityID> ENTITY_IDS = Collections.unmodifiableList(Arrays.asList(

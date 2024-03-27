@@ -18,7 +18,7 @@
 package com.nimbusds.openid.connect.sdk.federation.api;
 
 
-import static com.nimbusds.openid.connect.sdk.federation.api.EntityListingSuccessResponseTest.ENTITY_IDS;
+import static com.nimbusds.openid.connect.sdk.federation.api.SubordinateListingSuccessResponseTest.ENTITY_IDS;
 
 import junit.framework.TestCase;
 
