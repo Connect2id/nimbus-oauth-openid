@@ -46,17 +46,26 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * Optional entity types.
+	 * Entity types to list.
 	 */
 	private final Set<EntityType> entityTypes;
 
 
+	/**
+	 * {@code true} to list only entities with valid trust marks.
+	 */
 	private final boolean trustMarked;
 
 
+	/**
+	 * Optional trust mark ID to filter the entities.
+	 */
 	private final Identifier trustMarkID;
 
 
+	/**
+	 * {@code true} to list only intermediate entities.
+	 */
 	private final boolean intermediate;
 	
 	
