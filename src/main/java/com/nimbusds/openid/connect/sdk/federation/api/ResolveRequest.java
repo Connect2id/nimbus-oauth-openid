@@ -157,13 +157,13 @@ public class ResolveRequest extends FederationAPIRequest {
 		
 		String value = MultivaluedMapUtils.getFirstValue(params, "sub");
 		if (StringUtils.isBlank(value)) {
-			throw new ParseException("Missing sub");
+			throw new ParseException("Missing or invalid sub");
 		}
 		Subject subject = new Subject(value);
 		
 		value = MultivaluedMapUtils.getFirstValue(params, "anchor");
 		if (StringUtils.isBlank(value)) {
-			throw new ParseException("Missing anchor");
+			throw new ParseException("Missing or invalid anchor");
 		}
 		EntityID anchor = new EntityID(value);
 		

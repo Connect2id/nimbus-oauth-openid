@@ -149,7 +149,7 @@ public class ResolveRequestTest extends TestCase {
 			ResolveRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing sub", e.getMessage());
+			assertEquals("Missing or invalid sub", e.getMessage());
 		}
 	}
 	
@@ -163,7 +163,7 @@ public class ResolveRequestTest extends TestCase {
 			ResolveRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing anchor", e.getMessage());
+			assertEquals("Missing or invalid anchor", e.getMessage());
 		}
 	}
 }
