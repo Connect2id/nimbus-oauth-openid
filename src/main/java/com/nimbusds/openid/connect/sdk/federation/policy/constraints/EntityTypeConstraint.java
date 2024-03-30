@@ -50,7 +50,7 @@ public final class EntityTypeConstraint {
 	
 	
 	/**
-	 * The allowed entity types, {@code null} or empty for any.
+	 * The allowed entity types.
 	 */
 	private final Set<EntityType> allowed;
 	
@@ -58,11 +58,18 @@ public final class EntityTypeConstraint {
 	/**
 	 * Creates a new entity type constraint.
 	 *
-	 * @param allowed The allowed entity types, {@code null} or empty
-	 *                for any.
+	 * @param allowed The allowed entity types, {@code null} to allow any,
+	 *                empty set to allow none, save for the
+	 *                {@link EntityType#FEDERATION_ENTITY
+	 *                federation_entity} type. The
+	 *                {@link EntityType#FEDERATION_ENTITY federation_entity}
+	 *                must not be included.
 	 */
 	public EntityTypeConstraint(final Set<EntityType> allowed) {
-		this.allowed = CollectionUtils.isNotEmpty(allowed) ? allowed : null;
+		if (CollectionUtils.contains(allowed, EntityType.FEDERATION_ENTITY)) {
+			throw new IllegalArgumentException("The " + EntityType.FEDERATION_ENTITY + " must not be included");
+		}
+		this.allowed = allowed;
 	}
 	
 	
@@ -72,14 +79,27 @@ public final class EntityTypeConstraint {
 	 * @return {@code true} if any entity types are allowed.
 	 */
 	public boolean allowsAny() {
-		return CollectionUtils.isEmpty(allowed);
+		return allowed == null;
+	}
+
+
+	/**
+	 * Returns {@code true} if no entity types, save for
+	 * {@link EntityType#FEDERATION_ENTITY federation_entity}, are allowed.
+	 *
+	 * @return {@code true} if no entity types are allowed.
+	 */
+	public boolean allowsNone() {
+		return allowed != null && allowed.isEmpty();
 	}
 	
 	
 	/**
 	 * Returns the allowed entity types.
 	 *
-	 * @return The allowed entity types, {@code null} for any.
+	 * @return The allowed entity types, {@code null} for any, empty
+	 *         set for none, save for {@link EntityType#FEDERATION_ENTITY
+	 *         federation_entity}.
 	 */
 	public Set<EntityType> getAllowed() {
 		return allowed;
@@ -90,7 +110,8 @@ public final class EntityTypeConstraint {
 	 * Returns the allowed entity types as a string list.
 	 *
 	 * @return The allowed entity types as a string list, {@code null} for
-	 *         any.
+	 *         any, empty list for none, save for
+	 *         {@link EntityType#FEDERATION_ENTITY federation_entity}.
 	 */
 	public List<String> getAllowedAsStringList() {
 		if (allowsAny()) {
@@ -101,7 +122,7 @@ public final class EntityTypeConstraint {
 	
 	
 	/**
-	 * Returns {@code true} if the specified entity type is allowed for a
+	 * Returns {@code true} if the specified entity type is allowed for an
 	 * entity.
 	 *
 	 * @param type The entity type.
@@ -110,7 +131,7 @@ public final class EntityTypeConstraint {
 	 *         {@code false}.
 	 */
 	public boolean isAllowed(final EntityType type) {
-		return allowsAny() || allowed.contains(type);
+		return allowsAny() || EntityType.FEDERATION_ENTITY.equals(type) || allowed.contains(type);
 	}
 	
 	
@@ -150,16 +171,20 @@ public final class EntityTypeConstraint {
 	public static EntityTypeConstraint parse(final List<String> values)
 		throws ParseException {
 		
-		if (CollectionUtils.isEmpty(values)) {
+		if (values == null) {
 			return ALLOW_ANY;
 		}
 		
 		Set<EntityType> types = new HashSet<>();
 		
 		for (String v: values) {
-			types.add(new EntityType(v));
+			types.add(EntityType.parse(v));
 		}
-		
-		return new EntityTypeConstraint(types);
+
+		try {
+			return new EntityTypeConstraint(types);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage(), e);
+		}
 	}
 }
