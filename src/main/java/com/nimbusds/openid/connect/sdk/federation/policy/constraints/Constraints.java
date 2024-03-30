@@ -44,7 +44,7 @@ import java.util.Objects;
  *   	"permitted" : [ "https://example.com" ],
  *   	"excluded"  : [ "https://east.example.com" ]
  *   },
- *   "allowed_leaf_entity_types" : [ "openid_provider", "openid_relying_party" ]
+ *   "allowed_entity_types" : [ "openid_provider", "openid_relying_party" ]
  * }
  * </pre>
  *

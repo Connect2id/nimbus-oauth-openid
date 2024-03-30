@@ -210,7 +210,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 			
-			// TODO allowed_leaf_entity_types
+			// TODO allowed_entity_types
 			
 			EntityStatement superiorEntityConfiguration;
 			try {
