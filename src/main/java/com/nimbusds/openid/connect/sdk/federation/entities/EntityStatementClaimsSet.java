@@ -33,6 +33,8 @@ import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationExceptio
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkID;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkOwner;
 import com.nimbusds.openid.connect.sdk.federation.utils.ClaimsSetValidator;
@@ -550,18 +552,35 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	public MetadataPolicy getMetadataPolicy(final EntityType type)
 		throws PolicyViolationException {
 		
+		return getMetadataPolicy(type, StandardOperators.INSTANCE);
+	}
+
+
+	/**
+	 * Gets the metadata policy for the specified entity type ID.
+	 * Corresponds to the {@code metadata_policy} claim.
+	 *
+	 * @param type           The entity type ID. Must not be {@code null}.
+	 * @param operatorSchema The policy operator schema. Must not be
+	 *                       {@code null}.
+	 *
+	 * @return The metadata policy, {@code null} or if JSON parsing failed.
+	 *
+	 * @throws PolicyViolationException On a policy violation.
+	 */
+	public MetadataPolicy getMetadataPolicy(final EntityType type,
+						final OperatorSchema operatorSchema)
+		throws PolicyViolationException {
+
 		JSONObject o = getMetadataPolicyJSONObject();
-		
+
 		if (o == null) {
 			return null;
 		}
-		
+
 		try {
-			JSONObject policyJSONObject = JSONObjectUtils.getJSONObject(o, type.getValue(), null);
-			if (policyJSONObject == null) {
-				return null;
-			}
-			return MetadataPolicy.parse(policyJSONObject, getCriticalMetadataPolicyExtensions());
+			JSONObject policyJSONObject = JSONObjectUtils.getJSONObject(o, type.getValue());
+			return MetadataPolicy.parse(policyJSONObject, getCriticalMetadataPolicyExtensions(), operatorSchema);
 		} catch (ParseException e) {
 			return null;
 		}

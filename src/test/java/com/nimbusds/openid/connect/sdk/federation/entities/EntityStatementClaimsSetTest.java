@@ -35,9 +35,13 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.additional.AdditionalOperators;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.additional.LTEOperator;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.EssentialOperator;
 import com.nimbusds.openid.connect.sdk.federation.registration.ExplicitClientRegistrationClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.*;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
@@ -570,6 +574,54 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		assertNull(stmt.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY));
 		
 		assertNull(stmt.getMetadataPolicyJSONObject());
+	}
+
+
+	public void testMetadataPolicy_customOperatorSchema()
+		throws PolicyViolationException {
+
+		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(TA.toIssuer(), INT.toSubject(), IAT, EXP, JWK_SET);
+		assertTrue(stmt.isSubordinateStatement());
+
+		String paramName = "default_max_age";
+		EssentialOperator maxAgeEssential = EssentialOperator.create(true);
+		LTEOperator maxAgeLTE = LTEOperator.create(3600L); // custom operator
+
+		MetadataParameterPolicy defaultMaxAgePolicy = new MetadataParameterPolicy(
+			paramName,
+			Arrays.asList(
+				(Operator) maxAgeEssential,
+				maxAgeLTE
+			),
+			AdditionalOperators.INSTANCE
+		);
+
+		MetadataPolicy rpPolicy = new MetadataPolicy(Collections.singleton(defaultMaxAgePolicy));
+
+		assertEquals("{\"default_max_age\":{\"lte\":3600,\"essential\":true}}", rpPolicy.toJSONString());
+
+		stmt.setMetadataPolicy(EntityType.OPENID_RELYING_PARTY, rpPolicy);
+
+		// The std schema doesn't support the "lte" operator, so it's being ignored
+		rpPolicy = stmt.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY);
+		assertEquals("{\"default_max_age\":{\"essential\":true}}", rpPolicy.toJSONString());
+
+		rpPolicy = stmt.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY, AdditionalOperators.INSTANCE);
+		assertEquals("{\"default_max_age\":{\"lte\":3600,\"essential\":true}}", rpPolicy.toJSONString());
+
+		// Marking "lte" as critical
+		stmt.setCriticalMetadataPolicyExtensions(Collections.singleton(LTEOperator.NAME));
+		assertEquals(Collections.singleton(LTEOperator.NAME), stmt.getCriticalMetadataPolicyExtensions());
+
+		rpPolicy = stmt.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY, AdditionalOperators.INSTANCE);
+		assertEquals("{\"default_max_age\":{\"lte\":3600,\"essential\":true}}", rpPolicy.toJSONString());
+
+		try {
+			stmt.getMetadataPolicy(EntityType.OPENID_RELYING_PARTY);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Unsupported critical policy operator: lte", e.getMessage());
+		}
 	}
 
 
