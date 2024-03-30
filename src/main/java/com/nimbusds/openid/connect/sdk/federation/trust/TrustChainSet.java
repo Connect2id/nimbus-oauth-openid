@@ -38,7 +38,7 @@ public class TrustChainSet extends HashSet<TrustChain> {
 	/**
 	 * Returns the shortest trust chain in this set.
 	 *
-	 * @return The (first) shortest chain, {@code null} for an empty set.
+	 * @return The first shortest chain, {@code null} for an empty set.
 	 */
 	public TrustChain getShortest() {
 		
@@ -75,7 +75,7 @@ public class TrustChainSet extends HashSet<TrustChain> {
 				
 				boolean foundNonPermitted = false;
 				
-				for (EntityStatement stmt: chain.getSuperiorStatements()) {
+				for (EntityStatement stmt: chain.getSubordinateStatements()) {
 					
 					if (! constraints.isPermitted(stmt.getClaimsSet().getIssuerEntityID())) {
 						foundNonPermitted = true;
