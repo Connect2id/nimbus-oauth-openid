@@ -28,23 +28,23 @@ import net.minidev.json.JSONObject;
 import java.util.*;
 
 
-public class TrustChainConstraintsTest extends TestCase {
+public class ConstraintsTest extends TestCase {
 	
 	
 	public void testNoConstraintsConstant() {
 		
-		assertEquals(-1, TrustChainConstraints.NO_CONSTRAINTS.getMaxPathLength());
-		assertTrue(TrustChainConstraints.NO_CONSTRAINTS.getPermittedEntityIDs().isEmpty());
-		assertTrue(TrustChainConstraints.NO_CONSTRAINTS.getExcludedEntityIDs().isEmpty());
-		assertTrue(TrustChainConstraints.NO_CONSTRAINTS.getEntityTypeConstraint().allowsAny());
+		assertEquals(-1, Constraints.NO_CONSTRAINTS.getMaxPathLength());
+		assertTrue(Constraints.NO_CONSTRAINTS.getPermittedEntityIDs().isEmpty());
+		assertTrue(Constraints.NO_CONSTRAINTS.getExcludedEntityIDs().isEmpty());
+		assertTrue(Constraints.NO_CONSTRAINTS.getEntityTypeConstraint().allowsAny());
 	}
 	
 	
 	public void testDefaultConstructorSameAsEmpty() throws ParseException {
 		
-		for (TrustChainConstraints c: Arrays.asList(
-			new TrustChainConstraints(),
-			new TrustChainConstraints(-1, null,  null, null))) {
+		for (Constraints c: Arrays.asList(
+			new Constraints(),
+			new Constraints(-1, null,  null, null))) {
 			
 			assertEquals(-1, c.getMaxPathLength());
 			assertTrue(c.getPermittedEntityIDs().isEmpty());
@@ -56,7 +56,7 @@ public class TrustChainConstraintsTest extends TestCase {
 			String json = c.toJSONString();
 			assertEquals("{}", json);
 			
-			c = TrustChainConstraints.parse(jsonObject);
+			c = Constraints.parse(jsonObject);
 			assertEquals(-1, c.getMaxPathLength());
 			assertTrue(c.getPermittedEntityIDs().isEmpty());
 			assertTrue(c.getExcludedEntityIDs().isEmpty());
@@ -79,7 +79,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		Set<EntityType> leafTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		EntityTypeConstraint leafEntityTypeConstraint = new EntityTypeConstraint(leafTypes);
 		
-		TrustChainConstraints c = new TrustChainConstraints(3, permitted, excluded, leafEntityTypeConstraint);
+		Constraints c = new Constraints(3, permitted, excluded, leafEntityTypeConstraint);
 		assertEquals(maxPathLength, c.getMaxPathLength());
 		assertEquals(permitted, c.getPermittedEntityIDs());
 		assertEquals(excluded, c.getExcludedEntityIDs());
@@ -97,7 +97,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		
 		assertEquals(3, jsonObject.size());
 		
-		c = TrustChainConstraints.parse(jsonObject);
+		c = Constraints.parse(jsonObject);
 		
 		assertEquals(maxPathLength, c.getMaxPathLength());
 		assertEquals(permitted, c.getPermittedEntityIDs());
@@ -112,7 +112,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		jsonObject.put("max_path_length", 10);
 		jsonObject.put("naming_constraints", new JSONObject());
 		
-		TrustChainConstraints c = TrustChainConstraints.parse(jsonObject);
+		Constraints c = Constraints.parse(jsonObject);
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
@@ -126,7 +126,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		jsonObject.put("max_path_length", 10);
 		jsonObject.put("naming_constraints", null);
 		
-		TrustChainConstraints c = TrustChainConstraints.parse(jsonObject);
+		Constraints c = Constraints.parse(jsonObject);
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
@@ -144,7 +144,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		namingConstraints.put("excluded", null);
 		jsonObject.put("naming_constraints", namingConstraints);
 		
-		TrustChainConstraints c = TrustChainConstraints.parse(jsonObject);
+		Constraints c = Constraints.parse(jsonObject);
 		assertEquals(10, c.getMaxPathLength());
 		assertTrue(c.getPermittedEntityIDs().isEmpty());
 		assertTrue(c.getExcludedEntityIDs().isEmpty());
@@ -155,18 +155,18 @@ public class TrustChainConstraintsTest extends TestCase {
 	public void testEquality() {
 		
 		assertEquals(
-			new TrustChainConstraints(10, null, null, null),
-			new TrustChainConstraints(10, null, null, null)
+			new Constraints(10, null, null, null),
+			new Constraints(10, null, null, null)
 		);
 		
 		assertEquals(
-			new TrustChainConstraints(
+			new Constraints(
 			10,
 				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
 				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
 				null
 			),
-			new TrustChainConstraints(
+			new Constraints(
 				10,
 				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
 				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
@@ -175,13 +175,13 @@ public class TrustChainConstraintsTest extends TestCase {
 		);
 		
 		assertEquals(
-			new TrustChainConstraints(
+			new Constraints(
 			10,
 				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
 				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
 				new EntityTypeConstraint(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
 			),
-			new TrustChainConstraints(
+			new Constraints(
 				10,
 				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
 				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
@@ -194,14 +194,14 @@ public class TrustChainConstraintsTest extends TestCase {
 	public void testIsPermitted_rejectNegativePathLength() {
 		
 		try {
-			new TrustChainConstraints().isPermitted(-1);
+			new Constraints().isPermitted(-1);
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The path length must not be negative", e.getMessage());
 		}
 		
 		try {
-			new TrustChainConstraints().isPermitted(-1, new EntityID("https://rp.example.com"));
+			new Constraints().isPermitted(-1, new EntityID("https://rp.example.com"));
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The path length must not be negative", e.getMessage());
@@ -211,7 +211,7 @@ public class TrustChainConstraintsTest extends TestCase {
 	
 	public void testIsPermitted_numIntermediatesInPath_0() {
 		
-		TrustChainConstraints c = new TrustChainConstraints(0);
+		Constraints c = new Constraints(0);
 		assertEquals(0, c.getMaxPathLength());
 		
 		assertTrue(c.isPermitted(0));
@@ -223,7 +223,7 @@ public class TrustChainConstraintsTest extends TestCase {
 	
 	public void testIsPermitted_numIntermediatesInPath_5() {
 		
-		TrustChainConstraints c = new TrustChainConstraints(5);
+		Constraints c = new Constraints(5);
 		assertEquals(5, c.getMaxPathLength());
 		
 		assertTrue(c.isPermitted(0));
@@ -238,7 +238,7 @@ public class TrustChainConstraintsTest extends TestCase {
 	
 	public void testIsPermitted_default() {
 		
-		TrustChainConstraints c = new TrustChainConstraints();
+		Constraints c = new Constraints();
 		
 		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
 		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
@@ -248,19 +248,19 @@ public class TrustChainConstraintsTest extends TestCase {
 	
 	public void testIsPermitted_pathLength() {
 		
-		TrustChainConstraints c = new TrustChainConstraints(0, null, null, null);
+		Constraints c = new Constraints(0, null, null, null);
 		
 		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
 		assertFalse(c.isPermitted(1, new EntityID("https://rp.example.com")));
 		assertFalse(c.isPermitted(2, new EntityID("https://rp.example.com")));
 		
-		c = new TrustChainConstraints(1, null, null, null);
+		c = new Constraints(1, null, null, null);
 		
 		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
 		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
 		assertFalse(c.isPermitted(2, new EntityID("https://rp.example.com")));
 		
-		c = new TrustChainConstraints(2, null, null, null);
+		c = new Constraints(2, null, null, null);
 		
 		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
 		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
@@ -275,7 +275,7 @@ public class TrustChainConstraintsTest extends TestCase {
 			EntityIDConstraint.parse("https://rp.example.org")
 		);
 		
-		TrustChainConstraints c = new TrustChainConstraints(5, permitted, null, null);
+		Constraints c = new Constraints(5, permitted, null, null);
 		
 		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
 		assertTrue(c.isPermitted(1, new EntityID("https://a.example.com")));
@@ -293,7 +293,7 @@ public class TrustChainConstraintsTest extends TestCase {
 			EntityIDConstraint.parse("https://rp.example.org")
 		);
 		
-		TrustChainConstraints c = new TrustChainConstraints(5, null, excluded, null);
+		Constraints c = new Constraints(5, null, excluded, null);
 		
 		assertFalse(c.isPermitted(1, new EntityID("https://rp.example.com")));
 		assertFalse(c.isPermitted(1, new EntityID("https://a.example.com")));
@@ -314,7 +314,7 @@ public class TrustChainConstraintsTest extends TestCase {
 		
 		List<EntityIDConstraint> excluded = Collections.singletonList(EntityIDConstraint.parse("https://op.example.net")); // override
 		
-		TrustChainConstraints c = new TrustChainConstraints(5, permitted, excluded, null);
+		Constraints c = new Constraints(5, permitted, excluded, null);
 		
 		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
 		assertTrue(c.isPermitted(1, new EntityID("https://a.example.com")));
@@ -346,7 +346,7 @@ public class TrustChainConstraintsTest extends TestCase {
 			"  \"allowed_entity_types\": [\"openid_provider\", \"openid_relying_party\"]" +
 			"}";
 		
-		TrustChainConstraints c = TrustChainConstraints.parse(JSONObjectUtils.parse(json));
+		Constraints c = Constraints.parse(JSONObjectUtils.parse(json));
 		
 		assertEquals(2, c.getMaxPathLength());
 		

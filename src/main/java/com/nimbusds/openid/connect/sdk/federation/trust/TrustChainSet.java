@@ -19,7 +19,7 @@ package com.nimbusds.openid.connect.sdk.federation.trust;
 
 
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 
 import java.util.HashSet;
 
@@ -65,7 +65,7 @@ public class TrustChainSet extends HashSet<TrustChain> {
 	 *
 	 * @return The filtered trust chain set.
 	 */
-	public TrustChainSet filter(final TrustChainConstraints constraints) {
+	public TrustChainSet filter(final Constraints constraints) {
 		
 		TrustChainSet permitted = new TrustChainSet();
 		

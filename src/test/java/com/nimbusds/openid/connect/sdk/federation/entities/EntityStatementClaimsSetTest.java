@@ -34,7 +34,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
@@ -658,7 +658,7 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		assertNull(stmt.getConstraints());
 
 		int maxPathLength = 3;
-		TrustChainConstraints constraints = new TrustChainConstraints(maxPathLength);
+		Constraints constraints = new Constraints(maxPathLength);
 
 		stmt.setConstraints(constraints);
 

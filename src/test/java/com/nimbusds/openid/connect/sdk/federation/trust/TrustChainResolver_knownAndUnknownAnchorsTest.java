@@ -29,7 +29,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.entities.FederationEntityMetadata;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import junit.framework.TestCase;
 
@@ -201,7 +201,7 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(
 			Collections.singletonMap(new EntityID("https://federation.com"), ANCHOR_JWK_SET),
-			TrustChainConstraints.NO_CONSTRAINTS,
+			Constraints.NO_CONSTRAINTS,
 			statementRetriever);
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));

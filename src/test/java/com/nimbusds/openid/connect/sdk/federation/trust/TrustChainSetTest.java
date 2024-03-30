@@ -25,7 +25,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.EntityIDConstraint;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.ExactMatchEntityIDConstraint;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import junit.framework.TestCase;
 
 import java.util.Arrays;
@@ -69,11 +69,11 @@ public class TrustChainSetTest extends TestCase {
 		
 		assertEquals(minimalChain, set.getShortest());
 		
-		assertEquals(set, set.filter(new TrustChainConstraints()));
+		assertEquals(set, set.filter(new Constraints()));
 		
-		assertEquals(set, set.filter(new TrustChainConstraints(1)));
-		assertEquals(Collections.singleton(minimalChain), set.filter(new TrustChainConstraints(0)));
+		assertEquals(set, set.filter(new Constraints(1)));
+		assertEquals(Collections.singleton(minimalChain), set.filter(new Constraints(0)));
 		
-		assertTrue(set.filter(new TrustChainConstraints(-1, null, Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(ANCHOR_ID)), null)).isEmpty());
+		assertTrue(set.filter(new Constraints(-1, null, Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(ANCHOR_ID)), null)).isEmpty());
 	}
 }

@@ -28,7 +28,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.FederationEntityMetadata;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 
 
 /**
@@ -40,7 +40,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	private final EntityStatementRetriever retriever;
 	
 	
-	private final TrustChainConstraints constraints;
+	private final Constraints constraints;
 	
 	
 	private final List<Throwable> accumulatedExceptions = new LinkedList<>();
@@ -51,14 +51,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	
 	/**
 	 * Creates a new trust chain retriever, with
-	 * {@link TrustChainConstraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NO_CONSTRAINTS no trust chain
 	 * constraints}.
 	 *
 	 * @param retriever The entity statement retriever. Must not be
 	 *                  {@code null}.
 	 */
 	DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
-		this(retriever, TrustChainConstraints.NO_CONSTRAINTS);
+		this(retriever, Constraints.NO_CONSTRAINTS);
 	}
 	
 	
@@ -71,7 +71,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 *                    not be {@code null}.
 	 */
 	DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
-				   final TrustChainConstraints constraints) {
+				   final Constraints constraints) {
 		if (retriever == null) {
 			throw new IllegalArgumentException("The entity statement retriever must not be null");
 		}
@@ -89,7 +89,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 *
 	 * @return The constraints.
 	 */
-	public TrustChainConstraints getConstraints() {
+	public Constraints getConstraints() {
 		return constraints;
 	}
 	

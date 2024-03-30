@@ -31,7 +31,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaims
 import com.nimbusds.openid.connect.sdk.federation.entities.FederationEntityMetadata;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.EntityIDConstraint;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.ExactMatchEntityIDConstraint;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import junit.framework.TestCase;
 
@@ -227,7 +227,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		assertEquals(2, chain.getSubordinateStatements().size());
 		
 		// Test the chain resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), TrustChainConstraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NO_CONSTRAINTS, statementRetriever);
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 		
@@ -295,7 +295,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		assertEquals(2, chain.getSubordinateStatements().size());
 		
 		// Test the chain resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), TrustChainConstraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NO_CONSTRAINTS, statementRetriever);
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
 		
@@ -346,7 +346,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		};
 		
 		// Test the chain retriever
-		TrustChainConstraints constraints = new TrustChainConstraints(0);
+		Constraints constraints = new Constraints(0);
 		assertEquals(0, constraints.getMaxPathLength());
 		
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever, constraints);
@@ -398,7 +398,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		// Test the chain retriever
 		List<EntityIDConstraint> excluded = Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID(INTERMEDIATE_ISSUER.getValue())));
-		TrustChainConstraints constraints = new TrustChainConstraints(-1, null, excluded, null);
+		Constraints constraints = new Constraints(-1, null, excluded, null);
 		
 		assertEquals(-1, constraints.getMaxPathLength());
 		assertTrue(constraints.getPermittedEntityIDs().isEmpty());

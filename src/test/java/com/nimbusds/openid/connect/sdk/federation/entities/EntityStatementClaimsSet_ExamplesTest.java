@@ -29,13 +29,11 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.OneOfOperator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.SubsetOfOperator;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -154,7 +152,7 @@ public class EntityStatementClaimsSet_ExamplesTest extends TestCase {
                 assertEquals(Arrays.asList("authorization_code", "client_credentials"), oneOf.getConfiguredJSONArray());
                 assertEquals(1, grantTypesPolicy.getOperators().size());
 
-                TrustChainConstraints constraints = claimsSet.getConstraints();
+                Constraints constraints = claimsSet.getConstraints();
                 assertEquals(2, constraints.getMaxPathLength());
                 assertTrue(constraints.getExcludedEntityIDs().isEmpty());
                 assertTrue(constraints.getPermittedEntityIDs().isEmpty());

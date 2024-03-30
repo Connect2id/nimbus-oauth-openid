@@ -25,7 +25,7 @@ import com.nimbusds.oauth2.sdk.http.ApacheHTTPClient;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -113,7 +113,7 @@ public class TrustChainResolver_constructorTest extends TestCase {
 		};
 		
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		TrustChainResolver resolver = new TrustChainResolver(anchors, TrustChainConstraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
 		assertEquals(statementRetriever, resolver.getEntityStatementRetriever());
 	}
@@ -125,7 +125,7 @@ public class TrustChainResolver_constructorTest extends TestCase {
 
 		TrustChainResolver resolver = new TrustChainResolver(
 			anchors,
-			TrustChainConstraints.NO_CONSTRAINTS,
+			Constraints.NO_CONSTRAINTS,
 			new DefaultEntityStatementRetriever(new ApacheHTTPClient()));
 
 		assertEquals(anchors, resolver.getTrustAnchors());

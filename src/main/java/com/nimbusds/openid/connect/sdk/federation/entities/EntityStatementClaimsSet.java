@@ -30,7 +30,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
@@ -626,7 +626,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * @return The trust chain constraints, {@code null} if not specified
 	 *          or if parsing failed.
 	 */
-	public TrustChainConstraints getConstraints() {
+	public Constraints getConstraints() {
 		
 		JSONObject o = getJSONObjectClaim(CONSTRAINTS_CLAIM_NAME);
 		
@@ -635,7 +635,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 		}
 		
 		try {
-			return TrustChainConstraints.parse(o);
+			return Constraints.parse(o);
 		} catch (ParseException e) {
 			return null;
 		}
@@ -649,7 +649,7 @@ public class EntityStatementClaimsSet extends CommonFederationClaimsSet {
 	 * @param constraints The trust chain constraints, {@code null} if not
 	 *                    specified.
 	 */
-	public void setConstraints(final TrustChainConstraints constraints) {
+	public void setConstraints(final Constraints constraints) {
 	
 		if (constraints != null) {
 			setClaim(CONSTRAINTS_CLAIM_NAME, constraints.toJSONObject());

@@ -24,7 +24,7 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
-import com.nimbusds.openid.connect.sdk.federation.policy.constraints.TrustChainConstraints;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 
 import java.util.*;
 
@@ -56,12 +56,12 @@ public class TrustChainResolver {
 	/**
 	 * The trust chain constraints.
 	 */
-	private final TrustChainConstraints constraints;
+	private final Constraints constraints;
 	
 	
 	/**
 	 * Creates a new trust chain resolver with a single trust anchor, with
-	 * {@link TrustChainConstraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NO_CONSTRAINTS no trust chain
 	 * constraints}.
 	 *
 	 * @param trustAnchor The trust anchor. Must not be {@code null}.
@@ -73,7 +73,7 @@ public class TrustChainResolver {
 	
 	/**
 	 * Creates a new trust chain resolver with a single trust anchor, with
-	 * {@link TrustChainConstraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NO_CONSTRAINTS no trust chain
 	 * constraints}.
 	 *
 	 * @param trustAnchor       The trust anchor. Must not be {@code null}.
@@ -84,7 +84,7 @@ public class TrustChainResolver {
 				  final JWKSet trustAnchorJWKSet) {
 		this(
 			Collections.singletonMap(trustAnchor, trustAnchorJWKSet),
-			TrustChainConstraints.NO_CONSTRAINTS,
+			Constraints.NO_CONSTRAINTS,
 			new DefaultEntityStatementRetriever()
 		);
 	}
@@ -92,7 +92,7 @@ public class TrustChainResolver {
 	
 	/**
 	 * Creates a new trust chain resolver with multiple trust anchors, with
-	 * {@link TrustChainConstraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NO_CONSTRAINTS no trust chain
 	 * constraints}.
 	 *
 	 * @param trustAnchors         The trust anchors with their public JWK
@@ -111,7 +111,7 @@ public class TrustChainResolver {
 				  final int httpReadTimeoutMs) {
 		this(
 			trustAnchors,
-			TrustChainConstraints.NO_CONSTRAINTS,
+			Constraints.NO_CONSTRAINTS,
 			new DefaultEntityStatementRetriever(httpConnectTimeoutMs, httpReadTimeoutMs)
 		);
 	}
@@ -128,7 +128,7 @@ public class TrustChainResolver {
 	 *                           Must not be {@code null}.
 	 */
 	public TrustChainResolver(final Map<EntityID, JWKSet> trustAnchors,
-				  final TrustChainConstraints constraints,
+				  final Constraints constraints,
 				  final EntityStatementRetriever statementRetriever) {
 		
 		if (MapUtils.isEmpty(trustAnchors)) {
@@ -174,7 +174,7 @@ public class TrustChainResolver {
 	 *
 	 * @return The constraints.
 	 */
-	public TrustChainConstraints getConstraints() {
+	public Constraints getConstraints() {
 		return constraints;
 	}
 	

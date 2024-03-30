@@ -33,7 +33,7 @@ import java.util.Objects;
 
 
 /**
- * Trust chain constraints.
+ * Constraints.
  *
  * <p>Example JSON object:
  *
@@ -56,13 +56,13 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public final class TrustChainConstraints implements JSONAware {
+public final class Constraints implements JSONAware {
 	
 	
 	/**
 	 * No constraint instance.
 	 */
-	public static final TrustChainConstraints NO_CONSTRAINTS = new TrustChainConstraints();
+	public static final Constraints NO_CONSTRAINTS = new Constraints();
 	
 	
 	/**
@@ -84,7 +84,7 @@ public final class TrustChainConstraints implements JSONAware {
 	
 	
 	/**
-	 * The leaf type constraint.
+	 * The entity type constraint.
 	 */
 	private final EntityTypeConstraint entityTypeConstraint;
 	
@@ -92,25 +92,25 @@ public final class TrustChainConstraints implements JSONAware {
 	/**
 	 * Creates a new no constraints instance.
 	 */
-	public TrustChainConstraints() {
+	public Constraints() {
 		this(-1, null, null, EntityTypeConstraint.ALLOW_ANY);
 	}
 	
 	
 	/**
-	 * Creates a new trust chain constraints instance.
+	 * Creates a new constraints instance.
 	 *
 	 * @param maxPathLength The maximum number of entities between this and
 	 *                      the last entity in the chain, -1 if not
 	 *                      specified.
 	 */
-	public TrustChainConstraints(final int maxPathLength) {
+	public Constraints(final int maxPathLength) {
 		this(maxPathLength, null, null, null);
 	}
 	
 	
 	/**
-	 * Creates a new trust chain constraints instance.
+	 * Creates a new constraints instance.
 	 *
 	 * @param maxPathLength        The maximum number of entities between
 	 *                             this and the last entity in the chain,
@@ -119,13 +119,13 @@ public final class TrustChainConstraints implements JSONAware {
 	 *                             if not specified.
 	 * @param excludedEntityIDs    The excluded entities, {@code null} if
 	 *                             not specified.
-	 * @param entityTypeConstraint The leaf entity type constraint,
-	 *                             {@code null} if not specified.
+	 * @param entityTypeConstraint The leaf type constraint, {@code null}
+	 *                             if not specified.
 	 */
-	public TrustChainConstraints(final int maxPathLength,
-				     final List<EntityIDConstraint> permittedEntityIDs,
-				     final List<EntityIDConstraint> excludedEntityIDs,
-				     final EntityTypeConstraint entityTypeConstraint) {
+	public Constraints(final int maxPathLength,
+			   final List<EntityIDConstraint> permittedEntityIDs,
+			   final List<EntityIDConstraint> excludedEntityIDs,
+			   final EntityTypeConstraint entityTypeConstraint) {
 		this.maxPathLength = maxPathLength;
 		this.permittedEntityIDs = permittedEntityIDs != null ? permittedEntityIDs : Collections.<EntityIDConstraint>emptyList();
 		this.excludedEntityIDs = excludedEntityIDs != null ? excludedEntityIDs : Collections.<EntityIDConstraint>emptyList();
@@ -254,8 +254,7 @@ public final class TrustChainConstraints implements JSONAware {
 	
 	
 	/**
-	 * Returns a JSON object representation of this trust chain
-	 * constraints.
+	 * Returns a JSON object representation of this constraints instance.
 	 *
 	 * @return The JSON object.
 	 */
@@ -306,8 +305,8 @@ public final class TrustChainConstraints implements JSONAware {
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
-		if (!(o instanceof TrustChainConstraints)) return false;
-		TrustChainConstraints that = (TrustChainConstraints) o;
+		if (!(o instanceof Constraints)) return false;
+		Constraints that = (Constraints) o;
 		return getMaxPathLength() == that.getMaxPathLength() &&
 			Objects.equals(getPermittedEntityIDs(), that.getPermittedEntityIDs()) &&
 			Objects.equals(getExcludedEntityIDs(), that.getExcludedEntityIDs()) &&
@@ -322,16 +321,15 @@ public final class TrustChainConstraints implements JSONAware {
 	
 	
 	/**
-	 * Parses a trust chain constraints instance from the specified JSON
-	 * object.
+	 * Parses a constraints instance from the specified JSON object.
 	 *
 	 * @param jsonObject The JSON object. Must not be {@code null}.
 	 *
-	 * @return The trust chain constraints.
+	 * @return The constraints.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static TrustChainConstraints parse(final JSONObject jsonObject)
+	public static Constraints parse(final JSONObject jsonObject)
 		throws ParseException {
 		
 		int maxPathLength = JSONObjectUtils.getInt(jsonObject, "max_path_length", -1);
@@ -364,6 +362,6 @@ public final class TrustChainConstraints implements JSONAware {
 			JSONObjectUtils.getStringList(jsonObject, "allowed_entity_types", null)
 		);
 		
-		return new TrustChainConstraints(maxPathLength, permitted, excluded, entityTypes);
+		return new Constraints(maxPathLength, permitted, excluded, entityTypes);
 	}
 }
