@@ -221,10 +221,10 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		TrustChain chain = trustChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSuperiorStatements().get(1));
-		assertEquals(2, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(2, chain.getSubordinateStatements().size());
 		
 		// Test the chain resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), TrustChainConstraints.NO_CONSTRAINTS, statementRetriever);
@@ -235,10 +235,10 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		chain = resolvedChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSuperiorStatements().get(1));
-		assertEquals(2, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(2, chain.getSubordinateStatements().size());
 	}
 	
 	
@@ -289,10 +289,10 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		TrustChain chain = trustChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSuperiorStatements().get(1));
-		assertEquals(2, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(2, chain.getSubordinateStatements().size());
 		
 		// Test the chain resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), TrustChainConstraints.NO_CONSTRAINTS, statementRetriever);
@@ -303,10 +303,10 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		chain = resolvedChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSuperiorStatements().get(1));
-		assertEquals(2, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(2, chain.getSubordinateStatements().size());
 	}
 	
 	

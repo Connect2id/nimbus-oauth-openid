@@ -30,16 +30,18 @@ import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.ListUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
+import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
+import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.standard.StandardOperators;
 import net.jcip.annotations.Immutable;
+import net.minidev.json.JSONObject;
 
 import java.security.ProviderException;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 
@@ -57,21 +59,23 @@ public final class TrustChain {
 	
 	
 	/**
-	 * The leaf entity configuration.
+	 * The entity configuration of the trust chain subject (typically a
+	 * leaf).
 	 */
-	private final EntityStatement leaf;
+	private final EntityStatement subjectEC;
 	
 	
 	/**
-	 * The superior entity statements.
+	 * The subordinate statements, starting from the statement about the
+	 * trust chain subject. Contains at least one subordinate statement.
 	 */
-	private final List<EntityStatement> superiors;
+	private final List<EntityStatement> sss;
 	
 	
 	/**
-	 * The optional trust anchor entity configuration.
+	 * The optional entity configuration of the trust anchor.
 	 */
-	private final EntityStatement trustAnchor;
+	private final EntityStatement trustAnchorEC;
 	
 	
 	/**
@@ -84,20 +88,18 @@ public final class TrustChain {
 	 * Creates a new trust chain. Validates the subject - issuer chain, the
 	 * signatures are not verified.
 	 *
-	 * @param leaf      The leaf entity configuration. Must not be
-	 *                  {@code null}.
-	 * @param superiors The superior entity statements, starting with a
-	 *                  statement of the first superior about the leaf,
-	 *                  ending with the statement of the trust anchor about
-	 *                  the last intermediate or the leaf (for a minimal
-	 *                  trust chain). Must contain at least one entity
-	 *                  statement.
+	 * @param subjectEC The entity configuration of the trust chain subject
+	 *                  (typically a leaf). Must not be {@code null}.
+	 * @param sss       The subordinate statements, starting from the
+	 *                  statement about the trust chain subject. Must
+	 *                  contain at least one subordinate statement.
 	 *
 	 * @throws IllegalArgumentException If the subject - issuer chain is
 	 *                                  broken.
 	 */
-	public TrustChain(final EntityStatement leaf, final List<EntityStatement> superiors) {
-		this(leaf, superiors, null);
+	public TrustChain(final EntityStatement subjectEC,
+			  final List<EntityStatement> sss) {
+		this(subjectEC, sss, null);
 	}
 	
 	
@@ -105,105 +107,104 @@ public final class TrustChain {
 	 * Creates a new trust chain. Validates the subject - issuer chain, the
 	 * signatures are not verified.
 	 *
-	 * @param leaf        The leaf entity configuration. Must not be
-	 *                    {@code null}.
-	 * @param superiors   The superior entity statements, starting with a
-	 *                    statement of the first superior about the leaf,
-	 *                    ending with the statement of the trust anchor
-	 *                    about the last intermediate or the leaf (for a
-	 *                    minimal trust chain). Must contain at least one
-	 *                    entity statement.
-	 * @param trustAnchor The optional trust anchor entity configuration,
-	 *                    {@code null} if not specified.
+	 * @param subjectEC     The entity configuration of the trust chain
+	 *                      subject (typically a leaf). Must not be
+	 *                      {@code null}.
+	 * @param sss           The subordinate statements, starting from the
+	 *                      statement about the trust chain subject. Must
+	 *                      contain at least one subordinate statement.
+	 * @param trustAnchorEC The optional entity configuration of the trust
+	 *                      anchor, {@code null} if not specified.
 	 *
 	 * @throws IllegalArgumentException If the subject - issuer chain is
 	 *                                  broken.
 	 */
-	public TrustChain(final EntityStatement leaf, final List<EntityStatement> superiors, final EntityStatement trustAnchor) {
+	public TrustChain(final EntityStatement subjectEC,
+			  final List<EntityStatement> sss,
+			  final EntityStatement trustAnchorEC) {
 		
-		// leaf config checks
-		if (leaf == null) {
-			throw new IllegalArgumentException("The leaf entity configuration must not be null");
+		// subject EC checks
+		if (! subjectEC.getClaimsSet().isEntityConfiguration()) {
+			throw new IllegalArgumentException("The subject entity statement must be an entity configuration");
 		}
-		if (! leaf.getClaimsSet().isEntityConfiguration()) {
-			throw new IllegalArgumentException("The leaf entity configuration must be a self-statement");
-		}
-		this.leaf = leaf;
+		this.subjectEC = subjectEC;
 		
-		// superior statements check
-		if (CollectionUtils.isEmpty(superiors)) {
-			throw new IllegalArgumentException("There must be at least one superior statement (issued by the trust anchor)");
+		// subordinate statements check
+		if (CollectionUtils.isEmpty(sss)) {
+			throw new IllegalArgumentException("There must be at least one subordinate statement");
 		}
-		this.superiors = superiors;
+		this.sss = sss;
 		
 		// optional trust anchor config checks
-		this.trustAnchor = trustAnchor;
+		this.trustAnchorEC = trustAnchorEC;
 		
-		if (trustAnchor != null && ! trustAnchor.getClaimsSet().isEntityConfiguration()) {
-			throw new IllegalArgumentException("The trust anchor entity configuration must be a self-statement");
+		if (trustAnchorEC != null && ! trustAnchorEC.getClaimsSet().isEntityConfiguration()) {
+			throw new IllegalArgumentException("The trust anchor entity statement must be an entity configuration");
 		}
 		
-		if (! hasValidIssuerSubjectChain(leaf, superiors, trustAnchor)) {
+		if (! hasValidIssuerSubjectChain(subjectEC, sss, trustAnchorEC)) {
 			throw new IllegalArgumentException("Broken subject - issuer chain");
 		}
+
+		// constraints checks TODO
 	}
 	
 	
-	private static boolean hasValidIssuerSubjectChain(final EntityStatement leaf,
-							  final List<EntityStatement> superiors,
-							  final EntityStatement trustAnchor) {
+	private static boolean hasValidIssuerSubjectChain(final EntityStatement subjectEC,
+							  final List<EntityStatement> sss,
+							  final EntityStatement trustAnchorEC) {
 		
-		Subject nextExpectedSubject = leaf.getClaimsSet().getSubject();
+		Subject nextExpectedSubject = subjectEC.getClaimsSet().getSubject();
 		
-		for (EntityStatement superiorStmt : superiors) {
-			if (! nextExpectedSubject.equals(superiorStmt.getClaimsSet().getSubject())) {
+		for (EntityStatement subordinateStatement : sss) {
+			if (! nextExpectedSubject.equals(subordinateStatement.getClaimsSet().getSubject())) {
 				return false; // chain breaks
 			}
-			nextExpectedSubject = new Subject(superiorStmt.getClaimsSet().getIssuer().getValue());
+			nextExpectedSubject = new Subject(subordinateStatement.getClaimsSet().getIssuer().getValue());
 		}
 		
-		if (trustAnchor == null) {
+		if (trustAnchorEC == null) {
 			// No optional trust anchor config
 			return true;
 		}
 		
 		// The last issuer in the chain is the trust anchor
-		EntityStatement topSuperior = superiors.get(superiors.size() - 1);
-		return topSuperior.getClaimsSet().getIssuer().equals(trustAnchor.getClaimsSet().getIssuer());
+		EntityStatement lastSS = sss.get(sss.size() - 1);
+		return lastSS.getClaimsSet().getIssuer().equals(trustAnchorEC.getClaimsSet().getIssuer());
 	}
 	
 	
 	/**
-	 * Returns the leaf entity configuration.
+	 * Returns the entity configuration of the trust chain subject
+	 * (typically a leaf).
 	 *
-	 * @return The leaf entity configuration.
+	 * @return The entity configuration of the trust chain subject.
 	 */
-	public EntityStatement getLeafConfiguration() {
-		return leaf;
+	public EntityStatement getSubjectEntityConfiguration() {
+		return subjectEC;
 	}
 	
 	
 	/**
-	 * Returns the superior entity statements.
+	 * Returns the subordinate statements.
 	 *
-	 * @return The superior entity statements, starting with a statement of
-	 *         the first superior about the leaf, ending with the statement
-	 *         of the trust anchor about the last intermediate or the leaf
-	 *         (for a minimal trust chain).
+	 * @return The subordinate statements, starting from the statement
+	 *         about the trust chain subject. Contains at least one
+	 *         subordinate statement.
 	 */
-	public List<EntityStatement> getSuperiorStatements() {
-		return superiors;
+	public List<EntityStatement> getSubordinateStatements() {
+		return sss;
 	}
 	
 	
 	/**
-	 * Returns the optional trust anchor entity configuration.
+	 * Returns the optional entity configuration of the trust anchor.
 	 *
-	 * @return The trust anchor entity configuration, {@code null} if not
-	 *         specified.
+	 * @return The entity configuration of the trust anchor, {@code null}
+	 *         if not available.
 	 */
 	public EntityStatement getTrustAnchorConfiguration() {
-		return trustAnchor;
+		return trustAnchorEC;
 	}
 	
 	
@@ -214,23 +215,23 @@ public final class TrustChain {
 	 */
 	public EntityID getTrustAnchorEntityID() {
 		
-		// Return last in superiors
-		return getSuperiorStatements()
-			.get(getSuperiorStatements().size() - 1)
+		// Return the "iss" of the last subordinate statement
+		return getSubordinateStatements()
+			.get(getSubordinateStatements().size() - 1)
 			.getClaimsSet()
 			.getIssuerEntityID();
 	}
 	
 	
 	/**
-	 * Returns the length of this trust chain. A minimal trust chain with a
-	 * leaf and anchor has a length of one.
+	 * Returns the length of this trust chain. A minimal trust chain with
+	 * a single subordinate statement has a length of one.
 	 *
 	 * @return The trust chain length, with a minimal length of one.
 	 */
 	public int length() {
 		
-		return getSuperiorStatements().size();
+		return getSubordinateStatements().size();
 	}
 	
 	
@@ -240,18 +241,40 @@ public final class TrustChain {
 	 * @param type The entity type, such as {@code openid_relying_party}.
 	 *             Must not be {@code null}.
 	 *
-	 * @return The resolved metadata policy, with no policy operations if
-	 *         no policies were found.
+	 * @return The resolved metadata policy, empty if no policies are
+	 *         found.
 	 *
 	 * @throws PolicyViolationException On a policy violation exception.
 	 */
 	public MetadataPolicy resolveMetadataPolicy(final EntityType type)
 		throws PolicyViolationException {
 
+		return resolveMetadataPolicy(type, StandardOperators.INSTANCE);
+	}
+
+
+	/**
+	 * Resolves the metadata policy for the specified entity type.
+	 *
+	 * @param type           The entity type, such as
+	 *                       {@code openid_relying_party}. Must not be
+	 *                       {@code null}.
+	 * @param operatorSchema The policy operator schema. Must not be
+	 *                       {@code null}.
+	 *
+	 * @return The resolved metadata policy, empty if no policies are
+	 *         found.
+	 *
+	 * @throws PolicyViolationException On a policy violation exception.
+	 */
+	public MetadataPolicy resolveMetadataPolicy(final EntityType type,
+						    final OperatorSchema operatorSchema)
+		throws PolicyViolationException {
+
 		List<MetadataPolicy> orderedSuperiorFirst = new LinkedList<>();
 
-		for (EntityStatement stmt: getSuperiorStatements()) {
-			MetadataPolicy metadataPolicy = stmt.getClaimsSet().getMetadataPolicy(type);
+		for (EntityStatement stmt: getSubordinateStatements()) {
+			MetadataPolicy metadataPolicy = stmt.getClaimsSet().getMetadataPolicy(type, operatorSchema);
 			if (metadataPolicy == null) {
 				continue;
 			}
@@ -260,31 +283,98 @@ public final class TrustChain {
 		}
 
 		if (orderedSuperiorFirst.isEmpty()) {
+			// No policies found
 			return new MetadataPolicy();
 		}
 
-		Iterator<MetadataPolicy> it = orderedSuperiorFirst.iterator();
-		MetadataPolicy combined = it.next();
-		while (it.hasNext()) {
-			MetadataPolicy subordinatePolicy = it.next();
-			combined = combined.mergeSubordinate(subordinatePolicy);
+		Set<OperatorName> collectedCriticalOperators = getCriticalMetadataPolicyExtensions();
+		for (MetadataPolicy current: orderedSuperiorFirst) {
+			if (current.containsAny(collectedCriticalOperators)) {
+				throw new PolicyViolationException("Metadata policy with unsupported metadata_policy_crit operator");
+			}
 		}
 
-		return combined;
+		Iterator<MetadataPolicy> it = orderedSuperiorFirst.iterator();
+		MetadataPolicy current = it.next();
+
+		while (it.hasNext()) {
+			MetadataPolicy subordinatePolicy = it.next();
+			current = current.mergeSubordinate(subordinatePolicy);
+		}
+
+		return current;
+	}
+
+
+	/**
+	 * Returns the names of the critical metadata policy operators from all
+	 * subordinate statements in the trust chain.
+	 *
+	 * @see EntityStatementClaimsSet#getCriticalMetadataPolicyExtensions()
+	 *
+	 * @return The names of the critical metadata policy operators from
+	 *         all subordinate statements, an as unmodifiable set, empty
+	 *         set if none.
+	 */
+	public Set<OperatorName> getCriticalMetadataPolicyExtensions() {
+		Set<OperatorName> collectedCrit = new HashSet<>();
+		for (EntityStatement ss: sss) {
+			if (ss.getClaimsSet().getCriticalMetadataPolicyExtensions() != null) {
+				collectedCrit.addAll(ss.getClaimsSet().getCriticalMetadataPolicyExtensions());
+			}
+		}
+		return Collections.unmodifiableSet(collectedCrit);
+	}
+
+
+	public JSONObject resolveMetadata(final EntityType entityType)
+		throws PolicyViolationException {
+
+		return resolveMetadata(entityType, StandardOperators.INSTANCE);
+	}
+
+
+	public JSONObject resolveMetadata(final EntityType entityType,
+					  final OperatorSchema operatorSchema)
+		throws PolicyViolationException {
+
+		JSONObject ecMetadata = subjectEC.getClaimsSet().getMetadata(entityType);
+
+		if (ecMetadata == null) {
+			// No EC metadata for the requested entity type
+			return null;
+		}
+
+		MetadataPolicy metadataPolicy = resolveMetadataPolicy(entityType, operatorSchema);
+
+		EntityStatement immediateSuperiorSS = iteratorFromSubject().next();
+
+		JSONObject immediateSuperiorMetadata = immediateSuperiorSS.getClaimsSet().getMetadata(entityType);
+
+		JSONObject mergedMetadata = new JSONObject();
+		mergedMetadata.putAll(ecMetadata);
+		if (immediateSuperiorMetadata != null) {
+			mergedMetadata.putAll(immediateSuperiorMetadata);
+		}
+
+		return metadataPolicy.apply(mergedMetadata);
 	}
 	
 	
 	/**
-	 * Return an iterator starting from the leaf entity statement. The
-	 * optional trust anchor entity configuration is omitted.
+	 * Returns an iterator starting from the entity configuration of the
+	 * trust chain subject (typically a leaf) and continuing with the
+	 * chained subordinate statements. If the entity configuration of the
+	 * trust anchor is available it is going to be the last entity
+	 * statement.
 	 *
 	 * @return The iterator.
 	 */
-	public Iterator<EntityStatement> iteratorFromLeaf() {
+	public Iterator<EntityStatement> iteratorFromSubject() {
 		
 		// Init
-		final AtomicReference<EntityStatement> next = new AtomicReference<>(leaf);
-		final Iterator<EntityStatement> superiorsIterator = superiors.iterator();
+		final AtomicReference<EntityStatement> next = new AtomicReference<>(subjectEC);
+		final Iterator<EntityStatement> ssIterator = sss.iterator();
 		
 		return new Iterator<EntityStatement>() {
 			@Override
@@ -300,16 +390,21 @@ public final class TrustChain {
 					return null; // reached end on last iteration
 				}
 				
-				// Set statement to return on next iteration
-				if (toReturn.equals(leaf)) {
+				// Prepare the entity statement to return on the next iteration
+				if (toReturn.equals(subjectEC)) {
 					// Return first superior
-					next.set(superiorsIterator.next());
+					next.set(ssIterator.next());
+				} else if (ssIterator.hasNext()) {
+					// Return next subordinate statement
+					next.set(ssIterator.next());
 				} else {
-					// Return next superior or end
-					if (superiorsIterator.hasNext()) {
-						next.set(superiorsIterator.next());
-					} else {
+					// No more subordinate statements left
+					if (toReturn.equals(trustAnchorEC)) {
+						// Finished
 						next.set(null);
+					} else {
+						// Return optional TA EC
+						next.set(trustAnchorEC);
 					}
 				}
 				
@@ -326,9 +421,9 @@ public final class TrustChain {
 	
 	
 	/**
-	 * Resolves the expiration time for this trust chain. Equals the next
-	 * expiration in time when all entity statements in the trust chain are
-	 * considered.
+	 * Resolves the expiration time for this trust chain. Equals the
+	 * nearest expiration in time when all entity statements in the trust
+	 * chain are considered.
 	 *
 	 * @return The expiration time for this trust chain.
 	 */
@@ -338,7 +433,7 @@ public final class TrustChain {
 			return exp;
 		}
 		
-		Iterator<EntityStatement> it = iteratorFromLeaf();
+		Iterator<EntityStatement> it = iteratorFromSubject();
 		
 		Date nearestExp = null;
 		
@@ -364,8 +459,9 @@ public final class TrustChain {
 	 * @param trustAnchorJWKSet The trust anchor JWK set. Must not be
 	 *                          {@code null}.
 	 *
-	 * @throws BadJOSEException If a signature is invalid or a statement is
-	 *                          expired or before the issue time.
+	 * @throws BadJOSEException If a signature is invalid or an entity
+	 *                          statement is expired or before the issue
+	 *                          time.
 	 * @throws JOSEException    On an internal JOSE exception.
 	 */
 	public void verifySignatures(final JWKSet trustAnchorJWKSet)
@@ -373,42 +469,42 @@ public final class TrustChain {
 		
 		Base64URL signingJWKThumbprint;
 		try {
-			signingJWKThumbprint = leaf.verifySignatureOfEntityConfiguration();
+			signingJWKThumbprint = subjectEC.verifySignatureOfEntityConfiguration();
 		} catch (BadJOSEException e) {
-			throw new BadJOSEException("Invalid leaf entity configuration: " + e.getMessage(), e);
+			throw new BadJOSEException("Invalid subject entity configuration: " + e.getMessage(), e);
 		}
 		
-		for (int i=0; i < superiors.size(); i++) {
+		for (int i = 0; i < sss.size(); i++) {
 			
-			EntityStatement stmt = superiors.get(i);
+			EntityStatement stmt = sss.get(i);
 			
 			JWKSet verificationJWKSet;
-			if (i+1 == superiors.size()) {
+			if (i+1 == sss.size()) {
 				verificationJWKSet = trustAnchorJWKSet;
 			} else {
-				verificationJWKSet = superiors.get(i+1).getClaimsSet().getJWKSet();
+				verificationJWKSet = sss.get(i+1).getClaimsSet().getJWKSet();
 			}
 			
 			// Check that the signing JWK is registered with the superior
 			if (! hasJWKWithThumbprint(stmt.getClaimsSet().getJWKSet(), signingJWKThumbprint)) {
-				throw new BadJOSEException("Signing JWK with thumbprint " + signingJWKThumbprint + " not found in entity statement issued from superior " + stmt.getClaimsSet().getIssuerEntityID());
+				throw new BadJOSEException("Signing JWK with thumbprint " + signingJWKThumbprint + " not found in subordinate statement issued by " + stmt.getClaimsSet().getIssuerEntityID());
 			}
 			
 			try {
 				signingJWKThumbprint = stmt.verifySignature(verificationJWKSet);
 			} catch (BadJOSEException e) {
-				throw new BadJOSEException("Invalid statement from " + stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
+				throw new BadJOSEException("Invalid entity statement from " + stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
 			}
 		}
 		
-		if (trustAnchor != null) {
+		if (trustAnchorEC != null) {
 			
-			if (! hasJWKWithThumbprint(trustAnchor.getClaimsSet().getJWKSet(), signingJWKThumbprint)) {
+			if (! hasJWKWithThumbprint(trustAnchorEC.getClaimsSet().getJWKSet(), signingJWKThumbprint)) {
 				throw new BadJOSEException("Signing JWK with thumbprint " + signingJWKThumbprint + " not found in trust anchor entity configuration");
 			}
 			
 			try {
-				trustAnchor.verifySignatureOfEntityConfiguration();
+				trustAnchorEC.verifySignatureOfEntityConfiguration();
 			} catch (BadJOSEException e) {
 				throw new BadJOSEException("Invalid trust anchor entity configuration: " + e.getMessage(), e);
 			}
@@ -444,12 +540,12 @@ public final class TrustChain {
 	public List<SignedJWT> toJWTs() {
 	
 		List<SignedJWT> out = new LinkedList<>();
-		out.add(leaf.getSignedJWT());
-		for (EntityStatement s: superiors) {
+		out.add(subjectEC.getSignedJWT());
+		for (EntityStatement s: sss) {
 			out.add(s.getSignedJWT());
 		}
-		if (trustAnchor != null) {
-			out.add(trustAnchor.getSignedJWT());
+		if (trustAnchorEC != null) {
+			out.add(trustAnchorEC.getSignedJWT());
 		}
 		return out;
 	}
@@ -486,34 +582,39 @@ public final class TrustChain {
 			throw new ParseException("There must be at least 2 statement JWTs");
 		}
 		
-		EntityStatement leaf = null;
-		List<EntityStatement> superiors = new LinkedList<>();
-		EntityStatement trustAnchor = null;
+		EntityStatement subEC = null;
+		List<EntityStatement> ss = new LinkedList<>();
+		EntityStatement trustAnchorEC = null;
 		
 		for (SignedJWT jwt: ListUtils.removeNullItems(statementJWTs)) {
 			
-			if (leaf == null) {
+			if (subEC == null) {
 				try {
-					leaf = EntityStatement.parse(jwt);
+					subEC = EntityStatement.parse(jwt);
 				} catch (ParseException e) {
-					throw new ParseException("Invalid leaf entity configuration: " + e.getMessage(), e);
+					throw new ParseException("Invalid subject entity configuration: " + e.getMessage(), e);
 				}
 			} else {
 				EntityStatement statement;
 				try {
 					statement = EntityStatement.parse(jwt);
 				} catch (ParseException e) {
-					throw new ParseException("Invalid superior entity statement: " + e.getMessage(), e);
+					throw new ParseException("Invalid subordinate statement: " + e.getMessage(), e);
 				}
 				if (! statement.getClaimsSet().isEntityConfiguration()) {
-					superiors.add(statement);
+					ss.add(statement);
 				} else {
-					trustAnchor = statement; // assume optional TA config
+					trustAnchorEC = statement; // assume optional TA config
 				}
 			}
 		}
+
+		if (subEC == null) {
+			throw new ParseException("Missing subject entity configuration");
+		}
+
 		try {
-			return new TrustChain(leaf, superiors, trustAnchor);
+			return new TrustChain(subEC, ss, trustAnchorEC);
 		} catch (Exception e) {
 			throw new ParseException("Illegal trust chain: " + e.getMessage(), e);
 		}

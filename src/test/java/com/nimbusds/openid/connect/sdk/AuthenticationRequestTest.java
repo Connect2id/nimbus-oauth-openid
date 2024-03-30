@@ -35,10 +35,7 @@ import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
-import com.nimbusds.oauth2.sdk.id.ClientID;
-import com.nimbusds.oauth2.sdk.id.Issuer;
-import com.nimbusds.oauth2.sdk.id.JWTID;
-import com.nimbusds.oauth2.sdk.id.State;
+import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallenge;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod;
 import com.nimbusds.oauth2.sdk.pkce.CodeVerifier;
@@ -2692,14 +2689,13 @@ public class AuthenticationRequestTest extends TestCase {
 	// OIDC Federation 1.0
 	static TrustChain createSampleTrustChain() throws JOSEException {
 		
-		EntityStatementClaimsSet leafClaims = TrustChainTest.createOPSelfStatementClaimsSet();
-		EntityStatement leafStmt = EntityStatement.sign(leafClaims, TrustChainTest.OP_RSA_JWK);
+		EntityStatement leafEC = EntityStatement.sign(TrustChainTest.createClaimsSetForOP(), TrustChainTest.OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = TrustChainTest.createOPStatementClaimsSet(new Issuer(TrustChainTest.ANCHOR_ENTITY_ID.getValue()));
+		EntityStatementClaimsSet anchorClaimsAboutLeaf = TrustChainTest.createClaimsSetForOP(new Issuer(TrustChainTest.ANCHOR_ID), new Subject(TrustChainTest.OP_ID), false);
 		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, TrustChainTest.ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> superiorStatements = Collections.singletonList(anchorStmtAboutLeaf);
-		return new TrustChain(leafStmt, superiorStatements);
+		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		return new TrustChain(leafEC, subordinateStatements);
 	}
 	
 	

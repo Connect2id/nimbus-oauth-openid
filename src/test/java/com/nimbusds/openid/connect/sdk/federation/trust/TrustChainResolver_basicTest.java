@@ -176,9 +176,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		TrustChain chain = trustChains.getShortest();
 		
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
 		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
@@ -194,9 +194,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
 		
@@ -208,9 +208,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
 	}
@@ -276,9 +276,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		TrustChain chain = trustChains.getShortest();
 		
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
 		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
@@ -296,9 +296,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		opMetadataValidatorCalled.set(false);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
 		
@@ -313,9 +313,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		opMetadataValidatorCalled.set(false);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
 	}
@@ -323,24 +323,24 @@ public class TrustChainResolver_basicTest extends TestCase {
 	
 	public void testSimple_fetchStatement_oneStep_withOPMetadataValidator_missingOPMetadata() throws ResolveException, JOSEException {
 		
-		Date now = new Date();
+		Date now = DateUtils.nowWithSecondsPrecision();
 		
-		EntityStatementClaimsSet opStmtClaims = new EntityStatementClaimsSet(
+		EntityStatementClaimsSet opECClaims = new EntityStatementClaimsSet(
 			OP_ISSUER,
 			new Subject(OP_ISSUER.getValue()),
 			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now)),
 			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) + 3600),
 			OP_JWK_SET.toPublicJWKSet());
-		opStmtClaims.setOPMetadata(null); // to fail validation
-		opStmtClaims.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
+		opECClaims.setOPMetadata(null); // to fail validation
+		opECClaims.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
 		
-		final EntityStatement opStmt = EntityStatement.sign(opStmtClaims, OP_JWK_SET.getKeyByKeyId("op1"));
+		final EntityStatement opEC = EntityStatement.sign(opECClaims, OP_JWK_SET.getKeyByKeyId("op1"));
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
 			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return opStmt;
+					return opEC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
 					return ANCHOR_SELF_STMT;
 				} else {
@@ -450,9 +450,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		TrustChain chain = trustChains.getShortest();
 		
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
 		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
@@ -468,9 +468,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
 		
@@ -482,9 +482,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
-		assertEquals(1, chain.getSuperiorStatements().size());
+		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
 	}

@@ -32,6 +32,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaims
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.federation.trust.TrustChain;
+import com.nimbusds.openid.connect.sdk.federation.trust.TrustChainTest;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMark;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.trust.marks.TrustMarkEntry;
@@ -145,14 +146,13 @@ public class ResolveStatementClaimsSetTest extends TestCase {
 		
 		// trust_chain
 		
-		EntityStatementClaimsSet leafClaims = createOPSelfStatementClaimsSet();
-		EntityStatement leafStmt = EntityStatement.sign(leafClaims, OP_RSA_JWK);
+		EntityStatement leafEC = EntityStatement.sign(TrustChainTest.createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createOPStatementClaimsSet(new Issuer(ANCHOR_ENTITY_ID.getValue()));
+		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
 		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
 		List<EntityStatement> superiorStatements = Collections.singletonList(anchorStmtAboutLeaf);
-		TrustChain trustChain = new TrustChain(leafStmt, superiorStatements);
+		TrustChain trustChain = new TrustChain(leafEC, superiorStatements);
 		
 		claimsSet.setTrustChain(trustChain);
 		

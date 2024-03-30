@@ -45,6 +45,17 @@ public final class Subject extends Identifier {
 
 
 	/**
+	 * Creates a new subject identifier with the specified value.
+	 *
+	 * @param value The value. Must not be {@code null}.
+	 */
+	public Subject(final Identifier value) {
+
+		super(value.getValue());
+	}
+
+
+	/**
 	 * Creates a new subject identifier with a randomly generated value of 
 	 * the specified byte length, Base64URL-encoded.
 	 *

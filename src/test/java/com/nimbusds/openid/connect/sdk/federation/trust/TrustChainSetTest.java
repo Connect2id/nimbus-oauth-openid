@@ -20,6 +20,7 @@ package com.nimbusds.openid.connect.sdk.federation.trust;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.policy.constraints.EntityIDConstraint;
@@ -40,27 +41,25 @@ public class TrustChainSetTest extends TestCase {
 	public void testWithTwo() throws JOSEException {
 		
 		// chain with leaf and anchor
-		EntityStatementClaimsSet leafClaims = createOPSelfStatementClaimsSet();
-		EntityStatement leafStmt = EntityStatement.sign(leafClaims, OP_RSA_JWK);
+		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createOPStatementClaimsSet(new Issuer(ANCHOR_ENTITY_ID.getValue()));
+		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
 		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> superiorStatements = Collections.singletonList(anchorStmtAboutLeaf);
-		TrustChain minimalChain = new TrustChain(leafStmt, superiorStatements);
+		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		TrustChain minimalChain = new TrustChain(leafEC, subordinateStatements);
 		
 		// chain with leaf, intermediate and anchor
-		leafClaims = createOPSelfStatementClaimsSet();
-		leafStmt = EntityStatement.sign(leafClaims, OP_RSA_JWK);
+		leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intermediateClaimsAboutLeaf = createOPStatementClaimsSet(new Issuer(INTERMEDIATE_ENTITY_ID));
+		EntityStatementClaimsSet intermediateClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
 		EntityStatement intermediateStmtAboutLeaf = EntityStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutIntermediate = createIntermediateStatementClaimsSet(ANCHOR_ENTITY_ID);
+		EntityStatementClaimsSet anchorClaimsAboutIntermediate = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
 		EntityStatement anchorStmtAboutIntermediate = EntityStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
 		
-		superiorStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
-		TrustChain longerChain = new TrustChain(leafStmt, superiorStatements);
+		subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
+		TrustChain longerChain = new TrustChain(leafEC, subordinateStatements);
 		
 		TrustChainSet set = new TrustChainSet();
 		set.add(minimalChain);
@@ -75,6 +74,6 @@ public class TrustChainSetTest extends TestCase {
 		assertEquals(set, set.filter(new TrustChainConstraints(1)));
 		assertEquals(Collections.singleton(minimalChain), set.filter(new TrustChainConstraints(0)));
 		
-		assertTrue(set.filter(new TrustChainConstraints(-1, null, Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(ANCHOR_ENTITY_ID)), null)).isEmpty());
+		assertTrue(set.filter(new TrustChainConstraints(-1, null, Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(ANCHOR_ID)), null)).isEmpty());
 	}
 }
