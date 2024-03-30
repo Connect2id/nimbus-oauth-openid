@@ -46,7 +46,10 @@ public class MetadataPolicyTest extends TestCase {
 
 		assertNull(metadataPolicy.getMetadataParameterPolicy("no-such-parameter"));
 		assertTrue(metadataPolicy.getMetadataParameterPolicies().isEmpty());
-		
+
+		assertFalse(metadataPolicy.containsAny(Collections.<OperatorName>emptySet()));
+		assertFalse(metadataPolicy.containsAny(Collections.singleton(new OperatorName("xxx"))));
+
 		assertTrue(metadataPolicy.toJSONObject().isEmpty());
 		assertEquals("{}", metadataPolicy.toJSONString());
 		
@@ -70,6 +73,12 @@ public class MetadataPolicyTest extends TestCase {
 
 		assertTrue(metadataPolicy.getMetadataParameterPolicies().contains(idTokenJWSAlgPolicy));
 		assertEquals(1, metadataPolicy.getMetadataParameterPolicies().size());
+
+		// Contains any check
+		assertTrue(metadataPolicy.containsAny(Collections.singleton(OneOfOperator.NAME)));
+		assertTrue(metadataPolicy.containsAny(new HashSet<>(StandardOperators.INSTANCE.processingOrder())));
+		assertFalse(metadataPolicy.containsAny(Collections.singleton(ValueOperator.NAME)));
+		assertFalse(metadataPolicy.containsAny(Collections.<OperatorName>emptySet()));
 
 		// Output to JSON
 		String json = metadataPolicy.toJSONString();
@@ -922,6 +931,17 @@ public class MetadataPolicyTest extends TestCase {
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Illegal lte / one_of operator combination: The one_of values must be less than or equal to the lte value", e.getMessage());
+		}
+	}
+
+
+	public void testContainsAny_NPE() {
+
+		try {
+			new MetadataPolicy().containsAny(null);
+			fail();
+		} catch (NullPointerException e) {
+			assertNotNull(e.getMessage());
 		}
 	}
 }

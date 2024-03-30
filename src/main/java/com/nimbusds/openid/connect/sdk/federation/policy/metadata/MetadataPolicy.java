@@ -134,6 +134,32 @@ public final class MetadataPolicy implements JSONAware {
 
 
 	/**
+	 * Returns {@code true} if any of the specified operator names are
+	 * contained in this metadata policy.
+	 *
+	 * @param operatorNames The operator names. Must not be {@code null}.
+	 *
+	 * @return {@code true} if any of the operator names are contained,
+	 *         else {@code false}.
+	 */
+	public boolean containsAny(final Set<OperatorName> operatorNames) {
+
+		if (operatorNames.isEmpty()) {
+			return false;
+		}
+
+		for (MetadataParameterPolicy parameterPolicy: getMetadataParameterPolicies()) {
+			for (OperatorName operatorName: operatorNames) {
+				if (parameterPolicy.getOperatorsMap().containsKey(operatorName)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+
+	/**
 	 * Applies this metadata policy to the specified metadata.
 	 *
 	 * @param metadata The metadata as a JSON object. May be {@code null}.
