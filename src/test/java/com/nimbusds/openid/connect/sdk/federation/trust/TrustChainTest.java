@@ -37,6 +37,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.federation.entities.*;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.*;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
@@ -302,6 +303,70 @@ public class TrustChainTest extends TestCase {
 	}
 	
 	
+	// Anchor -> Intermediate -> OP
+	public void testWithIntermediate_withConstraints() throws Exception {
+
+		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+
+		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+
+		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		NamingConstraints namingConstraints = new NamingConstraints(
+			Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(OP_ID)),
+			null
+		);
+		AllowedEntityTypes entityTypeConstraint = new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_PROVIDER));
+		Constraints constraints = new Constraints(1, namingConstraints, entityTypeConstraint);
+		anchorClaimsAboutInt.setConstraints(constraints);
+		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+
+		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
+
+		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
+		assertEquals(subordinateStatements, trustChain.getSubordinateStatements());
+		assertNull(trustChain.getTrustAnchorConfiguration());
+
+		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
+
+		trustChain.verifySignatures(ANCHOR_JWK_SET);
+
+		assertNotNull(trustChain.resolveExpirationTime());
+
+		// Iterator from leaf
+		Iterator<EntityStatement> it = trustChain.iteratorFromSubject();
+
+		assertTrue(it.hasNext());
+		assertEquals(leafEC, it.next());
+
+		assertTrue(it.hasNext());
+		assertEquals(intStmtAboutLeaf, it.next());
+
+		assertTrue(it.hasNext());
+		assertEquals(anchorStmtAboutInt, it.next());
+
+		assertFalse(it.hasNext());
+		assertNull(it.next());
+
+		assertEquals(2, trustChain.length());
+
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).getMetadataParameterPolicies().isEmpty());
+		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).getMetadataParameterPolicies().isEmpty());
+
+		// Serialise and parse
+		List<String> serializedJWTs = trustChain.toSerializedJWTs();
+		assertEquals(3, serializedJWTs.size());
+		trustChain = TrustChain.parseSerialized(serializedJWTs);
+		assertEquals(leafEC.getClaimsSet(), trustChain.getSubjectEntityConfiguration().getClaimsSet());
+		assertEquals(intClaimsAboutLeaf, trustChain.getSubordinateStatements().get(0).getClaimsSet());
+		assertEquals(anchorClaimsAboutInt.toJWTClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet().toJWTClaimsSet());
+		assertNull(trustChain.getTrustAnchorConfiguration());
+		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
+		trustChain.verifySignatures(ANCHOR_JWK_SET);
+	}
+
+
 	// Anchor -> OP
 	public void testMinimal_withAnchorEC() throws Exception {
 		
@@ -567,6 +632,53 @@ public class TrustChainTest extends TestCase {
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The trust anchor entity statement must be an entity configuration", e.getMessage());
+		}
+	}
+
+
+	public void testConstructor_withIntermediate_violatedMaxPathLength() throws Exception {
+
+		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+
+		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+
+		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		Constraints constraints = new Constraints(0);
+		anchorClaimsAboutInt.setConstraints(constraints);
+		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+
+		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+
+		try {
+			new TrustChain(leafEC, subordinateStatements);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("Violated max_path_length constraint", e.getMessage());
+		}
+	}
+
+
+	public void testConstructor_withIntermediate_violatedEntityTypeConstraint() throws Exception {
+
+		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+
+		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+
+		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		AllowedEntityTypes entityTypeConstraint = new AllowedEntityTypes(Collections.singleton(EntityType.OAUTH_RESOURCE));
+		Constraints constraints = new Constraints(-1, null, entityTypeConstraint);
+		anchorClaimsAboutInt.setConstraints(constraints);
+		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+
+		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+
+		try {
+			new TrustChain(leafEC, subordinateStatements);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("Violated allowed_entity_types constraint", e.getMessage());
 		}
 	}
 	

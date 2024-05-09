@@ -33,23 +33,25 @@ public class ConstraintsTest extends TestCase {
 	
 	public void testNoConstraintsConstant() {
 		
-		assertEquals(-1, Constraints.NO_CONSTRAINTS.getMaxPathLength());
-		assertTrue(Constraints.NO_CONSTRAINTS.getPermittedEntityIDs().isEmpty());
-		assertTrue(Constraints.NO_CONSTRAINTS.getExcludedEntityIDs().isEmpty());
-		assertTrue(Constraints.NO_CONSTRAINTS.getEntityTypeConstraint().allowsAny());
+		assertEquals(-1, Constraints.NONE.getMaxPathLength());
+		assertEquals(NamingConstraints.NONE, Constraints.NONE.getNamingConstraints());
+		assertNull(Constraints.NONE.getNamingConstraints().getPermittedEntityIDs());
+		assertNull(Constraints.NONE.getNamingConstraints().getExcludedEntityIDs());
+		assertTrue(Constraints.NONE.getAllowedEntityTypes().allowsAny());
 	}
 	
 	
-	public void testDefaultConstructorSameAsEmpty() throws ParseException {
+	public void testDefaultConstructorEquality() throws ParseException {
 		
 		for (Constraints c: Arrays.asList(
 			new Constraints(),
-			new Constraints(-1, null,  null, null))) {
+			new Constraints(-1, null, null))) {
 			
 			assertEquals(-1, c.getMaxPathLength());
-			assertTrue(c.getPermittedEntityIDs().isEmpty());
-			assertTrue(c.getExcludedEntityIDs().isEmpty());
-			assertTrue(c.getEntityTypeConstraint().allowsAny());
+			assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
+			assertNull(c.getNamingConstraints().getPermittedEntityIDs());
+			assertNull(c.getNamingConstraints().getExcludedEntityIDs());
+			assertTrue(c.getAllowedEntityTypes().allowsAny());
 			
 			JSONObject jsonObject = c.toJSONObject();
 			assertTrue(jsonObject.isEmpty());
@@ -58,9 +60,10 @@ public class ConstraintsTest extends TestCase {
 			
 			c = Constraints.parse(jsonObject);
 			assertEquals(-1, c.getMaxPathLength());
-			assertTrue(c.getPermittedEntityIDs().isEmpty());
-			assertTrue(c.getExcludedEntityIDs().isEmpty());
-			assertTrue(c.getEntityTypeConstraint().allowsAny());
+			assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
+			assertNull(c.getNamingConstraints().getPermittedEntityIDs());
+			assertNull(c.getNamingConstraints().getExcludedEntityIDs());
+			assertTrue(c.getAllowedEntityTypes().allowsAny());
 		}
 	}
 	
@@ -68,41 +71,42 @@ public class ConstraintsTest extends TestCase {
 	public void testFullySpecified() throws ParseException {
 		
 		int maxPathLength = 3;
-		List<EntityIDConstraint> permitted = new LinkedList<>();
-		permitted.add(new ExactMatchEntityIDConstraint(new EntityID("https://example.com")));
-		permitted.add(new ExactMatchEntityIDConstraint(new EntityID("https://example.org")));
+
+		List<EntityIDMatch> permitted = new LinkedList<>();
+		permitted.add(new EntityIDExactMatch(new EntityID("https://example.com")));
+		permitted.add(new EntityIDExactMatch(new EntityID("https://example.org")));
 		
-		List<EntityIDConstraint> excluded = new LinkedList<>();
-		excluded.add(new SubtreeEntityIDConstraint("https://.abc.example.org"));
-		excluded.add(new SubtreeEntityIDConstraint("https://.xyz.example.org"));
+		List<EntityIDMatch> excluded = new LinkedList<>();
+		excluded.add(new EntityIDSubtreeMatch("https://.abc.example.org"));
+		excluded.add(new EntityIDSubtreeMatch("https://.xyz.example.org"));
+
+		NamingConstraints namingConstraints = new NamingConstraints(permitted, excluded);
 		
 		Set<EntityType> leafTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
-		EntityTypeConstraint leafEntityTypeConstraint = new EntityTypeConstraint(leafTypes);
+		AllowedEntityTypes leafEntityTypeConstraint = new AllowedEntityTypes(leafTypes);
 		
-		Constraints c = new Constraints(3, permitted, excluded, leafEntityTypeConstraint);
+		Constraints c = new Constraints(3, namingConstraints, leafEntityTypeConstraint);
 		assertEquals(maxPathLength, c.getMaxPathLength());
-		assertEquals(permitted, c.getPermittedEntityIDs());
-		assertEquals(excluded, c.getExcludedEntityIDs());
-		assertEquals(leafEntityTypeConstraint, c.getEntityTypeConstraint());
+		assertEquals(namingConstraints, c.getNamingConstraints());
+		assertEquals(leafEntityTypeConstraint, c.getAllowedEntityTypes());
 		
 		JSONObject jsonObject = c.toJSONObject();
 		assertEquals(3, JSONObjectUtils.getInt(jsonObject, "max_path_length"));
 		
-		JSONObject namingConstraints = JSONObjectUtils.getJSONObject(jsonObject, "naming_constraints");
-		assertEquals(Arrays.asList(permitted.get(0).toString(), permitted.get(1).toString()), JSONObjectUtils.getStringList(namingConstraints, "permitted"));
-		assertEquals(Arrays.asList(excluded.get(0).toString(), excluded.get(1).toString()), JSONObjectUtils.getStringList(namingConstraints, "excluded"));
-		assertEquals(2, namingConstraints.size());
+		JSONObject namingConstraintsJSONObject = JSONObjectUtils.getJSONObject(jsonObject, "naming_constraints");
+		assertEquals(Arrays.asList(permitted.get(0).toString(), permitted.get(1).toString()), JSONObjectUtils.getStringList(namingConstraintsJSONObject, "permitted"));
+		assertEquals(Arrays.asList(excluded.get(0).toString(), excluded.get(1).toString()), JSONObjectUtils.getStringList(namingConstraintsJSONObject, "excluded"));
+		assertEquals(2, namingConstraintsJSONObject.size());
 		
-		assertEquals(leafEntityTypeConstraint.getAllowedAsStringList(), JSONObjectUtils.getStringList(jsonObject, "allowed_entity_types"));
+		assertEquals(leafEntityTypeConstraint.toStringList(), JSONObjectUtils.getStringList(jsonObject, "allowed_entity_types"));
 		
 		assertEquals(3, jsonObject.size());
 		
 		c = Constraints.parse(jsonObject);
 		
 		assertEquals(maxPathLength, c.getMaxPathLength());
-		assertEquals(permitted, c.getPermittedEntityIDs());
-		assertEquals(excluded, c.getExcludedEntityIDs());
-		assertEquals(leafEntityTypeConstraint, c.getEntityTypeConstraint());
+		assertEquals(namingConstraints, c.getNamingConstraints());
+		assertEquals(leafEntityTypeConstraint, c.getAllowedEntityTypes());
 	}
 	
 	
@@ -114,9 +118,8 @@ public class ConstraintsTest extends TestCase {
 		
 		Constraints c = Constraints.parse(jsonObject);
 		assertEquals(10, c.getMaxPathLength());
-		assertTrue(c.getPermittedEntityIDs().isEmpty());
-		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(EntityTypeConstraint.ALLOW_ANY, c.getEntityTypeConstraint());
+		assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
+		assertEquals(AllowedEntityTypes.ANY, c.getAllowedEntityTypes());
 	}
 	
 	
@@ -128,9 +131,8 @@ public class ConstraintsTest extends TestCase {
 		
 		Constraints c = Constraints.parse(jsonObject);
 		assertEquals(10, c.getMaxPathLength());
-		assertTrue(c.getPermittedEntityIDs().isEmpty());
-		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(EntityTypeConstraint.ALLOW_ANY, c.getEntityTypeConstraint());
+		assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
+		assertEquals(AllowedEntityTypes.ANY, c.getAllowedEntityTypes());
 	}
 	
 	
@@ -146,46 +148,53 @@ public class ConstraintsTest extends TestCase {
 		
 		Constraints c = Constraints.parse(jsonObject);
 		assertEquals(10, c.getMaxPathLength());
-		assertTrue(c.getPermittedEntityIDs().isEmpty());
-		assertTrue(c.getExcludedEntityIDs().isEmpty());
-		assertEquals(EntityTypeConstraint.ALLOW_ANY, c.getEntityTypeConstraint());
+		assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
+		assertEquals(AllowedEntityTypes.ANY, c.getAllowedEntityTypes());
 	}
 	
 	
 	public void testEquality() {
 		
 		assertEquals(
-			new Constraints(10, null, null, null),
-			new Constraints(10, null, null, null)
+			new Constraints(10, null, null),
+			new Constraints(10, null, null)
 		);
 		
 		assertEquals(
 			new Constraints(
-			10,
-				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
-				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
+				10,
+				new NamingConstraints(
+					Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(new EntityID("https://example.com"))),
+					Collections.singletonList((EntityIDMatch) new EntityIDSubtreeMatch("https://.abc.example.com"))
+				),
 				null
 			),
 			new Constraints(
 				10,
-				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
-				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
+				new NamingConstraints(
+					Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(new EntityID("https://example.com"))),
+					Collections.singletonList((EntityIDMatch) new EntityIDSubtreeMatch("https://.abc.example.com"))
+				),
 			null
 			)
 		);
 		
 		assertEquals(
 			new Constraints(
-			10,
-				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
-				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
-				new EntityTypeConstraint(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
+				10,
+				new NamingConstraints(
+					Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(new EntityID("https://example.com"))),
+					Collections.singletonList((EntityIDMatch) new EntityIDSubtreeMatch("https://.abc.example.com"))
+				),
+				new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
 			),
 			new Constraints(
 				10,
-				Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(new EntityID("https://example.com"))),
-				Collections.singletonList((EntityIDConstraint) new SubtreeEntityIDConstraint("https://.abc.example.com")),
-				new EntityTypeConstraint(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
+				new NamingConstraints(
+					Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(new EntityID("https://example.com"))),
+					Collections.singletonList((EntityIDMatch) new EntityIDSubtreeMatch("https://.abc.example.com"))
+				),
+				new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_RELYING_PARTY))
 			)
 		);
 	}
@@ -201,7 +210,7 @@ public class ConstraintsTest extends TestCase {
 		}
 		
 		try {
-			new Constraints().isPermitted(-1, new EntityID("https://rp.example.com"));
+			new Constraints().isPermitted(-1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY);
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The path length must not be negative", e.getMessage());
@@ -240,99 +249,105 @@ public class ConstraintsTest extends TestCase {
 		
 		Constraints c = new Constraints();
 		
-		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
-		assertTrue(c.isPermitted(2, new EntityID("https://rp.example.com")));
+		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(2, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 	}
 	
 	
 	public void testIsPermitted_pathLength() {
 		
-		Constraints c = new Constraints(0, null, null, null);
+		Constraints c = new Constraints(0, null, null);
 		
-		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://rp.example.com")));
-		assertFalse(c.isPermitted(2, new EntityID("https://rp.example.com")));
+		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(2, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 		
-		c = new Constraints(1, null, null, null);
+		c = new Constraints(1, null, null);
 		
-		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
-		assertFalse(c.isPermitted(2, new EntityID("https://rp.example.com")));
+		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(2, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 		
-		c = new Constraints(2, null, null, null);
+		c = new Constraints(2, null, null);
 		
-		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
-		assertTrue(c.isPermitted(2, new EntityID("https://rp.example.com")));
+		assertTrue(c.isPermitted(0, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(2, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 	}
 	
 	
 	public void testIsPermitted_permitted() throws ParseException {
 		
-		List<EntityIDConstraint> permitted = Arrays.asList(
-			EntityIDConstraint.parse("https://.example.com"),
-			EntityIDConstraint.parse("https://rp.example.org")
+		List<EntityIDMatch> permitted = Arrays.asList(
+			EntityIDMatch.parse("https://.example.com"),
+			EntityIDMatch.parse("https://rp.example.org")
 		);
+
+		NamingConstraints namingConstraints = new NamingConstraints(permitted, null);
 		
-		Constraints c = new Constraints(5, permitted, null, null);
+		Constraints c = new Constraints(5, namingConstraints, null);
 		
-		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://a.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://b.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://c.example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://example.net")));
+		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://a.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://b.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://c.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(1, new EntityID("https://example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(1, new EntityID("https://example.net"), EntityType.OPENID_RELYING_PARTY));
 	}
 	
 	
 	public void testIsPermitted_excluded() throws ParseException {
 		
-		List<EntityIDConstraint> excluded = Arrays.asList(
-			EntityIDConstraint.parse("https://.example.com"),
-			EntityIDConstraint.parse("https://rp.example.org")
+		List<EntityIDMatch> excluded = Arrays.asList(
+			EntityIDMatch.parse("https://.example.com"),
+			EntityIDMatch.parse("https://rp.example.org")
 		);
+
+		NamingConstraints namingConstraints = new NamingConstraints(null, excluded);
 		
-		Constraints c = new Constraints(5, null, excluded, null);
+		Constraints c = new Constraints(5, namingConstraints, null);
 		
-		assertFalse(c.isPermitted(1, new EntityID("https://rp.example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://a.example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://b.example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://c.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://example.net")));
+		assertFalse(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(1, new EntityID("https://a.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(1, new EntityID("https://b.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertFalse(c.isPermitted(1, new EntityID("https://c.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://example.net"), EntityType.OPENID_RELYING_PARTY));
 	}
 	
 	
 	public void testIsPermitted_permitted_excluded() throws ParseException {
 		
-		List<EntityIDConstraint> permitted = Arrays.asList(
-			EntityIDConstraint.parse("https://rp.example.org"),
-			EntityIDConstraint.parse("https://.example.com"),
-			EntityIDConstraint.parse("https://.example.net")
+		List<EntityIDMatch> permitted = Arrays.asList(
+			EntityIDMatch.parse("https://rp.example.org"),
+			EntityIDMatch.parse("https://.example.com"),
+			EntityIDMatch.parse("https://.example.net")
 		);
 		
-		List<EntityIDConstraint> excluded = Collections.singletonList(EntityIDConstraint.parse("https://op.example.net")); // override
+		List<EntityIDMatch> excluded = Collections.singletonList(EntityIDMatch.parse("https://op.example.net")); // override
+
+		NamingConstraints namingConstraints = new NamingConstraints(permitted, excluded);
 		
-		Constraints c = new Constraints(5, permitted, excluded, null);
+		Constraints c = new Constraints(5, namingConstraints, null);
 		
-		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://a.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://b.example.com")));
-		assertTrue(c.isPermitted(1, new EntityID("https://c.example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://example.com")));
-		assertFalse(c.isPermitted(1, new EntityID("https://example.net")));
-		assertFalse(c.isPermitted(1, new EntityID("https://op.example.net")));
-		assertTrue(c.isPermitted(1, new EntityID("https://a.example.net")));
-		assertTrue(c.isPermitted(1, new EntityID("https://b.example.net")));
-		assertTrue(c.isPermitted(1, new EntityID("https://c.example.net")));
-		assertFalse(c.isPermitted(1, new EntityID("https://some.host.com")));
+		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
+		assertTrue(c.isPermitted(1, new EntityID("https://a.example.com"), EntityType.OAUTH_RESOURCE));
+		assertTrue(c.isPermitted(1, new EntityID("https://b.example.com"), EntityType.OAUTH_RESOURCE));
+		assertTrue(c.isPermitted(1, new EntityID("https://c.example.com"), EntityType.OAUTH_RESOURCE));
+		assertFalse(c.isPermitted(1, new EntityID("https://example.com"), EntityType.OAUTH_CLIENT));
+		assertFalse(c.isPermitted(1, new EntityID("https://example.net"), EntityType.OAUTH_CLIENT));
+		assertFalse(c.isPermitted(1, new EntityID("https://op.example.net"), EntityType.OPENID_PROVIDER));
+		assertTrue(c.isPermitted(1, new EntityID("https://a.example.net"), EntityType.OAUTH_RESOURCE));
+		assertTrue(c.isPermitted(1, new EntityID("https://b.example.net"), EntityType.OAUTH_RESOURCE));
+		assertTrue(c.isPermitted(1, new EntityID("https://c.example.net"), EntityType.OAUTH_RESOURCE));
+		assertFalse(c.isPermitted(1, new EntityID("https://some.host.com"), EntityType.OAUTH_CLIENT));
 	}
 	
 	
 	public void testParseExample() throws ParseException {
 	
-		String json = "" +
+		String json =
 			"{" +
 			"  \"naming_constraints\": {" +
 			"    \"permitted\": [" +
@@ -350,9 +365,9 @@ public class ConstraintsTest extends TestCase {
 		
 		assertEquals(2, c.getMaxPathLength());
 		
-		assertEquals(Collections.singletonList(new SubtreeEntityIDConstraint("https://.example.com")), c.getPermittedEntityIDs());
-		assertEquals(Collections.singletonList(new ExactMatchEntityIDConstraint(new EntityID("https://east.example.com"))), c.getExcludedEntityIDs());
+		assertEquals(Collections.singletonList(new EntityIDSubtreeMatch("https://.example.com")), c.getNamingConstraints().getPermittedEntityIDs());
+		assertEquals(Collections.singletonList(new EntityIDExactMatch(new EntityID("https://east.example.com"))), c.getNamingConstraints().getExcludedEntityIDs());
 		
-		assertEquals(new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY)), c.getEntityTypeConstraint().getAllowed());
+		assertEquals(new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY)), c.getAllowedEntityTypes().getEntityTypes());
 	}
 }

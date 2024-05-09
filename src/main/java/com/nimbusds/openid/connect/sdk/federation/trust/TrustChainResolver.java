@@ -61,7 +61,7 @@ public class TrustChainResolver {
 	
 	/**
 	 * Creates a new trust chain resolver with a single trust anchor, with
-	 * {@link Constraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NONE no trust chain
 	 * constraints}.
 	 *
 	 * @param trustAnchor The trust anchor. Must not be {@code null}.
@@ -73,7 +73,7 @@ public class TrustChainResolver {
 	
 	/**
 	 * Creates a new trust chain resolver with a single trust anchor, with
-	 * {@link Constraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NONE no trust chain
 	 * constraints}.
 	 *
 	 * @param trustAnchor       The trust anchor. Must not be {@code null}.
@@ -84,7 +84,7 @@ public class TrustChainResolver {
 				  final JWKSet trustAnchorJWKSet) {
 		this(
 			Collections.singletonMap(trustAnchor, trustAnchorJWKSet),
-			Constraints.NO_CONSTRAINTS,
+			Constraints.NONE,
 			new DefaultEntityStatementRetriever()
 		);
 	}
@@ -92,7 +92,7 @@ public class TrustChainResolver {
 	
 	/**
 	 * Creates a new trust chain resolver with multiple trust anchors, with
-	 * {@link Constraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NONE no trust chain
 	 * constraints}.
 	 *
 	 * @param trustAnchors         The trust anchors with their public JWK
@@ -111,7 +111,7 @@ public class TrustChainResolver {
 				  final int httpReadTimeoutMs) {
 		this(
 			trustAnchors,
-			Constraints.NO_CONSTRAINTS,
+			Constraints.NONE,
 			new DefaultEntityStatementRetriever(httpConnectTimeoutMs, httpReadTimeoutMs)
 		);
 	}

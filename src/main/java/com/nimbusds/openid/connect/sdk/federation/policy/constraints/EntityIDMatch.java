@@ -23,7 +23,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 
 
 /**
- * Entity ID constraint.
+ * Entity ID match.
  *
  * <p>Related specifications:
  *
@@ -32,16 +32,15 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
  *     <li>RFC 5280, section 4.2.1.10.
  * </ul>
  */
-public abstract class EntityIDConstraint {
+public abstract class EntityIDMatch {
 	
 	
 	/**
-	 * Matches an entity ID with this constraint.
+	 * Matches an entity ID.
 	 *
 	 * @param entityID The entity ID to match. Must not be {@code null}.
 	 *
-	 * @return {@code true} if this constraint matches the specified entity
-	 *         ID, else {@code false}.
+	 * @return {@code true} if the entity ID matches, {@code false} if not.
 	 */
 	public abstract boolean matches(final EntityID entityID);
 	
@@ -55,23 +54,23 @@ public abstract class EntityIDConstraint {
 	
 	
 	/**
-	 * Parses an entity ID constraint from the specified value.
+	 * Parses an entity ID match from the specified value.
 	 *
 	 * @param value The value.
 	 *
-	 * @return The parsed {@link ExactMatchEntityIDConstraint} or
-	 *         {@link SubtreeEntityIDConstraint}.
+	 * @return The {@link EntityIDExactMatch} or
+	 *         {@link EntityIDSubtreeMatch}.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static EntityIDConstraint parse(final String value)
+	public static EntityIDMatch parse(final String value)
 		throws ParseException {
 		
 		try {
-			return new SubtreeEntityIDConstraint(value);
+			return new EntityIDSubtreeMatch(value);
 		} catch (IllegalArgumentException e) {
 			try {
-				return new ExactMatchEntityIDConstraint(new EntityID(value));
+				return new EntityIDExactMatch(new EntityID(value));
 			} catch (IllegalArgumentException e2) {
 				throw new ParseException(e2.getMessage(), e2);
 			}

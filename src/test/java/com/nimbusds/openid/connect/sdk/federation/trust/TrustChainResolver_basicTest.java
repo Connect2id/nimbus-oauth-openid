@@ -168,7 +168,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NO_CONSTRAINTS, chainRetriever.getConstraints());
+		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
 		
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		
@@ -187,9 +187,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
-		assertEquals(Constraints.NO_CONSTRAINTS, resolver.getConstraints());
+		assertEquals(Constraints.NONE, resolver.getConstraints());
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 		
@@ -202,7 +202,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the resolver, no configured anchor JWK set
 		anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), null);
-		resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
 		
 		resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
@@ -245,7 +245,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NO_CONSTRAINTS, chainRetriever.getConstraints());
+		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
 		
 		final AtomicBoolean opMetadataValidatorCalled = new AtomicBoolean(false);
 		
@@ -287,9 +287,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
-		assertEquals(Constraints.NO_CONSTRAINTS, resolver.getConstraints());
+		assertEquals(Constraints.NONE, resolver.getConstraints());
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER), opMetadataValidator);
 		assertTrue(opMetadataValidatorCalled.get());
@@ -304,7 +304,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the resolver, no configured anchor JWK set
 		anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), null);
-		resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
 		
 		resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER), opMetadataValidator);
@@ -363,7 +363,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NO_CONSTRAINTS, chainRetriever.getConstraints());
+		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
 		
 		final AtomicBoolean opMetadataValidatorCalled = new AtomicBoolean(false);
 		
@@ -398,9 +398,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
-		assertEquals(Constraints.NO_CONSTRAINTS, resolver.getConstraints());
+		assertEquals(Constraints.NONE, resolver.getConstraints());
 		
 		try {
 			resolver.resolveTrustChains(new EntityID(OP_ISSUER), opMetadataValidator);
@@ -442,7 +442,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NO_CONSTRAINTS, chainRetriever.getConstraints());
+		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
 		
 		TrustChainSet trustChains = chainRetriever.retrieve(OP_SELF_STMT, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		
@@ -461,9 +461,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
-		assertEquals(Constraints.NO_CONSTRAINTS, resolver.getConstraints());
+		assertEquals(Constraints.NONE, resolver.getConstraints());
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
 		
@@ -476,7 +476,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the resolver, no configured anchor JWK set
 		anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), null);
-		resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
 		
 		resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
@@ -519,7 +519,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals("Invalid target", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
 		
 		// Test the resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
 		
 		try {
 			resolver.resolveTrustChains(new EntityID(OP_ISSUER));
@@ -572,7 +572,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals("No federation fetch URI in metadata for https://federation.com", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
 		
 		// Test the resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
 		
 		try {
 			resolver.resolveTrustChains(new EntityID(OP_ISSUER));
@@ -619,7 +619,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals("Couldn't fetch entity statement from https://federation.com/api: HTTP timeout", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
 		
 		// Test the resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
 		
 		try {
 			resolver.resolveTrustChains(new EntityID(OP_ISSUER));

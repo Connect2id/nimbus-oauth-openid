@@ -29,18 +29,18 @@ import java.util.HashSet;
 import java.util.Set;
 
 
-public class EntityTypeConstraintTest extends TestCase {
+public class AllowedEntityTypesTest extends TestCase {
 	
 	
 	public void testAllowAny() throws ParseException {
 
 		// construct, constant
-		for (EntityTypeConstraint constraint: Arrays.asList(new EntityTypeConstraint(null), EntityTypeConstraint.ALLOW_ANY)) {
+		for (AllowedEntityTypes constraint: Arrays.asList(new AllowedEntityTypes(null), AllowedEntityTypes.ANY)) {
 
 			assertTrue(constraint.allowsAny());
 			assertFalse(constraint.allowsNone());
-			assertNull(constraint.getAllowed());
-			assertNull(constraint.getAllowedAsStringList());
+			assertNull(constraint.getEntityTypes());
+			assertNull(constraint.toStringList());
 
 			assertTrue(constraint.isAllowed(EntityType.OPENID_PROVIDER));
 			assertTrue(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));
@@ -48,26 +48,26 @@ public class EntityTypeConstraintTest extends TestCase {
 
 			assertTrue(constraint.isAllowed(EntityType.FEDERATION_ENTITY));
 
-			assertEquals(constraint, new EntityTypeConstraint(null));
-			assertEquals(constraint.hashCode(), new EntityTypeConstraint(null).hashCode());
+			assertEquals(constraint, new AllowedEntityTypes(null));
+			assertEquals(constraint.hashCode(), new AllowedEntityTypes(null).hashCode());
 			assertEquals("null", constraint.toString());
 
-			assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+			assertEquals(constraint, AllowedEntityTypes.parse(constraint.toStringList()));
 
-			assertEquals(EntityTypeConstraint.ALLOW_ANY, constraint);
-			assertEquals(EntityTypeConstraint.ALLOW_ANY.hashCode(), constraint.hashCode());
+			assertEquals(AllowedEntityTypes.ANY, constraint);
+			assertEquals(AllowedEntityTypes.ANY.hashCode(), constraint.hashCode());
 		}
 	}
 	
 	
 	public void testAllowNone() throws ParseException {
 		
-		EntityTypeConstraint constraint = new EntityTypeConstraint(Collections.<EntityType>emptySet());
+		AllowedEntityTypes constraint = new AllowedEntityTypes(Collections.<EntityType>emptySet());
 		
 		assertFalse(constraint.allowsAny());
 		assertTrue(constraint.allowsNone());
-		assertTrue(constraint.getAllowed().isEmpty());
-		assertTrue(constraint.getAllowedAsStringList().isEmpty());
+		assertTrue(constraint.getEntityTypes().isEmpty());
+		assertTrue(constraint.toStringList().isEmpty());
 		
 		assertFalse(constraint.isAllowed(EntityType.OPENID_PROVIDER));
 		assertFalse(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));
@@ -77,14 +77,30 @@ public class EntityTypeConstraintTest extends TestCase {
 
 		assertTrue(constraint.isAllowed(EntityType.FEDERATION_ENTITY));
 
-		assertEquals(constraint, new EntityTypeConstraint(Collections.<EntityType>emptySet()));
-		assertEquals(constraint.hashCode(), new EntityTypeConstraint(Collections.<EntityType>emptySet()).hashCode());
+		assertTrue(constraint.areAllowed(
+                        Collections.singletonList(
+                                EntityType.FEDERATION_ENTITY
+                        )
+		));
+
+		assertFalse(constraint.areAllowed(
+			Arrays.asList(
+				EntityType.OPENID_PROVIDER,
+				EntityType.OPENID_RELYING_PARTY,
+				EntityType.OAUTH_AUTHORIZATION_SERVER,
+				EntityType.OAUTH_CLIENT,
+				EntityType.OAUTH_RESOURCE
+			)
+		));
+
+		assertEquals(constraint, new AllowedEntityTypes(Collections.<EntityType>emptySet()));
+		assertEquals(constraint.hashCode(), new AllowedEntityTypes(Collections.<EntityType>emptySet()).hashCode());
 
 		assertEquals("[]", constraint.toString());
 		
-		assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+		assertEquals(constraint, AllowedEntityTypes.parse(constraint.toStringList()));
 		
-		assertNotSame(EntityTypeConstraint.ALLOW_ANY, constraint);
+		assertNotSame(AllowedEntityTypes.ANY, constraint);
 	}
 	
 	
@@ -92,14 +108,14 @@ public class EntityTypeConstraintTest extends TestCase {
 		
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		
-		EntityTypeConstraint constraint = new EntityTypeConstraint(Collections.singleton(entityType));
+		AllowedEntityTypes constraint = new AllowedEntityTypes(Collections.singleton(entityType));
 		
 		assertFalse(constraint.allowsAny());
 		assertFalse(constraint.allowsNone());
 		
-		assertEquals(Collections.singleton(entityType), constraint.getAllowed());
+		assertEquals(Collections.singleton(entityType), constraint.getEntityTypes());
 		
-		assertEquals(Identifier.toStringList(Collections.singleton(entityType)), constraint.getAllowedAsStringList());
+		assertEquals(Identifier.toStringList(Collections.singleton(entityType)), constraint.toStringList());
 		
 		assertTrue(constraint.isAllowed(entityType));
 		assertFalse(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));
@@ -108,12 +124,28 @@ public class EntityTypeConstraintTest extends TestCase {
 		assertFalse(constraint.isAllowed(EntityType.OAUTH_RESOURCE));
 
 		assertTrue(constraint.isAllowed(EntityType.FEDERATION_ENTITY));
+
+		assertTrue(constraint.areAllowed(
+			Arrays.asList(
+				entityType,
+				EntityType.FEDERATION_ENTITY
+			)
+		));
+
+		assertFalse(constraint.areAllowed(
+			Arrays.asList(
+				EntityType.OPENID_RELYING_PARTY,
+				EntityType.OAUTH_AUTHORIZATION_SERVER,
+				EntityType.OAUTH_CLIENT,
+				EntityType.OAUTH_RESOURCE
+			)
+		));
 		
-		assertEquals(constraint, new EntityTypeConstraint(Collections.singleton(entityType)));
-		assertEquals(constraint.hashCode(), new EntityTypeConstraint(Collections.singleton(entityType)).hashCode());
-		assertEquals(constraint.getAllowed().toString(), constraint.toString());
+		assertEquals(constraint, new AllowedEntityTypes(Collections.singleton(entityType)));
+		assertEquals(constraint.hashCode(), new AllowedEntityTypes(Collections.singleton(entityType)).hashCode());
+		assertEquals(constraint.getEntityTypes().toString(), constraint.toString());
 		
-		assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+		assertEquals(constraint, AllowedEntityTypes.parse(constraint.toStringList()));
 	}
 	
 	
@@ -121,14 +153,14 @@ public class EntityTypeConstraintTest extends TestCase {
 		
 		Set<EntityType> allowed = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		
-		EntityTypeConstraint constraint = new EntityTypeConstraint(allowed);
+		AllowedEntityTypes constraint = new AllowedEntityTypes(allowed);
 		
 		assertFalse(constraint.allowsAny());
 		assertFalse(constraint.allowsNone());
 		
-		assertEquals(allowed, constraint.getAllowed());
+		assertEquals(allowed, constraint.getEntityTypes());
 		
-		assertEquals(Identifier.toStringList(allowed), constraint.getAllowedAsStringList());
+		assertEquals(Identifier.toStringList(allowed), constraint.toStringList());
 		
 		assertTrue(constraint.isAllowed(EntityType.OPENID_PROVIDER));
 		assertTrue(constraint.isAllowed(EntityType.OPENID_RELYING_PARTY));
@@ -138,10 +170,10 @@ public class EntityTypeConstraintTest extends TestCase {
 
 		assertTrue(constraint.isAllowed(EntityType.FEDERATION_ENTITY));
 
-		assertEquals(constraint, new EntityTypeConstraint(allowed));
-		assertEquals(constraint.hashCode(), new EntityTypeConstraint(allowed).hashCode());
-		assertEquals(constraint.getAllowed().toString(), constraint.toString());
+		assertEquals(constraint, new AllowedEntityTypes(allowed));
+		assertEquals(constraint.hashCode(), new AllowedEntityTypes(allowed).hashCode());
+		assertEquals(constraint.getEntityTypes().toString(), constraint.toString());
 		
-		assertEquals(constraint, EntityTypeConstraint.parse(constraint.getAllowedAsStringList()));
+		assertEquals(constraint, AllowedEntityTypes.parse(constraint.toStringList()));
 	}
 }

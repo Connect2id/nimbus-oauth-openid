@@ -113,7 +113,7 @@ public class TrustChainResolver_constructorTest extends TestCase {
 		};
 		
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NO_CONSTRAINTS, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
 		assertEquals(statementRetriever, resolver.getEntityStatementRetriever());
 	}
@@ -125,7 +125,7 @@ public class TrustChainResolver_constructorTest extends TestCase {
 
 		TrustChainResolver resolver = new TrustChainResolver(
 			anchors,
-			Constraints.NO_CONSTRAINTS,
+			Constraints.NONE,
 			new DefaultEntityStatementRetriever(new ApacheHTTPClient()));
 
 		assertEquals(anchors, resolver.getTrustAnchors());

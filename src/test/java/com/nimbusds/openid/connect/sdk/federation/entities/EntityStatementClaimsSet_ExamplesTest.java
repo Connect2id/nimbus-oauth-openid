@@ -154,9 +154,9 @@ public class EntityStatementClaimsSet_ExamplesTest extends TestCase {
 
                 Constraints constraints = claimsSet.getConstraints();
                 assertEquals(2, constraints.getMaxPathLength());
-                assertTrue(constraints.getExcludedEntityIDs().isEmpty());
-                assertTrue(constraints.getPermittedEntityIDs().isEmpty());
-                assertTrue(constraints.getEntityTypeConstraint().allowsAny());
+                assertTrue(constraints.getNamingConstraints().getExcludedEntityIDs().isEmpty());
+                assertTrue(constraints.getNamingConstraints().getPermittedEntityIDs().isEmpty());
+                assertTrue(constraints.getAllowedEntityTypes().allowsAny());
 
                 assertEquals(Collections.singleton("jti"), claimsSet.getCriticalExtensionClaims());
 

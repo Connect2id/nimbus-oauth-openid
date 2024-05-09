@@ -77,7 +77,7 @@ public class TrustChainSet extends HashSet<TrustChain> {
 				
 				for (EntityStatement stmt: chain.getSubordinateStatements()) {
 					
-					if (! constraints.isPermitted(stmt.getClaimsSet().getIssuerEntityID())) {
+					if (! constraints.getNamingConstraints().isPermitted(stmt.getClaimsSet().getIssuerEntityID())) {
 						foundNonPermitted = true;
 						break;
 					}

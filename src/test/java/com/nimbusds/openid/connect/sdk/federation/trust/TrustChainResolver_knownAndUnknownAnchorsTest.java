@@ -201,7 +201,7 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(
 			Collections.singletonMap(new EntityID("https://federation.com"), ANCHOR_JWK_SET),
-			Constraints.NO_CONSTRAINTS,
+			Constraints.NONE,
 			statementRetriever);
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));

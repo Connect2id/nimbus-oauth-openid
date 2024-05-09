@@ -25,7 +25,7 @@ import java.util.Objects;
 
 
 /**
- * Exact match entity ID constraint.
+ * Entity ID exact match.
  *
  * <p>Related specifications:
  *
@@ -35,26 +35,23 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public final class ExactMatchEntityIDConstraint extends EntityIDConstraint {
+public final class EntityIDExactMatch extends EntityIDMatch {
 	
 	
 	/**
-	 * The exact entity ID to match.
+	 * The entity ID to match exactly.
 	 */
 	private final EntityID entityID;
 	
 	
 	/**
-	 * Creates a new exact match entity ID constraint.
+	 * Creates a new entity ID exact match.
 	 *
-	 * @param entityID The exact entity ID to match. Must not be
+	 * @param entityID The entity ID to match exactly. Must not be
 	 *                 {@code null}.
 	 */
-	public ExactMatchEntityIDConstraint(final EntityID entityID) {
-		if (entityID == null) {
-			throw new IllegalArgumentException("The entity ID must not be null");
-		}
-		this.entityID = entityID;
+	public EntityIDExactMatch(final EntityID entityID) {
+		this.entityID = Objects.requireNonNull(entityID);
 	}
 	
 	
@@ -73,8 +70,8 @@ public final class ExactMatchEntityIDConstraint extends EntityIDConstraint {
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
-		if (!(o instanceof ExactMatchEntityIDConstraint)) return false;
-		ExactMatchEntityIDConstraint that = (ExactMatchEntityIDConstraint) o;
+		if (!(o instanceof EntityIDExactMatch)) return false;
+		EntityIDExactMatch that = (EntityIDExactMatch) o;
 		return entityID.equals(that.entityID);
 	}
 	

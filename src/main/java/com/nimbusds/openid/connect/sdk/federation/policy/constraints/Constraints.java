@@ -19,16 +19,14 @@ package com.nimbusds.openid.connect.sdk.federation.policy.constraints;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
+import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
 
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Objects;
 
 
@@ -60,196 +58,146 @@ public final class Constraints implements JSONAware {
 	
 	
 	/**
-	 * No constraint instance.
+	 * None instance.
 	 */
-	public static final Constraints NO_CONSTRAINTS = new Constraints();
+	public static final Constraints NONE = new Constraints();
 	
 	
 	/**
 	 * The max path length, -1 if not specified.
 	 */
 	private final int maxPathLength;
+
+
+	/**
+	 * The naming constraints.
+	 */
+	private final NamingConstraints namingConstraints;
 	
 	
 	/**
-	 * The permitted entity IDs.
+	 * The allowed entity types.
 	 */
-	private final List<EntityIDConstraint> permittedEntityIDs;
-	
-	
-	/**
-	 * The excluded entity IDs.
-	 */
-	private final List<EntityIDConstraint> excludedEntityIDs;
-	
-	
-	/**
-	 * The entity type constraint.
-	 */
-	private final EntityTypeConstraint entityTypeConstraint;
+	private final AllowedEntityTypes allowedEntityTypes;
 	
 	
 	/**
 	 * Creates a new no constraints instance.
+	 *
+	 * @see #NONE
 	 */
 	public Constraints() {
-		this(-1, null, null, EntityTypeConstraint.ALLOW_ANY);
+		this(-1, null, AllowedEntityTypes.ANY);
 	}
 	
 	
 	/**
 	 * Creates a new constraints instance.
 	 *
-	 * @param maxPathLength The maximum number of entities between this and
-	 *                      the last entity in the chain, -1 if not
-	 *                      specified.
+	 * @param maxPathLength The maximum allowed number of intermediate
+	 *                      entities between this and the trust chain
+	 *                      subject, -1 if not specified.
 	 */
 	public Constraints(final int maxPathLength) {
-		this(maxPathLength, null, null, null);
+		this(maxPathLength, null, null);
 	}
 	
 	
 	/**
 	 * Creates a new constraints instance.
 	 *
-	 * @param maxPathLength        The maximum number of entities between
-	 *                             this and the last entity in the chain,
-	 *                             -1 if not specified.
-	 * @param permittedEntityIDs   The permitted entity IDs, {@code null}
-	 *                             if not specified.
-	 * @param excludedEntityIDs    The excluded entities, {@code null} if
-	 *                             not specified.
-	 * @param entityTypeConstraint The leaf type constraint, {@code null}
-	 *                             if not specified.
+	 * @param maxPathLength      The maximum allowed number of intermediate
+	 *                           entities between this and the trust chain
+	 *                           subject, -1 if not specified.
+	 * @param namingConstraints  The naming constraints, {@code null} if
+	 *                           not specified (implies
+	 *                           {@link NamingConstraints#NONE}).
+	 * @param allowedEntityTypes The allowed entity type, {@code null} if
+	 *                           not specified (implies
+	 *                           {@link AllowedEntityTypes#ANY}).
 	 */
 	public Constraints(final int maxPathLength,
-			   final List<EntityIDConstraint> permittedEntityIDs,
-			   final List<EntityIDConstraint> excludedEntityIDs,
-			   final EntityTypeConstraint entityTypeConstraint) {
+			   final NamingConstraints namingConstraints,
+			   final AllowedEntityTypes allowedEntityTypes) {
+
 		this.maxPathLength = maxPathLength;
-		this.permittedEntityIDs = permittedEntityIDs != null ? permittedEntityIDs : Collections.<EntityIDConstraint>emptyList();
-		this.excludedEntityIDs = excludedEntityIDs != null ? excludedEntityIDs : Collections.<EntityIDConstraint>emptyList();
-		this.entityTypeConstraint = entityTypeConstraint != null ? entityTypeConstraint : EntityTypeConstraint.ALLOW_ANY;
+		this.namingConstraints = namingConstraints != null ? namingConstraints : NamingConstraints.NONE;
+		this.allowedEntityTypes = allowedEntityTypes != null ? allowedEntityTypes : AllowedEntityTypes.ANY;
 	}
 	
 	
 	/**
-	 * Checks if the given number of intermediates is permitted.
+	 * Checks if the given number of intermediate entities is permitted.
 	 *
-	 * @param numIntermediatesInPath The number of intermediate entities
-	 *                               between the entity specifying the
-	 *                               constraints and the specified entity.
-	 *                               Must be zero or greater.
+	 * @param numIntermediates The number of intermediate entities between
+	 *                         the entity specifying the constraints and
+	 *                         the trust chain subject. Must be zero or
+	 *                         greater.
 	 *
 	 * @return {@code true} if permitted, else {@code false}.
 	 */
-	public boolean isPermitted(final int numIntermediatesInPath) {
+	public boolean isPermitted(final int numIntermediates) {
 		
-		if (numIntermediatesInPath < 0) {
+		if (numIntermediates < 0) {
 			throw new IllegalArgumentException("The path length must not be negative");
 		}
 		
-		return getMaxPathLength() <= -1 || numIntermediatesInPath <= getMaxPathLength();
+		return getMaxPathLength() <= -1 || numIntermediates <= getMaxPathLength();
 	}
 	
 	
 	/**
-	 * Checks if the specified entity ID is permitted.
+	 * Checks if the entity with the specified number of intermediate
+	 * entities, ID and type is permitted.
 	 *
-	 * @param entityID The entity ID. Must not be {@code null}.
-	 *
-	 * @return {@code true} if permitted, else {@code false}.
-	 */
-	public boolean isPermitted(final EntityID entityID) {
-		
-		if (getExcludedEntityIDs().isEmpty() && getPermittedEntityIDs().isEmpty()) {
-			return true;
-		}
-
-		// The excluded check comes before the permitted check
-		if (! getExcludedEntityIDs().isEmpty()) {
-			
-			for (EntityIDConstraint constraint: getExcludedEntityIDs()) {
-				if (constraint.matches(entityID)) {
-					return false;
-				}
-			}
-		}
-		
-		if (! getPermittedEntityIDs().isEmpty()) {
-			
-			for (EntityIDConstraint constraint: getPermittedEntityIDs()) {
-				if (constraint.matches(entityID)) {
-					return true;
-				}
-			}
-		} else {
-			// If passed so far - always permitted
-			return true;
-		}
-		
-		return false;
-	}
-	
-	
-	/**
-	 * Checks if the entity ID with the given number of intermediate
-	 * entities is permitted.
-	 *
-	 * @param numIntermediatesInPath The number of intermediate entities
-	 *                               between the entity specifying the
-	 *                               constraints and the specified entity.
-	 *                               Must be zero or greater.
-	 * @param entityID               The entity ID. Must not be
-	 *                               {@code null}.
+	 * @param numIntermediates The number of intermediate entities between
+	 *                         the entity specifying the constraints and
+	 *                         the trust chain subject. Must be zero or
+	 *                         greater.
+	 * @param entityID         The entity ID. Must not be {@code null}.
+	 * @param entityType       The entity type. Must not be {@code null}.
 	 *
 	 * @return {@code true} if allowed, else {@code false}.
 	 */
-	public boolean isPermitted(final int numIntermediatesInPath, final EntityID entityID) {
+	public boolean isPermitted(final int numIntermediates,
+				   final EntityID entityID,
+				   final EntityType entityType) {
 		
-		return isPermitted(numIntermediatesInPath) && isPermitted(entityID);
+		return isPermitted(numIntermediates) &&
+			namingConstraints.isPermitted(entityID) &&
+			allowedEntityTypes.isAllowed(entityType);
 	}
 	
 	
 	/**
-	 * Returns the maximum number of entities between this and the last one
-	 * in the chain.
+	 * Returns the maximum allowed number of intermediate entities between
+	 * this and the trust chain subject.
 	 *
-	 * @return The maximum number of entities between this and the last one
-	 *         in the chain, -1 if not specified.
+	 * @return The maximum allowed number of entities between this and the
+	 *         trust chain subject, -1 if not specified.
 	 */
 	public int getMaxPathLength() {
 		return maxPathLength;
 	}
-	
-	
+
+
 	/**
-	 * Returns the permitted entity IDs.
+	 * Returns the naming constraints.
 	 *
-	 * @return The permitted entity IDs, empty list if not specified.
+	 * @return The naming constraints.
 	 */
-	public List<EntityIDConstraint> getPermittedEntityIDs() {
-		return permittedEntityIDs;
+	public NamingConstraints getNamingConstraints() {
+		return namingConstraints;
 	}
 	
 	
 	/**
-	 * Returns the excluded entity IDs.
+	 * Returns the allowed entity types.
 	 *
-	 * @return The excluded entity IDs, empty list if not specified.
+	 * @return The allowed entity types.
 	 */
-	public List<EntityIDConstraint> getExcludedEntityIDs() {
-		return excludedEntityIDs;
-	}
-	
-	
-	/**
-	 * Returns the entity type constraint.
-	 *
-	 * @return The entity type constraint.
-	 */
-	public EntityTypeConstraint getEntityTypeConstraint() {
-		return entityTypeConstraint;
+	public AllowedEntityTypes getAllowedEntityTypes() {
+		return allowedEntityTypes;
 	}
 	
 	
@@ -266,30 +214,14 @@ public final class Constraints implements JSONAware {
 			o.put("max_path_length", maxPathLength);
 		}
 		
-		JSONObject namingConstraints = new JSONObject();
-		
-		if (CollectionUtils.isNotEmpty(permittedEntityIDs)) {
-			List<String> vals = new LinkedList<>();
-			for (EntityIDConstraint v: permittedEntityIDs) {
-				vals.add(v.toString());
-			}
-			namingConstraints.put("permitted", vals);
-		}
-		
-		if (CollectionUtils.isNotEmpty(excludedEntityIDs)) {
-			List<String> vals = new LinkedList<>();
-			for (EntityIDConstraint v: excludedEntityIDs) {
-				vals.add(v.toString());
-			}
-			namingConstraints.put("excluded", vals);
-		}
-		
-		if (! namingConstraints.isEmpty()) {
+		JSONObject namingConstraints = getNamingConstraints().toJSONObject();
+
+		if (MapUtils.isNotEmpty(namingConstraints)) {
 			o.put("naming_constraints", namingConstraints);
 		}
 		
-		if (! entityTypeConstraint.allowsAny()) {
-			o.put("allowed_entity_types", entityTypeConstraint.getAllowedAsStringList());
+		if (! allowedEntityTypes.allowsAny()) {
+			o.put("allowed_entity_types", allowedEntityTypes.toStringList());
 		}
 		
 		return o;
@@ -300,7 +232,7 @@ public final class Constraints implements JSONAware {
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
 	}
-	
+
 	
 	@Override
 	public boolean equals(Object o) {
@@ -308,15 +240,14 @@ public final class Constraints implements JSONAware {
 		if (!(o instanceof Constraints)) return false;
 		Constraints that = (Constraints) o;
 		return getMaxPathLength() == that.getMaxPathLength() &&
-			Objects.equals(getPermittedEntityIDs(), that.getPermittedEntityIDs()) &&
-			Objects.equals(getExcludedEntityIDs(), that.getExcludedEntityIDs()) &&
-			getEntityTypeConstraint().equals(that.getEntityTypeConstraint());
+			Objects.equals(getNamingConstraints(), that.getNamingConstraints()) &&
+			getAllowedEntityTypes().equals(that.getAllowedEntityTypes());
 	}
 	
 	
 	@Override
 	public int hashCode() {
-		return Objects.hash(getMaxPathLength(), getPermittedEntityIDs(), getExcludedEntityIDs(), getEntityTypeConstraint());
+		return Objects.hash(getMaxPathLength(), getNamingConstraints(), getAllowedEntityTypes());
 	}
 	
 	
@@ -334,34 +265,14 @@ public final class Constraints implements JSONAware {
 		
 		int maxPathLength = JSONObjectUtils.getInt(jsonObject, "max_path_length", -1);
 		
-		JSONObject namingConstraints = JSONObjectUtils.getJSONObject(jsonObject, "naming_constraints", new JSONObject());
+		NamingConstraints namingConstraints = NamingConstraints.parse(
+			JSONObjectUtils.getJSONObject(jsonObject, "naming_constraints", null)
+		);
 		
-		List<EntityIDConstraint> permitted = null;
-		List<String> values = JSONObjectUtils.getStringList(namingConstraints, "permitted", null);
-		if (values != null) {
-			permitted = new LinkedList<>();
-			for (String v: values) {
-				if (v != null) {
-					permitted.add(EntityIDConstraint.parse(v));
-				}
-			}
-		}
-		
-		List<EntityIDConstraint> excluded = null;
-		values = JSONObjectUtils.getStringList(namingConstraints, "excluded", null);
-		if (values != null) {
-			excluded = new LinkedList<>();
-			for (String v: values) {
-				if (v != null) {
-					excluded.add(EntityIDConstraint.parse(v));
-				}
-			}
-		}
-		
-		EntityTypeConstraint entityTypes = EntityTypeConstraint.parse(
+		AllowedEntityTypes entityTypes = AllowedEntityTypes.parse(
 			JSONObjectUtils.getStringList(jsonObject, "allowed_entity_types", null)
 		);
 		
-		return new Constraints(maxPathLength, permitted, excluded, entityTypes);
+		return new Constraints(maxPathLength, namingConstraints, entityTypes);
 	}
 }

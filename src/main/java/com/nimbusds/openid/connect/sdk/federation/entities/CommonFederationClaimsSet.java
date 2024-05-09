@@ -36,10 +36,7 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 
-import java.util.Collections;
-import java.util.Date;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 
 /**
@@ -131,6 +128,33 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	public Date getExpirationTime() {
 		
 		return getDateClaim(EXP_CLAIM_NAME);
+	}
+
+
+	/**
+	 * Gets the entity types.
+	 *
+	 * @return The entity types, as an unmodifiable set. The
+	 *         {@link EntityType#FEDERATION_ENTITY federation_entity} type
+	 *         is always included.
+	 */
+	public Set<EntityType> getEntityTypes() {
+
+		Set<EntityType> entityTypes = new HashSet<>();
+		entityTypes.add(EntityType.FEDERATION_ENTITY);
+
+		JSONObject metadataJSONObject = getJSONObjectClaim(METADATA_CLAIM_NAME);
+		if (metadataJSONObject != null) {
+			for (String entityTypeName: metadataJSONObject.keySet()) {
+				try {
+					entityTypes.add(EntityType.parse(entityTypeName));
+				} catch (ParseException e) {
+					// skip;
+				}
+			}
+		}
+
+		return Collections.unmodifiableSet(entityTypes);
 	}
 	
 	

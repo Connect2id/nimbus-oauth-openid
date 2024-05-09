@@ -25,7 +25,7 @@ import java.util.Objects;
 
 
 /**
- * Subtree entity ID constraint.
+ * Entity ID subtree match.
  *
  * <p>Example: {@code https://.example.com} matches
  * {@code https://my.example.com}, {@code https://my.host.example.com}, etc.
@@ -38,7 +38,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
+public final class EntityIDSubtreeMatch extends EntityIDMatch {
 	
 	
 	private final String scheme;
@@ -48,12 +48,12 @@ public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
 	
 	
 	/**
-	 * Creates a new subtree entity ID constraint.
+	 * Creates a new entity ID subtree match.
 	 *
 	 * @param entityIDPattern The entity ID pattern to match. Must not be
 	 *                        {@code null}.
 	 */
-	public SubtreeEntityIDConstraint(final String entityIDPattern) {
+	public EntityIDSubtreeMatch(final String entityIDPattern) {
 		
 		if (entityIDPattern.startsWith("https://")) {
 			scheme = "https://";
@@ -103,8 +103,8 @@ public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
-		if (!(o instanceof SubtreeEntityIDConstraint)) return false;
-		SubtreeEntityIDConstraint that = (SubtreeEntityIDConstraint) o;
+		if (!(o instanceof EntityIDSubtreeMatch)) return false;
+		EntityIDSubtreeMatch that = (EntityIDSubtreeMatch) o;
 		return scheme.equals(that.scheme) &&
 			hostNameAndRemainderPattern.equals(that.hostNameAndRemainderPattern);
 	}

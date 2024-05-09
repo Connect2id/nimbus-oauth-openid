@@ -22,25 +22,25 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 
 
-public class EntityIDConstraintTest extends TestCase {
+public class EntityIDMatchTest extends TestCase {
 	
 	
 	public void testParseExactMatch() throws ParseException {
 		
-		EntityIDConstraint c = EntityIDConstraint.parse("https://example.com/federation");
+		EntityIDMatch c = EntityIDMatch.parse("https://example.com/federation");
 		
-		assertTrue(c instanceof ExactMatchEntityIDConstraint);
-		ExactMatchEntityIDConstraint exact = (ExactMatchEntityIDConstraint)c;
+		assertTrue(c instanceof EntityIDExactMatch);
+		EntityIDExactMatch exact = (EntityIDExactMatch)c;
 		assertEquals("https://example.com/federation", exact.toString());
 	}
 	
 	
 	public void testParseSubtreeMatch() throws ParseException {
 		
-		EntityIDConstraint c = EntityIDConstraint.parse("https://.example.com/federation");
+		EntityIDMatch c = EntityIDMatch.parse("https://.example.com/federation");
 		
-		assertTrue(c instanceof SubtreeEntityIDConstraint);
-		SubtreeEntityIDConstraint subtree = (SubtreeEntityIDConstraint) c;
+		assertTrue(c instanceof EntityIDSubtreeMatch);
+		EntityIDSubtreeMatch subtree = (EntityIDSubtreeMatch) c;
 		assertEquals("https://.example.com/federation", subtree.toString());
 	}
 	
@@ -48,7 +48,7 @@ public class EntityIDConstraintTest extends TestCase {
 	public void testParseException_scheme() {
 		
 		try {
-			EntityIDConstraint.parse("ftp://example.com");
+			EntityIDMatch.parse("ftp://example.com");
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The entity ID must be an URI with https or http scheme", e.getMessage());
@@ -59,7 +59,7 @@ public class EntityIDConstraintTest extends TestCase {
 	public void testParseException_noHost() {
 		
 		try {
-			EntityIDConstraint.parse("https:///");
+			EntityIDMatch.parse("https:///");
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The entity ID must be an URI with authority (hostname)", e.getMessage());

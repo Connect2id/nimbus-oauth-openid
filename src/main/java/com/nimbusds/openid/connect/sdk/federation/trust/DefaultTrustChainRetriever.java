@@ -51,14 +51,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	
 	/**
 	 * Creates a new trust chain retriever, with
-	 * {@link Constraints#NO_CONSTRAINTS no trust chain
+	 * {@link Constraints#NONE no trust chain
 	 * constraints}.
 	 *
 	 * @param retriever The entity statement retriever. Must not be
 	 *                  {@code null}.
 	 */
 	DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
-		this(retriever, Constraints.NO_CONSTRAINTS);
+		this(retriever, Constraints.NONE);
 	}
 	
 	
@@ -205,7 +205,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 			
-			if (! constraints.isPermitted(authority)) {
+			if (! constraints.getNamingConstraints().isPermitted(authority)) {
 				accumulatedExceptions.add(new ResolveException("Reached authority which isn't permitted according to constraints: " + authority));
 				continue;
 			}

@@ -24,14 +24,11 @@ import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import net.jcip.annotations.Immutable;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 
 /**
- * Entity type constraint.
+ * Allowed entity types.
  *
  * <p>Related specifications:
  *
@@ -40,36 +37,36 @@ import java.util.Set;
  * </ul>
  */
 @Immutable
-public final class EntityTypeConstraint {
+public final class AllowedEntityTypes {
 	
 	
 	/**
-	 * Any entity types allowed constant.
+	 * Any entity types allowed.
 	 */
-	public static final EntityTypeConstraint ALLOW_ANY = new EntityTypeConstraint(null);
+	public static final AllowedEntityTypes ANY = new AllowedEntityTypes(null);
 	
 	
 	/**
-	 * The allowed entity types.
+	 * The entity types.
 	 */
-	private final Set<EntityType> allowed;
+	private final Set<EntityType> entityTypes;
 	
 	
 	/**
-	 * Creates a new entity type constraint.
+	 * Creates a new allowed entity types instance.
 	 *
-	 * @param allowed The allowed entity types, {@code null} to allow any,
-	 *                empty set to allow none, save for the
-	 *                {@link EntityType#FEDERATION_ENTITY
-	 *                federation_entity} type. The
-	 *                {@link EntityType#FEDERATION_ENTITY federation_entity}
-	 *                must not be included.
+	 * @param entityTypes The allowed entity types, {@code null} for any,
+	 *                    empty set for none, save for the
+	 *                    {@link EntityType#FEDERATION_ENTITY
+	 *                    federation_entity} type. The
+	 *                    {@link EntityType#FEDERATION_ENTITY
+	 *                    federation_entity} must not be included.
 	 */
-	public EntityTypeConstraint(final Set<EntityType> allowed) {
-		if (CollectionUtils.contains(allowed, EntityType.FEDERATION_ENTITY)) {
+	public AllowedEntityTypes(final Set<EntityType> entityTypes) {
+		if (CollectionUtils.contains(entityTypes, EntityType.FEDERATION_ENTITY)) {
 			throw new IllegalArgumentException("The " + EntityType.FEDERATION_ENTITY + " must not be included");
 		}
-		this.allowed = allowed;
+		this.entityTypes = entityTypes;
 	}
 	
 	
@@ -79,7 +76,7 @@ public final class EntityTypeConstraint {
 	 * @return {@code true} if any entity types are allowed.
 	 */
 	public boolean allowsAny() {
-		return allowed == null;
+		return entityTypes == null;
 	}
 
 
@@ -90,7 +87,7 @@ public final class EntityTypeConstraint {
 	 * @return {@code true} if no entity types are allowed.
 	 */
 	public boolean allowsNone() {
-		return allowed != null && allowed.isEmpty();
+		return entityTypes != null && entityTypes.isEmpty();
 	}
 	
 	
@@ -101,8 +98,8 @@ public final class EntityTypeConstraint {
 	 *         set for none, save for {@link EntityType#FEDERATION_ENTITY
 	 *         federation_entity}.
 	 */
-	public Set<EntityType> getAllowed() {
-		return allowed;
+	public Set<EntityType> getEntityTypes() {
+		return entityTypes;
 	}
 	
 	
@@ -113,25 +110,42 @@ public final class EntityTypeConstraint {
 	 *         any, empty list for none, save for
 	 *         {@link EntityType#FEDERATION_ENTITY federation_entity}.
 	 */
-	public List<String> getAllowedAsStringList() {
+	public List<String> toStringList() {
 		if (allowsAny()) {
 			return null;
 		}
-		return Identifier.toStringList(allowed);
+		return Identifier.toStringList(entityTypes);
 	}
 	
 	
 	/**
-	 * Returns {@code true} if the specified entity type is allowed for an
-	 * entity.
+	 * Returns {@code true} if the specified entity type is allowed.
 	 *
-	 * @param type The entity type.
+	 * @param entityType The entity type. Must not be {@code null}.
 	 *
 	 * @return {@code true} if the entity type is allowed, else
 	 *         {@code false}.
 	 */
-	public boolean isAllowed(final EntityType type) {
-		return allowsAny() || EntityType.FEDERATION_ENTITY.equals(type) || allowed.contains(type);
+	public boolean isAllowed(final EntityType entityType) {
+		return allowsAny() || EntityType.FEDERATION_ENTITY.equals(entityType) || entityTypes.contains(entityType);
+	}
+
+
+	/**
+	 * Returns {@code true} if the specified entity types are allowed.
+	 *
+	 * @param entityTypes The entity types. Must not be {@code null}.
+	 *
+	 * @return {@code true} if the entity types are allowed, else
+	 *         {@code false}.
+	 */
+	public boolean areAllowed(final Collection<EntityType> entityTypes) {
+		for (EntityType entityType: entityTypes) {
+			if (! isAllowed(entityType)) {
+				return false;
+			}
+		}
+		return true;
 	}
 	
 	
@@ -140,39 +154,39 @@ public final class EntityTypeConstraint {
 		if (allowsAny()) {
 			return "null";
 		}
-		return allowed.toString();
+		return entityTypes.toString();
 	}
 	
 	
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
-		if (!(o instanceof EntityTypeConstraint)) return false;
-		EntityTypeConstraint that = (EntityTypeConstraint) o;
-		return Objects.equals(getAllowed(), that.getAllowed());
+		if (!(o instanceof AllowedEntityTypes)) return false;
+		AllowedEntityTypes that = (AllowedEntityTypes) o;
+		return Objects.equals(getEntityTypes(), that.getEntityTypes());
 	}
 	
 	
 	@Override
 	public int hashCode() {
-		return Objects.hash(getAllowed());
+		return Objects.hash(getEntityTypes());
 	}
 	
 	
 	/**
-	 * Parses an entity type constraint.
+	 * Parses an allowed entity types instance.
 	 *
 	 * @param values The string values, {@code null} if not specified.
 	 *
-	 * @return The parsed entity type constraint.
+	 * @return The allowed entity types instance.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static EntityTypeConstraint parse(final List<String> values)
+	public static AllowedEntityTypes parse(final List<String> values)
 		throws ParseException {
 		
 		if (values == null) {
-			return ALLOW_ANY;
+			return ANY;
 		}
 		
 		Set<EntityType> types = new HashSet<>();
@@ -182,7 +196,7 @@ public final class EntityTypeConstraint {
 		}
 
 		try {
-			return new EntityTypeConstraint(types);
+			return new AllowedEntityTypes(types);
 		} catch (IllegalArgumentException e) {
 			throw new ParseException(e.getMessage(), e);
 		}

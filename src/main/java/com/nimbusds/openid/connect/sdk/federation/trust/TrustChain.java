@@ -33,6 +33,7 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
+import com.nimbusds.openid.connect.sdk.federation.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorSchema;
@@ -116,8 +117,7 @@ public final class TrustChain {
 	 * @param trustAnchorEC The optional entity configuration of the trust
 	 *                      anchor, {@code null} if not specified.
 	 *
-	 * @throws IllegalArgumentException If the subject - issuer chain is
-	 *                                  broken.
+	 * @throws IllegalArgumentException If the trust chain is illegal.
 	 */
 	public TrustChain(final EntityStatement subjectEC,
 			  final List<EntityStatement> sss,
@@ -146,7 +146,41 @@ public final class TrustChain {
 			throw new IllegalArgumentException("Broken subject - issuer chain");
 		}
 
-		// constraints checks TODO
+		// constraints checks
+
+		// constraints.max_path_length
+		int currentLength = sss.size() - 1;
+		for (EntityStatement ss: sss) {
+			Constraints constraints = ss.getClaimsSet().getConstraints();
+			if (constraints == null) {
+				continue;
+			}
+			if (! constraints.isPermitted(currentLength)) {
+				throw new IllegalArgumentException("Violated max_path_length constraint");
+			}
+			currentLength--;
+		}
+
+		// constraints.naming_constraints
+		for (EntityStatement ss: sss) {
+			Constraints constraints = ss.getClaimsSet().getConstraints();
+			if (constraints == null) {
+				continue;
+			}
+
+		}
+
+		// constraints.allowed_entity_types
+		Set<EntityType> subjectEntityTypes = subjectEC.getClaimsSet().getEntityTypes();
+		for (EntityStatement ss: sss) {
+			Constraints constraints = ss.getClaimsSet().getConstraints();
+			if (constraints == null) {
+				continue;
+			}
+			if (! constraints.getAllowedEntityTypes().areAllowed(subjectEntityTypes)) {
+				throw new IllegalArgumentException("Violated allowed_entity_types constraint");
+			}
+		}
 	}
 	
 	
