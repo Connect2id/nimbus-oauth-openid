@@ -124,7 +124,8 @@ public class EssentialOperatorTest extends TestCase {
 		}
 	}
 	
-	
+
+	// merge is logical disjunction
 	public void testMerge_true_true() throws PolicyViolationException {
 		
 		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(true)
@@ -132,8 +133,9 @@ public class EssentialOperatorTest extends TestCase {
 
                 assertTrue(merged.getConfiguredBoolean());
 	}
-	
-	
+
+
+	// merge is logical disjunction
 	public void testMerge_false_false() throws PolicyViolationException {
 		
 		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(false)
@@ -143,23 +145,22 @@ public class EssentialOperatorTest extends TestCase {
 	}
 
 
+	// merge is logical disjunction
 	public void testMerge_false_true() throws PolicyViolationException {
+
+		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(true)
+			.mergeSubordinate(EssentialOperator.create(false));
+
+		assertTrue(merged.getConfiguredBoolean());
+	}
+
+
+	// merge is logical disjunction
+	public void testMerge_true_false() throws PolicyViolationException {
 
 		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(false)
 			.mergeSubordinate(EssentialOperator.create(true));
 
 		assertTrue(merged.getConfiguredBoolean());
-	}
-	
-	
-	public void testMerge_true_false() {
-		
-		try {
-			EssentialOperator.create(true)
-				.mergeSubordinate(EssentialOperator.create(false));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Subordinate essential operator must not change the metadata parameter to voluntary", e.getMessage());
-		}
 	}
 }

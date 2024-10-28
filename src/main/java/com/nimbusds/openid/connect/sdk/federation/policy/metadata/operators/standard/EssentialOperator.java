@@ -131,23 +131,10 @@ public class EssentialOperator implements Operator, BooleanConfigurable {
 		throws PolicyViolationException {
 		
 		EssentialOperator otherTyped = Utils.castForMerge(other, EssentialOperator.class);
-
 		EssentialOperator merged = new EssentialOperator();
-		if (getConfiguredBoolean() == otherTyped.getConfiguredBoolean()) {
-			// essential: true, true -> true
-			// essential: false, false -> false
-			merged.configure(getConfiguredBoolean());
-			return merged;
-		}
-		if (! getConfiguredBoolean()) {
-			// essential: false, true -> true
-			// essential: false, false -> false
-			merged.configure(otherTyped.getConfiguredBoolean());
-			return merged;
-		}
-
-		// essential: true, false -> error
-		throw new PolicyViolationException("Subordinate essential operator must not change the metadata parameter to voluntary");
+		// logical disjunction
+		merged.configure(getConfiguredBoolean() || otherTyped.getConfiguredBoolean());
+		return merged;
 	}
 	
 	

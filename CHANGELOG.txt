@@ -2401,7 +2401,7 @@ version 11.10 (2024-02-18)
     * Adds OAuth 2.0 Rich Authorization Requests (RAR) (RFC 9396) support to
       CIBARequest.
 
-version 12.0 (2024-03-xx)
+version 12.0 (2024-10-xx)
     * Breaking change: Rewrites the entire OpenID Federation 1.0 implementation
       for the next anticipated Implementers' draft.
     * Adds static Identifier.parse(String) method that throws a ParseException
