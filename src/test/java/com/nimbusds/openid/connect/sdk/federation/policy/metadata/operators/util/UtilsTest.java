@@ -26,6 +26,7 @@ import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.stan
 import junit.framework.TestCase;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 
 
@@ -83,5 +84,45 @@ public class UtilsTest extends TestCase {
 		} catch (PolicyViolationException e) {
 			assertEquals("Unexpected operators", e.getMessage());
 		}
+	}
+
+
+	public void testIsSubset_true() {
+
+		Collection<?> c1 = Arrays.asList("A", "B");
+		Collection<?> c2 = Arrays.asList("A", "B", "C");
+
+		assertTrue(Utils.isSubset(c1, c2));
+		assertTrue(Utils.isSubset((Object) c1, c2));
+	}
+
+
+	public void testIsSubset_false() {
+
+		Collection<?> c1 = Arrays.asList("A", "B");
+		Collection<?> c2 = Arrays.asList("B", "C");
+
+		assertFalse(Utils.isSubset(c1, c2));
+		assertFalse(Utils.isSubset((Object) c1, c2));
+	}
+
+
+	public void testIsSuperset_true() {
+
+		Collection<?> c1 = Arrays.asList("A", "B", "C");
+		Collection<?> c2 = Arrays.asList("A", "B");
+
+		assertTrue(Utils.isSuperset(c1, c2));
+		assertTrue(Utils.isSuperset((Object) c1, c2));
+	}
+
+
+	public void testIsSuperset_false() {
+
+		Collection<?> c1 = Arrays.asList("A", "B");
+		Collection<?> c2 = Arrays.asList("B", "C");
+
+		assertFalse(Utils.isSuperset(c1, c2));
+		assertFalse(Utils.isSuperset((Object) c1, c2));
 	}
 }

@@ -166,9 +166,30 @@ public class Utils {
 	 * @return {@code true} if the first collection is a subset of the
 	 *         second.
 	 */
-	public static boolean isSubset(final Collection c1, Collection c2) {
+	public static boolean isSubset(final Collection<?> c1, Collection<?> c2) {
 
 		return c2.containsAll(c1);
+	}
+
+
+	/**
+	 * Returns {@code true} if the first argument is a collection that is a
+	 * subset of the second argument.
+	 *
+	 * @param o1 The first argument. Must not be {@code null}.
+	 * @param c2 The second argument. Must not be {@code null}.
+	 *
+	 * @return {@code true} if the first argument is a collection that is a
+	 *         subset of the second argument.
+	 */
+	public static boolean isSubset(final Object o1, final Collection<?> c2) {
+
+		if (o1 instanceof Collection) {
+			Collection<?> c1 = (Collection<?>)o1;
+			return isSubset(c1, c2);
+		} else {
+			return false;
+		}
 	}
 
 
@@ -182,12 +203,33 @@ public class Utils {
 	 * @return {@code true} if the first collection is a superset of the
 	 *         second.
 	 */
-	public static boolean isSuperset(final Collection c1, final Collection c2) {
+	public static boolean isSuperset(final Collection<?> c1, final Collection<?> c2) {
 
 		return c1.containsAll(c2);
 	}
-	
-	
+
+
+	/**
+	 * Returns {@code true} if the first argument is a collection that is a
+	 * superset of the second argument.
+	 *
+	 * @param o1 The first argument. Must not be {@code null}.
+	 * @param c2 The second argument. Must not be {@code null}.
+	 *
+	 * @return {@code true} if the first argument is a collection that is a
+	 *         superset of the second argument.
+	 */
+	public static boolean isSuperset(final Object o1, final Collection<?> c2) {
+
+		if (o1 instanceof Collection) {
+			Collection<?> c1 = (Collection<?>)o1;
+			return isSuperset(c1, c2);
+		} else {
+			return false;
+		}
+	}
+
+
 	/**
 	 * Prevents public instantiation.
 	 */
