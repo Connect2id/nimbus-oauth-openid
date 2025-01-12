@@ -157,13 +157,13 @@ public class Utils {
 
 
 	/**
-	 * Returns {@code true} if the first collection is a subset of the
-	 * second collection.
+	 * Returns {@code true} if the first argument is a subset of the
+	 * second.
 	 *
 	 * @param c1 The first collection. Must not be {@code null}.
 	 * @param c2 The second collection. Must not be {@code null}.
 	 *
-	 * @return {@code true} if the first collection is a subset of the
+	 * @return {@code true} if the first argument is a subset of the
 	 *         second.
 	 */
 	public static boolean isSubset(final Collection<?> c1, Collection<?> c2) {
@@ -173,14 +173,14 @@ public class Utils {
 
 
 	/**
-	 * Returns {@code true} if the first argument is a collection that is a
-	 * subset of the second argument.
+	 * Returns {@code true} if the first argument is a subset of the
+	 * second.
 	 *
 	 * @param o1 The first argument. Must not be {@code null}.
 	 * @param c2 The second argument. Must not be {@code null}.
 	 *
-	 * @return {@code true} if the first argument is a collection that is a
-	 *         subset of the second argument.
+	 * @return {@code true} if the first argument is a subset of the
+	 *         second.
 	 */
 	public static boolean isSubset(final Object o1, final Collection<?> c2) {
 
@@ -194,13 +194,34 @@ public class Utils {
 
 
 	/**
-	 * Returns {@code true} if the first collection is a superset of the
-	 * second collection.
+	 * Returns {@code true} if the first argument is a subset of the
+	 * second.
+	 *
+	 * @param c1 The first argument. Must not be {@code null}.
+	 * @param o2 The second argument. Must not be {@code null}.
+	 *
+	 * @return {@code true} if the first argument is a subset of the
+	 *         second.
+	 */
+	public static boolean isSubset(final Collection<?> c1, final Object o2) {
+
+		if (o2 instanceof Collection) {
+			Collection<?> c2 = (Collection<?>)o2;
+			return isSubset(c1, c2);
+		} else {
+			return false;
+		}
+	}
+
+
+	/**
+	 * Returns {@code true} if the first argument is a superset of the
+	 * second.
 	 *
 	 * @param c1 The first collection. Must not be {@code null}.
 	 * @param c2 The second collection. Must not be {@code null}.
 	 *
-	 * @return {@code true} if the first collection is a superset of the
+	 * @return {@code true} if the first argument is a superset of the
 	 *         second.
 	 */
 	public static boolean isSuperset(final Collection<?> c1, final Collection<?> c2) {
@@ -210,14 +231,14 @@ public class Utils {
 
 
 	/**
-	 * Returns {@code true} if the first argument is a collection that is a
-	 * superset of the second argument.
+	 * Returns {@code true} if the first argument is a superset of the
+	 * second.
 	 *
 	 * @param o1 The first argument. Must not be {@code null}.
 	 * @param c2 The second argument. Must not be {@code null}.
 	 *
-	 * @return {@code true} if the first argument is a collection that is a
-	 *         superset of the second argument.
+	 * @return {@code true} if the first argument is a superset of the
+	 *         second.
 	 */
 	public static boolean isSuperset(final Object o1, final Collection<?> c2) {
 

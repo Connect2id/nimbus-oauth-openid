@@ -94,6 +94,7 @@ public class UtilsTest extends TestCase {
 
 		assertTrue(Utils.isSubset(c1, c2));
 		assertTrue(Utils.isSubset((Object) c1, c2));
+		assertTrue(Utils.isSubset(c1, (Object) c2));
 	}
 
 
@@ -104,6 +105,7 @@ public class UtilsTest extends TestCase {
 
 		assertFalse(Utils.isSubset(c1, c2));
 		assertFalse(Utils.isSubset((Object) c1, c2));
+		assertFalse(Utils.isSubset(c1, (Object) c2));
 	}
 
 
