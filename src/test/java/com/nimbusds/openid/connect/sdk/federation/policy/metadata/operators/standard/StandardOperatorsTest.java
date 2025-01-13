@@ -64,14 +64,21 @@ public class StandardOperatorsTest extends TestCase {
 
                 assertTrue(combinations.contains(new Pair<>(AddOperator.NAME, DefaultOperator.NAME)));
 
+                assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, ValueOperator.NAME)));
+                assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, AddOperator.NAME))); // duplicated
+                assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, OneOfOperator.NAME)));
+                assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, SubsetOfOperator.NAME)));
+                assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, SupersetOfOperator.NAME)));
+                assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, EssentialOperator.NAME)));
+
+                assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, ValueOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, AddOperator.NAME)));
-                assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, DefaultOperator.NAME)));
+                assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, DefaultOperator.NAME))); // duplicated
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, OneOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SubsetOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SupersetOfOperator.NAME)));
-                assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, ValueOperator.NAME)));
 
-                assertEquals(7, combinations.size());
+                assertEquals(11, combinations.size());
         }
 
 
@@ -79,16 +86,284 @@ public class StandardOperatorsTest extends TestCase {
 
                 Set<ConditionalCombination> combinations = StandardOperators.INSTANCE.conditionalCombinations();
 
+                // Combos of "add"
                 assertTrue(combinations.contains(StandardOperators.Combination_Add_SubsetOf.INSTANCE));
                 assertTrue(combinations.contains(StandardOperators.Combination_Add_SupersetOf.INSTANCE));
 
-                assertTrue(combinations.contains(StandardOperators.Combination_Default_OneOf.INSTANCE));
-                assertTrue(combinations.contains(StandardOperators.Combination_Default_SubsetOf.INSTANCE));
-                assertTrue(combinations.contains(StandardOperators.Combination_Default_SupersetOf.INSTANCE));
+                // Combos of "value"
+                assertTrue(combinations.contains(StandardOperators.Combination_Value_OneOf.INSTANCE));
+                assertTrue(combinations.contains(StandardOperators.Combination_Value_SubsetOf.INSTANCE));
+                assertTrue(combinations.contains(StandardOperators.Combination_Value_SupersetOf.INSTANCE));
 
+                // Combo "subset_of" + "superset_of"
                 assertTrue(combinations.contains(StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE));
 
-                assertEquals(6, combinations.size());
+                assertEquals(7, combinations.size());
+        }
+
+
+        public void testCombination_Value_Add()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(ValueOperator.NAME, AddOperator.NAME),
+                        StandardOperators.Combination_Value_Add.INSTANCE.getPair()
+                );
+
+                ValueOperator value = ValueOperator.create(Arrays.asList("support@example.com", "admin@example.com"));
+
+                // pass
+                AddOperator add = AddOperator.create(Arrays.asList("support@example.com", "admin@example.com"));
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, add);
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(add, value);
+
+                add = AddOperator.create(Arrays.asList("admin@example.com", "support@example.com"));
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, add);
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(add, value);
+
+                add = AddOperator.create(Collections.singletonList("admin@example.com"));
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, add);
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(add, value);
+
+                add = AddOperator.create(Collections.singletonList("support@example.com"));
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, add);
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(add, value);
+
+                add = AddOperator.create(Collections.emptyList());
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, add);
+                StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(add, value);
+
+                // fail
+                try {
+                        StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, AddOperator.create(Arrays.asList("x", "support@example.com", "admin@example.com")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of add", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, AddOperator.create(Arrays.asList("x", "admin@example.com")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of add", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, AddOperator.create(Arrays.asList("x", "y", "z")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of add", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_Add.INSTANCE.ensureCombinationIsAllowed(value, AddOperator.create(Collections.singletonList("x")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of add", e.getMessage());
+                }
+
+                // unsupported
+                try {
+                        StandardOperators.Combination_Value_Add.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        value,
+                                        OneOfOperator.create(Arrays.asList("A", "B"))
+                                );
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
+        }
+
+
+        public void testCombination_Value_OneOf()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(ValueOperator.NAME, OneOfOperator.NAME),
+                        StandardOperators.Combination_Value_OneOf.INSTANCE.getPair()
+                );
+
+                ValueOperator value = ValueOperator.create("ES256");
+
+                // pass
+                OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("RS256", "PS256", "ES256"));
+                StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(value, oneOf);
+                StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(oneOf, value);
+
+                oneOf = OneOfOperator.create(Arrays.asList("PS256", "ES256"));
+                StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(value, oneOf);
+                StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(oneOf, value);
+
+                oneOf = OneOfOperator.create(Collections.singletonList("ES256"));
+                StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(value, oneOf);
+                StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(oneOf, value);
+
+                // fail
+                try {
+                        StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(value, OneOfOperator.create(Arrays.asList("X", "Y", "Z")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be among the one_of values", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(value, OneOfOperator.create(Collections.singletonList("X")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be among the one_of values", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_OneOf.INSTANCE.ensureCombinationIsAllowed(value, OneOfOperator.create(Collections.emptyList()));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be among the one_of values", e.getMessage());
+                }
+
+                // unsupported
+                try {
+                        StandardOperators.Combination_Value_OneOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        value,
+                                        SubsetOfOperator.create(Arrays.asList("A", "B"))
+                                );
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
+        }
+
+
+        public void testCombination_Value_SubsetOf()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(ValueOperator.NAME, SubsetOfOperator.NAME),
+                        StandardOperators.Combination_Value_SubsetOf.INSTANCE.getPair()
+                );
+
+                ValueOperator value = ValueOperator.create(Arrays.asList("authorization_code", "refresh_token"));
+
+                // pass
+                SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("authorization_code", "refresh_token"));
+                StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(value, subsetOf);
+                StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, value);
+
+                subsetOf = SubsetOfOperator.create(Arrays.asList("refresh_token", "authorization_code"));
+                StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(value, subsetOf);
+                StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, value);
+
+                subsetOf = SubsetOfOperator.create(Arrays.asList("authorization_code", "refresh_token", "client_credentials"));
+                StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(value, subsetOf);
+                StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, value);
+
+                // fail
+                try {
+                        StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(value, SubsetOfOperator.create(Arrays.asList("X", "Y", "Z")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of subset_of", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(value, SubsetOfOperator.create(Arrays.asList("authorization_code", "client_credentials")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of subset_of", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(value, SubsetOfOperator.create(Collections.singletonList("authorization_code")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of subset_of", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_SubsetOf.INSTANCE.ensureCombinationIsAllowed(value, SubsetOfOperator.create(Collections.emptyList()));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a subset of the values of subset_of", e.getMessage());
+                }
+
+                // unsupported
+                try {
+                        StandardOperators.Combination_Value_SubsetOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        value,
+                                        SupersetOfOperator.create(Arrays.asList("A", "B"))
+                                );
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
+        }
+
+
+        public void testCombination_Value_SupersetOf()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(ValueOperator.NAME, SupersetOfOperator.NAME),
+                        StandardOperators.Combination_Value_SupersetOf.INSTANCE.getPair()
+                );
+
+                ValueOperator value = ValueOperator.create(Arrays.asList("authorization_code", "refresh_token"));
+
+                // pass
+                SupersetOfOperator supersetOf = SupersetOfOperator.create(Arrays.asList("authorization_code", "refresh_token"));
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, supersetOf);
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, value);
+
+                supersetOf = SupersetOfOperator.create(Arrays.asList("refresh_token", "authorization_code"));
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, supersetOf);
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, value);
+
+                supersetOf = SupersetOfOperator.create(Collections.singletonList("authorization_code"));
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, supersetOf);
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, value);
+
+                supersetOf = SupersetOfOperator.create(Collections.singletonList("refresh_token"));
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, supersetOf);
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, value);
+
+                // The empty set is a superset of every set
+                StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, SupersetOfOperator.create(Collections.emptyList()));
+
+                // fail
+                try {
+                        StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, SupersetOfOperator.create(Arrays.asList("authorization_code", "refresh_token", "client_credentials")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a superset of the values of superset_of", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, SupersetOfOperator.create(Arrays.asList("authorization_code", "client_credentials")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a superset of the values of superset_of", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Value_SupersetOf.INSTANCE.ensureCombinationIsAllowed(value, SupersetOfOperator.create(Collections.singletonList("client_credentials")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be a superset of the values of superset_of", e.getMessage());
+                }
+
+                // unsupported
+                try {
+                        StandardOperators.Combination_Value_SupersetOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        value,
+                                        OneOfOperator.create(Arrays.asList("A", "B"))
+                                );
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
         }
 
 
@@ -107,6 +382,10 @@ public class StandardOperatorsTest extends TestCase {
                 StandardOperators.Combination_Add_SubsetOf.INSTANCE.ensureCombinationIsAllowed(add, subsetOf);
                 StandardOperators.Combination_Add_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, add);
 
+                subsetOf = SubsetOfOperator.create(Arrays.asList("support@example.com", "admin@example.com"));
+                StandardOperators.Combination_Add_SubsetOf.INSTANCE.ensureCombinationIsAllowed(add, subsetOf);
+                StandardOperators.Combination_Add_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, add);
+
                 // fail
                 subsetOf = SubsetOfOperator.create(Collections.singletonList("support@example.com"));
                 try {
@@ -117,6 +396,13 @@ public class StandardOperatorsTest extends TestCase {
                 }
                 try {
                         StandardOperators.Combination_Add_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, add);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The values of add must be a subset of the values of subset_of", e.getMessage());
+                }
+
+                try {
+                        StandardOperators.Combination_Add_SubsetOf.INSTANCE.ensureCombinationIsAllowed(add, SubsetOfOperator.create(Collections.emptyList()));
                         fail();
                 } catch (PolicyViolationException e) {
                         assertEquals("The values of add must be a subset of the values of subset_of", e.getMessage());
@@ -151,8 +437,30 @@ public class StandardOperatorsTest extends TestCase {
                 StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
                 StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
 
+                supersetOf = SupersetOfOperator.create(Collections.singletonList("admin@example.com"));
+                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
+                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
+
+                supersetOf = SupersetOfOperator.create(Collections.emptyList());
+                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
+                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
+
                 // fail
                 supersetOf = SupersetOfOperator.create(Collections.singletonList("webmaster@example.com"));
+                try {
+                        StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The values of add must be a superset of the values of superset_of", e.getMessage());
+                }
+                try {
+                        StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The values of add must be a superset of the values of superset_of", e.getMessage());
+                }
+
+                supersetOf = SupersetOfOperator.create(Arrays.asList("support@example.com", "webmaster@example.com"));
                 try {
                         StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
                         fail();
@@ -172,138 +480,6 @@ public class StandardOperatorsTest extends TestCase {
                                 .ensureCombinationIsAllowed(
                                         add,
                                         OneOfOperator.create(Arrays.asList("A", "B"))
-                                );
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("Unexpected operators", e.getMessage());
-                }
-        }
-
-
-        public void testCombination_Default_OneOf()
-                throws PolicyViolationException {
-
-                assertEquals(
-                        new Pair<>(DefaultOperator.NAME, OneOfOperator.NAME),
-                        StandardOperators.Combination_Default_OneOf.INSTANCE.getPair()
-                );
-
-                DefaultOperator defaultOp = DefaultOperator.create("RS256");
-
-                // pass
-                OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("RS256", "ES256"));
-                StandardOperators.Combination_Default_OneOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, oneOf);
-                StandardOperators.Combination_Default_OneOf.INSTANCE.ensureCombinationIsAllowed(oneOf, defaultOp);
-
-                // fail
-                oneOf = OneOfOperator.create(Arrays.asList("PS256", "PS384", "PS512"));
-                try {
-                        StandardOperators.Combination_Default_OneOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, oneOf);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The value of default MUST be among the one_of values", e.getMessage());
-                }
-                try {
-                        StandardOperators.Combination_Default_OneOf.INSTANCE.ensureCombinationIsAllowed(oneOf, defaultOp);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The value of default MUST be among the one_of values", e.getMessage());
-                }
-
-                // unsupported
-                try {
-                        StandardOperators.Combination_Default_OneOf.INSTANCE
-                                .ensureCombinationIsAllowed(
-                                        defaultOp,
-                                        SubsetOfOperator.create(Arrays.asList("RS256", "ES256"))
-                                );
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("Unexpected operators", e.getMessage());
-                }
-        }
-
-
-        public void testCombination_Default_SubsetOf()
-                throws PolicyViolationException {
-
-                assertEquals(
-                        new Pair<>(DefaultOperator.NAME, SubsetOfOperator.NAME),
-                        StandardOperators.Combination_Default_SubsetOf.INSTANCE.getPair()
-                );
-
-                DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("RS256", "ES256"));
-
-                // pass
-                SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"));
-                StandardOperators.Combination_Default_SubsetOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, subsetOf);
-                StandardOperators.Combination_Default_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, defaultOp);
-
-                // fail
-                subsetOf = SubsetOfOperator.create(Collections.singletonList("RS256"));
-                try {
-                        StandardOperators.Combination_Default_SubsetOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, subsetOf);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be subset of the values of subset_of", e.getMessage());
-                }
-                try {
-                        StandardOperators.Combination_Default_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, defaultOp);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be subset of the values of subset_of", e.getMessage());
-                }
-
-                // unsupported
-                try {
-                        StandardOperators.Combination_Default_SubsetOf.INSTANCE
-                                .ensureCombinationIsAllowed(
-                                        defaultOp,
-                                        SupersetOfOperator.create(Arrays.asList("Rs256", "RS256"))
-                                );
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("Unexpected operators", e.getMessage());
-                }
-        }
-
-
-        public void testCombination_Default_SupersetOf()
-                throws PolicyViolationException {
-
-                assertEquals(
-                        new Pair<>(DefaultOperator.NAME, SupersetOfOperator.NAME),
-                        StandardOperators.Combination_Default_SupersetOf.INSTANCE.getPair()
-                );
-
-                DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("RS256", "ES256"));
-
-                // pass
-                SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("RS256"));
-                StandardOperators.Combination_Default_SupersetOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, supersetOf);
-                StandardOperators.Combination_Default_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, defaultOp);
-
-                // fail
-                supersetOf = SupersetOfOperator.create(Collections.singletonList("PS256"));
-                try {
-                        StandardOperators.Combination_Default_SupersetOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, supersetOf);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be a superset of the values of superset_of", e.getMessage());
-                }
-                try {
-                        StandardOperators.Combination_Default_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, defaultOp);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be a superset of the values of superset_of", e.getMessage());
-                }
-
-                // unsupported
-                try {
-                        StandardOperators.Combination_Default_SupersetOf.INSTANCE
-                                .ensureCombinationIsAllowed(
-                                        defaultOp,
-                                        SubsetOfOperator.create(Arrays.asList("RS256", "ES256"))
                                 );
                         fail();
                 } catch (PolicyViolationException e) {
@@ -335,19 +511,23 @@ public class StandardOperatorsTest extends TestCase {
                 StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, supersetOf);
                 StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, subsetOf);
 
+                supersetOf = SupersetOfOperator.create(Collections.emptyList());
+                StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, supersetOf);
+                StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, subsetOf);
+
                 // fail
                 supersetOf = SupersetOfOperator.create(Collections.singletonList("PS256"));
                 try {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, supersetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
                 try {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, subsetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
 
                 supersetOf = SupersetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"));
@@ -355,13 +535,13 @@ public class StandardOperatorsTest extends TestCase {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, supersetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
                 try {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, subsetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
 
                 // unsupported

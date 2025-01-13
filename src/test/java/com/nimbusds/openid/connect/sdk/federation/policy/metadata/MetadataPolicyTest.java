@@ -266,6 +266,42 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
+	public void testApply_jsonTypeMismatch() throws Exception {
+
+		String federationRpPolicyJSON =
+			"{" +
+			"    \"id_token_signed_response_alg\": {" +
+			"      \"default\": \"ES256\"" +
+			"    }" +
+			"}";
+
+		String orgRpPolicyJSON =
+			"{" +
+			"    \"id_token_signed_response_alg\": {" +
+			"      \"subset_of\": [\"ES256\"]" +
+			"    }" +
+			"}";
+
+		MetadataPolicy federationRpPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
+		assertEquals(JSONObjectUtils.parse(federationRpPolicyJSON), federationRpPolicy.toJSONObject());
+
+		MetadataPolicy orgRpPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
+		assertEquals(JSONObjectUtils.parse(orgRpPolicyJSON), orgRpPolicy.toJSONObject());
+
+		MetadataPolicy mergedPolicy = federationRpPolicy.mergeSubordinate(orgRpPolicy);
+
+		String rpMetadataJSON = "{}";
+		JSONObject rpMetadata = JSONObjectUtils.parse(rpMetadataJSON);
+
+		try {
+			mergedPolicy.apply(rpMetadata);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid id_token_signed_response_alg: Unsupported type", e.getMessage());
+		}
+	}
+
+
 	// https://openid.bitbucket.io/connect/openid-federation-1_0.html#section-6.1.8
 	public void testApply_example() throws ParseException, PolicyViolationException {
 
@@ -347,32 +383,72 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testCombine_illegalCombination() throws ParseException, PolicyViolationException {
+	public void testCombine_value_default() throws ParseException, PolicyViolationException {
 
-		String federationRpPolicyJSON =
-			"{" +
-			"  \"grant_types\": {" +
-			"    \"subset_of\": [\"code\", \"refresh_token\"]," +
-			"    \"default\": [\"code\"]" +
-			"  }" +
-			"}";
-
-		String orgRpPolicyJSON =
+		String policy_1_json =
 			"{" +
 			"  \"grant_types\": {" +
 			"    \"value\": [\"implicit\"]" +
 			"  }" +
 			"}";
 
+		String policy_2_json =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"default\": [\"authorization_code\"]" +
+			"  }" +
+			"}";
 
-		MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
-		MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
+		String combinedPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"      \"value\": [\"implicit\"]," +
+			"      \"default\": [\"authorization_code\"]" +
+			"    }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		MetadataPolicy mergedPolicy = policy_1.mergeSubordinate(policy_2);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		mergedPolicy = policy_2.mergeSubordinate(policy_1);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+	}
+
+
+	public void testCombine_illegalCombination_value_subsetOf() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"value\": [\"implicit\"]" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"subset_of\": [\"authorization_code\", \"refresh_token\"]" +
+			"  }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
 
 		try {
-			federationPolicy.mergeSubordinate(orgPolicy);
+			policy_1.mergeSubordinate(policy_2);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal subordinate grant_types policy: Illegal default / value operator combination", e.getMessage());
+			assertEquals("Illegal subordinate grant_types policy: Illegal value / subset_of operator combination: The value must be a subset of the values of subset_of", e.getMessage());
+		}
+
+		try {
+			policy_2.mergeSubordinate(policy_1);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subordinate grant_types policy: Illegal subset_of / value operator combination: The value must be a subset of the values of subset_of", e.getMessage());
 		}
 	}
 
