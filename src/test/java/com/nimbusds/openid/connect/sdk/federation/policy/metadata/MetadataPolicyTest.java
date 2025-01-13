@@ -410,11 +410,291 @@ public class MetadataPolicyTest extends TestCase {
 		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
 		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
 
+		// policy 1 -> policy 2
 		MetadataPolicy mergedPolicy = policy_1.mergeSubordinate(policy_2);
 		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
 
+		// policy 2 -> policy 1
 		mergedPolicy = policy_2.mergeSubordinate(policy_1);
 		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// test apply
+		String metadata =
+			"{}";
+		String resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"implicit\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"implicit\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"implicit\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"implicit\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+	}
+
+
+	public void testCombine_default_oneOf() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"id_token_signed_response_alg\": {" +
+			"    \"one_of\": [\"RS256\", \"RS384\", \"RS512\"]" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"id_token_signed_response_alg\": {" +
+			"    \"default\": \"RS256\"" +
+			"  }" +
+			"}";
+
+		String combinedPolicyJSON =
+			"{" +
+			"    \"id_token_signed_response_alg\": {" +
+			"      \"one_of\": [\"RS256\", \"RS384\", \"RS512\"]," +
+			"      \"default\": \"RS256\"" +
+			"    }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		// policy 1 -> policy 2
+		MetadataPolicy mergedPolicy = policy_1.mergeSubordinate(policy_2);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// policy 2 -> policy 1
+		mergedPolicy = policy_2.mergeSubordinate(policy_1);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// test apply
+		String metadata =
+			"{}";
+		String resolvedMetadata =
+			"{" +
+			"    \"id_token_signed_response_alg\": \"RS256\"" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		for (String alg: new String[] {"RS256", "RS384", "RS512"}) {
+			metadata =
+				"{" +
+				"    \"id_token_signed_response_alg\": \"" + alg + "\"" +
+				"}";
+			resolvedMetadata =
+				"{" +
+				"    \"id_token_signed_response_alg\": \"" + alg + "\"" +
+				"}";
+			assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+		}
+
+		metadata =
+			"{" +
+			"    \"id_token_signed_response_alg\": \"ES256\"" +
+			"}";
+		try {
+			mergedPolicy.apply(JSONObjectUtils.parse(metadata));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid id_token_signed_response_alg: Failed one_of check", e.getMessage());
+		}
+	}
+
+
+	public void testCombine_default_subsetOf() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"default\": [\"authorization_code\"]" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"subset_of\": [\"authorization_code\", \"client_credentials\"]" +
+			"  }" +
+			"}";
+
+		String combinedPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"    \"default\": [\"authorization_code\"]," +
+			"    \"subset_of\": [\"authorization_code\", \"client_credentials\"]" +
+			"    }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		// policy 1 -> policy 2
+		MetadataPolicy mergedPolicy = policy_1.mergeSubordinate(policy_2);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// policy 2 -> policy 1
+		mergedPolicy = policy_2.mergeSubordinate(policy_1);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// test apply
+		String metadata =
+			"{}";
+		String resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"client_credentials\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"client_credentials\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\", \"client_credentials\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\", \"client_credentials\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\", \"refresh_token\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"password\"]" +
+			"}";
+		assertTrue(mergedPolicy.apply(JSONObjectUtils.parse(metadata)).isEmpty());
+	}
+
+
+	public void testCombine_default_supersetOf() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"default\": [\"authorization_code\"]" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"grant_types\": {" +
+			"    \"superset_of\": [\"authorization_code\"]" +
+			"  }" +
+			"}";
+
+		String combinedPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"    \"default\": [\"authorization_code\"]," +
+			"    \"superset_of\": [\"authorization_code\"]" +
+			"    }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		// policy 1 -> policy 2
+		MetadataPolicy mergedPolicy = policy_1.mergeSubordinate(policy_2);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// policy 2 -> policy 1
+		mergedPolicy = policy_2.mergeSubordinate(policy_1);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// test apply
+		String metadata =
+			"{}";
+		String resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\", \"refresh_token\"]" +
+			"}";
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": [\"authorization_code\", \"refresh_token\"]" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"client_credentials\"]" +
+			"}";
+		try {
+			mergedPolicy.apply(JSONObjectUtils.parse(metadata));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid grant_types: Failed superset_of check", e.getMessage());
+		}
+
+		metadata =
+			"{" +
+			"    \"grant_types\": [\"client_credentials\", \"password\"]" +
+			"}";
+		try {
+			mergedPolicy.apply(JSONObjectUtils.parse(metadata));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid grant_types: Failed superset_of check", e.getMessage());
+		}
 	}
 
 
