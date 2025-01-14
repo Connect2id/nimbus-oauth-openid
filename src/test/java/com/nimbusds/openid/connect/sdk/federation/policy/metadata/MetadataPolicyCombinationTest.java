@@ -23,6 +23,10 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import junit.framework.TestCase;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+
 
 public class MetadataPolicyCombinationTest extends TestCase {
 	
@@ -105,6 +109,31 @@ public class MetadataPolicyCombinationTest extends TestCase {
 		merged = merged.combineSubordinate(policy_3);
 
 		assertEquals("{\"add\":[\"A\",\"B\"],\"superset_of\":[\"A\",\"B\"]}", merged.toJSONObject().toJSONString());
+
+		assertEquals(Arrays.asList("A", "B"), merged.apply(Collections.emptyList()));
+		assertEquals(Arrays.asList("C", "A", "B"), merged.apply(Collections.singletonList("C")));
+		assertEquals(Arrays.asList("C", "D", "A", "B"), merged.apply(Arrays.asList("C", "D")));
+	}
+
+
+	public void testScenario_supersetOf_add_add() throws Exception {
+
+		String policy_TA_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
+		String policy_INT1_JSON = "{\"add\": [\"A\"]}";
+		String policy_INT2_JSON = "{\"add\": [\"B\"]}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+		MetadataParameterPolicy policy_3 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT2_JSON), null);
+
+		MetadataParameterPolicy merged = policy_1.combineSubordinate(policy_2);
+		merged = merged.combineSubordinate(policy_3);
+
+		assertEquals("{\"add\":[\"A\",\"B\"],\"superset_of\":[\"A\",\"B\"]}", merged.toJSONObject().toJSONString());
+
+		assertEquals(Arrays.asList("A", "B"), merged.apply(Collections.emptyList()));
+		assertEquals(Arrays.asList("C", "A", "B"), merged.apply(Collections.singletonList("C")));
+		assertEquals(Arrays.asList("C", "D", "A", "B"), merged.apply(Arrays.asList("C", "D")));
 	}
 
 
@@ -116,14 +145,55 @@ public class MetadataPolicyCombinationTest extends TestCase {
 		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
 		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT_JSON), null);
 
+		MetadataParameterPolicy merged = policy_1.combineSubordinate(policy_2);
+
+		assertEquals("{\"add\":[\"A\"],\"superset_of\":[\"A\",\"B\"]}", merged.toJSONObject().toJSONString());
+
+		assertEquals(Arrays.asList("B", "A"), merged.apply(Collections.singletonList("B")));
+		assertEquals(Arrays.asList("B", "C", "A"), merged.apply(Arrays.asList("B", "C")));
+
 		try {
-			policy_1.combineSubordinate(policy_2);
+			merged.apply(Collections.emptyList());
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals(
-				"Illegal add / superset_of operator combination: " +
-				"The values of add must be a superset of the values of superset_of",
-				e.getMessage());
+			assertEquals("Invalid some_param: Failed superset_of check", e.getMessage());
+		}
+
+		try {
+			merged.apply(Collections.singletonList("C"));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid some_param: Failed superset_of check", e.getMessage());
+		}
+	}
+
+
+	public void testScenario_supersetOf_add() throws Exception {
+
+		String policy_TA_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
+		String policy_INT_JSON = "{\"add\": [\"A\"]}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT_JSON), null);
+
+		MetadataParameterPolicy merged = policy_1.combineSubordinate(policy_2);
+		assertEquals("{\"add\":[\"A\"],\"superset_of\":[\"A\",\"B\"]}", merged.toJSONObject().toJSONString());
+
+		assertEquals(Arrays.asList("B", "A"), merged.apply(Collections.singletonList("B")));
+		assertEquals(Arrays.asList("B", "C", "A"), merged.apply(Arrays.asList("B", "C")));
+
+		try {
+			merged.apply(Collections.emptyList());
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid some_param: Failed superset_of check", e.getMessage());
+		}
+
+		try {
+			merged.apply(Collections.singletonList("C"));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid some_param: Failed superset_of check", e.getMessage());
 		}
 	}
 }

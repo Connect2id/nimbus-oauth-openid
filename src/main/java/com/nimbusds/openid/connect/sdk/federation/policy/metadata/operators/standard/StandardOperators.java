@@ -78,6 +78,7 @@ public class StandardOperators implements OperatorSchema {
                         Arrays.asList(
 				// "add" combinations
 				new Pair<>(AddOperator.NAME, DefaultOperator.NAME),
+				new Pair<>(AddOperator.NAME, SupersetOfOperator.NAME),
 				new Pair<>(AddOperator.NAME, EssentialOperator.NAME),
                                 // "default" can be combined with any
                                 new Pair<>(DefaultOperator.NAME, ValueOperator.NAME),
@@ -272,34 +273,6 @@ public class StandardOperators implements OperatorSchema {
 
 
 	/**
-	 * Conditional {@code add} / {@code superset_of} operator combination.
-	 */
-	static class Combination_Add_SupersetOf extends ConditionalCombination {
-
-
-		public static final ConditionalCombination INSTANCE = new Combination_Add_SupersetOf();
-
-
-		private Combination_Add_SupersetOf() {
-			super(AddOperator.NAME, SupersetOfOperator.NAME);
-		}
-
-
-		@Override
-		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
-			throws PolicyViolationException {
-			AddOperator add = Utils.getOperatorByType(o1, o2, AddOperator.class);
-			SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
-			// The values of "add" MUST be a superset of the values of "superset_of"
-			if (Utils.isSuperset(add.getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("The values of add must be a superset of the values of superset_of");
-		}
-	}
-
-
-	/**
 	 * Conditional {@code subset_of} / {@code superset_of} operator
 	 * combination.
 	 */
@@ -340,9 +313,8 @@ public class StandardOperators implements OperatorSchema {
 				Combination_Value_SubsetOf.INSTANCE,
 				Combination_Value_SupersetOf.INSTANCE,
 
-				// Conditional add+{subset_of|superset_of}
+				// Conditional add+subset_of
 				Combination_Add_SubsetOf.INSTANCE,
-				Combination_Add_SupersetOf.INSTANCE,
 
 				// Conditional subset_of+superset_of  (equals mod+check)
 				Combination_SubsetOf_SupersetOf.INSTANCE

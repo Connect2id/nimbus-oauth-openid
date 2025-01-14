@@ -268,11 +268,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, AddOperator.create(Arrays.asList("RS256", "ES256"))));
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, AddOperator.create(Collections.singletonList("RS256"))));
 
-		// fails during application
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, DefaultOperator.create(Arrays.asList("RS256", "ES256"))));
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, DefaultOperator.create(Collections.singletonList("RS256"))));
 
-		// fails during application, if default activated
+		// application time error, if default kicks in
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, DefaultOperator.create(Arrays.asList("RS256", "PS256"))));
 
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, EssentialOperator.create(true)));
@@ -332,23 +331,13 @@ public class MetadataParameterPolicyTest extends TestCase {
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Arrays.asList("RS256", "ES256"))));
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"))));
 
-		// caught at application time, if default kicks in
+		// application time error, if default kicks in
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Arrays.asList("RS256", "PS256"))));
 		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Collections.singletonList("RS256"))));
 
-		try {
-			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Arrays.asList("RS256", "PS256"))));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Illegal superset_of / add operator combination: The values of add must be a superset of the values of superset_of", e.getMessage());
-		}
-
-		try {
-			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Collections.singletonList("RS256"))));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Illegal superset_of / add operator combination: The values of add must be a superset of the values of superset_of", e.getMessage());
-		}
+		// application time error, if metadata doesn't include ES256
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Arrays.asList("RS256", "PS256"))));
+		new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, AddOperator.create(Collections.singletonList("RS256"))));
 
 		try {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, OneOfOperator.create(Arrays.asList("RS256", "ES256"))));

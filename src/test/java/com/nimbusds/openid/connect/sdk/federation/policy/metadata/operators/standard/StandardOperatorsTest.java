@@ -63,6 +63,7 @@ public class StandardOperatorsTest extends TestCase {
                 Set<Pair<OperatorName, OperatorName>> combinations = StandardOperators.INSTANCE.unconditionalCombinations();
 
                 assertTrue(combinations.contains(new Pair<>(AddOperator.NAME, DefaultOperator.NAME)));
+                assertTrue(combinations.contains(new Pair<>(AddOperator.NAME, SupersetOfOperator.NAME)));
 
                 assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, ValueOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, AddOperator.NAME))); // duplicated
@@ -78,7 +79,7 @@ public class StandardOperatorsTest extends TestCase {
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SubsetOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SupersetOfOperator.NAME)));
 
-                assertEquals(11, combinations.size());
+                assertEquals(12, combinations.size());
         }
 
 
@@ -86,9 +87,8 @@ public class StandardOperatorsTest extends TestCase {
 
                 Set<ConditionalCombination> combinations = StandardOperators.INSTANCE.conditionalCombinations();
 
-                // Combos of "add"
+                // Combos "add" + "subset_of"
                 assertTrue(combinations.contains(StandardOperators.Combination_Add_SubsetOf.INSTANCE));
-                assertTrue(combinations.contains(StandardOperators.Combination_Add_SupersetOf.INSTANCE));
 
                 // Combos of "value"
                 assertTrue(combinations.contains(StandardOperators.Combination_Value_OneOf.INSTANCE));
@@ -98,7 +98,7 @@ public class StandardOperatorsTest extends TestCase {
                 // Combo "subset_of" + "superset_of"
                 assertTrue(combinations.contains(StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE));
 
-                assertEquals(7, combinations.size());
+                assertEquals(6, combinations.size());
         }
 
 
@@ -411,72 +411,6 @@ public class StandardOperatorsTest extends TestCase {
                 // unsupported
                 try {
                         StandardOperators.Combination_Add_SubsetOf.INSTANCE
-                                .ensureCombinationIsAllowed(
-                                        add,
-                                        OneOfOperator.create(Arrays.asList("A", "B"))
-                                );
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("Unexpected operators", e.getMessage());
-                }
-        }
-
-
-        public void testCombination_Add_SupersetOf()
-                throws PolicyViolationException {
-
-                assertEquals(
-                        new Pair<>(AddOperator.NAME, SupersetOfOperator.NAME),
-                        StandardOperators.Combination_Add_SupersetOf.INSTANCE.getPair()
-                );
-
-                AddOperator add = AddOperator.create(Arrays.asList("support@example.com", "admin@example.com"));
-
-                // pass
-                SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("support@example.com"));
-                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
-                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
-
-                supersetOf = SupersetOfOperator.create(Collections.singletonList("admin@example.com"));
-                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
-                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
-
-                supersetOf = SupersetOfOperator.create(Collections.emptyList());
-                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
-                StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
-
-                // fail
-                supersetOf = SupersetOfOperator.create(Collections.singletonList("webmaster@example.com"));
-                try {
-                        StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of add must be a superset of the values of superset_of", e.getMessage());
-                }
-                try {
-                        StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of add must be a superset of the values of superset_of", e.getMessage());
-                }
-
-                supersetOf = SupersetOfOperator.create(Arrays.asList("support@example.com", "webmaster@example.com"));
-                try {
-                        StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(add, supersetOf);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of add must be a superset of the values of superset_of", e.getMessage());
-                }
-                try {
-                        StandardOperators.Combination_Add_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, add);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("The values of add must be a superset of the values of superset_of", e.getMessage());
-                }
-
-                // unsupported
-                try {
-                        StandardOperators.Combination_Add_SupersetOf.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         add,
                                         OneOfOperator.create(Arrays.asList("A", "B"))
