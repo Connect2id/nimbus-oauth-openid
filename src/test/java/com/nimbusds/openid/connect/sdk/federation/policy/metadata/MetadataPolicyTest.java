@@ -449,6 +449,64 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
+	public void testCombine_valueNull_essentialTrue() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"value\": null" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"essential\": true" +
+			"  }" +
+			"}";
+
+		String combinedPolicyJSON =
+			"{" +
+			"    \"logo_uri\": {" +
+			"      \"value\": null," +
+			"      \"essential\": true" +
+			"    }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		// policy 1 -> policy 2
+		MetadataPolicy mergedPolicy = policy_1.mergeSubordinate(policy_2);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// policy 2 -> policy 1
+		mergedPolicy = policy_2.mergeSubordinate(policy_1);
+		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
+
+		// test apply - metadata always fails due to policy conflict
+		String metadata =
+			"{}";
+		try {
+			mergedPolicy.apply(JSONObjectUtils.parse(metadata));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid logo_uri: Failed essential check", e.getMessage());
+		}
+
+		metadata =
+			"{" +
+			"    \"logo_uri\": \"https://example.com/logo.png\"" +
+			"}";
+		try {
+			mergedPolicy.apply(JSONObjectUtils.parse(metadata));
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid logo_uri: Failed essential check", e.getMessage());
+		}
+	}
+
+
 	public void testCombine_default_oneOf() throws ParseException, PolicyViolationException {
 
 		String policy_1_json =
