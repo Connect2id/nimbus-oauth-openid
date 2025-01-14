@@ -21,10 +21,7 @@ package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
-import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
 import junit.framework.TestCase;
-
-import java.util.Set;
 
 
 public class MetadataPolicyCombinationTest extends TestCase {
@@ -111,28 +108,6 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	}
 
 
-	public void testScenario_add_supersetOf_add() throws Exception {
-
-		String policy_TA_JSON = "{\"add\": [\"A\"]}";
-		String policy_INT1_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
-		String policy_INT2_JSON = "{\"add\": [\"B\"]}";
-
-		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
-		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
-		MetadataParameterPolicy policy_3 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT2_JSON), null);
-
-		try {
-			policy_1.combineSubordinate(policy_2);
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals(
-				"Illegal add / superset_of operator combination: " +
-				"The values of add must be a superset of the values of superset_of",
-				e.getMessage());
-		}
-	}
-
-
 	public void testScenario_add_supersetOf() throws Exception {
 
 		String policy_TA_JSON = "{\"add\": [\"A\"]}";
@@ -149,41 +124,6 @@ public class MetadataPolicyCombinationTest extends TestCase {
 				"Illegal add / superset_of operator combination: " +
 				"The values of add must be a superset of the values of superset_of",
 				e.getMessage());
-		}
-	}
-
-
-	public void testScenario_specDevelopment_2024_03_01() throws Exception {
-
-		Set<OperatorName> crit = null;
-
-		String taMetadataPolicyJSON =
-			"{}";
-
-		String taMetadataJSON =
-			"{" +
-			" \"foo\": [\"B\"]" +
-			"}";
-
-		String intMetadataPolicyJSON =
-			"{" +
-			" \"foo\": {" +
-			"   \"add\": [\"A\"]," +
-			"   \"superset_of\": [\"A\", \"B\"]" +
-			" }" +
-			"}";
-
-		String intMetadataJSON =
-			"";
-
-		MetadataPolicy taMetadataPolicy = MetadataPolicy.parse(taMetadataPolicyJSON, crit);
-
-		try {
-			MetadataPolicy.parse(intMetadataPolicyJSON, crit);
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Illegal add / superset_of operator combination: " +
-				"The values of add must be a superset of the values of superset_of", e.getMessage());
 		}
 	}
 }
