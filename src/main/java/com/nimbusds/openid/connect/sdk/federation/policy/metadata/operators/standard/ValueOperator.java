@@ -141,7 +141,12 @@ public class ValueOperator implements Operator, GenericConfigurable {
 		ensureOperatorIsConfigured();
 		otherTyped.ensureOperatorIsConfigured();
 
-		if (getConfiguredValue().equals(otherTyped.getConfiguredValue())) {
+		// value=null + value=null case
+		if (getConfiguredValue() == null && otherTyped.getConfiguredValue() == null) {
+			return ValueOperator.create(null);
+		}
+
+		if (getConfiguredValue() != null && getConfiguredValue().equals(otherTyped.getConfiguredValue())) {
 			return ValueOperator.create(otherTyped.getConfiguredValue());
 		}
 		

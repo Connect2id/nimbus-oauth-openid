@@ -226,6 +226,17 @@ public class ValueOperatorTest extends TestCase {
 		value.parseConfiguration(config);
 		assertEquals(config, value.getConfiguredValue());
 	}
+
+
+	public void testMerge_null() {
+
+                try {
+                        ValueOperator.create("a").mergeSubordinate(ValueOperator.create(null));
+			fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Value mismatch", e.getMessage());
+                }
+        }
 	
 	
 	public void testMerge_boolean()
@@ -346,6 +357,106 @@ public class ValueOperatorTest extends TestCase {
 		
 		try {
 			o1.mergeSubordinate(o3);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Value mismatch", e.getMessage());
+		}
+	}
+
+
+	public void testMergeIntoNull_null()
+		throws PolicyViolationException {
+
+		ValueOperator o1 = new ValueOperator();
+		o1.configure(null);
+
+		ValueOperator o2 = new ValueOperator();
+		o2.configure(null);
+
+		ValueOperator merged = (ValueOperator) o1.mergeSubordinate(o2);
+
+		assertNull(merged.getConfiguredValue());
+	}
+
+
+	public void testMergeIntoNull_boolean() {
+
+		ValueOperator o1 = new ValueOperator();
+		o1.configure(null);
+
+		ValueOperator o2 = new ValueOperator();
+		o2.configure(true);
+
+		try {
+			o1.mergeSubordinate(o2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Value mismatch", e.getMessage());
+		}
+	}
+
+
+	public void testMergeIntoNull_number() {
+
+		ValueOperator o1 = new ValueOperator();
+		o1.configure(null);
+
+		ValueOperator o2 = new ValueOperator();
+		o2.configure(100);
+
+		try {
+			o1.mergeSubordinate(o2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Value mismatch", e.getMessage());
+		}
+	}
+
+
+	public void testMergeIntoNull_string() {
+
+		ValueOperator o1 = new ValueOperator();
+		o1.configure(null);
+
+		ValueOperator o2 = new ValueOperator();
+		o2.configure("a");
+
+		try {
+			o1.mergeSubordinate(o2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Value mismatch", e.getMessage());
+		}
+	}
+
+
+	public void testMergeIntoNull_stringList() {
+
+		ValueOperator o1 = new ValueOperator();
+		o1.configure(null);
+
+		ValueOperator o2 = new ValueOperator();
+		o2.configure(Arrays.asList("a", "b"));
+
+		try {
+			o1.mergeSubordinate(o2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Value mismatch", e.getMessage());
+		}
+	}
+
+
+	public void testMergeIntoNull_jsonObject() {
+
+		ValueOperator o1 = new ValueOperator();
+		o1.configure(null);
+
+		ValueOperator o2 = new ValueOperator();
+		o2.configure(new JSONObject());
+
+		try {
+			o1.mergeSubordinate(o2);
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Value mismatch", e.getMessage());
