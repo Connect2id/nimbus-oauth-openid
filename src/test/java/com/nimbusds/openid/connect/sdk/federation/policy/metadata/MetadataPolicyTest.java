@@ -507,6 +507,90 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
+	public void testCombine_valueNull_oneOf() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"value\": null" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"one_of\": [\"https://example.com/logo.png\", \"https://example.org/logo.png\"]" +
+			"  }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		try {
+			policy_1.mergeSubordinate(policy_2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subordinate logo_uri policy: Illegal value / one_of operator combination: The value must be among the one_of values", e.getMessage());
+		}
+	}
+
+
+	public void testCombine_valueNull_subsetOf() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"value\": null" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"subset_of\": [\"https://example.com/logo.png\", \"https://example.org/logo.png\"]" +
+			"  }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		try {
+			policy_1.mergeSubordinate(policy_2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subordinate logo_uri policy: Illegal value / subset_of operator combination: The value must be a subset of the values of subset_of", e.getMessage());
+		}
+	}
+
+
+	public void testCombine_valueNull_supersetOf() throws ParseException, PolicyViolationException {
+
+		String policy_1_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"value\": null" +
+			"  }" +
+			"}";
+
+		String policy_2_json =
+			"{" +
+			"  \"logo_uri\": {" +
+			"    \"superset_of\": [\"https://example.com/logo.png\", \"https://example.org/logo.png\"]" +
+			"  }" +
+			"}";
+
+		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
+		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
+
+		try {
+			policy_1.mergeSubordinate(policy_2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal subordinate logo_uri policy: Illegal value / superset_of operator combination: The value must be a superset of the values of superset_of", e.getMessage());
+		}
+	}
+
+
 	public void testCombine_default_oneOf() throws ParseException, PolicyViolationException {
 
 		String policy_1_json =
