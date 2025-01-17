@@ -487,44 +487,22 @@ public class MetadataPolicyTest extends TestCase {
 			"  }" +
 			"}";
 
-		String combinedPolicyJSON =
-			"{" +
-			"    \"logo_uri\": {" +
-			"      \"value\": null," +
-			"      \"essential\": true" +
-			"    }" +
-			"}";
-
 		MetadataPolicy policy_1 = MetadataPolicy.parse(policy_1_json, null);
 		MetadataPolicy policy_2 = MetadataPolicy.parse(policy_2_json, null);
 
-		// policy 1 -> policy 2
-		MetadataPolicy mergedPolicy = policy_1.mergeSubordinate(policy_2);
-		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
-
-		// policy 2 -> policy 1
-		mergedPolicy = policy_2.mergeSubordinate(policy_1);
-		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
-
-		// test apply - metadata always fails due to policy conflict
-		String metadata =
-			"{}";
 		try {
-			mergedPolicy.apply(JSONObjectUtils.parse(metadata));
+			policy_1.mergeSubordinate(policy_2);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Invalid logo_uri: Failed essential check", e.getMessage());
+			assertEquals("Illegal subordinate logo_uri policy: Illegal value / essential operator combination: The value must be non-null when essential is true", e.getMessage());
 		}
 
-		metadata =
-			"{" +
-			"    \"logo_uri\": \"https://example.com/logo.png\"" +
-			"}";
+
 		try {
-			mergedPolicy.apply(JSONObjectUtils.parse(metadata));
+			policy_2.mergeSubordinate(policy_1);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Invalid logo_uri: Failed essential check", e.getMessage());
+			assertEquals("Illegal subordinate logo_uri policy: Illegal essential / value operator combination: The value must be non-null when essential is true", e.getMessage());
 		}
 	}
 

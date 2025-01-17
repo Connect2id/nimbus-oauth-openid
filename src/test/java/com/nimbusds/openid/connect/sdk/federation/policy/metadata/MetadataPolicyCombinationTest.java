@@ -145,6 +145,40 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	}
 
 
+	public void testScenario_valueNull_essentialTrue() throws Exception {
+
+		String policy_TA_JSON = "{\"value\": null}";
+		String policy_INT1_JSON = "{\"essential\" : true}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+
+		try{
+			policy_1.combineSubordinate(policy_2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal value / essential operator combination: The value must be non-null when essential is true", e.getMessage());
+		}
+	}
+
+
+	public void testScenario_valueNull_essentialFalse() throws Exception {
+
+		String policy_TA_JSON = "{\"value\": null}";
+		String policy_INT1_JSON = "{\"essential\" : false}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+
+		MetadataParameterPolicy merged = policy_1.combineSubordinate(policy_2);
+
+		assertEquals("{\"value\":null,\"essential\":false}", merged.toJSONObject().toJSONString());
+
+		assertNull(merged.apply("RS256"));
+		assertNull(merged.apply(null));
+	}
+
+
 	public void testScenario_add_add_supersetOf() throws Exception {
 
 		String policy_TA_JSON = "{\"add\": [\"A\"]}";

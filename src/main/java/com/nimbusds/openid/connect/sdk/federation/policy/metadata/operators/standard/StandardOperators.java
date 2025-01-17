@@ -86,8 +86,7 @@ public class StandardOperators implements OperatorSchema {
                                 new Pair<>(DefaultOperator.NAME, SubsetOfOperator.NAME),
                                 new Pair<>(DefaultOperator.NAME, SupersetOfOperator.NAME),
                                 new Pair<>(DefaultOperator.NAME, EssentialOperator.NAME),
-                                // "essential" can be combined with any
-				new Pair<>(EssentialOperator.NAME, ValueOperator.NAME),
+                                // "essential" combinations
                                 new Pair<>(EssentialOperator.NAME, AddOperator.NAME),
                                 new Pair<>(EssentialOperator.NAME, DefaultOperator.NAME),
                                 new Pair<>(EssentialOperator.NAME, OneOfOperator.NAME),
@@ -271,6 +270,33 @@ public class StandardOperators implements OperatorSchema {
 
 
 	/**
+	 * Conditional {@code value} / {@code essential} operator combination.
+	 */
+	static class Combination_Value_Essential extends ConditionalCombination {
+
+
+		public static final ConditionalCombination INSTANCE = new Combination_Value_Essential();
+
+
+		private Combination_Value_Essential() {
+			super(ValueOperator.NAME, EssentialOperator.NAME);
+		}
+
+
+		@Override
+		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+			throws PolicyViolationException {
+			ValueOperator value = Utils.getOperatorByType(o1, o2, ValueOperator.class);
+			EssentialOperator essential = Utils.getOperatorByType(o1, o2, EssentialOperator.class);
+			// The "value" value MUST be non-null
+			if (value.getConfiguredValue() == null && essential.getConfiguredBoolean()) {
+				throw new PolicyViolationException("The value must be non-null when essential is true");
+			}
+		}
+	}
+
+
+	/**
 	 * Conditional {@code add} / {@code subset_of} operator combination.
 	 */
 	static class Combination_Add_SubsetOf extends ConditionalCombination {
@@ -333,12 +359,13 @@ public class StandardOperators implements OperatorSchema {
 		Set<ConditionalCombination> combinations = new HashSet<>(
 			Arrays.asList(
 
-				// Conditional value+{add|default|one_of|subset_of|superset_of}
+				// Conditional value+{add|default|one_of|subset_of|superset_of|essential}
 				Combination_Value_Add.INSTANCE,
 				Combination_Value_Default.INSTANCE,
 				Combination_Value_OneOf.INSTANCE,
 				Combination_Value_SubsetOf.INSTANCE,
 				Combination_Value_SupersetOf.INSTANCE,
+				Combination_Value_Essential.INSTANCE,
 
 				// Conditional add+subset_of
 				Combination_Add_SubsetOf.INSTANCE,

@@ -71,14 +71,13 @@ public class StandardOperatorsTest extends TestCase {
                 assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, SupersetOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, EssentialOperator.NAME)));
 
-                assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, ValueOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, AddOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, DefaultOperator.NAME))); // duplicated
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, OneOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SubsetOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SupersetOfOperator.NAME)));
 
-                assertEquals(11, combinations.size());
+                assertEquals(10, combinations.size());
         }
 
 
@@ -94,11 +93,12 @@ public class StandardOperatorsTest extends TestCase {
                 assertTrue(combinations.contains(StandardOperators.Combination_Value_OneOf.INSTANCE));
                 assertTrue(combinations.contains(StandardOperators.Combination_Value_SubsetOf.INSTANCE));
                 assertTrue(combinations.contains(StandardOperators.Combination_Value_SupersetOf.INSTANCE));
+                assertTrue(combinations.contains(StandardOperators.Combination_Value_Essential.INSTANCE));
 
                 // Combo "subset_of" + "superset_of"
                 assertTrue(combinations.contains(StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE));
 
-                assertEquals(7, combinations.size());
+                assertEquals(8, combinations.size());
         }
 
 
@@ -439,6 +439,55 @@ public class StandardOperatorsTest extends TestCase {
                 // unsupported
                 try {
                         StandardOperators.Combination_Value_SupersetOf.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        value,
+                                        OneOfOperator.create(Arrays.asList("A", "B"))
+                                );
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
+        }
+
+
+        public void testCombination_Value_Essential()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(ValueOperator.NAME, EssentialOperator.NAME),
+                        StandardOperators.Combination_Value_Essential.INSTANCE.getPair()
+                );
+
+                // Non-null value
+                ValueOperator value = ValueOperator.create("RS256");
+
+                // pass
+                EssentialOperator essential = EssentialOperator.create(true);
+                StandardOperators.Combination_Value_Essential.INSTANCE.ensureCombinationIsAllowed(value, essential);
+                StandardOperators.Combination_Value_Essential.INSTANCE.ensureCombinationIsAllowed(essential, value);
+
+                essential = EssentialOperator.create(false);
+                StandardOperators.Combination_Value_Essential.INSTANCE.ensureCombinationIsAllowed(value, essential);
+                StandardOperators.Combination_Value_Essential.INSTANCE.ensureCombinationIsAllowed(essential, value);
+
+                // Null value
+                ValueOperator nullValue = ValueOperator.create(null);
+
+                essential = EssentialOperator.create(false);
+                StandardOperators.Combination_Value_Essential.INSTANCE.ensureCombinationIsAllowed(nullValue, essential);
+                StandardOperators.Combination_Value_Essential.INSTANCE.ensureCombinationIsAllowed(essential, nullValue);
+
+                // fail
+                try {
+                        StandardOperators.Combination_Value_Essential.INSTANCE.ensureCombinationIsAllowed(nullValue, EssentialOperator.create(true));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be non-null when essential is true", e.getMessage());
+                }
+
+                // unsupported
+                try {
+                        StandardOperators.Combination_Value_Essential.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         value,
                                         OneOfOperator.create(Arrays.asList("A", "B"))
