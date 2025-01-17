@@ -134,6 +134,22 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
+	public void testSubset_emptyIntersection_alt()
+		throws PolicyViolationException {
+
+		List<String> config = Arrays.asList("private_key_jwt", "tls_client_auth");
+
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		assertEquals(new OperatorName("subset_of"), subsetOf.getOperatorName());
+		subsetOf.configure(config);
+		assertEquals(config, subsetOf.getConfiguredJSONArray());
+
+		List<String> param = Arrays.asList("client_secret_basic", "client_secret_jwt");
+
+		assertNull(subsetOf.apply(param));
+	}
+
+
 	public void testSubset_parameterEqualsConfig()
 		throws PolicyViolationException {
 
