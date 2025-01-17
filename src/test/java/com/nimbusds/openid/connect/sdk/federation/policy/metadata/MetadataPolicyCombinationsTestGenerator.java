@@ -38,6 +38,10 @@ import java.util.*;
 
 /**
  * Generates test vectors for metadata policy combination and enforcement.
+ * TODO: Cover errors:
+ * "The value must be a subset of the values of add"
+ * "The value must be non-null when essential is true"
+ * "The values of add must be a subset of the values of subset_of"
  */
 public class MetadataPolicyCombinationsTestGenerator {
 
@@ -424,34 +428,39 @@ public class MetadataPolicyCombinationsTestGenerator {
 
                                                                 assert 2 == comboNumJSONArrayItems.length;
 
-                                                                TestVector testVector = output.createTestVector(testNumber++);
-                                                                testVector.recordCombination(operatorNames.get(n), operatorNames.get(k), false);
+                                                                for (boolean[] operatorValue: Arrays.asList(new boolean[]{false, false}, new boolean[]{true, false}, new boolean[]{false, true},  new boolean[]{true, true})) {
 
-                                                                MetadataPolicy taPolicy = composePolicy_booleanMetadataParameter(operatorName_1, metadataParam);
-                                                                MetadataPolicy intPolicy = composePolicy_booleanMetadataParameter(operatorName_1, false);
+                                                                        TestVector testVector = output.createTestVector(testNumber++);
+                                                                        testVector.recordCombination(operatorNames.get(n), operatorNames.get(k), false);
 
-                                                                testVector.recordTrustAnchorPolicy(taPolicy);
-                                                                testVector.recordIntermediatePolicy(intPolicy);
+                                                                        MetadataPolicy taPolicy = composePolicy_booleanMetadataParameter(operatorName_1, operatorValue[0]);
+                                                                        MetadataPolicy intPolicy = composePolicy_booleanMetadataParameter(operatorName_1, operatorValue[1]);
 
-                                                                JSONObject metadata = new JSONObject();
-                                                                metadata.put("require_auth_time", metadataParam);
+                                                                        testVector.recordTrustAnchorPolicy(taPolicy);
+                                                                        testVector.recordIntermediatePolicy(intPolicy);
 
-                                                                MetadataPolicy mergedPolicy;
-                                                                try {
-                                                                        mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
-                                                                } catch (PolicyViolationException e) {
-                                                                        testVector.recordMetadata(metadata); // always  output
-                                                                        testVector.testRecordInvalidPolicyError(e.getMessage());
-                                                                        continue;
-                                                                }
+                                                                        JSONObject metadata = new JSONObject();
+                                                                        metadata.put("require_auth_time", metadataParam);
 
-                                                                testVector.recordMetadata(metadata);
+                                                                        MetadataPolicy mergedPolicy;
+                                                                        try {
+                                                                                mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
+                                                                        } catch (
+                                                                                PolicyViolationException e) {
+                                                                                testVector.recordMetadata(metadata); // always  output
+                                                                                testVector.testRecordInvalidPolicyError(e.getMessage());
+                                                                                continue;
+                                                                        }
 
-                                                                try {
-                                                                        JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
-                                                                        testVector.recordResolvedMetadata(resolvedMetadata);
-                                                                } catch (PolicyViolationException e) {
-                                                                        testVector.testRecordInvalidMetadataError(e.getMessage());
+                                                                        testVector.recordMetadata(metadata);
+
+                                                                        try {
+                                                                                JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
+                                                                                testVector.recordResolvedMetadata(resolvedMetadata);
+                                                                        } catch (
+                                                                                PolicyViolationException e) {
+                                                                                testVector.testRecordInvalidMetadataError(e.getMessage());
+                                                                        }
                                                                 }
                                                         }
                                                 }
