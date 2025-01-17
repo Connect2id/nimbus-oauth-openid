@@ -80,8 +80,7 @@ public class StandardOperators implements OperatorSchema {
 				new Pair<>(AddOperator.NAME, DefaultOperator.NAME),
 				new Pair<>(AddOperator.NAME, SupersetOfOperator.NAME),
 				new Pair<>(AddOperator.NAME, EssentialOperator.NAME),
-                                // "default" can be combined with any
-                                new Pair<>(DefaultOperator.NAME, ValueOperator.NAME),
+                                // "default" combinations
                                 new Pair<>(DefaultOperator.NAME, AddOperator.NAME),
                                 new Pair<>(DefaultOperator.NAME, OneOfOperator.NAME),
                                 new Pair<>(DefaultOperator.NAME, SubsetOfOperator.NAME),
@@ -156,6 +155,33 @@ public class StandardOperators implements OperatorSchema {
 				return;
 			}
 			throw new PolicyViolationException("The value must be a subset of the values of add");
+		}
+	}
+
+
+	/**
+	 * Conditional {@code value} / {@code default} operator combination.
+	 */
+	static class Combination_Value_Default extends ConditionalCombination {
+
+
+		public static final ConditionalCombination INSTANCE = new Combination_Value_Default();
+
+
+		private Combination_Value_Default() {
+			super(ValueOperator.NAME, DefaultOperator.NAME);
+		}
+
+
+		@Override
+		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+			throws PolicyViolationException {
+			ValueOperator value = Utils.getOperatorByType(o1, o2, ValueOperator.class);
+			Utils.getOperatorByType(o1, o2, DefaultOperator.class);
+			// The "value" value MUST be non-null
+			if (value.getConfiguredValue() == null) {
+				throw new PolicyViolationException("The value must be non-null");
+			}
 		}
 	}
 
@@ -307,8 +333,9 @@ public class StandardOperators implements OperatorSchema {
 		Set<ConditionalCombination> combinations = new HashSet<>(
 			Arrays.asList(
 
-				// Conditional value+{add|one_of|subset_of|superset_of}
+				// Conditional value+{add|default|one_of|subset_of|superset_of}
 				Combination_Value_Add.INSTANCE,
+				Combination_Value_Default.INSTANCE,
 				Combination_Value_OneOf.INSTANCE,
 				Combination_Value_SubsetOf.INSTANCE,
 				Combination_Value_SupersetOf.INSTANCE,

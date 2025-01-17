@@ -65,7 +65,6 @@ public class StandardOperatorsTest extends TestCase {
                 assertTrue(combinations.contains(new Pair<>(AddOperator.NAME, DefaultOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(AddOperator.NAME, SupersetOfOperator.NAME)));
 
-                assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, ValueOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, AddOperator.NAME))); // duplicated
                 assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, OneOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(DefaultOperator.NAME, SubsetOfOperator.NAME)));
@@ -79,7 +78,7 @@ public class StandardOperatorsTest extends TestCase {
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SubsetOfOperator.NAME)));
                 assertTrue(combinations.contains(new Pair<>(EssentialOperator.NAME, SupersetOfOperator.NAME)));
 
-                assertEquals(12, combinations.size());
+                assertEquals(11, combinations.size());
         }
 
 
@@ -91,6 +90,7 @@ public class StandardOperatorsTest extends TestCase {
                 assertTrue(combinations.contains(StandardOperators.Combination_Add_SubsetOf.INSTANCE));
 
                 // Combos of "value"
+                assertTrue(combinations.contains(StandardOperators.Combination_Value_Default.INSTANCE));
                 assertTrue(combinations.contains(StandardOperators.Combination_Value_OneOf.INSTANCE));
                 assertTrue(combinations.contains(StandardOperators.Combination_Value_SubsetOf.INSTANCE));
                 assertTrue(combinations.contains(StandardOperators.Combination_Value_SupersetOf.INSTANCE));
@@ -98,7 +98,7 @@ public class StandardOperatorsTest extends TestCase {
                 // Combo "subset_of" + "superset_of"
                 assertTrue(combinations.contains(StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE));
 
-                assertEquals(6, combinations.size());
+                assertEquals(7, combinations.size());
         }
 
 
@@ -160,6 +160,89 @@ public class StandardOperatorsTest extends TestCase {
                         fail();
                 } catch (PolicyViolationException e) {
                         assertEquals("The value must be a subset of the values of add", e.getMessage());
+                }
+
+                // unsupported
+                try {
+                        StandardOperators.Combination_Value_Add.INSTANCE
+                                .ensureCombinationIsAllowed(
+                                        value,
+                                        OneOfOperator.create(Arrays.asList("A", "B"))
+                                );
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unexpected operators", e.getMessage());
+                }
+        }
+
+
+        public void testCombination_Value_Default()
+                throws PolicyViolationException {
+
+                assertEquals(
+                        new Pair<>(ValueOperator.NAME, DefaultOperator.NAME),
+                        StandardOperators.Combination_Value_Default.INSTANCE.getPair()
+                );
+
+                ValueOperator value = ValueOperator.create("RS256");
+
+                // pass
+
+                // matches value
+                DefaultOperator defaultOp = DefaultOperator.create("RS256");
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(value, defaultOp);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(defaultOp, value);
+
+                // same JSON type, doesn't match value
+                defaultOp = DefaultOperator.create("ES256");
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(value, defaultOp);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(defaultOp, value);
+
+                // different JSON type
+                defaultOp = DefaultOperator.create(Arrays.asList("RS256", "ES256"));
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(value, defaultOp);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(defaultOp, value);
+
+                defaultOp = DefaultOperator.create(Collections.singletonList("RS256"));
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(value, defaultOp);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(defaultOp, value);
+
+                defaultOp = DefaultOperator.create(Collections.emptyList());
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(value, defaultOp);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(defaultOp, value);
+
+                defaultOp = DefaultOperator.create(true);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(value, defaultOp);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(defaultOp, value);
+
+                defaultOp = DefaultOperator.create(1000L);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(value, defaultOp);
+                StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(defaultOp, value);
+
+                // fail
+                try {
+                        StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(ValueOperator.create(null), DefaultOperator.create("EdDSA"));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be non-null", e.getMessage());
+                }
+                try {
+                        StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(ValueOperator.create(null), DefaultOperator.create(Arrays.asList("RS256", "ES256")));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be non-null", e.getMessage());
+                }
+                try {
+                        StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(ValueOperator.create(null), DefaultOperator.create(1000L));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be non-null", e.getMessage());
+                }
+                try {
+                        StandardOperators.Combination_Value_Default.INSTANCE.ensureCombinationIsAllowed(ValueOperator.create(null), DefaultOperator.create(true));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("The value must be non-null", e.getMessage());
                 }
 
                 // unsupported

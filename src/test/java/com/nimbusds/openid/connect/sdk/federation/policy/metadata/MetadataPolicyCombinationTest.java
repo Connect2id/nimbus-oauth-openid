@@ -95,6 +95,56 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	}
 
 
+	public void testScenario_value_default() throws Exception {
+
+		String policy_TA_JSON = "{\"value\": \"ES256\"}";
+		String policy_INT1_JSON = "{\"default\": \"RS256\"}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+
+		MetadataParameterPolicy merged = policy_1.combineSubordinate(policy_2);
+		assertEquals("{\"default\":\"RS256\",\"value\":\"ES256\"}", merged.toJSONObject().toJSONString());
+
+		assertEquals("ES256", merged.apply(null));
+		assertEquals("ES256", merged.apply("RS256"));
+		assertEquals("ES256", merged.apply("EdDSA"));
+	}
+
+
+	public void testScenario_valueNull_default() throws Exception {
+
+		String policy_TA_JSON = "{\"value\": null}";
+		String policy_INT1_JSON = "{\"default\": \"RS256\"}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+
+		try {
+			policy_1.combineSubordinate(policy_2);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Illegal value / default operator combination: The value must be non-null", e.getMessage());
+		}
+	}
+
+
+	public void testScenario_valueEmptyArray_subsetOf() throws Exception {
+
+		String policy_TA_JSON = "{\"value\": []}";
+		String policy_INT1_JSON = "{\"subset_of\" : [\"authorization_code\"]}";
+
+		MetadataParameterPolicy policy_1 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_TA_JSON), null);
+		MetadataParameterPolicy policy_2 = MetadataParameterPolicy.parse("some_param", JSONObjectUtils.parse(policy_INT1_JSON), null);
+
+		MetadataParameterPolicy merged = policy_1.combineSubordinate(policy_2);
+
+		assertEquals("{\"subset_of\":[\"authorization_code\"],\"value\":[]}", merged.toJSONObject().toJSONString());
+
+		assertNull(merged.apply(Collections.singletonList("authorization_code")));
+	}
+
+
 	public void testScenario_add_add_supersetOf() throws Exception {
 
 		String policy_TA_JSON = "{\"add\": [\"A\"]}";
