@@ -302,6 +302,28 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
+	public void testApply_subsetOf_resultsInEmptyIntersection() throws Exception {
+
+		String federationRpPolicyJSON =
+			"{" +
+			"   \"response_types\": {" +
+			"    \"subset_of\": [\"code\", \"code id_token\"]" +
+			"  }" +
+			"}";
+
+		MetadataPolicy federationRpPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
+		assertEquals(JSONObjectUtils.parse(federationRpPolicyJSON), federationRpPolicy.toJSONObject());
+
+		String rpMetadataJSON =
+			"{" +
+			"  \"response_types\": [\"id_token\"]" +
+			"}";
+		JSONObject rpMetadata = JSONObjectUtils.parse(rpMetadataJSON);
+
+		assertEquals("{}", federationRpPolicy.apply(rpMetadata).toJSONString());
+	}
+
+
 	// https://openid.bitbucket.io/connect/openid-federation-1_0.html#section-6.1.8
 	public void testApply_example() throws ParseException, PolicyViolationException {
 
