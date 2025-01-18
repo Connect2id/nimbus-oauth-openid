@@ -452,6 +452,7 @@ public class MetadataPolicyCombinationsTestGenerator {
                                                                                 continue;
                                                                         }
 
+                                                                        testVector.recordMergedPolicy(mergedPolicy);
                                                                         testVector.recordMetadata(metadata);
 
                                                                         try {
