@@ -130,7 +130,7 @@ public class SubsetOfOperatorTest extends TestCase {
 
 		List<String> param = Collections.singletonList("id_token");
 
-		assertNull(subsetOf.apply(param));
+		assertEquals(Collections.emptyList(), subsetOf.apply(param));
 	}
 
 
@@ -146,7 +146,7 @@ public class SubsetOfOperatorTest extends TestCase {
 
 		List<String> param = Arrays.asList("client_secret_basic", "client_secret_jwt");
 
-		assertNull(subsetOf.apply(param));
+		assertEquals(Collections.emptyList(), subsetOf.apply(param));
 	}
 
 
@@ -197,7 +197,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		subsetOf.configure(Collections.<String>emptyList());
 		assertTrue(subsetOf.getConfiguredJSONArray().isEmpty());
 
-		assertNull(subsetOf.apply(Arrays.asList("code", "id_token")));
+		assertEquals(Collections.emptyList(), subsetOf.apply(Arrays.asList("code", "id_token")));
 	}
 	
 	
@@ -211,7 +211,7 @@ public class SubsetOfOperatorTest extends TestCase {
 		subsetOf.configure(config);
 		assertEquals(config, subsetOf.getConfiguredJSONArray());
 		
-		assertNull(subsetOf.apply(Collections.<String>emptyList()));
+		assertEquals(Collections.emptyList(), subsetOf.apply(Collections.<String>emptyList()));
 	}
 	
 	

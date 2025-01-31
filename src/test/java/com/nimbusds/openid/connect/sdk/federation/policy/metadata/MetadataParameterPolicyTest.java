@@ -472,12 +472,7 @@ public class MetadataParameterPolicyTest extends TestCase {
 			Arrays.asList(essential, (Operator) subsetOf)
 		);
 
-		try {
-			policyEntry.apply(Arrays.asList("c", "d"));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Invalid some_param: Failed essential check", e.getMessage());
-		}
+		assertEquals(Collections.emptyList(), policyEntry.apply(Arrays.asList("c", "d")));
 	}
 	
 

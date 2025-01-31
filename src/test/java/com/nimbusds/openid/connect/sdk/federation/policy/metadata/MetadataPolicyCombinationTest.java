@@ -141,7 +141,7 @@ public class MetadataPolicyCombinationTest extends TestCase {
 
 		assertEquals("{\"subset_of\":[\"authorization_code\"],\"value\":[]}", merged.toJSONObject().toJSONString());
 
-		assertNull(merged.apply(Collections.singletonList("authorization_code")));
+		assertEquals(Collections.emptyList(), merged.apply(Collections.singletonList("authorization_code")));
 	}
 
 

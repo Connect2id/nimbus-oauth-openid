@@ -45,7 +45,7 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         grantTypes = (List<?>) operator.apply(grantTypes);
                 }
 
-                assertNull("Metadata parameter is removed", grantTypes);
+                assertEquals(Collections.emptyList(), grantTypes);
         }
 
 
@@ -61,7 +61,7 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         grantTypes = (List<?>) operator.apply(grantTypes);
                 }
 
-                assertEquals(Arrays.asList("code", "code id_token"), grantTypes);
+                assertEquals(Collections.emptyList(), grantTypes);
         }
 
 

@@ -127,12 +127,6 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		Set<Object> intersection = new LinkedHashSet<>(list);
 		intersection.retainAll(config);
 
-		if (intersection.isEmpty()) {
-			// If essential=false, remove metadata
-			// If essential=true, policy exception
-			return null;
-		}
-
 		return Collections.unmodifiableList(new LinkedList<>(intersection));
 	}
 }

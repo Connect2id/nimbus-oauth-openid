@@ -320,7 +320,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 		JSONObject rpMetadata = JSONObjectUtils.parse(rpMetadataJSON);
 
-		assertEquals("{}", federationRpPolicy.apply(rpMetadata).toJSONString());
+		assertEquals("{\"response_types\":[]}", federationRpPolicy.apply(rpMetadata).toJSONString());
 	}
 
 
@@ -748,7 +748,11 @@ public class MetadataPolicyTest extends TestCase {
 			"{" +
 			"    \"grant_types\": [\"password\"]" +
 			"}";
-		assertTrue(mergedPolicy.apply(JSONObjectUtils.parse(metadata)).isEmpty());
+		resolvedMetadata =
+			"{" +
+			"    \"grant_types\": []" +
+			"}";
+		assertEquals(JSONObjectUtils.parse(resolvedMetadata), mergedPolicy.apply(JSONObjectUtils.parse(metadata)));
 	}
 
 
