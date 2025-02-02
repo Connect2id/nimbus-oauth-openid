@@ -17,6 +17,7 @@
 
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 
+import com.google.common.collect.Lists;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
@@ -45,7 +46,9 @@ import java.util.*;
  */
 public class MetadataPolicyCombinationsTestGenerator {
 
-
+        /**
+         * Operators supporting metadata parameters of type JSON array.
+         */
         private static final Set<OperatorName> ARRAY_PARAM = new HashSet<>(
                 Arrays.asList(
                         ValueOperator.NAME,
@@ -55,6 +58,10 @@ public class MetadataPolicyCombinationsTestGenerator {
                 )
         );
 
+
+        /**
+         * Operators supporting metadata parameters of type string.
+         */
         private static final Set<OperatorName> STRING_PARAM = new HashSet<>(
                 Arrays.asList(
                         ValueOperator.NAME,
@@ -63,6 +70,9 @@ public class MetadataPolicyCombinationsTestGenerator {
                 )
         );
 
+        /**
+         * Operators supporting metadata parameters of type true|false.
+         */
         private static final Set<OperatorName> BOOLEAN_PARAM = new HashSet<>(
                 Arrays.asList(
                         ValueOperator.NAME,
@@ -281,69 +291,115 @@ public class MetadataPolicyCombinationsTestGenerator {
 
                 int testNumber = 1;
 
-                for (int n=0; n < operatorNames.size(); n++) {
+                for (List<OperatorName> combo: Lists.cartesianProduct(operatorNames, operatorNames)) {
 
-                        Combinations combinations = new Combinations(operatorNames.size(), 2);
+                        OperatorName operatorName_1 = combo.get(0);
+                        OperatorName operatorName_2 = combo.get(1);
 
-                        for (int[] combi: combinations) {
-                                for (int k: combi) {
+                        Operator operator_1 = StandardOperators.INSTANCE.createForName(operatorName_1);
+                        Operator operator_2 = StandardOperators.INSTANCE.createForName(operatorName_2);
 
-                                        OperatorName operatorName_1 = operatorNames.get(n);
-                                        OperatorName operatorName_2 = operatorNames.get(k);
+                        if (STRING_PARAM.contains(operatorName_1) && STRING_PARAM.contains(operatorName_2)) {
 
-                                        Operator operator_1 = StandardOperators.INSTANCE.createForName(operatorName_1);
-                                        Operator operator_2 = StandardOperators.INSTANCE.createForName(operatorName_2);
+                                for (String metadataParam: Arrays.asList("RS256", "EdDSA", null)) {
 
-                                        if (STRING_PARAM.contains(operatorName_1) && STRING_PARAM.contains(operatorName_2)) {
+                                        for (List<Boolean> essentialCombo: Lists.cartesianProduct(Arrays.asList(true, false), Arrays.asList(true, false))) {
 
-                                                for (String metadataParam: Arrays.asList("RS256", "EdDSA", null)) {
+                                                TestVector testVector = output.createTestVector(testNumber++);
+                                                testVector.recordCombination(operatorName_1, operatorName_2, essentialCombo.get(0) || essentialCombo.get(1));
 
-                                                        for (boolean[] essential: Arrays.asList(new boolean[]{false, false}, new boolean[]{true, false}, new boolean[]{false, true},  new boolean[]{true, true})) {
+                                                MetadataPolicy taPolicy = composePolicy_stringMetadataParameter(operator_1, essentialCombo.get(0));
+                                                MetadataPolicy intPolicy = composePolicy_stringMetadataParameter(operator_2, essentialCombo.get(1));
 
-                                                                TestVector testVector = output.createTestVector(testNumber++);
-                                                                testVector.recordCombination(operatorNames.get(n), operatorNames.get(k), essential[0] || essential[1]);
+                                                testVector.recordTrustAnchorPolicy(taPolicy);
+                                                testVector.recordIntermediatePolicy(intPolicy);
 
-                                                                MetadataPolicy taPolicy = composePolicy_stringMetadataParameter(operator_1, essential[0]);
-                                                                MetadataPolicy intPolicy = composePolicy_stringMetadataParameter(operator_2, essential[1]);
+                                                MetadataPolicy mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
+                                                testVector.recordMergedPolicy(mergedPolicy);
 
-                                                                testVector.recordTrustAnchorPolicy(taPolicy);
-                                                                testVector.recordIntermediatePolicy(intPolicy);
+                                                JSONObject metadata = new JSONObject();
+                                                if (metadataParam != null) {
+                                                        metadata.put("id_token_signed_response_alg", metadataParam);
+                                                }
+                                                testVector.recordMetadata(metadata);
 
-                                                                MetadataPolicy mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
-                                                                testVector.recordMergedPolicy(mergedPolicy);
-
-                                                                JSONObject metadata = new JSONObject();
-                                                                if (metadataParam != null) {
-                                                                        metadata.put("id_token_signed_response_alg", metadataParam);
-                                                                }
-                                                                testVector.recordMetadata(metadata);
-
-                                                                try {
-                                                                        JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
-                                                                        testVector.recordResolvedMetadata(resolvedMetadata);
-                                                                } catch (PolicyViolationException e) {
-                                                                        testVector.testRecordInvalidMetadataError(e.getMessage());
-                                                                }
-                                                        }
+                                                try {
+                                                        JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
+                                                        testVector.recordResolvedMetadata(resolvedMetadata);
+                                                } catch (PolicyViolationException e) {
+                                                        testVector.testRecordInvalidMetadataError(e.getMessage());
                                                 }
                                         }
+                                }
+                        }
 
-                                        if (ValueOperator.NAME.equals(operatorName_1) && STRING_PARAM.contains(operatorName_1) && STRING_PARAM.contains(operatorName_2)) {
+                        if (ValueOperator.NAME.equals(operatorName_1) && STRING_PARAM.contains(operatorName_1) && STRING_PARAM.contains(operatorName_2)) {
 
-                                                for (String metadataParam: Arrays.asList("https://example.com/logo.png", "https://images.example.com/logo.jpg", null)) {
+                                for (String metadataParam: Arrays.asList("https://example.com/logo.png", "https://images.example.com/logo.jpg", null)) {
+
+                                        TestVector testVector = output.createTestVector(testNumber++);
+                                        testVector.recordCombination(operatorName_1, operatorName_2, false);
+
+                                        MetadataPolicy taPolicy = composeValueNullPolicy();
+                                        MetadataPolicy intPolicy = composePolicy_stringNullableMetadataParameter(operator_2);
+
+                                        testVector.recordTrustAnchorPolicy(taPolicy);
+                                        testVector.recordIntermediatePolicy(intPolicy);
+
+                                        JSONObject metadata = new JSONObject();
+                                        if (metadataParam != null) {
+                                                metadata.put("logo_uri", metadataParam);
+                                        }
+
+                                        MetadataPolicy mergedPolicy;
+                                        try {
+                                                mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
+                                        } catch (PolicyViolationException e) {
+                                                testVector.recordMetadata(metadata); // always  output
+                                                testVector.testRecordInvalidPolicyError(e.getMessage());
+                                                continue;
+                                        }
+                                        testVector.recordMergedPolicy(mergedPolicy);
+
+                                        testVector.recordMetadata(metadata);
+
+                                        try {
+                                                JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
+                                                testVector.recordResolvedMetadata(resolvedMetadata);
+                                        } catch (PolicyViolationException e) {
+                                                testVector.testRecordInvalidMetadataError(e.getMessage());
+                                        }
+                                }
+                        }
+
+                        if (ARRAY_PARAM.contains(operatorName_1) && ARRAY_PARAM.contains(operatorName_2)) {
+
+                                for (int[] comboNumJSONArrayItems: new Combinations(3, 2)) {
+
+                                        for (List<String> metadataParam: Arrays.asList(
+                                                Collections.singletonList("authorization_code"),
+                                                Collections.singletonList("password"),
+                                                Arrays.asList("authorization_code", "refresh_token"),
+                                                Arrays.asList("authorization_code", "password"),
+                                                Collections.<String>emptyList(),
+                                                null)) {
+
+                                                assert 2 == comboNumJSONArrayItems.length;
+
+                                                for (List<Boolean> essentialCombo: Lists.cartesianProduct(Arrays.asList(true, false), Arrays.asList(true, false))) {
 
                                                         TestVector testVector = output.createTestVector(testNumber++);
-                                                        testVector.recordCombination(operatorNames.get(n), operatorNames.get(k), false);
+                                                        testVector.recordCombination(operatorName_1, operatorName_2, essentialCombo.get(0) || essentialCombo.get(1));
 
-                                                        MetadataPolicy taPolicy = composeValueNullPolicy();
-                                                        MetadataPolicy intPolicy = composePolicy_stringNullableMetadataParameter(operator_2);
+                                                        MetadataPolicy taPolicy = composePolicy_jsonArrayMetadataParameter(operatorName_1, comboNumJSONArrayItems[0], essentialCombo.get(0));
+                                                        MetadataPolicy intPolicy = composePolicy_jsonArrayMetadataParameter(operatorName_2, comboNumJSONArrayItems[1], essentialCombo.get(1));
 
                                                         testVector.recordTrustAnchorPolicy(taPolicy);
                                                         testVector.recordIntermediatePolicy(intPolicy);
 
                                                         JSONObject metadata = new JSONObject();
                                                         if (metadataParam != null) {
-                                                                metadata.put("logo_uri", metadataParam);
+                                                                metadata.put("grant_types", metadataParam);
                                                         }
 
                                                         MetadataPolicy mergedPolicy;
@@ -354,8 +410,8 @@ public class MetadataPolicyCombinationsTestGenerator {
                                                                 testVector.testRecordInvalidPolicyError(e.getMessage());
                                                                 continue;
                                                         }
-                                                        testVector.recordMergedPolicy(mergedPolicy);
 
+                                                        testVector.recordMergedPolicy(mergedPolicy);
                                                         testVector.recordMetadata(metadata);
 
                                                         try {
@@ -366,103 +422,50 @@ public class MetadataPolicyCombinationsTestGenerator {
                                                         }
                                                 }
                                         }
+                                }
+                        }
 
-                                        if (ARRAY_PARAM.contains(operatorName_1) && ARRAY_PARAM.contains(operatorName_2)) {
+                        if (BOOLEAN_PARAM.contains(operatorName_1) && BOOLEAN_PARAM.contains(operatorName_2)) {
 
-                                                for (int[] comboNumJSONArrayItems: new Combinations(3, 2)) {
+                                for (int[] comboNumJSONArrayItems: new Combinations(3, 2)) {
 
-                                                        for (List<String> metadataParam: Arrays.asList(
-                                                                        Collections.singletonList("authorization_code"),
-                                                                        Collections.singletonList("password"),
-                                                                        Arrays.asList("authorization_code", "refresh_token"),
-                                                                        Arrays.asList("authorization_code", "password"),
-                                                                        Collections.<String>emptyList(),
-                                                                        null)) {
+                                        for (Boolean metadataParam: Arrays.asList(true, false)) {
 
-                                                                assert 2 == comboNumJSONArrayItems.length;
+                                                assert 2 == comboNumJSONArrayItems.length;
 
-                                                                for (boolean[] essential: Arrays.asList(new boolean[]{false, false}, new boolean[]{true, false}, new boolean[]{false, true},  new boolean[]{true, true})) {
+                                                for (List<Boolean> essentialCombo: Lists.cartesianProduct(Arrays.asList(true, false), Arrays.asList(true, false))) {
 
-                                                                        TestVector testVector = output.createTestVector(testNumber++);
-                                                                        testVector.recordCombination(operatorNames.get(n), operatorNames.get(k), essential[0] || essential[1] );
+                                                        TestVector testVector = output.createTestVector(testNumber++);
+                                                        testVector.recordCombination(operatorName_1, operatorName_2, essentialCombo.get(0) || essentialCombo.get(1));
 
-                                                                        MetadataPolicy taPolicy = composePolicy_jsonArrayMetadataParameter(operatorName_1, comboNumJSONArrayItems[0], essential[0]);
-                                                                        MetadataPolicy intPolicy = composePolicy_jsonArrayMetadataParameter(operatorName_2, comboNumJSONArrayItems[1], essential[1]);
+                                                        MetadataPolicy taPolicy = composePolicy_booleanMetadataParameter(operatorName_1, essentialCombo.get(0));
+                                                        MetadataPolicy intPolicy = composePolicy_booleanMetadataParameter(operatorName_1, essentialCombo.get(1));
 
-                                                                        testVector.recordTrustAnchorPolicy(taPolicy);
-                                                                        testVector.recordIntermediatePolicy(intPolicy);
+                                                        testVector.recordTrustAnchorPolicy(taPolicy);
+                                                        testVector.recordIntermediatePolicy(intPolicy);
 
-                                                                        JSONObject metadata = new JSONObject();
-                                                                        if (metadataParam != null) {
-                                                                                metadata.put("grant_types", metadataParam);
-                                                                        }
+                                                        JSONObject metadata = new JSONObject();
+                                                        metadata.put("require_auth_time", metadataParam);
 
-                                                                        MetadataPolicy mergedPolicy;
-                                                                        try {
-                                                                                mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
-                                                                        } catch (PolicyViolationException e) {
-                                                                                testVector.recordMetadata(metadata); // always  output
-                                                                                testVector.testRecordInvalidPolicyError(e.getMessage());
-                                                                                continue;
-                                                                        }
-
-                                                                        testVector.recordMergedPolicy(mergedPolicy);
-                                                                        testVector.recordMetadata(metadata);
-
-                                                                        try {
-                                                                                JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
-                                                                                testVector.recordResolvedMetadata(resolvedMetadata);
-                                                                        } catch (PolicyViolationException e) {
-                                                                                testVector.testRecordInvalidMetadataError(e.getMessage());
-                                                                        }
-                                                                }
+                                                        MetadataPolicy mergedPolicy;
+                                                        try {
+                                                                mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
+                                                        } catch (
+                                                                PolicyViolationException e) {
+                                                                testVector.recordMetadata(metadata); // always  output
+                                                                testVector.testRecordInvalidPolicyError(e.getMessage());
+                                                                continue;
                                                         }
-                                                }
-                                        }
 
-                                        if (BOOLEAN_PARAM.contains(operatorName_1) && BOOLEAN_PARAM.contains(operatorName_2)) {
+                                                        testVector.recordMergedPolicy(mergedPolicy);
+                                                        testVector.recordMetadata(metadata);
 
-                                                for (int[] comboNumJSONArrayItems: new Combinations(3, 2)) {
-
-                                                        for (Boolean metadataParam: Arrays.asList(true, false)) {
-
-                                                                assert 2 == comboNumJSONArrayItems.length;
-
-                                                                for (boolean[] operatorValue: Arrays.asList(new boolean[]{false, false}, new boolean[]{true, false}, new boolean[]{false, true},  new boolean[]{true, true})) {
-
-                                                                        TestVector testVector = output.createTestVector(testNumber++);
-                                                                        testVector.recordCombination(operatorNames.get(n), operatorNames.get(k), false);
-
-                                                                        MetadataPolicy taPolicy = composePolicy_booleanMetadataParameter(operatorName_1, operatorValue[0]);
-                                                                        MetadataPolicy intPolicy = composePolicy_booleanMetadataParameter(operatorName_1, operatorValue[1]);
-
-                                                                        testVector.recordTrustAnchorPolicy(taPolicy);
-                                                                        testVector.recordIntermediatePolicy(intPolicy);
-
-                                                                        JSONObject metadata = new JSONObject();
-                                                                        metadata.put("require_auth_time", metadataParam);
-
-                                                                        MetadataPolicy mergedPolicy;
-                                                                        try {
-                                                                                mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
-                                                                        } catch (
-                                                                                PolicyViolationException e) {
-                                                                                testVector.recordMetadata(metadata); // always  output
-                                                                                testVector.testRecordInvalidPolicyError(e.getMessage());
-                                                                                continue;
-                                                                        }
-
-                                                                        testVector.recordMergedPolicy(mergedPolicy);
-                                                                        testVector.recordMetadata(metadata);
-
-                                                                        try {
-                                                                                JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
-                                                                                testVector.recordResolvedMetadata(resolvedMetadata);
-                                                                        } catch (
-                                                                                PolicyViolationException e) {
-                                                                                testVector.testRecordInvalidMetadataError(e.getMessage());
-                                                                        }
-                                                                }
+                                                        try {
+                                                                JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
+                                                                testVector.recordResolvedMetadata(resolvedMetadata);
+                                                        } catch (
+                                                                PolicyViolationException e) {
+                                                                testVector.testRecordInvalidMetadataError(e.getMessage());
                                                         }
                                                 }
                                         }
@@ -478,15 +481,7 @@ public class MetadataPolicyCombinationsTestGenerator {
         @Ignore
         public void testCombinationsClass() {
 
-                Iterator<int[]> it = new Combinations(7, 2).iterator();
+                List<OperatorName> operatorNames = StandardOperators.INSTANCE.processingOrder();
 
-                while (it.hasNext()) {
-
-                        int[] next = it.next();
-                        for (int i: next) {
-                                System.out.print(i + " ");
-                        }
-                        System.out.println();
-                }
         }
 }
