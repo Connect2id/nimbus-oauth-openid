@@ -40,9 +40,7 @@ import java.util.*;
 /**
  * Generates test vectors for metadata policy combination and enforcement.
  * TODO: Cover errors:
- * "The value must be a subset of the values of add"
  * "The value must be non-null when essential is true"
- * "The values of add must be a subset of the values of subset_of"
  */
 public class MetadataPolicyCombinationsTestGenerator {
 
@@ -52,6 +50,7 @@ public class MetadataPolicyCombinationsTestGenerator {
         private static final Set<OperatorName> ARRAY_PARAM = new HashSet<>(
                 Arrays.asList(
                         ValueOperator.NAME,
+                        AddOperator.NAME,
                         DefaultOperator.NAME,
                         SubsetOfOperator.NAME,
                         SupersetOfOperator.NAME
