@@ -29,7 +29,6 @@ import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.math3.util.Combinations;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.File;
@@ -39,8 +38,6 @@ import java.util.*;
 
 /**
  * Generates test vectors for metadata policy combination and enforcement.
- * TODO: Cover errors:
- * "The value must be non-null when essential is true"
  */
 public class MetadataPolicyCombinationsTestGenerator {
 
@@ -147,12 +144,19 @@ public class MetadataPolicyCombinationsTestGenerator {
         private static MetadataPolicy composePolicy_stringNullableMetadataParameter(final Operator operator) {
                 if (operator instanceof JSONArrayConfigurable) {
                         return composePolicy_stringNullableMetadataParameter_jsonArrayConfig_2(operator.getOperatorName());
-                }
-                else if (operator instanceof GenericConfigurable) {
+                } else if (operator instanceof GenericConfigurable) {
                         return composePolicy_stringNullableMetadataParameter_stringConfig(operator.getOperatorName());
                 } else {
                         throw new RuntimeException();
                 }
+        }
+
+        private static MetadataPolicy composeEssentialPolicy_stringNullableMetadataParameter(final boolean essential) {
+                JSONObject policy = new JSONObject();
+                JSONObject paramPolicy = new JSONObject();
+                policy.put("logo_uri", paramPolicy);
+                paramPolicy.put("essential", essential);
+                return parseMetadataPolicy(policy);
         }
 
         private static MetadataPolicy composePolicy_jsonArrayMetadataParameter_0(final OperatorName operatorName, final boolean essential) {
@@ -239,6 +243,14 @@ public class MetadataPolicyCombinationsTestGenerator {
 
                 public void recordCombination(final OperatorName o1, final OperatorName o2, final boolean essential) {
                         List<String> combination = new LinkedList<>(Arrays.asList(o1.getValue(), o2.getValue()));
+                        if (essential) {
+                                combination.add(EssentialOperator.NAME.getValue());
+                        }
+                        o.put("combination", combination);
+                }
+
+                public void recordCombination(final OperatorName o1, final boolean essential) {
+                        List<String> combination = new LinkedList<>(Collections.singletonList(o1.getValue()));
                         if (essential) {
                                 combination.add(EssentialOperator.NAME.getValue());
                         }
@@ -449,9 +461,8 @@ public class MetadataPolicyCombinationsTestGenerator {
                                                         MetadataPolicy mergedPolicy;
                                                         try {
                                                                 mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
-                                                        } catch (
-                                                                PolicyViolationException e) {
-                                                                testVector.recordMetadata(metadata); // always  output
+                                                        } catch (PolicyViolationException e) {
+                                                                testVector.recordMetadata(metadata); // always output
                                                                 testVector.testRecordInvalidPolicyError(e.getMessage());
                                                                 continue;
                                                         }
@@ -462,8 +473,7 @@ public class MetadataPolicyCombinationsTestGenerator {
                                                         try {
                                                                 JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
                                                                 testVector.recordResolvedMetadata(resolvedMetadata);
-                                                        } catch (
-                                                                PolicyViolationException e) {
+                                                        } catch (PolicyViolationException e) {
                                                                 testVector.testRecordInvalidMetadataError(e.getMessage());
                                                         }
                                                 }
@@ -472,15 +482,45 @@ public class MetadataPolicyCombinationsTestGenerator {
                         }
                 }
 
+                for (Boolean essential: Arrays.asList(true, false)) {
+
+                        for (String metadataParam: Arrays.asList("https://example.com/logo.png", "https://images.example.com/logo.jpg", null)) {
+
+                                TestVector testVector = output.createTestVector(testNumber++);
+                                testVector.recordCombination(ValueOperator.NAME, essential);
+
+                                MetadataPolicy taPolicy = composeValueNullPolicy();
+                                MetadataPolicy intPolicy = composeEssentialPolicy_stringNullableMetadataParameter(essential);
+
+                                testVector.recordTrustAnchorPolicy(taPolicy);
+                                testVector.recordIntermediatePolicy(intPolicy);
+
+                                JSONObject metadata = new JSONObject();
+                                if (metadataParam != null) {
+                                        metadata.put("logo_uri", metadataParam);
+                                }
+
+                                MetadataPolicy mergedPolicy;
+                                try {
+                                        mergedPolicy = taPolicy.mergeSubordinate(intPolicy);
+                                } catch (PolicyViolationException e) {
+                                        testVector.recordMetadata(metadata); // always  output
+                                        testVector.testRecordInvalidPolicyError(e.getMessage());
+                                        continue;
+                                }
+                                testVector.recordMergedPolicy(mergedPolicy);
+
+                                testVector.recordMetadata(metadata);
+
+                                try {
+                                        JSONObject resolvedMetadata = mergedPolicy.apply(metadata);
+                                        testVector.recordResolvedMetadata(resolvedMetadata);
+                                } catch (PolicyViolationException e) {
+                                        testVector.testRecordInvalidMetadataError(e.getMessage());
+                                }
+                        }
+                }
+
                 output.write();
-        }
-
-
-        @Test
-        @Ignore
-        public void testCombinationsClass() {
-
-                List<OperatorName> operatorNames = StandardOperators.INSTANCE.processingOrder();
-
         }
 }
