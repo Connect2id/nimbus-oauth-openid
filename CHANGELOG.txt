@@ -2101,3 +2101,9 @@ version 9.43.4 (2024-03-04)
     * Updates optional BouncyCastle to 1.77.
     * Updates optional Apache Santuario XMLSec to 2.3.4
     * Updates optional com.google.guava:guava:32.0.1-jre
+
+version 9.43.5 (2025-02-12)
+    * Updates JSON Smart to 2.5.2 (release addresses CVE 2024-57699) (iss
+      #494).
+    * Updates optional Tink to 1.16.0.
+    * Updates optional BouncyCastle to 1.79.
