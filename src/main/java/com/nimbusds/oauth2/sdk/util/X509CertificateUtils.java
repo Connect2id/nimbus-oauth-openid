@@ -51,7 +51,7 @@ public final class X509CertificateUtils {
 	 *
 	 * @param cert The X.509 certificate. Must not be {@code null}.
 	 *
-	 * @return {@code true} if the issuer DN and and subject DN match, else
+	 * @return {@code true} if the issuer DN and subject DN match, else
 	 *         {@code false}.
 	 */
 	public static boolean hasMatchingIssuerAndSubject(final X509Certificate cert) {

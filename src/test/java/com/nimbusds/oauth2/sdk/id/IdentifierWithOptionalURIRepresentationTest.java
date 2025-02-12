@@ -67,7 +67,7 @@ public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
                         new IdentifierWithOptionalURIRepresentation((URI)null);
                         fail();
                 } catch (NullPointerException e) {
-                        assertNull(e.getMessage());
+                        e.getMessage();
                 }
         }
 

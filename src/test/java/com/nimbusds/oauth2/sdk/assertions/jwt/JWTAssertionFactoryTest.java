@@ -137,6 +137,7 @@ public class JWTAssertionFactoryTest extends TestCase {
 		ECKey ecJWK = new ECKeyGenerator(Curve.SECP256K1)
 			.keyUse(KeyUse.SIGNATURE)
 			.keyID("1")
+			.provider(BouncyCastleProviderSingleton.getInstance())
 			.generate();
 		
 		JWTAssertionDetails details = new JWTAssertionDetails(
@@ -157,8 +158,10 @@ public class JWTAssertionFactoryTest extends TestCase {
 		assertEquals(1, jwt.getHeader().getIncludedParams().size());
 		
 		assertEquals(details.toJWTClaimsSet(), jwt.getJWTClaimsSet());
-		
-		assertTrue(jwt.verify(new ECDSAVerifier(ecJWK.toECPublicKey())));
+
+		ECDSAVerifier verifier = new ECDSAVerifier(ecJWK.toECPublicKey());
+		verifier.getJCAContext().setProvider(BouncyCastleProviderSingleton.getInstance());
+		assertTrue(jwt.verify(verifier));
 	}
 	
 	
@@ -171,6 +174,7 @@ public class JWTAssertionFactoryTest extends TestCase {
 		ECKey ecJWK = new ECKeyGenerator(Curve.SECP256K1)
 			.keyUse(KeyUse.SIGNATURE)
 			.keyID("1")
+			.provider(BouncyCastleProviderSingleton.getInstance())
 			.generate();
 		
 		JWTAssertionDetails details = new JWTAssertionDetails(

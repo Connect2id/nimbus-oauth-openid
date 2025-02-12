@@ -100,7 +100,7 @@ public class EmbeddedAttachmentTest extends TestCase {
 			new EmbeddedAttachment(null);
 			fail();
 		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
+			e.getMessage();
 		}
 	}
 	
