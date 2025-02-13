@@ -302,6 +302,48 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
+	public void testApply_subsetOf_mergeResultsInEmptyIntersection() throws Exception {
+
+		String federationRpPolicyJSON =
+			"{" +
+			"   \"grant_types\": {" +
+			"    \"subset_of\": [\"authorization_code\", \"refresh_token\"]" +
+			"  }" +
+			"}";
+
+		String orgRpPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"      \"subset_of\": [\"password\"]" +
+			"    }" +
+			"}";
+
+		String mergedPolicyJSON =
+			"{" +
+			"    \"grant_types\": {" +
+			"      \"subset_of\": []" +
+			"    }" +
+			"}";
+
+		MetadataPolicy federationRpPolicy = MetadataPolicy.parse(federationRpPolicyJSON, null);
+		assertEquals(JSONObjectUtils.parse(federationRpPolicyJSON), federationRpPolicy.toJSONObject());
+
+		MetadataPolicy orgRpPolicy = MetadataPolicy.parse(orgRpPolicyJSON, null);
+		assertEquals(JSONObjectUtils.parse(orgRpPolicyJSON), orgRpPolicy.toJSONObject());
+
+		MetadataPolicy mergedPolicy = federationRpPolicy.mergeSubordinate(orgRpPolicy);
+		assertEquals(JSONObjectUtils.parse(mergedPolicyJSON), mergedPolicy.toJSONObject());
+
+		String rpMetadataJSON =
+			"{" +
+			"  \"grant_types\": [\"authorization_code\"]" +
+			"}";
+		JSONObject rpMetadata = JSONObjectUtils.parse(rpMetadataJSON);
+
+		assertEquals("{\"grant_types\":[]}", mergedPolicy.apply(rpMetadata).toJSONString());
+	}
+
+
 	public void testApply_subsetOf_resultsInEmptyIntersection() throws Exception {
 
 		String federationRpPolicyJSON =

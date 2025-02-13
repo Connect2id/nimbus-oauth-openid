@@ -302,7 +302,8 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 	
 	
-	public void testMerge_noIntersection() {
+	public void testMerge_emptyIntersection()
+		throws PolicyViolationException {
 		
 		List<String> config_1 = Arrays.asList("openid", "eduperson", "phone");
 		List<String> config_2 = Arrays.asList("email", "address");
@@ -312,11 +313,8 @@ public class SubsetOfOperatorTest extends TestCase {
 		SubsetOfOperator o2 = new SubsetOfOperator();
 		o2.configure(config_2);
 
-		try {
-			o1.mergeSubordinate(o2);
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
-		}
+		SubsetOfOperator merged = (SubsetOfOperator) o1.mergeSubordinate(o2);
+
+		assertEquals(Collections.emptyList(), merged.getConfiguredJSONArray());
 	}
 }

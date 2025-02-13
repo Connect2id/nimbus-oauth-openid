@@ -18,6 +18,7 @@
 package com.nimbusds.openid.connect.sdk.federation.policy.metadata;
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.federation.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.Operator;
 import com.nimbusds.openid.connect.sdk.federation.policy.metadata.operators.OperatorName;
@@ -88,12 +89,17 @@ public class MetadataPolicyProcessingTest extends TestCase {
                 MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, crit);
                 MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, crit);
 
-                try {
-                        federationPolicy.mergeSubordinate(orgPolicy);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
-                }
+                MetadataPolicy mergedPolicy = federationPolicy.mergeSubordinate(orgPolicy);
+
+                String mergedPolicyJSON =
+                        "{" +
+                                "  \"grant_types\": {" +
+                                "    \"default\": [\"code\", \"refresh_token\"]," +
+                                "    \"subset_of\": []" +
+                                "  }" +
+                                "}";
+
+                assertEquals(JSONObjectUtils.parse(mergedPolicyJSON), mergedPolicy.toJSONObject());
         }
 
 
@@ -136,11 +142,16 @@ public class MetadataPolicyProcessingTest extends TestCase {
                 MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, crit, rolandOrder);
                 MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, crit, rolandOrder);
 
-                try {
-                        federationPolicy.mergeSubordinate(orgPolicy);
-                        fail();
-                } catch (PolicyViolationException e) {
-                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
-                }
+                MetadataPolicy mergedPolicy = federationPolicy.mergeSubordinate(orgPolicy);
+
+                String mergedPolicyJSON =
+                        "{" +
+                        "  \"grant_types\": {" +
+                        "    \"default\": [\"code\", \"refresh_token\"]," +
+                        "    \"subset_of\": []" +
+                        "  }" +
+                        "}";
+
+                assertEquals(JSONObjectUtils.parse(mergedPolicyJSON), mergedPolicy.toJSONObject());
         }
 }

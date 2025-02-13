@@ -98,11 +98,6 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		// intersect
 		Set<Object> intersection = new LinkedHashSet<>(getConfiguredJSONArray());
 		intersection.retainAll(otherTyped.getConfiguredJSONArray());
-
-		if (intersection.isEmpty()) {
-			throw new PolicyViolationException("Subordinate subset_of operator merge resulted in empty intersection");
-		}
-		
 		return SubsetOfOperator.create(new LinkedList<>(intersection));
 	}
 	
