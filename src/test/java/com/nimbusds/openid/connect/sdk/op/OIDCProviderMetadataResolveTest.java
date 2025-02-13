@@ -18,13 +18,20 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
+import static net.jadler.Jadler.closeJadler;
+import static net.jadler.Jadler.initJadler;
+import static net.jadler.Jadler.onRequest;
+import static net.jadler.Jadler.port;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
+
 import java.io.IOException;
 import java.net.URI;
 import java.util.Collections;
 
-import static net.jadler.Jadler.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import com.nimbusds.oauth2.sdk.GeneralException;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -32,10 +39,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.SubjectType;
+
 import net.minidev.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 
 
 public class OIDCProviderMetadataResolveTest {
@@ -240,5 +245,28 @@ public class OIDCProviderMetadataResolveTest {
 			assertEquals("The returned issuer doesn't match the expected: http://localhost/abcdef", e.getMessage());
 		}
 	}
+
+    @Test
+    public void testIssuerWithExternalIssuer() throws Exception {
+
+        Issuer issuer = new Issuer("http://localhost:" + port());
+        Issuer metaDataIssuer = new Issuer("http://localhost/abcdef");
+
+        OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("http://localhost/abcdef"),
+                Collections.singletonList(SubjectType.PAIRWISE),
+                URI.create("http://localhost:" + port() + "/jwks.json"));
+        metadata.applyDefaults();
+
+        onRequest().havingMethodEqualTo("GET").havingPathEqualTo("/.well-known/openid-configuration").respond()
+                .withStatus(200).withContentType("application/json").withBody(metadata.toJSONObject().toJSONString());
+
+        try {
+            OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer, metaDataIssuer);
+            assertEquals(metaDataIssuer, result.getIssuer());
+        } catch (GeneralException e) {
+            fail("Should not raise exception: " + e.getLocalizedMessage());
+        }
+    }
+
 }
 
