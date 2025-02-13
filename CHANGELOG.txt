@@ -2107,3 +2107,11 @@ version 9.43.5 (2025-02-12)
       #494).
     * Updates optional Tink to 1.16.0.
     * Updates optional BouncyCastle to 1.79.
+
+version 9.43.6 (2025-02-13)
+    * Backports JSONUtils JSONParser.LIMIT_JSON_DEPTH config to prevent parsing
+      of JSON with excessive object nesting, to address CVE 2024-57699 in the
+      JSON Smart library (iss #494).
+    * The ParseException message JSONUtils.parseJSON and parseJSONKeepingOrder
+      on invalid JSON is changed to a simple "Invalid JSON", and will no longer
+      concatenate the message of the causing exception.
