@@ -2295,3 +2295,11 @@ version 10.15.1 (2025-02-13)
     * Updates optional Apache Santuario to 2.3.4.
     * Updates optional Apache Commons Codec to 1.17.2.
     * Updates optional Guava to 33.4.0-jre.
+
+version 10.15.2 (2025-02-13)
+    * Backports JSONUtils JSONParser.LIMIT_JSON_DEPTH config to prevent parsing
+      of JSON with excessive object nesting, to address CVE 2024-57699 in the
+      JSON Smart library (iss #494).
+    * The ParseException message JSONUtils.parseJSON and parseJSONKeepingOrder
+      on invalid JSON is changed to a simple "Invalid JSON", and will no longer
+      concatenate the message of the causing exception.
