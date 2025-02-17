@@ -57,8 +57,10 @@ public class CIBARequestTest extends TestCase {
 	private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken("iexi7ahziT1eiCei2eengei6lai3meeg");
 	
 	private static final List<ACR> ACR_VALUES = Collections.singletonList(new ACR("0"));
-	
+
 	private static final String LOGIN_HINT_TOKEN_STRING = "jue7zi8Fah6siem2Eengail1ue1chu9k";
+
+	private static final LoginHintToken LOGIN_HINT_TOKEN = new LoginHintToken(LOGIN_HINT_TOKEN_STRING);
 	
 	private static final SignedJWT ID_TOKEN;
 	
@@ -189,7 +191,7 @@ public class CIBARequestTest extends TestCase {
 	}
 	
 
-	public void testConstructor_allSet() throws MalformedURLException, ParseException {
+	public void testConstructor_deprecated_allSet() throws MalformedURLException, ParseException {
 		
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
 			CIBARequest request = new CIBARequest(
@@ -218,8 +220,10 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(ACR_VALUES, request.getACRValues());
 			assertEquals(hintBy, request.getHintType());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
@@ -261,8 +265,10 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
 			assertEquals(ACR_VALUES, request.getACRValues());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
@@ -295,9 +301,121 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(params.size(), jwtClaimsSet.getClaims().size());
 		}
 	}
+
+
+	public void testConstructor_allSet() throws MalformedURLException, ParseException {
+
+		for (CIBAHintType hintBy: CIBAHintType.values()) {
+			CIBARequest request = new CIBARequest(
+				ENDPOINT_URI,
+				CLIENT_AUTH,
+				SCOPE,
+				CLIENT_NOTIFICATION_TOKEN,
+				ACR_VALUES,
+				CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy) ? LOGIN_HINT_TOKEN : null,
+				CIBAHintType.ID_TOKEN_HINT.equals(hintBy) ? ID_TOKEN : null,
+				CIBAHintType.LOGIN_HINT.equals(hintBy) ? LOGIN_HINT : null,
+				BINDING_MESSAGE,
+				USER_CODE,
+				REQUESTED_EXPIRY,
+				CLAIMS,
+				CLAIMS_LOCALES,
+				PURPOSE,
+				RESOURCES,
+				CUSTOM_PARAMS
+			);
+
+			assertEquals(ENDPOINT_URI, request.getEndpointURI());
+			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
+			assertEquals(SCOPE, request.getScope());
+			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
+			assertEquals(ACR_VALUES, request.getACRValues());
+			assertEquals(hintBy, request.getHintType());
+			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
+				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
+			} else {
+				assertNull(request.getLoginHintToken());
+				assertNull(request.getLoginHintTokenString());
+			}
+			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
+				assertEquals(ID_TOKEN, request.getIDTokenHint());
+			} else {
+				assertNull(request.getIDTokenHint());
+			}
+			if (CIBAHintType.LOGIN_HINT.equals(hintBy)) {
+				assertEquals(LOGIN_HINT, request.getLoginHint());
+			} else {
+				assertNull(request.getLoginHint());
+			}
+			assertEquals(BINDING_MESSAGE, request.getBindingMessage());
+			assertEquals(USER_CODE, request.getUserCode());
+			assertEquals(REQUESTED_EXPIRY, request.getRequestedExpiry());
+			assertEquals(CLAIMS, request.getOIDCClaims());
+			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
+			assertEquals(PURPOSE, request.getPurpose());
+			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
+			assertFalse(request.isSigned());
+			assertNull(request.getRequestJWT());
+
+			HTTPRequest httpRequest = request.toHTTPRequest();
+			assertEquals(ENDPOINT_URI.toURL(), httpRequest.getURL());
+			assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+			assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
+
+			assertEquals(((ClientSecretBasic) CLIENT_AUTH).toHTTPAuthorizationHeader(), ClientSecretBasic.parse(httpRequest).toHTTPAuthorizationHeader());
+
+			assertEquals(2, httpRequest.getHeaderMap().size());
+
+			assertEquals(request.toParameters(), httpRequest.getQueryParameters());
+
+			request = CIBARequest.parse(httpRequest);
+
+			assertEquals(ENDPOINT_URI, request.getEndpointURI());
+			assertEquals(((ClientSecretBasic) CLIENT_AUTH).toHTTPAuthorizationHeader(), ((ClientSecretBasic) request.getClientAuthentication()).toHTTPAuthorizationHeader());
+			assertEquals(SCOPE, request.getScope());
+			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
+			assertEquals(ACR_VALUES, request.getACRValues());
+			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
+				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
+			} else {
+				assertNull(request.getLoginHintToken());
+				assertNull(request.getLoginHintTokenString());
+			}
+			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
+				assertEquals(ID_TOKEN.serialize(), request.getIDTokenHint().getParsedString());
+			}
+			if (CIBAHintType.LOGIN_HINT.equals(hintBy)) {
+				assertEquals(LOGIN_HINT, request.getLoginHint());
+			} else {
+				assertNull(request.getLoginHint());
+			}
+			assertEquals(BINDING_MESSAGE, request.getBindingMessage());
+			assertEquals(USER_CODE, request.getUserCode());
+			assertEquals(REQUESTED_EXPIRY, request.getRequestedExpiry());
+			assertEquals(CLAIMS.toJSONObject(), request.getOIDCClaims().toJSONObject());
+			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
+			assertEquals(PURPOSE, request.getPurpose());
+			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
+			assertFalse(request.isSigned());
+			assertNull(request.getRequestJWT());
+
+			JWTClaimsSet jwtClaimsSet = request.toJWTClaimsSet();
+			Map<String, List<String>> params = request.toParameters();
+			for (Map.Entry<String, Object> en : jwtClaimsSet.getClaims().entrySet()) {
+				if (en.getKey().equals("resource")) {
+					assertEquals(en.getValue(), params.get(en.getKey()));
+				} else {
+					assertEquals(Collections.singletonList((String) en.getValue()), params.get(en.getKey()));
+				}
+			}
+			assertEquals(params.size(), jwtClaimsSet.getClaims().size());
+		}
+	}
 	
 	
-	public void testBuilders() {
+	public void testBuilders_deprecatedLoginHintTokenString() {
 		
 		// Regular
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
@@ -325,8 +443,10 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(ACR_VALUES, request.getACRValues());
 			assertEquals(hintBy, request.getHintType());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
@@ -358,8 +478,100 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
 			assertEquals(ACR_VALUES, request.getACRValues());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
+				assertNull(request.getLoginHintTokenString());
+			}
+			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
+				assertEquals(ID_TOKEN, request.getIDTokenHint());
+			} else {
+				assertNull(request.getIDTokenHint());
+			}
+			if (CIBAHintType.LOGIN_HINT.equals(hintBy)) {
+				assertEquals(LOGIN_HINT, request.getLoginHint());
+			} else {
+				assertNull(request.getLoginHint());
+			}
+			assertEquals(BINDING_MESSAGE, request.getBindingMessage());
+			assertEquals(USER_CODE, request.getUserCode());
+			assertEquals(REQUESTED_EXPIRY, request.getRequestedExpiry());
+			assertEquals(CLAIMS, request.getOIDCClaims());
+			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
+			assertEquals(PURPOSE, request.getPurpose());
+			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
+		}
+	}
+
+
+	public void testBuilders() {
+
+		// Regular
+		for (CIBAHintType hintBy: CIBAHintType.values()) {
+			CIBARequest request = new CIBARequest.Builder(CLIENT_AUTH, SCOPE)
+				.endpointURI(ENDPOINT_URI)
+				.clientNotificationToken(CLIENT_NOTIFICATION_TOKEN)
+				.acrValues(ACR_VALUES)
+				.loginHintToken(CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy) ? LOGIN_HINT_TOKEN : null)
+				.idTokenHint(CIBAHintType.ID_TOKEN_HINT.equals(hintBy) ? ID_TOKEN : null)
+				.loginHint(CIBAHintType.LOGIN_HINT.equals(hintBy) ? LOGIN_HINT : null)
+				.bindingMessage(BINDING_MESSAGE)
+				.userCode(USER_CODE)
+				.requestedExpiry(REQUESTED_EXPIRY)
+				.claims(CLAIMS)
+				.claimsLocales(CLAIMS_LOCALES)
+				.purpose(PURPOSE)
+				.resource(RESOURCES.get(0))
+				.customParameter("custom-xyz", "abc")
+				.build();
+
+			assertEquals(ENDPOINT_URI, request.getEndpointURI());
+			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
+			assertEquals(SCOPE, request.getScope());
+			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
+			assertEquals(ACR_VALUES, request.getACRValues());
+			assertEquals(hintBy, request.getHintType());
+			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
+				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
+			} else {
+				assertNull(request.getLoginHintToken());
+				assertNull(request.getLoginHintTokenString());
+			}
+			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
+				assertEquals(ID_TOKEN, request.getIDTokenHint());
+			} else {
+				assertNull(request.getIDTokenHint());
+			}
+			if (CIBAHintType.LOGIN_HINT.equals(hintBy)) {
+				assertEquals(LOGIN_HINT, request.getLoginHint());
+			} else {
+				assertNull(request.getLoginHint());
+			}
+			assertEquals(BINDING_MESSAGE, request.getBindingMessage());
+			assertEquals(USER_CODE, request.getUserCode());
+			assertEquals(REQUESTED_EXPIRY, request.getRequestedExpiry());
+			assertEquals(CLAIMS, request.getOIDCClaims());
+			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
+			assertEquals(PURPOSE, request.getPurpose());
+			assertEquals(Collections.singletonList(RESOURCES.get(0)), request.getResources());
+			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
+
+			// Copy
+			request = new CIBARequest.Builder(request)
+				.build();
+
+			assertEquals(ENDPOINT_URI, request.getEndpointURI());
+			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
+			assertEquals(SCOPE, request.getScope());
+			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
+			assertEquals(ACR_VALUES, request.getACRValues());
+			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
+				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
+			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {

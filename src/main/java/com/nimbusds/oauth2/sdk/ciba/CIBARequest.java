@@ -18,11 +18,6 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import java.net.URI;
-import java.util.*;
-
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jwt.JWT;
@@ -44,6 +39,10 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.*;
 import com.nimbusds.openid.connect.sdk.OIDCClaimsRequest;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
+import net.jcip.annotations.Immutable;
+
+import java.net.URI;
+import java.util.*;
 
 
 /**
@@ -144,7 +143,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * A token containing information identifying the end-user for whom
 	 * authentication is being requested (optional).
 	 */
-	private final String loginHintTokenString;
+	private final LoginHintToken loginHintToken;
 	
 	
 	/**
@@ -155,8 +154,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	
 	
 	/**
-	 * Login hint (email address, phone number, etc) about the end-user for
-	 * whom authentication is being requested (optional).
+	 * Login hint (email address, phone number, etc.) about the end-user
+	 * for whom authentication is being requested (optional).
 	 */
 	private final String loginHint;
 	
@@ -261,7 +260,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * A token containing information identifying the end-user for
 		 * whom authentication is being requested (optional).
 		 */
-		private String loginHintTokenString;
+		private LoginHintToken loginHintToken;
 		
 		
 		/**
@@ -273,7 +272,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * Identity hint (email address, phone number, etc) about the
+		 * Identity hint (email address, phone number, etc.) about the
 		 * end-user for whom authentication is being requested
 		 * (optional).
 		 */
@@ -281,14 +280,14 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * Human readable binding message for the display at the
+		 * Human-readable binding message for the display at the
 		 * consumption and authentication devices (optional).
 		 */
 		private String bindingMessage;
 		
 		
 		/**
-		 * User secret code (password, PIN, etc) to authorise the CIBA
+		 * User secret code (password, PIN, etc.) to authorise the CIBA
 		 * request with the authentication device (optional).
 		 */
 		private Secret userCode;
@@ -397,7 +396,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			scope = request.getScope();
 			clientNotificationToken = request.getClientNotificationToken();
 			acrValues = request.getACRValues();
-			loginHintTokenString = request.getLoginHintTokenString();
+			loginHintToken = request.getLoginHintToken();
 			idTokenHint = request.getIDTokenHint();
 			loginHint = request.getLoginHint();
 			bindingMessage = request.getBindingMessage();
@@ -445,17 +444,40 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
+		 * Sets the login hint token, containing information
+		 * identifying the end-user for whom authentication is being
+		 * requested. Corresponds to the {@code login_hint_token}
+		 * parameter.
+		 *
+		 * @param loginHintToken The login hint token, {@code null} if
+		 *                       not specified.
+		 *
+		 * @return This builder.
+		 */
+		public Builder loginHintToken(final LoginHintToken loginHintToken) {
+			this.loginHintToken = loginHintToken;
+			return this;
+		}
+
+
+		/**
 		 * Sets the login hint token string, containing information
-		 * identifying the end-user for whom authentication is being requested.
-		 * Corresponds to the {@code login_hint_token} parameter.
+		 * identifying the end-user for whom authentication is being
+		 * requested. Corresponds to the {@code login_hint_token}
+		 * parameter.
 		 *
 		 * @param loginHintTokenString The login hint token string,
 		 *                             {@code null} if not specified.
 		 *
 		 * @return This builder.
 		 */
+		@Deprecated
 		public Builder loginHintTokenString(final String loginHintTokenString) {
-			this.loginHintTokenString = loginHintTokenString;
+			if (loginHintTokenString != null) {
+				this.loginHintToken = new LoginHintToken(loginHintTokenString);
+			} else {
+				this.loginHintToken = null;
+			}
 			return this;
 		}
 		
@@ -477,7 +499,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * Sets the login hint (email address, phone number, etc),
+		 * Sets the login hint (email address, phone number, etc.),
 		 * about the end-user for whom authentication is being
 		 * requested. Corresponds to the {@code login_hint} parameter.
 		 *
@@ -493,7 +515,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * Sets the human readable binding message for the display at
+		 * Sets the human-readable binding message for the display at
 		 * the consumption and authentication devices. Corresponds to
 		 * the {@code binding_message} parameter.
 		 *
@@ -683,7 +705,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 					scope,
 					clientNotificationToken,
 					acrValues,
-					loginHintTokenString,
+					loginHintToken,
 					idTokenHint,
 					loginHint,
 					bindingMessage,
@@ -848,6 +870,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @param customParams            Custom parameters, empty or
 	 *                                {@code null} if not specified.
 	 */
+	@Deprecated
 	public CIBARequest(final URI uri,
 			   final ClientAuthentication clientAuth,
 			   final Scope scope,
@@ -865,17 +888,85 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			   final List<URI> resources,
 			   final Map<String, List<String>> customParams) {
 		
+		this(uri, clientAuth, scope, clientNotificationToken, acrValues,
+			loginHintTokenString != null ? new LoginHintToken(loginHintTokenString) : null,
+			idTokenHint,
+			loginHint,
+			bindingMessage, userCode,
+			requestedExpiry,
+			claims, claimsLocales,
+			purpose, resources,
+			customParams);
+	}
+
+
+	/**
+	 * Creates a new CIBA request.
+	 *
+	 * @param uri                     The endpoint URI, {@code null} if not
+	 *                                specified.
+	 * @param clientAuth              The client authentication. Must not
+	 *                                be {@code null}.
+	 * @param scope                   The requested scope. Must not be
+	 *                                empty or {@code null}.
+	 * @param clientNotificationToken The client notification token,
+	 *                                {@code null} if not specified.
+	 * @param acrValues               The requested ACR values,
+	 *                                {@code null} if not specified.
+	 * @param loginHintToken          The login hint token, {@code null} if
+	 *                                not specified.
+	 * @param idTokenHint             The ID Token hint, {@code null} if
+	 *                                not specified.
+	 * @param loginHint               The login hint, {@code null} if not
+	 *                                specified.
+	 * @param bindingMessage          The binding message, {@code null} if
+	 *                                not specified.
+	 * @param userCode                The user code, {@code null} if not
+	 *                                specified.
+	 * @param requestedExpiry         The required expiry (as positive
+	 *                                integer), {@code null} if not
+	 *                                specified.
+	 * @param claims                  The individual claims to be
+	 *                                returned, {@code null} if not
+	 *                                specified.
+	 * @param claimsLocales           The preferred languages and scripts
+	 *                                for claims being returned,
+	 *                                {@code null} if not specified.
+	 * @param purpose                 The transaction specific purpose,
+	 *                                {@code null} if not specified.
+	 * @param resources               The resource URI(s), {@code null} if
+	 *                                not specified.
+	 * @param customParams            Custom parameters, empty or
+	 *                                {@code null} if not specified.
+	 */
+	public CIBARequest(final URI uri,
+			   final ClientAuthentication clientAuth,
+			   final Scope scope,
+			   final BearerAccessToken clientNotificationToken,
+			   final List<ACR> acrValues,
+			   final LoginHintToken loginHintToken,
+			   final JWT idTokenHint,
+			   final String loginHint,
+			   final String bindingMessage,
+			   final Secret userCode,
+			   final Integer requestedExpiry,
+			   final OIDCClaimsRequest claims,
+			   final List<LangTag> claimsLocales,
+			   final String purpose,
+			   final List<URI> resources,
+			   final Map<String, List<String>> customParams) {
+
 		super(uri, clientAuth);
-		
+
 		this.scope = scope;
-		
+
 		if (clientNotificationToken != null && clientNotificationToken.getValue().length() > CLIENT_NOTIFICATION_TOKEN_MAX_LENGTH) {
 			throw new IllegalArgumentException("The client notification token must not exceed " + CLIENT_NOTIFICATION_TOKEN_MAX_LENGTH + " chars");
 		}
 		this.clientNotificationToken = clientNotificationToken;
-		
+
 		this.acrValues = acrValues;
-		
+
 		// https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0-03.html#rfc.section.7.1
 		// As in the CIBA flow the OP does not have an interaction with
 		// the end-user through the consumption device, it is REQUIRED
@@ -883,43 +974,43 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		// specified above in the authentication request, that is
 		// "login_hint_token", "id_token_hint" or "login_hint".
 		int numHints = 0;
-		
-		if (loginHintTokenString != null) numHints++;
-		this.loginHintTokenString = loginHintTokenString;
-		
+
+		if (loginHintToken != null) numHints++;
+		this.loginHintToken = loginHintToken;
+
 		if (idTokenHint != null) numHints++;
 		this.idTokenHint = idTokenHint;
-		
+
 		if (loginHint != null) numHints++;
 		this.loginHint = loginHint;
-		
+
 		if (numHints != 1) {
 			throw new IllegalArgumentException("One user identity hist must be provided (login_hint_token, id_token_hint or login_hint)");
 		}
-		
+
 		this.bindingMessage = bindingMessage;
-		
+
 		this.userCode = userCode;
-		
+
 		if (requestedExpiry != null && requestedExpiry < 1) {
 			throw new IllegalArgumentException("The requested expiry must be a positive integer");
 		}
 		this.requestedExpiry = requestedExpiry;
-		
+
 		this.claims = claims;
-		
+
 		if (claimsLocales != null) {
 			this.claimsLocales = Collections.unmodifiableList(claimsLocales);
 		} else {
 			this.claimsLocales = null;
 		}
-		
+
 		this.purpose = purpose;
-		
+
 		this.resources = ResourceUtils.ensureLegalResourceURIs(resources);
-		
+
 		this.customParams = customParams != null ? customParams : Collections.<String, List<String>>emptyMap();
-		
+
 		signedRequest = null;
 	}
 	
@@ -951,7 +1042,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		scope = null;
 		clientNotificationToken = null;
 		acrValues = null;
-		loginHintTokenString = null;
+		loginHintToken = null;
 		idTokenHint = null;
 		loginHint = null;
 		bindingMessage = null;
@@ -1033,6 +1124,19 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	
 	
 	/**
+	 * Returns the login hint token, containing information identifying the
+	 * end-user for whom authentication is being requested. Corresponds to
+	 * the {@code login_hint_token} parameter.
+	 *
+	 * @return The login hint token, {@code null} if not specified.
+	 */
+	public LoginHintToken getLoginHintToken() {
+		
+		return loginHintToken;
+	}
+
+
+	/**
 	 * Returns the login hint token string, containing information
 	 * identifying the end-user for whom authentication is being requested.
 	 * Corresponds to the {@code login_hint_token} parameter.
@@ -1040,9 +1144,10 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The login hint token string, {@code null} if not
 	 *         specified.
 	 */
+	@Deprecated
 	public String getLoginHintTokenString() {
-		
-		return loginHintTokenString;
+
+		return loginHintToken != null ? loginHintToken.getValue() : null;
 	}
 	
 	
@@ -1380,7 +1485,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			}
 		}
 		
-		String loginHintTokenString = MultivaluedMapUtils.getFirstValue(params, "login_hint_token");
+		v = MultivaluedMapUtils.getFirstValue(params, "login_hint_token");
+		LoginHintToken loginHintToken = null;
+		if (StringUtils.isNotBlank(v)) {
+			loginHintToken = new LoginHintToken(v);
+		}
 		
 		v = MultivaluedMapUtils.getFirstValue(params, "id_token_hint");
 		JWT idTokenHint = null;
@@ -1454,7 +1563,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			return new CIBARequest(
 				uri, clientAuth,
 				scope, clientNotificationToken, acrValues,
-				loginHintTokenString, idTokenHint, loginHint,
+				loginHintToken, idTokenHint, loginHint,
 				bindingMessage, userCode, requestedExpiry,
 				claims, claimsLocales, purpose,
 				resources,

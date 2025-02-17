@@ -2303,3 +2303,8 @@ version 10.15.2 (2025-02-13)
     * The ParseException message JSONUtils.parseJSON and parseJSONKeepingOrder
       on invalid JSON is changed to a simple "Invalid JSON", and will no longer
       concatenate the message of the causing exception.
+
+version 10.16 (2025-02-17)
+    * Adds LoginHintToken class for CIBA.
+    * Adds LoginHintToken support to CIBARequest. Deprecates the String based
+      login_hint_token methods.
