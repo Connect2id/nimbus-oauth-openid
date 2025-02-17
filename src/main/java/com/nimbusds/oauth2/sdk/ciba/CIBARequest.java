@@ -149,7 +149,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * A token containing information identifying the end-user for whom
 	 * authentication is being requested (optional).
 	 */
-	private final String loginHintTokenString;
+	private final LoginHintToken loginHintToken;
 	
 	
 	/**
@@ -160,8 +160,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	
 	
 	/**
-	 * Login hint (email address, phone number, etc) about the end-user for
-	 * whom authentication is being requested (optional).
+	 * Login hint (email address, phone number, etc.) about the end-user
+	 * for whom authentication is being requested (optional).
 	 */
 	private final String loginHint;
 	
@@ -278,7 +278,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * A token containing information identifying the end-user for
 		 * whom authentication is being requested (optional).
 		 */
-		private String loginHintTokenString;
+		private LoginHintToken loginHintToken;
 		
 		
 		/**
@@ -290,7 +290,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * Identity hint (email address, phone number, etc) about the
+		 * Identity hint (email address, phone number, etc.) about the
 		 * end-user for whom authentication is being requested
 		 * (optional).
 		 */
@@ -305,7 +305,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * User secret code (password, PIN, etc) to authorise the CIBA
+		 * User secret code (password, PIN, etc.) to authorise the CIBA
 		 * request with the authentication device (optional).
 		 */
 		private Secret userCode;
@@ -413,7 +413,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			scope = request.getScope();
 			clientNotificationToken = request.getClientNotificationToken();
 			acrValues = request.getACRValues();
-			loginHintTokenString = request.getLoginHintTokenString();
+			loginHintToken = request.getLoginHintToken();
 			idTokenHint = request.getIDTokenHint();
 			loginHint = request.getLoginHint();
 			bindingMessage = request.getBindingMessage();
@@ -463,17 +463,40 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
+		 * Sets the login hint token, containing information
+		 * identifying the end-user for whom authentication is being
+		 * requested. Corresponds to the {@code login_hint_token}
+		 * parameter.
+		 *
+		 * @param loginHintToken The login hint token, {@code null} if
+		 *                       not specified.
+		 *
+		 * @return This builder.
+		 */
+		public Builder loginHintToken(final LoginHintToken loginHintToken) {
+			this.loginHintToken = loginHintToken;
+			return this;
+		}
+
+
+		/**
 		 * Sets the login hint token string, containing information
-		 * identifying the end-user for whom authentication is being requested.
-		 * Corresponds to the {@code login_hint_token} parameter.
+		 * identifying the end-user for whom authentication is being
+		 * requested. Corresponds to the {@code login_hint_token}
+		 * parameter.
 		 *
 		 * @param loginHintTokenString The login hint token string,
 		 *                             {@code null} if not specified.
 		 *
 		 * @return This builder.
 		 */
+		@Deprecated
 		public Builder loginHintTokenString(final String loginHintTokenString) {
-			this.loginHintTokenString = loginHintTokenString;
+			if (loginHintTokenString != null) {
+				this.loginHintToken = new LoginHintToken(loginHintTokenString);
+			} else {
+				this.loginHintToken = null;
+			}
 			return this;
 		}
 		
@@ -495,7 +518,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * Sets the login hint (email address, phone number, etc),
+		 * Sets the login hint (email address, phone number, etc.),
 		 * about the end-user for whom authentication is being
 		 * requested. Corresponds to the {@code login_hint} parameter.
 		 *
@@ -527,7 +550,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		
 		
 		/**
-		 * Gets the user secret code (password, PIN, etc) to authorise
+		 * Gets the user secret code (password, PIN, etc.) to authorise
 		 * the CIBA request with the authentication device. Corresponds
 		 * to the {@code user_code} parameter.
 		 *
@@ -730,7 +753,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 					scope,
 					clientNotificationToken,
 					acrValues,
-					loginHintTokenString,
+					loginHintToken,
 					idTokenHint,
 					loginHint,
 					bindingMessage,
@@ -995,7 +1018,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 
 		this(endpoint, clientAuth,
 			scope, clientNotificationToken, acrValues,
-			loginHintTokenString, idTokenHint, loginHint,
+			loginHintTokenString != null ? new LoginHintToken(loginHintTokenString) : null, idTokenHint, loginHint,
 			bindingMessage, userCode, requestedExpiry,
 			claims, claimsLocales, purpose, authorizationDetails, resources, null,
 			customParams);
@@ -1017,8 +1040,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 *                                {@code null} if not specified.
 	 * @param acrValues               The requested ACR values,
 	 *                                {@code null} if not specified.
-	 * @param loginHintTokenString    The login hint token string,
-	 *                                {@code null} if not specified.
+	 * @param loginHintToken          The login hint token, {@code null} if
+	 *                                not specified.
 	 * @param idTokenHint             The ID Token hint, {@code null} if
 	 *                                not specified.
 	 * @param loginHint               The login hint, {@code null} if not
@@ -1053,7 +1076,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			   final Scope scope,
 			   final BearerAccessToken clientNotificationToken,
 			   final List<ACR> acrValues,
-			   final String loginHintTokenString,
+			   final LoginHintToken loginHintToken,
 			   final JWT idTokenHint,
 			   final String loginHint,
 			   final String bindingMessage,
@@ -1086,8 +1109,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		// "login_hint_token", "id_token_hint" or "login_hint".
 		int numHints = 0;
 
-		if (loginHintTokenString != null) numHints++;
-		this.loginHintTokenString = loginHintTokenString;
+		if (loginHintToken != null) numHints++;
+		this.loginHintToken = loginHintToken;
 
 		if (idTokenHint != null) numHints++;
 		this.idTokenHint = idTokenHint;
@@ -1155,7 +1178,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		scope = null;
 		clientNotificationToken = null;
 		acrValues = null;
-		loginHintTokenString = null;
+		loginHintToken = null;
 		idTokenHint = null;
 		loginHint = null;
 		bindingMessage = null;
@@ -1239,6 +1262,19 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	
 	
 	/**
+	 * Returns the login hint token, containing information identifying the
+	 * end-user for whom authentication is being requested. Corresponds to
+	 * the {@code login_hint_token} parameter.
+	 *
+	 * @return The login hint token, {@code null} if not specified.
+	 */
+	public LoginHintToken getLoginHintToken() {
+		
+		return loginHintToken;
+	}
+
+
+	/**
 	 * Returns the login hint token string, containing information
 	 * identifying the end-user for whom authentication is being requested.
 	 * Corresponds to the {@code login_hint_token} parameter.
@@ -1246,9 +1282,10 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The login hint token string, {@code null} if not
 	 *         specified.
 	 */
+	@Deprecated
 	public String getLoginHintTokenString() {
-		
-		return loginHintTokenString;
+
+		return loginHintToken != null ? loginHintToken.getValue() : null;
 	}
 	
 	
@@ -1292,7 +1329,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	
 	
 	/**
-	 * Returns the user secret code (password, PIN, etc) to authorise the
+	 * Returns the user secret code (password, PIN, etc.) to authorise the
 	 * CIBA request with the authentication device. Corresponds to the
 	 * {@code user_code} parameter.
 	 *
@@ -1461,8 +1498,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		if (getACRValues() != null) {
 			params.put("acr_values", Identifier.toStringList(getACRValues()));
 		}
-		if (getLoginHintTokenString() != null) {
-			params.put("login_hint_token", Collections.singletonList(getLoginHintTokenString()));
+		if (getLoginHintToken() != null) {
+			params.put("login_hint_token", Collections.singletonList(getLoginHintToken().getValue()));
 		}
 		if (getIDTokenHint() != null) {
 			params.put("id_token_hint", Collections.singletonList(getIDTokenHint().serialize()));
@@ -1569,7 +1606,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			throw new ParseException("Missing required client authentication");
 		}
 		
-		Map<String, List<String>> params = httpRequest.getQueryParameters();
+		Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
 		
 		String v;
 		
@@ -1618,7 +1655,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			}
 		}
 		
-		String loginHintTokenString = MultivaluedMapUtils.getFirstValue(params, "login_hint_token");
+		v = MultivaluedMapUtils.getFirstValue(params, "login_hint_token");
+		LoginHintToken loginHintToken = null;
+		if (StringUtils.isNotBlank(v)) {
+			loginHintToken = new LoginHintToken(v);
+		}
 		
 		v = MultivaluedMapUtils.getFirstValue(params, "id_token_hint");
 		JWT idTokenHint = null;
@@ -1708,7 +1749,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			return new CIBARequest(
 				uri, clientAuth,
 				scope, clientNotificationToken, acrValues,
-				loginHintTokenString, idTokenHint, loginHint,
+				loginHintToken, idTokenHint, loginHint,
 				bindingMessage, userCode, requestedExpiry,
 				claims, claimsLocales, purpose, authorizationDetails,
 				resources, requestContext,

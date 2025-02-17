@@ -2553,3 +2553,8 @@ version 11.22.1 (2025-02-09)
 
 version 11.22.2 (2025-02-12)
     * Updates JSON Smart to 2.5.2 (release addresses CVE 2024-57699).
+
+version 11.23 (2025-02-17)
+    * Adds LoginHintToken class for CIBA.
+    * Adds LoginHintToken support to CIBARequest. Deprecates the String based
+      login_hint_token methods.
