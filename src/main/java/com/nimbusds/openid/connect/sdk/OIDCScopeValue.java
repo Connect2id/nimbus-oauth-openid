@@ -163,7 +163,7 @@ public class OIDCScopeValue extends Scope.Value {
 					if (OIDCScopeValue.OPENID.equals(oidcValue)) {
 						continue; // skip
 					}
-					if (oidcValue.equals(value)) {
+					if (oidcValue.equals(value) && oidcValue.getClaimNames() != null) {
 						claimNames.addAll(oidcValue.getClaimNames());
 					}
 				}

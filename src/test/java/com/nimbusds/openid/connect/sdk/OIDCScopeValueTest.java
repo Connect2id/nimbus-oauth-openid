@@ -20,10 +20,12 @@ package com.nimbusds.openid.connect.sdk;
 
 import com.nimbusds.oauth2.sdk.Scope;
 import junit.framework.TestCase;
-
 import net.minidev.json.JSONObject;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 
 /**
@@ -137,5 +139,11 @@ public class OIDCScopeValueTest extends TestCase {
 		Set<String> claims = new HashSet<>(Arrays.asList("email", "email_verified", "geo_lat", "get_long"));
 
 		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read", "geo"), map));
+	}
+
+
+	public void testResolveMethods_openID_offlineScope() {
+
+		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(OIDCScopeValue.OPENID, OIDCScopeValue.OFFLINE_ACCESS)).isEmpty());
 	}
 }
