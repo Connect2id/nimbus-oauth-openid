@@ -2562,3 +2562,4 @@ version 11.23 (2025-02-17)
 version 11.23.1 (2025-02-26)
     * Fixes NPE in OIDCScopeValue.resolveClaimNames(Scope, Map) when the
       OIDCScope.Value specifies null associated claim names (iss #499).
+    * Updates to Nimbus JOSE+JWT 10.0.2
