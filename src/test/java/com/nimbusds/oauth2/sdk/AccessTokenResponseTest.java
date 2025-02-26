@@ -526,4 +526,33 @@ public class AccessTokenResponseTest extends TestCase {
 		assertEquals(TokenTypeURI.ACCESS_TOKEN, bearerAccessToken.getIssuedTokenType());
 		assertNull(bearerAccessToken.getScope());
 	}
+
+
+	// Reproduces the following example, adding a scope parameter
+	// https://datatracker.ietf.org/doc/html/rfc6749#section-5.1
+	public void testResponseWithScope()
+		throws ParseException {
+
+		BearerAccessToken accessToken = new BearerAccessToken(
+			"2YotnFZFEjr1zCsicMWpAA", // value
+			3600, // expires_in
+			new Scope("read", "write") // access token scope
+		);
+
+		RefreshToken refreshToken = new RefreshToken("tGzv3JOkF0XG5Qx2TlKWIA");
+
+		Map<String, Object> customParams = new HashMap<>();
+		customParams.put("example_parameter", "example_value");
+
+		AccessTokenResponse tokenResponse = new AccessTokenResponse(new Tokens(accessToken, refreshToken), customParams);
+
+		HTTPResponse httpResponse = tokenResponse.toHTTPResponse();
+		assertEquals(200, httpResponse.getStatusCode());
+		assertEquals(tokenResponse.toJSONObject(), httpResponse.getBodyAsJSONObject());
+
+		tokenResponse = AccessTokenResponse.parse(httpResponse);
+		assertEquals(accessToken, tokenResponse.getTokens().getAccessToken());
+		assertEquals(refreshToken, tokenResponse.getTokens().getRefreshToken());
+		assertEquals(customParams, tokenResponse.getCustomParameters());
+	}
 }
