@@ -2563,3 +2563,6 @@ version 11.23.1 (2025-02-26)
     * Fixes NPE in OIDCScopeValue.resolveClaimNames(Scope, Map) when the
       OIDCScope.Value specifies null associated claim names (iss #499).
     * Updates to Nimbus JOSE+JWT 10.0.2
+
+version 11.24 (2025-05-06)
+    * Updates ACRRequest.applyDefaultACRs to support fallback default ACR values for the OpenID provider.

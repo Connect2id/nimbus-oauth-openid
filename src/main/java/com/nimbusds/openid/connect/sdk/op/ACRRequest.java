@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import net.jcip.annotations.Immutable;
 
 import com.nimbusds.oauth2.sdk.AuthorizationRequest;
@@ -96,11 +97,11 @@ public final class ACRRequest {
 	
 	
 	/**
-	 * Checks if this ACR request has no essential or voluntary values
-	 * specified.
+	 * Returns {@code true} if no essential and voluntary ACR values are
+	 * requested.
 	 * 
-	 * @return {@code true} if this ACR request doesn't specify any 
-	 *         essential or voluntary values, else {@code false}.
+	 * @return {@code true} if no essential and voluntary ACR values are
+	 *         requested, else {@code false}.
 	 */
 	public boolean isEmpty() {
 
@@ -110,33 +111,55 @@ public final class ACRRequest {
 	
 	
 	/**
-	 * Applies the registered default ACR values for the requesting client
-	 * (as a voluntary ACR value, provided no ACR values were explicitly
-	 * requested).
+	 * Applies any default requested ACR values (as voluntary values) from
+	 * the registered client information.
 	 *
 	 * @param clientInfo The registered client information. Must not be
 	 *                   {@code null}.
 	 *
-	 * @return The ACR request, updated if registered default ACR values
-	 *         were applied.
+	 * @return The ACR request, updated if default ACR values are applied.
 	 */
 	public ACRRequest applyDefaultACRs(final OIDCClientInformation clientInfo) {
 		
+		return applyDefaultACRs(clientInfo, null);
+	}
+
+
+	/**
+	 * Applies any default requested ACR values (as voluntary values) from
+	 * the registered client information and a global OpenID provider
+	 * configuration.
+	 *
+	 * @param clientInfo  The registered client information. Must not be
+	 *                    {@code null}.
+	 * @param defaultACRs Fallback default ACR values in case there are
+	 *                    no registered for the client, {@code null} if
+	 *                    none.
+	 *
+	 * @return The ACR request, updated if default ACR values are applied.
+	 */
+	public ACRRequest applyDefaultACRs(final OIDCClientInformation clientInfo,
+					   final List<ACR> defaultACRs) {
+
 		// Apply default ACR from client reg store as voluntary?
 		if (isEmpty()) {
 			if (clientInfo.getOIDCMetadata().getDefaultACRs() != null) {
 				List<ACR> voluntaryACRs = new LinkedList<>(clientInfo.getOIDCMetadata().getDefaultACRs());
 				return new ACRRequest(null, voluntaryACRs);
 			}
+			if (CollectionUtils.isNotEmpty(defaultACRs)) {
+				List<ACR> voluntaryACRs = new LinkedList<>(defaultACRs);
+				return new ACRRequest(null, voluntaryACRs);
+			}
 		}
-		
+
 		return this;
 	}
 	
 	
 	/**
-	 * Ensures all requested essential ACR values are supported by those
-	 * supported by the OpenID provider.
+	 * Ensures all requested essential ACR values are supported by the
+	 * OpenID provider.
 	 *
 	 * @param authzRequest  The OAuth 2.0 authorisation request / OpenID
 	 *                      authentication request. Must not be
