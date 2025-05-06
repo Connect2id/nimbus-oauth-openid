@@ -305,7 +305,8 @@ public class ACRRequestTest extends TestCase {
 	
 	
 	public void testApplyDefaultACR_nothingToApply() {
-		
+
+		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
 		
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
@@ -321,7 +322,8 @@ public class ACRRequestTest extends TestCase {
 	
 	
 	public void testApplyDefaultACR_explicitACRs_essential() {
-		
+
+		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
 		
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
@@ -342,7 +344,8 @@ public class ACRRequestTest extends TestCase {
 	
 	
 	public void testApplyDefaultACR_explicitACRs_voluntary() {
-		
+
+		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
 		
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
@@ -360,10 +363,57 @@ public class ACRRequestTest extends TestCase {
 		
 		assertFalse(acrRequest.isEmpty());
 	}
+
+
+	public void testApplyDefaultACR_explicitACRs_essential_ignoreRegisteredACRValue() {
+
+		// essential, voluntary
+		ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
+
+		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("0")));
+		clientMetadata.applyDefaults();
+		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+
+		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+
+		assertEquals(new ACR("1"), acrRequest.getEssentialACRs().get(0));
+		assertEquals(1, acrRequest.getEssentialACRs().size());
+
+		assertNull(acrRequest.getVoluntaryACRs());
+
+		assertFalse(acrRequest.isEmpty());
+	}
+
+
+	public void testApplyDefaultACR_explicitACRs_voluntary_ignoreRegisteredACRValue() {
+
+		// essential, voluntary
+		ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
+
+		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("0")));
+		clientMetadata.applyDefaults();
+		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+
+		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+
+		assertNull(acrRequest.getEssentialACRs());
+
+		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+
+		assertFalse(acrRequest.isEmpty());
+	}
 	
 	
 	public void testApplyDefaultACR_applyRegisteredACRValue() {
-		
+
+		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
 		
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
@@ -385,7 +435,8 @@ public class ACRRequestTest extends TestCase {
 	
 	
 	public void testApplyDefaultACR_applyRegisteredACRValuesMultiple() {
-		
+
+		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
 		
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
@@ -403,6 +454,98 @@ public class ACRRequestTest extends TestCase {
 		assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
 		assertEquals(2, acrRequest.getVoluntaryACRs().size());
 		
+		assertFalse(acrRequest.isEmpty());
+	}
+
+
+	public void testApplyDefaultACR_applyRegisteredACRValue_ignoreFallbackACRValue() {
+
+		// essential, voluntary
+		ACRRequest acrRequest = new ACRRequest(null, null);
+
+		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("1")));
+		clientMetadata.applyDefaults();
+		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+
+		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("0")));
+
+		assertNull(acrRequest.getEssentialACRs());
+
+		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+
+		assertFalse(acrRequest.isEmpty());
+	}
+
+
+	public void testApplyDefaultACR_applyRegisteredACRValuesMultiple_ignoreFallbackACRValue() {
+
+		// essential, voluntary
+		ACRRequest acrRequest = new ACRRequest(null, null);
+
+		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		clientMetadata.setDefaultACRs(Arrays.asList(new ACR("1"), new ACR("2")));
+		clientMetadata.applyDefaults();
+		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+
+		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("0")));
+
+		assertNull(acrRequest.getEssentialACRs());
+
+		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+		assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
+		assertEquals(2, acrRequest.getVoluntaryACRs().size());
+
+		assertFalse(acrRequest.isEmpty());
+	}
+
+
+	public void testApplyDefaultACR_applyFallbackACRValue() {
+
+		// essential, voluntary
+		ACRRequest acrRequest = new ACRRequest(null, null);
+
+		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		clientMetadata.applyDefaults();
+		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+
+		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("1")));
+
+		assertNull(acrRequest.getEssentialACRs());
+
+		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+
+		assertFalse(acrRequest.isEmpty());
+	}
+
+
+	public void testApplyDefaultACR_applyFallbackACRValuesMultiple() {
+
+		// essential, voluntary
+		ACRRequest acrRequest = new ACRRequest(null, null);
+
+		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		clientMetadata.applyDefaults();
+		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+
+		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Arrays.asList(new ACR("1"), new ACR("2")));
+
+		assertNull(acrRequest.getEssentialACRs());
+
+		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+		assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
+		assertEquals(2, acrRequest.getVoluntaryACRs().size());
+
 		assertFalse(acrRequest.isEmpty());
 	}
 	

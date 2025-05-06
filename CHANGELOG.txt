@@ -2565,4 +2565,5 @@ version 11.23.1 (2025-02-26)
     * Updates to Nimbus JOSE+JWT 10.0.2
 
 version 11.24 (2025-05-06)
-    * Updates ACRRequest.applyDefaultACRs to support fallback default ACR values for the OpenID provider.
+    * Updates ACRRequest.applyDefaultACRs to support fallback default ACR
+      values for the OpenID provider.
