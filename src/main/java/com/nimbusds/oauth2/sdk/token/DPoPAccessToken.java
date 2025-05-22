@@ -179,12 +179,12 @@ public class DPoPAccessToken extends AccessToken {
 	public static DPoPAccessToken parse(final JSONObject jsonObject)
 		throws ParseException {
 
-		AccessTokenUtils.parseAndEnsureType(jsonObject, AccessTokenType.DPOP);
-		String accessTokenValue = AccessTokenUtils.parseValue(jsonObject);
-		long lifetime = AccessTokenUtils.parseLifetime(jsonObject);
-		Scope scope = AccessTokenUtils.parseScope(jsonObject);
-		List<AuthorizationDetail> authorizationDetails = AccessTokenUtils.parseAuthorizationDetails(jsonObject);
-		TokenTypeURI issuedTokenType = AccessTokenUtils.parseIssuedTokenType(jsonObject);
+		AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.DPOP);
+		String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
+		long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
+		Scope scope = AccessTokenParseUtils.parseScopeFromJSONObject(jsonObject);
+		List<AuthorizationDetail> authorizationDetails = AccessTokenParseUtils.parseAuthorizationDetailsFromJSONObject(jsonObject);
+		TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
 		return new DPoPAccessToken(accessTokenValue, lifetime, scope, authorizationDetails, issuedTokenType);
 	}
 	
@@ -204,7 +204,7 @@ public class DPoPAccessToken extends AccessToken {
 	public static DPoPAccessToken parse(final String header)
 		throws ParseException {
 		
-		return new DPoPAccessToken(AccessTokenUtils.parseValueFromHeader(header, AccessTokenType.DPOP));
+		return new DPoPAccessToken(AccessTokenParseUtils.parseValueFromAuthorizationHeader(header, AccessTokenType.DPOP));
 	}
 	
 	
@@ -221,7 +221,7 @@ public class DPoPAccessToken extends AccessToken {
 	public static DPoPAccessToken parse(final Map<String,List<String>> parameters)
 		throws ParseException {
 		
-		return new DPoPAccessToken(AccessTokenUtils.parseValueFromQueryParameters(parameters, AccessTokenType.DPOP));
+		return new DPoPAccessToken(AccessTokenParseUtils.parseValueFromQueryParameters(parameters, AccessTokenType.DPOP));
 	}
 	
 	

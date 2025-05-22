@@ -135,7 +135,7 @@ public class AccessTokenTest {
 			AccessToken.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing access token parameter", e.getMessage());
+			assertEquals("Missing access token", e.getMessage());
 		}
 	}
 
@@ -149,7 +149,7 @@ public class AccessTokenTest {
 			AccessToken.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing access token parameter", e.getMessage());
+			assertEquals("Missing access token", e.getMessage());
 		}
 	}
 }

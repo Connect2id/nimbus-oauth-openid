@@ -322,8 +322,9 @@ public class BearerAccessTokenTest extends TestCase {
 			AccessToken.parse("Bearer ", AccessTokenType.BEARER);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The token value must not be null or empty string", e.getMessage());
+			assertEquals("Invalid HTTP Authorization header value: Missing token", e.getMessage());
 			assertEquals(BearerTokenError.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+			assertEquals(BearerTokenError.INVALID_REQUEST.getDescription(), e.getErrorObject().getDescription());
 			assertEquals(BearerTokenError.INVALID_REQUEST.getHTTPStatusCode(), e.getErrorObject().getHTTPStatusCode());
 		}
 	
@@ -333,6 +334,8 @@ public class BearerAccessTokenTest extends TestCase {
 		} catch (ParseException e) {
 			assertEquals(DPoPTokenError.INVALID_REQUEST.getHTTPStatusCode(), e.getErrorObject().getHTTPStatusCode());
 			assertEquals(DPoPTokenError.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+			assertEquals(DPoPTokenError.INVALID_REQUEST.getDescription(), e.getErrorObject().getDescription());
+			assertEquals(DPoPTokenError.INVALID_REQUEST.getHTTPStatusCode(), e.getErrorObject().getHTTPStatusCode());
 		}
 	}
 	
@@ -449,7 +452,7 @@ public class BearerAccessTokenTest extends TestCase {
 			BearerAccessToken.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid issued_token_type parameter: Illegal token type URI: invalid uri", e.getMessage());
+			assertEquals("Invalid issued_token_type", e.getMessage());
 		}
 	}
 

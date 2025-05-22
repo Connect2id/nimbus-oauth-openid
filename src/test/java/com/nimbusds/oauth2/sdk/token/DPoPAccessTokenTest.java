@@ -250,7 +250,7 @@ public class DPoPAccessTokenTest extends TestCase {
 			AccessToken.parse("DPoP ", AccessTokenType.DPOP);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The token value must not be null or empty string", e.getMessage());
+			assertEquals("Invalid HTTP Authorization header value: Missing token", e.getMessage());
 			assertEquals(DPoPTokenError.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
 			assertEquals(DPoPTokenError.INVALID_REQUEST.getHTTPStatusCode(), e.getErrorObject().getHTTPStatusCode());
 		}
@@ -370,7 +370,7 @@ public class DPoPAccessTokenTest extends TestCase {
 			DPoPAccessToken.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid issued_token_type parameter: Illegal token type URI: invalid uri", e.getMessage());
+			assertEquals("Invalid issued_token_type", e.getMessage());
 		}
 	}
 

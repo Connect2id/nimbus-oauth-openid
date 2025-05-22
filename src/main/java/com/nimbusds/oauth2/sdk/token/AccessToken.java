@@ -507,7 +507,7 @@ public abstract class AccessToken extends Token {
 		
 		if (request.getAuthorization() != null) {
 			
-			AccessTokenType tokenType = AccessTokenUtils.determineAccessTokenTypeFromAuthorizationHeader(request.getAuthorization());
+			AccessTokenType tokenType = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader(request.getAuthorization());
 			
 			if (AccessTokenType.BEARER.equals(tokenType)) {
 				return BearerAccessToken.parse(request.getAuthorization());
@@ -530,6 +530,6 @@ public abstract class AccessToken extends Token {
 			params = request.getQueryStringParameters();
 		}
 
-		return new TypelessAccessToken(AccessTokenUtils.parseValueFromQueryParameters(params));
+		return new TypelessAccessToken(AccessTokenParseUtils.parseValueFromQueryParameters(params));
 	}
 }
