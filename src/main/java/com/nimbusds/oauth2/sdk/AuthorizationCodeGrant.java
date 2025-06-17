@@ -216,7 +216,7 @@ public class AuthorizationCodeGrant extends AuthorizationGrant {
 			try {
 				redirectURI = new URI(redirectURIString);
 			} catch (URISyntaxException e) {
-				String msg = "Invalid redirect_uri parameter: " + e.getMessage();
+				String msg = "Invalid redirect_uri parameter";
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg), e);
 			}
 		}
