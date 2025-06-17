@@ -331,4 +331,38 @@ public class TokenIntrospectionRequestTest extends TestCase {
 			}
 		}
 	}
+
+
+	public void testParseIgnoreUnknownTokenTypeHint()
+		throws Exception {
+
+		// POST /introspect HTTP/1.1
+		// Host: server.example.com
+		// Accept: application/json
+		// Content-Type: application/x-www-form-urlencoded
+		// Authorization: Bearer 23410913-abewfq.123483
+		//
+		// token=2YotnFZFEjr1zCsicMWpAA&token_type_hint=xxx
+
+		// https://datatracker.ietf.org/doc/html/rfc7662#section-2.1
+		// token_type_hint - An authorization server MAY ignore this
+		// parameter.
+
+		// Output to HTTP request
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://server.example.com/introspect"));
+		httpRequest.setAccept("application/json");
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setAuthorization(new BearerAccessToken("23410913-abewfq.123483").toAuthorizationHeader());
+		httpRequest.setBody("token=2YotnFZFEjr1zCsicMWpAA&token_type_hint=xxx");
+
+		// Parse from HTTP request
+		TokenIntrospectionRequest request = TokenIntrospectionRequest.parse(httpRequest);
+
+		assertEquals(URI.create("https://server.example.com/introspect"), request.getEndpointURI());
+		assertNull(request.getClientAuthentication());
+		assertEquals(new BearerAccessToken("23410913-abewfq.123483"), request.getClientAuthorization());
+		assertTrue(request.getToken() instanceof TypelessToken);
+		assertEquals("2YotnFZFEjr1zCsicMWpAA", request.getToken().getValue());
+		assertTrue(request.getCustomParameters().isEmpty());
+	}
 }

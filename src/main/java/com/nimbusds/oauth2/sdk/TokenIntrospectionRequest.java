@@ -330,7 +330,12 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 		} else if ("refresh_token".equals(tokenTypeHint)) {
 			token = new RefreshToken(tokenValue);
 		} else {
-			// Can be both access or refresh token
+			// Unknown or missing token_type_hint
+			//
+			// https://datatracker.ietf.org/doc/html/rfc7662#section-2.1
+			//    token_type_hint
+			//      OPTIONAL.  ... An authorization server MAY
+			//      ignore this parameter.
 			token = new TypelessToken(tokenValue);
 		}
 
