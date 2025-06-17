@@ -1729,15 +1729,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	
 	
 	/**
-	 * Resolves OpenID Provider metadata URL from the specified issuer
-	 * identifier.
+	 * Resolves the OpenID Provider metadata URL for the specified issuer.
 	 *
-	 * @param issuer The OpenID Provider issuer identifier. Must represent
-	 *               a valid HTTPS or HTTP URL. Must not be {@code null}.
+	 * @param issuer The issuer. Must represent a valid HTTPS or HTTP URL.
+	 *               Must not be {@code null}.
 	 *
 	 * @return The OpenID Provider metadata URL.
 	 *
-	 * @throws GeneralException If the issuer identifier is invalid.
+	 * @throws GeneralException If the issuer is invalid.
 	 */
 	public static URL resolveURL(final Issuer issuer)
 		throws GeneralException {
@@ -1748,7 +1747,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			// Validate but don't insist on HTTPS, see
 			// http://openid.net/specs/openid-connect-core-1_0.html#Terminology
 			if (issuerURL.getQuery() != null && ! issuerURL.getQuery().trim().isEmpty()) {
-				throw new GeneralException("The issuer identifier must not contain a query component");
+				throw new GeneralException("The issuer must not contain a query component");
 			}
 			
 			if (issuerURL.getPath() != null && issuerURL.getPath().endsWith("/")) {
@@ -1758,62 +1757,63 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			}
 			
 		} catch (MalformedURLException e) {
-			throw new GeneralException("The issuer identifier doesn't represent a valid URL: " + e.getMessage(), e);
+			throw new GeneralException("The issuer is not a valid URL", e);
 		}
 	}
 	
 	
 	/**
-	 * Resolves OpenID Provider metadata from the specified issuer
-	 * identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OpenID Provider metadata for the specified issuer.
+	 * The metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/openid-configuration}.
 	 *
-	 * @param issuer The OpenID Provider issuer identifier. Must represent
-	 *               a valid HTTPS or HTTP URL. Must not be {@code null}.
+	 * @param issuer The issuer. Must represent a valid HTTPS or HTTP URL.
+	 *               Must not be {@code null}.
 	 *
 	 * @return The OpenID Provider metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
-	 * @throws IOException      On a HTTP exception.
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
 	 */
 	public static OIDCProviderMetadata resolve(final Issuer issuer)
 		throws GeneralException, IOException {
 
-        return resolve(issuer, issuer);
+        	return resolve(issuer, null, 0, 0);
 	}
-
-    /**
-     * Resolves OpenID Provider metadata from the specified issuer identifier. The metadata is downloaded by HTTP GET
-     * from {@code [issuer-url]/.well-known/openid-configuration}.
-     *
-     * @param issuer
-     *            The OpenID Provider issuer identifier. Must represent a valid HTTPS or HTTP URL. Must not be
-     *            {@code null}.
-     * @param metaDataIssuer
-     *            The OpenID Provider issuer as seen from external client. This is by default the same as issuer and
-     *            should only be used in scenarios like Kubernetes, where the issuer has an internal and external Name
-     * @return The OpenID Provider metadata.
-     * @throws GeneralException
-     *             If the issuer identifier or the downloaded metadata are invalid.
-     * @throws IOException
-     *             On a HTTP exception.
-     */
-    public static OIDCProviderMetadata resolve(final Issuer issuer, final Issuer metaDataIssuer)
-            throws GeneralException, IOException {
-
-        return resolve(issuer, 0, 0, metaDataIssuer);
-    }
 
 
 	/**
-	 * Resolves OpenID Provider metadata from the specified issuer
-	 * identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/openid-configuration}.
+	 *
+	 * @param issuer     The issuer. Must represent a valid HTTPS or HTTP
+	 *                   URL. Must not be {@code null}.
+	 * @param altBaseURL Alternative base URL to use instead of the issuer
+	 *                   URL, when the issuer URL is not resolvable or
+	 *                   accessible. When {@code null} the issuer URL is
+	 *                   used as the base URL.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer, final URL altBaseURL)
+		throws GeneralException, IOException {
+
+		return resolve(issuer, altBaseURL, 0, 0);
+	}
+
+
+	/**
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/openid-configuration}, using the
 	 * specified HTTP timeouts.
 	 *
-	 * @param issuer         The issuer identifier. Must represent a valid
-	 *                       HTTPS or HTTP URL. Must not be {@code null}.
+	 * @param issuer         The issuer. Must represent a valid HTTPS or
+	 *                       HTTP URL. Must not be {@code null}.
 	 * @param connectTimeout The HTTP connect timeout, in milliseconds.
 	 *                       Zero implies no timeout. Must not be negative.
 	 * @param readTimeout    The HTTP response read timeout, in
@@ -1822,8 +1822,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 *
 	 * @return The OpenID Provider metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
+	 * @throws GeneralException On invalid issuer or metadata.
 	 * @throws IOException      On an HTTP exception.
 	 */
 	public static OIDCProviderMetadata resolve(final Issuer issuer,
@@ -1831,113 +1830,126 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 						   final int readTimeout)
 		throws GeneralException, IOException {
 
-        return resolve(issuer, connectTimeout, readTimeout, issuer);
-    }
-
-    /**
-     * Resolves OpenID Provider metadata from the specified issuer identifier. The metadata is downloaded by HTTP GET
-     * from {@code [issuer-url]/.well-known/openid-configuration}, using the specified HTTP timeouts.
-     *
-     * @param issuer
-     *            The issuer identifier. Must represent a valid HTTPS or HTTP URL. Must not be {@code null}.
-     * @param connectTimeout
-     *            The HTTP connect timeout, in milliseconds. Zero implies no timeout. Must not be negative.
-     * @param readTimeout
-     *            The HTTP response read timeout, in milliseconds. Zero implies no timeout. Must not be negative.
-     * @param metaDataIssuer
-     *            The OpenID Provider issuer as seen from external client. This is by default the same as issuer and
-     *            should only be used in scenarios like Kubernetes, where the issuer has an internal and external Name
-     * @return The OpenID Provider metadata.
-     * @throws GeneralException
-     *             If the issuer identifier or the downloaded metadata are invalid.
-     * @throws IOException
-     *             On an HTTP exception.
-     */
-    public static OIDCProviderMetadata resolve(final Issuer issuer, final int connectTimeout, final int readTimeout,
-            final Issuer metaDataIssuer) throws GeneralException, IOException {
-
-        HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
-
-            @Override
-            public void configure(HTTPRequest httpRequest) {
-                httpRequest.setConnectTimeout(connectTimeout);
-                httpRequest.setReadTimeout(readTimeout);
-            }
-        };
-
-        return resolve(issuer, requestConfigurator, metaDataIssuer);
-    }
+        	return resolve(issuer, null, connectTimeout, readTimeout);
+	}
 
 
 	/**
-	 * Resolves OpenID Provider metadata from the specified issuer
-	 * identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/openid-configuration}, using the
+	 * specified HTTP timeouts.
+	 *
+	 * @param issuer         The issuer. Must represent a valid HTTPS or
+	 *                       HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL     Alternative base URL to use instead of the
+	 *                       issuer URL, when the issuer URL is not
+	 *                       resolvable or accessible. When {@code null}
+	 *                       the issuer URL is used as the base URL.
+	 * @param connectTimeout The HTTP connect timeout, in milliseconds.
+	 *                       Zero implies no timeout. Must not be negative.
+	 * @param readTimeout    The HTTP response read timeout, in
+	 *                       milliseconds. Zero implies no timeout. Must
+	 *                       not be negative.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer,
+						   final URL altBaseURL,
+						   final int connectTimeout,
+						   final int readTimeout)
+		throws GeneralException, IOException {
+
+		HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
+
+			@Override
+			public void configure(HTTPRequest httpRequest) {
+				httpRequest.setConnectTimeout(connectTimeout);
+				httpRequest.setReadTimeout(readTimeout);
+			}
+		};
+
+		return resolve(issuer, altBaseURL, requestConfigurator);
+	}
+
+
+	/**
+	 * Resolves the OpenID Provider metadata from the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/openid-configuration}, using the
 	 * specified HTTP request configurator.
 	 *
-	 * @param issuer              The issuer identifier. Must represent a
-	 *                            valid HTTPS or HTTP URL. Must not be
-	 *                            {@code null}.
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
 	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
 	 *                            instance to perform additional
-	 *                            {@link HTTPRequest} configuration to
-	 *                            fetch the OpenID Provider metadata. Must
+	 *                            {@link HTTPRequest} configuration. Must
 	 *                            not be {@code null}.
 	 *
 	 * @return The OpenID Provider metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
+	 * @throws GeneralException On invalid issuer or metadata.
 	 * @throws IOException      On an HTTP exception.
 	 */
 	public static OIDCProviderMetadata resolve(final Issuer issuer,
 						   final HTTPRequestConfigurator requestConfigurator)
 		throws GeneralException, IOException {
 
-        return resolve(issuer, requestConfigurator, issuer);
-    }
+		return resolve(issuer, null, requestConfigurator);
+	}
 
-    /**
-     * Resolves OpenID Provider metadata from the specified issuer identifier. The metadata is downloaded by HTTP GET
-     * from {@code [issuer-url]/.well-known/openid-configuration}, using the specified HTTP request configurator.
-     *
-     * @param issuer
-     *            The issuer identifier. Must represent a valid HTTPS or HTTP URL. Must not be {@code null}.
-     * @param requestConfigurator
-     *            An {@link HTTPRequestConfigurator} instance to perform additional {@link HTTPRequest} configuration to
-     *            fetch the OpenID Provider metadata. Must not be {@code null}.
-     * @param metaDataIssuer
-     *            The OpenID Provider issuer as seen from external client. This is by default the same as issuer and
-     *            should only be used in scenarios like Kubernetes, where the issuer has an internal and external Name
-     * @return The OpenID Provider metadata.
-     * @throws GeneralException
-     *             If the issuer identifier or the downloaded metadata are invalid.
-     * @throws IOException
-     *             On an HTTP exception.
-     */
-    public static OIDCProviderMetadata resolve(final Issuer issuer, final HTTPRequestConfigurator requestConfigurator,
-            final Issuer metaDataIssuer) throws GeneralException, IOException {
 
-        URL configURL = resolveURL(issuer);
+	/**
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer]/.well-known/openid-configuration}, using the
+	 * specified HTTP request configurator.
+	 *
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL          Alternative base URL to use instead of
+	 *                            the issuer URL, when the issuer URL is
+	 *                            not resolvable or accessible. When
+	 *                            {@code null} the issuer URL is used as
+	 *                            the base URL.
+	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
+	 *                            instance to perform additional
+	 *                            {@link HTTPRequest} configuration. Must
+	 *                            not be {@code null}.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer,
+						   final URL altBaseURL,
+						   final HTTPRequestConfigurator requestConfigurator)
+		throws GeneralException, IOException {
 
-        HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, configURL);
-        requestConfigurator.configure(httpRequest);
+		URL configURL = resolveURL(altBaseURL != null ? new Issuer(altBaseURL.toString()) : issuer);
 
-        HTTPResponse httpResponse = httpRequest.send();
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, configURL);
+		requestConfigurator.configure(httpRequest);
 
-        if (httpResponse.getStatusCode() != 200) {
-            throw new IOException("Couldn't download OpenID Provider metadata from " + configURL + ": Status code "
-                    + httpResponse.getStatusCode());
-        }
+		HTTPResponse httpResponse = httpRequest.send();
 
-        JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		if (httpResponse.getStatusCode() != 200) {
+			throw new IOException("Couldn't download OpenID Provider metadata from " + configURL + ": Status code "
+				+ httpResponse.getStatusCode());
+		}
 
-        OIDCProviderMetadata op = OIDCProviderMetadata.parse(jsonObject);
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 
-        if (!metaDataIssuer.equals(op.getIssuer())) {
-            throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
-        }
+		OIDCProviderMetadata op = OIDCProviderMetadata.parse(jsonObject);
 
-        return op;
-    }
+		if (! issuer.equals(op.getIssuer())) {
+			throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
+		}
+
+		return op;
+	}
 }

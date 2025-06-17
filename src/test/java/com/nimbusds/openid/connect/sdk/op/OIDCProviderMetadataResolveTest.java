@@ -18,255 +18,281 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import static net.jadler.Jadler.closeJadler;
-import static net.jadler.Jadler.initJadler;
-import static net.jadler.Jadler.onRequest;
-import static net.jadler.Jadler.port;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-
-import java.io.IOException;
-import java.net.URI;
-import java.util.Collections;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import com.nimbusds.oauth2.sdk.GeneralException;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-
 import net.minidev.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
+import java.util.Collections;
+
+import static net.jadler.Jadler.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 
 public class OIDCProviderMetadataResolveTest {
-	
-	
-	@Before
-	public void setUp() {
-		initJadler();
-	}
-	
-	
-	@After
-	public void tearDown() {
-		closeJadler();
-	}
-	
-	
-	@Test
-	public void testResolveOK()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port());
-		
-		OIDCProviderMetadata metadata = new OIDCProviderMetadata(
-			issuer,
-			Collections.singletonList(SubjectType.PAIRWISE),
-			URI.create("http://localhost:" + port() + "/jwks.json"));
-		metadata.applyDefaults();
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/.well-known/openid-configuration")
-			.respond()
-			.withStatus(200)
-			.withContentType("application/json")
-			.withBody(metadata.toJSONObject().toJSONString());
-		
-		OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer);
-		
-		assertEquals(issuer, result.getIssuer());
-	}
-	
-	
-	@Test
-	public void testResolveWithPathOK()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1");
-		
-		OIDCProviderMetadata metadata = new OIDCProviderMetadata(
-			issuer,
-			Collections.singletonList(SubjectType.PAIRWISE),
-			URI.create("http://localhost:" + port() + "/jwks.json"));
-		metadata.applyDefaults();
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/tenant-1/.well-known/openid-configuration")
-			.respond()
-			.withStatus(200)
-			.withContentType("application/json")
-			.withBody(metadata.toJSONObject().toJSONString());
-		
-		OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer);
-		
-		assertEquals(issuer, result.getIssuer());
-	}
-	
-	
-	@Test
-	public void testResolveWithPathTrailingSlashOK()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1/");
-		
-		OIDCProviderMetadata metadata = new OIDCProviderMetadata(
-			issuer,
-			Collections.singletonList(SubjectType.PAIRWISE),
-			URI.create("http://localhost:" + port() + "/jwks.json"));
-		metadata.applyDefaults();
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/tenant-1/.well-known/openid-configuration")
-			.respond()
-			.withStatus(200)
-			.withContentType("application/json")
-			.withBody(metadata.toJSONObject().toJSONString());
-		
-		OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer);
-		
-		assertEquals(issuer, result.getIssuer());
-	}
-	
-	
-	@Test
-	public void testResolveWithConfigurator()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port());
-		
-		OIDCProviderMetadata metadata = new OIDCProviderMetadata(
-			issuer,
-			Collections.singletonList(SubjectType.PAIRWISE),
-			URI.create("http://localhost:" + port() + "/jwks.json"));
-		metadata.applyDefaults();
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/.well-known/openid-configuration")
-			.havingHeaderEqualTo("Accept", "application/json")
-			.respond()
-			.withStatus(200)
-			.withContentType("application/json")
-			.withBody(metadata.toJSONObject().toJSONString());
-		
-		OIDCProviderMetadata result = OIDCProviderMetadata.resolve(
-			issuer,
-			new HTTPRequestConfigurator() {
-				@Override
-				public void configure(HTTPRequest httpRequest) {
-					httpRequest.setAccept("application/json");
-				}
-			});
-		assertEquals(issuer, result.getIssuer());
-	}
-	
-	
-	@Test
-	public void testResolveInvalidMetadata()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port());
-		
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("issuer", issuer.getValue());
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/.well-known/openid-configuration")
-			.respond()
-			.withStatus(200)
-			.withContentType("application/json")
-			.withBody(jsonObject.toJSONString());
-		
-		try {
-			OIDCProviderMetadata.resolve(issuer);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key subject_types_supported", e.getMessage());
-		}
-	}
-	
-	
-	@Test
-	public void testResolveNotFound404()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port());
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/.well-known/openid-configuration")
-			.respond()
-			.withStatus(404)
-			.withContentType("text/plain")
-			.withBody("Not Found");
-		
-		try {
-			OIDCProviderMetadata.resolve(issuer);
-			fail();
-		} catch (IOException e) {
-			assertEquals("Couldn't download OpenID Provider metadata from http://localhost:"+port()+"/.well-known/openid-configuration: Status code 404", e.getMessage());
-		}
-	}
-	
-	
-	@Test
-	public void testIssuerMismatch()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port());
-		
-		OIDCProviderMetadata metadata = new OIDCProviderMetadata(
-			new Issuer("http://localhost/abcdef"),
-			Collections.singletonList(SubjectType.PAIRWISE),
-			URI.create("http://localhost:" + port() + "/jwks.json"));
-		metadata.applyDefaults();
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/.well-known/openid-configuration")
-			.respond()
-			.withStatus(200)
-			.withContentType("application/json")
-			.withBody(metadata.toJSONObject().toJSONString());
-		
-		try {
-			OIDCProviderMetadata.resolve(issuer);
-			fail("Didn't raise issuer mismatch exception");
-		} catch (GeneralException e) {
-			assertEquals("The returned issuer doesn't match the expected: http://localhost/abcdef", e.getMessage());
-		}
-	}
 
-    @Test
-    public void testIssuerWithExternalIssuer() throws Exception {
 
-        Issuer issuer = new Issuer("http://localhost:" + port());
-        Issuer metaDataIssuer = new Issuer("http://localhost/abcdef");
-
-        OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("http://localhost/abcdef"),
-                Collections.singletonList(SubjectType.PAIRWISE),
-                URI.create("http://localhost:" + port() + "/jwks.json"));
-        metadata.applyDefaults();
-
-        onRequest().havingMethodEqualTo("GET").havingPathEqualTo("/.well-known/openid-configuration").respond()
-                .withStatus(200).withContentType("application/json").withBody(metadata.toJSONObject().toJSONString());
-
-        try {
-            OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer, metaDataIssuer);
-            assertEquals(metaDataIssuer, result.getIssuer());
-        } catch (GeneralException e) {
-            fail("Should not raise exception: " + e.getLocalizedMessage());
+        @Before
+        public void setUp() {
+                initJadler();
         }
-    }
 
+
+        @After
+        public void tearDown() {
+                closeJadler();
+        }
+
+
+        @Test
+        public void testResolveOK()
+                throws Exception {
+
+                Issuer issuer = new Issuer("http://localhost:" + port());
+
+                OIDCProviderMetadata metadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("http://localhost:" + port() + "/jwks.json"));
+                metadata.applyDefaults();
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(metadata.toJSONObject().toJSONString());
+
+                OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer);
+
+                assertEquals(issuer, result.getIssuer());
+        }
+
+
+        @Test
+        public void testResolveWithPathOK()
+                throws Exception {
+
+                Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1");
+
+                OIDCProviderMetadata metadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("http://localhost:" + port() + "/jwks.json"));
+                metadata.applyDefaults();
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/tenant-1/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(metadata.toJSONObject().toJSONString());
+
+                OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer);
+
+                assertEquals(issuer, result.getIssuer());
+        }
+
+
+        @Test
+        public void testResolveWithPathTrailingSlashOK()
+                throws Exception {
+
+                Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1/");
+
+                OIDCProviderMetadata metadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("http://localhost:" + port() + "/jwks.json"));
+                metadata.applyDefaults();
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/tenant-1/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(metadata.toJSONObject().toJSONString());
+
+                OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer);
+
+                assertEquals(issuer, result.getIssuer());
+        }
+
+
+        @Test
+        public void testResolveWithConfigurator()
+                throws Exception {
+
+                Issuer issuer = new Issuer("http://localhost:" + port());
+
+                OIDCProviderMetadata metadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("http://localhost:" + port() + "/jwks.json"));
+                metadata.applyDefaults();
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/.well-known/openid-configuration")
+                        .havingHeaderEqualTo("Accept", "application/json")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(metadata.toJSONObject().toJSONString());
+
+                OIDCProviderMetadata result = OIDCProviderMetadata.resolve(
+                        issuer,
+                        new HTTPRequestConfigurator() {
+                                @Override
+                                public void configure(HTTPRequest httpRequest) {
+                                        httpRequest.setAccept("application/json");
+                                }
+                        });
+                assertEquals(issuer, result.getIssuer());
+        }
+
+
+        @Test
+        public void testResolveInvalidMetadata()
+                throws Exception {
+
+                Issuer issuer = new Issuer("http://localhost:" + port());
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("issuer", issuer.getValue());
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(jsonObject.toJSONString());
+
+                try {
+                        OIDCProviderMetadata.resolve(issuer);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key subject_types_supported", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testResolveNotFound404()
+                throws Exception {
+
+                Issuer issuer = new Issuer("http://localhost:" + port());
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(404)
+                        .withContentType("text/plain")
+                        .withBody("Not Found");
+
+                try {
+                        OIDCProviderMetadata.resolve(issuer);
+                        fail();
+                } catch (IOException e) {
+                        assertEquals("Couldn't download OpenID Provider metadata from http://localhost:" + port() + "/.well-known/openid-configuration: Status code 404", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testIssuerMismatch()
+                throws Exception {
+
+                Issuer issuer = new Issuer("http://localhost:" + port());
+
+                OIDCProviderMetadata metadata = new OIDCProviderMetadata(
+                        new Issuer("http://localhost/abcdef"),
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("http://localhost:" + port() + "/jwks.json"));
+                metadata.applyDefaults();
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(metadata.toJSONObject().toJSONString());
+
+                try {
+                        OIDCProviderMetadata.resolve(issuer);
+                        fail("Didn't raise issuer mismatch exception");
+                } catch (GeneralException e) {
+                        assertEquals("The returned issuer doesn't match the expected: http://localhost/abcdef", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testIssuerWithAltBaseURL() throws Exception {
+
+                Issuer issuer = new Issuer("https://op.example.com");
+                URL altBaseURL = new URL("http://localhost:" + port());
+
+                OIDCProviderMetadata metadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("http://localhost:" + port() + "/jwks.json"));
+                metadata.applyDefaults();
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(metadata.toJSONObject().toJSONString());
+
+                try {
+                        OIDCProviderMetadata result = OIDCProviderMetadata.resolve(issuer, altBaseURL);
+                        assertEquals(metadata.toJSONObject(), result.toJSONObject());
+                } catch (GeneralException e) {
+                        fail("Should not raise exception: " + e.getLocalizedMessage());
+                }
+        }
+
+
+        @Test
+        public void testResolveURL_illegalIssuer() {
+
+                try {
+                        OIDCProviderMetadata.resolveURL(new Issuer("a b c"));
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("The issuer is not a valid URL", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testResolveURL_illegalIssuer_containsQuery() {
+
+                try {
+                        OIDCProviderMetadata.resolveURL(new Issuer("https://op.example.com?abc"));
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("The issuer must not contain a query component", e.getMessage());
+                }
+        }
 }
 
