@@ -2571,6 +2571,10 @@ version 11.24 (2025-05-06)
 version 11.25 (2025-05-22)
     * Refactors and exposes AccessTokenParseUtils as public class.
 
-version 11.25.1 (2025-06-17)
+version 11.26 (2025-06-17)
+    * Adds AuthorizationServerMetadata and OIDCProviderMetadata resolve methods
+      that take an alternative base URL to use instead of the issuer URL, in
+      cases when the public issuer URL is not resolvable or accessible, for
+      example from within a private Kubernetes network.
     * AuthorizationCodeGrant.parse must not include URISyntaxException message
       in ParseException on illegal redirect_uri (iss #504).
