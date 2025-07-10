@@ -161,8 +161,15 @@ public final class Issuer extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
-	
-		return object instanceof Issuer && this.toString().equals(object.toString());
+
+		// Also covers if "object" is null
+		if (! (object instanceof Issuer)) return false;
+
+		final String thisValue = this.toString();
+		final String thatValue = object.toString();
+
+		// Strip trailing slash for equality check
+		return URI.create(thisValue.replaceFirst("/*$", "")).equals(URI.create(thatValue.replaceFirst("/*$", "")));
 	}
 	
 	
