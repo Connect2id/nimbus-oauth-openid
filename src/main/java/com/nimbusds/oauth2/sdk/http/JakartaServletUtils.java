@@ -129,8 +129,8 @@ public class JakartaServletUtils {
 	 *
 	 * @return The HTTP request.
 	 *
-	 * @throws IllegalArgumentException The the servlet request method is
-	 *                                  not GET, POST, PUT or DELETE or the
+	 * @throws IllegalArgumentException The servlet request method is not
+	 *                                  GET, POST, PUT or DELETE or the
 	 *                                  content type header value couldn't
 	 *                                  be parsed.
 	 * @throws IOException              For a POST or PUT body that
@@ -160,8 +160,8 @@ public class JakartaServletUtils {
 	 *
 	 * @return The HTTP request.
 	 *
-	 * @throws IllegalArgumentException The the servlet request method is
-	 *                                  not GET, POST, PUT or DELETE or the
+	 * @throws IllegalArgumentException The servlet request method is not
+	 *                                  GET, POST, PUT or DELETE or the
 	 *                                  content type header value couldn't
 	 *                                  be parsed.
 	 * @throws IOException              For a POST or PUT body that
@@ -273,7 +273,7 @@ public class JakartaServletUtils {
 
 	/**
 	 * Applies the status code, headers and content of the specified HTTP
-	 * response to a HTTP servlet response.
+	 * response to an HTTP servlet response.
 	 *
 	 * @param httpResponse    The HTTP response. Must not be {@code null}.
 	 * @param servletResponse The HTTP servlet response. Must not be
