@@ -2582,3 +2582,4 @@ version 11.26 (2025-06-17)
 version 11.26.1 (2025-07-24)
     * JakartaServletUtils.createHTTPRequest must parse query string params for
       POST and PUT methods (iss #507).
+    * Updates to Nimbus JOSE+JWT 10.4
