@@ -2578,3 +2578,7 @@ version 11.26 (2025-06-17)
       example from within a private Kubernetes network.
     * AuthorizationCodeGrant.parse must not include URISyntaxException message
       in ParseException on illegal redirect_uri (iss #504).
+
+version 11.26.1 (2025-07-24)
+    * JakartaServletUtils.createHTTPRequest must parse query string params for
+      POST and PUT methods (iss #507).

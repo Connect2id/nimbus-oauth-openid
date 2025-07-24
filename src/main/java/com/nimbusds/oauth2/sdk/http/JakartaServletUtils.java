@@ -211,11 +211,9 @@ public class JakartaServletUtils {
 			request.setHeader(headerName, headerValuesList.toArray(new String[0]));
 		}
 
-		if (method.equals(HTTPRequest.Method.GET) || method.equals(HTTPRequest.Method.DELETE)) {
+		request.appendQueryString(sr.getQueryString());
 
-			request.appendQueryString(sr.getQueryString());
-
-		} else if (method.equals(HTTPRequest.Method.POST) || method.equals(HTTPRequest.Method.PUT)) {
+		if (method.equals(HTTPRequest.Method.POST) || method.equals(HTTPRequest.Method.PUT)) {
 
 			// Impossible to read application/x-www-form-urlencoded request content on which parameters
 			// APIs have been used. To be safe we recreate the content based on the parameters in this case.
