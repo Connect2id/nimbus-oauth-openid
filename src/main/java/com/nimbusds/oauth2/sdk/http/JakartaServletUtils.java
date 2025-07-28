@@ -129,8 +129,8 @@ public class JakartaServletUtils {
 	 *
 	 * @return The HTTP request.
 	 *
-	 * @throws IllegalArgumentException The the servlet request method is
-	 *                                  not GET, POST, PUT or DELETE or the
+	 * @throws IllegalArgumentException The servlet request method is not
+	 *                                  GET, POST, PUT or DELETE or the
 	 *                                  content type header value couldn't
 	 *                                  be parsed.
 	 * @throws IOException              For a POST or PUT body that
@@ -160,8 +160,8 @@ public class JakartaServletUtils {
 	 *
 	 * @return The HTTP request.
 	 *
-	 * @throws IllegalArgumentException The the servlet request method is
-	 *                                  not GET, POST, PUT or DELETE or the
+	 * @throws IllegalArgumentException The servlet request method is not
+	 *                                  GET, POST, PUT or DELETE or the
 	 *                                  content type header value couldn't
 	 *                                  be parsed.
 	 * @throws IOException              For a POST or PUT body that
@@ -211,11 +211,9 @@ public class JakartaServletUtils {
 			request.setHeader(headerName, headerValuesList.toArray(new String[0]));
 		}
 
-		if (method.equals(HTTPRequest.Method.GET) || method.equals(HTTPRequest.Method.DELETE)) {
+		request.appendQueryString(sr.getQueryString());
 
-			request.appendQueryString(sr.getQueryString());
-
-		} else if (method.equals(HTTPRequest.Method.POST) || method.equals(HTTPRequest.Method.PUT)) {
+		if (method.equals(HTTPRequest.Method.POST) || method.equals(HTTPRequest.Method.PUT)) {
 
 			// Impossible to read application/x-www-form-urlencoded request content on which parameters
 			// APIs have been used. To be safe we recreate the content based on the parameters in this case.
@@ -273,7 +271,7 @@ public class JakartaServletUtils {
 
 	/**
 	 * Applies the status code, headers and content of the specified HTTP
-	 * response to a HTTP servlet response.
+	 * response to an HTTP servlet response.
 	 *
 	 * @param httpResponse    The HTTP response. Must not be {@code null}.
 	 * @param servletResponse The HTTP servlet response. Must not be
