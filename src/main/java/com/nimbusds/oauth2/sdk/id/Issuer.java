@@ -161,15 +161,24 @@ public final class Issuer extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
+	
+		return object instanceof Issuer && this.toString().equals(object.toString());
+	}
 
-		// Also covers if "object" is null
-		if (! (object instanceof Issuer)) return false;
+	/**
+	 * Compare this Issuer's URI to another Issuer's URI, ignoring any trailing spaces.
+	 * @param other	 The other Issuer to compare with. If {@code null}, this method returns {@code false}.
+	 * @return	True if the URIs are equal, ignoring any trailing slashes; false otherwise.
+	 */
+	public boolean equalsIgnoreTrailingSlash(Issuer other) {
 
-		final String thisValue = this.toString();
-		final String thatValue = object.toString();
+		if (other == null) return false;
+
+		final URI thisURI = URI.create(this.toString().replaceFirst("/*$", ""));
+		final URI otherURI = URI.create(other.toString().replaceFirst("/*$", ""));
 
 		// Strip trailing slash for equality check
-		return URI.create(thisValue.replaceFirst("/*$", "")).equals(URI.create(thatValue.replaceFirst("/*$", "")));
+		return thisURI.equals(otherURI);
 	}
 	
 	

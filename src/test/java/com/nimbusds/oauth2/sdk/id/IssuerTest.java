@@ -129,7 +129,6 @@ public class IssuerTest extends TestCase {
 		
 		Issuer a = new Issuer("https://c2id.com");
 		Issuer b = new Issuer("https://c2id.com");
-		Issuer b2 = new Issuer("https://c2id.com/"); // Trailing slash should not affect equality
 		Issuer c = new Issuer("https://example.com");
 		
 		assertEquals(a, b);
@@ -139,8 +138,18 @@ public class IssuerTest extends TestCase {
 		assertNotSame(b, c);
 		assertNotSame(a.hashCode(), c.hashCode());
 		assertNotSame(b.hashCode(), c.hashCode());
+	}
 
-		// Added test for trailing slash
-		assertEquals("Trailing slash should not affect equality", b, b2);
+	public void testEqualsIgnoreTrailingSlash() {
+
+		Issuer a = new Issuer("https://c2id.com");
+		Issuer b = new Issuer("https://c2id.com/");
+		Issuer c = new Issuer("https://example.com");
+
+		assertTrue(a.equalsIgnoreTrailingSlash(b));
+		assertFalse(a.equalsIgnoreTrailingSlash(c));
+		assertFalse(b.equalsIgnoreTrailingSlash(c));
+		assertFalse(c.equalsIgnoreTrailingSlash(a));
+		assertFalse(c.equalsIgnoreTrailingSlash(b));
 	}
 }
