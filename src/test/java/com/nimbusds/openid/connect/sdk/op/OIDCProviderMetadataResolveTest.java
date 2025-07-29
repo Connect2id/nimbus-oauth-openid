@@ -133,6 +133,56 @@ public class OIDCProviderMetadataResolveTest {
 
 
         @Test
+        public void testResolveWithPathTrailingSlashFlagOK()
+                throws Exception {
+
+                Issuer noTrailingSlashIssuer = new Issuer("http://localhost:" + port() + "/tenant-1");
+
+                OIDCProviderMetadata metadata = new OIDCProviderMetadata(
+                        noTrailingSlashIssuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("http://localhost:" + port() + "/jwks.json"));
+                metadata.applyDefaults();
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/tenant-1/.well-known/openid-configuration")
+                        .respond()
+                        .withStatus(200)
+                        .withContentType("application/json")
+                        .withBody(metadata.toJSONObject().toJSONString());
+
+                Issuer issuerWithSlashToCompare = new Issuer("http://localhost:" + port() + "/tenant-1/");
+
+                try {
+                        OIDCProviderMetadata.resolve(
+                                issuerWithSlashToCompare, null,
+                                new HTTPRequestConfigurator() {
+                                        @Override
+                                        public void configure(HTTPRequest httpRequest) {
+                                                httpRequest.setAccept("application/json");
+                                        }
+                                }, false);
+                } catch (GeneralException generalException) {
+                        // OK.
+                        assertEquals("Wrong message",
+                                     "The returned issuer doesn't match the expected: http://localhost:"
+                                             + port() + "/tenant-1",
+                                     generalException.getMessage());
+                }
+
+                OIDCProviderMetadata.resolve(
+                        issuerWithSlashToCompare, null,
+                        new HTTPRequestConfigurator() {
+                                @Override
+                                public void configure(HTTPRequest httpRequest) {
+                                        httpRequest.setAccept("application/json");
+                                }
+                        }, true);
+        }
+
+
+        @Test
         public void testResolveWithConfigurator()
                 throws Exception {
 

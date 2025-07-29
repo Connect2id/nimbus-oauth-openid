@@ -139,4 +139,17 @@ public class IssuerTest extends TestCase {
 		assertNotSame(a.hashCode(), c.hashCode());
 		assertNotSame(b.hashCode(), c.hashCode());
 	}
+
+	public void testEqualsIgnoreTrailingSlash() {
+
+		Issuer a = new Issuer("https://c2id.com");
+		Issuer b = new Issuer("https://c2id.com/");
+		Issuer c = new Issuer("https://example.com");
+
+		assertTrue(a.equalsIgnoreTrailingSlash(b));
+		assertFalse(a.equalsIgnoreTrailingSlash(c));
+		assertFalse(b.equalsIgnoreTrailingSlash(c));
+		assertFalse(c.equalsIgnoreTrailingSlash(a));
+		assertFalse(c.equalsIgnoreTrailingSlash(b));
+	}
 }

@@ -1930,6 +1930,42 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 						   final HTTPRequestConfigurator requestConfigurator)
 		throws GeneralException, IOException {
 
+		return resolve(issuer, altBaseURL, requestConfigurator, false);
+	}
+
+
+	/**
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer]/.well-known/openid-configuration}, using the
+	 * specified HTTP request configurator.
+	 *
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL          Alternative base URL to use instead of
+	 *                            the issuer URL, when the issuer URL is
+	 *                            not resolvable or accessible. When
+	 *                            {@code null} the issuer URL is used as
+	 *                            the base URL.
+	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
+	 *                            instance to perform additional
+	 *                            {@link HTTPRequest} configuration. Must
+	 *                            not be {@code null}.
+	 * @param ignoreTrailingSlash Flag to indicate whether to ignore if the
+	 *                            Issuer URLs match except for a trailing
+	 *                            slash.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer,
+						   final URL altBaseURL,
+						   final HTTPRequestConfigurator requestConfigurator,
+						   final boolean ignoreTrailingSlash)
+		throws GeneralException, IOException {
+
 		URL configURL = resolveURL(altBaseURL != null ? new Issuer(altBaseURL.toString()) : issuer);
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, configURL);
@@ -1939,15 +1975,21 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 		if (httpResponse.getStatusCode() != 200) {
 			throw new IOException("Couldn't download OpenID Provider metadata from " + configURL + ": Status code "
-				+ httpResponse.getStatusCode());
+										  + httpResponse.getStatusCode());
 		}
 
 		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 
 		OIDCProviderMetadata op = OIDCProviderMetadata.parse(jsonObject);
 
-		if (! issuer.equals(op.getIssuer())) {
-			throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
+		if (ignoreTrailingSlash) {
+			if (!issuer.equalsIgnoreTrailingSlash(op.getIssuer())) {
+				throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
+			}
+		} else {
+			if (!issuer.equals(op.getIssuer())) {
+				throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
+			}
 		}
 
 		return op;
