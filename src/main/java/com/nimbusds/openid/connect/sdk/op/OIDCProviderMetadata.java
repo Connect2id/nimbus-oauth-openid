@@ -30,6 +30,7 @@ import com.nimbusds.oauth2.sdk.as.AuthorizationServerEndpointMetadata;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerMetadata;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
+import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -1930,7 +1931,17 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 						   final HTTPRequestConfigurator requestConfigurator)
 		throws GeneralException, IOException {
 
-		return resolve(issuer, altBaseURL, requestConfigurator, false);
+		return resolve(
+			issuer,
+			altBaseURL,
+			new HTTPRequestModifier() {
+				@Override
+				public HTTPRequest modify(HTTPRequest httpRequest) {
+					requestConfigurator.configure(httpRequest);
+					return httpRequest;
+				}
+			},
+			false);
 	}
 
 
@@ -1938,7 +1949,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 * Resolves the OpenID Provider metadata for the specified issuer. The
 	 * metadata is downloaded by HTTP GET from
 	 * {@code [issuer]/.well-known/openid-configuration}, using the
-	 * specified HTTP request configurator.
+	 * specified HTTP request modifier.
 	 *
 	 * @param issuer              The issuer. Must represent a valid HTTPS
 	 *                            or HTTP URL. Must not be {@code null}.
@@ -1947,13 +1958,12 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 *                            not resolvable or accessible. When
 	 *                            {@code null} the issuer URL is used as
 	 *                            the base URL.
-	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
-	 *                            instance to perform additional
-	 *                            {@link HTTPRequest} configuration. Must
-	 *                            not be {@code null}.
-	 * @param ignoreTrailingSlash Flag to indicate whether to ignore if the
-	 *                            Issuer URLs match except for a trailing
-	 *                            slash.
+	 * @param requestModifier     An {@link HTTPRequestModifier} to perform
+	 *                            additional {@link HTTPRequest}
+	 *                            configuration. Must not be {@code null}.
+	 * @param ignoreTrailingSlash If {@code true} compares the issuer URL
+	 *                            to the issuer in the OpenID provider
+	 *                            metadata ignoring any trailing slashes.
 	 *
 	 * @return The OpenID Provider metadata.
 	 *
@@ -1962,34 +1972,28 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 */
 	public static OIDCProviderMetadata resolve(final Issuer issuer,
 						   final URL altBaseURL,
-						   final HTTPRequestConfigurator requestConfigurator,
+						   final HTTPRequestModifier requestModifier,
 						   final boolean ignoreTrailingSlash)
 		throws GeneralException, IOException {
 
 		URL configURL = resolveURL(altBaseURL != null ? new Issuer(altBaseURL.toString()) : issuer);
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, configURL);
-		requestConfigurator.configure(httpRequest);
+		httpRequest = requestModifier.modify(httpRequest);
 
 		HTTPResponse httpResponse = httpRequest.send();
 
 		if (httpResponse.getStatusCode() != 200) {
-			throw new IOException("Couldn't download OpenID Provider metadata from " + configURL + ": Status code "
-										  + httpResponse.getStatusCode());
+			throw new IOException("Couldn't download OpenID Provider metadata from " + configURL +
+				": Status code " + httpResponse.getStatusCode());
 		}
 
 		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 
 		OIDCProviderMetadata op = OIDCProviderMetadata.parse(jsonObject);
 
-		if (ignoreTrailingSlash) {
-			if (!issuer.equalsIgnoreTrailingSlash(op.getIssuer())) {
-				throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
-			}
-		} else {
-			if (!issuer.equals(op.getIssuer())) {
-				throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
-			}
+		if (ignoreTrailingSlash ? ! issuer.equalsIgnoreTrailingSlash(op.getIssuer()) : ! issuer.equals(op.getIssuer())) {
+			throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
 		}
 
 		return op;

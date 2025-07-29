@@ -103,6 +103,9 @@ public class IssuerTest extends TestCase {
 
 		assertEquals("123", new Issuer(new ClientID("123")).getValue());
 		assertEquals(new Issuer("123"), new Issuer(new ClientID("123")));
+
+		assertTrue(new Issuer("123").equalsIgnoreTrailingSlash(new Issuer("123")));
+		assertFalse(new Issuer("123").equalsIgnoreTrailingSlash(new Issuer("456")));
 	}
 	
 	
@@ -140,16 +143,49 @@ public class IssuerTest extends TestCase {
 		assertNotSame(b.hashCode(), c.hashCode());
 	}
 
+
 	public void testEqualsIgnoreTrailingSlash() {
 
+		// Valid issuer URLs
 		Issuer a = new Issuer("https://c2id.com");
 		Issuer b = new Issuer("https://c2id.com/");
 		Issuer c = new Issuer("https://example.com");
 
+		// Invalid issuer URLs
+		Issuer d = new Issuer("https://example.com/a/b/c?query=abc");
+		assertFalse(d.isValid());
+		Issuer e = new Issuer("https://example.com/a/b/c?query=abc/");
+		assertFalse(e.isValid());
+
+		// Issuer not URL
+		Issuer f = new Issuer(" a b c ");
+		assertFalse(f.isValid());
+
+		// Exact match
+		assertTrue(a.equalsIgnoreTrailingSlash(a));
+		assertTrue(b.equalsIgnoreTrailingSlash(b));
+		assertTrue(c.equalsIgnoreTrailingSlash(c));
+		assertTrue(d.equalsIgnoreTrailingSlash(d));
+		assertTrue(e.equalsIgnoreTrailingSlash(e));
+		assertTrue(f.equalsIgnoreTrailingSlash(f));
+
+		// Matches after stripping trailing slash
 		assertTrue(a.equalsIgnoreTrailingSlash(b));
+		assertTrue(b.equalsIgnoreTrailingSlash(a));
+
+		// No match
 		assertFalse(a.equalsIgnoreTrailingSlash(c));
 		assertFalse(b.equalsIgnoreTrailingSlash(c));
 		assertFalse(c.equalsIgnoreTrailingSlash(a));
 		assertFalse(c.equalsIgnoreTrailingSlash(b));
+
+		// Not a valid issuer URL, fall back to equals method
+		assertFalse(d.equalsIgnoreTrailingSlash(e));
+		assertFalse(e.equalsIgnoreTrailingSlash(d));
+		assertFalse(a.equalsIgnoreTrailingSlash(f));
+		assertFalse(f.equalsIgnoreTrailingSlash(a));
+
+		// Other is null
+		assertFalse(a.equalsIgnoreTrailingSlash(null));
 	}
 }

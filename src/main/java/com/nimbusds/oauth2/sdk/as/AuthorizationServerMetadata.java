@@ -31,6 +31,7 @@ import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
 import com.nimbusds.oauth2.sdk.client.ClientType;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
+import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -2442,10 +2443,55 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 							  final HTTPRequestConfigurator requestConfigurator)
 		throws GeneralException, IOException {
 
+		return resolve(
+			issuer,
+			altBaseURL,
+			new HTTPRequestModifier() {
+				@Override
+				public HTTPRequest modify(HTTPRequest httpRequest) {
+					requestConfigurator.configure(httpRequest);
+					return httpRequest;
+				}
+			},
+			false);
+	}
+
+
+	/**
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/oauth-authorization-server}, using
+	 * the specified HTTP request modifier.
+	 *
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL          Alternative base URL to use instead of
+	 *                            the issuer URL, when the issuer URL is
+	 *                            not resolvable or accessible. When
+	 *                            {@code null} the issuer URL is used as
+	 *                            the base URL.
+	 * @param requestModifier     An {@link HTTPRequestModifier} to perform
+	 *                            additional {@link HTTPRequest}
+	 *                            configuration. Must not be {@code null}.
+	 * @param ignoreTrailingSlash If {@code true} compares the issuer URL
+	 *                            to the issuer in the authorisation server
+	 *                            metadata ignoring any trailing slashes.
+	 *
+	 * @return The OAuth 2.0 authorisation server metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static AuthorizationServerMetadata resolve(final Issuer issuer,
+							  final URL altBaseURL,
+							  final HTTPRequestModifier requestModifier,
+							  final boolean ignoreTrailingSlash)
+		throws GeneralException, IOException {
+
 		URL configURL = resolveURL(altBaseURL != null ? new Issuer(altBaseURL.toString()) : issuer);
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, configURL);
-		requestConfigurator.configure(httpRequest);
+		httpRequest = requestModifier.modify(httpRequest);
 
 		HTTPResponse httpResponse = httpRequest.send();
 
@@ -2458,7 +2504,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 
 		AuthorizationServerMetadata as = AuthorizationServerMetadata.parse(jsonObject);
 
-		if (! issuer.equals(as.issuer)) {
+		if (ignoreTrailingSlash ? ! issuer.equalsIgnoreTrailingSlash(as.getIssuer()) : ! issuer.equals(as.getIssuer())) {
 			throw new GeneralException("The returned issuer doesn't match the expected: " + as.getIssuer());
 		}
 

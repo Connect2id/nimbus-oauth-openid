@@ -2583,3 +2583,16 @@ version 11.26.1 (2025-07-24)
     * JakartaServletUtils.createHTTPRequest must parse query string params for
       POST and PUT methods (iss #507).
     * Updates to Nimbus JOSE+JWT 10.4
+
+version 11.27 (2025-07-29)
+    * Adds new Issuer.equalsIgnoreTrailingSlash(Issuer) method (iss #506).
+    * Adds new HTTPRequestModifier interface, deprecating
+      HTTPRequestConfigurator.
+    * Adds new static OIDCProviderMetadata.resolve(Issuer, URL,
+      HTTPRequestModifier, boolean) method that supports a lenient comparison
+      of the issuer URL and the issuer in the OpenID provider metadata, by
+      ignoring any trailing slashes (iss #506).
+    * Adds new static AuthorizationServerMetadata.resolve(Issuer, URL,
+      HTTPRequestModifier, boolean) method that supports a lenient comparison
+      of the issuer URL and the issuer in the authorisation server metadata, by
+      ignoring any trailing slashes (iss #506).

@@ -18,12 +18,11 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import java.net.URI;
-import java.net.URISyntaxException;
-
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.Immutable;
 
-import com.nimbusds.oauth2.sdk.util.StringUtils;
+import java.net.URI;
+import java.net.URISyntaxException;
 
 
 /**
@@ -165,19 +164,34 @@ public final class Issuer extends Identifier {
 		return object instanceof Issuer && this.toString().equals(object.toString());
 	}
 
+
 	/**
-	 * Compare this Issuer's URI to another Issuer's URI, ignoring any trailing spaces.
-	 * @param other	 The other Issuer to compare with. If {@code null}, this method returns {@code false}.
-	 * @return	True if the URIs are equal, ignoring any trailing slashes; false otherwise.
+	 * Compares this issuer's URI to another issuer's URI, ignoring any
+	 * trailing slashes. If either issuer is {@link #isValid() invalid} this
+	 * method falls back to the regular {@link #equals(Object)} method.
+	 *
+	 * @param other	The other issuer, if {@code null} this method returns
+	 *              {@code false}.
+	 *
+	 * @return {@code true} if the URIs are equal, ignoring any trailing
+	 *         slashes, else {@code false}.
 	 */
-	public boolean equalsIgnoreTrailingSlash(Issuer other) {
+	public boolean equalsIgnoreTrailingSlash(final Issuer other) {
 
-		if (other == null) return false;
+		if (other == null) {
+			return false;
+		}
 
+		if (! isValid() || ! other.isValid()) {
+			// Issuer not URI or otherwise invalid, fall back to
+			// regular equals method
+			return equals(other);
+		}
+
+		// Strip trailing slash for equality check
 		final URI thisURI = URI.create(this.toString().replaceFirst("/*$", ""));
 		final URI otherURI = URI.create(other.toString().replaceFirst("/*$", ""));
 
-		// Strip trailing slash for equality check
 		return thisURI.equals(otherURI);
 	}
 	

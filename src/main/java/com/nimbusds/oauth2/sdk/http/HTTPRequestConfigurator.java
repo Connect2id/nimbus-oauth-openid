@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2021, Connect2id Ltd and contributors.
+ * Copyright 2012-2025, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -21,6 +21,7 @@ package com.nimbusds.oauth2.sdk.http;
 /**
  * {@link HTTPRequest} instance configurator.
  */
+@Deprecated
 public interface HTTPRequestConfigurator {
 
 

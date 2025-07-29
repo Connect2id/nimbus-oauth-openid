@@ -22,6 +22,7 @@ import com.nimbusds.oauth2.sdk.GeneralException;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
+import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import net.minidev.json.JSONObject;
@@ -136,7 +137,7 @@ public class OIDCProviderMetadataResolveTest {
         public void testResolveWithPathTrailingSlashFlagOK()
                 throws Exception {
 
-                Issuer noTrailingSlashIssuer = new Issuer("http://localhost:" + port() + "/tenant-1");
+                final Issuer noTrailingSlashIssuer = new Issuer("https://localhost:" + port() + "/tenant-1");
 
                 OIDCProviderMetadata metadata = new OIDCProviderMetadata(
                         noTrailingSlashIssuer,
@@ -152,33 +153,46 @@ public class OIDCProviderMetadataResolveTest {
                         .withContentType("application/json")
                         .withBody(metadata.toJSONObject().toJSONString());
 
-                Issuer issuerWithSlashToCompare = new Issuer("http://localhost:" + port() + "/tenant-1/");
+                Issuer issuerWithSlashToCompare = new Issuer("https://localhost:" + port() + "/tenant-1/");
 
                 try {
                         OIDCProviderMetadata.resolve(
-                                issuerWithSlashToCompare, null,
-                                new HTTPRequestConfigurator() {
+                                issuerWithSlashToCompare,
+                                null,
+                                new HTTPRequestModifier() {
                                         @Override
-                                        public void configure(HTTPRequest httpRequest) {
-                                                httpRequest.setAccept("application/json");
+                                        public HTTPRequest modify(HTTPRequest httpRequest) {
+                                                // Jadler cannot handle HTTPS
+                                                String replacedURI = httpRequest.getURI().toString().replace("https://", "http://");
+                                                HTTPRequest modified = new HTTPRequest(httpRequest.getMethod(), URI.create(replacedURI));
+                                                modified.setAccept("application/json");
+                                                return modified;
                                         }
-                                }, false);
+                                },
+                                false);
+                        fail();
                 } catch (GeneralException generalException) {
-                        // OK.
                         assertEquals("Wrong message",
-                                     "The returned issuer doesn't match the expected: http://localhost:"
-                                             + port() + "/tenant-1",
+                                     "The returned issuer doesn't match the expected: https://localhost:" + port() + "/tenant-1",
                                      generalException.getMessage());
                 }
 
-                OIDCProviderMetadata.resolve(
-                        issuerWithSlashToCompare, null,
-                        new HTTPRequestConfigurator() {
+                OIDCProviderMetadata resolvedMetadata = OIDCProviderMetadata.resolve(
+                        issuerWithSlashToCompare,
+                        null,
+                        new HTTPRequestModifier() {
                                 @Override
-                                public void configure(HTTPRequest httpRequest) {
-                                        httpRequest.setAccept("application/json");
+                                public HTTPRequest modify(HTTPRequest httpRequest) {
+                                        // Jadler cannot handle HTTPS
+                                        String replacedURI = httpRequest.getURI().toString().replace("https://", "http://");
+                                        HTTPRequest modified = new HTTPRequest(httpRequest.getMethod(), URI.create(replacedURI));
+                                        modified.setAccept("application/json");
+                                        return modified;
                                 }
-                        }, true);
+                        },
+                        true);
+
+                assertEquals(metadata.toJSONObject(), resolvedMetadata.toJSONObject());
         }
 
 
