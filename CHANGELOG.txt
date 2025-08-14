@@ -2596,3 +2596,8 @@ version 11.27 (2025-07-29)
       HTTPRequestModifier, boolean) method that supports a lenient comparison
       of the issuer URL and the issuer in the authorisation server metadata, by
       ignoring any trailing slashes (iss #506).
+
+version 11.27.1 (2025-08-14)
+    * Updates to Nimbus JOSE+JWT 10.4.2.
+    * Updates to BouncyCastle 1.81.
+    * Updates to Apache Commons Codec 1.17.0.

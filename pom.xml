@@ -84,7 +84,7 @@
 		<dependency>
 			<groupId>com.nimbusds</groupId>
 			<artifactId>nimbus-jose-jwt</artifactId>
-			<version>10.4</version>
+			<version>10.4.2</version>
 		</dependency>
 		<dependency>
 			<groupId>com.google.crypto.tink</groupId>
@@ -95,13 +95,13 @@
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcprov-jdk18on</artifactId>
-			<version>1.79</version>
+			<version>1.81</version>
 			<optional>true</optional>
 		</dependency>
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcpkix-jdk18on</artifactId>
-			<version>1.79</version>
+			<version>1.81</version>
 			<optional>true</optional>
 		</dependency>
 		<dependency>
@@ -183,7 +183,7 @@
 			<!-- Transitive dep of OpenSAML, bump to more secure -->
 			<groupId>commons-codec</groupId>
 			<artifactId>commons-codec</artifactId>
-			<version>1.15</version>
+			<version>1.17.0</version>
 			<optional>true</optional>
 		</dependency>
 		<dependency>
