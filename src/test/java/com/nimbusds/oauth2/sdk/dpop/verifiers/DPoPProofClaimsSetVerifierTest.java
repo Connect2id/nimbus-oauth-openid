@@ -18,12 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import java.net.URI;
-import java.text.ParseException;
-import java.util.Date;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
@@ -37,37 +31,257 @@ import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import org.junit.Test;
+
+import java.net.URI;
+import java.text.ParseException;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 
-public class DPoPProofClaimsSetVerifierTest extends TestCase {
+public class DPoPProofClaimsSetVerifierTest {
 	
 	
 	private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
-	
-	
+
 	private static final int MAX_CLOCK_SKEW_SECONDS = 5;
 
-	
-	public void testPass() throws BadJWTException {
+	private static final int MAX_AGE_SECONDS = 60;
+
+	private static Date addSeconds(final Date date, final long seconds) {
+		return new Date(date.getTime() + seconds * 1000);
+	}
+
+	private static Date removeSeconds(final Date date, final long seconds) {
+		return new Date(date.getTime() - seconds * 1000);
+	}
+
+
+	@Test
+	public void rejectMaxAgeShorterThanMaxClockSkew() {
+
+		try {
+			new DPoPProofClaimsSetVerifier(URI.create("https://c2id.com/token"), "POST", null, 5, 4, false, null);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The iat max age must be greater than or equal to the iat max clock skew", e.getMessage());
+		}
+	}
+
+
+	@Test
+        public void testForTimeRangesOfIAT() throws BadJWTException {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
 		JWTID jti = new JWTID(12);
+
 		Date now = new Date();
-		
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.claim("htm", "POST")
-			.claim("htu", endpoint.toString())
-			.issueTime(now)
-			.jwtID(jti.getValue())
-			.build();
-		
-		new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
-			.verify(claimsSet, new DPoPProofContext(ISSUER));
+		List<Date> acceptedIATs = Arrays.asList(
+			now, // now
+			addSeconds(now, 4), // in future < 5 seconds
+			addSeconds(now, 3),
+			addSeconds(now, 2),
+			addSeconds(now, 1),
+			removeSeconds(now, 1), // in past < 60 seconds
+			removeSeconds(now, 10),
+			removeSeconds(now, 59)
+		);
+
+		for (Date acceptedIAT : acceptedIATs) {
+
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+				.claim("htm", "POST")
+				.claim("htu", endpoint.toString())
+				.issueTime(acceptedIAT)
+				.jwtID(jti.getValue())
+				.build();
+
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+		}
+
+		now = new Date();
+		List<Date> tooFarInFutureIAT = Arrays.asList(
+			addSeconds(now, MAX_CLOCK_SKEW_SECONDS + 1),
+			addSeconds(now, MAX_CLOCK_SKEW_SECONDS + 2),
+			addSeconds(now, MAX_CLOCK_SKEW_SECONDS + 10)
+		);
+
+		for (Date rejectedIAT : tooFarInFutureIAT) {
+
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+				.claim("htm", "POST")
+				.claim("htu", endpoint.toString())
+				.issueTime(rejectedIAT)
+				.jwtID(jti.getValue())
+				.build();
+
+			try {
+				new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+					.verify(claimsSet, new DPoPProofContext(ISSUER));
+				fail();
+			} catch (BadJWTException e) {
+				assertEquals("DPoP proof iat too far in future (>5s)", e.getMessage());
+			}
+		}
+
+		now = new Date();
+		List<Date> tooOldIAT = Arrays.asList(
+			removeSeconds(now, MAX_AGE_SECONDS + 1),
+			removeSeconds(now, MAX_AGE_SECONDS + 2),
+			removeSeconds(now, MAX_AGE_SECONDS + 10)
+		);
+
+		for (Date rejectedIAT : tooOldIAT) {
+
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+				.claim("htm", "POST")
+				.claim("htu", endpoint.toString())
+				.issueTime(rejectedIAT)
+				.jwtID(jti.getValue())
+				.build();
+
+			try {
+				new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+					.verify(claimsSet, new DPoPProofContext(ISSUER));
+				fail();
+			} catch (BadJWTException e) {
+				assertEquals("DPoP proof iat too old (>60s)", e.getMessage());
+			}
+		}
 	}
 
-	
-	public void testPassWithNonce() throws BadJWTException {
+        @Test
+        public void testForTimeRangesOfIAT_maxClockSkewEqualsMaxAge() throws BadJWTException {
+
+		final long maxClockSkewSeconds = 5;
+		final long maxAgeSeconds = maxClockSkewSeconds;
+
+		String method = "POST";
+		URI endpoint = URI.create("https://c2id.com/token");
+		JWTID jti = new JWTID(5);
+
+		Date now = new Date();
+		List<Date> acceptedIATs = Arrays.asList(
+			now, // now
+			addSeconds(now, 4), // in future < 5 seconds
+			addSeconds(now, 3),
+			addSeconds(now, 2),
+			addSeconds(now, 1),
+			removeSeconds(now, 1), // in past < 5 seconds
+			removeSeconds(now, 2),
+			removeSeconds(now, 3),
+			removeSeconds(now, 4)
+		);
+
+		for (Date acceptedIAT : acceptedIATs) {
+
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+				.claim("htm", "POST")
+				.claim("htu", endpoint.toString())
+				.issueTime(acceptedIAT)
+				.jwtID(jti.getValue())
+				.build();
+
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, maxClockSkewSeconds, maxAgeSeconds, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+		}
+
+		now = new Date();
+		List<Date> tooFarInFutureIAT = Arrays.asList(
+			addSeconds(now, maxClockSkewSeconds + 1),
+			addSeconds(now, maxClockSkewSeconds + 2),
+			addSeconds(now, maxClockSkewSeconds + 10)
+		);
+
+		for (Date rejectedIAT : tooFarInFutureIAT) {
+
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+				.claim("htm", "POST")
+				.claim("htu", endpoint.toString())
+				.issueTime(rejectedIAT)
+				.jwtID(jti.getValue())
+				.build();
+
+			try {
+				new DPoPProofClaimsSetVerifier(endpoint, method, null, maxClockSkewSeconds, maxAgeSeconds, false, null)
+					.verify(claimsSet, new DPoPProofContext(ISSUER));
+				fail();
+			} catch (BadJWTException e) {
+				assertEquals("DPoP proof iat too far in future (>5s)", e.getMessage());
+			}
+		}
+
+		now = new Date();
+		List<Date> tooOldIAT = Arrays.asList(
+			removeSeconds(now, maxAgeSeconds + 1),
+			removeSeconds(now, maxAgeSeconds + 2),
+			removeSeconds(now, maxAgeSeconds + 10)
+		);
+
+		for (Date rejectedIAT : tooOldIAT) {
+
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+				.claim("htm", "POST")
+				.claim("htu", endpoint.toString())
+				.issueTime(rejectedIAT)
+				.jwtID(jti.getValue())
+				.build();
+
+			try {
+				new DPoPProofClaimsSetVerifier(endpoint, method, null, maxClockSkewSeconds, maxAgeSeconds, false, null)
+					.verify(claimsSet, new DPoPProofContext(ISSUER));
+				fail();
+			} catch (BadJWTException e) {
+				assertEquals("DPoP proof iat too old (>5s)", e.getMessage());
+			}
+		}
+	}
+
+
+        @Test
+        public void testForTimeRangesOfIAT_deprecated() throws BadJWTException {
+
+		String method = "POST";
+		URI endpoint = URI.create("https://c2id.com/token");
+		JWTID jti = new JWTID(12);
+		Date now = new Date();
+
+		List<Date> acceptedIATs = Arrays.asList(
+			now, // now
+			addSeconds(now, 4), // in future < 5 seconds
+			addSeconds(now, 3),
+			addSeconds(now, 2),
+			addSeconds(now, 1),
+			removeSeconds(now, 1), // in past < 5 seconds
+			removeSeconds(now, 2),
+			removeSeconds(now, 3),
+			removeSeconds(now, 4)
+		);
+
+		for (Date acceptedIAT : acceptedIATs) {
+
+			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+				.claim("htm", "POST")
+				.claim("htu", endpoint.toString())
+				.issueTime(acceptedIAT)
+				.jwtID(jti.getValue())
+				.build();
+
+			// Deprecated constructor
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+		}
+	}
+
+
+        @Test
+        public void testPassWithNonce() throws BadJWTException {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -83,12 +297,17 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.jwtID(jti.getValue())
 			.build();
 		
+		new DPoPProofClaimsSetVerifier(endpoint, method, nonce, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+			.verify(claimsSet, new DPoPProofContext(ISSUER));
+
+		// Deprecated constructor
 		new DPoPProofClaimsSetVerifier(endpoint, method, nonce, MAX_CLOCK_SKEW_SECONDS, false, null)
 			.verify(claimsSet, new DPoPProofContext(ISSUER));
 	}
 
-	
-	public void test_invalidMethod() {
+
+        @Test
+        public void test_invalidMethod() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -103,6 +322,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.build();
 		
 		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT htm claim has value PUT, must be POST", e.getMessage());
+		}
+
+		// Deprecated constructor
+		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
@@ -111,8 +339,9 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 		}
 	}
 
-	
-	public void test_invalidEndpoint() {
+
+        @Test
+        public void test_invalidEndpoint() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -127,6 +356,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.build();
 		
 		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT htu claim has value https://example.com, must be https://c2id.com/token", e.getMessage());
+		}
+
+		// Deprecated constructor
+		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
@@ -135,8 +373,9 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 		}
 	}
 
-	
-	public void test_invalidNonce() {
+
+        @Test
+        public void test_invalidNonce() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -155,6 +394,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 		Nonce expectedNonce = new Nonce();
 		
 		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, expectedNonce, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT nonce claim has value " + nonce + ", must be " + expectedNonce, e.getMessage());
+		}
+
+		// Deprecated constructor
+		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, expectedNonce, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
@@ -163,8 +411,9 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 		}
 	}
 
-	
-	public void test_nonceNotExpected() {
+
+        @Test
+        public void test_nonceNotExpected() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -181,6 +430,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.build();
 		
 		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT has prohibited claims: [nonce]", e.getMessage());
+		}
+
+		// Deprecated constructor
+		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
@@ -189,58 +447,9 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 		}
 	}
 
-	
-	public void test_iatBehindMaxClockSkew() {
-		
-		String method = "POST";
-		URI endpoint = URI.create("https://c2id.com/token");
-		JWTID jti = new JWTID(12);
-		Date now = new Date();
-		Date twoMinAgo = new Date(now.getTime() - (MAX_CLOCK_SKEW_SECONDS + 1) * 1000);
-		
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.claim("htm", "POST")
-			.claim("htu", endpoint.toString())
-			.issueTime(twoMinAgo)
-			.jwtID(jti.getValue())
-			.build();
-		
-		try {
-			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
-				.verify(claimsSet, new DPoPProofContext(ISSUER));
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("The JWT iat claim is behind the current time by more than " + MAX_CLOCK_SKEW_SECONDS + " seconds", e.getMessage());
-		}
-	}
 
-	
-	public void test_iatAheadMaxClockSkew() {
-		
-		String method = "POST";
-		URI endpoint = URI.create("https://c2id.com/token");
-		JWTID jti = new JWTID(12);
-		Date now = new Date();
-		Date tenSecondsAhead = new Date(now.getTime() + (MAX_CLOCK_SKEW_SECONDS + 1) * 1000);
-		
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.claim("htm", "POST")
-			.claim("htu", endpoint.toString())
-			.issueTime(tenSecondsAhead)
-			.jwtID(jti.getValue())
-			.build();
-		
-		try {
-			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
-				.verify(claimsSet, new DPoPProofContext(ISSUER));
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("The JWT iat claim is ahead of the current time by more than " + MAX_CLOCK_SKEW_SECONDS + " seconds", e.getMessage());
-		}
-	}
-	
-	
-	public void test_htmMissing() {
+        @Test
+        public void test_htmMissing() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -253,6 +462,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.jwtID(jti.getValue())
 			.build();
 		
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT missing required claims: [htm]", e.getMessage());
+		}
+
+		// Deprecated constructor
 		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
@@ -261,9 +479,10 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			assertEquals("JWT missing required claims: [htm]", e.getMessage());
 		}
 	}
-	
-	
-	public void test_htuMissing() {
+
+
+        @Test
+        public void test_htuMissing() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -276,6 +495,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.jwtID(jti.getValue())
 			.build();
 		
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT missing required claims: [htu]", e.getMessage());
+		}
+
+		// Deprecated constructor
 		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
@@ -284,9 +512,10 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			assertEquals("JWT missing required claims: [htu]", e.getMessage());
 		}
 	}
-	
-	
-	public void test_nonceMissing() {
+
+
+        @Test
+        public void test_nonceMissing() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -300,6 +529,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.jwtID(jti.getValue())
 			.build();
 		
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, new Nonce(), MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT missing required claims: [nonce]", e.getMessage());
+		}
+
+		// Deprecated constructor
 		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, new Nonce(), MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
@@ -308,9 +546,10 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			assertEquals("JWT missing required claims: [nonce]", e.getMessage());
 		}
 	}
-	
-	
-	public void test_iatMissing() {
+
+
+        @Test
+        public void test_iatMissing() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -322,6 +561,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.jwtID(jti.getValue())
 			.build();
 		
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT missing required claims: [iat]", e.getMessage());
+		}
+
+		// Deprecated constructor
 		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
@@ -330,9 +578,10 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			assertEquals("JWT missing required claims: [iat]", e.getMessage());
 		}
 	}
-	
-	
-	public void test_jtiMissing() {
+
+
+        @Test
+        public void test_jtiMissing() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -345,6 +594,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.build();
 		
 		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT missing required claims: [jti]", e.getMessage());
+		}
+
+		// Deprecated constructor
+		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
@@ -352,9 +610,10 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			assertEquals("JWT missing required claims: [jti]", e.getMessage());
 		}
 	}
-	
-	
-	public void test_athMissing() {
+
+
+        @Test
+        public void test_athMissing() {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -369,6 +628,15 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.build();
 		
 		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, true, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT missing required claims: [ath]", e.getMessage());
+		}
+
+		// Deprecated constructor
+		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, true, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
@@ -376,9 +644,10 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			assertEquals("JWT missing required claims: [ath]", e.getMessage());
 		}
 	}
-	
-	
-	public void test_ath() throws JOSEException, ParseException, BadJWTException {
+
+
+        @Test
+        public void test_ath() throws JOSEException, ParseException, BadJWTException {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -394,7 +663,7 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.createDPoPJWT(jti, method, endpoint, now, token)
 			.getJWTClaimsSet();
 		
-		DPoPProofClaimsSetVerifier verifier = new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, true, null);
+		DPoPProofClaimsSetVerifier verifier = new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, true, null);
 		
 		// Pass
 		DPoPProofContext context = new DPoPProofContext(ISSUER);
@@ -403,9 +672,10 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 		
 		assertEquals(new Base64URL(claimsSet.getStringClaim("ath")), context.getAccessTokenHash());
 	}
-	
-	
-	public void test_ath_withNonce() throws JOSEException, ParseException, BadJWTException {
+
+
+        @Test
+        public void test_ath_withNonce() throws JOSEException, ParseException, BadJWTException {
 		
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -422,7 +692,7 @@ public class DPoPProofClaimsSetVerifierTest extends TestCase {
 			.createDPoPJWT(jti, method, endpoint, now, token, nonce)
 			.getJWTClaimsSet();
 		
-		DPoPProofClaimsSetVerifier verifier = new DPoPProofClaimsSetVerifier(endpoint, method, nonce, MAX_CLOCK_SKEW_SECONDS, true, null);
+		DPoPProofClaimsSetVerifier verifier = new DPoPProofClaimsSetVerifier(endpoint, method, nonce, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, true, null);
 		
 		// Pass
 		DPoPProofContext context = new DPoPProofContext(ISSUER);

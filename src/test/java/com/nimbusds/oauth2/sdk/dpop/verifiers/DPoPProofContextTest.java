@@ -23,22 +23,26 @@ import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
-import junit.framework.TestCase;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 
-public class DPoPProofContextTest extends TestCase {
-	
-	
-	public void testConstructor() {
+public class DPoPProofContextTest {
+
+
+        @Test
+        public void testConstructor() {
 		
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		DPoPProofContext context = new DPoPProofContext(issuer);
 		assertEquals(issuer, context.getIssuer());
 		assertNull(context.getAccessTokenHash());
 	}
-	
-	
-	public void testConstructorWithAccessToken() throws JOSEException {
+
+
+        @Test
+        public void testConstructorWithAccessToken() throws JOSEException {
 		
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		AccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
@@ -49,9 +53,10 @@ public class DPoPProofContextTest extends TestCase {
 		context.setAccessTokenHash(ath);
 		assertEquals(ath, context.getAccessTokenHash());
 	}
-	
-	
-	public void testConstructor_rejectNullIssuer() {
+
+
+        @Test
+        public void testConstructor_rejectNullIssuer() {
 		
 		NullPointerException exception = null;
 		try {

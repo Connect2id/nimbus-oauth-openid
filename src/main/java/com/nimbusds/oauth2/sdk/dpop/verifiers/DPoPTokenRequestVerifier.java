@@ -57,10 +57,17 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 *                            fragment component will be stripped from
 	 *                            it before performing the comparison. Must
 	 *                            not be {@code null}.
-	 * @param maxClockSkewSeconds The max acceptable clock skew for the
-	 *                            "iat" (issued-at) claim checks, in
-	 *                            seconds. Should be in the order of a few
-	 *                            seconds.
+	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
+	 *                            clock skew, in seconds. A proof with
+	 *                            "iat" in the future is accepted if it is
+	 *                            within this skew tolerance. Intended to
+	 *                            prevent rejections due to client and
+	 *                            server system time differences.
+	 * @param maxAgeSeconds       The maximum accepted DPoP proof "iat" age
+	 *                            relative to the current system time, in
+	 *                            seconds. Intended to limit replay by
+	 *                            bounding how long a proof is valid after
+	 *                            issue.
 	 * @param singleUseChecker    The single use checker for the DPoP proof
 	 *                            "jti" (JWT ID) claims, {@code null} if
 	 *                            not specified.
@@ -68,8 +75,40 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	public DPoPTokenRequestVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
 					final URI endpointURI,
 					final long maxClockSkewSeconds,
-					final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
+					final long maxAgeSeconds,
+					final SingleUseChecker<DPoPProofUse> singleUseChecker) {
 		
+		super(acceptedJWSAlgs, maxClockSkewSeconds, maxAgeSeconds, singleUseChecker);
+		this.endpointURI = Objects.requireNonNull(endpointURI);
+	}
+
+
+	/**
+	 * Creates a new DPoP proof JWT verifier for the OAuth 2.0 token
+	 * endpoint.
+	 *
+	 * @param acceptedJWSAlgs     The accepted JWS algorithms. Must be
+	 *                            supported and not {@code null}.
+	 * @param endpointURI         The token endpoint URI. Any query or
+	 *                            fragment component will be stripped from
+	 *                            it before performing the comparison. Must
+	 *                            not be {@code null}.
+	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
+	 *                            clock skew, in seconds. A proof with
+	 *                            "iat" in the future is accepted if it is
+	 *                            within this skew tolerance. Intended to
+	 *                            prevent rejections due to client and
+	 *                            server system time differences.
+	 * @param singleUseChecker    The single use checker for the DPoP proof
+	 *                            "jti" (JWT ID) claims, {@code null} if
+	 *                            not specified.
+	 */
+	@Deprecated
+	public DPoPTokenRequestVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
+					final URI endpointURI,
+					final long maxClockSkewSeconds,
+					final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
+
 		super(acceptedJWSAlgs, maxClockSkewSeconds, singleUseChecker);
 		this.endpointURI = Objects.requireNonNull(endpointURI);
 	}

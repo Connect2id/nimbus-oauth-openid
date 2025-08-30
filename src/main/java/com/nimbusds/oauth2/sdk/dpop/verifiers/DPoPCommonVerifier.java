@@ -18,14 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
-import net.jcip.annotations.ThreadSafe;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.KeySourceException;
@@ -34,6 +26,7 @@ import com.nimbusds.jose.proc.DefaultJOSEObjectTypeVerifier;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
+import com.nimbusds.jwt.proc.JWTClaimsSetVerifier;
 import com.nimbusds.oauth2.sdk.dpop.DPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
@@ -43,6 +36,13 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import net.jcip.annotations.ThreadSafe;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -67,10 +67,52 @@ class DPoPCommonVerifier {
 	private final Set<JWSAlgorithm> acceptedJWSAlgs;
 	
 	private final long maxClockSkewSeconds;
+
+	private final long maxAgeSeconds;
 	
-	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker;
+	private final SingleUseChecker<DPoPProofUse> singleUseChecker;
+
+	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> deprecatedSingleUseChecker;
+
 	
-	
+	/**
+	 * Creates a new DPoP proof JWT verifier.
+	 *
+	 * @param acceptedJWSAlgs     The accepted JWS algorithms. Must be
+	 *                            supported and not {@code null}.
+	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
+	 *                            clock skew, in seconds. A proof with
+	 *                            "iat" in the future is accepted if it is
+	 *                            within this skew tolerance. Intended to
+	 *                            prevent rejections due to client and
+	 *                            server system time differences.
+	 * @param maxAgeSeconds       The maximum accepted DPoP proof "iat" age
+	 *                            relative to the current system time, in
+	 *                            seconds. Intended to limit replay by
+	 *                            bounding how long a proof is valid after
+	 *                            issue.
+	 * @param singleUseChecker    The single use checker for the DPoP proof
+	 *                            "jti" (JWT ID) claims, {@code null} if
+	 *                            not specified.
+	 */
+	DPoPCommonVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
+			   final long maxClockSkewSeconds,
+			   final long maxAgeSeconds,
+			   final SingleUseChecker<DPoPProofUse> singleUseChecker) {
+		
+		if (! SUPPORTED_JWS_ALGORITHMS.containsAll(acceptedJWSAlgs)) {
+			throw new IllegalArgumentException("Unsupported JWS algorithms: " + acceptedJWSAlgs.retainAll(SUPPORTED_JWS_ALGORITHMS));
+		}
+		this.acceptedJWSAlgs = acceptedJWSAlgs;
+		
+		this.maxClockSkewSeconds = maxClockSkewSeconds;
+		this.maxAgeSeconds = maxAgeSeconds;
+
+		this.singleUseChecker = singleUseChecker;
+		this.deprecatedSingleUseChecker = null;
+	}
+
+
 	/**
 	 * Creates a new DPoP proof JWT verifier.
 	 *
@@ -84,18 +126,21 @@ class DPoPCommonVerifier {
 	 *                            "jti" (JWT ID) claims, {@code null} if
 	 *                            not specified.
 	 */
+	@Deprecated
 	DPoPCommonVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
 			   final long maxClockSkewSeconds,
 			   final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
-		
+
 		if (! SUPPORTED_JWS_ALGORITHMS.containsAll(acceptedJWSAlgs)) {
 			throw new IllegalArgumentException("Unsupported JWS algorithms: " + acceptedJWSAlgs.retainAll(SUPPORTED_JWS_ALGORITHMS));
 		}
 		this.acceptedJWSAlgs = acceptedJWSAlgs;
-		
+
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
-		
-		this.singleUseChecker = singleUseChecker;
+		this.maxAgeSeconds = 0;
+
+		this.deprecatedSingleUseChecker = singleUseChecker;
+		this.singleUseChecker = null;
 	}
 	
 	
@@ -155,13 +200,29 @@ class DPoPCommonVerifier {
 		proc.setJWSKeySelector(new DPoPKeySelector(acceptedJWSAlgs));
 		
 		// Validate the JWT claims
-		proc.setJWTClaimsSetVerifier(new DPoPProofClaimsSetVerifier(
-			URIUtils.getBaseURI(uri), method,
-			nonce,
-			maxClockSkewSeconds,
-			accessToken != null,
-			singleUseChecker
-		));
+		JWTClaimsSetVerifier<DPoPProofContext> claimsSetVerifier;
+		if (singleUseChecker != null) {
+			claimsSetVerifier = new DPoPProofClaimsSetVerifier(
+				URIUtils.getBaseURI(uri),
+				method,
+				nonce,
+				maxClockSkewSeconds,
+				maxAgeSeconds,
+				accessToken != null,
+				singleUseChecker
+			);
+		} else {
+			// Deprecated JWT claims set verifier
+			claimsSetVerifier = new DPoPProofClaimsSetVerifier(
+				URIUtils.getBaseURI(uri),
+				method,
+				nonce,
+				maxClockSkewSeconds,
+				accessToken != null,
+				deprecatedSingleUseChecker
+			);
+		}
+		proc.setJWTClaimsSetVerifier(claimsSetVerifier);
 		
 		DPoPProofContext context = new DPoPProofContext(issuer);
 		try {
@@ -178,7 +239,7 @@ class DPoPCommonVerifier {
 			
 			// Check the DPoP proof - access token binding
 			if (! context.getAccessTokenHash().equals(accessTokenHash)) {
-				throw new AccessTokenValidationException("The access token hash doesn't match the JWT ath claim");
+				throw new AccessTokenValidationException("The access token hash doesn't match the DPoP proof ath claim");
 			}
 			
 			// Check the DPoP proof - access token cnf.jkt binding

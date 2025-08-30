@@ -18,21 +18,21 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import java.net.URI;
-import java.text.ParseException;
-import java.util.*;
-
-import net.jcip.annotations.ThreadSafe;
-
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
+import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import net.jcip.annotations.ThreadSafe;
+
+import java.net.URI;
+import java.text.ParseException;
+import java.util.*;
 
 
 /**
@@ -42,17 +42,14 @@ import com.nimbusds.openid.connect.sdk.Nonce;
 class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofContext> {
 	
 	
-	/**
-	 * The max acceptable clock skew for the "iat" checks, in seconds.
-	 */
 	private final long maxClockSkewSeconds;
-	
-	
-	/**
-	 * The single use checker for the JWT ID ("jti") claims, {@code null}
-	 * if not specified.
-	 */
-	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker;
+
+	private final long maxAgeSeconds;
+
+	private final SingleUseChecker<DPoPProofUse> singleUseChecker;
+
+	@Deprecated
+	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> deprecatedSingleUseChecker;
 	
 	
 	/**
@@ -65,10 +62,17 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 	 *                            it before performing the comparison. Must
 	 *                            not be {@code null}.
 	 * @param nonce               The expected nonce, {@code null} if none.
-	 * @param maxClockSkewSeconds The max acceptable clock skew for the
-	 *                            "iat" (issued-at) claim checks, in
-	 *                            seconds. Should be in the order of a few
-	 *                            seconds.
+	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
+	 *                            clock skew, in seconds. A proof with
+	 *                            "iat" in the future is accepted if it is
+	 *                            within this skew tolerance. Intended to
+	 *                            prevent rejections due to client and
+	 *                            server system time differences.
+	 * @param maxAgeSeconds       The maximum accepted DPoP proof "iat" age
+	 *                            relative to the current system time, in
+	 *                            seconds. Intended to limit replay by
+	 *                            bounding how long a proof is valid after
+	 *                            issue.
 	 * @param requireATH          {@code true} to require an "ath" (access
 	 *                            token hash) claim.
 	 * @param singleUseChecker    The single use checker for the "jti" (JWT
@@ -79,8 +83,9 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 					  final String acceptedMethod,
 					  final Nonce nonce,
 					  final long maxClockSkewSeconds,
+					  final long maxAgeSeconds,
 					  final boolean requireATH,
-					  final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
+					  final SingleUseChecker<DPoPProofUse> singleUseChecker) {
 		
 		super(null,
 			composeExpectedJWTClaimsSet(acceptedURI, acceptedMethod, nonce),
@@ -89,10 +94,62 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 			),
 			composeProhibitedClaims(nonce)
 		);
+
+		if (maxAgeSeconds < maxClockSkewSeconds) {
+			throw new IllegalArgumentException("The iat max age must be greater than or equal to the iat max clock skew");
+		}
 		
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
-		
+		this.maxAgeSeconds = maxAgeSeconds;
+
 		this.singleUseChecker = singleUseChecker;
+		this.deprecatedSingleUseChecker = null;
+	}
+
+
+	/**
+	 * Creates a new DPoP proof JWT claims set verifier.
+	 *
+	 * @param acceptedMethod      The accepted HTTP request method (case-
+	 *                            insensitive). Must not be {@code null}.
+	 * @param acceptedURI         The accepted endpoint URI. Any query or
+	 *                            fragment component will be stripped from
+	 *                            it before performing the comparison. Must
+	 *                            not be {@code null}.
+	 * @param nonce               The expected nonce, {@code null} if none.
+	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
+	 *                            clock skew, in seconds. A proof with
+	 *                            "iat" in the future is accepted if it is
+	 *                            within this skew tolerance. Intended to
+	 *                            prevent rejections due to client and
+	 *                            server system time differences.
+	 * @param requireATH          {@code true} to require an "ath" (access
+	 *                            token hash) claim.
+	 * @param singleUseChecker    The single use checker for the "jti" (JWT
+	 *                            ID) claims, {@code null} if not
+	 *                            specified.
+	 */
+	@Deprecated
+	public DPoPProofClaimsSetVerifier(final URI acceptedURI,
+					  final String acceptedMethod,
+					  final Nonce nonce,
+					  final long maxClockSkewSeconds,
+					  final boolean requireATH,
+					  final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
+
+		super(null,
+			composeExpectedJWTClaimsSet(acceptedURI, acceptedMethod, nonce),
+			new HashSet<>(
+				requireATH ? Arrays.asList("jti", "iat", "ath") : Arrays.asList("jti", "iat")
+			),
+			composeProhibitedClaims(nonce)
+		);
+
+		this.maxClockSkewSeconds = maxClockSkewSeconds;
+		this.maxAgeSeconds = 0;
+
+		this.singleUseChecker = null;
+		this.deprecatedSingleUseChecker = singleUseChecker;
 	}
 	
 	
@@ -125,24 +182,33 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		// Check time window
 		Date iat = claimsSet.getIssueTime();
 		
-		Date now = new Date();
-		Date maxPast = new Date(now.getTime() - maxClockSkewSeconds * 1000L);
-		Date maxAhead = new Date(now.getTime() + maxClockSkewSeconds * 1000L);
-		
+		final Date now = new Date();
+
+		long maxPastSecs = Math.max(maxClockSkewSeconds, maxAgeSeconds);
+		Date maxPast = new Date(now.getTime() - maxPastSecs * 1000L);
+
 		if (iat.before(maxPast)) {
-			throw new BadJWTException("The JWT iat claim is behind the current time by more than " + maxClockSkewSeconds + " seconds");
+			throw new BadJWTException("DPoP proof iat too old (>" + maxPastSecs + "s)");
+		}
+
+		Date maxFuture = new Date(now.getTime() + maxClockSkewSeconds * 1000L);
+
+		if (iat.after(maxFuture)) {
+			throw new BadJWTException("DPoP proof iat too far in future (>" + maxClockSkewSeconds + "s)");
 		}
 		
-		if (iat.after(maxAhead)) {
-			throw new BadJWTException("The JWT iat claim is ahead of the current time by more than " + maxClockSkewSeconds + " seconds");
-		}
-		
-		if (singleUseChecker != null) {
+		if (singleUseChecker != null || deprecatedSingleUseChecker != null) {
+
 			JWTID jti = new JWTID(claimsSet.getJWTID());
+
 			try {
-				singleUseChecker.markAsUsed(new AbstractMap.SimpleImmutableEntry<>(context.getIssuer(), jti));
+				if (singleUseChecker != null) {
+					singleUseChecker.markAsUsed(new DPoPProofUse(context.getIssuer(), jti, maxAgeSeconds));
+				} else {
+					deprecatedSingleUseChecker.markAsUsed(new AbstractMap.SimpleImmutableEntry<>(context.getIssuer(), jti));
+				}
 			} catch (AlreadyUsedException e) {
-				throw new BadJWTException("The jti was used before: " + jti);
+				throw new BadJWTException("The jti was already used in the past " + maxAgeSeconds + " seconds");
 			}
 		}
 		

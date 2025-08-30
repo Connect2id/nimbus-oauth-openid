@@ -2601,3 +2601,14 @@ version 11.27.1 (2025-08-14)
     * Updates to Nimbus JOSE+JWT 10.4.2.
     * Updates to BouncyCastle 1.81.
     * Updates to Apache Commons Codec 1.17.0.
+
+version 11.28 (2025-08-30)
+    * Updates DPoPProofClaimsSetVerifier to enable configuration of a maximum
+      accepted DPoP proof "iat" age relative to the current system time, in
+      seconds. Intended to limit replay by bounding how long a proof is valid
+      after issue.
+    * Adds an InMemoryDPoPSingleUseChecker, deprecating the
+      DefaultDPoPSingleUseChecker.
+    * Introduces a DPoPProofUse class to pass the necessary parameters for DPoP
+      single-use checking, replacing the previous Map.Entry<DPoPIssuer, JWTID>
+      construct.
