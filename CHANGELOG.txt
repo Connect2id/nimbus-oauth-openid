@@ -2617,3 +2617,11 @@ version 11.29 (2025-09-22)
     * AuthorizationServerMetadata outputs OpenID Federation 1.0
       "signed_jwks_uri" and "jwks" parameters regardless of how the
       "client_registration_types_supported" parameter is set.
+
+version 11.29.1 (2025-09-22)
+    * AuthorizationServerMetadata.parse(JSONObject) and
+      OIDCProviderMetadata.parse(JSONObject) must set "signed_jwks_uri" and
+      "jwks" independently from "client_registration_types_supported" (iss
+      #512).
+    * OpenID Federation 1.0 aware OIDCProviderMetadata constructor must allow a
+      null "client_registration_types_supported" parameter (iss #513).

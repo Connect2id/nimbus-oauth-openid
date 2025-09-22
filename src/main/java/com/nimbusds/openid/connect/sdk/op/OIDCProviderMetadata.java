@@ -366,9 +366,9 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 
 	/**
-	 * Creates a new OpenID Connect Federation 1.0 provider metadata
-	 * instance. The provider JWK set should be specified by
-	 * {@code jwks_uri}, {@code signed_jwks_uri} or {@code jwks}.
+	 * Creates a new OpenID Connect provider metadata instance with OpenID
+         * Federation 1.0 parameters. The provider JWK set should be specified
+         * by {@code jwks_uri}, {@code signed_jwks_uri} or {@code jwks}.
 	 *
 	 * @param issuer                  The issuer identifier. Must be a URI
 	 *                                using the https scheme with no query
@@ -378,13 +378,13 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 *                                one must be specified. Must not be
 	 *                                {@code null}.
 	 * @param clientRegistrationTypes The supported client registration
-	 *                                types. At least one must be
-	 *                                specified. Must not be {@code null}.
+	 *                                types, {@code null} or empty list if
+         *                                none.
 	 * @param jwkSetURI               The JWK set URI, {@code null} if
 	 *                                specified by another field.
 	 * @param signedJWKSetURI         The signed JWK set URI, {@code null}
 	 *                                if specified by another field.
-	 * @param jwkSet                  the JWK set, {@code null} if
+	 * @param jwkSet                  The JWK set, {@code null} if
 	 *                                specified by another field.
 	 */
 	public OIDCProviderMetadata(final Issuer issuer,
@@ -399,13 +399,10 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		ensureAtLeastOneSubjectType(subjectTypes);
 		this.subjectTypes = subjectTypes;
 		
-		if (clientRegistrationTypes.size() < 1) {
-			throw new IllegalArgumentException("At least one federation client registration type must be specified");
-		}
 		setClientRegistrationTypes(clientRegistrationTypes);
 		
 		if (jwkSetURI == null && signedJWKSetURI == null && jwkSet == null) {
-			throw new IllegalArgumentException("At least one public JWK must be specified");
+			throw new IllegalArgumentException("At least one public JWK set must be specified");
 		}
 
 		setJWKSetURI(jwkSetURI);
@@ -1333,35 +1330,18 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		}
 		
 		OIDCProviderMetadata op;
-		if (jsonObject.get("client_registration_types_supported") != null) {
-			// OIDC Federation 1.0 constructor
-			List<ClientRegistrationType> clientRegistrationTypes = new LinkedList<>();
-			for (String v: JSONObjectUtils.getStringList(jsonObject, "client_registration_types_supported")) {
-				clientRegistrationTypes.add(new ClientRegistrationType(v));
-			}
-			try {
-				JWKSet jwkSet = null;
-				if (jsonObject.get("jwks") != null) {
-					jwkSet = JWKSet.parse(JSONObjectUtils.getJSONObject(jsonObject, "jwks"));
-				}
-				
-				op = new OIDCProviderMetadata(
-					as.getIssuer(),
-					Collections.unmodifiableList(subjectTypes),
-					clientRegistrationTypes,
-					as.getJWKSetURI(),
-					JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri", null),
-					jwkSet);
-			} catch (java.text.ParseException | IllegalArgumentException e) {
-				throw new ParseException(e.getMessage(), e);
-			}
-		} else {
-			// Regular constructor
-			op = new OIDCProviderMetadata(
-				as.getIssuer(),
-				Collections.unmodifiableList(subjectTypes),
-				as.getJWKSetURI());
-		}
+                try {
+                        // OIDC Federation 1.0 constructor
+                        op = new OIDCProviderMetadata(
+                                as.getIssuer(),
+                                Collections.unmodifiableList(subjectTypes),
+                                as.getClientRegistrationTypes(),
+                                as.getJWKSetURI(),
+                                as.getSignedJWKSetURI(),
+                                as.getJWKSet());
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage(), e);
+                }
 		
 
 		// Endpoints

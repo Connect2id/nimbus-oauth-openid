@@ -2112,6 +2112,38 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertEquals(signedJWKSetURI, meta.getSignedJWKSetURI());
 		assertNull(meta.getJWKSet());
 	}
+
+
+	public void testFederationConstructor_signedJWKSetURI_noFederationClientRegistrationTypes() throws Exception {
+
+		Issuer issuer = new Issuer("https://c2id.com");
+		URI signedJWKSetURI = URI.create("https://c2id.com/jwks.jwt");
+
+		OIDCProviderMetadata meta = new OIDCProviderMetadata(
+			issuer,
+			Collections.singletonList(SubjectType.PAIRWISE),
+			null,
+			null,
+			signedJWKSetURI,
+			null
+		);
+
+		assertEquals(issuer, meta.getIssuer());
+		assertEquals(Collections.singletonList(SubjectType.PAIRWISE), meta.getSubjectTypes());
+		assertNull(meta.getClientRegistrationTypes());
+		assertNull(meta.getJWKSetURI());
+		assertEquals(signedJWKSetURI, meta.getSignedJWKSetURI());
+		assertNull(meta.getJWKSet());
+
+		meta = OIDCProviderMetadata.parse(meta.toJSONObject().toJSONString());
+
+		assertEquals(issuer, meta.getIssuer());
+		assertEquals(Collections.singletonList(SubjectType.PAIRWISE), meta.getSubjectTypes());
+		assertNull(meta.getClientRegistrationTypes());
+		assertNull(meta.getJWKSetURI());
+		assertEquals(signedJWKSetURI, meta.getSignedJWKSetURI());
+		assertNull(meta.getJWKSet());
+	}
 	
 	
 	public void testFederationConstructor_jwkSet() throws Exception {
@@ -2185,20 +2217,22 @@ public class OIDCProviderMetadataTest extends TestCase {
 		
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
-		
-		try {
-			new OIDCProviderMetadata(
-				issuer,
-				Collections.singletonList(SubjectType.PAIRWISE),
-				null,
-				jwkSetURI,
-				null,
-				null
-			);
-			fail();
-		} catch (NullPointerException e) {
-			// ok
-		}
+
+                OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        null,
+                        jwkSetURI,
+                        null,
+                        null);
+                opMetadata.applyDefaults();
+
+                assertEquals(issuer, opMetadata.getIssuer());
+                assertEquals(Collections.singletonList(SubjectType.PAIRWISE), opMetadata.getSubjectTypes());
+                assertNull(opMetadata.getClientRegistrationTypes());
+                assertEquals(jwkSetURI, opMetadata.getJWKSetURI());
+                assertNull(opMetadata.getSignedJWKSetURI());
+                assertNull(opMetadata.getJWKSet());
 	}
 	
 	
@@ -2206,20 +2240,22 @@ public class OIDCProviderMetadataTest extends TestCase {
 		
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
-		
-		try {
-			new OIDCProviderMetadata(
-				issuer,
-				Collections.singletonList(SubjectType.PAIRWISE),
-				Collections.<ClientRegistrationType>emptyList(),
-				jwkSetURI,
-				null,
-				null
-			);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("At least one federation client registration type must be specified", e.getMessage());
-		}
+
+                OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        Collections.<ClientRegistrationType>emptyList(),
+                        jwkSetURI,
+                        null,
+                        null);
+                opMetadata.applyDefaults();
+
+                assertEquals(issuer, opMetadata.getIssuer());
+                assertEquals(Collections.singletonList(SubjectType.PAIRWISE), opMetadata.getSubjectTypes());
+                assertTrue(opMetadata.getClientRegistrationTypes().isEmpty());
+                assertEquals(jwkSetURI, opMetadata.getJWKSetURI());
+                assertNull(opMetadata.getSignedJWKSetURI());
+                assertNull(opMetadata.getJWKSet());
 	}
 	
 	
@@ -2238,39 +2274,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 			);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("At least one public JWK must be specified", e.getMessage());
-		}
-	}
-	
-	
-	public void testFederationParse_emptyClientRegTypes() throws JOSEException {
-		
-		Issuer issuer = new Issuer("https://c2id.com");
-		
-		JWKSet jwkSet = new JWKSet(
-			new RSAKeyGenerator(2048)
-				.keyID("1")
-				.generate()
-		);
-		
-		OIDCProviderMetadata meta = new OIDCProviderMetadata(
-			issuer,
-			Collections.singletonList(SubjectType.PAIRWISE),
-			Collections.singletonList(ClientRegistrationType.AUTOMATIC),
-			null,
-			null,
-			jwkSet
-		);
-		
-		JSONObject jsonObject = meta.toJSONObject();
-		
-		jsonObject.put("client_registration_types_supported", new LinkedList<>()); // break
-		
-		try {
-			OIDCProviderMetadata.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("At least one federation client registration type must be specified", e.getMessage());
+			assertEquals("At least one public JWK set must be specified", e.getMessage());
 		}
 	}
 	

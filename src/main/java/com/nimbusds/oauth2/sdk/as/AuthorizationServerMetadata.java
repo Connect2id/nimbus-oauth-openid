@@ -2161,22 +2161,22 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		}
 		
 		// OIDC Federation 1.0
+                as.signedJWKSetURI = JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri", null);
+
+                if (jsonObject.get("jwks") != null) {
+                        try {
+                                as.jwkSet = JWKSet.parse(JSONObjectUtils.getJSONObject(jsonObject, "jwks"));
+                        } catch (java.text.ParseException e) {
+                                throw new ParseException(e.getMessage(), e);
+                        }
+                }
+
 		if (jsonObject.get("client_registration_types_supported") != null) {
 			
 			as.clientRegistrationTypes = new LinkedList<>();
 			for (String v : JSONObjectUtils.getStringList(jsonObject, "client_registration_types_supported")) {
 				as.clientRegistrationTypes.add(new ClientRegistrationType(v));
 			}
-			
-			if (jsonObject.get("jwks") != null) {
-				try {
-					as.jwkSet = JWKSet.parse(JSONObjectUtils.getJSONObject(jsonObject, "jwks"));
-				} catch (java.text.ParseException e) {
-					throw new ParseException(e.getMessage(), e);
-				}
-			}
-			
-			as.signedJWKSetURI = JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri", null);
 			
 			if (jsonObject.get("request_authentication_methods_supported") != null) {
 				Map<EndpointName, List<ClientAuthenticationMethod>> requestAuthMethods = new HashMap<>();
