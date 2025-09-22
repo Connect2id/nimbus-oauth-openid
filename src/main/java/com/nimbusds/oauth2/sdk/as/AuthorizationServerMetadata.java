@@ -1710,21 +1710,23 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			o.put("prompt_values_supported", stringList);
 		}
 		
-		// OIDC Federation 1.0
+		// OpenID Federation 1.0
 		
 		if (organizationName != null) {
 			o.put("organization_name", organizationName);
+		}
+
+		if (signedJWKSetURI != null) {
+			o.put("signed_jwks_uri", signedJWKSetURI.toString());
+		}
+
+		if (jwkSet != null) {
+			o.put("jwks", JSONObjectUtils.toJSONObject(jwkSet.toPublicJWKSet())); // prevent private keys from leaking
 		}
 		
 		if (CollectionUtils.isNotEmpty(clientRegistrationTypes)) {
 			
 			o.put("client_registration_types_supported", Identifier.toStringList(clientRegistrationTypes));
-			
-			if (jwkSet != null) {
-				o.put("jwks", JSONObjectUtils.toJSONObject(jwkSet.toPublicJWKSet())); // prevent private keys from leaking
-			} else if (signedJWKSetURI != null) {
-				o.put("signed_jwks_uri", signedJWKSetURI.toString());
-			}
 			
 			if (clientRegistrationTypes.contains(ClientRegistrationType.AUTOMATIC) && MapUtils.isNotEmpty(clientRegistrationAuthMethods)) {
 				JSONObject map = new JSONObject();

@@ -2612,3 +2612,8 @@ version 11.28 (2025-08-30)
     * Introduces a DPoPProofUse class to pass the necessary parameters for DPoP
       single-use checking, replacing the previous Map.Entry<DPoPIssuer, JWTID>
       construct.
+
+version 11.29 (2025-09-22)
+    * AuthorizationServerMetadata outputs OpenID Federation 1.0
+      "signed_jwks_uri" and "jwks" parameters regardless of how the
+      "client_registration_types_supported" parameter is set.

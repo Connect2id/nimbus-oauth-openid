@@ -921,5 +921,24 @@ public class AuthorizationServerMetadataTest extends TestCase {
 				.generate());
 		
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
+		metadata.setJWKSetURI(jwkSetURI);
+		metadata.setSignedJWKSetURI(signedJWKSetURI);
+		metadata.setJWKSet(jwkSet.toPublicJWKSet());
+		metadata.applyDefaults();
+
+		JSONObject jsonObject = metadata.toJSONObject();
+
+		// AS core
+		assertEquals(issuer.getValue(), jsonObject.get("issuer"));
+		assertEquals(Arrays.asList("authorization_code", "implicit"), jsonObject.get("grant_types_supported"));
+		assertEquals(Arrays.asList("query", "fragment"), jsonObject.get("response_modes_supported"));
+		assertEquals(Collections.singletonList("client_secret_basic"), jsonObject.get("token_endpoint_auth_methods_supported"));
+		assertEquals(jwkSetURI.toString(), jsonObject.get("jwks_uri"));
+
+		// Federation keys
+		assertEquals(signedJWKSetURI.toString(), jsonObject.get("signed_jwks_uri"));
+		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), jsonObject.get("jwks"));
+
+		assertEquals(7, jsonObject.size());
 	}
 }
