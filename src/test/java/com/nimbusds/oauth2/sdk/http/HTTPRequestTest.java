@@ -805,6 +805,41 @@ public class HTTPRequestTest {
 
 
 	@Test
+	public void testSend_PUT_deprecated()
+		throws Exception {
+
+		onRequest()
+			.havingMethodEqualTo("PUT")
+			.havingHeaderEqualTo("Authorization", "Bearer xyz")
+			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+			.havingPathEqualTo("/path")
+			.havingBodyEqualTo("{\"apples\":10}")
+			.respond()
+			.withStatus(200)
+			.withBody("[10, 20]")
+			.withEncoding(StandardCharsets.UTF_8)
+			.withContentType(ContentType.APPLICATION_JSON.toString());
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, new URL("http://localhost:" + port() + "/path"));
+		httpRequest.setQuery("{\"apples\":10}");
+		httpRequest.setFragment("fragment");
+		httpRequest.setAuthorization("Bearer xyz");
+		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+
+		HTTPResponse httpResponse = httpRequest.send();
+
+		assertEquals(200, httpResponse.getStatusCode());
+		assertEquals("OK", httpResponse.getStatusMessage());
+		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+
+		JSONArray jsonArray = httpResponse.getContentAsJSONArray();
+		assertEquals(10L, jsonArray.get(0));
+		assertEquals(20L, jsonArray.get(1));
+		assertEquals(2, jsonArray.size());
+	}
+
+
+	@Test
 	public void testSend_POST()
 		throws Exception {
 

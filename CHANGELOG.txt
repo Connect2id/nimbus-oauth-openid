@@ -2625,3 +2625,7 @@ version 11.29.1 (2025-09-22)
       #512).
     * OpenID Federation 1.0 aware OIDCProviderMetadata constructor must allow a
       null "client_registration_types_supported" parameter (iss #513).
+
+version 11.29.2 (2025-09-30)
+    * The deprecated HTTPRequest.getQuery() and setQuery(String) should treat
+      the String as a HTTP message body for the PUT method (iss #511).

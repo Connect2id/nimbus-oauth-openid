@@ -480,7 +480,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 
 	/**
 	 * Gets the raw (encoded) query string if the request is HTTP GET or
-	 * the entity body if the request is HTTP POST.
+	 * the entity body if the request is HTTP POST or PUT.
 	 *
 	 * <p>Note that the '?' character preceding the query string in GET
 	 * requests is not included in the returned string.
@@ -497,19 +497,19 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @deprecated Use {@link #getURL()}.
 	 *
 	 * @return For HTTP GET requests the URL query string, for HTTP POST
-	 *         requests the body. {@code null} if not specified.
+	 *         and PUT requests the body. {@code null} if not specified.
 	 */
 	@Deprecated
 	public String getQuery() {
 
 		// Heuristics for deprecated API
-		return Method.POST.equals(getMethod()) ? getBody() : getURL().getQuery();
-	}
+                return (Method.POST.equals(getMethod()) || Method.PUT.equals(getMethod())) ? getBody() : getURL().getQuery();
+        }
 
 
 	/**
 	 * Sets the raw (encoded) query string if the request is HTTP GET or
-	 * the entity body if the request is HTTP POST.
+	 * the entity body if the request is HTTP POST or PUT.
 	 *
 	 * <p>Note that the '?' character preceding the query string in GET
 	 * requests must not be included.
@@ -526,12 +526,13 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @deprecated Use {@link #appendQueryString(String)}.
 	 *
 	 * @param query For HTTP GET requests the URL query string, for HTTP
-	 *              POST requests the body. {@code null} if not specified.
+	 *              POST and PUT requests the body. {@code null} if not
+         *              specified.
 	 */
 	@Deprecated
 	public void setQuery(final String query) {
 
-		if (Method.POST.equals(getMethod())) {
+		if (Method.POST.equals(getMethod()) || Method.PUT.equals(getMethod())) {
 			setBody(query);
 		} else {
 			appendQueryString(query);
