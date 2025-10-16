@@ -58,6 +58,7 @@ public final class AccessTokenType extends Identifier {
 	 */
 	public static final AccessTokenType UNKNOWN = new AccessTokenType("unknown");
 
+
 	/**
 	 * Not applicable (N/A), see OAuth 2.0 Token Exchange (RFC 8693).
 	 */
