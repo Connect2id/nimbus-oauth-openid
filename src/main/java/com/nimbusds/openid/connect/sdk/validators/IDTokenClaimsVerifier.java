@@ -181,24 +181,14 @@ public class IDTokenClaimsVerifier implements JWTClaimsSetVerifier, ClockSkewAwa
 			throw new BadJWTException("Unexpected JWT audience: " + tokenAudience);
 		}
 
-
-		if (tokenAudience.size() > 1) {
-
-			final String tokenAzp;
-			try {
-				tokenAzp = claimsSet.getStringClaim("azp");
-			} catch (java.text.ParseException e) {
-				throw new BadJWTException("Invalid JWT authorized party (azp) claim: " + e.getMessage());
-			}
-
-			if (tokenAzp == null) {
-				throw new BadJWTException("JWT authorized party (azp) claim required when multiple (aud) audiences present");
-			}
-
-			if (! expectedClientID.getValue().equals(tokenAzp)) {
-				throw new BadJWTException("Unexpected JWT authorized party (azp) claim: " + tokenAzp);
-			}
-		}
+                try {
+                        // The optional "azp" claim is only checked for being
+                        // a string, extension-specific "azp" checks should be
+                        // subclassed or performed elsewhere.
+                        claimsSet.getStringClaim("azp");
+                } catch (java.text.ParseException e) {
+                        throw new BadJWTException("Invalid JWT authorized party (azp) claim: " + e.getMessage());
+                }
 
 		final Date exp = claimsSet.getExpirationTime();
 

@@ -2632,3 +2632,8 @@ version 11.29.2 (2025-09-30)
 
 version 11.30 (2025-10-16)
     * Adds TokenBindingMethod enum.
+    * IDTokenClaimsVerifier must not require the "azp" claim when the "aud"
+      claim contains multiple values. Further, if the "azp" claim is present,
+      it is not required to match the client ID. This update reflects recent
+      errata to OpenID Connect Core 1.0 that makes all "azp" checks
+      extension-specific (iss #514).
