@@ -326,7 +326,7 @@ public class DPoPProofClaimsSetVerifierTest {
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT htm claim has value PUT, must be POST", e.getMessage());
+			assertEquals("JWT htm claim value rejected", e.getMessage());
 		}
 
 		// Deprecated constructor
@@ -335,7 +335,7 @@ public class DPoPProofClaimsSetVerifierTest {
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT htm claim has value PUT, must be POST", e.getMessage());
+			assertEquals("JWT htm claim value rejected", e.getMessage());
 		}
 	}
 
@@ -360,7 +360,7 @@ public class DPoPProofClaimsSetVerifierTest {
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT htu claim has value https://example.com, must be https://c2id.com/token", e.getMessage());
+			assertEquals("JWT htu claim value rejected", e.getMessage());
 		}
 
 		// Deprecated constructor
@@ -369,7 +369,7 @@ public class DPoPProofClaimsSetVerifierTest {
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT htu claim has value https://example.com, must be https://c2id.com/token", e.getMessage());
+			assertEquals("JWT htu claim value rejected", e.getMessage());
 		}
 	}
 
@@ -398,7 +398,7 @@ public class DPoPProofClaimsSetVerifierTest {
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT nonce claim has value " + nonce + ", must be " + expectedNonce, e.getMessage());
+			assertEquals("JWT nonce claim value rejected", e.getMessage());
 		}
 
 		// Deprecated constructor
@@ -407,7 +407,7 @@ public class DPoPProofClaimsSetVerifierTest {
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT nonce claim has value " + nonce + ", must be " + expectedNonce, e.getMessage());
+			assertEquals("JWT nonce claim value rejected", e.getMessage());
 		}
 	}
 

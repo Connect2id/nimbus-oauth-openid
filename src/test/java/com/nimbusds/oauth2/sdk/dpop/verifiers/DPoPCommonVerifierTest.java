@@ -167,7 +167,7 @@ public class DPoPCommonVerifierTest {
 				verifier.verify(htm, htu, issuer, proof, null, null, expectedNonce);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT nonce claim has value " + proofNonce + ", must be " + expectedNonce, e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
 
@@ -178,7 +178,7 @@ public class DPoPCommonVerifierTest {
 				verifier.verify(htm, htu, issuer, proof, null, null, null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT htm claim has value PUT, must be POST", e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
 			}
 
 			// Invalid HTTP URL
@@ -188,7 +188,7 @@ public class DPoPCommonVerifierTest {
 				verifier.verify(htm, htu, issuer, proof, null, null, null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT htu claim has value https://op.example.com/userinfo, must be https://c2id.com/token", e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
 			}
 
 			// JWS alg not accepted
@@ -355,7 +355,7 @@ public class DPoPCommonVerifierTest {
 				verifier.verify(htm, htu, issuer, proof, accessToken, null, expectedNonce);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT nonce claim has value " + proofNonce + ", must be " + expectedNonce, e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
 			// Missing cnf

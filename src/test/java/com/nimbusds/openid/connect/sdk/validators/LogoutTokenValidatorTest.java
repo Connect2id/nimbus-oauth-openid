@@ -797,7 +797,7 @@ public class LogoutTokenValidatorTest extends TestCase {
 			validator.validate(jwt);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT iss claim has value https://other-idp.com, must be https://c2id.com", e.getMessage());
+			assertEquals("JWT iss claim value rejected", e.getMessage());
 		}
 	}
 	
@@ -833,7 +833,7 @@ public class LogoutTokenValidatorTest extends TestCase {
 			validator.validate(jwt);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT missing required audience", e.getMessage());
+			assertEquals("JWT missing required aud claim", e.getMessage());
 		}
 	}
 	
@@ -866,7 +866,7 @@ public class LogoutTokenValidatorTest extends TestCase {
 			validator.validate(jwt);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT audience rejected: [other-client-id]", e.getMessage());
+			assertEquals("JWT aud claim rejected", e.getMessage());
 		}
 	}
 	

@@ -217,7 +217,7 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 			try {
 				ath = new Base64URL(claimsSet.getStringClaim("ath"));
 			} catch (ParseException e) {
-				throw new BadJWTException("Invalid ath claim: " + e.getMessage(), e);
+				throw new BadJWTException("Invalid ath claim", e);
 			}
 			context.setAccessTokenHash(ath);
 		}

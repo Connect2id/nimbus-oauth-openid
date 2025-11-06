@@ -275,7 +275,7 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 			.subject("123")
 			.build();
 
-		ensureRejected(claimsSet, "JWT missing required audience");
+		ensureRejected(claimsSet, "JWT missing required aud claim");
 	}
 
 
@@ -295,14 +295,14 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 			create().verify(claimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT audience rejected: [c2id.com]", e.getMessage());
+			assertEquals("JWT aud claim rejected", e.getMessage());
 		}
 
 		try {
 			createLegacy().verify(claimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT audience rejected: [c2id.com]", e.getMessage());
+			assertEquals("JWT aud claim rejected", e.getMessage());
 		}
 	}
 

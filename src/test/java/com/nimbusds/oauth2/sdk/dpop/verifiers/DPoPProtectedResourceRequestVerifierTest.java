@@ -112,7 +112,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, expectedNonce);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT nonce claim has value " + nonce + ", must be " + expectedNonce, e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
 			// Missing HTTP method
@@ -130,7 +130,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 				verifier.verify("POST", htu, issuer, proof, accessToken, cnf, null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT htm claim has value GET, must be POST", e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
 			}
 
 			// Missing HTTP URI
@@ -148,7 +148,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 				verifier.verify(htm, new URI("https://example.com/resource"), issuer, proof, accessToken, cnf, null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT htu claim has value https://c2id.com/userinfo, must be https://example.com/resource", e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
 			}
 
 			// Missing DPoP proof
@@ -266,7 +266,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			verifier.verify("POST", htu, issuer, proof, accessToken, cnf);
 			fail();
 		} catch (InvalidDPoPProofException e) {
-			assertEquals("Invalid DPoP proof: JWT htm claim has value GET, must be POST", e.getMessage());
+			assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
 		}
 		
 		// Missing HTTP URI
@@ -284,7 +284,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			verifier.verify(htm, new URI("https://example.com/resource"), issuer, proof, accessToken, cnf);
 			fail();
 		} catch (InvalidDPoPProofException e) {
-			assertEquals("Invalid DPoP proof: JWT htu claim has value https://c2id.com/userinfo, must be https://example.com/resource", e.getMessage());
+			assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
 		}
 		
 		// Missing DPoP proof

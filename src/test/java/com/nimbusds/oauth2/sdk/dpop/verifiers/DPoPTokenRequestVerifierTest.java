@@ -110,7 +110,7 @@ public class DPoPTokenRequestVerifierTest {
 				verifier.verify(issuer, proof, expectedNonce);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT nonce claim has value " + nonce + ", must be " + expectedNonce, e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
 			// Missing nonce
@@ -131,7 +131,7 @@ public class DPoPTokenRequestVerifierTest {
 				verifier.verify(issuer, proof, null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT htu claim has value https://op.example.com/userinfo, must be https://c2id.com/token", e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
 			}
 
 			// Invalid HTTP method
@@ -141,7 +141,7 @@ public class DPoPTokenRequestVerifierTest {
 				verifier.verify(issuer, proof, null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
-				assertEquals("Invalid DPoP proof: JWT htm claim has value GET, must be POST", e.getMessage());
+				assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
 			}
 
 			// JWS alg not accepted
@@ -271,7 +271,7 @@ public class DPoPTokenRequestVerifierTest {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
-			assertEquals("Invalid DPoP proof: JWT htu claim has value https://op.example.com/userinfo, must be https://c2id.com/token", e.getMessage());
+			assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
 		}
 		
 		// Invalid HTTP method
@@ -281,7 +281,7 @@ public class DPoPTokenRequestVerifierTest {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
-			assertEquals("Invalid DPoP proof: JWT htm claim has value GET, must be POST", e.getMessage());
+			assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
 		}
 		
 		// JWS alg not accepted

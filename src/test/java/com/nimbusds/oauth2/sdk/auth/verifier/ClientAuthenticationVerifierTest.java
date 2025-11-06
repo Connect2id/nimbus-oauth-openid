@@ -765,7 +765,7 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 		try {
 			createBasicVerifier().verify(clientAuthentication, null, null);
 		} catch (InvalidClientException e) {
-			assertEquals("Bad / expired JWT claims: JWT audience rejected: [https://other.com/token]", e.getMessage());
+			assertEquals("Bad / expired JWT claims: JWT aud claim rejected", e.getMessage());
 		}
 	}
 

@@ -261,7 +261,7 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 			verifier.verify(new JWTClaimsSet.Builder().build(), null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT missing required audience", e.getMessage());
+			assertEquals("JWT missing required aud claim", e.getMessage());
 		}
 	}
 
@@ -292,7 +292,7 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 				null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT missing required audience", e.getMessage());
+			assertEquals("JWT missing required aud claim", e.getMessage());
 		}
 
 		try {
@@ -350,7 +350,7 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 				null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("JWT audience rejected: [xxx]", e.getMessage());
+			assertEquals("JWT aud claim rejected", e.getMessage());
 		}
 	}
 
