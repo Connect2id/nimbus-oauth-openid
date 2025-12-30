@@ -48,7 +48,7 @@ public class TLSUtilsTest {
 	public void testHTTPSRequestWithCustomTrustStore_CA()
 		throws Exception {
 		
-		List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/c2id-net-chain.pem"));
+		List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/connect2id-com-chain.pem"));
 		
 		assertEquals(3, certChain.size());
 		
@@ -65,7 +65,7 @@ public class TLSUtilsTest {
 		
 		SSLSocketFactory sslSocketFactory = TLSUtils.createSSLSocketFactory(trustStore);
 		
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.net/login"));
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://connect2id.com"));
 		httpRequest.setSSLSocketFactory(sslSocketFactory);
 		HTTPResponse httpResponse = httpRequest.send();
 		assertEquals(200, httpResponse.getStatusCode());
@@ -77,7 +77,7 @@ public class TLSUtilsTest {
 		throws Exception {
 		
 		// PEM cert chain needs to be updated once a year
-		List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/c2id-net-chain.pem"));
+		List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/connect2id-com-chain.pem"));
 		
 		assertEquals(3, certChain.size());
 		
@@ -95,7 +95,7 @@ public class TLSUtilsTest {
 		
 		SSLSocketFactory sslSocketFactory = TLSUtils.createSSLSocketFactory(trustStore);
 		
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.net/login"));
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://connect2id.com/"));
 		httpRequest.setSSLSocketFactory(sslSocketFactory);
 		HTTPResponse httpResponse = httpRequest.send();
 		assertEquals(200, httpResponse.getStatusCode());
