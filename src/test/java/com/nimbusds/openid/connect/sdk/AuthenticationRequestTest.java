@@ -1893,7 +1893,7 @@ public class AuthenticationRequestTest extends TestCase {
 		try {
 			AuthenticationRequest.parse(params);
 		} catch (ParseException e) {
-			assertEquals("Invalid prompt parameter: Unknown prompt type: prompt-xxx", e.getMessage());
+			assertEquals("Invalid prompt parameter: Unknown prompt type", e.getMessage());
 		}
 	}
 

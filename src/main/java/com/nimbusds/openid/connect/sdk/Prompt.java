@@ -133,7 +133,7 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
                                 case "create":
                                         return CREATE;
                                 default:
-                                        throw new ParseException("Unknown prompt type: " + s);
+                                        throw new ParseException("Unknown prompt type");
                         }
 		}
 	}

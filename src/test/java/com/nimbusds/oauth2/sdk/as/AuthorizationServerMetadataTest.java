@@ -848,7 +848,7 @@ public class AuthorizationServerMetadataTest extends TestCase {
 			AuthorizationServerMetadata.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Unknown prompt type: xxx", e.getMessage());
+			assertEquals("Unknown prompt type", e.getMessage());
 		}
 	}
 	

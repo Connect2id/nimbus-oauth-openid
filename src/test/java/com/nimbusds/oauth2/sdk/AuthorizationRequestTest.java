@@ -2165,7 +2165,30 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testToHTTPRequest_POST_thenParse() throws ParseException {
+        public void testParse_unknownPromptValue() {
+
+                URI endpointURI = URI.create("https://c2id.com/login");
+
+                AuthorizationRequest req = new AuthorizationRequest.Builder(
+                        ResponseType.CODE,
+                        new ClientID("123"))
+                        .endpointURI(endpointURI)
+                        .build();
+
+                Map<String,List<String>> params = req.toParameters();
+                params.put("prompt", Collections.singletonList("invalid_prompt"));
+
+                try {
+                        AuthorizationRequest.parse(req.getEndpointURI(), params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid request: Invalid prompt parameter: Unknown prompt type", e.getErrorObject().getDescription());
+                }
+        }
+
+
+
+        public void testToHTTPRequest_POST_thenParse() throws ParseException {
 
 		AuthorizationRequest request = new AuthorizationRequest(
 			URI.create("https://c2id.com/login"),

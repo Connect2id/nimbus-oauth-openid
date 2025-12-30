@@ -2644,3 +2644,7 @@ version 11.30.1 (2025-11-06)
       SoftwareStatementProcessor must not include claim values in exception
       messages (iss #515).
     * Updates to Nimbus JOSE+JWT 10.6.
+
+version 11.30.2 (2025-12-30)
+    * The ParseException message thrown by Prompt.Type.parse must not include
+      parsed input (iss #518).
