@@ -18,9 +18,13 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
+import com.nimbusds.oauth2.sdk.id.Identifier;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.Immutable;
 
-import com.nimbusds.oauth2.sdk.id.Identifier;
+import java.util.Collection;
+import java.util.LinkedList;
+import java.util.List;
 
 
 /**
@@ -211,4 +215,28 @@ public final class AMR extends Identifier {
 		return object instanceof AMR &&
 		       this.toString().equals(object.toString());
 	}
+
+
+        /**
+         * Parses an AMR list from the specified string collection.
+         *
+         * @param collection The string collection, {@code null} if not
+         *                   specified.
+         *
+         * @return The AMR list, {@code null} if not specified.
+         */
+        public static List<AMR> parseList(final Collection<String> collection) {
+
+                if (collection == null)
+                        return null;
+
+                List<AMR> amrList = new LinkedList<>();
+                for (String v: collection) {
+                        if (StringUtils.isNotBlank(v)) {
+                                amrList.add(new AMR(v));
+                        }
+                }
+
+                return ! amrList.isEmpty() ? amrList : null;
+        }
 }

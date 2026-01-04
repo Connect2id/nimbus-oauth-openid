@@ -60,4 +60,21 @@ public class AMRTest extends TestCase {
                 assertEquals(Arrays.asList("pwd"), AMR.toStringList(Arrays.asList(AMR.PWD)));
                 assertEquals(Arrays.asList("geo", "kba"), AMR.toStringList(Arrays.asList(AMR.GEO, AMR.KBA)));
         }
+
+
+        public void testParseList() {
+
+                assertNull(AMR.parseList(null));
+                assertEquals(Arrays.asList(AMR.PWD), AMR.parseList(Arrays.asList("pwd")));
+                assertEquals(Arrays.asList(AMR.GEO, AMR.KBA), AMR.parseList(Arrays.asList("geo", "kba")));
+
+                // special cases - null, blank string
+                assertNull(AMR.parseList(Arrays.asList("")));
+                assertNull(AMR.parseList(Arrays.asList(" ")));
+                assertEquals(Arrays.asList(AMR.PWD), AMR.parseList(Arrays.asList("pwd", null)));
+                assertEquals(Arrays.asList(AMR.PWD), AMR.parseList(Arrays.asList("pwd", " ")));
+                assertEquals(Arrays.asList(AMR.GEO, AMR.KBA), AMR.parseList(Arrays.asList("geo", null, "kba")));
+                assertEquals(Arrays.asList(AMR.GEO, AMR.KBA), AMR.parseList(Arrays.asList("geo", "", "kba")));
+                assertEquals(Arrays.asList(AMR.GEO, AMR.KBA), AMR.parseList(Arrays.asList("geo", " ", "kba")));
+        }
 }

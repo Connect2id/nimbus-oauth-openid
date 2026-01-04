@@ -2648,3 +2648,7 @@ version 11.30.1 (2025-11-06)
 version 11.30.2 (2025-12-30)
     * The ParseException message thrown by Prompt.Type.parse must not include
       parsed input (iss #518).
+
+version 11.31 (2026-01-03)
+    * Adds static AMR.parseList(Collection<String>) method.
+
