@@ -20,10 +20,9 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 import junit.framework.TestCase;
 
+import java.util.Arrays;
 
-/**
- * Tests the AMR class.
- */
+
 public class AMRTest extends TestCase {
 	
 
@@ -43,6 +42,7 @@ public class AMRTest extends TestCase {
 		assertEquals("rba", AMR.RBA.getValue());
 		assertEquals("sc", AMR.SC.getValue());
 		assertEquals("sms", AMR.SMS.getValue());
+                assertEquals("swk", AMR.SWK.getValue());
 		assertEquals("tel", AMR.TEL.getValue());
 		assertEquals("user", AMR.USER.getValue());
 		assertEquals("vbm", AMR.VBM.getValue());
@@ -52,4 +52,12 @@ public class AMRTest extends TestCase {
 		assertEquals("pop", AMR.POP.getValue());
 		assertEquals("eye", AMR.EYE.getValue());
 	}
+
+
+        public void testToStringList() {
+
+                assertTrue(AMR.toStringList(null).isEmpty());
+                assertEquals(Arrays.asList("pwd"), AMR.toStringList(Arrays.asList(AMR.PWD)));
+                assertEquals(Arrays.asList("geo", "kba"), AMR.toStringList(Arrays.asList(AMR.GEO, AMR.KBA)));
+        }
 }
