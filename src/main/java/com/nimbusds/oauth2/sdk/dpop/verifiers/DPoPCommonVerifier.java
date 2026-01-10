@@ -137,7 +137,7 @@ class DPoPCommonVerifier {
 		this.acceptedJWSAlgs = acceptedJWSAlgs;
 
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
-		this.maxAgeSeconds = 0;
+		this.maxAgeSeconds = maxClockSkewSeconds;
 
 		this.deprecatedSingleUseChecker = singleUseChecker;
 		this.singleUseChecker = null;
@@ -201,7 +201,7 @@ class DPoPCommonVerifier {
 		
 		// Validate the JWT claims
 		JWTClaimsSetVerifier<DPoPProofContext> claimsSetVerifier;
-		if (singleUseChecker != null) {
+		if (singleUseChecker != null || deprecatedSingleUseChecker == null) {
 			claimsSetVerifier = new DPoPProofClaimsSetVerifier(
 				URIUtils.getBaseURI(uri),
 				method,

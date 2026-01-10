@@ -29,6 +29,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.dpop.DPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.DefaultDPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
@@ -562,4 +563,110 @@ public class DPoPCommonVerifierTest {
 			verifier.verify(htm, new URI(htu + "?key=value#fragment"), issuer, proof, null, null, null);
 		}
 	}
+
+
+        @Test
+        public void testWithoutSingleUseChecker_mainConstructor() throws Exception {
+
+                Set<JWSAlgorithm> jwsAlgorithms = Collections.singleton(JWSAlgorithm.ES256);
+
+                String htm = "POST";
+                URI htu = URI.create("https://c2id.com/token");
+
+                DPoPIssuer issuer = new DPoPIssuer("client-123");
+                DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
+                        EC_JWK,
+                        JWSAlgorithm.ES256
+                );
+
+                int maxClockSkew = 2;
+                int maxAge = 10;
+
+                DPoPCommonVerifier verifier = new DPoPCommonVerifier(
+                        jwsAlgorithms,
+                        maxClockSkew,
+                        maxAge,
+                        null
+                );
+
+                // Pass
+                Date now = DateUtils.nowWithSecondsPrecision();
+                SignedJWT proof = dPoPProofFactory.createDPoPJWT(new JWTID(), htm, htu, now, null, null);
+                verifier.verify(htm, htu, issuer, proof, null, null, null);
+
+                // Allow replay
+                verifier.verify(htm, htu, issuer, proof, null, null, null);
+
+                // iat too old
+                Date behindMaxAge = new Date(now.getTime() - (maxAge + 1) * 1000);
+                proof = dPoPProofFactory.createDPoPJWT(new JWTID(), htm, htu, behindMaxAge, null, null);
+                try {
+                        verifier.verify(htm, htu, issuer, proof, null, null, null);
+                        fail();
+                } catch (InvalidDPoPProofException e) {
+                        assertEquals("Invalid DPoP proof: DPoP proof iat too old (>10s)", e.getMessage());
+                }
+
+                // iat too far in future - maxClockSkew applies
+                Date aheadMaxAge = new Date(now.getTime() + (maxClockSkew + 1) * 1000);
+                proof = dPoPProofFactory.createDPoPJWT(new JWTID(), htm, htu, aheadMaxAge, null, null);
+                try {
+                        verifier.verify(htm, htu, issuer, proof, null, null, null);
+                        fail();
+                } catch (InvalidDPoPProofException e) {
+                        assertEquals("Invalid DPoP proof: DPoP proof iat too far in future (>2s)", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testWithoutSingleUseChecker_deprecatedConstructor() throws Exception {
+
+                Set<JWSAlgorithm> jwsAlgorithms = Collections.singleton(JWSAlgorithm.ES256);
+
+                String htm = "POST";
+                URI htu = URI.create("https://c2id.com/token");
+
+                DPoPIssuer issuer = new DPoPIssuer("client-123");
+                DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
+                        EC_JWK,
+                        JWSAlgorithm.ES256
+                );
+
+                int maxAge = 10;
+
+                DPoPCommonVerifier verifier = new DPoPCommonVerifier(
+                        jwsAlgorithms,
+                        maxAge,
+                        null
+                );
+
+                // Pass
+                Date now = DateUtils.nowWithSecondsPrecision();
+                SignedJWT proof = dPoPProofFactory.createDPoPJWT(new JWTID(), htm, htu, now, null, null);
+                verifier.verify(htm, htu, issuer, proof, null, null, null);
+
+                // Allow replay
+                verifier.verify(htm, htu, issuer, proof, null, null, null);
+
+                // iat too old
+                Date behindMaxAge = new Date(now.getTime() - (maxAge + 1) * 1000);
+                proof = dPoPProofFactory.createDPoPJWT(new JWTID(), htm, htu, behindMaxAge, null, null);
+                try {
+                        verifier.verify(htm, htu, issuer, proof, null, null, null);
+                        fail();
+                } catch (InvalidDPoPProofException e) {
+                        assertEquals("Invalid DPoP proof: DPoP proof iat too old (>10s)", e.getMessage());
+                }
+
+                // iat too far in future
+                Date aheadMaxAge = new Date(now.getTime() + (maxAge + 1) * 1000);
+                proof = dPoPProofFactory.createDPoPJWT(new JWTID(), htm, htu, aheadMaxAge, null, null);
+                try {
+                        verifier.verify(htm, htu, issuer, proof, null, null, null);
+                        fail();
+                } catch (InvalidDPoPProofException e) {
+                        assertEquals("Invalid DPoP proof: DPoP proof iat too far in future (>10s)", e.getMessage());
+                }
+        }
 }
