@@ -1,6 +1,6 @@
 # Nimbus OAuth 2.0 & 2.1 SDK with OpenID Connect extensions
 
-Copyright (c) Connect2id Ltd., 2012 - 2025
+Copyright (c) Connect2id Ltd., 2012 - 2026
 
 This open source SDK is your starting point for developing OAuth 2.0 and OpenID
 Connect applications in Java. It is provided under the terms of the [Apache 2.0 
