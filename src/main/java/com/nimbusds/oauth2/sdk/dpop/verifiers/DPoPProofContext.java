@@ -44,8 +44,8 @@ class DPoPProofContext implements SecurityContext {
 	
 	/**
 	 * Creates a new DPoP proof JWT verification context.
-	 *  @param issuer The DPoP proof issuer. Must not be {@code null}.
 	 *
+	 * @param issuer The DPoP proof issuer. Must not be {@code null}.
 	 */
 	public DPoPProofContext(final DPoPIssuer issuer) {
 		this.issuer = Objects.requireNonNull(issuer);
@@ -63,7 +63,7 @@ class DPoPProofContext implements SecurityContext {
 	
 	
 	/**
-	 * Sets the "ath" "ath" (access token hash) claim.
+	 * Sets the "ath" (access token hash) claim.
 	 *
 	 * @param ath The "ath" claim, {@code null} if not applicable.
 	 */
@@ -73,7 +73,7 @@ class DPoPProofContext implements SecurityContext {
 	
 	
 	/**
-	 * Gets the "ath" "ath" (access token hash) claim.
+	 * Gets the "ath" (access token hash) claim.
 	 *
 	 * @return The "ath" claim, {@code null} if not applicable.
 	 */
