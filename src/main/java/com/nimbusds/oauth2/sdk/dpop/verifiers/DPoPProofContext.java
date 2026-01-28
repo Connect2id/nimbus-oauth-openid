@@ -20,6 +20,7 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.Base64URL;
+import com.nimbusds.jwt.JWTClaimsSet;
 
 import java.util.Objects;
 
@@ -27,13 +28,19 @@ import java.util.Objects;
 /**
  * DPoP proof JWT verification context.
  */
-class DPoPProofContext implements SecurityContext {
+public class DPoPProofContext implements SecurityContext {
 	
 	
 	/**
 	 * The DPoP issuer.
 	 */
 	private final DPoPIssuer issuer;
+
+
+	/**
+	 * The JWT claims set, {@code null} if not available.
+	 */
+	private JWTClaimsSet claimsSet;
 	
 	
 	/**
@@ -79,5 +86,25 @@ class DPoPProofContext implements SecurityContext {
 	 */
 	public Base64URL getAccessTokenHash() {
 		return ath;
+	}
+
+
+	/**
+	 * Sets the DPoP proof JWT claims set.
+	 *
+	 * @param claimsSet The claims set, {@code null} if not available.
+	 */
+	public void setJWTClaimsSet(final JWTClaimsSet claimsSet) {
+		this.claimsSet = claimsSet;
+	}
+
+
+	/**
+	 * Gets the DPoP proof JWT claims set.
+	 *
+	 * @return The claims set, {@code null} if not available.
+	 */
+	public JWTClaimsSet getJWTClaimsSet() {
+		return claimsSet;
 	}
 }

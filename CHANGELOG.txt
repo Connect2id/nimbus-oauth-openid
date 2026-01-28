@@ -2662,3 +2662,6 @@ version 11.32 (2026-01-28)
     * Adds new verify methods to DPoPTokenRequestVerifier and
       DPoPProtectedResourceRequestVerifier to support a set of accepted Nonce
       values.
+    * Makes the DPoPProofContext class public.
+    * Adds com.nimbusds.oauth2.sdk.util.Receiver<T> interface that mimics the
+      Java 8 Consumer<T> functional interface.

@@ -20,6 +20,7 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.util.Base64URL;
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
@@ -38,20 +39,49 @@ public class DPoPProofContextTest {
 		DPoPProofContext context = new DPoPProofContext(issuer);
 		assertEquals(issuer, context.getIssuer());
 		assertNull(context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
 	}
 
 
         @Test
-        public void testConstructorWithAccessToken() throws JOSEException {
+        public void testWithAccessToken() throws JOSEException {
 		
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		AccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
 		Base64URL ath = DPoPUtils.computeSHA256(accessToken);
+
 		DPoPProofContext context = new DPoPProofContext(issuer);
+
 		assertEquals(issuer, context.getIssuer());
 		assertNull(context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
+
 		context.setAccessTokenHash(ath);
+		assertEquals(issuer, context.getIssuer());
 		assertEquals(ath, context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
+	}
+
+
+	@Test
+	public void testWithJWTClaimsSet() {
+
+		DPoPIssuer issuer = new DPoPIssuer("123");
+
+		DPoPProofContext context = new DPoPProofContext(issuer);
+
+		assertEquals(issuer, context.getIssuer());
+		assertNull(context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
+
+		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
+			.subject(issuer.getValue())
+			.build();
+
+		context.setJWTClaimsSet(jwtClaimsSet);
+		assertEquals(issuer, context.getIssuer());
+		assertNull(context.getAccessTokenHash());
+		assertEquals(jwtClaimsSet, context.getJWTClaimsSet());
 	}
 
 
