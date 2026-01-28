@@ -28,6 +28,7 @@ import com.nimbusds.openid.connect.sdk.Nonce;
 import net.jcip.annotations.ThreadSafe;
 
 import java.net.URI;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -132,7 +133,7 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	public JWKThumbprintConfirmation verify(final DPoPIssuer issuer, final SignedJWT proof)
 		throws InvalidDPoPProofException, JOSEException {
 		
-		return verify(issuer, proof, null);
+		return verify(issuer, proof, (Set<Nonce>) null);
 	}
 	
 	
@@ -143,8 +144,8 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 * @param issuer Unique identifier for the DPoP proof issuer, typically
 	 *               as its client ID. Must not be {@code null}.
 	 * @param proof  The DPoP proof JWT. Must not be {@code null}.
-	 * @param nonce  The expected DPoP proof JWT nonce, {@code null} if
-	 *               none.
+	 * @param nonce  The accepted DPoP proof JWT nonce, {@code null} if
+	 *               none is expected.
 	 *
 	 * @return The DPoP JWK SHA-256 thumbprint confirmation.
 	 *
@@ -155,12 +156,35 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	public JWKThumbprintConfirmation verify(final DPoPIssuer issuer, final SignedJWT proof, final Nonce nonce)
 		throws InvalidDPoPProofException, JOSEException {
 		
+		return verify(issuer, proof, nonce != null ? Collections.singleton(nonce) : null);
+	}
+
+
+	/**
+	 * Verifies the specified DPoP proof and returns the DPoP JWK SHA-256
+	 * thumbprint confirmation.
+	 *
+	 * @param issuer Unique identifier for the DPoP proof issuer, typically
+	 *               as its client ID. Must not be {@code null}.
+	 * @param proof  The DPoP proof JWT. Must not be {@code null}.
+	 * @param nonces The accepted DPoP proof JWT nonce values, {@code null}
+	 *               if none are expected.
+	 *
+	 * @return The DPoP JWK SHA-256 thumbprint confirmation.
+	 *
+	 * @throws InvalidDPoPProofException If the DPoP proof is invalid.
+	 * @throws JOSEException             If an internal JOSE exception is
+	 *                                   encountered.
+	 */
+	public JWKThumbprintConfirmation verify(final DPoPIssuer issuer, final SignedJWT proof, final Set<Nonce> nonces)
+		throws InvalidDPoPProofException, JOSEException {
+
 		try {
-			super.verify("POST", endpointURI, issuer, proof, null, null, nonce);
+			super.verify("POST", endpointURI, issuer, proof, null, null, nonces);
 		} catch (AccessTokenValidationException e) {
 			throw new RuntimeException("Unexpected exception", e);
 		}
-		
+
 		return new JWKThumbprintConfirmation(proof.getHeader().getJWK().computeThumbprint());
 	}
 }

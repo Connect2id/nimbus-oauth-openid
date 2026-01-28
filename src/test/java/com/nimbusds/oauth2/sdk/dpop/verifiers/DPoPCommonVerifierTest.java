@@ -147,11 +147,11 @@ public class DPoPCommonVerifierTest {
 			Nonce nonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, nonce);
 
-			verifier.verify(htm, htu, issuer, proof, null, null, nonce);
+			verifier.verify(htm, htu, issuer, proof, null, null, Collections.singleton(nonce));
 
 			// Replay detection with nonce
 			try {
-				verifier.verify(htm, htu, issuer, proof, null, null, nonce);
+				verifier.verify(htm, htu, issuer, proof, null, null, Collections.singleton(nonce));
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				if (i == 1)
@@ -162,10 +162,10 @@ public class DPoPCommonVerifierTest {
 
 			// Invalid nonce
 			Nonce proofNonce = new Nonce();
-			Nonce expectedNonce = new Nonce();
+			Nonce acceptedNonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, proofNonce);
 			try {
-				verifier.verify(htm, htu, issuer, proof, null, null, expectedNonce);
+				verifier.verify(htm, htu, issuer, proof, null, null, Collections.singleton(acceptedNonce));
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
@@ -335,11 +335,11 @@ public class DPoPCommonVerifierTest {
 			Nonce nonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
 
-			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, nonce);
+			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, Collections.singleton(nonce));
 
 			// Replay detection with nonce
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, nonce);
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, Collections.singleton(nonce));
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				if (i == 1)
@@ -350,10 +350,10 @@ public class DPoPCommonVerifierTest {
 
 			// Invalid nonce
 			Nonce proofNonce = new Nonce();
-			Nonce expectedNonce = new Nonce();
+			Nonce acceptedNonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, proofNonce);
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, null, expectedNonce);
+				verifier.verify(htm, htu, issuer, proof, accessToken, null, Collections.singleton(acceptedNonce));
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());

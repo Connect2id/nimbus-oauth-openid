@@ -38,6 +38,7 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 
 import static org.junit.Assert.*;
 
@@ -83,11 +84,11 @@ public class DPoPTokenRequestVerifierTest {
 
 			SignedJWT proof = dPoPProofFactory.createDPoPJWT(htm, htu);
 
-			assertEquals(cnf, verifier.verify(issuer, proof, null));
+			assertEquals(cnf, verifier.verify(issuer, proof, (Nonce) null));
 
 			// Replay detection
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				if (i == 1)
@@ -103,22 +104,36 @@ public class DPoPTokenRequestVerifierTest {
 
 			// Invalid nonce
 			nonce = new Nonce();
-			Nonce expectedNonce = new Nonce();
+			Nonce acceptedNonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, nonce);
 
 			try {
-				verifier.verify(issuer, proof, expectedNonce);
+				verifier.verify(issuer, proof, acceptedNonce);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
+			}
+
+			try {
+				verifier.verify(issuer, proof, new HashSet<>(Arrays.asList(new Nonce(), acceptedNonce)));
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
 			// Missing nonce
-			expectedNonce = new Nonce();
+			acceptedNonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu);
 
 			try {
-				verifier.verify(issuer, proof, expectedNonce);
+				verifier.verify(issuer, proof, acceptedNonce);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: JWT missing required claims: [nonce]", e.getMessage());
+			}
+
+			try {
+				verifier.verify(issuer, proof, new HashSet<>(Arrays.asList(new Nonce(), acceptedNonce)));
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT missing required claims: [nonce]", e.getMessage());
@@ -128,7 +143,7 @@ public class DPoPTokenRequestVerifierTest {
 			proof = dPoPProofFactory.createDPoPJWT(htm, URI.create("https://op.example.com/userinfo"));
 
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
@@ -138,7 +153,7 @@ public class DPoPTokenRequestVerifierTest {
 			proof = dPoPProofFactory.createDPoPJWT("GET", htu);
 
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
@@ -151,7 +166,7 @@ public class DPoPTokenRequestVerifierTest {
 			).createDPoPJWT(htm, htu);
 
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWS header algorithm not accepted: ES256", e.getMessage());
@@ -171,7 +186,7 @@ public class DPoPTokenRequestVerifierTest {
 			proof.sign(new RSASSASigner(rsaJWK));
 
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: Required JOSE header typ (type) parameter is missing", e.getMessage());
@@ -185,7 +200,7 @@ public class DPoPTokenRequestVerifierTest {
 			proof.sign(new RSASSASigner(rsaJWK));
 
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: Missing JWS jwk header parameter", e.getMessage());
@@ -202,7 +217,7 @@ public class DPoPTokenRequestVerifierTest {
 			proof.sign(new RSASSASigner(rsaJWK));
 
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: Signed JWT rejected: Invalid signature", e.getMessage());
@@ -219,7 +234,7 @@ public class DPoPTokenRequestVerifierTest {
 			proof.sign(new RSASSASigner(rsaJWK));
 
 			try {
-				verifier.verify(issuer, proof, null);
+				verifier.verify(issuer, proof, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWS header alg / jwk mismatch: alg=RS256 jwk.kty=EC", e.getMessage());

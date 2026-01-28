@@ -22,8 +22,9 @@ import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
-import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.JWTID;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
@@ -46,12 +47,14 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 
 	private final long maxAgeSeconds;
 
+	private final Set<Nonce> acceptedNonces;
+
 	private final SingleUseChecker<DPoPProofUse> singleUseChecker;
 
 	@Deprecated
 	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> deprecatedSingleUseChecker;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof JWT claims set verifier.
 	 *
@@ -61,7 +64,8 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 	 *                            fragment component will be stripped from
 	 *                            it before performing the comparison. Must
 	 *                            not be {@code null}.
-	 * @param nonce               The expected nonce, {@code null} if none.
+	 * @param acceptedNonces      The accepted nonce values, {@code null}
+	 *                            if none are expected.
 	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
 	 *                            clock skew, in seconds. A proof with
 	 *                            "iat" in the future is accepted if it is
@@ -81,26 +85,26 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 	 */
 	public DPoPProofClaimsSetVerifier(final URI acceptedURI,
 					  final String acceptedMethod,
-					  final Nonce nonce,
+					  final Set<Nonce> acceptedNonces,
 					  final long maxClockSkewSeconds,
 					  final long maxAgeSeconds,
 					  final boolean requireATH,
 					  final SingleUseChecker<DPoPProofUse> singleUseChecker) {
-		
+
 		super(null,
-			composeExpectedJWTClaimsSet(acceptedURI, acceptedMethod, nonce),
-			new HashSet<>(
-				requireATH ? Arrays.asList("jti", "iat", "ath") : Arrays.asList("jti", "iat")
-			),
-			composeProhibitedClaims(nonce)
+			composeExactMatchClaims(acceptedURI, acceptedMethod),
+			composedRequiredClaimsWithAnyValue(CollectionUtils.isNotEmpty(acceptedNonces), requireATH),
+			composeProhibitedClaims(CollectionUtils.isEmpty(acceptedNonces))
 		);
 
 		if (maxAgeSeconds < maxClockSkewSeconds) {
 			throw new IllegalArgumentException("The iat max age must be greater than or equal to the iat max clock skew");
 		}
-		
+
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
 		this.maxAgeSeconds = maxAgeSeconds;
+
+		this.acceptedNonces = acceptedNonces != null ? Collections.unmodifiableSet(acceptedNonces) : null;
 
 		this.singleUseChecker = singleUseChecker;
 		this.deprecatedSingleUseChecker = null;
@@ -116,7 +120,8 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 	 *                            fragment component will be stripped from
 	 *                            it before performing the comparison. Must
 	 *                            not be {@code null}.
-	 * @param nonce               The expected nonce, {@code null} if none.
+	 * @param acceptedNonces      The accepted nonce values, {@code null}
+	 *                            if none are expected.
 	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
 	 *                            clock skew, in seconds. A proof with
 	 *                            "iat" in the future is accepted if it is
@@ -132,43 +137,49 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 	@Deprecated
 	public DPoPProofClaimsSetVerifier(final URI acceptedURI,
 					  final String acceptedMethod,
-					  final Nonce nonce,
+					  final Set<Nonce> acceptedNonces,
 					  final long maxClockSkewSeconds,
 					  final boolean requireATH,
 					  final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
 
 		super(null,
-			composeExpectedJWTClaimsSet(acceptedURI, acceptedMethod, nonce),
-			new HashSet<>(
-				requireATH ? Arrays.asList("jti", "iat", "ath") : Arrays.asList("jti", "iat")
-			),
-			composeProhibitedClaims(nonce)
+			composeExactMatchClaims(acceptedURI, acceptedMethod),
+			composedRequiredClaimsWithAnyValue(acceptedNonces != null, requireATH),
+			composeProhibitedClaims(acceptedNonces == null)
 		);
 
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
 		this.maxAgeSeconds = 0;
+
+		this.acceptedNonces = acceptedNonces != null ? Collections.unmodifiableSet(acceptedNonces) : null;
 
 		this.singleUseChecker = null;
 		this.deprecatedSingleUseChecker = singleUseChecker;
 	}
 	
 	
-	private static JWTClaimsSet composeExpectedJWTClaimsSet(final URI uri, final String method, final Nonce nonce) {
-		
+	private static JWTClaimsSet composeExactMatchClaims(final URI uri, final String method) {
 		JWTClaimsSet.Builder b = new JWTClaimsSet.Builder()
 			.claim("htm", method)
 			.claim("htu", URIUtils.getBaseURI(uri).toString());
-		
-		if (nonce != null) {
-			b = b.claim("nonce", nonce.getValue());
-		}
-		
 		return b.build();
+	}
+
+
+	private static Set<String> composedRequiredClaimsWithAnyValue(final boolean requireNonce, final boolean requireATH) {
+                Set<String> claimNames = new HashSet<>(Arrays.asList("jti", "iat"));
+		if (requireNonce) {
+			claimNames.add("nonce");
+		}
+		if (requireATH) {
+			claimNames.add("ath");
+		}
+		return Collections.unmodifiableSet(claimNames);
 	}
 	
 	
-	private static Set<String> composeProhibitedClaims(final Nonce nonce) {
-		return nonce == null ? Collections.singleton("nonce") : null;
+	private static Set<String> composeProhibitedClaims(final boolean prohibitNonce) {
+		return prohibitNonce ? Collections.singleton("nonce") : null;
 	}
 	
 	
@@ -196,6 +207,20 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		if (iat.after(maxFuture)) {
 			throw new BadJWTException("DPoP proof iat too far in future (>" + maxClockSkewSeconds + "s)");
 		}
+
+		// Check nonce(s)
+		if (acceptedNonces != null) {
+			Nonce nonce;
+                        try {
+                                nonce = new Nonce(claimsSet.getStringClaim("nonce"));
+                        } catch (ParseException | IllegalArgumentException e) {
+                                throw new BadJWTException("Illegal JWT nonce claim");
+                        }
+
+                        if (! acceptedNonces.contains(nonce)) {
+				throw new BadJWTException("JWT nonce claim value rejected");
+			}
+		}
 		
 		if (singleUseChecker != null || deprecatedSingleUseChecker != null) {
 
@@ -215,9 +240,13 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		if (getRequiredClaims().contains("ath")) {
 			Base64URL ath;
 			try {
-				ath = new Base64URL(claimsSet.getStringClaim("ath"));
+				String athValue = claimsSet.getStringClaim("ath");
+				if (StringUtils.isBlank(athValue)) {
+					throw new BadJWTException("Missing JWT ath claim");
+				}
+				ath = new Base64URL(athValue);
 			} catch (ParseException e) {
-				throw new BadJWTException("Invalid ath claim", e);
+				throw new BadJWTException("Illegal JWT ath claim", e);
 			}
 			context.setAccessTokenHash(ath);
 		}

@@ -161,8 +161,8 @@ class DPoPCommonVerifier {
 	 *                    {@code null} if not applicable.
 	 * @param cnf         The JWK SHA-256 thumbprint confirmation for the
 	 *                    DPoP access token, {@code null} if none.
-	 * @param nonce       The expected DPoP proof JWT nonce, {@code null}
-	 *                    if none.
+	 * @param nonces      The accepted DPoP proof JWT nonce(s),
+	 *                    {@code null} if none are expected.
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid.
 	 * @throws AccessTokenValidationException If an access token is
@@ -177,7 +177,7 @@ class DPoPCommonVerifier {
 		    final SignedJWT proof,
 		    final DPoPAccessToken accessToken,
 		    final JWKThumbprintConfirmation cnf,
-		    final Nonce nonce)
+		    final Set<Nonce> nonces)
 		throws
 		InvalidDPoPProofException,
 		AccessTokenValidationException,
@@ -205,7 +205,7 @@ class DPoPCommonVerifier {
 			claimsSetVerifier = new DPoPProofClaimsSetVerifier(
 				URIUtils.getBaseURI(uri),
 				method,
-				nonce,
+				nonces,
 				maxClockSkewSeconds,
 				maxAgeSeconds,
 				accessToken != null,
@@ -216,7 +216,7 @@ class DPoPCommonVerifier {
 			claimsSetVerifier = new DPoPProofClaimsSetVerifier(
 				URIUtils.getBaseURI(uri),
 				method,
-				nonce,
+				nonces,
 				maxClockSkewSeconds,
 				accessToken != null,
 				deprecatedSingleUseChecker

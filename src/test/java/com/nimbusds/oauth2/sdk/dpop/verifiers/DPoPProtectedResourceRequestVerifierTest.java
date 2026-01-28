@@ -30,12 +30,12 @@ import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import org.junit.Assert;
 import org.junit.Test;
 
 import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 
 import static org.junit.Assert.*;
 
@@ -84,11 +84,11 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			SignedJWT proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 			assertNotNull(proof.getJWTClaimsSet().getStringClaim("ath"));
 
-			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, null);
+			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, (Nonce) null);
 
 			// Replay detection
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, null);
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				if (i == 1)
@@ -104,12 +104,36 @@ public class DPoPProtectedResourceRequestVerifierTest {
 
 			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, nonce);
 
+			// Pass with two accepted nonces
+			nonce = new Nonce();
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
+			assertNotNull(proof.getJWTClaimsSet().getStringClaim("ath"));
+
+			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), nonce)));
+
+			// Pass with three accepted nonces
+			nonce = new Nonce();
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
+			assertNotNull(proof.getJWTClaimsSet().getStringClaim("ath"));
+
+			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), nonce, new Nonce())));
+
 			// Invalid nonce
 			nonce = new Nonce();
-			Nonce expectedNonce = new Nonce();
+			Nonce acceptedNonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, expectedNonce);
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, acceptedNonce);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
+			}
+
+			// Invalid nonce, two are accepted
+			nonce = new Nonce();
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
+			try {
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), new Nonce())));
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
@@ -118,7 +142,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			// Missing HTTP method
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 			try {
-				verifier.verify(null, htu, issuer, proof, accessToken, cnf, null);
+				verifier.verify(null, htu, issuer, proof, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (IllegalArgumentException e) {
 				assertEquals("The HTTP request method must not be null or blank", e.getMessage());
@@ -127,7 +151,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			// HTTP method doesn't match
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 			try {
-				verifier.verify("POST", htu, issuer, proof, accessToken, cnf, null);
+				verifier.verify("POST", htu, issuer, proof, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
@@ -136,7 +160,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			// Missing HTTP URI
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 			try {
-				verifier.verify(htm, null, issuer, proof, accessToken, cnf, null);
+				verifier.verify(htm, null, issuer, proof, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (IllegalArgumentException e) {
 				assertEquals("The HTTP URI must not be null", e.getMessage());
@@ -145,7 +169,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			// HTTP URI doesn't match
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 			try {
-				verifier.verify(htm, new URI("https://example.com/resource"), issuer, proof, accessToken, cnf, null);
+				verifier.verify(htm, new URI("https://example.com/resource"), issuer, proof, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
@@ -153,7 +177,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 
 			// Missing DPoP proof
 			try {
-				verifier.verify(htm, htu, issuer, null, accessToken, cnf, null);
+				verifier.verify(htm, htu, issuer, null, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Missing required DPoP proof", e.getMessage());
@@ -162,25 +186,25 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			// Missing access token (required by API)
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 			try {
-				verifier.verify(htm, htu, issuer, proof, null, cnf, null);
+				verifier.verify(htm, htu, issuer, proof, null, cnf, (Nonce) null);
 				fail();
 			} catch (NullPointerException e) {
-				Assert.assertNull(e.getMessage());
+				assertNull(e.getMessage());
 			}
 
 			// Missing cnf (required by API)
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, null, null);
+				verifier.verify(htm, htu, issuer, proof, accessToken, null, (Nonce) null);
 				fail();
 			} catch (NullPointerException e) {
-				Assert.assertNull(e.getMessage());
+				assertNull(e.getMessage());
 			}
 
 			// Missing ath
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, (AccessToken) null);
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, null);
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT missing required claims: [ath]", e.getMessage());
@@ -190,7 +214,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, new DPoPAccessToken("other-value"));
 
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, null);
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, (Nonce) null);
 				fail();
 			} catch (AccessTokenValidationException e) {
 				assertEquals("The access token hash doesn't match the DPoP proof ath claim", e.getMessage());
@@ -202,7 +226,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			JWKThumbprintConfirmation invalidCNF = new JWKThumbprintConfirmation(new ECKeyGenerator(Curve.P_256).generate().computeThumbprint());
 
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, invalidCNF, null);
+				verifier.verify(htm, htu, issuer, proof, accessToken, invalidCNF, (Nonce) null);
 				fail();
 			} catch (AccessTokenValidationException e) {
 				assertEquals("The DPoP proof JWK doesn't match the JWK SHA-256 thumbprint confirmation", e.getMessage());
@@ -301,7 +325,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			verifier.verify(htm, htu, issuer, proof, null, cnf);
 			fail();
 		} catch (NullPointerException e) {
-			Assert.assertNull(e.getMessage());
+			assertNull(e.getMessage());
 		}
 		
 		// Missing cnf (required by API)
@@ -310,7 +334,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			verifier.verify(htm, htu, issuer, proof, accessToken, null);
 			fail();
 		} catch (NullPointerException e) {
-			Assert.assertNull(e.getMessage());
+			assertNull(e.getMessage());
 		}
 		
 		// Missing ath
