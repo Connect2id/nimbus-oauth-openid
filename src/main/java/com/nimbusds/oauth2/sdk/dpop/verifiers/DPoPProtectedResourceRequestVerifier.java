@@ -24,6 +24,7 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
+import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import net.jcip.annotations.ThreadSafe;
@@ -131,7 +132,7 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 		AccessTokenValidationException,
 		JOSEException {
 		
-		verify(method, uri, issuer, proof, accessToken, cnf, (Set<Nonce>) null);
+		verify(method, uri, issuer, proof, accessToken, cnf, (Set<Nonce>) null, null);
 	}
 	
 	
@@ -173,7 +174,7 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 		AccessTokenValidationException,
 		JOSEException {
 		
-		verify(method, uri, issuer, proof, accessToken, cnf, nonce != null ? Collections.singleton(nonce) : null);
+		verify(method, uri, issuer, proof, accessToken, cnf, nonce != null ? Collections.singleton(nonce) : null, null);
 	}
 
 
@@ -195,6 +196,8 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 	 *                    DPoP access token. Must not be {@code null}.
 	 * @param nonces      The accepted DPoP proof JWT nonce values,
 	 *                    {@code null} if none are is expected.
+	 * @param ctxReceiver To access the DPoP proof JWT claims set,
+	 *                    {@code null} if not required.
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid
 	 *                                        or missing.
@@ -209,7 +212,8 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 			   final SignedJWT proof,
 			   final DPoPAccessToken accessToken,
 			   final JWKThumbprintConfirmation cnf,
-			   final Set<Nonce> nonces)
+			   final Set<Nonce> nonces,
+			   final Receiver<DPoPProofContext> ctxReceiver)
 		throws
 		InvalidDPoPProofException,
 		AccessTokenValidationException,
@@ -221,6 +225,6 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 
 		Objects.requireNonNull(accessToken);
 		Objects.requireNonNull(cnf);
-		super.verify(method, uri, issuer, proof, accessToken, cnf, nonces);
+		super.verify(method, uri, issuer, proof, accessToken, cnf, nonces, ctxReceiver);
 	}
 }

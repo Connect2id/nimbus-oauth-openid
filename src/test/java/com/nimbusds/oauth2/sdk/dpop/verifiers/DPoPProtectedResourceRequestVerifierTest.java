@@ -25,10 +25,12 @@ import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.dpop.DPoPProofFactory;
+import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.dpop.DefaultDPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
+import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import org.junit.Test;
 
@@ -36,6 +38,7 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.*;
 
@@ -50,6 +53,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		URI htu = URI.create("https://c2id.com/userinfo");
 		
 		DPoPAccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
+		Base64URL accessTokenHash = DPoPUtils.computeSHA256(accessToken);
 		
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		ECKey ecJWK = new ECKeyGenerator(Curve.P_256).generate();
@@ -62,6 +66,14 @@ public class DPoPProtectedResourceRequestVerifierTest {
 
 		int maxClockSkew = 2; // seconds
 		int maxAge = 10; // seconds
+
+		final AtomicReference<DPoPProofContext> proofCtxRef = new AtomicReference<>();
+		Receiver<DPoPProofContext> receiver = new Receiver<DPoPProofContext>() {
+			@Override
+			public void receive(final DPoPProofContext object) {
+				proofCtxRef.set(object);
+			}
+		};
 
 		int i=0;
 		for (DPoPProtectedResourceRequestVerifier verifier: Arrays.asList(
@@ -86,6 +98,16 @@ public class DPoPProtectedResourceRequestVerifierTest {
 
 			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, (Nonce) null);
 
+			// Pass, with receiver
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
+			assertNotNull(proof.getJWTClaimsSet().getStringClaim("ath"));
+
+			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, Collections.<Nonce>emptySet(), receiver);
+			assertEquals(issuer, proofCtxRef.get().getIssuer());
+			assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
+			assertEquals(accessTokenHash, proofCtxRef.get().getAccessTokenHash());
+			proofCtxRef.set(null);
+
 			// Replay detection
 			try {
 				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, (Nonce) null);
@@ -95,6 +117,21 @@ public class DPoPProtectedResourceRequestVerifierTest {
 					assertEquals("Invalid DPoP proof: The jti was already used in the past 10 seconds", e.getMessage());
 				else if (i == 2)
 					assertEquals("Invalid DPoP proof: The jti was already used in the past 0 seconds", e.getMessage());
+			}
+
+			// Replay detection, with receiver
+			try {
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, Collections.<Nonce>emptySet(), receiver);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				if (i == 1)
+					assertEquals("Invalid DPoP proof: The jti was already used in the past 10 seconds", e.getMessage());
+				else if (i == 2)
+					assertEquals("Invalid DPoP proof: The jti was already used in the past 0 seconds", e.getMessage());
+				assertEquals(issuer, proofCtxRef.get().getIssuer());
+				assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
+				assertNull(proofCtxRef.get().getAccessTokenHash());
+				proofCtxRef.set(null);
 			}
 
 			// Pass with nonce
@@ -109,14 +146,14 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
 			assertNotNull(proof.getJWTClaimsSet().getStringClaim("ath"));
 
-			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), nonce)));
+			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), nonce)), null);
 
 			// Pass with three accepted nonces
 			nonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
 			assertNotNull(proof.getJWTClaimsSet().getStringClaim("ath"));
 
-			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), nonce, new Nonce())));
+			verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), nonce, new Nonce())), null);
 
 			// Invalid nonce
 			nonce = new Nonce();
@@ -129,11 +166,26 @@ public class DPoPProtectedResourceRequestVerifierTest {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
+			// Invalid nonce, with receiver
+			nonce = new Nonce();
+			acceptedNonce = new Nonce();
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
+			try {
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, Collections.singleton(acceptedNonce), receiver);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
+				assertEquals(issuer, proofCtxRef.get().getIssuer());
+				assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
+				assertNull(proofCtxRef.get().getAccessTokenHash());
+				proofCtxRef.set(null);
+			}
+
 			// Invalid nonce, two are accepted
 			nonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken, nonce);
 			try {
-				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), new Nonce())));
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), new Nonce())), null);
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
@@ -208,6 +260,19 @@ public class DPoPProtectedResourceRequestVerifierTest {
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: JWT missing required claims: [ath]", e.getMessage());
+			}
+
+			// Missing ath, with receiver
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu, (AccessToken) null);
+			try {
+				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, Collections.<Nonce>emptySet(), receiver);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: JWT missing required claims: [ath]", e.getMessage());
+				assertEquals(issuer, proofCtxRef.get().getIssuer());
+				assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
+				assertNull(proofCtxRef.get().getAccessTokenHash());
+				proofCtxRef.set(null);
 			}
 
 			// Invalid ath - access token binding

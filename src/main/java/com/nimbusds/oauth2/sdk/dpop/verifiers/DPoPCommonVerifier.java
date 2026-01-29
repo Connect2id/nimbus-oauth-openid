@@ -32,6 +32,7 @@ import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
+import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
@@ -154,7 +155,7 @@ class DPoPCommonVerifier {
 	 *                    will be stripped from it before DPoP validation.
 	 *                    Must not be {@code null}.
 	 * @param issuer      Unique identifier for the DPoP proof issuer,
-	 *                    such as its client ID. Must not be {@code null}.
+	 *                    typically a client ID. Must not be {@code null}.
 	 * @param proof       The DPoP proof JWT. Must not be {@code null}.
 	 * @param accessToken The received and successfully validated DPoP
 	 *                    access token for a protected resource request,
@@ -163,6 +164,8 @@ class DPoPCommonVerifier {
 	 *                    DPoP access token, {@code null} if none.
 	 * @param nonces      The accepted DPoP proof JWT nonce(s),
 	 *                    {@code null} if none are expected.
+	 * @param ctxReceiver To access the DPoP proof JWT claims set,
+	 *                    {@code null} if not required.
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid.
 	 * @throws AccessTokenValidationException If an access token is
@@ -177,7 +180,8 @@ class DPoPCommonVerifier {
 		    final SignedJWT proof,
 		    final DPoPAccessToken accessToken,
 		    final JWKThumbprintConfirmation cnf,
-		    final Set<Nonce> nonces)
+		    final Set<Nonce> nonces,
+		    final Receiver<DPoPProofContext> ctxReceiver)
 		throws
 		InvalidDPoPProofException,
 		AccessTokenValidationException,
@@ -224,11 +228,21 @@ class DPoPCommonVerifier {
 		}
 		proc.setJWTClaimsSetVerifier(claimsSetVerifier);
 		
-		DPoPProofContext context = new DPoPProofContext(issuer);
+		DPoPProofContext ctx = new DPoPProofContext(issuer);
 		try {
-			proc.process(proof, context);
+			proc.process(proof, ctx);
 		} catch (BadJOSEException | KeySourceException e) {
+			if (ctxReceiver != null) {
+				// Receive the context, JWT claims set may not
+				// be set, depending on the exception
+				ctxReceiver.receive(ctx);
+			}
 			throw new InvalidDPoPProofException("Invalid DPoP proof: " + e.getMessage(), e);
+		}
+
+		if (ctxReceiver != null) {
+			// The context can be received now
+			ctxReceiver.receive(ctx);
 		}
 		
 		if (accessToken != null) {
@@ -238,7 +252,7 @@ class DPoPCommonVerifier {
 			Base64URL accessTokenHash = DPoPUtils.computeSHA256(accessToken);
 			
 			// Check the DPoP proof - access token binding
-			if (! context.getAccessTokenHash().equals(accessTokenHash)) {
+			if (! ctx.getAccessTokenHash().equals(accessTokenHash)) {
 				throw new AccessTokenValidationException("The access token hash doesn't match the DPoP proof ath claim");
 			}
 			

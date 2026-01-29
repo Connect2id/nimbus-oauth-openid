@@ -23,6 +23,7 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.id.JWTID;
+import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import net.jcip.annotations.ThreadSafe;
@@ -165,7 +166,7 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 * thumbprint confirmation.
 	 *
 	 * @param issuer Unique identifier for the DPoP proof issuer, typically
-	 *               as its client ID. Must not be {@code null}.
+	 *               a client ID. Must not be {@code null}.
 	 * @param proof  The DPoP proof JWT. Must not be {@code null}.
 	 * @param nonces The accepted DPoP proof JWT nonce values, {@code null}
 	 *               if none are expected.
@@ -179,8 +180,36 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	public JWKThumbprintConfirmation verify(final DPoPIssuer issuer, final SignedJWT proof, final Set<Nonce> nonces)
 		throws InvalidDPoPProofException, JOSEException {
 
+		return verify(issuer, proof, nonces, null);
+	}
+
+
+	/**
+	 * Verifies the specified DPoP proof and returns the DPoP JWK SHA-256
+	 * thumbprint confirmation.
+	 *
+	 * @param issuer      Unique identifier for the DPoP proof issuer,
+	 *                    typically a client ID. Must not be {@code null}.
+	 * @param proof       The DPoP proof JWT. Must not be {@code null}.
+	 * @param nonces      The accepted DPoP proof JWT nonce values,
+	 *                    {@code null} if none are expected.
+	 * @param ctxReceiver To access the DPoP proof JWT claims set,
+	 *                    {@code null} if not required.
+	 *
+	 * @return The DPoP JWK SHA-256 thumbprint confirmation.
+	 *
+	 * @throws InvalidDPoPProofException If the DPoP proof is invalid.
+	 * @throws JOSEException             If an internal JOSE exception is
+	 *                                   encountered.
+	 */
+	public JWKThumbprintConfirmation verify(final DPoPIssuer issuer,
+						final SignedJWT proof,
+						final Set<Nonce> nonces,
+						final Receiver<DPoPProofContext> ctxReceiver)
+		throws InvalidDPoPProofException, JOSEException {
+
 		try {
-			super.verify("POST", endpointURI, issuer, proof, null, null, nonces);
+			super.verify("POST", endpointURI, issuer, proof, null, null, nonces, ctxReceiver);
 		} catch (AccessTokenValidationException e) {
 			throw new RuntimeException("Unexpected exception", e);
 		}

@@ -31,6 +31,7 @@ import com.nimbusds.oauth2.sdk.dpop.DPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.DefaultDPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.id.JWTID;
+import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import org.junit.Test;
 
@@ -39,6 +40,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.*;
 
@@ -63,6 +65,14 @@ public class DPoPTokenRequestVerifierTest {
 		int maxClockSkew = 2; // seconds
 		int maxAge = 10; // seconds
 
+		final AtomicReference<DPoPProofContext> proofCtxRef = new AtomicReference<>();
+		Receiver<DPoPProofContext> receiver = new Receiver<DPoPProofContext>() {
+			@Override
+			public void receive(final DPoPProofContext object) {
+				proofCtxRef.set(object);
+			}
+		};
+
 		int i=0;
 		for (DPoPTokenRequestVerifier verifier: Arrays.asList(
 			new DPoPTokenRequestVerifier(
@@ -82,9 +92,19 @@ public class DPoPTokenRequestVerifierTest {
 			// Track the verifier config
 			i++;
 
+			// Pass
 			SignedJWT proof = dPoPProofFactory.createDPoPJWT(htm, htu);
 
 			assertEquals(cnf, verifier.verify(issuer, proof, (Nonce) null));
+
+			// Pass, with receiver
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu);
+
+			assertEquals(cnf, verifier.verify(issuer, proof, Collections.<Nonce>emptySet(), receiver));
+			assertEquals(issuer, proofCtxRef.get().getIssuer());
+			assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
+			assertNull(proofCtxRef.get().getAccessTokenHash());
+			proofCtxRef.set(null);
 
 			// Replay detection
 			try {
@@ -97,10 +117,34 @@ public class DPoPTokenRequestVerifierTest {
 					assertEquals("Invalid DPoP proof: The jti was already used in the past 0 seconds", e.getMessage());
 			}
 
+			// Replay detection, with receiver
+			try {
+				verifier.verify(issuer, proof, Collections.<Nonce>emptySet(), receiver);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				if (i == 1)
+					assertEquals("Invalid DPoP proof: The jti was already used in the past 10 seconds", e.getMessage());
+				else if (i == 2)
+					assertEquals("Invalid DPoP proof: The jti was already used in the past 0 seconds", e.getMessage());
+				assertEquals(issuer, proofCtxRef.get().getIssuer());
+				assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
+				assertNull(proofCtxRef.get().getAccessTokenHash());
+				proofCtxRef.set(null);
+			}
+
 			// Nonce
 			Nonce nonce = new Nonce();
 			proof = dPoPProofFactory.createDPoPJWT(htm, htu, nonce);
-			verifier.verify(issuer, proof, nonce);
+			assertEquals(cnf, verifier.verify(issuer, proof, nonce));
+
+			// Nonce, with receiver
+			nonce = new Nonce();
+			proof = dPoPProofFactory.createDPoPJWT(htm, htu, nonce);
+			assertEquals(cnf, verifier.verify(issuer, proof, Collections.singleton(nonce), receiver));
+			assertEquals(issuer, proofCtxRef.get().getIssuer());
+			assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
+			assertNull(proofCtxRef.get().getAccessTokenHash());
+			proofCtxRef.set(null);
 
 			// Invalid nonce
 			nonce = new Nonce();
@@ -172,6 +216,23 @@ public class DPoPTokenRequestVerifierTest {
 				assertEquals("Invalid DPoP proof: JWS header algorithm not accepted: ES256", e.getMessage());
 			}
 
+			// JWS alg not accepted, with receiver
+			proof = new DefaultDPoPProofFactory(
+				new ECKeyGenerator(Curve.P_256).generate(),
+				JWSAlgorithm.ES256
+			).createDPoPJWT(htm, htu);
+
+			try {
+				verifier.verify(issuer, proof, Collections.<Nonce>emptySet(), receiver);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: JWS header algorithm not accepted: ES256", e.getMessage());
+				assertEquals(issuer, proofCtxRef.get().getIssuer());
+				assertNull(proofCtxRef.get().getJWTClaimsSet());
+				assertNull(proofCtxRef.get().getAccessTokenHash());
+				proofCtxRef.set(null);
+			}
+
 			// Missing typ header
 			JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
 				.jwtID(new JWTID().getValue())
@@ -206,6 +267,18 @@ public class DPoPTokenRequestVerifierTest {
 				assertEquals("Invalid DPoP proof: Missing JWS jwk header parameter", e.getMessage());
 			}
 
+			// Missing jwk header, with receiver
+			try {
+				verifier.verify(issuer, proof, Collections.<Nonce>emptySet(), receiver);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: Missing JWS jwk header parameter", e.getMessage());
+				assertEquals(issuer, proofCtxRef.get().getIssuer());
+				assertNull(proofCtxRef.get().getJWTClaimsSet());
+				assertNull(proofCtxRef.get().getAccessTokenHash());
+				proofCtxRef.set(null);
+			}
+
 			// Signing key doesn't match jwk header
 			proof = new SignedJWT(
 				new JWSHeader.Builder(JWSAlgorithm.RS256)
@@ -221,6 +294,18 @@ public class DPoPTokenRequestVerifierTest {
 				fail();
 			} catch (InvalidDPoPProofException e) {
 				assertEquals("Invalid DPoP proof: Signed JWT rejected: Invalid signature", e.getMessage());
+			}
+
+			// Signing key doesn't match jwk header, with receiver
+			try {
+				verifier.verify(issuer, proof, Collections.<Nonce>emptySet(), receiver);
+				fail();
+			} catch (InvalidDPoPProofException e) {
+				assertEquals("Invalid DPoP proof: Signed JWT rejected: Invalid signature", e.getMessage());
+				assertEquals(issuer, proofCtxRef.get().getIssuer());
+				assertNull(proofCtxRef.get().getJWTClaimsSet());
+				assertNull(proofCtxRef.get().getAccessTokenHash());
+				proofCtxRef.set(null);
 			}
 
 			// jwk in header other key type
