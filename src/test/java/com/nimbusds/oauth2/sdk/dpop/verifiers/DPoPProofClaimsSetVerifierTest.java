@@ -37,8 +37,7 @@ import java.net.URI;
 import java.text.ParseException;
 import java.util.*;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.Assert.*;
 
 
 public class DPoPProofClaimsSetVerifierTest {
@@ -279,6 +278,80 @@ public class DPoPProofClaimsSetVerifierTest {
 
 
         @Test
+        public void testPass_contextReceiverMustReferenceJWTClaimsSet() throws BadJWTException {
+
+		String method = "POST";
+		URI endpoint = URI.create("https://c2id.com/token");
+		JWTID jti = new JWTID(12);
+		Date now = new Date();
+
+		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+			.claim("htm", method)
+			.claim("htu", endpoint.toString())
+			.issueTime(now)
+			.jwtID(jti.getValue())
+			.build();
+
+		DPoPProofContext ctx = new DPoPProofContext(ISSUER);
+		new DPoPProofClaimsSetVerifier(endpoint, method, Collections.<Nonce>emptySet(), MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+			.verify(claimsSet, ctx);
+		assertEquals(ISSUER, ctx.getIssuer());
+		assertEquals(claimsSet, ctx.getJWTClaimsSet());
+		assertNull(ctx.getAccessTokenHash());
+
+		// Deprecated constructor
+		ctx = new DPoPProofContext(ISSUER);
+		new DPoPProofClaimsSetVerifier(endpoint, method, Collections.<Nonce>emptySet(), MAX_CLOCK_SKEW_SECONDS, false, null)
+			.verify(claimsSet, ctx);
+		assertEquals(ISSUER, ctx.getIssuer());
+		assertEquals(claimsSet, ctx.getJWTClaimsSet());
+		assertNull(ctx.getAccessTokenHash());
+	}
+
+
+        @Test
+        public void testFail_contextReceiverMustReferenceJWTClaimsSet() {
+
+		String method = "POST";
+		URI endpoint = URI.create("https://c2id.com/token");
+		JWTID jti = new JWTID(12);
+		Date now = new Date();
+
+		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+			.claim("htm", "XXX") // not accepted
+			.claim("htu", endpoint.toString())
+			.issueTime(now)
+			.jwtID(jti.getValue())
+			.build();
+
+		DPoPProofContext ctx = new DPoPProofContext(ISSUER);
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, Collections.<Nonce>emptySet(), MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, ctx);
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT htm claim value rejected", e.getMessage());
+		}
+		assertEquals(ISSUER, ctx.getIssuer());
+		assertEquals(claimsSet, ctx.getJWTClaimsSet());
+		assertNull(ctx.getAccessTokenHash());
+
+		// Deprecated constructor
+		ctx = new DPoPProofContext(ISSUER);
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, Collections.<Nonce>emptySet(), MAX_CLOCK_SKEW_SECONDS, false, null)
+				.verify(claimsSet, ctx);
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT htm claim value rejected", e.getMessage());
+		}
+		assertEquals(ISSUER, ctx.getIssuer());
+		assertEquals(claimsSet, ctx.getJWTClaimsSet());
+		assertNull(ctx.getAccessTokenHash());
+	}
+
+
+        @Test
         public void testPassWithNonce() throws BadJWTException {
 
 		String method = "POST";
@@ -487,9 +560,25 @@ public class DPoPProofClaimsSetVerifierTest {
 			assertEquals("JWT has prohibited claims: [nonce]", e.getMessage());
 		}
 
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, Collections.<Nonce>emptySet(), MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT has prohibited claims: [nonce]", e.getMessage());
+		}
+
 		// Deprecated constructor
 		try {
 			new DPoPProofClaimsSetVerifier(endpoint, method, (Set<Nonce>) null, MAX_CLOCK_SKEW_SECONDS, false, null)
+				.verify(claimsSet, new DPoPProofContext(ISSUER));
+			fail();
+		} catch (BadJWTException e) {
+			assertEquals("JWT has prohibited claims: [nonce]", e.getMessage());
+		}
+
+		try {
+			new DPoPProofClaimsSetVerifier(endpoint, method, Collections.<Nonce>emptySet(), MAX_CLOCK_SKEW_SECONDS, false, null)
 				.verify(claimsSet, new DPoPProofContext(ISSUER));
 			fail();
 		} catch (BadJWTException e) {

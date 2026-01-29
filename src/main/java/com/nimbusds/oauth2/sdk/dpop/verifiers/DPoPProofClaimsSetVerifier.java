@@ -104,7 +104,7 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
 		this.maxAgeSeconds = maxAgeSeconds;
 
-		this.acceptedNonces = acceptedNonces != null ? Collections.unmodifiableSet(acceptedNonces) : null;
+		this.acceptedNonces = CollectionUtils.isNotEmpty(acceptedNonces) ? Collections.unmodifiableSet(acceptedNonces) : null;
 
 		this.singleUseChecker = singleUseChecker;
 		this.deprecatedSingleUseChecker = null;
@@ -144,14 +144,14 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 
 		super(null,
 			composeExactMatchClaims(acceptedURI, acceptedMethod),
-			composedRequiredClaimsWithAnyValue(acceptedNonces != null, requireATH),
-			composeProhibitedClaims(acceptedNonces == null)
+			composedRequiredClaimsWithAnyValue(CollectionUtils.isNotEmpty(acceptedNonces), requireATH),
+			composeProhibitedClaims(CollectionUtils.isEmpty(acceptedNonces))
 		);
 
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
 		this.maxAgeSeconds = 0;
 
-		this.acceptedNonces = acceptedNonces != null ? Collections.unmodifiableSet(acceptedNonces) : null;
+		this.acceptedNonces = CollectionUtils.isNotEmpty(acceptedNonces) ? Collections.unmodifiableSet(acceptedNonces) : null;
 
 		this.singleUseChecker = null;
 		this.deprecatedSingleUseChecker = singleUseChecker;
@@ -187,6 +187,8 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 	public void verify(final JWTClaimsSet claimsSet,
 			   final DPoPProofContext context)
 		throws BadJWTException {
+
+		context.setJWTClaimsSet(claimsSet);
 	
 		super.verify(claimsSet, context);
 		
@@ -209,7 +211,7 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		}
 
 		// Check nonce(s)
-		if (acceptedNonces != null) {
+		if (CollectionUtils.isNotEmpty(acceptedNonces)) {
 			Nonce nonce;
                         try {
                                 nonce = new Nonce(claimsSet.getStringClaim("nonce"));
