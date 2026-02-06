@@ -2668,3 +2668,7 @@ version 11.32 (2026-01-29)
     * Makes the DPoPProofContext class public.
     * Adds com.nimbusds.oauth2.sdk.util.Receiver<T> interface that mimics the
       Java 8 Consumer<T> functional interface.
+
+version 11.33 (2026-02-06)
+    * Fixes Issuer issues: replaces regex in equalsIgnoreTrailingSlash with
+      simple iteration, fixes equals issues, trims input string (iss #525).

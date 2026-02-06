@@ -23,6 +23,7 @@ import net.jcip.annotations.Immutable;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Objects;
 
 
 /**
@@ -160,8 +161,27 @@ public final class Issuer extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
+		if (this == object) return true;
+		if (object == null || getClass() != object.getClass()) return false;
 	
-		return object instanceof Issuer && this.toString().equals(object.toString());
+		Issuer other = (Issuer) object;
+		return Objects.equals(this.getValue(), other.getValue());
+	}
+
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(getValue());
+	}
+
+
+	// Strip trailing slashes for equality check (no regex)
+	static String stripTrailingSlashes(final String s) {
+		int end = s.length();
+		while (end > 0 && s.charAt(end - 1) == '/') {
+			end--;
+		}
+		return (end == s.length()) ? s : s.substring(0, end);
 	}
 
 
@@ -187,12 +207,15 @@ public final class Issuer extends Identifier {
 			// regular equals method
 			return equals(other);
 		}
-
 		// Strip trailing slash for equality check
-		final URI thisURI = URI.create(this.toString().replaceFirst("/*$", ""));
-		final URI otherURI = URI.create(other.toString().replaceFirst("/*$", ""));
-
-		return thisURI.equals(otherURI);
+		try {
+			final URI thisURI  = URI.create(stripTrailingSlashes(this.toString()));
+			final URI otherURI = URI.create(stripTrailingSlashes(other.toString()));
+			return thisURI.equals(otherURI);
+		} catch (IllegalArgumentException e) {
+			// Fall back to regular equals if URI creation fails
+			return equals(other);
+		}
 	}
 	
 	
