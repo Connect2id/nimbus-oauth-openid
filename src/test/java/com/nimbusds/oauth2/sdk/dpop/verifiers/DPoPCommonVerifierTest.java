@@ -436,7 +436,7 @@ public class DPoPCommonVerifierTest {
 			try {
 				verifier.verify(htm, htu, issuer, proof, accessToken, null, Collections.singleton(acceptedNonce), null);
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 

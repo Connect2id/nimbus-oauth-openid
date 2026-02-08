@@ -168,6 +168,8 @@ class DPoPCommonVerifier {
 	 *                    {@code null} if not required.
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid.
+	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
+	 *                                        invalid or missing.
 	 * @throws AccessTokenValidationException If an access token is
 	 *                                        expected and its validation
 	 *                                        failed.
@@ -236,6 +238,9 @@ class DPoPCommonVerifier {
 				// Receive the context, JWT claims set may not
 				// be set, depending on the exception
 				ctxReceiver.receive(ctx);
+			}
+			if (e.getMessage() != null && e.getMessage().contains("nonce")) {
+				throw new InvalidDPoPNonceException("Invalid DPoP proof: " + e.getMessage(), e);
 			}
 			throw new InvalidDPoPProofException("Invalid DPoP proof: " + e.getMessage(), e);
 		}

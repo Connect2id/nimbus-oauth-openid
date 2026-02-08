@@ -115,6 +115,8 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid
 	 *                                        or missing.
+	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
+	 *                                        invalid or missing.
 	 * @throws AccessTokenValidationException If the DPoP access token
 	 *                                        binding validation failed.
 	 * @throws JOSEException                  If an internal JOSE exception
@@ -157,6 +159,8 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid
 	 *                                        or missing.
+	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
+	 *                                        invalid or missing.
 	 * @throws AccessTokenValidationException If the DPoP access token
 	 *                                        binding validation failed.
 	 * @throws JOSEException                  If an internal JOSE exception
@@ -201,6 +205,8 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid
 	 *                                        or missing.
+	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
+	 *                                        invalid or missing.
 	 * @throws AccessTokenValidationException If the DPoP access token
 	 *                                        binding validation failed.
 	 * @throws JOSEException                  If an internal JOSE exception

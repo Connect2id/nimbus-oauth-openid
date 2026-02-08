@@ -162,7 +162,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			try {
 				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, acceptedNonce);
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
@@ -173,7 +173,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			try {
 				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, Collections.singleton(acceptedNonce), receiver);
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 				assertEquals(issuer, proofCtxRef.get().getIssuer());
 				assertEquals(proof.getJWTClaimsSet(), proofCtxRef.get().getJWTClaimsSet());
@@ -187,7 +187,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			try {
 				verifier.verify(htm, htu, issuer, proof, accessToken, cnf, new HashSet<>(Arrays.asList(new Nonce(), new Nonce())), null);
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 

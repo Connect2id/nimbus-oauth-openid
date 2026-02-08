@@ -2669,6 +2669,10 @@ version 11.32 (2026-01-29)
     * Adds com.nimbusds.oauth2.sdk.util.Receiver<T> interface that mimics the
       Java 8 Consumer<T> functional interface.
 
-version 11.33 (2026-02-06)
+version 11.33 (2026-02-08)
+    * The verify methods of DPoPTokenRequestVerifier and
+      DPoPProtectedResourceRequestVerifier will now throw a specific
+      InvalidDPoPNonceException when a DPoP proof JWT nonce claim is missing or
+      invalid, rather than a generic InvalidDPoPProofException (iss #523).
     * Fixes Issuer issues: replaces regex in equalsIgnoreTrailingSlash with
       simple iteration, fixes equals issues, trims input string (iss #525).

@@ -127,6 +127,8 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 * @return The DPoP JWK SHA-256 thumbprint confirmation.
 	 *
 	 * @throws InvalidDPoPProofException If the DPoP proof is invalid.
+	 * @throws InvalidDPoPNonceException If the DPoP proof nonce is invalid
+	 *                                   or missing.
 	 * @throws JOSEException             If an internal JOSE exception is
 	 *                                   encountered.
 	 */
@@ -151,6 +153,8 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 * @return The DPoP JWK SHA-256 thumbprint confirmation.
 	 *
 	 * @throws InvalidDPoPProofException If the DPoP proof is invalid.
+	 * @throws InvalidDPoPNonceException If the DPoP proof nonce is invalid
+	 *                                   or missing.
 	 * @throws JOSEException             If an internal JOSE exception is
 	 *                                   encountered.
 	 */
@@ -174,6 +178,8 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 * @return The DPoP JWK SHA-256 thumbprint confirmation.
 	 *
 	 * @throws InvalidDPoPProofException If the DPoP proof is invalid.
+	 * @throws InvalidDPoPNonceException If the DPoP proof nonce is invalid
+	 *                                   or missing.
 	 * @throws JOSEException             If an internal JOSE exception is
 	 *                                   encountered.
 	 */
@@ -199,6 +205,8 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 * @return The DPoP JWK SHA-256 thumbprint confirmation.
 	 *
 	 * @throws InvalidDPoPProofException If the DPoP proof is invalid.
+	 * @throws InvalidDPoPNonceException If the DPoP proof nonce is invalid
+	 *                                   or missing.
 	 * @throws JOSEException             If an internal JOSE exception is
 	 *                                   encountered.
 	 */

@@ -154,14 +154,14 @@ public class DPoPTokenRequestVerifierTest {
 			try {
 				verifier.verify(issuer, proof, acceptedNonce);
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
 			try {
 				verifier.verify(issuer, proof, new HashSet<>(Arrays.asList(new Nonce(), acceptedNonce)));
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT nonce claim value rejected", e.getMessage());
 			}
 
@@ -172,14 +172,14 @@ public class DPoPTokenRequestVerifierTest {
 			try {
 				verifier.verify(issuer, proof, acceptedNonce);
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT missing required claims: [nonce]", e.getMessage());
 			}
 
 			try {
 				verifier.verify(issuer, proof, new HashSet<>(Arrays.asList(new Nonce(), acceptedNonce)));
 				fail();
-			} catch (InvalidDPoPProofException e) {
+			} catch (InvalidDPoPNonceException e) {
 				assertEquals("Invalid DPoP proof: JWT missing required claims: [nonce]", e.getMessage());
 			}
 
