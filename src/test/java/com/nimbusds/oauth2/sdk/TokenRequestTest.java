@@ -1961,16 +1961,17 @@ public class TokenRequestTest extends TestCase {
 		}
 	}
 	
-	
-	// Reject basic + client_secret_jwt auth present in the same token request
-	public void testRejectMultipleClientAuthMethods()
+
+	public void testAllowCombination_clientSecretBasic_clientSecretJWT()
 		throws Exception {
 		
 		Secret clientSecret = new Secret();
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setAuthorization(new ClientSecretBasic(CLIENT_ID, clientSecret).toHTTPAuthorizationHeader());
+
+		ClientSecretBasic clientSecretBasic = new ClientSecretBasic(CLIENT_ID, clientSecret);
+		httpRequest.setAuthorization(clientSecretBasic.toHTTPAuthorizationHeader());
 		
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(new AuthorizationCode(), URI.create("https://example.com/cb"));
 		
@@ -1981,14 +1982,298 @@ public class TokenRequestTest extends TestCase {
 		bodyParams.putAll(clientSecretJWT.toParameters());
 		
 		httpRequest.setBody(URLUtils.serializeParameters(bodyParams));
-		
+
+		TokenRequest tokenRequest = TokenRequest.parse(httpRequest);
+
+		assertEquals(grant, tokenRequest.getAuthorizationGrant());
+		assertEquals(CLIENT_ID, tokenRequest.getClientAuthentication().getClientID());
+
+		// client_secret_basic gets the priority
+		ClientSecretBasic clientSecretBasicOut = (ClientSecretBasic)tokenRequest.getClientAuthentication();
+		assertEquals(CLIENT_ID, clientSecretBasicOut.getClientID());
+		assertEquals(clientSecret, clientSecretBasicOut.getClientSecret());
+
+		assertEquals(2, tokenRequest.getClientAuthenticationCandidates().size());
+
+		clientSecretBasicOut = (ClientSecretBasic)tokenRequest.getClientAuthenticationCandidates().get(0);
+		assertEquals(CLIENT_ID, clientSecretBasicOut.getClientID());
+		assertEquals(clientSecret, clientSecretBasicOut.getClientSecret());
+
+		ClientSecretJWT clientSecretJWTOut = (ClientSecretJWT) tokenRequest.getClientAuthenticationCandidates().get(1);
+		assertEquals(CLIENT_ID, clientSecretJWTOut.getClientID());
+		assertEquals(clientSecretJWT.getClientAssertion().serialize(), clientSecretJWTOut.getClientAssertion().serialize());
+	}
+
+
+	public void testBuilderWithTwoClientAuthCandidates_minimal() {
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
+		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
+		List<ClientAuthentication> candidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
+
+		TokenRequest request = new TokenRequest.Builder(ENDPOINT, candidates, grant)
+			.build();
+
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(basicAuth, request.getClientAuthentication());
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+		assertEquals(basicAuth, request.getClientAuthenticationCandidates().get(0));
+		assertEquals(postAuth, request.getClientAuthenticationCandidates().get(1));
+		assertNull(request.getClientID());
+		assertEquals(grant, request.getAuthorizationGrant());
+		assertNull(request.getScope());
+		assertNull(request.getAuthorizationDetails());
+		assertNull(request.getResources());
+		assertNull(request.getExistingGrant());
+		assertNull(request.getDeviceSecret());
+		assertTrue(request.getCustomParameters().isEmpty());
+	}
+
+
+	public void testBuilderWithTwoClientAuthCandidates_allSet() {
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
+		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
+		List<ClientAuthentication> candidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
+
+		List<AuthorizationDetail> authorizationDetails = Collections.singletonList(
+			new AuthorizationDetail.Builder(new AuthorizationType("example_api")).build());
+		List<URI> resources = Arrays.asList(URI.create("https://rs1.com"), URI.create("https://rs2.com"));
+
+		TokenRequest request = new TokenRequest.Builder(ENDPOINT, candidates, grant)
+			.scope(SCOPE)
+			.authorizationDetails(authorizationDetails)
+			.resources(resources.get(0), resources.get(1))
+			.deviceSecret(DEVICE_SECRET)
+			.customParameter("x", "100")
+			.build();
+
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(basicAuth, request.getClientAuthentication());
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+		assertNull(request.getClientID());
+		assertEquals(grant, request.getAuthorizationGrant());
+		assertEquals(SCOPE, request.getScope());
+		assertEquals(authorizationDetails, request.getAuthorizationDetails());
+		assertEquals(resources, request.getResources());
+		assertNull(request.getExistingGrant());
+		assertEquals(DEVICE_SECRET, request.getDeviceSecret());
+		assertEquals(Collections.singletonList("100"), request.getCustomParameter("x"));
+	}
+
+
+	public void testBuilderWithTwoClientAuthCandidates_rejectEmpty() {
+
+		try {
+			new TokenRequest.Builder(
+				ENDPOINT,
+				Collections.<ClientAuthentication>emptyList(),
+				new AuthorizationCodeGrant(CODE, null));
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("At least one client authentication candidate must be specified", e.getMessage());
+		}
+	}
+
+
+	public void testConstructorWithTwoClientAuthCandidates_minimal() {
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
+		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
+		List<ClientAuthentication> candidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
+
+		TokenRequest request = new TokenRequest(
+			ENDPOINT, candidates, grant,
+			null, null, null, null, null);
+
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(basicAuth, request.getClientAuthentication());
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+		assertEquals(basicAuth, request.getClientAuthenticationCandidates().get(0));
+		assertEquals(postAuth, request.getClientAuthenticationCandidates().get(1));
+		assertNull(request.getClientID());
+		assertEquals(grant, request.getAuthorizationGrant());
+		assertNull(request.getScope());
+		assertNull(request.getAuthorizationDetails());
+		assertNull(request.getResources());
+		assertNull(request.getExistingGrant());
+		assertNull(request.getDeviceSecret());
+		assertTrue(request.getCustomParameters().isEmpty());
+	}
+
+
+	public void testConstructorWithTwoClientAuthCandidates_allSet() {
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
+		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
+		List<ClientAuthentication> candidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
+
+		List<AuthorizationDetail> authorizationDetails = Collections.singletonList(
+			new AuthorizationDetail.Builder(new AuthorizationType("example_api")).build());
+		List<URI> resources = Arrays.asList(URI.create("https://rs1.com"), URI.create("https://rs2.com"));
+		Map<String,List<String>> customParams = new HashMap<>();
+		customParams.put("x", Collections.singletonList("100"));
+
+		TokenRequest request = new TokenRequest(
+			ENDPOINT, candidates, grant,
+			SCOPE, authorizationDetails, resources, DEVICE_SECRET, customParams);
+
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(basicAuth, request.getClientAuthentication());
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+		assertNull(request.getClientID());
+		assertEquals(grant, request.getAuthorizationGrant());
+		assertEquals(SCOPE, request.getScope());
+		assertEquals(authorizationDetails, request.getAuthorizationDetails());
+		assertEquals(resources, request.getResources());
+		assertNull(request.getExistingGrant());
+		assertEquals(DEVICE_SECRET, request.getDeviceSecret());
+		assertEquals(customParams, request.getCustomParameters());
+	}
+
+
+	public void testConstructorWithTwoClientAuthCandidates_toHTTPRequest() throws ParseException {
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
+		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
+		List<ClientAuthentication> candidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
+
+		TokenRequest request = new TokenRequest(
+			ENDPOINT, candidates, grant,
+			SCOPE, null, null, null, null);
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ENDPOINT, httpRequest.getURI());
+
+		// Basic auth is in the Authorization header
+		assertNotNull(httpRequest.getAuthorization());
+		ClientSecretBasic parsedBasic = ClientSecretBasic.parse(httpRequest.getAuthorization());
+		assertEquals(CLIENT_ID, parsedBasic.getClientID());
+		assertEquals(CLIENT_SECRET, parsedBasic.getClientSecret());
+
+		// Post auth is in the body
+		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
+		assertEquals(CLIENT_ID.getValue(), MultivaluedMapUtils.getFirstValue(params, "client_id"));
+		assertEquals(CLIENT_SECRET.getValue(), MultivaluedMapUtils.getFirstValue(params, "client_secret"));
+		assertEquals(Collections.singletonList(GrantType.AUTHORIZATION_CODE.getValue()), params.get("grant_type"));
+		assertEquals(Collections.singletonList(CODE.getValue()), params.get("code"));
+	}
+
+
+	public void testParseWithTwoClientAuthCandidates_basicAndPost() throws ParseException {
+
+		// Construct an HTTP request that contains both client_secret_basic and client_secret_post
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+
+		// Set Basic auth in the Authorization header
+		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
+		basicAuth.applyTo(httpRequest);
+
+		// Set the body with client_secret_post params + grant params
+		Map<String,List<String>> params = new LinkedHashMap<>();
+		params.put("grant_type", Collections.singletonList(GrantType.AUTHORIZATION_CODE.getValue()));
+		params.put("code", Collections.singletonList(CODE.getValue()));
+		params.put("client_id", Collections.singletonList(CLIENT_ID.getValue()));
+		params.put("client_secret", Collections.singletonList(CLIENT_SECRET.getValue()));
+		httpRequest.setBody(URLUtils.serializeParameters(params));
+
+		TokenRequest request = TokenRequest.parse(httpRequest);
+
+		assertEquals(ENDPOINT, request.getEndpointURI());
+
+		// Should have two authentication candidates
+		assertNotNull(request.getClientAuthenticationCandidates());
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+
+		// First candidate returned by getClientAuthentication()
+		assertNotNull(request.getClientAuthentication());
+		assertEquals(CLIENT_ID, request.getClientAuthentication().getClientID());
+
+		// Both candidates should have the same client_id
+		assertEquals(CLIENT_ID, request.getClientAuthenticationCandidates().get(0).getClientID());
+		assertEquals(CLIENT_ID, request.getClientAuthenticationCandidates().get(1).getClientID());
+
+		// Check that we got both methods
+		Set<ClientAuthenticationMethod> methods = new HashSet<>();
+		for (ClientAuthentication ca : request.getClientAuthenticationCandidates()) {
+			methods.add(ca.getMethod());
+		}
+		assertTrue(methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_BASIC));
+		assertTrue(methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_POST));
+
+		// No separate client ID (it comes from auth)
+		assertNull(request.getClientID());
+		assertEquals(GrantType.AUTHORIZATION_CODE, request.getAuthorizationGrant().getType());
+	}
+
+
+	public void testBuilderWithTwoClientAuthCandidates_roundTrip() throws ParseException {
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
+		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
+		List<ClientAuthentication> candidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
+
+		TokenRequest request = new TokenRequest.Builder(ENDPOINT, candidates, grant)
+			.scope(SCOPE)
+			.deviceSecret(DEVICE_SECRET)
+			.customParameter("x", "100")
+			.build();
+
+		// Serialize to HTTP
+		HTTPRequest httpRequest = request.toHTTPRequest();
+
+		// Parse back
+		TokenRequest parsed = TokenRequest.parse(httpRequest);
+
+		assertEquals(ENDPOINT, parsed.getEndpointURI());
+		assertNotNull(parsed.getClientAuthentication());
+		assertEquals(CLIENT_ID, parsed.getClientAuthentication().getClientID());
+		assertNull(parsed.getClientID());
+		assertEquals(GrantType.AUTHORIZATION_CODE, parsed.getAuthorizationGrant().getType());
+		assertEquals(DEVICE_SECRET, parsed.getDeviceSecret());
+		assertEquals(Collections.singletonList("100"), parsed.getCustomParameter("x"));
+
+		// The parsed request should have client auth candidates
+		assertEquals(2, parsed.getClientAuthenticationCandidates().size());
+
+		assertEquals(CLIENT_ID, parsed.getClientAuthenticationCandidates().get(0).getClientID());
+		assertEquals(basicAuth.getClientSecret(), ((ClientSecretBasic)parsed.getClientAuthenticationCandidates().get(0)).getClientSecret());
+
+		assertEquals(CLIENT_ID, parsed.getClientAuthenticationCandidates().get(1).getClientID());
+		assertEquals(postAuth.getClientSecret(), ((ClientSecretPost)parsed.getClientAuthenticationCandidates().get(1)).getClientSecret());
+	}
+
+
+	public void testBuilderWithTwoClientAuthCandidates_roundTrip_clientIDsDoNotMatch() throws ParseException {
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(new ClientID("client-1"), CLIENT_SECRET);
+		ClientSecretPost postAuth = new ClientSecretPost(new ClientID("client-2"), CLIENT_SECRET);
+		List<ClientAuthentication> candidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
+
+		TokenRequest request = new TokenRequest.Builder(ENDPOINT, candidates, grant)
+			.scope(SCOPE)
+			.deviceSecret(DEVICE_SECRET)
+			.customParameter("x", "100")
+			.build();
+
+		// Serialize to HTTP
+		HTTPRequest httpRequest = request.toHTTPRequest();
+
+		// Parse back
 		try {
 			TokenRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Multiple conflicting client authentication methods found: Basic and JWT assertion", e.getMessage());
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Multiple conflicting client authentication methods found: Basic and JWT assertion", e.getErrorObject().getDescription());
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
 		}
 	}
 	

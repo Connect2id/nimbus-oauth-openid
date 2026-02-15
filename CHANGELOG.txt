@@ -2676,3 +2676,13 @@ version 11.33 (2026-02-08)
       invalid, rather than a generic InvalidDPoPProofException (iss #523).
     * Fixes Issuer issues: replaces regex in equalsIgnoreTrailingSlash with
       simple iteration, fixes equals issues, trims input string (iss #525).
+
+version 11.34 (2026-02-16)
+    * TokenRequest receives constructor, builder and parse method support for
+      multiple client authentication candidates.
+    * PushedAuthorizationRequest receives constructor and parse method support
+      for multiple client authentication candidates.
+    * AbstractOptionallyAuthenticatedRequest receives support for multiple
+      client authentication candidates. Intended for deployments that allow
+      migration of the authentication methods for a client, for example, from
+      "client_secret_basic" to "private_key_jwt".

@@ -32,18 +32,17 @@ import java.util.*;
 
 
 /**
- * Token introspection request. Used by a protected resource to obtain the
- * authorisation for a submitted access token. May also be used by clients to
- * query a refresh token.
+ * Token introspection request. Used by a protected resource to get the
+ * authorisation for a received access token. May also be used by clients to
+ * get the authorisation for a refresh token.
  *
- * <p>The protected resource may be required to authenticate itself to the
- * token introspection endpoint with a standard client
- * {@link ClientAuthentication authentication method}, such as
+ * <p>The caller may be required to authenticate itself with a
+ * {@link ClientAuthentication client authentication} method, such as
  * {@link com.nimbusds.oauth2.sdk.auth.ClientSecretBasic client_secret_basic},
- * or with a dedicated {@link AccessToken access token}.
+ * or to present a dedicated {@link AccessToken access token}.
  *
  * <p>Example token introspection request, where the protected resource
- * authenticates itself with a secret (the token type is also hinted):
+ * authenticates with a secret (the token type is also hinted):
  *
  * <pre>
  * POST /introspect HTTP/1.1
@@ -56,7 +55,7 @@ import java.util.*;
  * </pre>
  *
  * <p>Example token introspection request, where the protected resource
- * authenticates itself with a bearer token:
+ * presents a bearer token:
  *
  * <pre>
  * POST /introspect HTTP/1.1
@@ -97,8 +96,7 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter is
-	 * not authenticated.
+	 * Creates a new token introspection request.
 	 *
 	 * @param endpoint The URI of the token introspection endpoint. May be
 	 *                 {@code null} if the {@link #toHTTPRequest} method is
@@ -114,8 +112,7 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter is
-	 * not authenticated.
+	 * Creates a new token introspection request.
 	 *
 	 * @param endpoint     The URI of the token introspection endpoint. May
 	 *                     be {@code null} if the {@link #toHTTPRequest}
@@ -129,7 +126,7 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 					 final Token token,
 					 final Map<String,List<String>> customParams) {
 
-		super(endpoint, null);
+		super(endpoint, (ClientAuthentication) null);
 		this.token = Objects.requireNonNull(token);
 		this.clientAuthz = null;
 		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();
@@ -137,8 +134,8 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authenticate with a secret or private key JWT assertion.
+	 * Creates a new token introspection request, including a client
+	 * authentication for the caller.
 	 *
 	 * @param endpoint   The URI of the token introspection endpoint. May
 	 *                   be {@code null} if the {@link #toHTTPRequest}
@@ -156,8 +153,8 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authenticate with a secret or private key JWT assertion.
+	 * Creates a new token introspection request, including a client
+	 * authentication for the caller.
 	 *
 	 * @param endpoint     The URI of the token introspection endpoint. May
 	 *                     be {@code null} if the {@link #toHTTPRequest}
@@ -181,8 +178,8 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authorise itself with an access token.
+	 * Creates a new token introspection request, including an access token
+	 * to authorise the caller.
 	 *
 	 * @param endpoint    The URI of the token introspection endpoint. May
 	 *                    be {@code null} if the {@link #toHTTPRequest}
@@ -200,8 +197,8 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authorise itself with an access token.
+	 * Creates a new token introspection request, including an access token
+	 * to authorise the caller.
 	 *
 	 * @param endpoint     The URI of the token introspection endpoint. May
 	 *                     be {@code null} if the {@link #toHTTPRequest}
@@ -217,7 +214,7 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 					 final Token token,
 					 final Map<String,List<String>> customParams) {
 
-		super(endpoint, null);
+		super(endpoint, (ClientAuthentication) null);
 		this.token = Objects.requireNonNull(token);
 		this.clientAuthz = clientAuthz;
 		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();

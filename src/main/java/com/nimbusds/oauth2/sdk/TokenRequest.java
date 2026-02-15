@@ -152,9 +152,9 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 
 
 		/**
-		 * The client authentication, {@code null} if none.
+		 * The client authentication candidates, {@code null} if none.
 		 */
-		private final ClientAuthentication clientAuth;
+		private final List<ClientAuthentication> clientAuthCandidates;
 
 
 		/**
@@ -222,7 +222,34 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 			       final ClientAuthentication clientAuth,
 			       final AuthorizationGrant authzGrant) {
 			this.endpoint = endpoint;
-			this.clientAuth = Objects.requireNonNull(clientAuth);
+			this.clientAuthCandidates = Collections.singletonList(Objects.requireNonNull(clientAuth));
+			clientID = null;
+			this.authzGrant = Objects.requireNonNull(authzGrant);
+		}
+
+
+		/**
+		 * Creates a new builder for a token request with client
+		 * authentication candidates.
+		 *
+		 * @param endpoint             The URI of the token endpoint.
+		 *                             May be {@code null} if the
+		 *                             {@link #toHTTPRequest} method is
+		 *                             not going to be used.
+		 * @param clientAuthCandidates The client authentication
+		 *                             candidates. Must not be
+		 *                             {@code null}.
+		 * @param authzGrant           The authorisation grant. Must
+		 *                             not be {@code null}.
+		 */
+		public Builder(final URI endpoint,
+			       final List<ClientAuthentication> clientAuthCandidates,
+			       final AuthorizationGrant authzGrant) {
+			this.endpoint = endpoint;
+			if (CollectionUtils.isEmpty(clientAuthCandidates)) {
+				throw new IllegalArgumentException("At least one client authentication candidate must be specified");
+			}
+			this.clientAuthCandidates = Collections.unmodifiableList(clientAuthCandidates);
 			clientID = null;
 			this.authzGrant = Objects.requireNonNull(authzGrant);
 		}
@@ -245,7 +272,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 			       final ClientID clientID,
 			       final AuthorizationGrant authzGrant) {
 			this.endpoint = endpoint;
-			clientAuth = null;
+			clientAuthCandidates = null;
 			this.clientID = Objects.requireNonNull(clientID);
 			this.authzGrant = Objects.requireNonNull(authzGrant);
 		}
@@ -265,7 +292,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 		public Builder(final URI endpoint,
 			       final AuthorizationGrant authzGrant) {
 			this.endpoint = endpoint;
-			clientAuth = null;
+			clientAuthCandidates = null;
 			clientID = null;
 			this.authzGrant = Objects.requireNonNull(authzGrant);
 		}
@@ -398,10 +425,10 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 		public TokenRequest build() {
 
 			try {
-				if (clientAuth != null) {
+				if (clientAuthCandidates != null) {
 					return new TokenRequest(
 						endpoint,
-						clientAuth,
+						clientAuthCandidates,
 						authzGrant,
 						scope,
 						authorizationDetails,
@@ -722,7 +749,47 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 			    final DeviceSecret deviceSecret,
 			    final Map<String,List<String>> customParams) {
 
-		super(endpoint, Objects.requireNonNull(clientAuth));
+		this(endpoint, Collections.singletonList(clientAuth), authzGrant, scope, authorizationDetails, resources, deviceSecret, customParams);
+	}
+
+
+	/**
+	 * Creates a new token request with client authentication candidates
+	 * and extension and custom parameters.
+	 *
+	 * @param endpoint             The URI of the token endpoint. May be
+	 *                             {@code null} if the
+	 *                             {@link #toHTTPRequest} method is not
+	 *                             going be used.
+	 * @param clientAuthCandidates The client authentication candidates.
+	 *                             Must not be {@code null}.
+	 * @param authzGrant           The authorisation grant. Must not be
+	 *                             {@code null}.
+	 * @param scope                The requested scope, {@code null} if not
+	 *                             specified.
+	 * @param authorizationDetails The Rich Authorisation Request (RAR)
+	 *                             details, {@code null} if not specified.
+	 * @param resources            The resource URI(s), {@code null} if not
+	 *                             specified.
+	 * @param deviceSecret         The device secret, {@code null} if not
+	 *                             specified.
+	 * @param customParams         Custom parameters to be included in the
+	 *                             request body, empty map or {@code null}
+	 *                             if none.
+	 */
+	public TokenRequest(final URI endpoint,
+			    final List<ClientAuthentication> clientAuthCandidates,
+			    final AuthorizationGrant authzGrant,
+			    final Scope scope,
+			    final List<AuthorizationDetail> authorizationDetails,
+			    final List<URI> resources,
+			    final DeviceSecret deviceSecret,
+			    final Map<String,List<String>> customParams) {
+
+		super(endpoint, Objects.requireNonNull(clientAuthCandidates));
+		for (ClientAuthentication ca: clientAuthCandidates) {
+			Objects.requireNonNull(ca);
+		}
 
 		this.authzGrant = Objects.requireNonNull(authzGrant);
 
@@ -934,7 +1001,9 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 
 		if (getClientAuthentication() != null) {
-			getClientAuthentication().applyTo(httpRequest);
+			for (ClientAuthentication ca: getClientAuthenticationCandidates()) {
+				ca.applyTo(httpRequest);
+			}
 		}
 
 		Map<String, List<String>> params;
@@ -1016,10 +1085,10 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
 
-		// Parse client authentication, if any
-		ClientAuthentication clientAuth;
+		// Parse client authentication candidates, if any
+		List<ClientAuthentication> clientAuthCandidates;
 		try {
-			clientAuth = ClientAuthentication.parse(httpRequest);
+			clientAuthCandidates = ClientAuthentication.parseCandidates(httpRequest);
 		} catch (ParseException e) {
 			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
 		}
@@ -1032,19 +1101,11 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 			String msg = "Parameter(s) present more than once: " + repeatParams;
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.setDescription(msg));
 		}
-		
-		// Multiple conflicting client auth methods (issue #203)?
-		if (clientAuth instanceof ClientSecretBasic) {
-			if (StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_assertion")) || StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_assertion_type"))) {
-				String msg = "Multiple conflicting client authentication methods found: Basic and JWT assertion";
-				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-			}
-		}
 
 		// Parse grant
 		AuthorizationGrant grant = AuthorizationGrant.parse(params);
 
-		if (clientAuth == null && grant.getType().requiresClientAuthentication()) {
+		if (CollectionUtils.isEmpty(clientAuthCandidates) && grant.getType().requiresClientAuthentication()) {
 			String msg = "Missing client authentication";
 			throw new ParseException(msg, OAuth2Error.INVALID_CLIENT.appendDescription(": " + msg));
 		}
@@ -1052,7 +1113,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 		// Parse client id
 		ClientID clientID = null;
 
-		if (clientAuth == null) {
+		if (CollectionUtils.isEmpty(clientAuthCandidates)) {
 
 			// Parse optional client ID
 			String clientIDString = MultivaluedMapUtils.getFirstValue(params, "client_id");
@@ -1137,8 +1198,8 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 			}
 		}
 
-		if (clientAuth != null) {
-			return new TokenRequest(endpoint, clientAuth, grant, scope, authorizationDetails, resources, deviceSecret, customParams);
+		if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
+			return new TokenRequest(endpoint, clientAuthCandidates, grant, scope, authorizationDetails, resources, deviceSecret, customParams);
 		} else {
 			// public client
 			return new TokenRequest(endpoint, clientID, grant, scope, authorizationDetails, resources, existingGrant, deviceSecret, customParams);

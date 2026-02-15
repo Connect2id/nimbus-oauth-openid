@@ -22,6 +22,7 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
 import com.nimbusds.jwt.PlainJWT;
+import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.auth.PKITLSClientAuthentication;
 import com.nimbusds.oauth2.sdk.auth.SelfSignedTLSClientAuthentication;
 import com.nimbusds.oauth2.sdk.auth.TLSClientAuthentication;
@@ -89,7 +90,7 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 	public RequestObjectPOSTRequest(final URI endpoint,
 					final JWT requestObject) {
 		
-		super(endpoint, null);
+		super(endpoint, (ClientAuthentication) null);
 		
 		this.requestObject = Objects.requireNonNull(requestObject);
 

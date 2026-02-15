@@ -18,11 +18,10 @@
 package com.nimbusds.oauth2.sdk.auth;
 
 
-import java.net.URI;
-import java.net.URL;
-import java.security.cert.X509Certificate;
-
 import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.TokenIntrospectionRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
@@ -30,13 +29,15 @@ import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
-
 import junit.framework.TestCase;
 
+import java.net.URI;
+import java.net.URL;
+import java.security.cert.X509Certificate;
+import java.util.List;
+import java.util.Set;
 
-/**
- * Tests the base client authentication class.
- */
+
 public class ClientAuthenticationTest extends TestCase {
 
 
@@ -170,26 +171,286 @@ public class ClientAuthenticationTest extends TestCase {
 		
 		assertNull(ClientAuthentication.parse(httpRequest));
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/274/clientauthenticationparse-should-return-no
 	public void testClientAuthenticationNone_withClientCertificate()
 		throws Exception {
-		
+
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
 		AccessToken clientAuthz = new BearerAccessToken();
 		AccessToken introspectedToken = new BearerAccessToken();
-		
+
 		TokenIntrospectionRequest request = new TokenIntrospectionRequest(
 			endpoint,
 			clientAuthz,
 			introspectedToken);
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		httpRequest.setClientX509Certificate(clientCert);
-		
+
 		assertNull(ClientAuthentication.parse(httpRequest));
+	}
+
+
+	public void testParsePostWithNoContentType()
+		throws Exception {
+
+		// POST request with body but no Content-Type header set
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setBody("client_id=123&client_secret=secret");
+		// No content type set — getEntityContentType() returns null
+
+		// Should return null (no auth), not throw NPE
+		assertNull(ClientAuthentication.parse(httpRequest));
+	}
+
+
+	public void testParseGetRequest_noAuth()
+		throws Exception {
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/token"));
+
+		assertNull(ClientAuthentication.parse(httpRequest));
+	}
+
+
+	public void testParseGetRequest_withBasicAuth()
+		throws Exception {
+
+		ClientID clientID = new ClientID("my-client");
+		Secret secret = new Secret("my-secret");
+		ClientSecretBasic csb = new ClientSecretBasic(clientID, secret);
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/token"));
+		csb.applyTo(httpRequest);
+
+		ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
+		assertNotNull(auth);
+		assertTrue(auth instanceof ClientSecretBasic);
+		assertEquals(clientID, auth.getClientID());
+		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
+	}
+
+
+	public void testParseCandidates_returnsNullForNoAuth()
+		throws Exception {
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("grant_type=authorization_code&code=abc123");
+
+		List<ClientAuthentication> candidates = ClientAuthentication.parseCandidates(httpRequest);
+		assertNull(candidates);
+	}
+
+
+	public void testParseClientSecretBasic()
+		throws Exception {
+
+		ClientID clientID = new ClientID("my-client");
+		Secret secret = new Secret("my-secret");
+		ClientSecretBasic csb = new ClientSecretBasic(clientID, secret);
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("grant_type=client_credentials");
+		csb.applyTo(httpRequest);
+
+		ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
+		assertNotNull(auth);
+		assertTrue(auth instanceof ClientSecretBasic);
+		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
+		assertEquals(clientID, auth.getClientID());
+	}
+
+
+	public void testParseClientSecretPost()
+		throws Exception {
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("client_id=my-client&client_secret=my-secret&grant_type=client_credentials");
+
+		ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
+		assertNotNull(auth);
+		assertTrue(auth instanceof ClientSecretPost);
+		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, auth.getMethod());
+		assertEquals(new ClientID("my-client"), auth.getClientID());
+	}
+
+
+	public void testParsePostWithJsonContentType_noAuth()
+		throws Exception {
+
+		// POST with JSON content type — should not attempt to parse body as form params
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+		httpRequest.setBody("{\"client_id\":\"123\",\"client_secret\":\"secret\"}");
+
+		assertNull(ClientAuthentication.parse(httpRequest));
+	}
+
+
+	public void testTLSClientCertificateAuthentication_noClientIdInBody()
+		throws Exception {
+
+		// Certificate present but no client_id in form body → no TLS auth
+		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("grant_type=client_credentials");
+		httpRequest.setClientX509Certificate(clientCert);
+
+		assertNull(ClientAuthentication.parse(httpRequest));
+	}
+
+
+	public void testParseCandidates_multipleCandidates_basicAndPost()
+		throws Exception {
+
+		ClientID clientID = new ClientID("my-client");
+		Secret secret = new Secret("my-secret");
+		ClientSecretBasic csb = new ClientSecretBasic(clientID, secret);
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("client_id=my-client&client_secret=my-secret&grant_type=client_credentials");
+		csb.applyTo(httpRequest);
+
+		List<ClientAuthentication> candidates = ClientAuthentication.parseCandidates(httpRequest);
+		assertNotNull(candidates);
+		assertEquals(2, candidates.size());
+		assertTrue(candidates.get(0) instanceof ClientSecretBasic);
+		assertTrue(candidates.get(1) instanceof ClientSecretPost);
+		assertEquals(clientID, candidates.get(0).getClientID());
+		assertEquals(clientID, candidates.get(1).getClientID());
+	}
+
+
+	public void testParseCandidates_multipleCandidates_basicAndPost_clientIDsDoNotMatch()
+		throws Exception {
+
+		ClientID clientID_1 = new ClientID("my-client-1");
+		Secret secret = new Secret("my-secret");
+		ClientSecretBasic csb = new ClientSecretBasic(clientID_1, secret);
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("client_id=my-client-2&client_secret=my-secret&grant_type=client_credentials");
+		csb.applyTo(httpRequest);
+
+		try {
+			ClientAuthentication.parseCandidates(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
+		}
+
+		try {
+			ClientAuthentication.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
+		}
+	}
+
+
+	public void testParseCandidates_multipleCandidates_basicAndPrivateKeyJWT()
+		throws Exception {
+
+		ClientID clientID = new ClientID("my-client");
+
+		Secret secret = new Secret("my-secret");
+		ClientSecretBasic csb = new ClientSecretBasic(clientID, secret);
+
+		RSAKey rsaJWK = new RSAKeyGenerator(2048)
+			.keyID("1")
+			.generate();
+		PrivateKeyJWT pkw = new PrivateKeyJWT(clientID, URI.create("https://c2id.com"), JWSAlgorithm.PS256, rsaJWK.toPrivateKey(), rsaJWK.getKeyID(), null);
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("grant_type=client_credentials");
+		csb.applyTo(httpRequest);
+		pkw.applyTo(httpRequest);
+		Set<String> formKeys = httpRequest.getBodyAsFormParameters().keySet();
+		assertTrue(formKeys.contains("grant_type"));
+		assertTrue(formKeys.contains("client_assertion_type"));
+		assertTrue(formKeys.contains("client_assertion"));
+		assertEquals(3, formKeys.size());
+
+		List<ClientAuthentication> candidates = ClientAuthentication.parseCandidates(httpRequest);
+		assertNotNull(candidates);
+		assertEquals(2, candidates.size());
+		assertTrue(candidates.get(0) instanceof ClientSecretBasic);
+		assertEquals(clientID, candidates.get(0).getClientID());
+		assertEquals(secret, ((ClientSecretBasic)candidates.get(0)).getClientSecret());
+
+		assertTrue(candidates.get(1) instanceof PrivateKeyJWT);
+		assertEquals(clientID, candidates.get(1).getClientID());
+		assertEquals(pkw.getClientAssertion().serialize(), ((PrivateKeyJWT)candidates.get(1)).getClientAssertion().serialize());
+	}
+
+
+	public void testParseCandidates_multipleCandidates_basicAndPrivateKeyJWT_clientIDsDoNotMatch()
+		throws Exception {
+
+		ClientID clientID_1 = new ClientID("my-client-1");
+		ClientID clientID_2 = new ClientID("my-client-2");
+
+		Secret secret = new Secret("my-secret");
+		ClientSecretBasic csb = new ClientSecretBasic(clientID_1, secret);
+
+		RSAKey rsaJWK = new RSAKeyGenerator(2048)
+			.keyID("1")
+			.generate();
+		PrivateKeyJWT pkw = new PrivateKeyJWT(clientID_2, URI.create("https://c2id.com"), JWSAlgorithm.PS256, rsaJWK.toPrivateKey(), rsaJWK.getKeyID(), null);
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("grant_type=client_credentials");
+		csb.applyTo(httpRequest);
+		pkw.applyTo(httpRequest);
+		Set<String> formKeys = httpRequest.getBodyAsFormParameters().keySet();
+		assertTrue(formKeys.contains("grant_type"));
+		assertTrue(formKeys.contains("client_assertion_type"));
+		assertTrue(formKeys.contains("client_assertion"));
+		assertEquals(3, formKeys.size());
+
+		try {
+			ClientAuthentication.parseCandidates(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
+		}
+
+		try {
+			ClientAuthentication.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
+		}
+	}
+
+
+	public void testParseCandidates_selfSignedTLSAndPost()
+		throws Exception {
+
+		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("client_id=123&client_secret=my-secret");
+		httpRequest.setClientX509Certificate(clientCert);
+
+		List<ClientAuthentication> candidates = ClientAuthentication.parseCandidates(httpRequest);
+		assertNotNull(candidates);
+		assertEquals(2, candidates.size());
+		assertTrue(candidates.get(0) instanceof ClientSecretPost);
+		assertTrue(candidates.get(1) instanceof SelfSignedTLSClientAuthentication);
 	}
 }
