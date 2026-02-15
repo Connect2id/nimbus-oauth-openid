@@ -2683,6 +2683,6 @@ version 11.34 (2026-02-16)
     * PushedAuthorizationRequest receives constructor and parse method support
       for multiple client authentication candidates.
     * AbstractOptionallyAuthenticatedRequest receives support for multiple
-      client authentication candidates. Intended for deployments that allow
-      migration of the authentication methods for a client, for example, from
-      "client_secret_basic" to "private_key_jwt".
+      client authentication candidates. Enables deployments to implement
+      seamless migration of the authentication method for a client, for
+      example, from "client_secret_basic" to "private_key_jwt".
