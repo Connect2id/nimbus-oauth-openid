@@ -1,4 +1,4 @@
-/*
+ /*
  * oauth2-oidc-sdk
  *
  * Copyright 2012-2016, Connect2id Ltd and contributors.

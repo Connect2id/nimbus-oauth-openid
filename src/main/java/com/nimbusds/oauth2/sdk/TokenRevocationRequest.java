@@ -90,7 +90,31 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 				      final ClientAuthentication clientAuth,
 				      final Token token) {
 
-		super(endpoint, Objects.requireNonNull(clientAuth));
+		this(endpoint, Collections.singletonList(Objects.requireNonNull(clientAuth)), token);
+	}
+
+
+	/**
+	 * Creates a new token revocation request for a confidential client.
+	 *
+	 * @param endpoint             The URI of the token revocation
+	 *                             endpoint. May be {@code null} if the
+	 *                             {@link #toHTTPRequest} method is not
+	 *                             going to be used.
+	 * @param clientAuthCandidates The client authentication candidates.
+	 *                             Must not be empty.
+	 * @param token                The access token, refresh token or
+	 *                             device secret to revoke. Must not be
+	 *                             {@code null}.
+	 */
+	public TokenRevocationRequest(final URI endpoint,
+				      final List<ClientAuthentication> clientAuthCandidates,
+				      final Token token) {
+
+		super(endpoint, clientAuthCandidates);
+		if (clientAuthCandidates.isEmpty()) {
+			throw new IllegalArgumentException("The client authentication candidates must not be empty");
+		}
 		this.token = Objects.requireNonNull(token);
 	}
 
@@ -161,7 +185,9 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 
 		if (getClientAuthentication() != null) {
 			// confidential client
-			getClientAuthentication().applyTo(httpRequest);
+			for (ClientAuthentication ca: getClientAuthenticationCandidates()) {
+				ca.applyTo(httpRequest);
+			}
 		}
 
 		return httpRequest;
@@ -210,18 +236,23 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 
 		URI uri = httpRequest.getURI();
 
-		// Parse client auth
-		ClientAuthentication clientAuth = ClientAuthentication.parse(httpRequest);
+		// Parse client authentication candidates, if any
+		List<ClientAuthentication> clientAuthCandidates;
+		try {
+			clientAuthCandidates = ClientAuthentication.parseCandidates(httpRequest);
+		} catch (ParseException e) {
+			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
+		}
 
-		if (clientAuth != null) {
-			return new TokenRevocationRequest(uri, clientAuth, token);
+		if (clientAuthCandidates != null) {
+			return new TokenRevocationRequest(uri, clientAuthCandidates, token);
 		}
 
 		// Public client
 		final String clientIDString = MultivaluedMapUtils.getFirstValue(params, "client_id");
 
 		if (StringUtils.isBlank(clientIDString)) {
-			throw new ParseException("Invalid token revocation request: No client authentication or client_id parameter found");
+			throw new ParseException("No client authentication or client_id parameter found");
 		}
 
 		return new TokenRevocationRequest(uri, new ClientID(clientIDString), token);

@@ -2680,8 +2680,10 @@ version 11.33 (2026-02-08)
 version 11.34 (2026-03-06)
     * TokenRequest receives constructor, builder and parse method support for
       multiple client authentication candidates.
-    * TokenIntrospectionRequest receives constructor, builder and parse method
-      support for multiple client authentication candidates.
+    * TokenIntrospectionRequest receives constructor and parse method support
+      for multiple client authentication candidates.
+    * TokenRevocationRequest receives constructor and parse method support for
+      multiple client authentication candidates.
     * PushedAuthorizationRequest receives constructor and parse method support
       for multiple client authentication candidates.
     * AbstractOptionallyAuthenticatedRequest receives support for multiple

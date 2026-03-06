@@ -1,26 +1,10 @@
-/*
- * oauth2-oidc-sdk
- *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
- *
- * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
- * this file except in compliance with the License. You may obtain a copy of the
- * License at
- *
- *    http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software distributed
- * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
- * CONDITIONS OF ANY KIND, either express or implied. See the License for the
- * specific language governing permissions and limitations under the License.
- */
-
 package com.nimbusds.oauth2.sdk;
 
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
+import com.nimbusds.oauth2.sdk.auth.ClientSecretPost;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
@@ -30,7 +14,6 @@ import com.nimbusds.openid.connect.sdk.nativesso.DeviceSecret;
 import com.nimbusds.openid.connect.sdk.nativesso.DeviceSecretToken;
 import junit.framework.TestCase;
 
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.*;
@@ -57,10 +40,10 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertNull(httpRequest.getAuthorization());
 
-		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getQueryParameters().get("token"));
-		assertEquals(Collections.singletonList("access_token"), httpRequest.getQueryParameters().get("token_type_hint"));
-		assertEquals(Collections.singletonList("123"), httpRequest.getQueryParameters().get("client_id"));
-		assertEquals(3, httpRequest.getQueryParameters().size());
+		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("access_token"), httpRequest.getBodyAsFormParameters().get("token_type_hint"));
+		assertEquals(Collections.singletonList("123"), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(3, httpRequest.getBodyAsFormParameters().size());
 
 		request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals(endpointURI, request.getEndpointURI());
@@ -89,9 +72,9 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(endpointURI.toURL().toString(), httpRequest.getURL().toString());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 
-		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getQueryParameters().get("token"));
-		assertEquals(Collections.singletonList("access_token"), httpRequest.getQueryParameters().get("token_type_hint"));
-		assertEquals(2, httpRequest.getQueryParameters().size());
+		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("access_token"), httpRequest.getBodyAsFormParameters().get("token_type_hint"));
+		assertEquals(2, httpRequest.getBodyAsFormParameters().size());
 
 		ClientSecretBasic basicAuth = ClientSecretBasic.parse(httpRequest.getAuthorization());
 		assertEquals("123", basicAuth.getClientID().getValue());
@@ -104,6 +87,57 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertNull(request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
 		assertTrue(request.getToken() instanceof AccessToken);
+	}
+
+
+	public void testWithAccessToken_confidentialClient_multipleAuthenticationCandidates()
+		throws Exception {
+
+		URI endpointURI = new URI("https://c2id.com/token/revoke");
+		Token token = new BearerAccessToken();
+		ClientID clientID = new ClientID("123");
+		Secret secret = new Secret("secret");
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(clientID, secret);
+		ClientSecretPost postAuth = new ClientSecretPost(clientID, secret);
+		List<ClientAuthentication> clientAuthCandidates = Arrays.<ClientAuthentication>asList(basicAuth, postAuth);
+
+		TokenRevocationRequest request = new TokenRevocationRequest(endpointURI, clientAuthCandidates, token);
+		assertEquals(endpointURI, request.getEndpointURI());
+		assertEquals(basicAuth, request.getClientAuthentication());
+		assertEquals(clientAuthCandidates, request.getClientAuthenticationCandidates());
+		assertNull(request.getClientID());
+		assertEquals(token, request.getToken());
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(endpointURI.toURL().toString(), httpRequest.getURL().toString());
+		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
+
+		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("access_token"), httpRequest.getBodyAsFormParameters().get("token_type_hint"));
+		assertEquals(Collections.singletonList(clientID.getValue()), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(Collections.singletonList(secret.getValue()), httpRequest.getBodyAsFormParameters().get("client_secret"));
+		assertEquals(4, httpRequest.getBodyAsFormParameters().size());
+
+		ClientSecretBasic parsedBasic = ClientSecretBasic.parse(httpRequest.getAuthorization());
+		assertEquals(clientID, parsedBasic.getClientID());
+		assertEquals(secret, parsedBasic.getClientSecret());
+
+		request = TokenRevocationRequest.parse(httpRequest);
+		assertEquals(endpointURI, request.getEndpointURI());
+		assertEquals(clientID, request.getClientAuthentication().getClientID());
+		assertNull(request.getClientID());
+		assertEquals(token.getValue(), request.getToken().getValue());
+		assertTrue(request.getToken() instanceof AccessToken);
+
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+		assertTrue(request.getClientAuthenticationCandidates().get(0) instanceof ClientSecretBasic);
+		assertTrue(request.getClientAuthenticationCandidates().get(1) instanceof ClientSecretPost);
+		assertEquals(clientID, request.getClientAuthenticationCandidates().get(0).getClientID());
+		assertEquals(clientID, request.getClientAuthenticationCandidates().get(1).getClientID());
+		assertEquals(secret, ((ClientSecretBasic) request.getClientAuthenticationCandidates().get(0)).getClientSecret());
+		assertEquals(secret, ((ClientSecretPost) request.getClientAuthenticationCandidates().get(1)).getClientSecret());
 	}
 
 
@@ -124,10 +158,10 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertNull(httpRequest.getAuthorization());
 
-		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getQueryParameters().get("token"));
-		assertEquals(Collections.singletonList("refresh_token"), httpRequest.getQueryParameters().get("token_type_hint"));
-		assertEquals(Collections.singletonList("123"), httpRequest.getQueryParameters().get("client_id"));
-		assertEquals(3, httpRequest.getQueryParameters().size());
+		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("refresh_token"), httpRequest.getBodyAsFormParameters().get("token_type_hint"));
+		assertEquals(Collections.singletonList("123"), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(3, httpRequest.getBodyAsFormParameters().size());
 
 		request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals(endpointURI, request.getEndpointURI());
@@ -157,10 +191,10 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertNull(httpRequest.getAuthorization());
 
-		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getQueryParameters().get("token"));
-		assertEquals(Collections.singletonList("device_secret"), httpRequest.getQueryParameters().get("token_type_hint"));
-		assertEquals(Collections.singletonList("123"), httpRequest.getQueryParameters().get("client_id"));
-		assertEquals(3, httpRequest.getQueryParameters().size());
+		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("device_secret"), httpRequest.getBodyAsFormParameters().get("token_type_hint"));
+		assertEquals(Collections.singletonList("123"), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(3, httpRequest.getBodyAsFormParameters().size());
 
 		request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals(endpointURI, request.getEndpointURI());
@@ -188,9 +222,9 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(endpointURI.toURL().toString(), httpRequest.getURL().toString());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 
-		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getQueryParameters().get("token"));
-		assertEquals(Collections.singletonList("refresh_token"), httpRequest.getQueryParameters().get("token_type_hint"));
-		assertEquals(2, httpRequest.getQueryParameters().size());
+		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("refresh_token"), httpRequest.getBodyAsFormParameters().get("token_type_hint"));
+		assertEquals(2, httpRequest.getBodyAsFormParameters().size());
 
 		ClientSecretBasic basicAuth = ClientSecretBasic.parse(httpRequest.getAuthorization());
 		assertEquals("123", basicAuth.getClientID().getValue());
@@ -286,7 +320,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithTypelessToken() {
+	public void testConstructorWithTypelessToken()
+		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/token/revoke");
 		Token token = new TypelessToken(UUID.randomUUID().toString());
@@ -299,9 +334,9 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertNull(httpRequest.getAuthorization());
 
-		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getQueryParameters().get("token"));
-		assertEquals(Collections.singletonList("123"), httpRequest.getQueryParameters().get("client_id"));
-		assertEquals(2, httpRequest.getQueryParameters().size());
+		assertEquals(Collections.singletonList(token.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("123"), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(2, httpRequest.getBodyAsFormParameters().size());
 	}
 
 
@@ -312,6 +347,20 @@ public class TokenRevocationRequestTest extends TestCase {
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
+		}
+	}
+
+
+	public void testConstructorRequireNonEmptyClientAuthenticationCandidates() {
+
+		try {
+			new TokenRevocationRequest(
+				URI.create("https://c2id.com/token"),
+				Collections.<ClientAuthentication>emptyList(),
+				new BearerAccessToken());
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The client authentication candidates must not be empty", e.getMessage());
 		}
 	}
 
@@ -328,7 +377,7 @@ public class TokenRevocationRequestTest extends TestCase {
 
 
 	public void testParseMissingClientIdentification()
-		throws MalformedURLException {
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -341,13 +390,89 @@ public class TokenRevocationRequestTest extends TestCase {
 			TokenRevocationRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid token revocation request: No client authentication or client_id parameter found", e.getMessage());
+			assertEquals("No client authentication or client_id parameter found", e.getMessage());
+		}
+	}
+
+
+	public void testParseInvalidClientAuthentication()
+		throws Exception {
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+
+		Map<String,List<String>> queryParams = new HashMap<>();
+		queryParams.put("token", Collections.singletonList("abc"));
+		queryParams.put("client_id", Collections.singletonList("123"));
+		queryParams.put("client_assertion_type", Collections.singletonList("urn:ietf:params:oauth:client-assertion-type:jwt-bearer"));
+		queryParams.put("client_assertion", Collections.singletonList("not-a-jwt"));
+		httpRequest.setBody(URLUtils.serializeParameters(queryParams));
+
+		try {
+			TokenRevocationRequest.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid client_assertion JWT: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
+		}
+	}
+
+
+	public void testParseMultipleClientAuthenticationCandidates()
+		throws Exception {
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+
+		ClientID clientID = new ClientID("123");
+		Secret secret = new Secret("secret");
+		ClientSecretBasic basicAuth = new ClientSecretBasic(clientID, secret);
+		ClientSecretPost postAuth = new ClientSecretPost(clientID, secret);
+
+		httpRequest.setBody("token=abc");
+		basicAuth.applyTo(httpRequest);
+		postAuth.applyTo(httpRequest);
+
+		TokenRevocationRequest request = TokenRevocationRequest.parse(httpRequest);
+		assertEquals("abc", request.getToken().getValue());
+		assertTrue(request.getToken() instanceof TypelessToken);
+		assertEquals(clientID, request.getClientAuthentication().getClientID());
+		assertNull(request.getClientID());
+
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+		assertTrue(request.getClientAuthenticationCandidates().get(0) instanceof ClientSecretBasic);
+		assertTrue(request.getClientAuthenticationCandidates().get(1) instanceof ClientSecretPost);
+		assertEquals(secret, ((ClientSecretBasic)request.getClientAuthenticationCandidates().get(0)).getClientSecret());
+		assertEquals(secret, ((ClientSecretPost)request.getClientAuthenticationCandidates().get(1)).getClientSecret());
+	}
+
+
+	public void testParseRejectMultipleClientAuthenticationCandidatesWithDifferentClientID()
+		throws Exception {
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(new ClientID("123"), new Secret("secret"));
+		ClientSecretPost postAuth = new ClientSecretPost(new ClientID("456"), new Secret("secret"));
+
+		httpRequest.setBody("token=abc");
+		basicAuth.applyTo(httpRequest);
+		postAuth.applyTo(httpRequest);
+
+		try {
+			TokenRevocationRequest.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
+			assertEquals(400, e.getErrorObject().getHTTPStatusCode());
+			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+			assertEquals("Invalid request: The client authentication methods have different client_id values", e.getErrorObject().getDescription());
 		}
 	}
 
 
 	public void testParseBlankToken()
-		throws MalformedURLException {
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
