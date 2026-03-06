@@ -22,6 +22,7 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.*;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
@@ -170,7 +171,31 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 					 final Token token,
 					 final Map<String,List<String>> customParams) {
 
-		super(endpoint, clientAuth);
+		this(endpoint, clientAuth != null ? Collections.singletonList(clientAuth) : null, token, customParams);
+	}
+
+
+	/**
+	 * Creates a new token introspection request, including client
+	 * authentication candidates for the caller.
+	 *
+	 * @param endpoint             The URI of the token introspection
+	 *                             endpoint. May be {@code null} if the
+	 *                             {@link #toHTTPRequest} method is not
+	 *                             going to be used.
+	 * @param clientAuthCandidates The client authentication candidates.
+	 *                             Must not be {@code null}.
+	 * @param token                The access or refresh token to
+	 *                             introspect. Must not be {@code null}.
+	 * @param customParams         Optional custom parameters, {@code null}
+	 *                             if none.
+	 */
+	public TokenIntrospectionRequest(final URI endpoint,
+					 final List<ClientAuthentication> clientAuthCandidates,
+					 final Token token,
+					 final Map<String,List<String>> customParams) {
+
+		super(endpoint, clientAuthCandidates);
 		this.token = Objects.requireNonNull(token);
 		this.clientAuthz = null;
 		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();
@@ -282,11 +307,15 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 		httpRequest.setBody(URLUtils.serializeParameters(params));
 
-		if (getClientAuthentication() != null)
-			getClientAuthentication().applyTo(httpRequest);
+		if (getClientAuthentication() != null) {
+			for (ClientAuthentication ca: getClientAuthenticationCandidates()) {
+				ca.applyTo(httpRequest);
+			}
+		}
 
-		if (clientAuthz != null)
+		if (clientAuthz != null) {
 			httpRequest.setAuthorization(clientAuthz.toAuthorizationHeader());
+		}
 
 		return httpRequest;
 	}
@@ -338,13 +367,26 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 		// Important: auth methods mutually exclusive!
 
-		// Parse optional client auth
-		ClientAuthentication clientAuth = ClientAuthentication.parse(httpRequest);
+		// Parse client authentication candidates, if any
+		List<ClientAuthentication> clientAuthCandidates;
+		try {
+			clientAuthCandidates = ClientAuthentication.parseCandidates(httpRequest);
+		} catch (ParseException e) {
+			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
+		}
+
+		if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
+			for (ClientAuthentication ca: clientAuthCandidates) {
+				for (String formParam: ca.getFormParameterNames()) {
+					MultivaluedMapUtils.removeAndReturnFirstValue(params, formParam);
+				}
+			}
+		}
 
 		// Parse optional client authz (token)
 		AccessToken clientAuthz = null;
 
-		if (clientAuth == null && httpRequest.getAuthorization() != null) {
+		if (clientAuthCandidates == null && httpRequest.getAuthorization() != null) {
 			clientAuthz = AccessToken.parse(httpRequest.getAuthorization(), AccessTokenType.BEARER);
 		}
 
@@ -353,7 +395,7 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 		if (clientAuthz != null) {
 			return new TokenIntrospectionRequest(uri, clientAuthz, token, params);
 		} else {
-			return new TokenIntrospectionRequest(uri, clientAuth, token, params);
+			return new TokenIntrospectionRequest(uri, clientAuthCandidates, token, params);
 		}
 	}
 }

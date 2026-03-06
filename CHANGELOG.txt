@@ -2677,12 +2677,16 @@ version 11.33 (2026-02-08)
     * Fixes Issuer issues: replaces regex in equalsIgnoreTrailingSlash with
       simple iteration, fixes equals issues, trims input string (iss #525).
 
-version 11.34 (2026-02-16)
+version 11.34 (2026-03-06)
     * TokenRequest receives constructor, builder and parse method support for
       multiple client authentication candidates.
+    * TokenIntrospectionRequest receives constructor, builder and parse method
+      support for multiple client authentication candidates.
     * PushedAuthorizationRequest receives constructor and parse method support
       for multiple client authentication candidates.
     * AbstractOptionallyAuthenticatedRequest receives support for multiple
       client authentication candidates. Enables deployments to implement
       seamless migration of the authentication method for a client, for
       example, from "client_secret_basic" to "private_key_jwt".
+    * TokenIntrospectionRequest.parse must not include client authentication
+      form parameters in the custom form parameters (iss #527).
