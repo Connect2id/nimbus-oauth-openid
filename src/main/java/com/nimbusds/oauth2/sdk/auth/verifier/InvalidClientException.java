@@ -43,19 +43,19 @@ public class InvalidClientException extends GeneralException {
 	 * The client is not registered for the requested authentication
 	 * method.
 	 */
-	public static final InvalidClientException NOT_REGISTERED_FOR_AUTH_METHOD = new InvalidClientException("The client is not registered for the requested authentication method");
+	public static final InvalidClientException NOT_REGISTERED_FOR_AUTH_METHOD = new InvalidClientException("Client not registered for the authentication method");
 	
 	
 	/**
 	 * The client has no registered {@code client_secret}.
 	 */
-	public static final InvalidClientException NO_REGISTERED_SECRET = new InvalidClientException("The client has no registered secret");
+	public static final InvalidClientException NO_REGISTERED_SECRET = new InvalidClientException("Client has no registered secret");
 	
 	
 	/**
 	 * The client has no registered JWK set.
 	 */
-	public static final InvalidClientException NO_REGISTERED_JWK_SET = new InvalidClientException("The client has no registered JWK set");
+	public static final InvalidClientException NO_REGISTERED_JWK_SET = new InvalidClientException("Client has no registered JWK set");
 	
 	
 	/**
@@ -91,7 +91,7 @@ public class InvalidClientException extends GeneralException {
 	/**
 	 * Bad self-signed client X.509 certificate.
 	 */
-	public static final InvalidClientException BAD_SELF_SIGNED_CLIENT_CERTIFICATE = new InvalidClientException("Couldn't validate client X.509 certificate signature: No matching registered client JWK found");
+	public static final InvalidClientException BAD_SELF_SIGNED_CLIENT_CERTIFICATE = new InvalidClientException("Couldn't validate client X.509 certificate: No matching client JWK found");
 	
 	
 	/**
