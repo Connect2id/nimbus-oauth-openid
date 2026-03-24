@@ -2692,3 +2692,7 @@ version 11.34 (2026-03-06)
       example, from "client_secret_basic" to "private_key_jwt".
     * TokenIntrospectionRequest.parse must not include client authentication
       form parameters in the custom form parameters (iss #527).
+
+version 11.35 (2026-03-24)
+    * TokenRevocationRequest receives custom form parameters support.
+

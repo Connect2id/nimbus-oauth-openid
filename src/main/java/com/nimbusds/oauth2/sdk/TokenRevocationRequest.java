@@ -23,6 +23,7 @@ import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.*;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
@@ -76,6 +77,12 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 
 
 	/**
+	 * Optional additional parameters.
+	 */
+	private final Map<String,List<String>> customParams;
+
+
+	/**
 	 * Creates a new token revocation request for a confidential client.
 	 *
 	 * @param endpoint   The URI of the token revocation endpoint. May be
@@ -111,11 +118,36 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 				      final List<ClientAuthentication> clientAuthCandidates,
 				      final Token token) {
 
+		this(endpoint, clientAuthCandidates, token, null);
+	}
+
+
+	/**
+	 * Creates a new token revocation request for a confidential client.
+	 *
+	 * @param endpoint             The URI of the token revocation
+	 *                             endpoint. May be {@code null} if the
+	 *                             {@link #toHTTPRequest} method is not
+	 *                             going to be used.
+	 * @param clientAuthCandidates The client authentication candidates.
+	 *                             Must not be empty.
+	 * @param token                The access token, refresh token or
+	 *                             device secret to revoke. Must not be
+	 *                             {@code null}.
+	 * @param customParams         Optional custom parameters, {@code null}
+	 *                             if none.
+	 */
+	public TokenRevocationRequest(final URI endpoint,
+				      final List<ClientAuthentication> clientAuthCandidates,
+				      final Token token,
+				      final Map<String,List<String>> customParams) {
+
 		super(endpoint, clientAuthCandidates);
 		if (clientAuthCandidates.isEmpty()) {
 			throw new IllegalArgumentException("The client authentication candidates must not be empty");
 		}
 		this.token = Objects.requireNonNull(token);
+		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();
 	}
 
 
@@ -133,8 +165,30 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 				      final ClientID clientID,
 				      final Token token) {
 
+		this(endpoint, clientID, token, null);
+	}
+
+
+	/**
+	 * Creates a new token revocation request for a public client.
+	 *
+	 * @param endpoint     The URI of the token revocation endpoint. May be
+	 *                     {@code null} if the {@link #toHTTPRequest}
+	 *                     method is not going to be used.
+	 * @param clientID     The client ID. Must not be {@code null}.
+	 * @param token        The access token, refresh token or device secret
+	 *                     to revoke. Must not be {@code null}.
+	 * @param customParams Optional custom parameters, {@code null} if
+	 *                     none.
+	 */
+	public TokenRevocationRequest(final URI endpoint,
+				      final ClientID clientID,
+				      final Token token,
+				      final Map<String,List<String>> customParams) {
+
 		super(endpoint, Objects.requireNonNull(clientID));
 		this.token = Objects.requireNonNull(token);
+		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();
 	}
 
 
@@ -152,6 +206,17 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 	public Token getToken() {
 
 		return token;
+	}
+
+
+	/**
+	 * Returns the custom request parameters.
+	 *
+	 * @return The custom request parameters, empty map if none.
+	 */
+	public Map<String,List<String>> getCustomParameters() {
+
+		return customParams;
 	}
 
 
@@ -180,6 +245,8 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 		} else if (token instanceof DeviceSecretToken) {
 			params.put("token_type_hint", Collections.singletonList("device_secret"));
 		}
+
+		params.putAll(customParams);
 
 		httpRequest.setBody(URLUtils.serializeParameters(params));
 
@@ -213,14 +280,14 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 
 		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
 
-		final String tokenValue = MultivaluedMapUtils.getFirstValue(params,"token");
+		final String tokenValue = MultivaluedMapUtils.removeAndReturnFirstValue(params,"token");
 
 		if (StringUtils.isBlank(tokenValue)) {
 			throw new ParseException("Missing required token parameter");
 		}
 
 		// Detect the token type
-		final String tokenTypeHint = MultivaluedMapUtils.getFirstValue(params,"token_type_hint");
+		final String tokenTypeHint = MultivaluedMapUtils.removeAndReturnFirstValue(params,"token_type_hint");
 
 		Token token;
 		if ("access_token".equals(tokenTypeHint)) {
@@ -244,17 +311,24 @@ public final class TokenRevocationRequest extends AbstractOptionallyIdentifiedRe
 			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
 		}
 
-		if (clientAuthCandidates != null) {
-			return new TokenRevocationRequest(uri, clientAuthCandidates, token);
+		if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
+
+			for (ClientAuthentication ca: clientAuthCandidates) {
+				for (String formParam: ca.getFormParameterNames()) {
+					MultivaluedMapUtils.removeAndReturnFirstValue(params, formParam);
+				}
+			}
+
+			return new TokenRevocationRequest(uri, clientAuthCandidates, token, params);
 		}
 
 		// Public client
-		final String clientIDString = MultivaluedMapUtils.getFirstValue(params, "client_id");
+		final String clientIDString = MultivaluedMapUtils.removeAndReturnFirstValue(params, "client_id");
 
 		if (StringUtils.isBlank(clientIDString)) {
 			throw new ParseException("No client authentication or client_id parameter found");
 		}
 
-		return new TokenRevocationRequest(uri, new ClientID(clientIDString), token);
+		return new TokenRevocationRequest(uri, new ClientID(clientIDString), token, params);
 	}
 }
