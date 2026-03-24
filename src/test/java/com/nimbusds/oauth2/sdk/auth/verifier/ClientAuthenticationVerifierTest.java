@@ -462,7 +462,7 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			verifier.verify(clientAuthentication, null, null);
 			fail();
 		} catch (InvalidClientException e) {
-			assertEquals("The client has no registered secret", e.getMessage());
+			assertEquals("Client has no registered secret", e.getMessage());
 		}
 	}
 
@@ -1075,7 +1075,7 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			createBasicVerifier().verify(clientAuthentication, null, null);
 			fail();
 		} catch (InvalidClientException e) {
-			assertEquals("Couldn't validate client X.509 certificate signature: No matching registered client JWK found", e.getMessage());
+			assertEquals("Couldn't validate client X.509 certificate: No matching client JWK found", e.getMessage());
 		}
 	}
 	
@@ -1109,7 +1109,7 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			createBasicVerifier().verify(clientAuthentication, null, null);
 			fail();
 		} catch (InvalidClientException e) {
-			assertEquals("Couldn't validate client X.509 certificate signature: No matching registered client JWK found", e.getMessage());
+			assertEquals("Couldn't validate client X.509 certificate: No matching client JWK found", e.getMessage());
 		}
 	}
 	

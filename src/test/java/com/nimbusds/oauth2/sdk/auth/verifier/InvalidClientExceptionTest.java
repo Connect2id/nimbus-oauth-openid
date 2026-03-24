@@ -36,15 +36,15 @@ public class InvalidClientExceptionTest extends TestCase {
 	public void testStatic() {
 
 		assertEquals("Bad client ID", InvalidClientException.BAD_ID.getMessage());
-		assertEquals("The client is not registered for the requested authentication method", InvalidClientException.NOT_REGISTERED_FOR_AUTH_METHOD.getMessage());
-		assertEquals("The client has no registered secret", InvalidClientException.NO_REGISTERED_SECRET.getMessage());
-		assertEquals("The client has no registered JWK set", InvalidClientException.NO_REGISTERED_JWK_SET.getMessage());
+		assertEquals("Client not registered for the authentication method", InvalidClientException.NOT_REGISTERED_FOR_AUTH_METHOD.getMessage());
+		assertEquals("Client has no registered secret", InvalidClientException.NO_REGISTERED_SECRET.getMessage());
+		assertEquals("Client has no registered JWK set", InvalidClientException.NO_REGISTERED_JWK_SET.getMessage());
 		assertEquals("Expired client secret", InvalidClientException.EXPIRED_SECRET.getMessage());
 		assertEquals("Bad client secret", InvalidClientException.BAD_SECRET.getMessage());
 		assertEquals("Bad JWT HMAC", InvalidClientException.BAD_JWT_HMAC.getMessage());
 		assertEquals("No matching JWKs found", InvalidClientException.NO_MATCHING_JWK.getMessage());
 		assertEquals("Bad JWT signature", InvalidClientException.BAD_JWT_SIGNATURE.getMessage());
-		assertEquals("Couldn't validate client X.509 certificate signature: No matching registered client JWK found", InvalidClientException.BAD_SELF_SIGNED_CLIENT_CERTIFICATE.getMessage());
+		assertEquals("Couldn't validate client X.509 certificate: No matching client JWK found", InvalidClientException.BAD_SELF_SIGNED_CLIENT_CERTIFICATE.getMessage());
 	}
 
 
