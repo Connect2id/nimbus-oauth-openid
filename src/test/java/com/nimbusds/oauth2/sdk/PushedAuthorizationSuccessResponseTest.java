@@ -18,13 +18,12 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-
+import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import java.net.URI;
 
 
 public class PushedAuthorizationSuccessResponseTest extends TestCase {
@@ -111,6 +110,96 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing JSON object member with key expires_in", e.getMessage());
+		}
+	}
+
+
+	public void testParse_invalidRequestURIType() {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("request_uri", 12345);
+		jsonObject.put("expires_in", 3600L);
+		try {
+			PushedAuthorizationSuccessResponse.parse(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Unexpected type of JSON object member with key request_uri", e.getMessage());
+		}
+	}
+
+
+	public void testParse_invalidExpiresInType() {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
+		jsonObject.put("expires_in", "invalid");
+		try {
+			PushedAuthorizationSuccessResponse.parse(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Unexpected type of JSON object member with key expires_in", e.getMessage());
+		}
+	}
+
+
+	public void testParseFromHTTPResponse() throws Exception {
+
+		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
+		long lifetime = 3600L;
+
+		PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
+		HTTPResponse httpResponse = response.toHTTPResponse();
+
+		PushedAuthorizationSuccessResponse parsed = PushedAuthorizationSuccessResponse.parse(httpResponse);
+		assertEquals(requestURI, parsed.getRequestURI());
+		assertEquals(lifetime, parsed.getLifetime());
+		assertTrue(parsed.indicatesSuccess());
+	}
+
+
+	public void testParseFromHTTPResponse_wrongStatusCode() {
+
+		HTTPResponse httpResponse = new HTTPResponse(204);
+		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
+		jsonObject.put("expires_in", 3600L);
+		httpResponse.setContent(jsonObject.toJSONString());
+
+		try {
+			PushedAuthorizationSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertTrue(e.getMessage().contains("Unexpected HTTP status code"));
+		}
+	}
+
+
+	public void testParse_zeroExpiresIn() {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
+		jsonObject.put("expires_in", 0L);
+
+		try {
+			PushedAuthorizationSuccessResponse.parse(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The request lifetime must be a positive integer", e.getMessage());
+		}
+	}
+
+
+	public void testParse_negativeExpiresIn() {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
+		jsonObject.put("expires_in", -100L);
+		try {
+			PushedAuthorizationSuccessResponse.parse(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key expires_in has negative value", e.getMessage());
 		}
 	}
 }

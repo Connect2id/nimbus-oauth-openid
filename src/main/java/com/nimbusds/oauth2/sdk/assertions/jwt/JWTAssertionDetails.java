@@ -292,7 +292,7 @@ public class JWTAssertionDetails extends AssertionDetails {
 			aud = Audience.create(JSONObjectUtils.getStringList(jsonObject, "aud"));
 		}
 
-		Date exp = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(jsonObject, "exp"));
+		Date exp = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "exp"));
 
 
 		// Parse optional claims
@@ -300,12 +300,12 @@ public class JWTAssertionDetails extends AssertionDetails {
 		Date nbf = null;
 
 		if (jsonObject.containsKey("nbf"))
-			nbf = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(jsonObject, "nbf"));
+			nbf = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "nbf"));
 
 		Date iat = null;
 
 		if (jsonObject.containsKey("iat"))
-			iat = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(jsonObject, "iat"));
+			iat = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "iat"));
 
 		JWTID jti = null;
 

@@ -399,16 +399,12 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 		// Parse lifetime
 		long lifetime;
 		if (jsonObject.get("expires_in") instanceof Number) {
-
-			lifetime = JSONObjectUtils.getLong(jsonObject, "expires_in");
+			lifetime = JSONObjectUtils.getNonNegativeLong(jsonObject, "expires_in");
 		} else {
 			String lifetimeStr = JSONObjectUtils.getNonBlankString(jsonObject, "expires_in");
-
 			try {
 				lifetime = Long.parseLong(lifetimeStr);
-
 			} catch (NumberFormatException e) {
-
 				throw new ParseException("Invalid expires_in parameter, must be integer");
 			}
 		}
@@ -417,16 +413,12 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 		long interval = 5;
 		if (jsonObject.containsKey("interval")) {
 			if (jsonObject.get("interval") instanceof Number) {
-
-				interval = JSONObjectUtils.getLong(jsonObject, "interval");
+				interval = JSONObjectUtils.getNonNegativeLong(jsonObject, "interval");
 			} else {
 				String intervalStr = JSONObjectUtils.getNonBlankString(jsonObject, "interval");
-
 				try {
 					interval = Long.parseLong(intervalStr);
-
 				} catch (NumberFormatException e) {
-
 					throw new ParseException("Invalid interval parameter, must be integer");
 				}
 			}

@@ -29,7 +29,8 @@ import java.util.Arrays;
 public class AccessTokenParseUtilsTest extends TestCase {
 	
 	
-	public void testDetermineAccessTokenType_Bearer() throws ParseException {
+	public void testDetermineAccessTokenType_Bearer()
+		throws ParseException {
 
 		for (String header: Arrays.asList(
 			"Bearer na3uJaeJaipheexohf8zi0ong9ayienu",
@@ -40,7 +41,9 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 	
 	
-	public void testDetermineAccessTokenType_DPoP() throws ParseException {
+	public void testDetermineAccessTokenType_DPoP()
+		throws ParseException {
+
 		for (String header: Arrays.asList(
 			"DPoP na3uJaeJaipheexohf8zi0ong9ayienu",
 			"dpop na3uJaeJaipheexohf8zi0ong9ayienu",
@@ -50,7 +53,9 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_null() throws ParseException {
+	public void testDetermineAccessTokenType_null()
+		throws ParseException {
+
 		try {
 			AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader(null);
 			fail();
@@ -100,7 +105,9 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_SID() throws ParseException {
+	public void testDetermineAccessTokenType_SID()
+		throws ParseException {
+
 		AccessTokenType type = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("SID na3uJaeJaipheexohf8zi0ong9ayienu");
 		assertEquals("SID", type.getValue());
 	}
@@ -113,6 +120,22 @@ public class AccessTokenParseUtilsTest extends TestCase {
 		} catch (ParseException e) {
 			assertEquals("Invalid Authorization header", e.getMessage());
 		}
+	}
+
+
+	public void testDetermineAccessTokenType_unknownScheme()
+		throws ParseException {
+
+		AccessTokenType type = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("CustomAuth token123");
+		assertEquals("CustomAuth", type.getValue());
+	}
+
+
+	public void testDetermineAccessTokenType_multipleSpaces()
+		throws ParseException {
+
+		AccessTokenType type = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("Bearer    token123");
+		assertEquals(AccessTokenType.BEARER, type);
 	}
 
 
@@ -249,6 +272,36 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
+	public void testParseValueFromHeader_nullHeader() {
+		try {
+			AccessTokenParseUtils.parseValueFromAuthorizationHeader(null, AccessTokenType.BEARER);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing HTTP Authorization header", e.getMessage());
+		}
+	}
+
+
+	public void testParseValueFromHeader_nullTokenType()
+		throws ParseException {
+
+		try {
+			AccessTokenParseUtils.parseValueFromAuthorizationHeader("Bearer token123", null);
+			fail();
+		} catch (NullPointerException e) {
+			// Expected
+		}
+	}
+
+
+	public void testParseValueFromHeader_tokenWithWhitespace()
+		throws ParseException {
+
+		String tokenValue = AccessTokenParseUtils.parseValueFromAuthorizationHeader("Bearer    token123", AccessTokenType.BEARER);
+		assertEquals("token123", tokenValue);
+	}
+
+
 	public void testParseExpiresIn() throws ParseException {
 
 		for (Object value: Arrays.asList(600L, 600, "600")) {
@@ -269,7 +322,49 @@ public class AccessTokenParseUtilsTest extends TestCase {
 			AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("expires_in must be an integer", e.getMessage());
+			assertEquals("Invalid expires_in", e.getMessage());
 		}
+	}
+
+
+	public void testParseExpiresIn_missing()
+		throws ParseException {
+
+		JSONObject jsonObject = new JSONObject();
+		assertEquals(0L, AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject));
+	}
+
+
+	public void testParseExpiresIn_nullJSONObject()
+		throws ParseException {
+
+		try {
+			AccessTokenParseUtils.parseLifetimeFromJSONObject(null);
+			fail();
+		} catch (NullPointerException e) {
+			// Expected
+		}
+	}
+
+
+	public void testParseExpiresIn_negativeValue() {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("expires_in", -100);
+		try {
+			AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid expires_in", e.getMessage());
+		}
+	}
+
+
+	public void testParseExpiresIn_zeroValue()
+		throws ParseException {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("expires_in", 0);
+		assertEquals(0L, AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject));
 	}
 }

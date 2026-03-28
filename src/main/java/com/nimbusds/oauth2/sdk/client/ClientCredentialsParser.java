@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
+import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
@@ -66,8 +67,7 @@ public class ClientCredentialsParser {
 		throws ParseException {
 
 		if (jsonObject.containsKey("client_id_issued_at")) {
-
-			return new Date(JSONObjectUtils.getLong(jsonObject, "client_id_issued_at") * 1000);
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "client_id_issued_at"));
 		} else {
 			return null;
 		}
@@ -91,7 +91,6 @@ public class ClientCredentialsParser {
 			String value = JSONObjectUtils.getNonBlankString(jsonObject, "client_secret");
 
 			Date exp = null;
-
 			if (jsonObject.containsKey("client_secret_expires_at")) {
 
 				final long t = JSONObjectUtils.getLong(jsonObject, "client_secret_expires_at");

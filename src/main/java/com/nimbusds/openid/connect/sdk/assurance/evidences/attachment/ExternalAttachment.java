@@ -256,12 +256,7 @@ public class ExternalAttachment extends Attachment {
 		
 		long expiresIn = 0;
 		if (jsonObject.get("expires_in") != null) {
-			
-			expiresIn = JSONObjectUtils.getLong(jsonObject, "expires_in");
-			
-			if (expiresIn < 1) {
-				throw new ParseException("The expires_in parameter must be a positive integer");
-			}
+			expiresIn = JSONObjectUtils.getNonNegativeLong(jsonObject, "expires_in");
 		}
 		
 		BearerAccessToken accessToken = null;

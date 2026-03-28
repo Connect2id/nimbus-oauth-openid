@@ -18,20 +18,15 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import java.util.Date;
-
-import junit.framework.TestCase;
-
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.util.Date;
 
 
-/**
- * Tests the client credentials parser.
- */
 public class ClientCredentialsParserTest extends TestCase {
 
 
@@ -55,7 +50,7 @@ public class ClientCredentialsParserTest extends TestCase {
 			ClientCredentialsParser.parseID(new JSONObject());
 			fail();
 		} catch (ParseException e) {
-			// ok
+			assertEquals("Missing JSON object member with key client_id", e.getMessage());
 		}
 	}
 
@@ -100,5 +95,93 @@ public class ClientCredentialsParserTest extends TestCase {
 		assertEquals("secret", secret.getValue());
 		assertTrue(secret.expired());
 		assertEquals(pastDate.getTime() / 1000l, secret.getExpirationDate().getTime() / 1000l);
+	}
+
+
+	public void testParseSecretWithZeroExpiration()
+		throws ParseException {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("client_secret", "secret");
+		jsonObject.put("client_secret_expires_at", 0L);
+
+		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+		assertEquals("secret", secret.getValue());
+		assertFalse(secret.expired());
+		assertNull(secret.getExpirationDate());
+	}
+
+
+	public void testParseSecretWithNegativeExpiration()
+		throws ParseException {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("client_secret", "secret");
+		jsonObject.put("client_secret_expires_at", -1L);
+
+		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+		assertEquals("secret", secret.getValue());
+		assertFalse(secret.expired());
+		assertNull(secret.getExpirationDate());
+	}
+
+
+	public void testParseRegistrationURI()
+		throws ParseException {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("registration_client_uri", "https://server.example.com/register/123");
+
+		assertEquals("https://server.example.com/register/123",
+			ClientCredentialsParser.parseRegistrationURI(jsonObject).toString());
+	}
+
+
+	public void testParseRegistrationAccessToken()
+		throws ParseException {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("registration_access_token", "reg-token-12345");
+
+		assertEquals("reg-token-12345", ClientCredentialsParser.parseRegistrationAccessToken(jsonObject).getValue());
+	}
+
+
+	public void testParseIDIssueDate()
+		throws ParseException {
+
+		JSONObject jsonObject = new JSONObject();
+		Date issueDate = new Date(1234567890000L);
+		jsonObject.put("client_id_issued_at", issueDate.getTime() / 1000L);
+
+		Date parsedDate = ClientCredentialsParser.parseIDIssueDate(jsonObject);
+		assertEquals(issueDate.getTime() / 1000L, parsedDate.getTime() / 1000L);
+	}
+
+
+	public void testParseComplete()
+		throws Exception {
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("client_id", "client-456");
+		jsonObject.put("client_secret", "top-secret");
+		Date issueDate = new Date(1234567890000L);
+		jsonObject.put("client_id_issued_at", issueDate.getTime() / 1000L);
+		Date expirationDate = new Date(new Date().getTime() + 86400 * 1000L);
+		jsonObject.put("client_secret_expires_at", expirationDate.getTime() / 1000L);
+		jsonObject.put("registration_client_uri", "https://server.example.com/register/456");
+		jsonObject.put("registration_access_token", "access-456");
+
+		assertEquals(new ClientID("client-456"), ClientCredentialsParser.parseID(jsonObject));
+		assertEquals(issueDate.getTime() / 1000L,
+			ClientCredentialsParser.parseIDIssueDate(jsonObject).getTime() / 1000L);
+
+		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+		assertEquals("top-secret", secret.getValue());
+		assertFalse(secret.expired());
+		assertEquals(expirationDate.getTime() / 1000L, secret.getExpirationDate().getTime() / 1000L);
+
+		assertEquals("https://server.example.com/register/456", ClientCredentialsParser.parseRegistrationURI(jsonObject).toString());
+		assertEquals("access-456", ClientCredentialsParser.parseRegistrationAccessToken(jsonObject).getValue());
 	}
 }

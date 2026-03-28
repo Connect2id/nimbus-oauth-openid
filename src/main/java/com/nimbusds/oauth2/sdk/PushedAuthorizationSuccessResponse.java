@@ -158,8 +158,12 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 		throws ParseException {
 		
 		URI requestURI = JSONObjectUtils.getURI(jsonObject, "request_uri");
-		long lifetime = JSONObjectUtils.getLong(jsonObject, "expires_in");
-		return new PushedAuthorizationSuccessResponse(requestURI, lifetime);
+		long lifetime = JSONObjectUtils.getNonNegativeLong(jsonObject, "expires_in");
+		try {
+			return new PushedAuthorizationSuccessResponse(requestURI, lifetime);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage(), e);
+		}
 	}
 	
 	

@@ -201,7 +201,7 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 			new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "iss")),
 			new Audience(JSONObjectUtils.getNonBlankString(jsonObject, "aud")),
 			JSONObjectUtils.getURI(jsonObject, "request_uri"),
-			DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(jsonObject, "exp")));
+			DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "exp")));
 	}
 	
 	

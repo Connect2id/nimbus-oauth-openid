@@ -59,7 +59,7 @@ public class AccessTokenParseUtils {
 	
 	
 	/**
-	 * Parses an {code access_token} value from a JSON object.
+	 * Parses an {@code access_token} value from a JSON object.
 	 *
 	 * @param params The JSON object. Must not be {@code null}.
 	 *
@@ -91,13 +91,17 @@ public class AccessTokenParseUtils {
 		if (jsonObject.containsKey("expires_in")) {
 			// Lifetime can be a JSON number or string
 			if (jsonObject.get("expires_in") instanceof Number) {
-				return JSONObjectUtils.getLong(jsonObject, "expires_in");
+				try {
+					return JSONObjectUtils.getNonNegativeLong(jsonObject, "expires_in");
+				} catch (ParseException e) {
+					throw new ParseException("Invalid expires_in");
+				}
 			} else {
 				String lifetimeStr = JSONObjectUtils.getNonBlankString(jsonObject, "expires_in");
 				try {
 					return Long.parseLong(lifetimeStr);
 				} catch (NumberFormatException e) {
-					throw new ParseException("expires_in must be an integer");
+					throw new ParseException("Invalid expires_in");
 				}
 			}
 		}
@@ -277,7 +281,7 @@ public class AccessTokenParseUtils {
 			throw new ParseException("Invalid HTTP Authorization header value: Missing token", schemeError);
 		}
 		
-		return parts[1];
+		return parts[1].trim();
 	}
 	
 	
