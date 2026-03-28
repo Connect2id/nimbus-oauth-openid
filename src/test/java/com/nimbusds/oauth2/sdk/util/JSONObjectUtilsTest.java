@@ -719,4 +719,113 @@ public class JSONObjectUtilsTest extends TestCase {
 		
 		assertEquals(jwkSet.toString(false), o.toJSONString());
 	}
+
+
+	public void testGetNonNegativeLong_valid()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", 100L);
+
+		assertEquals(100L, JSONObjectUtils.getNonNegativeLong(o, "key"));
+	}
+
+
+	public void testGetNonNegativeLong_zero()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", 0L);
+
+		assertEquals(0L, JSONObjectUtils.getNonNegativeLong(o, "key"));
+	}
+
+
+	public void testGetNonNegativeLong_negative() {
+
+		JSONObject o = new JSONObject();
+		o.put("key", -1L);
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key key has negative value", e.getMessage());
+		}
+	}
+
+
+	public void testGetNonNegativeLong_null() {
+
+		JSONObject o = new JSONObject();
+		o.put("key", null);
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key key has null value", e.getMessage());
+		}
+	}
+
+
+	public void testGetNonNegativeLong_missing() {
+
+		JSONObject o = new JSONObject();
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing JSON object member with key key", e.getMessage());
+		}
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_missing()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+
+		long def = 10L;
+		assertEquals(def, JSONObjectUtils.getNonNegativeLong(o, "key", def));
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_null()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", null);
+
+		long def = 10L;
+		assertEquals(def, JSONObjectUtils.getNonNegativeLong(o, "key", def));
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_valid()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", 100L);
+
+		long def = 10L;
+		assertEquals(100L, JSONObjectUtils.getNonNegativeLong(o, "key", def));
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_negative() {
+
+		JSONObject o = new JSONObject();
+		o.put("key", -1L);
+
+		long def = 10L;
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key", def);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key key has negative value", e.getMessage());
+		}
+	}
 }

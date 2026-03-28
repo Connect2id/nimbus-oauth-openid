@@ -2696,3 +2696,6 @@ version 11.34 (2026-03-06)
 version 11.35 (2026-03-24)
     * TokenRevocationRequest receives custom form parameters support.
 
+version 11.36 (2026-03-28)
+    * Adds static JSONObjectUtils.getNonNegativeLong methods.
+

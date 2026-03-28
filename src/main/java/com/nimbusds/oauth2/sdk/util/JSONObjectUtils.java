@@ -285,6 +285,55 @@ public final class JSONObjectUtils {
 		
 		return def;
 	}
+
+
+	/**
+	 * Gets a number member of a JSON object as a non-negative
+	 * {@code long}.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is missing, {@code null} or not
+	 *                        of the expected type or sign.
+	 */
+	public static long getNonNegativeLong(final JSONObject o, final String key)
+		throws ParseException {
+
+		return ensureNonNegative(key, getLong(o, key));
+	}
+
+
+	/**
+	 * Gets a number member of a JSON object as a non-negative
+	 * {@code long}.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 * @param def The default value to return if the key is not present or
+	 *            the value is {@code null}. Must not be negative.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        sign.
+	 */
+	public static long getNonNegativeLong(final JSONObject o, final String key, final long def)
+		throws ParseException {
+
+		return ensureNonNegative(key, getLong(o, key, def));
+	}
+
+
+	private static long ensureNonNegative(final String key, final long v)
+		throws ParseException{
+		if (v < 0) {
+			throw new ParseException("JSON object member with key " + key + " has negative value");
+		}
+		return v;
+	}
 	
 	
 	/**
