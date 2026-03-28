@@ -548,7 +548,7 @@ public final class JSONObjectUtils {
 				return en;
 		}
 
-		throw new ParseException("Unexpected value of JSON object member with key " + key + "");
+		throw new ParseException("Unexpected value of JSON object member with key " + key);
 	}
 
 
