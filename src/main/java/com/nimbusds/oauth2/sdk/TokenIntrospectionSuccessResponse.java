@@ -29,6 +29,7 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.token.AccessTokenType;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.openid.connect.sdk.claims.ACR;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
@@ -50,6 +51,7 @@ import java.util.Map;
  *         Access Tokens (RFC 8705)
  *     <li>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer
  *         (DPoP) (RFC 9449)
+ *     <li>OAuth 2.0 Step Up Authentication Challenge Protocol (RFC 9470)
  * </ul>
  */
 @Immutable
@@ -355,14 +357,42 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		public Builder authorizationDetails(final List<AuthorizationDetail> authorizationDetails) {
 
 			if (authorizationDetails != null) {
-				JSONArray jsonArray = new JSONArray();
-				for (AuthorizationDetail detail: authorizationDetails) {
-					jsonArray.add(detail.toJSONObject());
-				}
+                                JSONArray jsonArray = AuthorizationDetail.toJSONArray(authorizationDetails);
 				params.put("authorization_details", jsonArray);
 			} else {
-				params.put("authorization_details", null);
+				params.remove("authorization_details");
 			}
+			return this;
+		}
+
+
+		/**
+		 * Sets the Authentication Context Class Reference (ACR).
+		 * Corresponds to the {@code acr} parameter.
+		 *
+		 * @param acr The ACR value, {@code null} if not specified.
+		 *
+		 * @return This builder.
+		 */
+		public Builder acr(final ACR acr) {
+			if (acr != null) params.put("acr", acr.getValue());
+			else params.remove("acr");
+			return this;
+		}
+
+
+		/**
+		 * Sets the subject authentication time. Corresponds to the
+		 * {@code auth_time} parameter.
+		 *
+		 * @param authTime The authentication time, {@code null} if not
+		 *                 specified.
+		 *
+		 * @return This builder.
+		 */
+		public Builder authenticationTime(final Date authTime) {
+			if (authTime != null) params.put("auth_time", DateUtils.toSecondsSinceEpoch(authTime));
+			else params.remove("auth_time");
 			return this;
 		}
 
@@ -507,7 +537,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Date getExpirationTime() {
 
 		try {
-			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(params, "exp"));
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "exp"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -523,7 +553,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Date getIssueTime() {
 
 		try {
-			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(params, "iat"));
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "iat"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -539,7 +569,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Date getNotBeforeTime() {
 
 		try {
-			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(params, "nbf"));
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "nbf"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -687,7 +717,41 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 			return null;
 		}
 	}
-	
+
+
+	/**
+	 * Returns the Authentication Context Class Reference (ACR).
+	 * Corresponds to the {@code acr} parameter.
+	 *
+	 * @return The ACR value, {@code null} if not specified or if parsing
+	 *         failed.
+	 */
+	public ACR getACR() {
+
+		try {
+			return new ACR(JSONObjectUtils.getNonBlankString(params, "acr"));
+		} catch (ParseException e) {
+			return null;
+		}
+	}
+
+
+	/**
+	 * Returns the subject authentication time. Corresponds to the
+	 * {@code auth_time} parameter.
+	 *
+	 * @return The authentication time, {@code null} if not specified or if
+	 *         parsing failed.
+	 */
+	public Date getAuthenticationTime() {
+
+		try {
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "auth_time"));
+		} catch (ParseException e) {
+			return null;
+		}
+	}
+
 	
 	/**
 	 * Returns the string parameter with the specified name.

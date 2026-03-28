@@ -104,6 +104,8 @@ This SDK version implements the following standards and drafts:
 
 * OAuth 2.0 Rich Authorization Requests (RFC 9396)
 
+* OAuth 2.0 Step Up Authentication Challenge Protocol (RFC 9470)
+
 * OpenID Connect Core 1.0 (2014-02-25)
 
 * OpenID Connect Core Unmet Authentication Requirements 1.0 (2019-05-08)

@@ -640,4 +640,225 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 		assertEquals("owner", debtorAccount.get("user_role"));
 		assertEquals(2, debtorAccount.size());
 	}
+
+
+	public void testRFC9470Example() throws ParseException {
+		
+		String json = 
+			"{" +
+			"  \"active\": true," +
+			"  \"client_id\": \"s6BhdRkqt3\"," +
+			"  \"scope\": \"purchase\"," +
+			"  \"sub\": \"someone@example.net\"," +
+			"  \"aud\": \"https://rs.example.com\"," +
+			"  \"iss\": \"https://as.example.net\"," +
+			"  \"exp\": 1639528912," +
+			"  \"iat\": 1618354090," +
+			"  \"auth_time\": 1646340198," +
+			"  \"acr\": \"myACR\"" +
+			"}";
+
+		TokenIntrospectionSuccessResponse response = TokenIntrospectionSuccessResponse.parse(JSONObjectUtils.parse(json));
+
+		assertTrue(response.isActive());
+		assertEquals(new ClientID("s6BhdRkqt3"), response.getClientID());
+		assertEquals(new Scope("purchase"), response.getScope());
+		assertEquals(new Subject("someone@example.net"), response.getSubject());
+		assertEquals(Collections.singletonList(new Audience("https://rs.example.com")), response.getAudience());
+		assertEquals(new Issuer("https://as.example.net"), response.getIssuer());
+		assertEquals(DateUtils.fromSecondsSinceEpoch(1639528912), response.getExpirationTime());
+		assertEquals(DateUtils.fromSecondsSinceEpoch(1618354090), response.getIssueTime());
+		assertEquals(DateUtils.fromSecondsSinceEpoch(1646340198), response.getAuthenticationTime());
+		assertEquals(new ACR("myACR"), response.getACR());
+	}
+
+
+	public void testMultipleAudiences() throws Exception {
+
+		String json = "{" +
+			"\"active\": true," +
+			"\"aud\": [\"https://resource1.example.com\", \"https://resource2.example.com\"]" +
+			"}";
+
+		TokenIntrospectionSuccessResponse response = TokenIntrospectionSuccessResponse.parse(JSONObjectUtils.parse(json));
+
+		assertTrue(response.isActive());
+		assertEquals(2, response.getAudience().size());
+		assertEquals(new Audience("https://resource1.example.com"), response.getAudience().get(0));
+		assertEquals(new Audience("https://resource2.example.com"), response.getAudience().get(1));
+
+		HTTPResponse httpResponse = response.toHTTPResponse();
+		response = TokenIntrospectionSuccessResponse.parse(httpResponse);
+
+		assertTrue(response.isActive());
+		assertEquals(2, response.getAudience().size());
+		assertEquals(new Audience("https://resource1.example.com"), response.getAudience().get(0));
+		assertEquals(new Audience("https://resource2.example.com"), response.getAudience().get(1));
+	}
+
+
+	public void testEmptyScope() {
+
+		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
+			.scope(new Scope())
+			.build();
+
+		assertTrue(response.isActive());
+		assertTrue(response.getScope().isEmpty());
+
+		JSONObject jsonObject = response.toJSONObject();
+		assertTrue((Boolean) jsonObject.get("active"));
+		assertEquals(2, jsonObject.size());
+	}
+
+
+	public void testMultipleAuthorizationDetails() throws Exception {
+
+		AuthorizationDetail detail1 = new AuthorizationDetail.Builder(new AuthorizationType("payment"))
+			.build();
+		AuthorizationDetail detail2 = new AuthorizationDetail.Builder(new AuthorizationType("account_info"))
+			.build();
+
+		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
+			.authorizationDetails(Arrays.asList(detail1, detail2))
+			.build();
+
+		assertTrue(response.isActive());
+		assertEquals(2, response.getAuthorizationDetails().size());
+		assertEquals(detail1, response.getAuthorizationDetails().get(0));
+		assertEquals(detail2, response.getAuthorizationDetails().get(1));
+
+		HTTPResponse httpResponse = response.toHTTPResponse();
+		response = TokenIntrospectionSuccessResponse.parse(httpResponse);
+
+		assertTrue(response.isActive());
+		assertEquals(2, response.getAuthorizationDetails().size());
+		assertEquals(detail1, response.getAuthorizationDetails().get(0));
+		assertEquals(detail2, response.getAuthorizationDetails().get(1));
+	}
+
+
+	public void testCustomParametersPreservation() throws Exception {
+
+		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
+			.parameter("custom_param_1", "value_1")
+			.parameter("custom_param_2", 12345)
+			.parameter("custom_param_3", true)
+			.build();
+
+		assertEquals("value_1", response.getStringParameter("custom_param_1"));
+		assertEquals(12345, response.getNumberParameter("custom_param_2").intValue());
+		assertTrue(response.getBooleanParameter("custom_param_3"));
+
+		HTTPResponse httpResponse = response.toHTTPResponse();
+		response = TokenIntrospectionSuccessResponse.parse(httpResponse);
+
+		assertEquals("value_1", response.getStringParameter("custom_param_1"));
+		assertEquals(12345, response.getNumberParameter("custom_param_2").intValue());
+		assertTrue(response.getBooleanParameter("custom_param_3"));
+	}
+
+
+	public void testBuilderAllNullOptionalParameters() {
+
+		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
+			.scope(null)
+			.clientID(null)
+			.username(null)
+			.tokenType(null)
+			.expirationTime(null)
+			.issueTime(null)
+			.notBeforeTime(null)
+			.subject(null)
+			.audience((List<Audience>) null)
+			.issuer(null)
+			.jwtID(null)
+			.x509CertificateConfirmation(null)
+			.jwkThumbprintConfirmation(null)
+			.authorizationDetails(null)
+			.build();
+
+		assertTrue(response.isActive());
+		assertNull(response.getScope());
+		assertNull(response.getClientID());
+		assertNull(response.getUsername());
+		assertNull(response.getTokenType());
+		assertNull(response.getExpirationTime());
+		assertNull(response.getIssueTime());
+		assertNull(response.getNotBeforeTime());
+		assertNull(response.getSubject());
+		assertNull(response.getAudience());
+		assertNull(response.getIssuer());
+		assertNull(response.getJWTID());
+		assertNull(response.getX509CertificateConfirmation());
+		assertNull(response.getJWKThumbprintConfirmation());
+		assertNull(response.getAuthorizationDetails());
+
+		JSONObject jsonObject = response.toJSONObject();
+		assertEquals(1, jsonObject.size());
+		assertTrue((Boolean) jsonObject.get("active"));
+	}
+
+
+	public void testParseInvalidActiveParameter() {
+
+		String json = "{\"active\": \"not-a-boolean\"}";
+
+		try {
+			TokenIntrospectionSuccessResponse.parse(JSONObjectUtils.parse(json));
+			fail("Expected ParseException");
+		} catch (ParseException e) {
+			assertTrue(e.getMessage().contains("active"));
+		}
+	}
+
+
+	public void testNotBeforeTimeInMinimalResponse() throws Exception {
+
+		Date nbf = DateUtils.fromSecondsSinceEpoch(1234567890L);
+
+		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
+			.notBeforeTime(nbf)
+			.build();
+
+		assertTrue(response.isActive());
+		assertEquals(nbf, response.getNotBeforeTime());
+
+		HTTPResponse httpResponse = response.toHTTPResponse();
+		response = TokenIntrospectionSuccessResponse.parse(httpResponse);
+
+		assertTrue(response.isActive());
+		assertEquals(nbf, response.getNotBeforeTime());
+	}
+
+
+	public void testACRParameter() throws Exception {
+
+		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
+			.parameter("acr", "urn:mace:incommon:iap:silver")
+			.build();
+
+		assertTrue(response.isActive());
+		assertEquals("urn:mace:incommon:iap:silver", response.getStringParameter("acr"));
+
+		HTTPResponse httpResponse = response.toHTTPResponse();
+		response = TokenIntrospectionSuccessResponse.parse(httpResponse);
+
+		assertTrue(response.isActive());
+		assertEquals("urn:mace:incommon:iap:silver", response.getStringParameter("acr"));
+	}
+
+
+	public void testParseNegativeAuthTime() throws ParseException {
+
+		String json =
+			"{" +
+			"\"active\": true," +
+			"\"auth_time\": -1" +
+			"}";
+
+		TokenIntrospectionSuccessResponse response = TokenIntrospectionSuccessResponse.parse(JSONObjectUtils.parse(json));
+		assertTrue(response.isActive());
+		assertNull(response.getAuthenticationTime());
+	}
 }

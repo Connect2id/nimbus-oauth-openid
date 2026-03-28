@@ -2697,6 +2697,8 @@ version 11.35 (2026-03-24)
     * TokenRevocationRequest receives custom form parameters support.
 
 version 11.36 (2026-03-28)
+    * Adds "acr" and "auth_time" parameter (RFC 9470) support to
+      TokenIntrospectionSuccessResponse.
     * Adds static JSONObjectUtils.getNonNegativeLong methods.
     * Add non-negative checks when parsing Date instances from Unix timestamps
       (iss #528).
