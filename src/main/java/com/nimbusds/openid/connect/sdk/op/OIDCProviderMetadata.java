@@ -71,6 +71,8 @@ import java.util.*;
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
  *         Access Tokens (RFC 8705)
+ *     <li>The OAuth 2.0 Authorization Framework: JWT-Secured Authorization
+ *         Request (JAR) (RFC 9101)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
  *         OAuth 2.0 (JARM)
  *     <li>OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
@@ -1379,6 +1381,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		op.setSupportsRequestParam(as.supportsRequestParam());
 		op.setSupportsRequestURIParam(as.supportsRequestURIParam());
 		op.setRequiresRequestURIRegistration(as.requiresRequestURIRegistration());
+		op.setRequiresSignedRequestObject(as.requiresSignedRequestObject());
 		
 		op.requiresPushedAuthorizationRequests(as.requiresPushedAuthorizationRequests());
 		

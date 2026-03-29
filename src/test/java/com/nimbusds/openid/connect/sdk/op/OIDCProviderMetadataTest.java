@@ -96,6 +96,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("request_parameter_supported"));
 		assertTrue(paramNames.contains("request_uri_parameter_supported"));
 		assertTrue(paramNames.contains("require_request_uri_registration"));
+		assertTrue(paramNames.contains("require_signed_request_object"));
 		assertTrue(paramNames.contains("authorization_response_iss_parameter_supported"));
 		assertTrue(paramNames.contains("op_policy_uri"));
 		assertTrue(paramNames.contains("op_tos_uri"));
@@ -142,7 +143,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("request_authentication_signing_alg_values_supported"));
 		assertTrue(paramNames.contains("federation_registration_endpoint"));
 		assertTrue(paramNames.contains("prompt_values_supported"));
-		assertEquals(87, paramNames.size());
+		assertEquals(88, paramNames.size());
 	}
 
 
@@ -578,6 +579,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 		meta.setSupportsRequestURIParam(true);
 		assertTrue(meta.supportsRequestURIParam());
+
+		meta.setRequiresSignedRequestObject(true);
+		assertTrue(meta.requiresSignedRequestObject());
 		
 		meta.setBackChannelAuthenticationEndpointURI(new URI("https://c2id.com/ciba"));
 		assertEquals("https://c2id.com/ciba", meta.getBackChannelAuthenticationEndpointURI().toString());
@@ -779,10 +783,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(meta.supportsClaimsParam());
 
 		assertTrue(meta.supportsRequestParam());
-
 		assertTrue(meta.supportsRequestURIParam());
-
 		assertTrue(meta.requiresRequestURIRegistration());
+		assertTrue(meta.requiresSignedRequestObject());
 		
 		assertTrue(meta.supportsAuthorizationResponseIssuerParam());
 		
@@ -961,6 +964,52 @@ public class OIDCProviderMetadataTest extends TestCase {
 		jsonObject.remove("request_uri_parameter_supported");
 		op = OIDCProviderMetadata.parse(jsonObject);
 		assertTrue(op.supportsRequestURIParam());
+	}
+
+
+	public void testRequireSignedRequestObject_defaultFalse()
+		throws ParseException {
+
+		OIDCProviderMetadata op = new OIDCProviderMetadata(
+			new Issuer("https://c2id.com"),
+			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
+			URI.create("https://c2id.com/jwks.json"));
+
+		assertFalse(op.requiresSignedRequestObject());
+
+		op.applyDefaults();
+		assertFalse(op.requiresSignedRequestObject());
+
+		JSONObject jsonObject = op.toJSONObject();
+		assertFalse(jsonObject.containsKey("require_signed_request_object"));
+
+		op = OIDCProviderMetadata.parse(jsonObject);
+		assertFalse(op.requiresSignedRequestObject());
+	}
+
+
+	public void testRequireSignedRequestObject_parseIllegal() {
+
+		OIDCProviderMetadata op = new OIDCProviderMetadata(
+			new Issuer("https://c2id.com"),
+			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
+			URI.create("https://c2id.com/jwks.json"));
+
+		assertFalse(op.requiresSignedRequestObject());
+
+		op.applyDefaults();
+		assertFalse(op.requiresSignedRequestObject());
+
+		JSONObject jsonObject = op.toJSONObject();
+
+		jsonObject.put("require_signed_request_object", "xxx");
+
+		try {
+			OIDCProviderMetadata.parse(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Unexpected type of JSON object member with key require_signed_request_object", e.getMessage());
+		}
 	}
 
 

@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,16 +18,6 @@
 package com.nimbusds.oauth2.sdk.as;
 
 
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.*;
-
-import com.nimbusds.oauth2.sdk.id.Identifier;
-import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-import org.checkerframework.checker.units.qual.A;
-
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWEAlgorithm;
@@ -35,15 +25,22 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.client.ClientType;
+import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.Prompt;
 import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.EndpointName;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.*;
 
 
 public class AuthorizationServerMetadataTest extends TestCase {
@@ -73,6 +70,7 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("request_object_signing_alg_values_supported"));
 		assertTrue(paramNames.contains("request_object_encryption_alg_values_supported"));
 		assertTrue(paramNames.contains("request_object_encryption_enc_values_supported"));
+		assertTrue(paramNames.contains("require_signed_request_object"));
 		assertTrue(paramNames.contains("token_endpoint_auth_methods_supported"));
 		assertTrue(paramNames.contains("token_endpoint_auth_signing_alg_values_supported"));
 		assertTrue(paramNames.contains("service_documentation"));
@@ -107,7 +105,7 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("request_authentication_methods_supported"));
 		assertTrue(paramNames.contains("request_authentication_signing_alg_values_supported"));
 		assertTrue(paramNames.contains("federation_registration_endpoint"));
-		assertEquals(53, paramNames.size());
+		assertEquals(54, paramNames.size());
 	}
 	
 	
@@ -412,10 +410,59 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertFalse(as.supportsRequestURIParam());
 		
 		JSONObject jsonObject = as.toJSONObject();
-		assertNull(jsonObject.get("request_uri_parameter_supported"));
+		assertFalse(jsonObject.containsKey("request_uri_parameter_supported"));
 		
 		as = AuthorizationServerMetadata.parse(jsonObject);
 		assertFalse(as.supportsRequestURIParam());
+	}
+
+
+	public void testRequireSignedRequestObject_defaultFalse() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.requiresSignedRequestObject());
+
+		as.applyDefaults();
+		assertFalse(as.requiresSignedRequestObject());
+
+		JSONObject jsonObject = as.toJSONObject();
+		assertFalse(jsonObject.containsKey("require_signed_request_object"));
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertFalse(as.requiresSignedRequestObject());
+	}
+
+
+	public void testRequireSignedRequestObject_true() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.requiresSignedRequestObject());
+		as.applyDefaults();
+		assertFalse(as.requiresSignedRequestObject());
+
+		as.setRequiresSignedRequestObject(true);
+		assertTrue(as.requiresSignedRequestObject());
+
+		JSONObject jsonObject = as.toJSONObject();
+		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "require_signed_request_object"));
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.requiresSignedRequestObject());
+	}
+
+
+	public void testRequireSignedRequestObject_parseTrue() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.requiresSignedRequestObject());
+		as.applyDefaults();
+		assertFalse(as.requiresSignedRequestObject());
+		JSONObject jsonObject = as.toJSONObject();
+
+		jsonObject.put("require_signed_request_object", true);
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.requiresSignedRequestObject());
 	}
 	
 	
@@ -428,7 +475,7 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
 		
 		JSONObject jsonObject = as.toJSONObject();
-		assertNull(jsonObject.get("authorization_response_iss_parameter_supported"));
+		assertFalse(jsonObject.containsKey("authorization_response_iss_parameter_supported"));
 		
 		as = AuthorizationServerMetadata.parse(jsonObject);
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
@@ -659,7 +706,7 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 	
 	
-	public void testHumanFacingURIsMustBeHTTPSorHTTP() throws LangTagException {
+	public void testHumanFacingURIsMustBeHTTPSorHTTP() {
 		
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		

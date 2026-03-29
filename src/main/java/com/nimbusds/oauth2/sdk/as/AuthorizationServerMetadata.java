@@ -60,6 +60,8 @@ import java.util.*;
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
  *         Access Tokens (RFC 8705)
+ *     <li>The OAuth 2.0 Authorization Framework: JWT-Secured Authorization
+ *         Request (JAR) (RFC 9101)
  *     <li>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer
  *         (DPoP) (RFC 9449)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
@@ -74,7 +76,7 @@ import java.util.*;
  *     <li>OAuth 2.0 Incremental Authorization
  *         (draft-ietf-oauth-incremental-authz)
  *     <li>Initiating User Registration via OpenID Connect 1.0
- *     <li>OpenID Connect Federation 1.0
+ *     <li>OpenID Federation 1.0
  * </ul>
  */
 public class AuthorizationServerMetadata extends AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizationServerMetadata {
@@ -97,6 +99,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		p.add("token_endpoint_auth_signing_alg_values_supported");
 		p.add("request_parameter_supported");
 		p.add("request_uri_parameter_supported");
+		p.add("require_signed_request_object");
 		p.add("require_request_uri_registration");
 		p.add("request_object_signing_alg_values_supported");
 		p.add("request_object_encryption_alg_values_supported");
@@ -260,6 +263,13 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 * not.
 	 */
 	private boolean requestURIParamSupported = false;
+
+
+	/**
+	 * If {@code true} authorisation requests must be protected as a signed
+	 * request object, else not.
+	 */
+	private boolean requireSignedRequestObject = false;
 	
 	
 	/**
@@ -813,8 +823,8 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public boolean requiresRequestURIRegistration() {
 		return requireRequestURIReg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the requirement for the {@code request_uri} parameter
 	 * pre-registration. Corresponds to the
@@ -826,6 +836,27 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 */
 	public void setRequiresRequestURIRegistration(final boolean requireRequestURIReg) {
 		this.requireRequestURIReg = requireRequestURIReg;
+	}
+
+
+	@Override
+	public boolean requiresSignedRequestObject() {
+		return requireSignedRequestObject;
+	}
+
+
+	/**
+	 * Sets the requirement whether authorisation requests must be
+	 * protected as a signed request object. Corresponds to the
+	 * {@code require_signed_request_object} metadata field.
+	 *
+	 * @param requireSignedRequestObject {@code true} if authorisation
+	 *                                   requests must be protected as a
+	 *                                   signed request object, else
+	 *                                   {@code false}.
+	 */
+	public void setRequiresSignedRequestObject(final boolean requireSignedRequestObject) {
+		this.requireSignedRequestObject = requireSignedRequestObject;
 	}
 	
 	
@@ -1594,6 +1625,10 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		if (requireRequestURIReg) {
 			o.put("require_request_uri_registration", true);
 		}
+
+		if (requireSignedRequestObject) {
+			o.put("require_signed_request_object", true);
+		}
 		
 		if (authzResponseIssParameterSupported) {
 			o.put("authorization_response_iss_parameter_supported", true);
@@ -1972,6 +2007,18 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 					as.requestObjectJWEEncs.add(EncryptionMethod.parse(v));
 			}
 		}
+
+		if (jsonObject.get("request_parameter_supported") != null)
+			as.requestParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_parameter_supported");
+
+		if (jsonObject.get("request_uri_parameter_supported") != null)
+			as.requestURIParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_uri_parameter_supported");
+
+		if (jsonObject.get("require_request_uri_registration") != null)
+			as.requireRequestURIReg = JSONObjectUtils.getBoolean(jsonObject, "require_request_uri_registration");
+
+		if (jsonObject.get("require_signed_request_object") != null)
+			as.requireSignedRequestObject = JSONObjectUtils.getBoolean(jsonObject, "require_signed_request_object");
 		
 		
 		// Misc
@@ -2018,15 +2065,6 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				throw new ParseException("Illegal op_tos_uri parameter: " + e.getMessage());
 			}
 		}
-		
-		if (jsonObject.get("request_parameter_supported") != null)
-			as.requestParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_parameter_supported");
-		
-		if (jsonObject.get("request_uri_parameter_supported") != null)
-			as.requestURIParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_uri_parameter_supported");
-		
-		if (jsonObject.get("require_request_uri_registration") != null)
-			as.requireRequestURIReg = JSONObjectUtils.getBoolean(jsonObject, "require_request_uri_registration");
 		
 		if (jsonObject.get("authorization_response_iss_parameter_supported") != null)
 			as.authzResponseIssParameterSupported = JSONObjectUtils.getBoolean(jsonObject, "authorization_response_iss_parameter_supported");
