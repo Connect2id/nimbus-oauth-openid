@@ -18,9 +18,12 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import com.nimbusds.jose.Algorithm;
 import com.nimbusds.jose.JWSAlgorithm;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * Javascript Object Signing and Encryption (JOSE) utilities.
@@ -48,6 +51,20 @@ public final class JOSEUtils {
                         if (alg.equals(JWSAlgorithm.NONE))
                                 throw new IllegalArgumentException("JWS algorithm must not be none");
                 }
+        }
+
+
+        public static <T extends Algorithm> List<String> toStringList(final Collection<T> algs) {
+                if (algs == null)
+                        return null;
+
+                List<String> list = new ArrayList<>(algs.size());
+                for (T alg : algs) {
+                        if (alg != null) {
+                                list.add(alg.getName());
+                        }
+                }
+                return list;
         }
 
 
