@@ -111,17 +111,17 @@ public final class EntityID extends Identifier {
 		
 		URI uri;
 		try {
-			uri = new URI(value);
+			uri = new URI(getValue());
 		} catch (URISyntaxException e) {
-			throw new IllegalArgumentException("The entity ID must be an URI: " + e.getMessage(), e);
+			throw new IllegalArgumentException("The entity ID must be a URI", e);
 		}
 		
 		if (! "https".equalsIgnoreCase(uri.getScheme()) && ! "http".equalsIgnoreCase(uri.getScheme())) {
-			throw new IllegalArgumentException("The entity ID must be an URI with https or http scheme");
+			throw new IllegalArgumentException("The entity ID must be a URI with https or http scheme");
 		}
 		
 		if (StringUtils.isBlank(uri.getAuthority())) {
-			throw new IllegalArgumentException("The entity ID must be an URI with authority (hostname)");
+			throw new IllegalArgumentException("The entity ID must be a URI with authority (hostname)");
 		}
 	}
 	
@@ -188,7 +188,7 @@ public final class EntityID extends Identifier {
 		try {
 			return new EntityID(value);
 		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage());
+			throw new ParseException(e.getMessage(), e);
 		}
 	}
 	
