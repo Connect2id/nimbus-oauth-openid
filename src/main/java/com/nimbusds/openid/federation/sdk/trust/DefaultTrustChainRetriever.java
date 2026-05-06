@@ -24,10 +24,7 @@ import java.util.*;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
+import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 
 
@@ -225,13 +222,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				accumulatedTrustAnchorJWKSets.put(superiorEntityConfiguration.getEntityID(), superiorEntityConfiguration.getClaimsSet().getJWKSet());
 			}
 			
-			FederationEntityMetadata metadata = superiorEntityConfiguration.getClaimsSet().getFederationEntityMetadata();
+			ReadOnlyFederationEntityMetadata metadata = superiorEntityConfiguration.getClaimsSet().getFederationEntityMetadata();
 			if (metadata == null) {
 				accumulatedExceptions.add(new ResolveException("No federation entity metadata for " + authority));
 				continue;
 			}
 			
-			URI fetchEndpointURI = metadata.getFederationFetchEndpointURI();
+			URI fetchEndpointURI = metadata.getFetchEndpointURI();
 			if (fetchEndpointURI == null) {
 				accumulatedExceptions.add(new ResolveException("No federation fetch URI in metadata for " + authority));
 				continue;

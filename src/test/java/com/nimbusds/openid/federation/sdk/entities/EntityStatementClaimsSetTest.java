@@ -33,10 +33,6 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
@@ -304,10 +300,10 @@ public class EntityStatementClaimsSetTest extends TestCase {
 	}
 
 
-	private static FederationEntityMetadata createFederationEntityMetadata() {
+	private static ReadOnlyFederationEntityMetadata createFederationEntityMetadata() {
 
 		FederationEntityMetadata metadata = new FederationEntityMetadata();
-		metadata.setFederationFetchEndpointURI(URI.create("https://federation.c2id.com/api"));
+		metadata.setFetchEndpointURI(URI.create("https://federation.c2id.com/api"));
 		return metadata;
 	}
 	
@@ -508,7 +504,7 @@ public class EntityStatementClaimsSetTest extends TestCase {
 		assertTrue(stmt.isEntityConfiguration());
 		assertFalse(stmt.isSubordinateStatement());
 		
-		FederationEntityMetadata fedMetadata = createFederationEntityMetadata();
+		ReadOnlyFederationEntityMetadata fedMetadata = createFederationEntityMetadata();
 		
 		stmt.setFederationEntityMetadata(fedMetadata);
 		assertEquals(fedMetadata.toJSONObject(), stmt.getFederationEntityMetadata().toJSONObject());

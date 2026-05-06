@@ -28,10 +28,6 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.federation.sdk.entities.CommonFederationClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkEntry;
@@ -119,7 +115,7 @@ public class CommonFederationClaimsSetTest extends TestCase {
 
                 FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
                 URI fetchEndpoint = URI.create("https://c2id.com/fed/fetch");
-                federationEntityMetadata.setFederationFetchEndpointURI(fetchEndpoint);
+                federationEntityMetadata.setFetchEndpointURI(fetchEndpoint);
 
                 implementation.setFederationEntityMetadata(federationEntityMetadata);
 

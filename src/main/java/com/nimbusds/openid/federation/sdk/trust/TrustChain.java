@@ -347,7 +347,7 @@ public final class TrustChain {
 	 * @see EntityStatementClaimsSet#getCriticalMetadataPolicyExtensions()
 	 *
 	 * @return The names of the critical metadata policy operators from
-	 *         all subordinate statements, an as unmodifiable set, empty
+	 *         all subordinate statements, as an unmodifiable set, empty
 	 *         set if none.
 	 */
 	public Set<OperatorName> getCriticalMetadataPolicyExtensions() {

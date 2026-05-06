@@ -30,7 +30,6 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
-import com.nimbusds.openid.federation.sdk.trust.*;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -109,7 +108,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
 			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
-			federationEntityMetadata.setFederationFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
+			federationEntityMetadata.setFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
 			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
 			
 			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));

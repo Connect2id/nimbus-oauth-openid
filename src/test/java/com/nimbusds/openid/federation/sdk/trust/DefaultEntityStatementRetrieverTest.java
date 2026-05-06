@@ -36,8 +36,6 @@ import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
-import com.nimbusds.openid.federation.sdk.trust.DefaultEntityStatementRetriever;
-import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
 import org.junit.After;
@@ -119,7 +117,7 @@ public class DefaultEntityStatementRetrieverTest {
 		stmt.setAuthorityHints(authorityHints);
 		
 		FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
-		federationEntityMetadata.setFederationFetchEndpointURI(URI.create(opIssuer + "/federation"));
+		federationEntityMetadata.setFetchEndpointURI(URI.create(opIssuer + "/federation"));
 		federationEntityMetadata.setOrganizationName("Federated OpenID Provider");
 		stmt.setFederationEntityMetadata(federationEntityMetadata);
 		

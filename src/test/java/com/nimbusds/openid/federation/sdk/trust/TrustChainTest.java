@@ -46,7 +46,6 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.Def
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.OneOfOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SubsetOfOperator;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
-import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -111,12 +110,12 @@ public class TrustChainTest extends TestCase {
 		}
 
 		ANCHOR_METADATA = new FederationEntityMetadata();
-		ANCHOR_METADATA.setFederationFetchEndpointURI(URI.create(ANCHOR_ID + "/api/fetch"));
-		ANCHOR_METADATA.setFederationListEndpointURI(URI.create(ANCHOR_ID + "/api/list"));
+		ANCHOR_METADATA.setFetchEndpointURI(URI.create(ANCHOR_ID + "/api/fetch"));
+		ANCHOR_METADATA.setListEndpointURI(URI.create(ANCHOR_ID + "/api/list"));
 
 		INTERMEDIATE_METADATA = new FederationEntityMetadata();
-		INTERMEDIATE_METADATA.setFederationFetchEndpointURI(URI.create(INTERMEDIATE_ID + "/api/fetch"));
-		INTERMEDIATE_METADATA.setFederationListEndpointURI(URI.create(INTERMEDIATE_ID + "/api/list"));
+		INTERMEDIATE_METADATA.setFetchEndpointURI(URI.create(INTERMEDIATE_ID + "/api/fetch"));
+		INTERMEDIATE_METADATA.setListEndpointURI(URI.create(INTERMEDIATE_ID + "/api/list"));
 		
 		OP_METADATA = new OIDCProviderMetadata(
 			new Issuer(OP_ID),

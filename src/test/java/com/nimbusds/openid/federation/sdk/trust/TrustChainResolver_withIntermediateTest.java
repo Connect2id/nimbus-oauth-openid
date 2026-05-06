@@ -34,7 +34,6 @@ import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
-import com.nimbusds.openid.federation.sdk.trust.*;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -133,7 +132,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				INTERMEDIATE_JWK_SET.toPublicJWKSet());
 			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
-			federationEntityMetadata.setFederationFetchEndpointURI(INTERMEDIATE_FEDERATION_API_URI);
+			federationEntityMetadata.setFetchEndpointURI(INTERMEDIATE_FEDERATION_API_URI);
 			INTERMEDIATE_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
 			INTERMEDIATE_SELF_STMT_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
 			
@@ -156,7 +155,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
 			federationEntityMetadata = new FederationEntityMetadata();
-			federationEntityMetadata.setFederationFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
+			federationEntityMetadata.setFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
 			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
 			
 			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));

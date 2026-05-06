@@ -235,7 +235,7 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	 * @return The federation entity metadata, {@code null} if not
 	 *         specified or if parsing failed.
 	 */
-	public FederationEntityMetadata getFederationEntityMetadata() {
+	public ReadOnlyFederationEntityMetadata getFederationEntityMetadata() {
 
 		JSONObject o = getMetadata(EntityType.FEDERATION_ENTITY);
 
@@ -258,7 +258,7 @@ public abstract class CommonFederationClaimsSet extends CommonClaimsSet {
 	 * @param entityMetadata The federation entity metadata, {@code null}
 	 *                       if not specified.
 	 */
-	public void setFederationEntityMetadata(final FederationEntityMetadata entityMetadata) {
+	public void setFederationEntityMetadata(final ReadOnlyFederationEntityMetadata entityMetadata) {
 
 		JSONObject o = entityMetadata != null ? entityMetadata.toJSONObject() : null;
 		setMetadata(EntityType.FEDERATION_ENTITY, o);

@@ -18,7 +18,10 @@
 package com.nimbusds.openid.federation.sdk.entities;
 
 
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import com.nimbusds.oauth2.sdk.util.JOSEUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.minidev.json.JSONObject;
 
@@ -35,7 +38,7 @@ import java.util.*;
  *     <li>OpenID Federation 1.0.
  * </ul>
  */
-public class FederationEntityMetadata {
+public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadata {
 
 
 	/**
@@ -48,19 +51,24 @@ public class FederationEntityMetadata {
 		Set<String> p = new HashSet<>();
 
 		p.add("federation_fetch_endpoint");
-		p.add("federation_resolve_endpoint");
 		p.add("federation_list_endpoint");
+		p.add("federation_resolve_endpoint");
 		p.add("federation_trust_mark_status_endpoint");
 		p.add("federation_trust_mark_list_endpoint");
 		p.add("federation_trust_mark_endpoint");
 		p.add("federation_historical_keys_endpoint");
+		p.add("endpoint_auth_signing_alg_values_supported");
 
-		// common parameters
+		// common informational parameters
 		p.add("organization_name");
+		p.add("display_name");
+		p.add("description");
+		p.add("keywords");
 		p.add("contacts");
 		p.add("logo_uri");
 		p.add("policy_uri");
-		p.add("homepage_uri");
+		p.add("information_uri");
+		p.add("organization_uri");
 
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
@@ -76,62 +84,90 @@ public class FederationEntityMetadata {
 
 		return REGISTERED_PARAMETER_NAMES;
 	}
-	
+
+
+	// endpoints
 	
 	/**
 	 * The federation fetch endpoint.
 	 */
-	private URI federationFetchEndpoint;
+	private URI fetchEndpoint;
+
+
+	/**
+	 * The federation list endpoint.
+	 */
+	private URI listEndpoint;
 
 
 	/**
 	 * The federation resolve endpoint.
 	 */
-	private URI federationResolveEndpoint;
-	
-	
-	/**
-	 * The federation list endpoint.
-	 */
-	private URI federationListEndpoint;
+	private URI resolveEndpoint;
 
 
 	/**
 	 * The federation trust mark status endpoint.
 	 */
-	private URI federationTrustMarkStatusEndpoint;
+	private URI trustMarkStatusEndpoint;
 
 
 	/**
 	 * The federation trust mark list endpoint.
 	 */
-	private URI federationTrustMarkListEndpoint;
+	private URI trustMarkListEndpoint;
 
 
 	/**
 	 * The federation trust mark endpoint.
 	 */
-	private URI federationTrustMarkEndpoint;
+	private URI trustMarkEndpoint;
 
 
 	/**
 	 * The federation historical keys endpoint.
 	 */
-	private URI federationHistoricalKeysEndpoint;
+	private URI historicalKeysEndpoint;
+
+
+	/**
+	 * The supported JWS algorithms for {@code private_key_jwt}
+	 * authentication at the federation endpoints.
+	 */
+	private List<JWSAlgorithm> authJWSAlgs;
 	
-	
+	// informational
+
 	/**
 	 * The organisation name.
 	 */
 	private String organizationName;
-	
-	
+
+
+	/**
+	 * The display name.
+	 */
+	private String displayName;
+
+
+	/**
+	 * The description.
+	 */
+	private String description;
+
+
+	/**
+	 * The keywords.
+	 */
+	private List<String> keywords;
+
+
 	/**
 	 * The contacts.
 	 */
 	private List<String> contacts;
-	
-	
+
+
 	/**
 	 * The logo URI.
 	 */
@@ -145,9 +181,15 @@ public class FederationEntityMetadata {
 	
 	
 	/**
-	 * The homepage URI.
+	 * The information URI.
 	 */
-	private URI homepageURI;
+	private URI informationURI;
+
+
+	/**
+	 * The organisation URI.
+	 */
+	private URI organisationURI;
 
 
 	/**
@@ -164,15 +206,9 @@ public class FederationEntityMetadata {
 	}
 	
 	
-	/**
-	 * Gets the federation fetch endpoint. Corresponds to the
-	 * {@code federation_fetch_endpoint} metadata field.
-	 *
-	 * @return The federation fetch endpoint, {@code null} if not
-	 *         specified.
-	 */
-	public URI getFederationFetchEndpointURI() {
-		return federationFetchEndpoint;
+	@Override
+	public URI getFetchEndpointURI() {
+		return fetchEndpoint;
 	}
 	
 	
@@ -180,23 +216,35 @@ public class FederationEntityMetadata {
 	 * Sets the federation fetch endpoint. Corresponds to the
 	 * {@code federation_fetch_endpoint} metadata field.
 	 *
-	 * @param federationFetchEndpoint The federation fetch endpoint,
-	 *                                {@code null} if not specified.
+	 * @param fetchEndpoint The federation fetch endpoint, {@code null} if
+	 *                      not specified.
 	 */
-	public void setFederationFetchEndpointURI(final URI federationFetchEndpoint) {
-		this.federationFetchEndpoint = federationFetchEndpoint;
+	public void setFetchEndpointURI(final URI fetchEndpoint) {
+		this.fetchEndpoint = fetchEndpoint;
+	}
+
+
+	@Override
+	public URI getListEndpointURI() {
+		return listEndpoint;
 	}
 
 
 	/**
-	 * Gets the federation resolve endpoint. Corresponds to the
-	 * {@code federation_resolve_endpoint} metadata field.
+	 * Sets the federation list endpoint. Corresponds to the
+	 * {@code federation_list_endpoint} metadata field.
 	 *
-	 * @return The federation resolve endpoint, {@code null} if not
-	 *         specified.
+	 * @param listEndpoint The federation list endpoint,
+	 *                               {@code null} if not specified.
 	 */
-	public URI getFederationResolveEndpointURI() {
-		return federationResolveEndpoint;
+	public void setListEndpointURI(final URI listEndpoint) {
+		this.listEndpoint = listEndpoint;
+	}
+
+
+	@Override
+	public URI getResolveEndpointURI() {
+		return resolveEndpoint;
 	}
 
 
@@ -204,46 +252,17 @@ public class FederationEntityMetadata {
 	 * Sets the federation resolve endpoint. Corresponds to the
 	 * {@code federation_resolve_endpoint} metadata field.
 	 *
-	 * @param federationResolveEndpoint The federation resolve endpoint,
-	 *                                  {@code null} if not specified.
+	 * @param resolveEndpoint The federation resolve endpoint, {@code null}
+	 *                        if not specified.
 	 */
-	public void setFederationResolveEndpointURI(final URI federationResolveEndpoint) {
-		this.federationResolveEndpoint = federationResolveEndpoint;
+	public void setResolveEndpointURI(final URI resolveEndpoint) {
+		this.resolveEndpoint = resolveEndpoint;
 	}
 	
 	
-	/**
-	 * Gets the federation list endpoint. Corresponds to the
-	 * {@code federation_list_endpoint} metadata field.
-	 *
-	 * @return The federation list endpoint, {@code null} if not specified.
-	 */
-	public URI getFederationListEndpointURI() {
-		return federationListEndpoint;
-	}
-	
-	
-	/**
-	 * Sets the federation list endpoint. Corresponds to the
-	 * {@code federation_list_endpoint} metadata field.
-	 *
-	 * @param federationListEndpoint The federation list endpoint,
-	 *                               {@code null} if not specified.
-	 */
-	public void setFederationListEndpointURI(final URI federationListEndpoint) {
-		this.federationListEndpoint = federationListEndpoint;
-	}
-	
-	
-	/**
-	 * Gets the federation trust mark status endpoint. Corresponds to the
-	 * {@code federation_trust_mark_status_endpoint} metadata field.
-	 *
-	 * @return The federation trust mark status endpoint, {@code null} if
-	 *         not specified.
-	 */
-	public URI getFederationTrustMarkStatusEndpointURI() {
-		return federationTrustMarkStatusEndpoint;
+	@Override
+	public URI getTrustMarkStatusEndpointURI() {
+		return trustMarkStatusEndpoint;
 	}
 	
 	
@@ -251,25 +270,18 @@ public class FederationEntityMetadata {
 	 * Sets the federation trust mark status endpoint. Corresponds to the
 	 * {@code federation_trust_mark_status_endpoint} metadata field.
 	 *
-	 * @param federationTrustMarkStatusEndpoint The federation trust mark
-	 *                                          status endpoint,
-	 *                                          {@code null} if not
-	 *                                          specified.
+	 * @param trustMarkStatusEndpoint The federation trust mark status
+	 *                                endpoint, {@code null} if not
+	 *                                specified.
 	 */
-	public void setFederationTrustMarkStatusEndpointURI(final URI federationTrustMarkStatusEndpoint) {
-		this.federationTrustMarkStatusEndpoint = federationTrustMarkStatusEndpoint;
+	public void setTrustMarkStatusEndpointURI(final URI trustMarkStatusEndpoint) {
+		this.trustMarkStatusEndpoint = trustMarkStatusEndpoint;
 	}
 
 
-	/**
-	 * Gets the federation trust mark list endpoint. Corresponds to the
-	 * {@code federation_trust_mark_list_endpoint} metadata field.
-	 *
-	 * @return The federation trust mark list endpoint, {@code null} if not
-	 *         specified.
-	 */
-	public URI getFederationTrustMarkListEndpointURI() {
-		return federationTrustMarkListEndpoint;
+	@Override
+	public URI getTrustMarkListEndpointURI() {
+		return trustMarkListEndpoint;
 	}
 
 
@@ -277,24 +289,18 @@ public class FederationEntityMetadata {
 	 * Sets the federation trust mark list endpoint. Corresponds to the
 	 * {@code federation_trust_mark_list_endpoint} metadata field.
 	 *
-	 * @param federationTrustMarkListEndpoint The federation trust mark
-	 *                                        list endpoint, {@code null}
-	 *                                        if not specified.
+	 * @param trustMarkListEndpoint The federation trust mark list
+	 *                              endpoint, {@code null} if not
+	 *                              specified.
 	 */
-	public void setFederationTrustMarkListEndpointURI(final URI federationTrustMarkListEndpoint) {
-		this.federationTrustMarkListEndpoint = federationTrustMarkListEndpoint;
+	public void setTrustMarkListEndpointURI(final URI trustMarkListEndpoint) {
+		this.trustMarkListEndpoint = trustMarkListEndpoint;
 	}
 
 
-	/**
-	 * Gets the federation trust mark endpoint. Corresponds to the
-	 * {@code federation_trust_mark_endpoint} metadata field.
-	 *
-	 * @return The federation trust mark endpoint, {@code null} if not
-	 *         specified.
-	 */
-	public URI getFederationTrustMarkEndpointURI() {
-		return federationTrustMarkEndpoint;
+	@Override
+	public URI getTrustMarkEndpointURI() {
+		return trustMarkEndpoint;
 	}
 
 
@@ -302,24 +308,17 @@ public class FederationEntityMetadata {
 	 * Sets the federation trust mark endpoint. Corresponds to the
 	 * {@code federation_trust_mark_endpoint} metadata field.
 	 *
-	 * @param federationTrustMarkEndpoint The federation trust mark list
-	 *                                    endpoint, {@code null} if not
-	 *                                    specified.
+	 * @param trustMarkEndpoint The federation trust mark list endpoint,
+	 *                          {@code null} if not specified.
 	 */
-	public void setFederationTrustMarkEndpointURI(final URI federationTrustMarkEndpoint) {
-		this.federationTrustMarkEndpoint = federationTrustMarkEndpoint;
+	public void setTrustMarkEndpointURI(final URI trustMarkEndpoint) {
+		this.trustMarkEndpoint = trustMarkEndpoint;
 	}
 
 
-	/**
-	 * Gets the federation historical keys endpoint. Corresponds to the
-	 * {@code federation_historical_keys_endpoint} metadata field.
-	 *
-	 * @return The federation trust mark endpoint, {@code null} if not
-	 *         specified.
-	 */
-	public URI getFederationHistoricalKeysEndpointURI() {
-		return federationHistoricalKeysEndpoint;
+	@Override
+	public URI getHistoricalKeysEndpointURI() {
+		return historicalKeysEndpoint;
 	}
 
 
@@ -327,50 +326,115 @@ public class FederationEntityMetadata {
 	 * Sets the federation historical keys endpoint. Corresponds to the
 	 * {@code federation_historical_keys_endpoint} metadata field.
 	 *
-	 * @param federationHistoricalKeysEndpoint The federation historical
-	 *                                         keys endpoint, {@code null}
-	 *                                         if not specified.
+	 * @param historicalKeysEndpoint The federation historical keys
+	 *                               endpoint, {@code null} if not
+	 *                               specified.
 	 */
-	public void setFederationHistoricalKeysEndpointURI(final URI federationHistoricalKeysEndpoint) {
-		this.federationHistoricalKeysEndpoint = federationHistoricalKeysEndpoint;
+	public void setHistoricalKeysEndpointURI(final URI historicalKeysEndpoint) {
+		this.historicalKeysEndpoint = historicalKeysEndpoint;
+	}
+
+
+	@Override
+	public List<JWSAlgorithm> getAuthJWSAlgs() {
+		return authJWSAlgs != null ? Collections.unmodifiableList(authJWSAlgs) : null;
+	}
+
+
+	/**
+	 * Sets the supported JWS algorithms for {@code private_key_jwt}
+	 * authentication at the federation endpoints. Corresponds to the
+	 * {@code endpoint_auth_signing_alg_values_supported} metadata field.
+	 *
+	 * @param authJWSAlgs The supported JWS algorithms, {@code null} if not
+	 *                    specified.
+	 */
+	public void setAuthJWSAlgs(final List<JWSAlgorithm> authJWSAlgs) {
+		CollectionUtils.ensureNonNullItems(authJWSAlgs);
+		JOSEUtils.ensureNoNoneJWSAlg(authJWSAlgs);
+		this.authJWSAlgs = authJWSAlgs;
 	}
 	
 	
-	/**
-	 * Gets the organisation name. Corresponds to the
-	 * {@code organization_name} metadata field.
-	 *
-	 * @return The organisation name, {@code null} if not specified.
-	 */
+	@Override
 	public String getOrganizationName() {
 		return organizationName;
 	}
 	
 	
 	/**
-	 * Sets the organisation name. Corresponds to the
+	 * Sets the entity organisation name. Corresponds to the
 	 * {@code organization_name} metadata field.
 	 *
-	 * @param organizationName The organisation name, {@code null} if not
-	 *                         specified.
+	 * @param organizationName The name of the entity owning the entity,
+	 *                         {@code null} if not specified.
 	 */
 	public void setOrganizationName(final String organizationName) {
 		this.organizationName = organizationName;
 	}
-	
-	
+
+
+	@Override
+	public String getDisplayName() {
+		return displayName;
+	}
+
+
 	/**
-	 * Gets the entity contacts. Corresponds to the {@code contacts}
+	 * Sets the entity display name. Corresponds to the
+	 * {@code display_name} metadata field.
+	 *
+	 * @param displayName The display name of the entity, {@code null} if
+	 *                    not specified.
+	 */
+	public void setDisplayName(final String displayName) {
+		this.displayName = displayName;
+	}
+
+
+	@Override
+	public String getDescription() {
+		return description;
+	}
+
+
+	/**
+	 * Sets the entity description. Corresponds to the {@code description}
 	 * metadata field.
 	 *
-	 * @return The contacts, such as names, e-mail addresses and phone
-	 *         numbers, {@code null} if not specified.
+	 * @param description The description of the entity, {@code null} if
+	 *                    not specified.
 	 */
-	public List<String> getContacts() {
-		return contacts;
+	public void setDescription(final String description) {
+		this.description = description;
 	}
 	
 	
+	@Override
+	public List<String> getKeywords() {
+		return keywords != null ? Collections.unmodifiableList(keywords) : null;
+	}
+	
+	
+	/**
+	 * Sets the entity keywords. Corresponds to the {@code keywords}
+	 * metadata field.
+	 *
+	 * @param keywords The keywords, such as tags, categories and labels,
+	 * 	           {@code null} if not specified.
+	 */
+	public void setKeywords(final List<String> keywords) {
+		CollectionUtils.ensureNonNullItems(keywords);
+		this.keywords = keywords;
+	}
+
+
+	@Override
+	public List<String> getContacts() {
+		return contacts != null ? Collections.unmodifiableList(contacts) : null;
+	}
+
+
 	/**
 	 * Sets the entity contacts. Corresponds to the {@code contacts}
 	 * metadata field.
@@ -379,24 +443,20 @@ public class FederationEntityMetadata {
 	 *                 phone numbers, {@code null} if not specified.
 	 */
 	public void setContacts(final List<String> contacts) {
+		CollectionUtils.ensureNonNullItems(contacts);
 		this.contacts = contacts;
 	}
 	
 	
-	/**
-	 * Gets the logo URI. Corresponds to the {@code logo_uri} metadata
-	 * field.
-	 *
-	 * @return The logo URI, {@code null} if not specified.
-	 */
+	@Override
 	public URI getLogoURI() {
 		return logoURI;
 	}
 	
 	
 	/**
-	 * Sets the logo URI. Corresponds to the {@code logo_uri} metadata
-	 * field.
+	 * Sets the entity logo URI. Corresponds to the {@code logo_uri}
+	 * metadata field.
 	 *
 	 * @param logoURI The logo URI, {@code null} if not specified.
 	 */
@@ -405,70 +465,68 @@ public class FederationEntityMetadata {
 	}
 	
 	
-	/**
-	 * Gets the conditions and policies documentation URI. Corresponds to
-	 * the {@code policy_uri} metadata field.
-	 *
-	 * @return The policy URI, {@code null} if not specified.
-	 */
-	public URI getPolicyURI() {
-		return policyURI;
+	@Override
+	public URI getInformationURI() {
+		return informationURI;
 	}
 	
 	
 	/**
-	 * Sets the conditions and policies documentation URI. Corresponds to
-	 * the {@code policy_uri} metadata field.
+	 * Sets the entity information URI. Corresponds to the
+	 * {@code information_uri} metadata field.
 	 *
-	 * @param policyURI The policy URI, {@code null} if not specified.
+	 * @param informationURI The additional information URI, {@code null}
+	 *                       if not specified.
+	 */
+	public void setInformationURI(final URI informationURI) {
+		this.informationURI = informationURI;
+	}
+
+
+	@Override
+	public URI getPolicyURI() {
+		return policyURI;
+	}
+
+
+	/**
+	 * Sets the entity policy URI. Corresponds to the {@code policy_uri}
+	 * metadata field.
+	 *
+	 * @param policyURI The conditions and policies documentation URI,
+	 *                  {@code null} if not specified.
 	 */
 	public void setPolicyURI(final URI policyURI) {
 		this.policyURI = policyURI;
 	}
 	
 	
-	/**
-	 * Gets the homepage URI. Corresponds to the {@code homepage_uri}
-	 * metadata field.
-	 *
-	 * @return The homepage URI, {@code null} if not specified.
-	 */
-	public URI getHomepageURI() {
-		return homepageURI;
+	@Override
+	public URI getOrganizationURI() {
+		return organisationURI;
 	}
 	
 	
 	/**
-	 * Sets the homepage URI. Corresponds to the {@code homepage_uri}
-	 * metadata field.
+	 * Sets the organisation URI. Corresponds to the
+	 * {@code organisation_uri} metadata field.
 	 *
-	 * @param homepageURI The homepage URI, {@code null} if not specified.
+	 * @param organizationURI The organisation web page URI, {@code null}
+	 *                        if not specified.
 	 */
-	public void setHomepageURI(final URI homepageURI) {
-		this.homepageURI = homepageURI;
+	public void setOrganizationURI(final URI organizationURI) {
+		this.organisationURI = organizationURI;
 	}
 
 
-	/**
-	 * Gets the specified custom metadata field.
-	 *
-	 * @param name The field name. Must not be {@code null}.
-	 *
-	 * @return The field value, typically serialisable to a JSON entity,
-	 *         {@code null} if none.
-	 */
+	@Override
 	public Object getCustomField(final String name) {
 
 		return customFields.get(name);
 	}
 
 
-	/**
-	 * Gets the custom metadata fields.
-	 *
-	 * @return The custom metadata fields, as a JSON object, empty object
-	 *         if none.
-	 */
+	@Override
 	public JSONObject getCustomFields() {
 
 		return customFields;
@@ -502,51 +560,46 @@ public class FederationEntityMetadata {
 	}
 	
 	
-	/**
-	 * Returns a JSON object representation of this federation entity
-	 * metadata.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * {
-	 *   "federation_fetch_endpoint"             : "https://example.com/federation_fetch",
-	 *   "federation_list_endpoint"              : "https://example.com/federation_list",
-	 *   "federation_trust_mark_status_endpoint" : "https://example.com/federation_status",
-	 *   "organization_name"                     : "The Example Corporation",
-	 *   "homepage_uri"                          : "https://www.example.com"
-	 * }
-	 * </pre>
-	 *
-	 * @return The JSON object.
-	 */
+	@Override
 	public JSONObject toJSONObject() {
 		
 		JSONObject o = new JSONObject(customFields);
 
-		if (getFederationFetchEndpointURI() != null) {
-			o.put("federation_fetch_endpoint", getFederationFetchEndpointURI().toString());
+		if (getFetchEndpointURI() != null) {
+			o.put("federation_fetch_endpoint", getFetchEndpointURI().toString());
 		}
-		if (getFederationResolveEndpointURI() != null) {
-			o.put("federation_resolve_endpoint", getFederationResolveEndpointURI().toString());
+		if (getListEndpointURI() != null) {
+			o.put("federation_list_endpoint", getListEndpointURI().toString());
 		}
-		if (getFederationListEndpointURI() != null) {
-			o.put("federation_list_endpoint", getFederationListEndpointURI().toString());
+		if (getResolveEndpointURI() != null) {
+			o.put("federation_resolve_endpoint", getResolveEndpointURI().toString());
 		}
-		if (getFederationTrustMarkStatusEndpointURI() != null) {
-			o.put("federation_trust_mark_status_endpoint", getFederationTrustMarkStatusEndpointURI().toString());
+		if (getTrustMarkStatusEndpointURI() != null) {
+			o.put("federation_trust_mark_status_endpoint", getTrustMarkStatusEndpointURI().toString());
 		}
-		if (getFederationTrustMarkListEndpointURI() != null) {
-			o.put("federation_trust_mark_list_endpoint", getFederationTrustMarkListEndpointURI().toString());
+		if (getTrustMarkListEndpointURI() != null) {
+			o.put("federation_trust_mark_list_endpoint", getTrustMarkListEndpointURI().toString());
 		}
-		if (getFederationTrustMarkEndpointURI() != null) {
-			o.put("federation_trust_mark_endpoint", getFederationTrustMarkEndpointURI().toString());
+		if (getTrustMarkEndpointURI() != null) {
+			o.put("federation_trust_mark_endpoint", getTrustMarkEndpointURI().toString());
 		}
-		if (getFederationHistoricalKeysEndpointURI() != null) {
-			o.put("federation_historical_keys_endpoint", getFederationHistoricalKeysEndpointURI().toString());
+		if (getHistoricalKeysEndpointURI() != null) {
+			o.put("federation_historical_keys_endpoint", getHistoricalKeysEndpointURI().toString());
+		}
+		if (getAuthJWSAlgs() != null) {
+			o.put("endpoint_auth_signing_alg_values_supported", JOSEUtils.toStringList(getAuthJWSAlgs()));
 		}
 		if (getOrganizationName() != null) {
 			o.put("organization_name", getOrganizationName());
+		}
+		if (getDisplayName() != null) {
+			o.put("display_name", getDisplayName());
+		}
+		if (getDescription() != null) {
+			o.put("description", getDescription());
+		}
+		if (getKeywords() != null) {
+			o.put("keywords", getKeywords());
 		}
 		if (getContacts() != null) {
 			o.put("contacts", getContacts());
@@ -557,8 +610,11 @@ public class FederationEntityMetadata {
 		if (getPolicyURI() != null) {
 			o.put("policy_uri", getPolicyURI().toString());
 		}
-		if (getHomepageURI() != null) {
-			o.put("homepage_uri", getHomepageURI().toString());
+		if (getInformationURI() != null) {
+			o.put("information_uri", getInformationURI().toString());
+		}
+		if (getOrganizationURI() != null) {
+			o.put("organization_uri", getOrganizationURI().toString());
 		}
 		return o;
 	}
@@ -574,18 +630,6 @@ public class FederationEntityMetadata {
 	 * Parses a federation entity metadata from the specified a JSON
 	 * object.
 	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * {
-	 *   "federation_fetch_endpoint"             : "https://example.com/federation_fetch",
-	 *   "federation_list_endpoint"              : "https://example.com/federation_list",
-	 *   "federation_trust_mark_status_endpoint" : "https://example.com/federation_status",
-	 *   "organization_name"                     : "The Example Corporation",
-	 *   "homepage_uri"                          : "https://www.example.com"
-	 * }
-	 * </pre>
-	 *
 	 * @param jsonObject The JSON object. Must not be {@code null}.
 	 *
 	 * @return The federation entity metadata.
@@ -596,23 +640,33 @@ public class FederationEntityMetadata {
 		throws ParseException {
 		
 		FederationEntityMetadata metadata = new FederationEntityMetadata();
-		metadata.setFederationFetchEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_fetch_endpoint", null));
-		metadata.setFederationResolveEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_resolve_endpoint", null));
-		metadata.setFederationListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_list_endpoint", null));
-		metadata.setFederationTrustMarkStatusEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_status_endpoint", null));
-		metadata.setFederationTrustMarkListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_list_endpoint", null));
-		metadata.setFederationTrustMarkEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_endpoint", null));
-		metadata.setFederationHistoricalKeysEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_historical_keys_endpoint", null));
-		metadata.setOrganizationName(JSONObjectUtils.getString(jsonObject, "organization_name", null));
-		metadata.setContacts(JSONObjectUtils.getStringList(jsonObject, "contacts", null));
-		metadata.setLogoURI(JSONObjectUtils.getURI(jsonObject, "logo_uri", null));
-		metadata.setPolicyURI(JSONObjectUtils.getURI(jsonObject, "policy_uri", null));
-		metadata.setHomepageURI(JSONObjectUtils.getURI(jsonObject, "homepage_uri", null));
 
-		for (Map.Entry<String, Object> en: jsonObject.entrySet()) {
-			if (! getRegisteredParameterNames().contains(en.getKey())) {
-				metadata.setCustomField(en.getKey(), en.getValue());
+		try {
+			metadata.setFetchEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_fetch_endpoint", null));
+			metadata.setListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_list_endpoint", null));
+			metadata.setResolveEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_resolve_endpoint", null));
+			metadata.setTrustMarkStatusEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_status_endpoint", null));
+			metadata.setTrustMarkListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_list_endpoint", null));
+			metadata.setTrustMarkEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_endpoint", null));
+			metadata.setHistoricalKeysEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_historical_keys_endpoint", null));
+			metadata.setAuthJWSAlgs(JSONObjectUtils.getJWSAlgList(jsonObject, "endpoint_auth_signing_alg_values_supported", null));
+			metadata.setOrganizationName(JSONObjectUtils.getString(jsonObject, "organization_name", null));
+			metadata.setDisplayName(JSONObjectUtils.getString(jsonObject, "display_name", null));
+			metadata.setDescription(JSONObjectUtils.getString(jsonObject, "description", null));
+			metadata.setKeywords(JSONObjectUtils.getStringList(jsonObject, "keywords", null));
+			metadata.setContacts(JSONObjectUtils.getStringList(jsonObject, "contacts", null));
+			metadata.setLogoURI(JSONObjectUtils.getURI(jsonObject, "logo_uri", null));
+			metadata.setPolicyURI(JSONObjectUtils.getURI(jsonObject, "policy_uri", null));
+			metadata.setInformationURI(JSONObjectUtils.getURI(jsonObject, "information_uri", null));
+			metadata.setOrganizationURI(JSONObjectUtils.getURI(jsonObject, "organization_uri", null));
+
+			for (Map.Entry<String, Object> en : jsonObject.entrySet()) {
+				if (!getRegisteredParameterNames().contains(en.getKey())) {
+					metadata.setCustomField(en.getKey(), en.getValue());
+				}
 			}
+		} catch (Exception e) {
+			throw new ParseException("Invalid federation entity metadata: " + e.getMessage(), e);
 		}
 
 		return metadata;
@@ -622,18 +676,6 @@ public class FederationEntityMetadata {
 	/**
 	 * Parses a federation entity metadata from the specified JSON object
 	 * string.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * {
-	 *   "federation_fetch_endpoint"             : "https://example.com/federation_fetch",
-	 *   "federation_list_endpoint"              : "https://example.com/federation_list",
-	 *   "federation_trust_mark_status_endpoint" : "https://example.com/federation_status",
-	 *   "organization_name"                     : "The Example Corporation",
-	 *   "homepage_uri"                          : "https://www.example.com"
-	 * }
-	 * </pre>
 	 *
 	 * @param json The JSON object string. Must not be {@code null}.
 	 *
