@@ -18,13 +18,6 @@
 package com.nimbusds.oauth2.sdk.as;
 
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
-
-import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -39,9 +32,15 @@ import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
 import com.nimbusds.oauth2.sdk.client.ClientType;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod;
+import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.openid.connect.sdk.Prompt;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.EndpointName;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -69,7 +68,7 @@ import com.nimbusds.openid.connect.sdk.op.EndpointName;
  *     <li>OAuth 2.0 Incremental Authorization
  *         (draft-ietf-oauth-incremental-authz)
  *     <li>Initiating User Registration via OpenID Connect 1.0
- *     <li>OpenID Connect Federation 1.0
+ *     <li>OpenID Federation 1.0
  * </ul>
  */
 public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizationServerEndpointMetadata {

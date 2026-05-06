@@ -44,7 +44,7 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgorithm;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimType;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import net.minidev.json.JSONObject;
 
 import java.io.IOException;
@@ -66,7 +66,7 @@ import java.util.*;
  *     <li>OpenID Connect Back-Channel Logout 1.0
  *     <li>OpenID Connect Native SSO for Mobile Apps 1.0
  *     <li>OpenID Connect for Identity Assurance 1.0
- *     <li>OpenID Connect Federation 1.0
+ *     <li>OpenID Federation 1.0
  *     <li>Initiating User Registration via OpenID Connect 1.0
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound

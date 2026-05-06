@@ -44,7 +44,7 @@ import com.nimbusds.oauth2.sdk.id.SoftwareVersion;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 import org.apache.commons.math3.util.Combinations;

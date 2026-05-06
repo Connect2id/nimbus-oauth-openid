@@ -45,7 +45,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgorithm;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.id.SectorID;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;

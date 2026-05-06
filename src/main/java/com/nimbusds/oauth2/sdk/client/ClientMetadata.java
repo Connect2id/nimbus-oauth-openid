@@ -37,7 +37,7 @@ import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 
@@ -77,7 +77,7 @@ import java.util.*;
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  *     <li>OpenID Connect Client Initiated Backchannel Authentication Flow -
  * 	   Core 1.0
- *     <li>OpenID Connect Federation 1.0
+ *     <li>OpenID Federation 1.0
  * </ul>
  */
 public class ClientMetadata {
