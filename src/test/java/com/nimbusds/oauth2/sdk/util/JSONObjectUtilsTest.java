@@ -31,6 +31,7 @@ import net.minidev.json.parser.JSONParser;
 import org.junit.Assert;
 
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.OctetSequenceKey;
 import com.nimbusds.jose.jwk.gen.OctetSequenceKeyGenerator;
@@ -826,6 +827,145 @@ public class JSONObjectUtilsTest extends TestCase {
 			fail();
 		} catch (ParseException e) {
 			assertEquals("JSON object member with key key has negative value", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWSAlgList()
+		throws Exception {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RS256");
+		algArray.add("ES256");
+		o.put("algs", algArray);
+
+		List<JWSAlgorithm> algList = JSONObjectUtils.getJWSAlgList(o, "algs");
+
+		assertEquals(JWSAlgorithm.RS256, algList.get(0));
+		assertEquals(JWSAlgorithm.ES256, algList.get(1));
+		assertEquals(2, algList.size());
+	}
+
+
+	public void testGetJWSAlgList_defaultValue_missing()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		assertNull(JSONObjectUtils.getJWSAlgList(o, "algs", null));
+
+		List<JWSAlgorithm> def = Collections.emptyList();
+		assertEquals(def, JSONObjectUtils.getJWSAlgList(o, "algs", def));
+	}
+
+
+	public void testGetJWSAlgList_defaultValue_null()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("algs", null);
+
+		List<JWSAlgorithm> def = Collections.emptyList();
+		assertEquals(def, JSONObjectUtils.getJWSAlgList(o, "algs", def));
+	}
+
+
+	public void testGetJWSAlgList_defaultValue_valid()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RS256");
+		algArray.add("ES256");
+		o.put("algs", algArray);
+
+		List<JWSAlgorithm> def = Collections.emptyList();
+		List<JWSAlgorithm> algList = JSONObjectUtils.getJWSAlgList(o, "algs", def);
+
+		assertEquals(JWSAlgorithm.RS256, algList.get(0));
+		assertEquals(JWSAlgorithm.ES256, algList.get(1));
+		assertEquals(2, algList.size());
+	}
+
+
+	public void testGetJWSAlgList_invalidType() {
+
+		JSONObject o = new JSONObject();
+		o.put("algs", 1);
+
+		try {
+			JSONObjectUtils.getJWSAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Unexpected type of JSON object member with key algs", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWSAlgList_jsonArrayWithNonStringElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RS256");
+		algArray.add(123);
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWSAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs is not an array of strings", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWSAlgList_jsonArrayWithNullElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RS256");
+		algArray.add(null);
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWSAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWSAlgList_jsonArrayWithEmptyElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RS256");
+		algArray.add("");
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWSAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWSAlgList_jsonArrayWithBlankElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RS256");
+		algArray.add(" ");
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWSAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
 		}
 	}
 }

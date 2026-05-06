@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -847,6 +848,55 @@ public final class JSONObjectUtils {
 			return getStringList(o, key);
 		}
 		
+		return def;
+	}
+
+
+	/**
+	 * Gets a JWS algorithm list member of a JSON object.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        contains null or illegal JWS algorithm names.
+	 */
+	public static List<JWSAlgorithm> getJWSAlgList(final JSONObject o, final String key)
+		throws ParseException {
+
+		List<JWSAlgorithm> algList = new ArrayList<>();
+		for (String s: getStringList(o, key)) {
+			if (StringUtils.isBlank(s)) {
+				throw new ParseException("JSON object member with key " + key + " contains null or blank elements");
+			}
+			algList.add(JWSAlgorithm.parse(s));
+		}
+		return algList;
+	}
+
+
+	/**
+	 * Gets a JWS algorithm list member of a JSON object.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 * @param def The default value to return if the key is not present or
+	 *            the value is {@code null}. May be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        contains null or illegal JWS algorithm names.
+	 */
+	public static List<JWSAlgorithm> getJWSAlgList(final JSONObject o, final String key, final List<JWSAlgorithm> def)
+		throws ParseException {
+
+		if (o.get(key) != null) {
+			return getJWSAlgList(o, key);
+		}
+
 		return def;
 	}
 
