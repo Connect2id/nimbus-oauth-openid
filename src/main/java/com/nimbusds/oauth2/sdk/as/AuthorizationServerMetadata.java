@@ -1268,7 +1268,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	
 	
 	/**
-	 * Sets the JWK set (OpenID Connect Federation 1.0). Corresponds to the
+	 * Sets the JWK set (OpenID Federation 1.0). Corresponds to the
 	 * {@code jwks} metadata field.
 	 *
 	 * @param jwkSet The JWK set, {@code null} if not specified.
@@ -1285,8 +1285,8 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	
 	
 	/**
-	 * Sets the signed JWK set URI (OpenID Connect Federation 1.0).
-	 * Corresponds to the {@code signed_jwks_uri} metadata field.
+	 * Sets the signed JWK set URI (OpenID Federation 1.0). Corresponds to
+	 * the {@code signed_jwks_uri} metadata field.
 	 *
 	 * @param signedJWKSetURI The signed JWK set URI, {@code null} if not
 	 *                        specified.
@@ -1322,8 +1322,8 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	
 	/**
 	 * Sets the supported request authentication methods for automatic
-	 * OpenID Connect Federation 1.0 client registration. Corresponds to
-	 * the {@code request_authentication_methods_supported} field.
+	 * OpenID Federation 1.0 client registration. Corresponds to the
+	 * {@code request_authentication_methods_supported} field.
 	 *
 	 * @param methods The supported request authentication methods for
 	 *                automatic federation client registration,
@@ -1342,12 +1342,11 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	
 	/**
 	 * Sets the supported JWS algorithms for authenticating automatic
-	 * OpenID Connect Federation 1.0 client registration requests.
-	 * Corresponds to the
-	 * {@code request_authentication_signing_alg_values_supported}.
+	 * OpenID Federation 1.0 client registration requests. Corresponds to
+	 * the {@code request_authentication_signing_alg_values_supported}.
 	 *
-	 * @param jwsAlgs The supported JWS algorithms, {@code null} if
-	 *                       not specified.
+	 * @param jwsAlgs The supported JWS algorithms, {@code null} if not
+	 *                specified.
 	 */
 	public void setClientRegistrationAuthnJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
 		clientRegistrationAuthJWSAlgs = jwsAlgs;

@@ -482,14 +482,11 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported prompt types, {@code null} if not specified.
 	 */
 	List<Prompt.Type> getPromptTypes();
-	
-	
-	
-	
-	
+
+
 	/**
-	 * Gets the organisation name (OpenID Connect Federation 1.0).
-	 * Corresponds to the {@code organization_name} metadata field.
+	 * Gets the organisation name (OpenID Federation 1.0). Corresponds to
+	 * the {@code organization_name} metadata field.
 	 *
 	 * @return The organisation name, {@code null} if not specified.
 	 */
@@ -497,7 +494,7 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	
 	
 	/**
-	 * Gets the JWK set (OpenID Connect Federation 1.0). Corresponds to the
+	 * Gets the JWK set (OpenID Federation 1.0). Corresponds to the
 	 * {@code jwks} metadata field.
 	 *
 	 * @return The JWK set, {@code null} if not specified.
@@ -506,8 +503,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	
 	
 	/**
-	 * Gets the signed JWK set URI (OpenID Connect Federation 1.0).
-	 * Corresponds to the {@code signed_jwks_uri} metadata field.
+	 * Gets the signed JWK set URI (OpenID Federation 1.0). Corresponds to
+	 * the {@code signed_jwks_uri} metadata field.
 	 *
 	 * @return The signed JWK set URI, {@code null} if not specified.
 	 */
@@ -515,9 +512,9 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	
 	
 	/**
-	 * Gets the supported OpenID Connect Federation 1.0 client registration
-	 * types. Corresponds to the
-	 * {@code client_registration_types_supported} metadata field.
+	 * Gets the supported OpenID Connect 1.0 client registration types.
+	 * Corresponds to the {@code client_registration_types_supported}
+	 * metadata field.
 	 *
 	 * @return The supported client registration types, {@code null} if not
 	 * specified.
@@ -527,8 +524,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	
 	/**
 	 * Gets the supported request authentication methods for automatic
-	 * OpenID Connect Federation 1.0 client registration. Corresponds to
-	 * the {@code request_authentication_methods_supported} field.
+	 * OpenID Federation 1.0 client registration. Corresponds to the
+	 * {@code request_authentication_methods_supported} field.
 	 *
 	 * @return The supported request authentication methods for automatic
 	 * federation client registration, {@code null} if not specified.
@@ -538,9 +535,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	
 	/**
 	 * Gets the supported JWS algorithms for authenticating automatic
-	 * OpenID Connect Federation 1.0 client registration requests.
-	 * Corresponds to the
-	 * {@code request_authentication_signing_alg_values_supported}.
+	 * OpenID Federation 1.0 client registration requests. Corresponds to
+	 * the {@code request_authentication_signing_alg_values_supported}.
 	 *
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
