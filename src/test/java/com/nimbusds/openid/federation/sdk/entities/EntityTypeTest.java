@@ -19,16 +19,16 @@ package com.nimbusds.openid.federation.sdk.entities;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import junit.framework.TestCase;
+import org.junit.Test;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.*;
 
 
-public class EntityTypeTest extends TestCase {
-	
-	
-	public void testConstants() {
+public class EntityTypeTest {
+
+
+        @Test
+        public void testConstants() {
 
 		assertEquals("federation_entity", EntityType.FEDERATION_ENTITY.getValue());
 		assertEquals("openid_relying_party", EntityType.OPENID_RELYING_PARTY.getValue());
@@ -37,27 +37,31 @@ public class EntityTypeTest extends TestCase {
 		assertEquals("oauth_client", EntityType.OAUTH_CLIENT.getValue());
 		assertEquals("oauth_resource", EntityType.OAUTH_RESOURCE.getValue());
 	}
-	
-	public void testConstructor() throws ParseException {
+
+        @Test
+        public void testConstructor() throws ParseException {
 		
 		EntityType type = new EntityType("some-value");
 		assertEquals("some-value", type.getValue());
 		
-		assertEquals(type, new EntityType("some-value"));
-		assertEquals(type.hashCode(), new EntityType("some-value").hashCode());
+		assertEquals(new EntityType("some-value"), type);
+		assertEquals(new EntityType("some-value").hashCode(), type.hashCode());
 
-		assertEquals(type, EntityType.parse(type.getValue()));
+		assertEquals(EntityType.parse(type.getValue()), type);
+		assertEquals(EntityType.parse(type.getValue()).hashCode(), type.hashCode());
 	}
-	
-	
-	public void testInequality() {
+
+
+        @Test
+        public void testInequality() {
 		
 		assertNotEquals(new EntityType("a"), new EntityType("b"));
 		assertNotEquals(new EntityType("a").hashCode(), new EntityType("b").hashCode());
 	}
 
 
-	public void testParse() throws ParseException {
+        @Test
+        public void testParse() throws ParseException {
 
 		assertEquals(EntityType.FEDERATION_ENTITY, EntityType.parse(EntityType.FEDERATION_ENTITY.getValue()));
 		assertEquals(EntityType.OPENID_RELYING_PARTY, EntityType.parse(EntityType.OPENID_RELYING_PARTY.getValue()));
@@ -69,7 +73,8 @@ public class EntityTypeTest extends TestCase {
 	}
 
 
-	public void testConstructFromEmptyString() {
+        @Test
+        public void testConstructFromEmptyString() {
 
 		try {
 			new EntityType("");
@@ -80,7 +85,8 @@ public class EntityTypeTest extends TestCase {
 	}
 
 
-	public void testParseFromEmptyString() {
+        @Test
+        public void testParseFromEmptyString() {
 
 		try {
 			EntityType.parse("");
@@ -91,7 +97,8 @@ public class EntityTypeTest extends TestCase {
 	}
 
 
-	public void testConstructFromNullString() {
+        @Test
+        public void testConstructFromNullString() {
 
 		try {
 			new EntityType(null);
@@ -102,7 +109,8 @@ public class EntityTypeTest extends TestCase {
 	}
 
 
-	public void testParseFromNullString() {
+        @Test
+        public void testParseFromNullString() {
 
 		try {
 			EntityType.parse(null);
