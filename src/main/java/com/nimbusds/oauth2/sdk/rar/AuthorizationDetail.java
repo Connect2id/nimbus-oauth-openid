@@ -459,7 +459,7 @@ public class AuthorizationDetail {
          *
          * @param jsonObjects The JSON objects list. Must not be {@code null}.
          *
-         * @return The authorisation details, as unmodifiable list.
+         * @return The authorisation details, as an unmodifiable list.
          *
          * @throws ParseException If parsing failed.
          */
@@ -490,7 +490,7 @@ public class AuthorizationDetail {
          *
          * @param json The JSON string. Must not be {@code null}.
          *
-         * @return The authorisation details, as unmodifiable list.
+         * @return The authorisation details, as an unmodifiable list.
          *
          * @throws ParseException If parsing failed.
          */
