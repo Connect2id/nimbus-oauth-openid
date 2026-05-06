@@ -15,6 +15,6 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * OpenID Connect Federation 1.0 entity classes.
+ * OpenID Federation 1.0 entity classes.
  */
 package com.nimbusds.openid.federation.sdk.entities;

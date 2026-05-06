@@ -16,6 +16,6 @@
  */
 
 /**
- * OpenID Connect Federation 1.0 trust chains and resolution.
+ * OpenID Federation 1.0 trust chains and resolution.
  */
 package com.nimbusds.openid.federation.sdk.trust;
