@@ -2708,3 +2708,7 @@ version 11.36 (2026-03-28)
 version 11.37 (2026-03-29)
     * Adds "require_signed_request_object" OAuth 2.0 authorisation server
       metadata parameter support (RFC 9101).
+
+version 11.37.1 (2026-05-06)
+    * Updates to Nimbus JOSE+JWT 10.9.
+    * Updates to BouncyCastle 1.84.
