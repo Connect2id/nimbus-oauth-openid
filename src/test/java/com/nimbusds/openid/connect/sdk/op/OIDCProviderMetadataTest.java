@@ -96,6 +96,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("request_parameter_supported"));
 		assertTrue(paramNames.contains("request_uri_parameter_supported"));
 		assertTrue(paramNames.contains("require_request_uri_registration"));
+		assertTrue(paramNames.contains("require_signed_request_object"));
 		assertTrue(paramNames.contains("authorization_response_iss_parameter_supported"));
 		assertTrue(paramNames.contains("op_policy_uri"));
 		assertTrue(paramNames.contains("op_tos_uri"));
@@ -111,6 +112,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("frontchannel_logout_session_supported"));
 		assertTrue(paramNames.contains("backchannel_logout_supported"));
 		assertTrue(paramNames.contains("backchannel_logout_session_supported"));
+		assertTrue(paramNames.contains("native_sso_supported"));
 		assertTrue(paramNames.contains("mtls_endpoint_aliases"));
 		assertTrue(paramNames.contains("tls_client_certificate_bound_access_tokens"));
 		assertTrue(paramNames.contains("dpop_signing_alg_values_supported"));
@@ -141,7 +143,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("request_authentication_signing_alg_values_supported"));
 		assertTrue(paramNames.contains("federation_registration_endpoint"));
 		assertTrue(paramNames.contains("prompt_values_supported"));
-		assertEquals(86, paramNames.size());
+		assertEquals(88, paramNames.size());
 	}
 
 
@@ -577,6 +579,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 		meta.setSupportsRequestURIParam(true);
 		assertTrue(meta.supportsRequestURIParam());
+
+		meta.setRequiresSignedRequestObject(true);
+		assertTrue(meta.requiresSignedRequestObject());
 		
 		meta.setBackChannelAuthenticationEndpointURI(new URI("https://c2id.com/ciba"));
 		assertEquals("https://c2id.com/ciba", meta.getBackChannelAuthenticationEndpointURI().toString());
@@ -615,6 +620,10 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertFalse(meta.supportsBackChannelLogoutSession());
 		meta.setSupportsBackChannelLogoutSession(true);
 		assertTrue(meta.supportsBackChannelLogoutSession());
+
+		assertFalse(meta.supportsNativeSSO());
+		meta.setSupportsNativeSSO(true);
+		assertTrue(meta.supportsNativeSSO());
 		
 		assertNull(meta.getPromptTypes());
 		meta.setPromptTypes(Arrays.asList(Prompt.Type.LOGIN, Prompt.Type.CREATE));
@@ -774,10 +783,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(meta.supportsClaimsParam());
 
 		assertTrue(meta.supportsRequestParam());
-
 		assertTrue(meta.supportsRequestURIParam());
-
 		assertTrue(meta.requiresRequestURIRegistration());
+		assertTrue(meta.requiresSignedRequestObject());
 		
 		assertTrue(meta.supportsAuthorizationResponseIssuerParam());
 		
@@ -785,6 +793,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(meta.supportsFrontChannelLogoutSession());
 		assertTrue(meta.supportsBackChannelLogout());
 		assertTrue(meta.supportsBackChannelLogoutSession());
+
+		assertTrue(meta.supportsNativeSSO());
 		
 		assertEquals(Arrays.asList(Prompt.Type.LOGIN, Prompt.Type.CREATE), meta.getPromptTypes());
 		
@@ -954,6 +964,52 @@ public class OIDCProviderMetadataTest extends TestCase {
 		jsonObject.remove("request_uri_parameter_supported");
 		op = OIDCProviderMetadata.parse(jsonObject);
 		assertTrue(op.supportsRequestURIParam());
+	}
+
+
+	public void testRequireSignedRequestObject_defaultFalse()
+		throws ParseException {
+
+		OIDCProviderMetadata op = new OIDCProviderMetadata(
+			new Issuer("https://c2id.com"),
+			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
+			URI.create("https://c2id.com/jwks.json"));
+
+		assertFalse(op.requiresSignedRequestObject());
+
+		op.applyDefaults();
+		assertFalse(op.requiresSignedRequestObject());
+
+		JSONObject jsonObject = op.toJSONObject();
+		assertFalse(jsonObject.containsKey("require_signed_request_object"));
+
+		op = OIDCProviderMetadata.parse(jsonObject);
+		assertFalse(op.requiresSignedRequestObject());
+	}
+
+
+	public void testRequireSignedRequestObject_parseIllegal() {
+
+		OIDCProviderMetadata op = new OIDCProviderMetadata(
+			new Issuer("https://c2id.com"),
+			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
+			URI.create("https://c2id.com/jwks.json"));
+
+		assertFalse(op.requiresSignedRequestObject());
+
+		op.applyDefaults();
+		assertFalse(op.requiresSignedRequestObject());
+
+		JSONObject jsonObject = op.toJSONObject();
+
+		jsonObject.put("require_signed_request_object", "xxx");
+
+		try {
+			OIDCProviderMetadata.parse(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Unexpected type of JSON object member with key require_signed_request_object", e.getMessage());
+		}
 	}
 
 
@@ -1251,6 +1307,37 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertFalse(meta.supportsFrontChannelLogoutSession());
 		assertTrue(meta.supportsBackChannelLogout());
 		assertTrue(meta.supportsBackChannelLogoutSession());
+	}
+
+
+	public void testNativeSSO()
+		throws ParseException {
+
+		OIDCProviderMetadata meta = new OIDCProviderMetadata(
+			new Issuer("https://c2id.com"),
+			Collections.singletonList(SubjectType.PUBLIC),
+			URI.create("https://c2id.com/jwks.json"));
+
+		meta.applyDefaults();
+
+		assertFalse(meta.supportsNativeSSO());
+
+		JSONObject out = meta.toJSONObject();
+		assertFalse(out.containsKey("native_sso_supported"));
+
+		meta = OIDCProviderMetadata.parse(out.toJSONString());
+
+		assertFalse(meta.supportsNativeSSO());
+
+		meta.setSupportsNativeSSO(true);
+		assertTrue(meta.supportsNativeSSO());
+
+		out = meta.toJSONObject();
+		assertTrue(JSONObjectUtils.getBoolean(out, "native_sso_supported"));
+
+		meta = OIDCProviderMetadata.parse(out.toJSONString());
+
+		assertTrue(meta.supportsNativeSSO());
 	}
 	
 	
@@ -2074,6 +2161,38 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertEquals(signedJWKSetURI, meta.getSignedJWKSetURI());
 		assertNull(meta.getJWKSet());
 	}
+
+
+	public void testFederationConstructor_signedJWKSetURI_noFederationClientRegistrationTypes() throws Exception {
+
+		Issuer issuer = new Issuer("https://c2id.com");
+		URI signedJWKSetURI = URI.create("https://c2id.com/jwks.jwt");
+
+		OIDCProviderMetadata meta = new OIDCProviderMetadata(
+			issuer,
+			Collections.singletonList(SubjectType.PAIRWISE),
+			null,
+			null,
+			signedJWKSetURI,
+			null
+		);
+
+		assertEquals(issuer, meta.getIssuer());
+		assertEquals(Collections.singletonList(SubjectType.PAIRWISE), meta.getSubjectTypes());
+		assertNull(meta.getClientRegistrationTypes());
+		assertNull(meta.getJWKSetURI());
+		assertEquals(signedJWKSetURI, meta.getSignedJWKSetURI());
+		assertNull(meta.getJWKSet());
+
+		meta = OIDCProviderMetadata.parse(meta.toJSONObject().toJSONString());
+
+		assertEquals(issuer, meta.getIssuer());
+		assertEquals(Collections.singletonList(SubjectType.PAIRWISE), meta.getSubjectTypes());
+		assertNull(meta.getClientRegistrationTypes());
+		assertNull(meta.getJWKSetURI());
+		assertEquals(signedJWKSetURI, meta.getSignedJWKSetURI());
+		assertNull(meta.getJWKSet());
+	}
 	
 	
 	public void testFederationConstructor_jwkSet() throws Exception {
@@ -2147,20 +2266,22 @@ public class OIDCProviderMetadataTest extends TestCase {
 		
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
-		
-		try {
-			new OIDCProviderMetadata(
-				issuer,
-				Collections.singletonList(SubjectType.PAIRWISE),
-				null,
-				jwkSetURI,
-				null,
-				null
-			);
-			fail();
-		} catch (NullPointerException e) {
-			// ok
-		}
+
+                OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        null,
+                        jwkSetURI,
+                        null,
+                        null);
+                opMetadata.applyDefaults();
+
+                assertEquals(issuer, opMetadata.getIssuer());
+                assertEquals(Collections.singletonList(SubjectType.PAIRWISE), opMetadata.getSubjectTypes());
+                assertNull(opMetadata.getClientRegistrationTypes());
+                assertEquals(jwkSetURI, opMetadata.getJWKSetURI());
+                assertNull(opMetadata.getSignedJWKSetURI());
+                assertNull(opMetadata.getJWKSet());
 	}
 	
 	
@@ -2168,20 +2289,22 @@ public class OIDCProviderMetadataTest extends TestCase {
 		
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
-		
-		try {
-			new OIDCProviderMetadata(
-				issuer,
-				Collections.singletonList(SubjectType.PAIRWISE),
-				Collections.<ClientRegistrationType>emptyList(),
-				jwkSetURI,
-				null,
-				null
-			);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("At least one federation client registration type must be specified", e.getMessage());
-		}
+
+                OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
+                        issuer,
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        Collections.<ClientRegistrationType>emptyList(),
+                        jwkSetURI,
+                        null,
+                        null);
+                opMetadata.applyDefaults();
+
+                assertEquals(issuer, opMetadata.getIssuer());
+                assertEquals(Collections.singletonList(SubjectType.PAIRWISE), opMetadata.getSubjectTypes());
+                assertTrue(opMetadata.getClientRegistrationTypes().isEmpty());
+                assertEquals(jwkSetURI, opMetadata.getJWKSetURI());
+                assertNull(opMetadata.getSignedJWKSetURI());
+                assertNull(opMetadata.getJWKSet());
 	}
 	
 	
@@ -2200,39 +2323,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 			);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("At least one public JWK must be specified", e.getMessage());
-		}
-	}
-	
-	
-	public void testFederationParse_emptyClientRegTypes() throws JOSEException {
-		
-		Issuer issuer = new Issuer("https://c2id.com");
-		
-		JWKSet jwkSet = new JWKSet(
-			new RSAKeyGenerator(2048)
-				.keyID("1")
-				.generate()
-		);
-		
-		OIDCProviderMetadata meta = new OIDCProviderMetadata(
-			issuer,
-			Collections.singletonList(SubjectType.PAIRWISE),
-			Collections.singletonList(ClientRegistrationType.AUTOMATIC),
-			null,
-			null,
-			jwkSet
-		);
-		
-		JSONObject jsonObject = meta.toJSONObject();
-		
-		jsonObject.put("client_registration_types_supported", new LinkedList<>()); // break
-		
-		try {
-			OIDCProviderMetadata.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("At least one federation client registration type must be specified", e.getMessage());
+			assertEquals("At least one public JWK set must be specified", e.getMessage());
 		}
 	}
 	
@@ -2347,7 +2438,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 			AuthorizationServerMetadata.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Unknown prompt type: xxx", e.getMessage());
+			assertEquals("Unknown prompt type", e.getMessage());
 		}
 	}
 }

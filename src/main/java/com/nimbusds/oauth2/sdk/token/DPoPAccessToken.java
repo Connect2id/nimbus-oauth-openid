@@ -52,11 +52,11 @@ import java.util.Map;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), sections 1.4 and 5.1.
+ *     <li>OAuth 2.0 (RFC 6749)
  *     <li>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer
  *         (DPoP) (RFC 9449)
- *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396), section 7.
- *     <li>OAuth 2.0 Token Exchange (RFC 8693), section 3.
+ *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
+ *     <li>OAuth 2.0 Token Exchange (RFC 8693)
  * </ul>
  */
 @Immutable
@@ -179,12 +179,12 @@ public class DPoPAccessToken extends AccessToken {
 	public static DPoPAccessToken parse(final JSONObject jsonObject)
 		throws ParseException {
 
-		AccessTokenUtils.parseAndEnsureType(jsonObject, AccessTokenType.DPOP);
-		String accessTokenValue = AccessTokenUtils.parseValue(jsonObject);
-		long lifetime = AccessTokenUtils.parseLifetime(jsonObject);
-		Scope scope = AccessTokenUtils.parseScope(jsonObject);
-		List<AuthorizationDetail> authorizationDetails = AccessTokenUtils.parseAuthorizationDetails(jsonObject);
-		TokenTypeURI issuedTokenType = AccessTokenUtils.parseIssuedTokenType(jsonObject);
+		AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.DPOP);
+		String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
+		long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
+		Scope scope = AccessTokenParseUtils.parseScopeFromJSONObject(jsonObject);
+		List<AuthorizationDetail> authorizationDetails = AccessTokenParseUtils.parseAuthorizationDetailsFromJSONObject(jsonObject);
+		TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
 		return new DPoPAccessToken(accessTokenValue, lifetime, scope, authorizationDetails, issuedTokenType);
 	}
 	
@@ -204,36 +204,35 @@ public class DPoPAccessToken extends AccessToken {
 	public static DPoPAccessToken parse(final String header)
 		throws ParseException {
 		
-		return new DPoPAccessToken(AccessTokenUtils.parseValueFromHeader(header, AccessTokenType.DPOP));
+		return new DPoPAccessToken(AccessTokenParseUtils.parseValueFromAuthorizationHeader(header, AccessTokenType.DPOP));
 	}
 	
 	
 	/**
-	 * Parses a query or form parameters map for a bearer access token.
+	 * Parses a query or form parameters map for a DPoP access token.
 	 *
 	 * @param parameters The query parameters. Must not be {@code null}.
 	 *
-	 * @return The bearer access token.
+	 * @return The DPoP access token.
 	 *
-	 * @throws ParseException If a bearer access token wasn't found in the
+	 * @throws ParseException If a DPoP access token wasn't found in the
 	 *                        parameters.
 	 */
 	public static DPoPAccessToken parse(final Map<String,List<String>> parameters)
 		throws ParseException {
 		
-		return new DPoPAccessToken(AccessTokenUtils.parseValueFromQueryParameters(parameters, AccessTokenType.DPOP));
+		return new DPoPAccessToken(AccessTokenParseUtils.parseValueFromQueryParameters(parameters, AccessTokenType.DPOP));
 	}
 	
 	
-	
 	/**
-	 * Parses an HTTP request for a bearer access token.
+	 * Parses an HTTP request for a DPoP access token.
 	 * 
 	 * @param request The HTTP request to parse. Must not be {@code null}.
 	 * 
-	 * @return The bearer access token.
+	 * @return The DPoP access token.
 	 * 
-	 * @throws ParseException If a bearer access token wasn't found in the
+	 * @throws ParseException If a DPoP access token wasn't found in the
 	 *                        HTTP request.
 	 */
 	public static DPoPAccessToken parse(final HTTPRequest request)

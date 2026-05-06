@@ -31,6 +31,7 @@ import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
 import com.nimbusds.oauth2.sdk.client.ClientType;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
+import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -59,6 +60,8 @@ import java.util.*;
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
  *         Access Tokens (RFC 8705)
+ *     <li>The OAuth 2.0 Authorization Framework: JWT-Secured Authorization
+ *         Request (JAR) (RFC 9101)
  *     <li>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer
  *         (DPoP) (RFC 9449)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
@@ -71,9 +74,9 @@ import java.util.*;
  *     <li>OpenID Connect Client Initiated Backchannel Authentication Flow -
  * 	   Core 1.0
  *     <li>OAuth 2.0 Incremental Authorization
- *         (draft-ietf-oauth-incremental-authz-04)
+ *         (draft-ietf-oauth-incremental-authz)
  *     <li>Initiating User Registration via OpenID Connect 1.0
- *     <li>OpenID Connect Federation 1.0 (draft 23).
+ *     <li>OpenID Federation 1.0
  * </ul>
  */
 public class AuthorizationServerMetadata extends AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizationServerMetadata {
@@ -96,6 +99,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		p.add("token_endpoint_auth_signing_alg_values_supported");
 		p.add("request_parameter_supported");
 		p.add("request_uri_parameter_supported");
+		p.add("require_signed_request_object");
 		p.add("require_request_uri_registration");
 		p.add("request_object_signing_alg_values_supported");
 		p.add("request_object_encryption_alg_values_supported");
@@ -259,6 +263,13 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 * not.
 	 */
 	private boolean requestURIParamSupported = false;
+
+
+	/**
+	 * If {@code true} authorisation requests must be protected as a signed
+	 * request object, else not.
+	 */
+	private boolean requireSignedRequestObject = false;
 	
 	
 	/**
@@ -812,8 +823,8 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public boolean requiresRequestURIRegistration() {
 		return requireRequestURIReg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the requirement for the {@code request_uri} parameter
 	 * pre-registration. Corresponds to the
@@ -825,6 +836,27 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 */
 	public void setRequiresRequestURIRegistration(final boolean requireRequestURIReg) {
 		this.requireRequestURIReg = requireRequestURIReg;
+	}
+
+
+	@Override
+	public boolean requiresSignedRequestObject() {
+		return requireSignedRequestObject;
+	}
+
+
+	/**
+	 * Sets the requirement whether authorisation requests must be
+	 * protected as a signed request object. Corresponds to the
+	 * {@code require_signed_request_object} metadata field.
+	 *
+	 * @param requireSignedRequestObject {@code true} if authorisation
+	 *                                   requests must be protected as a
+	 *                                   signed request object, else
+	 *                                   {@code false}.
+	 */
+	public void setRequiresSignedRequestObject(final boolean requireSignedRequestObject) {
+		this.requireSignedRequestObject = requireSignedRequestObject;
 	}
 	
 	
@@ -1593,6 +1625,10 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		if (requireRequestURIReg) {
 			o.put("require_request_uri_registration", true);
 		}
+
+		if (requireSignedRequestObject) {
+			o.put("require_signed_request_object", true);
+		}
 		
 		if (authzResponseIssParameterSupported) {
 			o.put("authorization_response_iss_parameter_supported", true);
@@ -1709,21 +1745,23 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			o.put("prompt_values_supported", stringList);
 		}
 		
-		// OIDC Federation 1.0
+		// OpenID Federation 1.0
 		
 		if (organizationName != null) {
 			o.put("organization_name", organizationName);
+		}
+
+		if (signedJWKSetURI != null) {
+			o.put("signed_jwks_uri", signedJWKSetURI.toString());
+		}
+
+		if (jwkSet != null) {
+			o.put("jwks", JSONObjectUtils.toJSONObject(jwkSet.toPublicJWKSet())); // prevent private keys from leaking
 		}
 		
 		if (CollectionUtils.isNotEmpty(clientRegistrationTypes)) {
 			
 			o.put("client_registration_types_supported", Identifier.toStringList(clientRegistrationTypes));
-			
-			if (jwkSet != null) {
-				o.put("jwks", JSONObjectUtils.toJSONObject(jwkSet.toPublicJWKSet())); // prevent private keys from leaking
-			} else if (signedJWKSetURI != null) {
-				o.put("signed_jwks_uri", signedJWKSetURI.toString());
-			}
 			
 			if (clientRegistrationTypes.contains(ClientRegistrationType.AUTOMATIC) && MapUtils.isNotEmpty(clientRegistrationAuthMethods)) {
 				JSONObject map = new JSONObject();
@@ -1969,6 +2007,18 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 					as.requestObjectJWEEncs.add(EncryptionMethod.parse(v));
 			}
 		}
+
+		if (jsonObject.get("request_parameter_supported") != null)
+			as.requestParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_parameter_supported");
+
+		if (jsonObject.get("request_uri_parameter_supported") != null)
+			as.requestURIParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_uri_parameter_supported");
+
+		if (jsonObject.get("require_request_uri_registration") != null)
+			as.requireRequestURIReg = JSONObjectUtils.getBoolean(jsonObject, "require_request_uri_registration");
+
+		if (jsonObject.get("require_signed_request_object") != null)
+			as.requireSignedRequestObject = JSONObjectUtils.getBoolean(jsonObject, "require_signed_request_object");
 		
 		
 		// Misc
@@ -2015,15 +2065,6 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				throw new ParseException("Illegal op_tos_uri parameter: " + e.getMessage());
 			}
 		}
-		
-		if (jsonObject.get("request_parameter_supported") != null)
-			as.requestParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_parameter_supported");
-		
-		if (jsonObject.get("request_uri_parameter_supported") != null)
-			as.requestURIParamSupported = JSONObjectUtils.getBoolean(jsonObject, "request_uri_parameter_supported");
-		
-		if (jsonObject.get("require_request_uri_registration") != null)
-			as.requireRequestURIReg = JSONObjectUtils.getBoolean(jsonObject, "require_request_uri_registration");
 		
 		if (jsonObject.get("authorization_response_iss_parameter_supported") != null)
 			as.authzResponseIssParameterSupported = JSONObjectUtils.getBoolean(jsonObject, "authorization_response_iss_parameter_supported");
@@ -2158,22 +2199,22 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		}
 		
 		// OIDC Federation 1.0
+                as.signedJWKSetURI = JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri", null);
+
+                if (jsonObject.get("jwks") != null) {
+                        try {
+                                as.jwkSet = JWKSet.parse(JSONObjectUtils.getJSONObject(jsonObject, "jwks"));
+                        } catch (java.text.ParseException e) {
+                                throw new ParseException(e.getMessage(), e);
+                        }
+                }
+
 		if (jsonObject.get("client_registration_types_supported") != null) {
 			
 			as.clientRegistrationTypes = new LinkedList<>();
 			for (String v : JSONObjectUtils.getStringList(jsonObject, "client_registration_types_supported")) {
 				as.clientRegistrationTypes.add(new ClientRegistrationType(v));
 			}
-			
-			if (jsonObject.get("jwks") != null) {
-				try {
-					as.jwkSet = JWKSet.parse(JSONObjectUtils.getJSONObject(jsonObject, "jwks"));
-				} catch (java.text.ParseException e) {
-					throw new ParseException(e.getMessage(), e);
-				}
-			}
-			
-			as.signedJWKSetURI = JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri", null);
 			
 			if (jsonObject.get("request_authentication_methods_supported") != null) {
 				Map<EndpointName, List<ClientAuthenticationMethod>> requestAuthMethods = new HashMap<>();
@@ -2236,15 +2277,15 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	
 	
 	/**
-	 * Resolves OAuth 2.0 authorisation server metadata URL from the
-	 * specified issuer identifier.
+	 * Resolves the OAuth 2.0 authorisation server metadata URL for the
+	 * specified issuer.
 	 *
-	 * @param issuer The issuer identifier. Must represent a valid HTTPS or
-	 *               HTTP URL. Must not be {@code null}.
+	 * @param issuer The issuer. Must represent a valid HTTPS or HTTP URL.
+	 *               Must not be {@code null}.
 	 *
 	 * @return The OAuth 2.0 authorisation server metadata URL.
 	 *
-	 * @throws GeneralException If the issuer identifier is invalid.
+	 * @throws GeneralException If the issuer is invalid.
 	 */
 	public static URL resolveURL(final Issuer issuer)
 		throws GeneralException {
@@ -2254,7 +2295,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			
 			// Validate but don't insist on HTTPS
 			if (issuerURL.getQuery() != null && ! issuerURL.getQuery().trim().isEmpty()) {
-				throw new GeneralException("The issuer identifier must not contain a query component");
+				throw new GeneralException("The issuer must not contain a query component");
 			}
 			
 			if (issuerURL.getPath() != null && issuerURL.getPath().endsWith("/")) {
@@ -2264,39 +2305,62 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			}
 			
 		} catch (MalformedURLException e) {
-			throw new GeneralException("The issuer identifier doesn't represent a valid URL: " + e.getMessage(), e);
+			throw new GeneralException("The issuer is not a valid URL", e);
 		}
 	}
 	
 	
 	/**
-	 * Resolves OAuth 2.0 authorisation server metadata from the specified
-	 * issuer identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/oauth-authorization-server}.
 	 *
-	 * @param issuer The issuer identifier. Must represent a valid HTTPS or
-	 *               HTTP URL. Must not be {@code null}.
+	 * @param issuer The issuer. Must represent a valid HTTPS or HTTP URL.
+	 *               Must not be {@code null}.
 	 *
 	 * @return The OAuth 2.0 authorisation server metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
-	 * @throws IOException      On a HTTP exception.
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
 	 */
 	public static AuthorizationServerMetadata resolve(final Issuer issuer)
 		throws GeneralException, IOException {
 		
-		return resolve(issuer, 0, 0);
+		return resolve(issuer, null, 0, 0);
 	}
-	
-	
+
+
 	/**
-	 * Resolves OAuth 2.0 authorisation server metadata from the specified
-	 * issuer identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/oauth-authorization-server}.
 	 *
-	 * @param issuer         The issuer identifier. Must represent a valid
-	 *                       HTTPS or HTTP URL. Must not be {@code null}.
+	 * @param issuer     The issuer. Must represent a valid HTTPS or HTTP
+	 *                   URL. Must not be {@code null}.
+	 * @param altBaseURL Alternative base URL to use instead of the issuer
+	 *                   URL, when the issuer URL is not resolvable or
+	 *                   accessible. When {@code null} the issuer URL is
+	 *                   used as the base URL.
+	 *
+	 * @return The OAuth 2.0 authorisation server metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static AuthorizationServerMetadata resolve(final Issuer issuer, final URL altBaseURL)
+		throws GeneralException, IOException {
+
+		return resolve(issuer, altBaseURL, 0, 0);
+	}
+
+
+	/**
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/oauth-authorization-server}.
+	 *
+	 * @param issuer         The issuer. Must represent a valid HTTPS or
+	 *                       HTTP URL. Must not be {@code null}.
 	 * @param connectTimeout The HTTP connect timeout, in milliseconds.
 	 *                       Zero implies no timeout. Must not be negative.
 	 * @param readTimeout    The HTTP response read timeout, in
@@ -2305,15 +2369,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *
 	 * @return The OAuth 2.0 authorisation server metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
-	 * @throws IOException      On a HTTP exception.
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
 	 */
 	public static AuthorizationServerMetadata resolve(final Issuer issuer,
 							  final int connectTimeout,
 							  final int readTimeout)
 		throws GeneralException, IOException {
-		
+
 		HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
 			@Override
 			public void configure(HTTPRequest httpRequest) {
@@ -2321,56 +2384,170 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				httpRequest.setReadTimeout(readTimeout);
 			}
 		};
-		
+
 		return resolve(issuer, requestConfigurator);
 	}
-	
-	
+
+
 	/**
-	 * Resolves OAuth 2.0 authorisation server metadata from the specified
-	 * issuer identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/oauth-authorization-server}.
+	 *
+	 * @param issuer         The issuer. Must represent a valid HTTPS or
+	 *                       HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL     Alternative base URL to use instead of the
+	 *                       issuer URL, when the issuer URL is not
+	 *                       resolvable or accessible. When {@code null}
+	 *                       the issuer URL is used as the base URL.
+	 * @param connectTimeout The HTTP connect timeout, in milliseconds.
+	 *                       Zero implies no timeout. Must not be negative.
+	 * @param readTimeout    The HTTP response read timeout, in
+	 *                       milliseconds. Zero implies no timeout. Must
+	 *                       not be negative.
+	 *
+	 * @return The OAuth 2.0 authorisation server metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static AuthorizationServerMetadata resolve(final Issuer issuer,
+							  final URL altBaseURL,
+							  final int connectTimeout,
+							  final int readTimeout)
+		throws GeneralException, IOException {
+
+		HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
+			@Override
+			public void configure(HTTPRequest httpRequest) {
+				httpRequest.setConnectTimeout(connectTimeout);
+				httpRequest.setReadTimeout(readTimeout);
+			}
+		};
+
+		return resolve(issuer, altBaseURL, requestConfigurator);
+	}
+
+
+	/**
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/oauth-authorization-server}, using
 	 * the specified HTTP request configurator.
 	 *
-	 * @param issuer              The issuer identifier. Must represent a
-	 *                            valid HTTPS or HTTP URL. Must not be
-	 *                            {@code null}.
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
 	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
 	 *                            instance to perform additional
-	 *                            {@link HTTPRequest} configuration to
-	 *                            fetch the OpenID Provider metadata. Must
+	 *                            {@link HTTPRequest} configuration. Must
 	 *                            not be {@code null}.
 	 *
 	 * @return The OAuth 2.0 authorisation server metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
-	 * @throws IOException      On a HTTP exception.
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
 	 */
 	public static AuthorizationServerMetadata resolve(final Issuer issuer,
 							  final HTTPRequestConfigurator requestConfigurator)
 		throws GeneralException, IOException {
-		
-		URL configURL = resolveURL(issuer);
-		
+
+		return resolve(issuer, null, requestConfigurator);
+	}
+
+
+	/**
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/oauth-authorization-server}, using
+	 * the specified HTTP request configurator.
+	 *
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL          Alternative base URL to use instead of
+	 *                            the issuer URL, when the issuer URL is
+	 *                            not resolvable or accessible. When
+	 *                            {@code null} the issuer URL is used as
+	 *                            the base URL.
+	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
+	 *                            instance to perform additional
+	 *                            {@link HTTPRequest} configuration. Must
+	 *                            not be {@code null}.
+	 *
+	 * @return The OAuth 2.0 authorisation server metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static AuthorizationServerMetadata resolve(final Issuer issuer,
+							  final URL altBaseURL,
+							  final HTTPRequestConfigurator requestConfigurator)
+		throws GeneralException, IOException {
+
+		return resolve(
+			issuer,
+			altBaseURL,
+			new HTTPRequestModifier() {
+				@Override
+				public HTTPRequest modify(HTTPRequest httpRequest) {
+					requestConfigurator.configure(httpRequest);
+					return httpRequest;
+				}
+			},
+			false);
+	}
+
+
+	/**
+	 * Resolves the OAuth 2.0 authorisation server metadata for the
+	 * specified issuer. The metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/oauth-authorization-server}, using
+	 * the specified HTTP request modifier.
+	 *
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL          Alternative base URL to use instead of
+	 *                            the issuer URL, when the issuer URL is
+	 *                            not resolvable or accessible. When
+	 *                            {@code null} the issuer URL is used as
+	 *                            the base URL.
+	 * @param requestModifier     An {@link HTTPRequestModifier} to perform
+	 *                            additional {@link HTTPRequest}
+	 *                            configuration. Must not be {@code null}.
+	 * @param ignoreTrailingSlash If {@code true} compares the issuer URL
+	 *                            to the issuer in the authorisation server
+	 *                            metadata ignoring any trailing slashes.
+	 *
+	 * @return The OAuth 2.0 authorisation server metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static AuthorizationServerMetadata resolve(final Issuer issuer,
+							  final URL altBaseURL,
+							  final HTTPRequestModifier requestModifier,
+							  final boolean ignoreTrailingSlash)
+		throws GeneralException, IOException {
+
+		URL configURL = resolveURL(altBaseURL != null ? new Issuer(altBaseURL.toString()) : issuer);
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, configURL);
-		requestConfigurator.configure(httpRequest);
-		
+		httpRequest = requestModifier.modify(httpRequest);
+
 		HTTPResponse httpResponse = httpRequest.send();
-		
+
 		if (httpResponse.getStatusCode() != 200) {
 			throw new IOException("Couldn't download OAuth 2.0 Authorization Server metadata from " + configURL +
 				": Status code " + httpResponse.getStatusCode());
 		}
-		
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
-		
+
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
+
 		AuthorizationServerMetadata as = AuthorizationServerMetadata.parse(jsonObject);
-		
-		if (! issuer.equals(as.issuer)) {
+
+		if (ignoreTrailingSlash ? ! issuer.equalsIgnoreTrailingSlash(as.getIssuer()) : ! issuer.equals(as.getIssuer())) {
 			throw new GeneralException("The returned issuer doesn't match the expected: " + as.getIssuer());
 		}
-		
+
 		return as;
 	}
 }

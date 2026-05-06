@@ -18,10 +18,9 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
-import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class EmbeddedAttachmentTest extends TestCase {
@@ -100,7 +99,7 @@ public class EmbeddedAttachmentTest extends TestCase {
 			new EmbeddedAttachment(null);
 			fail();
 		} catch (NullPointerException e) {
-			assertNotNull(e.getMessage());
+			assertEquals("Cannot invoke \"com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Content.getDescription()\" because \"content\" is null", e.getMessage());
 		}
 	}
 	
@@ -173,7 +172,7 @@ public class EmbeddedAttachmentTest extends TestCase {
 			EmbeddedAttachment.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Empty or blank content", e.getMessage());
+			assertEquals("Empty or blank JSON object member with key content", e.getMessage());
 		}
 	}
 	
@@ -188,7 +187,7 @@ public class EmbeddedAttachmentTest extends TestCase {
 			EmbeddedAttachment.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Empty or blank content", e.getMessage());
+			assertEquals("Empty or blank JSON object member with key content", e.getMessage());
 		}
 	}
 	

@@ -385,9 +385,9 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 
 
 	@Override
-	public BufferedReader getReader() throws IOException {
+	public BufferedReader getReader() {
 
-		return new BufferedReader(new StringReader(entityBody));
+		return new BufferedReader(new StringReader(entityBody != null ? entityBody : ""));
 	}
 	
 	

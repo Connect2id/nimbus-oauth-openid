@@ -94,7 +94,7 @@ public class Identifier implements Serializable, Comparable<Identifier>, JSONAwa
 		if (StringUtils.isBlank(value))
 			throw new IllegalArgumentException("The value must not be null or blank");
 
-		this.value = value;
+		this.value = value.trim();
 	}
 
 

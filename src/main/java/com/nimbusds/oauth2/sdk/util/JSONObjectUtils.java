@@ -18,18 +18,17 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.oauth2.sdk.ParseException;
+import net.minidev.json.JSONArray;
+import net.minidev.json.JSONObject;
+
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.*;
-
-import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
-
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.oauth2.sdk.ParseException;
 
 
 /**
@@ -137,8 +136,8 @@ public final class JSONObjectUtils {
 	 *
 	 * @param o     The JSON object. Must not be {@code null}.
 	 * @param key   The JSON object member key. Must not be {@code null}.
-	 * @param clazz The expected class of the JSON object member value. Must
-	 *              not be {@code null}.
+	 * @param clazz The expected class of the JSON object member value.
+	 *              Must not be {@code null}.
 	 *
 	 * @return The JSON object member value.
 	 *
@@ -149,7 +148,7 @@ public final class JSONObjectUtils {
 		throws ParseException {
 	
 		if (! o.containsKey(key))
-			throw new ParseException("Missing JSON object member with key " + key + "");
+			throw new ParseException("Missing JSON object member with key " + key);
 		
 		Object value = o.get(key);
 		
@@ -160,7 +159,7 @@ public final class JSONObjectUtils {
 		try {
 			return JSONUtils.to(value, clazz);
 		} catch (ParseException e) {
-			throw new ParseException("Unexpected type of JSON object member with key " + key + "", e);
+			throw new ParseException("Unexpected type of JSON object member with key " + key, e);
 		}
 	}
 
@@ -285,6 +284,55 @@ public final class JSONObjectUtils {
 		}
 		
 		return def;
+	}
+
+
+	/**
+	 * Gets a number member of a JSON object as a non-negative
+	 * {@code long}.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is missing, {@code null} or not
+	 *                        of the expected type or sign.
+	 */
+	public static long getNonNegativeLong(final JSONObject o, final String key)
+		throws ParseException {
+
+		return ensureNonNegative(key, getLong(o, key));
+	}
+
+
+	/**
+	 * Gets a number member of a JSON object as a non-negative
+	 * {@code long}.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 * @param def The default value to return if the key is not present or
+	 *            the value is {@code null}. Must not be negative.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        sign.
+	 */
+	public static long getNonNegativeLong(final JSONObject o, final String key, final long def)
+		throws ParseException {
+
+		return ensureNonNegative(key, getLong(o, key, def));
+	}
+
+
+	private static long ensureNonNegative(final String key, final long v)
+		throws ParseException{
+		if (v < 0) {
+			throw new ParseException("JSON object member with key " + key + " has negative value");
+		}
+		return v;
 	}
 	
 	
@@ -453,6 +501,28 @@ public final class JSONObjectUtils {
 
 
 	/**
+	 * Gets a string member of a JSON object.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is missing, {@code null}, not of
+	 *                        the expected type, empty or blank.
+	 */
+	public static String getNonBlankString(final JSONObject o, final String key)
+		throws ParseException {
+
+		String value = getString(o, key);
+		if (StringUtils.isBlank(value)) {
+			throw new ParseException("Empty or blank JSON object member with key " + key);
+		}
+		return value;
+	}
+
+
+	/**
 	 * Gets a string member of a JSON object as an enumerated object.
 	 *
 	 * @param o         The JSON object. Must not be {@code null}.
@@ -478,7 +548,7 @@ public final class JSONObjectUtils {
 				return en;
 		}
 
-		throw new ParseException("Unexpected value of JSON object member with key " + key + "");
+		throw new ParseException("Unexpected value of JSON object member with key " + key);
 	}
 
 

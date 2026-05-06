@@ -59,7 +59,7 @@ import java.util.Map;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), sections 4.1.2 and 4.2.2
+ *     <li>OAuth 2.0 (RFC 6749)
  *     <li>OAuth 2.0 Multiple Response Type Encoding Practices 1.0
  *     <li>OAuth 2.0 Form Post Response Mode 1.0
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
@@ -398,6 +398,6 @@ public class AuthorizationSuccessResponse
 	public static AuthorizationSuccessResponse parse(final HTTPRequest httpRequest)
 		throws ParseException {
 
-		return parse(httpRequest.getURI(), parseResponseParameters(httpRequest));
+		return parse(URIUtils.getBaseURI(httpRequest.getURI()), parseResponseParameters(httpRequest));
 	}
 }

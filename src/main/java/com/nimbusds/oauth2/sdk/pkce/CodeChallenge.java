@@ -33,7 +33,7 @@ import java.security.NoSuchAlgorithmException;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>Proof Key for Code Exchange by OAuth Public Clients (RFC 7636).
+ *     <li>Proof Key for Code Exchange by OAuth Public Clients (RFC 7636)
  * </ul>
  */
 public class CodeChallenge extends Identifier {

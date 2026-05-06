@@ -18,13 +18,18 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-
 import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.List;
 
 
 /**
- * Abstract request with optional client authentication.
+ * Abstract request with optional client authentication. Supports more than
+ * one client authentication method, for deployments that allow migration of
+ * the authentication methods for a client, for example, from
+ * {@code client_secret_basic} to {@code private_key_jwt}.
  *
  * <p>Client authentication methods:
  *
@@ -41,26 +46,40 @@ public abstract class AbstractOptionallyAuthenticatedRequest extends AbstractReq
 	
 
 	/**
-	 * The client authentication, {@code null} if none.
+	 * The client authentication candidates, null if none.
 	 */
-	private final ClientAuthentication clientAuth;
+	private final List<ClientAuthentication> clientAuth;
 
 
 	/**
 	 * Creates a new abstract request with optional client authentication.
 	 *
-	 * @param uri        The URI of the endpoint (HTTP or HTTPS) for which
-	 *                   the request is intended, {@code null} if not
-	 *                   specified (if, for example, the
-	 *                   {@link #toHTTPRequest()} method will not be used).
+	 * @param endpoint   The URI of the endpoint. May be {@code null} if
+	 *                   the {@link #toHTTPRequest} method is not going to
+	 *                   be used.
 	 * @param clientAuth The client authentication, {@code null} if none.
 	 */
-	public AbstractOptionallyAuthenticatedRequest(final URI uri,
-						      final ClientAuthentication clientAuth) {
+	protected AbstractOptionallyAuthenticatedRequest(final URI endpoint,
+							 final ClientAuthentication clientAuth) {
+		this(endpoint, clientAuth != null ? Collections.singletonList(clientAuth) : null);
+	}
 
-		super(uri);
 
-		this.clientAuth = clientAuth;
+	/**
+	 * Creates a new abstract request with optional client authentication
+	 * candidates.
+	 *
+	 * @param endpoint             The URI of the endpoint. May be
+	 *                             {@code null} if the
+	 *                             {@link #toHTTPRequest} method is not
+	 *                             going to be used.
+	 * @param clientAuthCandidates The client authentication candidates,
+	 *                             {@code null} if none.
+	 */
+	public AbstractOptionallyAuthenticatedRequest(final URI endpoint,
+						      final List<ClientAuthentication> clientAuthCandidates) {
+		super(endpoint);
+		this.clientAuth = clientAuthCandidates;
 	}
 
 
@@ -70,7 +89,19 @@ public abstract class AbstractOptionallyAuthenticatedRequest extends AbstractReq
 	 * @return The client authentication, {@code null} if none.
 	 */
 	public ClientAuthentication getClientAuthentication() {
+		return clientAuth != null && ! clientAuth.isEmpty() ? clientAuth.get(0) : null;
+	}
 
+
+	/**
+	 * Returns the client authentication candidates. This method is
+	 * intended for deployments that allow migration of the authentication
+	 * methods for a client, for example from {@code client_secret_basic}
+	 * to {@code private_key_jwt}.
+	 *
+	 * @return The client authentication candidates, empty list if none.
+	 */
+	public List<ClientAuthentication> getClientAuthenticationCandidates() {
 		return clientAuth;
 	}
 }

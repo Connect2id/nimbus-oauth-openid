@@ -18,9 +18,10 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URL;
+import java.io.UnsupportedEncodingException;
+import java.net.*;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import junit.framework.TestCase;
@@ -466,6 +467,37 @@ public class JSONObjectUtilsTest extends TestCase {
 		
 		assertEquals(value, JSONObjectUtils.getURL(o, "key", def));
 	}
+
+
+	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/460/
+	// Java URI implements https://www.rfc-editor.org/rfc/rfc2396#section-2.4.3
+	public void testGetURI_withUnencodedCurlyBrackets() {
+
+		JSONObject o = new JSONObject();
+		o.put("some_uri", "https://login.microsoftonline.com/{tenantid}/v2.0");
+
+		try {
+			JSONObjectUtils.getURI(o, "some_uri");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Illegal character in path at index 34: https://login.microsoftonline.com/{tenantid}/v2.0", e.getMessage());
+		}
+	}
+
+
+	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/460/
+	// Java URI implements https://www.rfc-editor.org/rfc/rfc2396#section-2.4.3
+	public void testGetURI_withEncodedCurlyBrackets() throws ParseException, UnsupportedEncodingException {
+
+		JSONObject o = new JSONObject();
+		o.put("some_uri", "https://login.microsoftonline.com/%7Btenantid%7D/v2.0");
+
+		URI uri = JSONObjectUtils.getURI(o, "some_uri");
+		assertEquals("https://login.microsoftonline.com/%7Btenantid%7D/v2.0", uri.toString());
+
+		String decodePath = URLDecoder.decode(uri.getPath(), "UTF-8");
+		assertEquals("/{tenantid}/v2.0", decodePath);
+	}
 	
 	
 	public void testGetStringArray_defaultValue()
@@ -686,5 +718,114 @@ public class JSONObjectUtilsTest extends TestCase {
 		JSONObject o = JSONObjectUtils.toJSONObject(jwkSet);
 		
 		assertEquals(jwkSet.toString(false), o.toJSONString());
+	}
+
+
+	public void testGetNonNegativeLong_valid()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", 100L);
+
+		assertEquals(100L, JSONObjectUtils.getNonNegativeLong(o, "key"));
+	}
+
+
+	public void testGetNonNegativeLong_zero()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", 0L);
+
+		assertEquals(0L, JSONObjectUtils.getNonNegativeLong(o, "key"));
+	}
+
+
+	public void testGetNonNegativeLong_negative() {
+
+		JSONObject o = new JSONObject();
+		o.put("key", -1L);
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key key has negative value", e.getMessage());
+		}
+	}
+
+
+	public void testGetNonNegativeLong_null() {
+
+		JSONObject o = new JSONObject();
+		o.put("key", null);
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key key has null value", e.getMessage());
+		}
+	}
+
+
+	public void testGetNonNegativeLong_missing() {
+
+		JSONObject o = new JSONObject();
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing JSON object member with key key", e.getMessage());
+		}
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_missing()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+
+		long def = 10L;
+		assertEquals(def, JSONObjectUtils.getNonNegativeLong(o, "key", def));
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_null()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", null);
+
+		long def = 10L;
+		assertEquals(def, JSONObjectUtils.getNonNegativeLong(o, "key", def));
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_valid()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("key", 100L);
+
+		long def = 10L;
+		assertEquals(100L, JSONObjectUtils.getNonNegativeLong(o, "key", def));
+	}
+
+
+	public void testGetNonNegativeLong_defaultValue_negative() {
+
+		JSONObject o = new JSONObject();
+		o.put("key", -1L);
+
+		long def = 10L;
+
+		try {
+			JSONObjectUtils.getNonNegativeLong(o, "key", def);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key key has negative value", e.getMessage());
+		}
 	}
 }

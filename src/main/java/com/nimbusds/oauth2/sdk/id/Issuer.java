@@ -24,6 +24,7 @@ import net.jcip.annotations.Immutable;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Objects;
 
 
 /**
@@ -161,8 +162,61 @@ public final class Issuer extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
+		if (this == object) return true;
+		if (object == null || getClass() != object.getClass()) return false;
 	
-		return object instanceof Issuer && this.toString().equals(object.toString());
+		Issuer other = (Issuer) object;
+		return Objects.equals(this.getValue(), other.getValue());
+	}
+
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(getValue());
+	}
+
+
+	// Strip trailing slashes for equality check (no regex)
+	static String stripTrailingSlashes(final String s) {
+		int end = s.length();
+		while (end > 0 && s.charAt(end - 1) == '/') {
+			end--;
+		}
+		return (end == s.length()) ? s : s.substring(0, end);
+	}
+
+
+	/**
+	 * Compares this issuer's URI to another issuer's URI, ignoring any
+	 * trailing slashes. If either issuer is {@link #isValid() invalid} this
+	 * method falls back to the regular {@link #equals(Object)} method.
+	 *
+	 * @param other	The other issuer, if {@code null} this method returns
+	 *              {@code false}.
+	 *
+	 * @return {@code true} if the URIs are equal, ignoring any trailing
+	 *         slashes, else {@code false}.
+	 */
+	public boolean equalsIgnoreTrailingSlash(final Issuer other) {
+
+		if (other == null) {
+			return false;
+		}
+
+		if (! isValid() || ! other.isValid()) {
+			// Issuer not URI or otherwise invalid, fall back to
+			// regular equals method
+			return equals(other);
+		}
+		// Strip trailing slash for equality check
+		try {
+			final URI thisURI  = URI.create(stripTrailingSlashes(this.toString()));
+			final URI otherURI = URI.create(stripTrailingSlashes(other.toString()));
+			return thisURI.equals(otherURI);
+		} catch (IllegalArgumentException e) {
+			// Fall back to regular equals if URI creation fails
+			return equals(other);
+		}
 	}
 	
 	

@@ -22,6 +22,7 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtilsTest;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
@@ -62,6 +63,37 @@ public class JakartaServletUtilsTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getAccept());
 		assertEquals("Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve", httpRequest.getAuthorization());
 		assertNull(httpRequest.getClientIPAddress());
+		assertEquals(entityBody, httpRequest.getBody());
+		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
+		assertEquals(1, jsonObject.size());
+	}
+
+
+	public void testConstructFromServletRequestWithJSONEntityBodyAndQueryString()
+		throws Exception {
+
+		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+		servletRequest.setMethod("POST");
+		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
+		servletRequest.setHeader("Accept", ContentType.APPLICATION_JSON.toString());
+		servletRequest.setHeader("Authorization", "Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve");
+		servletRequest.setLocalAddr("c2id.com");
+		servletRequest.setLocalPort(8080);
+		servletRequest.setRequestURI("/clients");
+		servletRequest.setQueryString("dry_run=true");
+		String entityBody = "{\"grant_types\":[\"code\"]}";
+		servletRequest.setEntityBody(entityBody);
+
+		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getAccept());
+		assertEquals("Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve", httpRequest.getAuthorization());
+		assertNull(httpRequest.getClientIPAddress());
+		Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
+		assertEquals(Collections.singletonList("true"), queryParams.get("dry_run"));
+		assertEquals(1, queryParams.size());
 		assertEquals(entityBody, httpRequest.getBody());
 		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
 		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
@@ -397,5 +429,46 @@ public class JakartaServletUtilsTest extends TestCase {
 		servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", certArray);
 		
 		assertEquals(cert, JakartaServletUtils.extractClientX509Certificate(servletRequest));
+	}
+
+
+	public void testParseQueryStringForAllSupportedHTTPMethods()
+		throws Exception {
+
+		for (HTTPRequest.Method method: HTTPRequest.Method.values()) {
+
+			MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+			servletRequest.setMethod(method.toString());
+			servletRequest.setRequestURI("/path/a/b/c");
+			servletRequest.setQueryString("dry_run=true");
+
+			HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+			assertEquals(method, httpRequest.getMethod());
+			Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
+			assertEquals(Collections.singletonList("true"), queryParams.get("dry_run"));
+			assertEquals(1, queryParams.size());
+			assertTrue(StringUtils.isBlank(httpRequest.getBody()));
+		}
+	}
+
+
+	public void testParseQueryStringMultipleForAllSupportedHTTPMethods()
+		throws Exception {
+
+		for (HTTPRequest.Method method: HTTPRequest.Method.values()) {
+
+			MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+			servletRequest.setMethod(method.toString());
+			servletRequest.setRequestURI("/path/a/b/c");
+			servletRequest.setQueryString("dry_run=true&dry_run=false&x=100");
+
+			HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+			assertEquals(method, httpRequest.getMethod());
+			Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
+			assertEquals(Arrays.asList("true", "false"), queryParams.get("dry_run"));
+			assertEquals(Collections.singletonList("100"), queryParams.get("x"));
+			assertEquals(2, queryParams.size());
+			assertTrue(StringUtils.isBlank(httpRequest.getBody()));
+		}
 	}
 }

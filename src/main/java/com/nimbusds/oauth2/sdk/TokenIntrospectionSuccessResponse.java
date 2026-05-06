@@ -29,6 +29,7 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.token.AccessTokenType;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.openid.connect.sdk.claims.ACR;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
@@ -44,12 +45,13 @@ import java.util.Map;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 Token Introspection (RFC 7662).
- *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396), section 9.2.
+ *     <li>OAuth 2.0 Token Introspection (RFC 7662)
+ *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
- *         Access Tokens (RFC 8705).
+ *         Access Tokens (RFC 8705)
  *     <li>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer
  *         (DPoP) (RFC 9449)
+ *     <li>OAuth 2.0 Step Up Authentication Challenge Protocol (RFC 9470)
  * </ul>
  */
 @Immutable
@@ -355,14 +357,42 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		public Builder authorizationDetails(final List<AuthorizationDetail> authorizationDetails) {
 
 			if (authorizationDetails != null) {
-				JSONArray jsonArray = new JSONArray();
-				for (AuthorizationDetail detail: authorizationDetails) {
-					jsonArray.add(detail.toJSONObject());
-				}
+                                JSONArray jsonArray = AuthorizationDetail.toJSONArray(authorizationDetails);
 				params.put("authorization_details", jsonArray);
 			} else {
-				params.put("authorization_details", null);
+				params.remove("authorization_details");
 			}
+			return this;
+		}
+
+
+		/**
+		 * Sets the Authentication Context Class Reference (ACR).
+		 * Corresponds to the {@code acr} parameter.
+		 *
+		 * @param acr The ACR value, {@code null} if not specified.
+		 *
+		 * @return This builder.
+		 */
+		public Builder acr(final ACR acr) {
+			if (acr != null) params.put("acr", acr.getValue());
+			else params.remove("acr");
+			return this;
+		}
+
+
+		/**
+		 * Sets the subject authentication time. Corresponds to the
+		 * {@code auth_time} parameter.
+		 *
+		 * @param authTime The authentication time, {@code null} if not
+		 *                 specified.
+		 *
+		 * @return This builder.
+		 */
+		public Builder authenticationTime(final Date authTime) {
+			if (authTime != null) params.put("auth_time", DateUtils.toSecondsSinceEpoch(authTime));
+			else params.remove("auth_time");
 			return this;
 		}
 
@@ -459,7 +489,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public ClientID getClientID() {
 
 		try {
-			return new ClientID(JSONObjectUtils.getString(params, "client_id"));
+			return new ClientID(JSONObjectUtils.getNonBlankString(params, "client_id"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -491,7 +521,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public AccessTokenType getTokenType() {
 
 		try {
-			return new AccessTokenType(JSONObjectUtils.getString(params, "token_type"));
+			return new AccessTokenType(JSONObjectUtils.getNonBlankString(params, "token_type"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -507,7 +537,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Date getExpirationTime() {
 
 		try {
-			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(params, "exp"));
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "exp"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -523,7 +553,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Date getIssueTime() {
 
 		try {
-			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(params, "iat"));
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "iat"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -539,7 +569,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Date getNotBeforeTime() {
 
 		try {
-			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(params, "nbf"));
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "nbf"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -556,7 +586,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Subject getSubject() {
 
 		try {
-			return new Subject(JSONObjectUtils.getString(params, "sub"));
+			return new Subject(JSONObjectUtils.getNonBlankString(params, "sub"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -575,7 +605,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 			return Audience.create(JSONObjectUtils.getStringList(params, "aud"));
 		} catch (ParseException e) {
 			try {
-				return new Audience(JSONObjectUtils.getString(params, "aud")).toSingleAudienceList();
+				return new Audience(JSONObjectUtils.getNonBlankString(params, "aud")).toSingleAudienceList();
 			} catch (ParseException e2) {
 				return null;
 			}
@@ -591,7 +621,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public Issuer getIssuer() {
 
 		try {
-			return new Issuer(JSONObjectUtils.getString(params, "iss"));
+			return new Issuer(JSONObjectUtils.getNonBlankString(params, "iss"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -607,7 +637,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	public JWTID getJWTID() {
 
 		try {
-			return new JWTID(JSONObjectUtils.getString(params, "jti"));
+			return new JWTID(JSONObjectUtils.getNonBlankString(params, "jti"));
 		} catch (ParseException e) {
 			return null;
 		}
@@ -687,7 +717,41 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 			return null;
 		}
 	}
-	
+
+
+	/**
+	 * Returns the Authentication Context Class Reference (ACR).
+	 * Corresponds to the {@code acr} parameter.
+	 *
+	 * @return The ACR value, {@code null} if not specified or if parsing
+	 *         failed.
+	 */
+	public ACR getACR() {
+
+		try {
+			return new ACR(JSONObjectUtils.getNonBlankString(params, "acr"));
+		} catch (ParseException e) {
+			return null;
+		}
+	}
+
+
+	/**
+	 * Returns the subject authentication time. Corresponds to the
+	 * {@code auth_time} parameter.
+	 *
+	 * @return The authentication time, {@code null} if not specified or if
+	 *         parsing failed.
+	 */
+	public Date getAuthenticationTime() {
+
+		try {
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(params, "auth_time"));
+		} catch (ParseException e) {
+			return null;
+		}
+	}
+
 	
 	/**
 	 * Returns the string parameter with the specified name.
@@ -848,7 +912,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setContent(params.toJSONString());
+		httpResponse.setBody(params.toJSONString());
 		return httpResponse;
 	}
 
@@ -890,7 +954,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		throws ParseException {
 
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		return parse(jsonObject);
 	}
 }

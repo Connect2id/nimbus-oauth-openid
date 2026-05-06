@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -25,6 +25,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 
 import java.util.*;
@@ -41,6 +42,7 @@ import java.util.*;
  *   "sub"    : "248289761001",
  *   "aud"    : "s6BhdRkqt3",
  *   "iat"    : 1471566154,
+ *   "exp"    : 1471569754,
  *   "jti"    : "bWJq",
  *   "sid"    : "08a5019c-17e1-4977-8f42-65a12843ea02",
  *   "events" : { "http://schemas.openid.net/event/backchannel-logout": { } }
@@ -50,8 +52,8 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Back-Channel Logout 1.0, section 2.4 (draft 07).
- *     <li>Security Event Token (SET) (RFC 8417).
+ *     <li>OpenID Connect Back-Channel Logout 1.0
+ *     <li>Security Event Token (SET) (RFC 8417)
  * </ul>
  */
 public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
@@ -110,6 +112,7 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 	 *            ID is set.
 	 * @param aud The audience. Must not be {@code null}.
 	 * @param iat The issue time. Must not be {@code null}.
+	 * @param exp The expiration time. Must not be {@code null}.
 	 * @param jti The JWT ID. Must not be {@code null}.
 	 * @param sid The session ID. Must not be {@code null} unless the
 	 *            subject is set.
@@ -118,6 +121,7 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 				    final Subject sub,
 				    final List<Audience> aud,
 				    final Date iat,
+				    final Date exp,
 				    final JWTID jti,
 				    final SessionID sid) {
 		
@@ -131,8 +135,17 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 			setSubject(sub);
 		}
 
-		setAudience(Objects.requireNonNull(aud));
-		setIssueTime(Objects.requireNonNull(iat));
+		JSONArray audList = new JSONArray();
+		
+		for (Audience a: aud)
+			audList.add(a.getValue());
+		
+		setClaim(AUD_CLAIM_NAME, audList);
+		
+		setDateClaim(IAT_CLAIM_NAME, iat);
+
+		setDateClaim(EXP_CLAIM_NAME, exp);
+		
 		setClaim(JTI_CLAIM_NAME, jti.getValue());
 		
 		JSONObject events = new JSONObject();
@@ -142,6 +155,31 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		if (sid != null) {
 			setClaim(SID_CLAIM_NAME, sid.getValue());
 		}
+	}
+
+
+	/**
+	 * Creates a new logout token claims set. Either the subject or the
+	 * session ID must be set, or both.
+	 *
+	 * @param iss The issuer. Must not be {@code null}.
+	 * @param sub The subject. Must not be {@code null} unless the session
+	 *            ID is set.
+	 * @param aud The audience. Must not be {@code null}.
+	 * @param iat The issue time. Must not be {@code null}.
+	 * @param jti The JWT ID. Must not be {@code null}.
+	 * @param sid The session ID. Must not be {@code null} unless the
+	 *            subject is set.
+	 */
+	@Deprecated
+	public LogoutTokenClaimsSet(final Issuer iss,
+				    final Subject sub,
+				    final List<Audience> aud,
+				    final Date iat,
+				    final JWTID jti,
+				    final SessionID sid) {
+
+		this(iss, sub, aud, iat, null, jti, sid);
 	}
 	
 	
@@ -173,6 +211,9 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		
 		if (getDateClaim(IAT_CLAIM_NAME) == null)
 			throw new ParseException("Missing or invalid iat");
+
+		if (getDateClaim(EXP_CLAIM_NAME) == null)
+			throw new ParseException("Missing or invalid exp");
 		
 		if (getStringClaim(JTI_CLAIM_NAME) == null)
 			throw new ParseException("Missing or invalid jti");

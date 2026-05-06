@@ -27,13 +27,13 @@ import java.util.Set;
 
 
 /**
- * The base abstract class for access and refresh tokens. Concrete extending
- * classes should be immutable.
+ * The base abstract class for access, refresh and other tokens. Concrete
+ * extending classes should be immutable.
  * 
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), sections 1.4 and 1.5.
+ *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
  */
 public abstract class Token extends Identifier {

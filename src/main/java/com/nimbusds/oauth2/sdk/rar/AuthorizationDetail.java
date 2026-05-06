@@ -36,7 +36,7 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396), section 2.
+ *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  * </ul>
  */
 public class AuthorizationDetail {
@@ -195,8 +195,7 @@ public class AuthorizationDetail {
          * @param jsonObject The JSON object. Must not be {@code null}.
          */
         private AuthorizationDetail(final JSONObject jsonObject) {
-                Objects.requireNonNull(jsonObject);
-                this.jsonObject = jsonObject;
+                this.jsonObject = Objects.requireNonNull(jsonObject);
         }
 
 
@@ -207,7 +206,7 @@ public class AuthorizationDetail {
          */
         public AuthorizationType getType() {
                 try {
-                        return new AuthorizationType(JSONObjectUtils.getString(jsonObject, "type"));
+                        return new AuthorizationType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
                 } catch (Exception e) {
                         throw new RuntimeException(e);
                 }
@@ -279,7 +278,7 @@ public class AuthorizationDetail {
         public Identifier getIdentifier() {
                 String value;
                 try {
-                        value = JSONObjectUtils.getString(jsonObject, "identifier");
+                        value = JSONObjectUtils.getNonBlankString(jsonObject, "identifier");
                 } catch (ParseException e) {
                         return null;
                 }
@@ -331,7 +330,7 @@ public class AuthorizationDetail {
          */
         public String getStringField(final String name) {
                 try {
-                        return JSONObjectUtils.getString(jsonObject, name);
+                        return JSONObjectUtils.getNonBlankString(jsonObject, name);
                 } catch (ParseException e) {
                         return null;
                 }

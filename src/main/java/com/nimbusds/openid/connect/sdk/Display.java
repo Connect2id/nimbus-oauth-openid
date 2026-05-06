@@ -28,7 +28,7 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Core 1.0, section 3.1.2.1.
+ *     <li>OpenID Connect Core 1.0
  * </ul>
  */
 public enum Display {
@@ -114,6 +114,6 @@ public enum Display {
 		if (s.equals("wap"))
 			return WAP;
 			
-		throw new ParseException("Unknown display type: " + s);
+		throw new ParseException("Unknown display type");
 	}
 }

@@ -33,7 +33,7 @@ import java.util.Set;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), section 1.5.
+ *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
  */
 @Immutable
@@ -115,7 +115,11 @@ public final class RefreshToken extends Token {
 		
 		if (value == null) return null;
 
-		return new RefreshToken(value);
+		try {
+			return new RefreshToken(value);
+		} catch (Exception e) {
+			throw new ParseException("Illegal refresh token", e);
+		}
 	}
 
 

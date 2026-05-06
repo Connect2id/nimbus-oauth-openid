@@ -41,7 +41,7 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.IdentityEvidence;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect for Identity Assurance 1.0, section 5.1.
+ *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
  */
 @Immutable
@@ -330,7 +330,7 @@ public final class IdentityVerification implements JSONAware {
 	public static IdentityVerification parse(final JSONObject jsonObject)
 		throws ParseException {
 		
-		IdentityTrustFramework trustFramework = new IdentityTrustFramework(JSONObjectUtils.getString(jsonObject, "trust_framework"));
+		IdentityTrustFramework trustFramework = new IdentityTrustFramework(JSONObjectUtils.getNonBlankString(jsonObject, "trust_framework"));
 		
 		IdentityAssuranceLevel assuranceLevel = null;
 		String stringValue = JSONObjectUtils.getString(jsonObject, "assurance_level", null);

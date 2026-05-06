@@ -381,17 +381,17 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMultipleAudiencesRequiresAzpPresent() {
+	public void testAzpNotRequiredWithMultipleAudiences()
+                throws BadJWTException {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
-		Nonce nonce = new Nonce("xyz");
 
-		IDTokenClaimsVerifier verifier = new IDTokenClaimsVerifier(iss, clientID, nonce, 0);
+		IDTokenClaimsVerifier verifier = new IDTokenClaimsVerifier(iss, clientID, null, 0);
 
 		assertEquals(iss, verifier.getExpectedIssuer());
 		assertEquals(clientID, verifier.getClientID());
-		assertEquals(nonce, verifier.getExpectedNonce());
+		assertNull(verifier.getExpectedNonce());
 
 		Date now = new Date();
 		Date iat = new Date(now.getTime() - 5*60*1000);
@@ -403,19 +403,14 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 			.audience(Arrays.asList(clientID.getValue(), "456", "789"))
 			.expirationTime(exp)
 			.issueTime(iat)
-			.claim("nonce", nonce.getValue())
 			.build();
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("JWT authorized party (azp) claim required when multiple (aud) audiences present", e.getMessage());
-		}
+                verifier.verify(claimsSet, null);
 	}
 
 
-	public void testAzpDoesntMatchClientID() {
+	public void testAzpDoesNotMatchClientID()
+                throws BadJWTException {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -441,11 +436,41 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 			.claim("nonce", nonce.getValue())
 			.build();
 
+                verifier.verify(claimsSet, null);
+	}
+
+
+	public void testAzpNotString() {
+
+		Issuer iss = new Issuer("https://c2id.com");
+		ClientID clientID = new ClientID("123");
+		Nonce nonce = new Nonce("xyz");
+
+		IDTokenClaimsVerifier verifier = new IDTokenClaimsVerifier(iss, clientID, nonce, 0);
+
+		assertEquals(iss, verifier.getExpectedIssuer());
+		assertEquals(clientID, verifier.getClientID());
+		assertEquals(nonce, verifier.getExpectedNonce());
+
+		Date now = new Date();
+		Date iat = new Date(now.getTime() - 5*60*1000);
+		Date exp = new Date(now.getTime() + 5*60*1000);
+
+		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+			.issuer(iss.getValue())
+			.subject("alice")
+			.audience(Arrays.asList(clientID.getValue(), "456"))
+			.claim("azp", 1000)
+			.expirationTime(exp)
+			.issueTime(iat)
+			.claim("nonce", nonce.getValue())
+			.build();
+
 		try {
-			verifier.verify(claimsSet, null);
+                        verifier.verify(claimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
-			assertEquals("Unexpected JWT authorized party (azp) claim: 456", e.getMessage());
+			assertEquals("Invalid JWT authorized party (azp) claim: The azp claim is not a String", e.getMessage());
 		}
 	}
 

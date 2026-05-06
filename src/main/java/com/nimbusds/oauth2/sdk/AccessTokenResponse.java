@@ -50,7 +50,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), sections 4.1.4, 4.3.3,  4.4.3 and 5.1.
+ *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
  */
 @Immutable
@@ -90,11 +90,7 @@ public class AccessTokenResponse extends TokenResponse implements SuccessRespons
 	public AccessTokenResponse(final Tokens tokens,
 				   final Map<String,Object> customParams) {
 
-		if (tokens == null)
-			throw new IllegalArgumentException("The tokens must not be null");
-
-		this.tokens = tokens;
-
+		this.tokens = Objects.requireNonNull(tokens);
 		this.customParams = customParams;
 	}
 

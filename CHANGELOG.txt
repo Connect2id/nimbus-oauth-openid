@@ -2401,9 +2401,317 @@ version 11.10 (2024-02-18)
     * Adds OAuth 2.0 Rich Authorization Requests (RAR) (RFC 9396) support to
       CIBARequest.
 
-version 12.0 (2024-10-xx)
-    * Breaking change: Rewrites the entire OpenID Federation 1.0 implementation
-      for the next anticipated Implementers' draft.
+version 11.10.1 (2024-02-26)
+    * Fixes an HTTPRequest.closeStreams bug that generated an unnecessary
+      java.net.ProtocolException "Cannot write output after reading input."
+      (iss #458).
+
+version 11.10.2 (2024-05-10)
+    * IDTokenClaimsSet.hasRequiredClaims should use ResponseType constants (iss
+      #466).
+    * Updates to Nimbus JOSE+JWT 9.39
+    * Updates to JSON Smart 2.5.1
+    * Updates to Tink 1.13.0
+    * Updates to BouncyCastle 1.78
+    * Updates tests from Java 11 to Java 17 runtime.
+
+version 11.11 (2024-05-15)
+    * Adds support for the dpop_bound_access_tokens OAuth 2.0 client metadata
+      parameter.
+    * Updates to Nimbus JOSE+JWT 9.39.1
+
+version 11.12 (2024-05-17)
+    * Moves the getExpirationTime method from IDTokenClaimsSet to
+      CommonOIDCTokenClaimsSet.
+    * LogoutTokenClaimsSet and LogoutTokenValidator must support the required
+      "exp" claim (iss #469).
+    * Adds new LogoutTokenClaimsSet constructor that includes an "exp" claim
+      argument.
+    * Deprecates the LogoutTokenClaimsSet constructor that doesn't include the
+      "exp" claim argument.
+    * LogoutTokenValidator should accept JWS header "typ":"JWT" (iss #465).
+
+version 11.12.1 (2024-06-25)
+    * The TokenIntrospectionRequest.parse method must throw a ParseException
+      when a blank token is found (iss #470).
+    * Updates to Nimbus JOSE+JWT 9.40
+
+version 11.13 (2024-06-25)
+    * TypelessToken overrides equals and hashCode.
+    * The TokenRevocationRequest.parse method must throw a ParseException when
+      a blank token is found (iss #471).
+    * JWTAuthentication.parseClientID(Map<String,List<String>>) must correctly
+      handle empty and blank client_id values (iss #472).
+
+version 11.14 (2024-07-30)
+    * Adds GrantType.getShortName method returning a short (display) name for
+      the grant.
+
+version 11.15 (2024-08-13)
+    * Adds OpenID Connect Native SSO for Mobile Apps 1.0 (draft 06) support.
+    * Adds TokenRequest.Builder class.
+    * Removes remaining usages of deprecated HTTPRequest and HTTPResponse
+      methods.
+    * Switches to more efficient Objects.requireNonNull in constructors.
+    * Fixes the POST implementation in
+      AuthorizationRequest.toHTTPRequest(HTTPRequest.Method) (iss #476).
+    * Removes specification section references in JavaDocs to reduce
+      maintenance effort (iss #475).
+
+version 11.16 (2024-08-15)
+    * Adds AuthenticationResponse.getIssuer interface method.
+    * Adds AuthenticationResponse.getJWTResponse interface method.
+    * Adds AuthenticationResponse.getResponseMode interface method.
+    * Adds AuthenticationResponse.impliedResponseMode interface method.
+    * Fixes base URI (redirect_uri) extraction in AuthorizationResponse.parse,
+      AuthorizationSuccessResponse.parse, AuthorizationErrorResponse.parse,
+      AuthenticationResponseParser.parse, AuthenticationSuccessResponse.parse
+      and AuthenticationErrorResponse.parse (iss #477).
+
+version 11.16.1 (2024-08-16)
+    * Adds extra IDTokenClaimsSet constructor "aud", "exp" and "iat" argument
+      checks.
+
+version 11.17 (2024-08-18)
+    * Adds DeviceSSOScopeValue.
+    * The DeviceAuthorizationRequest should set the HTTP Accept header to
+      "application/json" (iss #451)
+
+version 11.18 (2024-08-20)
+    * Adds explicit JWT "typ" (checking) support to SoftwareStatementProcessor.
+
+version 11.19 (2024-08-29)
+    * Adds static OIDCScopeValue.resolveClaimNames(Scope, ...) helper methods.
+
+version 11.19.1 (2024-09-05)
+    * OIDCScopeValue.resolveClaimNames(Scope, ...) must ignore the "openid"
+      scope value that resolves to "sub".
+
+version 11.20 (2024-09-29)
+    * TokenRevocationRequest supports device_secret as token.
+    * Adds DeviceSecretToken class to represent DeviceSecret instances as a
+      Token.
+    * Adds JSONObjectUtils.getNonBlankString method.
+    * Certain parse methods must prevent unchecked IllegalArgumentExceptions
+      due to empty or blank String (iss #479).
+    * RefreshToken.parse(JSONObject) must not throw unchecked exception on
+      empty or blank String (iss #480).
+
+version 11.20.1 (2024-10-10)
+    * OIDCResponseTypeValidator.validate must not include the response type
+      value in the thrown IllegalArgumentException, the exception message is
+      used to construct ErrorObject instances (iss #483).
+    * AuthenticationRequest.parse must not include the max_age value in
+      ParseException instances (iss #482).
+    * Display.parse must not include the value in ParseException instances (iss
+      #484).
+
+version 11.20.2 (2025-01-08)
+    * Hardens AuthorizationRequest.parse when dealing with an illegal URI
+      representation in the redirect_uri parameter. URISyntaxException messages
+      must not be included in the error_description to avoid illegal chars
+      according to RFC 6749, section 5.2 (iss #487).
+    * Updates to Nimbus JOSE+JWT 10.0.1
+    * Updates to Tink 1.16.0
+    * Updates to BouncyCastle 1.79
+
+version 11.21 (2025-01-10)
+    * Adds JWTAudienceCheck enum with values STRICT and LEGACY (iss #488).
+    * New ClientAuthenticationVerifier constructors with JWTAudienceCheck
+      argument, the previous constructors are deprecated (iss #488).
+    * New JWTAuthenticationClaimsSetVerifier constructor with JWTAudienceCheck
+      argument (iss #488).
+    * JWTAssertionDetails.toJSONObject() must return a string "aud" claim when
+      the audience is single valued (iss #488).
+    * TokenTypeURI.DEVICE_SECRET is changed to
+      `urn:openid:params:token-type:device-secret` (OpenID Connect Native SSO
+      for Mobile Apps 1.0 - draft 07).
+
+version 11.21.1 (2025-01-21)
+    * JWTAuthenticationClaimsSetVerifier must throw IllegalArgumentException
+      when created with JWTAudienceCheck.STRICT and multiple permitted
+      audiences (iss #491).
+
+version 11.21.2 (2025-01-21)
+    * The TokenTypeURI.ID_TOKEN must be urn:openid:params:token-type:id_token,
+      in accordance with OpenID Connect Native SSO for Mobile Apps 1.0 - draft
+      07 (iss #492).
+
+version 11.21.3 (2025-01-31)
+    * Reverts the TokenTypeURI.ID_TOKEN change back to
+      urn:ietf:params:oauth:token-type:id_token (iss #492).
+
+version 11.22 (2025-02-06)
+    * CIBARequest receives request_context parameter support (FAPI CIBA).
+
+version 11.22.1 (2025-02-09)
+    * JSONUtils prevents parsing of JSON with excessive object nesting, to
+      address CVE 2024-57699 in the JSON Smart library (iss #494).
+    * The ParseException message JSONUtils.parseJSON and parseJSONKeepingOrder
+      on invalid JSON is changed to a simple "Invalid JSON", and will no longer
+      concatenate the message of the causing exception.
+
+version 11.22.2 (2025-02-12)
+    * Updates JSON Smart to 2.5.2 (release addresses CVE 2024-57699).
+
+version 11.23 (2025-02-17)
+    * Adds LoginHintToken class for CIBA.
+    * Adds LoginHintToken support to CIBARequest. Deprecates the String based
+      login_hint_token methods.
+
+version 11.23.1 (2025-02-26)
+    * Fixes NPE in OIDCScopeValue.resolveClaimNames(Scope, Map) when the
+      OIDCScope.Value specifies null associated claim names (iss #499).
+    * Updates to Nimbus JOSE+JWT 10.0.2
+
+version 11.24 (2025-05-06)
+    * Updates ACRRequest.applyDefaultACRs to support fallback default ACR
+      values for the OpenID provider.
+
+version 11.25 (2025-05-22)
+    * Refactors and exposes AccessTokenParseUtils as public class.
+
+version 11.26 (2025-06-17)
+    * Adds AuthorizationServerMetadata and OIDCProviderMetadata resolve methods
+      that take an alternative base URL to use instead of the issuer URL, in
+      cases when the public issuer URL is not resolvable or accessible, for
+      example from within a private Kubernetes network.
+    * AuthorizationCodeGrant.parse must not include URISyntaxException message
+      in ParseException on illegal redirect_uri (iss #504).
+
+version 11.26.1 (2025-07-24)
+    * JakartaServletUtils.createHTTPRequest must parse query string params for
+      POST and PUT methods (iss #507).
+    * Updates to Nimbus JOSE+JWT 10.4
+
+version 11.27 (2025-07-29)
+    * Adds new Issuer.equalsIgnoreTrailingSlash(Issuer) method (iss #506).
+    * Adds new HTTPRequestModifier interface, deprecating
+      HTTPRequestConfigurator.
+    * Adds new static OIDCProviderMetadata.resolve(Issuer, URL,
+      HTTPRequestModifier, boolean) method that supports a lenient comparison
+      of the issuer URL and the issuer in the OpenID provider metadata, by
+      ignoring any trailing slashes (iss #506).
+    * Adds new static AuthorizationServerMetadata.resolve(Issuer, URL,
+      HTTPRequestModifier, boolean) method that supports a lenient comparison
+      of the issuer URL and the issuer in the authorisation server metadata, by
+      ignoring any trailing slashes (iss #506).
+
+version 11.27.1 (2025-08-14)
+    * Updates to Nimbus JOSE+JWT 10.4.2.
+    * Updates to BouncyCastle 1.81.
+    * Updates to Apache Commons Codec 1.17.0.
+
+version 11.28 (2025-08-30)
+    * Updates DPoPProofClaimsSetVerifier to enable configuration of a maximum
+      accepted DPoP proof "iat" age relative to the current system time, in
+      seconds. Intended to limit replay by bounding how long a proof is valid
+      after issue.
+    * Adds an InMemoryDPoPSingleUseChecker, deprecating the
+      DefaultDPoPSingleUseChecker.
+    * Introduces a DPoPProofUse class to pass the necessary parameters for DPoP
+      single-use checking, replacing the previous Map.Entry<DPoPIssuer, JWTID>
+      construct.
+
+version 11.29 (2025-09-22)
+    * AuthorizationServerMetadata outputs OpenID Federation 1.0
+      "signed_jwks_uri" and "jwks" parameters regardless of how the
+      "client_registration_types_supported" parameter is set.
+
+version 11.29.1 (2025-09-22)
+    * AuthorizationServerMetadata.parse(JSONObject) and
+      OIDCProviderMetadata.parse(JSONObject) must set "signed_jwks_uri" and
+      "jwks" independently from "client_registration_types_supported" (iss
+      #512).
+    * OpenID Federation 1.0 aware OIDCProviderMetadata constructor must allow a
+      null "client_registration_types_supported" parameter (iss #513).
+
+version 11.29.2 (2025-09-30)
+    * The deprecated HTTPRequest.getQuery() and setQuery(String) should treat
+      the String as a HTTP message body for the PUT method (iss #511).
+
+version 11.30 (2025-10-16)
+    * Adds TokenBindingMethod enum.
+    * IDTokenClaimsVerifier must not require the "azp" claim when the "aud"
+      claim contains multiple values. Further, if the "azp" claim is present,
+      it is not required to match the client ID. This update reflects recent
+      errata to OpenID Connect Core 1.0 that makes all "azp" checks
+      extension-specific (iss #514).
+
+version 11.30.1 (2025-11-06)
+    * ClientAuthenticationVerifier, JWTAssertionDetailsVerifier,
+      DPoPProofClaimsSetVerifier, LogoutTokenValidator and
+      SoftwareStatementProcessor must not include claim values in exception
+      messages (iss #515).
+    * Updates to Nimbus JOSE+JWT 10.6.
+
+version 11.30.2 (2025-12-30)
+    * The ParseException message thrown by Prompt.Type.parse must not include
+      parsed input (iss #518).
+
+version 11.31 (2026-01-03)
+    * Adds static AMR.parseList(Collection<String>) method.
+
+version 11.31.1 (2026-01-10)
+    * The DPoPCommonVerifier must instantiate the DPoPProofClaimsSetVerifier
+      with the non-deprecated constructor when no DPoP single use checker is
+      specified. In addition, the deprecated DPoPCommonVerifier constructor
+      must initialise the max age to the max clock skew value (iss #519).
+
+version 11.32 (2026-01-29)
+    * Adds new verify methods to DPoPTokenRequestVerifier and
+      DPoPProtectedResourceRequestVerifier to support a set of accepted Nonce
+      values.
+    * Adds new verify methods to DPoPTokenRequestVerifier and
+      DPoPProtectedResourceRequestVerifier to receive a DPoPProofContext with
+      reference to the DPoP JWT claims set.
+    * Makes the DPoPProofContext class public.
+    * Adds com.nimbusds.oauth2.sdk.util.Receiver<T> interface that mimics the
+      Java 8 Consumer<T> functional interface.
+
+version 11.33 (2026-02-08)
+    * The verify methods of DPoPTokenRequestVerifier and
+      DPoPProtectedResourceRequestVerifier will now throw a specific
+      InvalidDPoPNonceException when a DPoP proof JWT nonce claim is missing or
+      invalid, rather than a generic InvalidDPoPProofException (iss #523).
+    * Fixes Issuer issues: replaces regex in equalsIgnoreTrailingSlash with
+      simple iteration, fixes equals issues, trims input string (iss #525).
+
+version 11.34 (2026-03-06)
+    * TokenRequest receives constructor, builder and parse method support for
+      multiple client authentication candidates.
+    * TokenIntrospectionRequest receives constructor and parse method support
+      for multiple client authentication candidates.
+    * TokenRevocationRequest receives constructor and parse method support for
+      multiple client authentication candidates.
+    * PushedAuthorizationRequest receives constructor and parse method support
+      for multiple client authentication candidates.
+    * AbstractOptionallyAuthenticatedRequest receives support for multiple
+      client authentication candidates. Enables deployments to implement
+      seamless migration of the authentication method for a client, for
+      example, from "client_secret_basic" to "private_key_jwt".
+    * TokenIntrospectionRequest.parse must not include client authentication
+      form parameters in the custom form parameters (iss #527).
+
+version 11.35 (2026-03-24)
+    * TokenRevocationRequest receives custom form parameters support.
+
+version 11.36 (2026-03-28)
+    * Adds "acr" and "auth_time" parameter (RFC 9470) support to
+      TokenIntrospectionSuccessResponse.
+    * Adds static JSONObjectUtils.getNonNegativeLong methods.
+    * Add non-negative checks when parsing Date instances from Unix timestamps
+      (iss #528).
+    * AccessTokenParseUtils.parseValueFromAuthorizationHeader must trim
+      whitespace around token value (iss #529).
+
+version 11.37 (2026-03-29)
+    * Adds "require_signed_request_object" OAuth 2.0 authorisation server
+      metadata parameter support (RFC 9101).
+
+version 12.0 (2026-05-xx)
+    * Breaking change: Rewrites the OpenID Federation 1.0 implementation for
+      versions 1.0 and 1.1 of the standard.
     * Adds static Identifier.parse(String) method that throws a ParseException
       if the string is null or blank.
     * Adds static Identifier.parseOptional(String) method that returns null if

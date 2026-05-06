@@ -18,18 +18,20 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
+import com.nimbusds.oauth2.sdk.id.JWTID;
+import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
 import java.util.AbstractMap;
 import java.util.Map;
 
-import junit.framework.TestCase;
-import org.junit.After;
-import org.junit.Before;
-
-import com.nimbusds.oauth2.sdk.id.JWTID;
-import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 
-public class DefaultDPoPSingleUseCheckerTest extends TestCase {
+public class DefaultDPoPSingleUseCheckerTest {
 	
 	
 	DefaultDPoPSingleUseChecker checker;
@@ -42,12 +44,9 @@ public class DefaultDPoPSingleUseCheckerTest extends TestCase {
 	
 	
 	@Before
-	@Override
-	public void setUp()
+        public void setUp()
 		throws Exception {
-		
-		super.setUp();
-		
+
 		checker = new DefaultDPoPSingleUseChecker(
 			LIFETIME_SECONDS,
 			PURGE_INTERVAL_SECONDS
@@ -56,21 +55,19 @@ public class DefaultDPoPSingleUseCheckerTest extends TestCase {
 	
 	
 	@After
-	@Override
-	public void tearDown()
+        public void tearDown()
 		throws Exception {
-		
-		super.tearDown();
-		
+
 		if (checker == null) {
 			return;
 		}
 		
 		checker.shutdown();
 	}
-	
 
-	public void testRun() throws AlreadyUsedException, InterruptedException {
+
+        @Test
+        public void testRun() throws AlreadyUsedException, InterruptedException {
 		
 		assertEquals(0, checker.getCacheSize());
 		

@@ -18,22 +18,27 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import junit.framework.TestCase;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 
-public class InvalidDPoPProofExceptionTest extends TestCase {
+public class InvalidDPoPProofExceptionTest {
 
 
-	public void testMessageConstructor() {
+        @Test
+        public void testMessageConstructor() {
 		
 		String message = "message";
 		InvalidDPoPProofException exception = new InvalidDPoPProofException(message);
 		assertEquals(message, exception.getMessage());
 		assertNull(exception.getCause());
 	}
-	
-	
-	public void testMessageAndCauseConstructor() {
+
+
+        @Test
+        public void testMessageAndCauseConstructor() {
 		
 		String message = "message";
 		Throwable cause = new Throwable("abc");

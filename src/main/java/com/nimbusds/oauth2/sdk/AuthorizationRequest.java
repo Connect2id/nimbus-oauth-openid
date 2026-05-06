@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTClaimsSet;
@@ -65,21 +66,21 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), sections 4.1.1 and 4.2.1.
- *     <li>OAuth 2.0 Multiple Response Type Encoding Practices 1.0.
- *     <li>OAuth 2.0 Form Post Response Mode 1.0.
- *     <li>Proof Key for Code Exchange by OAuth Public Clients (RFC 7636).
- *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396).
+ *     <li>OAuth 2.0 (RFC 6749)
+ *     <li>OAuth 2.0 Multiple Response Type Encoding Practices 1.0
+ *     <li>OAuth 2.0 Form Post Response Mode 1.0
+ *     <li>Proof Key for Code Exchange by OAuth Public Clients (RFC 7636)
+ *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  *     <li>Resource Indicators for OAuth 2.0 (RFC 8707)
  *     <li>OAuth 2.0 Incremental Authorization
- *         (draft-ietf-oauth-incremental-authz-04)
+ *         (draft-ietf-oauth-incremental-authz)
  *     <li>The OAuth 2.0 Authorization Framework: JWT Secured Authorization
  *         Request (JAR) (RFC 9101)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
  *         OAuth 2.0 (JARM)
  *     <li>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer
- *         (DPoP) (RFC 9449).
- *     <li>OpenID Connect Federation 1.0, section 10.1.
+ *         (DPoP) (RFC 9449)
+ *     <li>OpenID Connect Federation 1.0
  * </ul>
  */
 @Immutable
@@ -228,7 +229,7 @@ public class AuthorizationRequest extends AbstractRequest {
 		/**
 		 * The endpoint URI (optional).
 		 */
-		private URI uri;
+		private URI endpoint;
 
 
 		/**
@@ -346,16 +347,8 @@ public class AuthorizationRequest extends AbstractRequest {
 		 *                 {@code null}.
 		 */
 		public Builder(final ResponseType rt, final ClientID clientID) {
-
-			if (rt == null)
-				throw new IllegalArgumentException("The response type must not be null");
-
-			this.rt = rt;
-
-			if (clientID == null)
-				throw new IllegalArgumentException("The client ID must not be null");
-
-			this.clientID = clientID;
+			this.rt = Objects.requireNonNull(rt);
+			this.clientID = Objects.requireNonNull(clientID);
 		}
 		
 		
@@ -369,16 +362,8 @@ public class AuthorizationRequest extends AbstractRequest {
 		 *                      {@code null}.
 		 */
 		public Builder(final JWT requestObject, final ClientID clientID) {
-			
-			if (requestObject == null)
-				throw new IllegalArgumentException("The request object must not be null");
-			
-			this.requestObject = requestObject;
-			
-			if (clientID == null)
-				throw new IllegalArgumentException("The client ID must not be null");
-			
-			this.clientID = clientID;
+			this.requestObject = Objects.requireNonNull(requestObject);
+			this.clientID = Objects.requireNonNull(clientID);
 		}
 		
 		
@@ -391,16 +376,8 @@ public class AuthorizationRequest extends AbstractRequest {
 		 * @param clientID   The client ID. Must not be {@code null}.
 		 */
 		public Builder(final URI requestURI, final ClientID clientID) {
-			
-			if (requestURI == null)
-				throw new IllegalArgumentException("The request URI must not be null");
-			
-			this.requestURI = requestURI;
-			
-			if (clientID == null)
-				throw new IllegalArgumentException("The client ID must not be null");
-			
-			this.clientID = clientID;
+			this.requestURI = Objects.requireNonNull(requestURI);
+			this.clientID = Objects.requireNonNull(clientID);
 		}
 		
 		
@@ -413,7 +390,7 @@ public class AuthorizationRequest extends AbstractRequest {
 		 */
 		public Builder(final AuthorizationRequest request) {
 			
-			uri = request.getEndpointURI();
+			endpoint = request.getEndpointURI();
 			scope = request.getScope();
 			rt = request.getResponseType();
 			clientID = request.getClientID();
@@ -746,15 +723,16 @@ public class AuthorizationRequest extends AbstractRequest {
 
 
 		/**
-		 * Sets the URI of the endpoint (HTTP or HTTPS) for which the
-		 * request is intended.
+		 * Sets the URI of the authorisation endpoint.
 		 *
-		 * @param uri The endpoint URI, {@code null} if not specified.
+		 * @param endpoint The URI of the authorisation endpoint. May
+		 *                 be {@code null} if the request is not going
+		 *                 to be serialised.
 		 *
 		 * @return This builder.
 		 */
-		public Builder endpointURI(final URI uri) {
-			this.uri = uri;
+		public Builder endpointURI(final URI endpoint) {
+			this.endpoint = endpoint;
 			return this;
 		}
 
@@ -766,7 +744,7 @@ public class AuthorizationRequest extends AbstractRequest {
 		 */
 		public AuthorizationRequest build() {
 			try {
-				return new AuthorizationRequest(uri, rt, rm, clientID, redirectURI, scope, state,
+				return new AuthorizationRequest(endpoint, rt, rm, clientID, redirectURI, scope, state,
 					codeChallenge, codeChallengeMethod,
 					authorizationDetails, resources, includeGrantedScopes,
 					requestObject, requestURI,
@@ -782,9 +760,9 @@ public class AuthorizationRequest extends AbstractRequest {
 	/**
 	 * Creates a new minimal authorisation request.
 	 *
-	 * @param uri      The URI of the authorisation endpoint. May be
-	 *                 {@code null} if the {@link #toHTTPRequest} method
-	 *                 will not be used.
+	 * @param endpoint The URI of the authorisation endpoint. May be
+	 *                 {@code null} if the request is not going to be
+	 *                 serialised.
 	 * @param rt       The response type. Corresponds to the
 	 *                 {@code response_type} parameter. Must not be
 	 *                 {@code null}.
@@ -792,21 +770,20 @@ public class AuthorizationRequest extends AbstractRequest {
 	 *                 {@code client_id} parameter. Must not be
 	 *                 {@code null}.
 	 */
-	public AuthorizationRequest(final URI uri,
+	public AuthorizationRequest(final URI endpoint,
 		                    final ResponseType rt,
 	                            final ClientID clientID) {
 
-		this(uri, rt, null, clientID, null, null, null, null, null, null, false, null, null, null, null);
+		this(endpoint, rt, null, clientID, null, null, null, null, null, null, false, null, null, null, null);
 	}
 
 
 	/**
 	 * Creates a new authorisation request.
 	 *
-	 * @param uri                 The URI of the authorisation endpoint.
-	 *                            May be {@code null} if the
-	 *                            {@link #toHTTPRequest} method will not be
-	 *                            used.
+	 * @param endpoint            The URI of the authorisation endpoint.
+	 *                            May be {@code null} if the request is not
+	 *                            going to be serialised.
 	 * @param rt                  The response type. Corresponds to the
 	 *                            {@code response_type} parameter. Must not
 	 *                            be {@code null}.
@@ -828,7 +805,7 @@ public class AuthorizationRequest extends AbstractRequest {
 	 *                            {@code state} parameter. {@code null} if
 	 *                            not specified.
 	 */
-	public AuthorizationRequest(final URI uri,
+	public AuthorizationRequest(final URI endpoint,
 		                    final ResponseType rt,
 				    final ResponseMode rm,
 	                            final ClientID clientID,
@@ -836,7 +813,7 @@ public class AuthorizationRequest extends AbstractRequest {
 	                            final Scope scope,
 				    final State state) {
 
-		this(uri, rt, rm, clientID, redirectURI, scope, state, null, null, null, false, null, null, null, null);
+		this(endpoint, rt, rm, clientID, redirectURI, scope, state, null, null, null, false, null, null, null, null);
 	}
 
 
@@ -844,10 +821,9 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * Creates a new authorisation request with extension and custom
 	 * parameters.
 	 *
-	 * @param uri                  The URI of the authorisation endpoint.
-	 *                             May be {@code null} if the
-	 *                             {@link #toHTTPRequest} method will not
-	 *                             be used.
+	 * @param endpoint             The URI of the authorisation endpoint.
+	 *                             May be {@code null} if the request is
+	 *                             not going to be serialised.
 	 * @param rt                   The response type. Corresponds to the
 	 *                             {@code response_type} parameter. Must
 	 *                             not be {@code null}, unless a request
@@ -895,7 +871,7 @@ public class AuthorizationRequest extends AbstractRequest {
 	 *                             {@code null} if none.
 	 */
 	@Deprecated
-	public AuthorizationRequest(final URI uri,
+	public AuthorizationRequest(final URI endpoint,
 				    final ResponseType rt,
 				    final ResponseMode rm,
 				    final ClientID clientID,
@@ -911,7 +887,7 @@ public class AuthorizationRequest extends AbstractRequest {
 				    final Prompt prompt,
 				    final Map<String, List<String>> customParams) {
 
-		this(uri, rt, rm, clientID, redirectURI, scope, state, codeChallenge, codeChallengeMethod,
+		this(endpoint, rt, rm, clientID, redirectURI, scope, state, codeChallenge, codeChallengeMethod,
 			resources, includeGrantedScopes,
 			requestObject, requestURI, prompt, null, customParams);
 	}
@@ -921,10 +897,9 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * Creates a new authorisation request with extension and custom
 	 * parameters.
 	 *
-	 * @param uri                  The URI of the authorisation endpoint.
-	 *                             May be {@code null} if the
-	 *                             {@link #toHTTPRequest} method will not
-	 *                             be used.
+	 * @param endpoint             The URI of the authorisation endpoint.
+	 *                             May be {@code null} if the request is
+	 *                             not going to be serialised.
 	 * @param rt                   The response type. Corresponds to the
 	 *                             {@code response_type} parameter. Must
 	 *                             not be {@code null}, unless a request
@@ -974,7 +949,7 @@ public class AuthorizationRequest extends AbstractRequest {
 	 *                             {@code null} if none.
 	 */
 	@Deprecated
-	public AuthorizationRequest(final URI uri,
+	public AuthorizationRequest(final URI endpoint,
 				    final ResponseType rt,
 				    final ResponseMode rm,
 				    final ClientID clientID,
@@ -991,7 +966,7 @@ public class AuthorizationRequest extends AbstractRequest {
 				    final JWKThumbprintConfirmation dpopJKT,
 				    final Map<String, List<String>> customParams) {
 		
-		this(uri, rt, rm, clientID, redirectURI, scope, state,
+		this(endpoint, rt, rm, clientID, redirectURI, scope, state,
 			codeChallenge, codeChallengeMethod,
 			resources, includeGrantedScopes,
 			requestObject, requestURI, prompt, dpopJKT, null, customParams);
@@ -1002,14 +977,13 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * Creates a new authorisation request with extension and custom
 	 * parameters.
 	 *
-	 * @param uri                  The URI of the authorisation endpoint.
-	 *                             May be {@code null} if the
-	 *                             {@link #toHTTPRequest} method will not
-	 *                             be used.
+	 * @param endpoint             The URI of the authorisation endpoint.
+	 *                             May be {@code null} if the request is
+	 *                             not going to be serialised.
 	 * @param rt                   The response type. Corresponds to the
 	 *                             {@code response_type} parameter. Must
-	 *                             not be {@code null}, unless a request a
-	 *                             request object or URI is specified.
+	 *                             not be {@code null}, unless a request
+	 *                             object or URI is specified.
 	 * @param rm                   The response mode. Corresponds to the
 	 *                             optional {@code response_mode}
 	 *                             parameter. Use of this parameter is not
@@ -1057,7 +1031,7 @@ public class AuthorizationRequest extends AbstractRequest {
 	 *                             {@code null} if none.
 	 */
 	@Deprecated
-	public AuthorizationRequest(final URI uri,
+	public AuthorizationRequest(final URI endpoint,
 				    final ResponseType rt,
 				    final ResponseMode rm,
 				    final ClientID clientID,
@@ -1075,7 +1049,7 @@ public class AuthorizationRequest extends AbstractRequest {
 				    final TrustChain trustChain,
 				    final Map<String, List<String>> customParams) {
 
-		this(uri, rt, rm, clientID, redirectURI, scope, state,
+		this(endpoint, rt, rm, clientID, redirectURI, scope, state,
 			codeChallenge, codeChallengeMethod,
 			null, resources, includeGrantedScopes,
 			requestObject, requestURI, prompt ,dpopJKT, trustChain, customParams);
@@ -1086,10 +1060,9 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * Creates a new authorisation request with extension and custom
 	 * parameters.
 	 *
-	 * @param uri                  The URI of the authorisation endpoint.
-	 *                             May be {@code null} if the
-	 *                             {@link #toHTTPRequest} method will not
-	 *                             be used.
+	 * @param endpoint             The URI of the authorisation endpoint.
+	 *                             May be {@code null} if the request is
+	 *                             not going to be serialised.
 	 * @param rt                   The response type. Corresponds to the
 	 *                             {@code response_type} parameter. Must
 	 *                             not be {@code null}, unless a request
@@ -1142,7 +1115,7 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * @param customParams         Custom parameters, empty map or
 	 *                             {@code null} if none.
 	 */
-	public AuthorizationRequest(final URI uri,
+	public AuthorizationRequest(final URI endpoint,
 				    final ResponseType rt,
 				    final ResponseMode rm,
 				    final ClientID clientID,
@@ -1161,7 +1134,7 @@ public class AuthorizationRequest extends AbstractRequest {
 				    final TrustChain trustChain,
 				    final Map<String, List<String>> customParams) {
 
-		super(uri);
+		super(endpoint);
 
 		if (rt == null && requestObject == null && requestURI == null)
 			throw new IllegalArgumentException("The response type must not be null");
@@ -1232,7 +1205,7 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * parameter names.
 	 *
 	 * @return The registered OAuth 2.0 authorisation request parameter
-	 *         names, as a unmodifiable set.
+	 *         names, as an unmodifiable set.
 	 */
 	public static Set<String> getRegisteredParameterNames() {
 
@@ -1656,13 +1629,14 @@ public class AuthorizationRequest extends AbstractRequest {
 		HTTPRequest httpRequest;
 		if (method.equals(HTTPRequest.Method.GET)) {
 			httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
+			httpRequest.appendQueryParameters(toParameters());
 		} else if (method.equals(HTTPRequest.Method.POST)) {
 			httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
+			httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+			httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
 		} else {
-			throw new IllegalArgumentException("The HTTP request method must be GET or POST");
+			throw new IllegalArgumentException("HTTP GET or POST expected");
 		}
-		
-		httpRequest.appendQueryParameters(toParameters());
 		
 		return httpRequest;
 	}
@@ -1739,7 +1713,7 @@ public class AuthorizationRequest extends AbstractRequest {
 		}
 		
 		// Parse response_mode, response_type, client_id, redirect_uri and state first,
-		// needed if parsing results in a error response
+		// needed if parsing results in an error response
 		final ClientID clientID;
 		URI redirectURI = null;
 		State state = State.parseOptional(MultivaluedMapUtils.getFirstValue(params, "state"));
@@ -1771,7 +1745,7 @@ public class AuthorizationRequest extends AbstractRequest {
 
 			} catch (URISyntaxException | IllegalArgumentException e) {
 				// No automatic redirection https://tools.ietf.org/html/rfc6749#section-4.1.2.1
-				String msg = "Invalid redirect_uri parameter: " + e.getMessage();
+				String msg = "Illegal redirect_uri parameter";
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
 			}
 		}
@@ -2008,7 +1982,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	
 	
 	/**
-	 * Parses an authorisation request from the specified HTTP request.
+	 * Parses an authorisation request from the specified HTTP GET or POST
+	 * request.
 	 *
 	 * <p>Example HTTP request (GET):
 	 *
@@ -2029,12 +2004,15 @@ public class AuthorizationRequest extends AbstractRequest {
 	 */
 	public static AuthorizationRequest parse(final HTTPRequest httpRequest) 
 		throws ParseException {
-		
-		String query = httpRequest.getQuery();
-		
-		if (query == null)
-			throw new ParseException("Missing URI query string");
-		
-		return parse(URIUtils.getBaseURI(httpRequest.getURI()), query);
+
+		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
+			return parse(URIUtils.getBaseURI(httpRequest.getURI()), httpRequest.getQueryStringParameters());
+		}
+
+		if (HTTPRequest.Method.POST.equals(httpRequest.getMethod())) {
+			return parse(URIUtils.getBaseURI(httpRequest.getURI()), httpRequest.getBodyAsFormParameters());
+		}
+
+		throw new ParseException("HTTP GET or POST expected");
 	}
 }

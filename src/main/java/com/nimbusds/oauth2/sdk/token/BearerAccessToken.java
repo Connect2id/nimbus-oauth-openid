@@ -52,10 +52,10 @@ import java.util.Map;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), sections 1.4 and 5.1.
- *     <li>OAuth 2.0 Bearer Token Usage (RFC 6750).
- *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396), section 7.
- *     <li>OAuth 2.0 Token Exchange (RFC 8693), section 3.
+ *     <li>OAuth 2.0 (RFC 6749)
+ *     <li>OAuth 2.0 Bearer Token Usage (RFC 6750)
+ *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
+ *     <li>OAuth 2.0 Token Exchange (RFC 8693)
  * </ul>
  */
 @Immutable
@@ -234,12 +234,12 @@ public class BearerAccessToken extends AccessToken {
 	public static BearerAccessToken parse(final JSONObject jsonObject)
 		throws ParseException {
 		
-		AccessTokenUtils.parseAndEnsureType(jsonObject, AccessTokenType.BEARER);
-		String accessTokenValue = AccessTokenUtils.parseValue(jsonObject);
-		long lifetime = AccessTokenUtils.parseLifetime(jsonObject);
-		Scope scope = AccessTokenUtils.parseScope(jsonObject);
-		List<AuthorizationDetail> authorizationDetails = AccessTokenUtils.parseAuthorizationDetails(jsonObject);
-		TokenTypeURI issuedTokenType = AccessTokenUtils.parseIssuedTokenType(jsonObject);
+		AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.BEARER);
+		String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
+		long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
+		Scope scope = AccessTokenParseUtils.parseScopeFromJSONObject(jsonObject);
+		List<AuthorizationDetail> authorizationDetails = AccessTokenParseUtils.parseAuthorizationDetailsFromJSONObject(jsonObject);
+		TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
 		return new BearerAccessToken(accessTokenValue, lifetime, scope, authorizationDetails, issuedTokenType);
 	}
 	
@@ -259,7 +259,7 @@ public class BearerAccessToken extends AccessToken {
 	public static BearerAccessToken parse(final String header)
 		throws ParseException {
 		
-		return new BearerAccessToken(AccessTokenUtils.parseValueFromHeader(header, AccessTokenType.BEARER));
+		return new BearerAccessToken(AccessTokenParseUtils.parseValueFromAuthorizationHeader(header, AccessTokenType.BEARER));
 	}
 	
 	
@@ -276,7 +276,7 @@ public class BearerAccessToken extends AccessToken {
 	public static BearerAccessToken parse(final Map<String,List<String>> parameters)
 		throws ParseException {
 		
-		return new BearerAccessToken(AccessTokenUtils.parseValueFromQueryParameters(parameters, AccessTokenType.BEARER));
+		return new BearerAccessToken(AccessTokenParseUtils.parseValueFromQueryParameters(parameters, AccessTokenType.BEARER));
 	}
 	
 	

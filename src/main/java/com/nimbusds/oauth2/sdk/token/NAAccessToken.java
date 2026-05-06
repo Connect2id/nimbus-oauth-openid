@@ -32,7 +32,7 @@ import com.nimbusds.oauth2.sdk.Scope;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 Token Exchange (RFC 8693), section 2.2.1.
+ *     <li>OAuth 2.0 Token Exchange (RFC 8693)
  * </ul>
  */
 @Immutable
@@ -78,11 +78,11 @@ public class NAAccessToken extends AccessToken {
 	public static NAAccessToken parse(final JSONObject jsonObject)
 		throws ParseException {
 		
-		AccessTokenUtils.parseAndEnsureType(jsonObject, AccessTokenType.N_A);
-		String accessTokenValue = AccessTokenUtils.parseValue(jsonObject);
-		long lifetime = AccessTokenUtils.parseLifetime(jsonObject);
-		Scope scope = AccessTokenUtils.parseScope(jsonObject);
-		TokenTypeURI issuedTokenType = AccessTokenUtils.parseIssuedTokenType(jsonObject);
+		AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.N_A);
+		String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
+		long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
+		Scope scope = AccessTokenParseUtils.parseScopeFromJSONObject(jsonObject);
+		TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
 		return new NAAccessToken(accessTokenValue, lifetime, scope, issuedTokenType);
 	}
 }

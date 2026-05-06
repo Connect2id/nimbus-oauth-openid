@@ -64,7 +64,7 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Back-Channel Logout 1.0, section 2.4 (draft 07).
+ *     <li>OpenID Connect Back-Channel Logout 1.0
  * </ul>
  */
 @ThreadSafe
@@ -336,8 +336,8 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
 					throw new BadJOSEException("Invalid / missing logout token typ (type) header, must be " + TYPE);
 				}
 			} else {
-				if (type != null && ! TYPE.equals(type)) {
-					throw new BadJOSEException("If set the logout token typ (type) header must be " + TYPE);
+				if (type != null && ! TYPE.equals(type) && ! JOSEObjectType.JWT.equals(type)) {
+					throw new BadJOSEException("If set the logout token typ (type) header must be " + TYPE + " or " + JOSEObjectType.JWT);
 				}
 			}
 		}

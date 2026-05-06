@@ -53,6 +53,8 @@ import com.nimbusds.openid.connect.sdk.op.EndpointName;
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
  *         Access Tokens (RFC 8705)
+ *     <li>The OAuth 2.0 Authorization Framework: JWT-Secured Authorization
+ *         Request (JAR) (RFC 9101)
  *     <li>OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer
  *         (DPoP) (RFC 9449)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
@@ -65,9 +67,9 @@ import com.nimbusds.openid.connect.sdk.op.EndpointName;
  *     <li>OpenID Connect Client Initiated Backchannel Authentication Flow -
  * 	   Core 1.0
  *     <li>OAuth 2.0 Incremental Authorization
- *         (draft-ietf-oauth-incremental-authz-04)
+ *         (draft-ietf-oauth-incremental-authz)
  *     <li>Initiating User Registration via OpenID Connect 1.0
- *     <li>OpenID Connect Federation 1.0 (draft 22)
+ *     <li>OpenID Connect Federation 1.0
  * </ul>
  */
 public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizationServerEndpointMetadata {
@@ -273,6 +275,17 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * must be pre-registered, else {@code false}.
 	 */
 	boolean requiresRequestURIRegistration();
+
+
+	/**
+	 * Gets the requirement whether authorisation requests must be
+	 * protected as a signed request object. Corresponds to the
+	 * {@code require_signed_request_object} metadata field.
+	 *
+	 * @return {@code true} if authorisation requests must be protected as
+	 * a signed request object, else {@code false}.
+	 */
+	boolean requiresSignedRequestObject();
 	
 	
 	/**

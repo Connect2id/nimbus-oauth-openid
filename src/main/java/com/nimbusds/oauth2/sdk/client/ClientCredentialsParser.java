@@ -18,15 +18,16 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import java.net.URI;
-import java.util.Date;
-
+import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.Date;
 
 
 /**
@@ -47,7 +48,7 @@ public class ClientCredentialsParser {
 	public static ClientID parseID(final JSONObject jsonObject)
 		throws ParseException {
 
-		return new ClientID(JSONObjectUtils.getString(jsonObject, "client_id"));
+		return new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
 	}
 
 
@@ -66,8 +67,7 @@ public class ClientCredentialsParser {
 		throws ParseException {
 
 		if (jsonObject.containsKey("client_id_issued_at")) {
-
-			return new Date(JSONObjectUtils.getLong(jsonObject, "client_id_issued_at") * 1000);
+			return DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "client_id_issued_at"));
 		} else {
 			return null;
 		}
@@ -88,10 +88,9 @@ public class ClientCredentialsParser {
 
 		if (jsonObject.containsKey("client_secret")) {
 
-			String value = JSONObjectUtils.getString(jsonObject, "client_secret");
+			String value = JSONObjectUtils.getNonBlankString(jsonObject, "client_secret");
 
 			Date exp = null;
-
 			if (jsonObject.containsKey("client_secret_expires_at")) {
 
 				final long t = JSONObjectUtils.getLong(jsonObject, "client_secret_expires_at");
@@ -139,9 +138,8 @@ public class ClientCredentialsParser {
 		throws ParseException {
 
 		if (jsonObject.containsKey("registration_access_token")) {
-
 			return new BearerAccessToken(
-				JSONObjectUtils.getString(jsonObject, "registration_access_token"));
+				JSONObjectUtils.getNonBlankString(jsonObject, "registration_access_token"));
 		} else {
 			return null;
 		}

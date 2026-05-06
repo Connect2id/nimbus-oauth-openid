@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -45,6 +46,7 @@ import com.nimbusds.oauth2.sdk.rar.Action;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.rar.Location;
+import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.*;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
@@ -771,9 +773,24 @@ public class AuthorizationRequestTest extends TestCase {
 			AuthorizationRequest.parse(requestURI);
 			fail();
 		} catch (ParseException e) {
-			assertTrue(e.getMessage().startsWith("Invalid redirect_uri parameter"));
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertTrue(e.getErrorObject().getDescription().startsWith("Invalid request: Invalid redirect_uri parameter"));
+			assertEquals("Invalid request: Illegal redirect_uri parameter", e.getErrorObject().getDescription());
+			assertNull(e.getErrorObject().getURI());
+		}
+	}
+
+
+	public void testParseExceptionInvalidRedirectionURI_2()
+		throws Exception {
+
+		URI requestURI = new URI("https://server.example.com/authorize?client_id=1c97efd4-f030-481b-b7f3-ec4b31c80e0c&redirect_uri=/%09/example.com&response_type=code&prompt=login&scope=openid%20profile&code_challenge=iXlrYp9McDDeIk9aofZLhBiijK-rqhvLZweb3HM_EL4&code_challenge_method=S256&response_mode=form_post&nonce=638417822591109740.NTRlMWRjMDctMTNlOS00MzcwLWJmZjQtYWIwMDVlZmI3YmYyYTZhMDRiNGEtOWUzMS00NDhiLWE0NzUtMWE4NzYxY2UwMWRi&state=CfDJ8Kmwd5vY0CdJhsRp3a9AbJOkGVa8w7aa2mfTmL6oYD4LhR3hMah8OF4S0LqHXTXLgdVDjCqxzFaSTnbbqi3eo0EeI9jF7z3mooH_ysw3YduMy96caH05GCDX1Qp55WSm6Q5bbkS3JNRwcIi4N1cherGtI2IkIDRYfYd6NMx0fxY9rSD38tgl2-gzD-jaNeF5Sdj1-XwY60CU4pJGvOghWeq6VxKCC78NL3GCti8YWh3QlZXXcK3Q2tqlosBqWmDJmoGWE_JNTwHkGAE7wvplOFAD8CWbo79_XJUVNixqxz1KZmFFzN_avEqKqGzyv__gFjY3MdXQGif5TcxH9lNupYdlQQyPcyh0HdqwYOwQEqZqKwEP7zpGwnZvPp-SzTBXTTf4W3Su75u82eyHHl1qFHUEELWAZXVV1Fv6tCTlrqwGtxiqCqRNk8-dZxRXqr3pB50asXURcB_OrWCQzRkOtrOISYomIuGFjUIUzJNfk_5f5xrL9LVwoK7VTSGcm62CsSknzMm6_h9W7ega7ZKe3H2BqnFW6uqQB7f3LsrNwSmh2fweLo4kOdpDBtegNSNy1lg_ej6pz1jwwArSjdYYtefYRHny8pwcnGenyxUwt410SEE4KYsVhXELItInhSKuQBmIZ0y-hMZtoKpnw9_8h5PEuxqTjyS3HvIzIjLvcOr8ZuETLupLMTNgGzT2ubKzmfEVOuWOaBxdjAaHgRedAwAL8HVINQcZ7nsnnjVRDZDREtTLxU2-T0LDt-SEInWNwHw-mLC5NrUM5kdnSPwPhr-XfhoQ0GiwaWDa14U1yE2uIpPFX7b4M8LEWE6xavcRFIrGzGJeFRwYNnMai5iNHkPsls4P34hAIfp0su7dJbGbYKqNz7lGq7vON_i-JO_efqsJvYDW2SYoIRrwpUJRVQJFqp-tpx263R0x5zfQcCWl2aUnYq2VUua5jrWHTv73997GcJy6RvgsGxv99-S8a9oLVnWGkEJOTyVIuE3Z6oRB");
+
+		try {
+			AuthorizationRequest.parse(requestURI);
+			fail();
+		} catch (ParseException e) {
+			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+			assertEquals("Invalid request: Illegal redirect_uri parameter", e.getErrorObject().getDescription());
 			assertNull(e.getErrorObject().getURI());
 		}
 	}
@@ -959,7 +976,7 @@ public class AuthorizationRequestTest extends TestCase {
 			AuthorizationRequest.parse(parameters);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid authorization details: Invalid JSON: Unexpected token xxx at position 3.", e.getMessage());
+			assertEquals("Invalid authorization details: Invalid JSON", e.getMessage());
 		}
 	}
 
@@ -1580,8 +1597,8 @@ public class AuthorizationRequestTest extends TestCase {
 		try {
 			new AuthorizationRequest.Builder((JWT)null, new ClientID("123"));
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The request object must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -1591,8 +1608,8 @@ public class AuthorizationRequestTest extends TestCase {
 		try {
 			new AuthorizationRequest.Builder(PlainJWT.parse("eyJhbGciOiJub25lIn0.eyJyZXNwb25zZV90eXBlIjoiY29kZSIsImNsaWVudF9pZCI6IjEyMyJ9."), null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The client ID must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -1602,8 +1619,8 @@ public class AuthorizationRequestTest extends TestCase {
 		try {
 			new AuthorizationRequest.Builder((URI)null, new ClientID("123"));
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The request URI must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -1613,8 +1630,8 @@ public class AuthorizationRequestTest extends TestCase {
 		try {
 			new AuthorizationRequest.Builder(URI.create("urn:requests:ahy4ohgo"), null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The client ID must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -2070,7 +2087,7 @@ public class AuthorizationRequestTest extends TestCase {
 			AuthorizationRequest.parse(parameters);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid redirect_uri parameter: The redirect_uri must not contain fragment", e.getMessage());
+			assertEquals("Invalid request: Illegal redirect_uri parameter", e.getErrorObject().getDescription());
 		}
 	}
 
@@ -2104,7 +2121,7 @@ public class AuthorizationRequestTest extends TestCase {
 				AuthorizationRequest.parse(parameters);
 				fail();
 			} catch (ParseException e) {
-				assertEquals("Invalid redirect_uri parameter: The URI scheme " + scheme + " is prohibited", e.getMessage());
+				assertEquals("Invalid request: Illegal redirect_uri parameter", e.getErrorObject().getDescription());
 			}
 		}
 	}
@@ -2139,8 +2156,104 @@ public class AuthorizationRequestTest extends TestCase {
 				AuthorizationRequest.parse(parameters);
 				fail();
 			} catch (ParseException e) {
-				assertEquals("Invalid redirect_uri parameter: The query parameter " + queryParam + " is prohibited", e.getMessage());
+				assertEquals("Illegal redirect_uri parameter", e.getMessage());
+				assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+				assertEquals("Invalid request: Illegal redirect_uri parameter", e.getErrorObject().getDescription());
 			}
+		}
+	}
+
+
+        public void testParse_unknownPromptValue() {
+
+                URI endpointURI = URI.create("https://c2id.com/login");
+
+                AuthorizationRequest req = new AuthorizationRequest.Builder(
+                        ResponseType.CODE,
+                        new ClientID("123"))
+                        .endpointURI(endpointURI)
+                        .build();
+
+                Map<String,List<String>> params = req.toParameters();
+                params.put("prompt", Collections.singletonList("invalid_prompt"));
+
+                try {
+                        AuthorizationRequest.parse(req.getEndpointURI(), params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid request: Invalid prompt parameter: Unknown prompt type", e.getErrorObject().getDescription());
+                }
+        }
+
+
+
+        public void testToHTTPRequest_POST_thenParse() throws ParseException {
+
+		AuthorizationRequest request = new AuthorizationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new ClientID());
+
+		HTTPRequest httpRequest = request.toHTTPRequest(HTTPRequest.Method.POST);
+		assertEquals(request.getEndpointURI(), httpRequest.getURI());
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
+		assertEquals(request.toParameters(), httpRequest.getBodyAsFormParameters());
+
+		assertEquals(request.toURI(), AuthorizationRequest.parse(httpRequest).toURI());
+	}
+
+
+	public void testToHTTPRequest_GET_thenParse() throws ParseException {
+
+		AuthorizationRequest request = new AuthorizationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new ClientID());
+
+		HTTPRequest httpRequest = request.toHTTPRequest(HTTPRequest.Method.GET);
+		assertEquals(request.getEndpointURI(), URIUtils.getBaseURI(httpRequest.getURI()));
+		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+		assertNull(httpRequest.getEntityContentType());
+		assertNull(httpRequest.getBody());
+		assertEquals(request.toParameters(), httpRequest.getQueryStringParameters());
+
+		assertEquals(request.toURI(), AuthorizationRequest.parse(httpRequest).toURI());
+	}
+
+
+	public void testToHTTPRequest_unexpectedMethod() {
+
+		AuthorizationRequest request = new AuthorizationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new ClientID());
+
+		try {
+			request.toHTTPRequest(HTTPRequest.Method.PUT);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("HTTP GET or POST expected", e.getMessage());
+		}
+	}
+
+
+	public void testParseHTTPRequest_unexpectedMethod() {
+
+		AuthorizationRequest request = new AuthorizationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new ClientID());
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, request.getEndpointURI());
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody(URLUtils.serializeParameters(request.toParameters()));
+
+		try {
+			AuthorizationRequest.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("HTTP GET or POST expected", e.getMessage());
 		}
 	}
 }

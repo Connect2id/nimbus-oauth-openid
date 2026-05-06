@@ -18,22 +18,26 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
+import com.nimbusds.oauth2.sdk.id.Identifier;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.Immutable;
 
-import com.nimbusds.oauth2.sdk.id.Identifier;
+import java.util.Collection;
+import java.util.LinkedList;
+import java.util.List;
 
 
 /**
  * Authentication Method Reference ({@code amr}). It identifies the method
  * used in authentication.
  *
- * <p>The AMR is represented by a string or an URI string.
+ * <p>The AMR is represented by a string or a URI string.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>RFC 8176.
- *     <li>OpenID Connect Core 1.0, section 2.
+ *     <li>Authentication Method Reference Values (RFC 8176)
+ *     <li>OpenID Connect Core 1.0
  * </ul>
  */
 @Immutable
@@ -211,4 +215,28 @@ public final class AMR extends Identifier {
 		return object instanceof AMR &&
 		       this.toString().equals(object.toString());
 	}
+
+
+        /**
+         * Parses an AMR list from the specified string collection.
+         *
+         * @param collection The string collection, {@code null} if not
+         *                   specified.
+         *
+         * @return The AMR list, {@code null} if not specified.
+         */
+        public static List<AMR> parseList(final Collection<String> collection) {
+
+                if (collection == null)
+                        return null;
+
+                List<AMR> amrList = new LinkedList<>();
+                for (String v: collection) {
+                        if (StringUtils.isNotBlank(v)) {
+                                amrList.add(new AMR(v));
+                        }
+                }
+
+                return ! amrList.isEmpty() ? amrList : null;
+        }
 }

@@ -1,4 +1,4 @@
-/*
+ /*
  * oauth2-oidc-sdk
  *
  * Copyright 2012-2016, Connect2id Ltd and contributors.
@@ -21,32 +21,29 @@ package com.nimbusds.oauth2.sdk;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.oauth2.sdk.token.AccessToken;
-import com.nimbusds.oauth2.sdk.token.RefreshToken;
-import com.nimbusds.oauth2.sdk.token.Token;
-import com.nimbusds.oauth2.sdk.token.TypelessAccessToken;
+import com.nimbusds.oauth2.sdk.token.*;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
 
 import java.net.URI;
 import java.util.*;
 
 
 /**
- * Token introspection request. Used by a protected resource to obtain the
- * authorisation for a submitted access token. May also be used by clients to
- * query a refresh token.
+ * Token introspection request. Used by a protected resource to get the
+ * authorisation for a received access token. May also be used by clients to
+ * get the authorisation for a refresh token.
  *
- * <p>The protected resource may be required to authenticate itself to the
- * token introspection endpoint with a standard client
- * {@link ClientAuthentication authentication method}, such as
+ * <p>The caller may be required to authenticate itself with a
+ * {@link ClientAuthentication client authentication} method, such as
  * {@link com.nimbusds.oauth2.sdk.auth.ClientSecretBasic client_secret_basic},
- * or with a dedicated {@link AccessToken access token}.
+ * or to present a dedicated {@link AccessToken access token}.
  *
  * <p>Example token introspection request, where the protected resource
- * authenticates itself with a secret (the token type is also hinted):
+ * authenticates with a secret (the token type is also hinted):
  *
  * <pre>
  * POST /introspect HTTP/1.1
@@ -59,7 +56,7 @@ import java.util.*;
  * </pre>
  *
  * <p>Example token introspection request, where the protected resource
- * authenticates itself with a bearer token:
+ * presents a bearer token:
  *
  * <pre>
  * POST /introspect HTTP/1.1
@@ -74,7 +71,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 Token Introspection (RFC 7662).
+ *     <li>OAuth 2.0 Token Introspection (RFC 7662)
  * </ul>
  */
 @Immutable
@@ -100,140 +97,150 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter is
-	 * not authenticated.
+	 * Creates a new token introspection request.
 	 *
-	 * @param uri   The URI of the token introspection endpoint. May be
-	 *              {@code null} if the {@link #toHTTPRequest} method will
-	 *              not be used.
-	 * @param token The access or refresh token to introspect. Must not be
-	 *              {@code null}.
+	 * @param endpoint The URI of the token introspection endpoint. May be
+	 *                 {@code null} if the {@link #toHTTPRequest} method is
+	 *                 not going to be used.
+	 * @param token    The access or refresh token to introspect. Must not
+	 *                 be {@code null}.
 	 */
-	public TokenIntrospectionRequest(final URI uri,
+	public TokenIntrospectionRequest(final URI endpoint,
 					 final Token token) {
 
-		this(uri, token, null);
+		this(endpoint, token, null);
 	}
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter is
-	 * not authenticated.
+	 * Creates a new token introspection request.
 	 *
-	 * @param uri          The URI of the token introspection endpoint. May
+	 * @param endpoint     The URI of the token introspection endpoint. May
 	 *                     be {@code null} if the {@link #toHTTPRequest}
-	 *                     method will not be used.
+	 *                     method is not going to be used.
 	 * @param token        The access or refresh token to introspect. Must
 	 *                     not be {@code null}.
 	 * @param customParams Optional custom parameters, {@code null} if
 	 *                     none.
 	 */
-	public TokenIntrospectionRequest(final URI uri,
+	public TokenIntrospectionRequest(final URI endpoint,
 					 final Token token,
 					 final Map<String,List<String>> customParams) {
 
-		super(uri, null);
-
-		if (token == null)
-			throw new IllegalArgumentException("The token must not be null");
-
-		this.token = token;
+		super(endpoint, (ClientAuthentication) null);
+		this.token = Objects.requireNonNull(token);
 		this.clientAuthz = null;
 		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();
 	}
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authenticate with a secret or private key JWT assertion.
+	 * Creates a new token introspection request, including a client
+	 * authentication for the caller.
 	 *
-	 * @param uri        The URI of the token introspection endpoint. May
+	 * @param endpoint   The URI of the token introspection endpoint. May
 	 *                   be {@code null} if the {@link #toHTTPRequest}
-	 *                   method will not be used.
+	 *                   method is not going to be used.
 	 * @param clientAuth The client authentication, {@code null} if none.
 	 * @param token      The access or refresh token to introspect. Must
 	 *                   not be {@code null}.
 	 */
-	public TokenIntrospectionRequest(final URI uri,
+	public TokenIntrospectionRequest(final URI endpoint,
 					 final ClientAuthentication clientAuth,
 					 final Token token) {
 
-		this(uri, clientAuth, token, null);
+		this(endpoint, clientAuth, token, null);
 	}
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authenticate with a secret or private key JWT assertion.
+	 * Creates a new token introspection request, including a client
+	 * authentication for the caller.
 	 *
-	 * @param uri          The URI of the token introspection endpoint. May
+	 * @param endpoint     The URI of the token introspection endpoint. May
 	 *                     be {@code null} if the {@link #toHTTPRequest}
-	 *                     method will not be used.
+	 *                     method is not going to be used.
 	 * @param clientAuth   The client authentication, {@code null} if none.
 	 * @param token        The access or refresh token to introspect. Must
 	 *                     not be {@code null}.
 	 * @param customParams Optional custom parameters, {@code null} if
 	 *                     none.
 	 */
-	public TokenIntrospectionRequest(final URI uri,
+	public TokenIntrospectionRequest(final URI endpoint,
 					 final ClientAuthentication clientAuth,
 					 final Token token,
 					 final Map<String,List<String>> customParams) {
 
-		super(uri, clientAuth);
+		this(endpoint, clientAuth != null ? Collections.singletonList(clientAuth) : null, token, customParams);
+	}
 
-		if (token == null)
-			throw new IllegalArgumentException("The token must not be null");
 
-		this.token = token;
+	/**
+	 * Creates a new token introspection request, including client
+	 * authentication candidates for the caller.
+	 *
+	 * @param endpoint             The URI of the token introspection
+	 *                             endpoint. May be {@code null} if the
+	 *                             {@link #toHTTPRequest} method is not
+	 *                             going to be used.
+	 * @param clientAuthCandidates The client authentication candidates.
+	 *                             Must not be {@code null}.
+	 * @param token                The access or refresh token to
+	 *                             introspect. Must not be {@code null}.
+	 * @param customParams         Optional custom parameters, {@code null}
+	 *                             if none.
+	 */
+	public TokenIntrospectionRequest(final URI endpoint,
+					 final List<ClientAuthentication> clientAuthCandidates,
+					 final Token token,
+					 final Map<String,List<String>> customParams) {
+
+		super(endpoint, clientAuthCandidates);
+		this.token = Objects.requireNonNull(token);
 		this.clientAuthz = null;
 		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();
 	}
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authorise itself with an access token.
+	 * Creates a new token introspection request, including an access token
+	 * to authorise the caller.
 	 *
-	 * @param uri         The URI of the token introspection endpoint. May
+	 * @param endpoint    The URI of the token introspection endpoint. May
 	 *                    be {@code null} if the {@link #toHTTPRequest}
-	 *                    method will not be used.
+	 *                    method is not going to be used.
 	 * @param clientAuthz The client authorisation, {@code null} if none.
 	 * @param token       The access or refresh token to introspect. Must
 	 *                    not be {@code null}.
 	 */
-	public TokenIntrospectionRequest(final URI uri,
+	public TokenIntrospectionRequest(final URI endpoint,
 					 final AccessToken clientAuthz,
 					 final Token token) {
 
-		this(uri, clientAuthz, token, null);
+		this(endpoint, clientAuthz, token, null);
 	}
 
 
 	/**
-	 * Creates a new token introspection request. The request submitter may
-	 * authorise itself with an access token.
+	 * Creates a new token introspection request, including an access token
+	 * to authorise the caller.
 	 *
-	 * @param uri          The URI of the token introspection endpoint. May
+	 * @param endpoint     The URI of the token introspection endpoint. May
 	 *                     be {@code null} if the {@link #toHTTPRequest}
-	 *                     method will not be used.
+	 *                     method is not going to be used.
 	 * @param clientAuthz  The client authorisation, {@code null} if none.
 	 * @param token        The access or refresh token to introspect. Must
 	 *                     not be {@code null}.
 	 * @param customParams Optional custom parameters, {@code null} if
 	 *                     none.
 	 */
-	public TokenIntrospectionRequest(final URI uri,
+	public TokenIntrospectionRequest(final URI endpoint,
 					 final AccessToken clientAuthz,
 					 final Token token,
 					 final Map<String,List<String>> customParams) {
 
-		super(uri, null);
-
-		if (token == null)
-			throw new IllegalArgumentException("The token must not be null");
-
-		this.token = token;
+		super(endpoint, (ClientAuthentication) null);
+		this.token = Objects.requireNonNull(token);
 		this.clientAuthz = clientAuthz;
 		this.customParams = customParams != null ? customParams : Collections.<String,List<String>>emptyMap();
 	}
@@ -300,11 +307,15 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 		httpRequest.setBody(URLUtils.serializeParameters(params));
 
-		if (getClientAuthentication() != null)
-			getClientAuthentication().applyTo(httpRequest);
+		if (getClientAuthentication() != null) {
+			for (ClientAuthentication ca: getClientAuthenticationCandidates()) {
+				ca.applyTo(httpRequest);
+			}
+		}
 
-		if (clientAuthz != null)
+		if (clientAuthz != null) {
 			httpRequest.setAuthorization(clientAuthz.toAuthorizationHeader());
+		}
 
 		return httpRequest;
 	}
@@ -328,71 +339,55 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
 
-		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
+		Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
 
 		final String tokenValue = MultivaluedMapUtils.removeAndReturnFirstValue(params, "token");
 
-		if (tokenValue == null || tokenValue.isEmpty()) {
+		if (StringUtils.isBlank(tokenValue)) {
 			throw new ParseException("Missing required token parameter");
 		}
 
 		// Detect the token type
-		Token token = null;
-
 		final String tokenTypeHint = MultivaluedMapUtils.removeAndReturnFirstValue(params, "token_type_hint");
 
-		if (tokenTypeHint == null) {
-
-			// Can be both access or refresh token
-			token = new Token() {
-				
-				private static final long serialVersionUID = 8491102820261331059L;
-				
-				
-				@Override
-				public String getValue() {
-
-					return tokenValue;
-				}
-
-				@Override
-				public Set<String> getParameterNames() {
-
-					return Collections.emptySet();
-				}
-
-				@Override
-				public JSONObject toJSONObject() {
-
-					return new JSONObject();
-				}
-
-				@Override
-				public boolean equals(final Object other) {
-
-					return other instanceof Token && other.toString().equals(tokenValue);
-				}
-			};
-
-		} else if (tokenTypeHint.equals("access_token")) {
-
+		Token token;
+		if ("access_token".equals(tokenTypeHint)) {
 			token = new TypelessAccessToken(tokenValue);
-
-		} else if (tokenTypeHint.equals("refresh_token")) {
-
+		} else if ("refresh_token".equals(tokenTypeHint)) {
 			token = new RefreshToken(tokenValue);
+		} else {
+			// Unknown or missing token_type_hint
+			//
+			// https://datatracker.ietf.org/doc/html/rfc7662#section-2.1
+			//    token_type_hint
+			//      OPTIONAL.  ... An authorization server MAY
+			//      ignore this parameter.
+			token = new TypelessToken(tokenValue);
 		}
 
 		// Important: auth methods mutually exclusive!
 
-		// Parse optional client auth
-		ClientAuthentication clientAuth = ClientAuthentication.parse(httpRequest);
+		// Parse client authentication candidates, if any
+		List<ClientAuthentication> clientAuthCandidates;
+		try {
+			clientAuthCandidates = ClientAuthentication.parseCandidates(httpRequest);
+		} catch (ParseException e) {
+			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
+		}
+
+		if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
+			for (ClientAuthentication ca: clientAuthCandidates) {
+				for (String formParam: ca.getFormParameterNames()) {
+					MultivaluedMapUtils.removeAndReturnFirstValue(params, formParam);
+				}
+			}
+		}
 
 		// Parse optional client authz (token)
 		AccessToken clientAuthz = null;
 
-		if (clientAuth == null && httpRequest.getAuthorization() != null) {
-			clientAuthz = AccessToken.parse(httpRequest.getAuthorization());
+		if (clientAuthCandidates == null && httpRequest.getAuthorization() != null) {
+			clientAuthz = AccessToken.parse(httpRequest.getAuthorization(), AccessTokenType.BEARER);
 		}
 
 		URI uri = httpRequest.getURI();
@@ -400,7 +395,7 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 		if (clientAuthz != null) {
 			return new TokenIntrospectionRequest(uri, clientAuthz, token, params);
 		} else {
-			return new TokenIntrospectionRequest(uri, clientAuth, token, params);
+			return new TokenIntrospectionRequest(uri, clientAuthCandidates, token, params);
 		}
 	}
 }

@@ -18,14 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import java.security.Key;
-import java.util.Collections;
-import java.util.List;
-
-import static org.junit.Assert.assertArrayEquals;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -37,15 +29,23 @@ import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.dpop.DPoPProofFactory;
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import org.junit.Test;
+
+import java.security.Key;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.*;
 
 
-public class DPoPKeySelectorTest extends TestCase {
+public class DPoPKeySelectorTest {
 	
 	
 	private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
 
 
-	public void testWithRSA() throws JOSEException {
+        @Test
+        public void testWithRSA() throws JOSEException {
 		
 		RSAKey jwk = new RSAKeyGenerator(2048).generate();
 		
@@ -66,7 +66,8 @@ public class DPoPKeySelectorTest extends TestCase {
 	}
 
 
-	public void testWithEC() throws JOSEException {
+        @Test
+        public void testWithEC() throws JOSEException {
 		
 		for (JWSAlgorithm alg: JWSAlgorithm.Family.EC) {
 			
@@ -89,9 +90,10 @@ public class DPoPKeySelectorTest extends TestCase {
 			assertArrayEquals(jwk.toECPublicKey().getEncoded(), candidates.get(0).getEncoded());
 		}
 	}
-	
-	
-	public void testConstructor_emptyAcceptable() {
+
+
+        @Test
+        public void testConstructor_emptyAcceptable() {
 		
 		try {
 			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
@@ -100,9 +102,10 @@ public class DPoPKeySelectorTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
-	public void testConstructor_nullAcceptable() {
+
+
+        @Test
+        public void testConstructor_nullAcceptable() {
 		
 		try {
 			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
@@ -111,9 +114,10 @@ public class DPoPKeySelectorTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
-	public void testAlgNotAccepted() {
+
+
+        @Test
+        public void testAlgNotAccepted() {
 		
 		try {
 			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
@@ -123,9 +127,10 @@ public class DPoPKeySelectorTest extends TestCase {
 			assertEquals("JWS header algorithm not accepted: HS256", e.getMessage());
 		}
 	}
-	
-	
-	public void testMissingJWKHeader() {
+
+
+        @Test
+        public void testMissingJWKHeader() {
 		
 		try {
 			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
@@ -135,9 +140,10 @@ public class DPoPKeySelectorTest extends TestCase {
 			assertEquals("Missing JWS jwk header parameter", e.getMessage());
 		}
 	}
-	
-	
-	public void testAlgAndJWKMismatch() throws JOSEException {
+
+
+        @Test
+        public void testAlgAndJWKMismatch() throws JOSEException {
 		
 		RSAKey jwk = new RSAKeyGenerator(2048).generate();
 		

@@ -2,7 +2,6 @@ package com.nimbusds.oauth2.sdk.ciba;
 
 
 import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -35,6 +34,7 @@ import com.nimbusds.openid.connect.sdk.OIDCClaimsRequest;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
@@ -57,8 +57,10 @@ public class CIBARequestTest extends TestCase {
 	private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken("iexi7ahziT1eiCei2eengei6lai3meeg");
 	
 	private static final List<ACR> ACR_VALUES = Collections.singletonList(new ACR("0"));
-	
+
 	private static final String LOGIN_HINT_TOKEN_STRING = "jue7zi8Fah6siem2Eengail1ue1chu9k";
+
+	private static final LoginHintToken LOGIN_HINT_TOKEN = new LoginHintToken(LOGIN_HINT_TOKEN_STRING);
 	
 	private static final SignedJWT ID_TOKEN;
 	
@@ -80,6 +82,8 @@ public class CIBARequestTest extends TestCase {
 	private static final List<AuthorizationDetail> RAR_DETAILS = Collections.singletonList(new AuthorizationDetail.Builder(new AuthorizationType("api_1")).build());
 	
 	private static final List<URI> RESOURCES = Arrays.asList(URI.create("https://rs1.example.com"), URI.create("https://rs2.example.com"));
+
+	private static final JSONObject REQUEST_CONTEXT;
 	
 	static {
 		try {
@@ -87,6 +91,9 @@ public class CIBARequestTest extends TestCase {
 		} catch (LangTagException e) {
 			throw new RuntimeException(e);
 		}
+
+		REQUEST_CONTEXT = new JSONObject();
+		REQUEST_CONTEXT.put("geo", "2060");
 	}
 	
 	private static final Map<String,List<String>> CUSTOM_PARAMS;
@@ -162,9 +169,10 @@ public class CIBARequestTest extends TestCase {
 		assertTrue(paramNames.contains("purpose"));
 		assertTrue(paramNames.contains("authorization_details"));
 		assertTrue(paramNames.contains("resource"));
+		assertTrue(paramNames.contains("request_context"));
 		assertTrue(paramNames.contains("request"));
 
-		assertEquals(15, paramNames.size());
+		assertEquals(16, paramNames.size());
 	}
 	
 
@@ -193,12 +201,14 @@ public class CIBARequestTest extends TestCase {
 		assertNull(request.getClientNotificationToken());
 		assertNull(request.getACRValues());
 		assertEquals(CIBAHintType.LOGIN_HINT, request.getHintType());
+		assertNull(request.getLoginHintToken());
 		assertNull(request.getLoginHintTokenString());
 		assertNull(request.getIDTokenHint());
 		assertEquals(LOGIN_HINT, request.getLoginHint());
 		assertNull(request.getUserCode());
 		assertNull(request.getRequestedExpiry());
 		assertNull(request.getOIDCClaims());
+		assertNull(request.getContext());
 		assertTrue(request.getCustomParameters().isEmpty());
 		assertNull(request.getCustomParameter("no-such-param"));
 		assertFalse(request.isSigned());
@@ -217,9 +227,8 @@ public class CIBARequestTest extends TestCase {
 	}
 	
 
-	public void testConstructor_allSet()
-		throws Exception {
-		
+	public void testConstructor_allSet() throws Exception {
+
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
 			CIBARequest request = new CIBARequest(
 				ENDPOINT_URI,
@@ -227,7 +236,7 @@ public class CIBARequestTest extends TestCase {
 				SCOPE,
 				CLIENT_NOTIFICATION_TOKEN,
 				ACR_VALUES,
-				CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy) ? LOGIN_HINT_TOKEN_STRING : null,
+				CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy) ? LOGIN_HINT_TOKEN : null,
 				CIBAHintType.ID_TOKEN_HINT.equals(hintBy) ? ID_TOKEN : null,
 				CIBAHintType.LOGIN_HINT.equals(hintBy) ? LOGIN_HINT : null,
 				BINDING_MESSAGE,
@@ -238,6 +247,7 @@ public class CIBARequestTest extends TestCase {
 				PURPOSE,
 				RAR_DETAILS,
 				RESOURCES,
+				REQUEST_CONTEXT,
 				CUSTOM_PARAMS
 			);
 			
@@ -248,8 +258,10 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(ACR_VALUES, request.getACRValues());
 			assertEquals(hintBy, request.getHintType());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
@@ -269,6 +281,8 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
 			assertEquals(PURPOSE, request.getPurpose());
 			assertEquals(RAR_DETAILS, request.getAuthorizationDetails());
+			assertEquals(RESOURCES, request.getResources());
+			assertEquals(REQUEST_CONTEXT, request.getContext());
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
 			assertFalse(request.isSigned());
 			assertNull(request.getRequestJWT());
@@ -292,8 +306,10 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
 			assertEquals(ACR_VALUES, request.getACRValues());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
@@ -311,6 +327,8 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
 			assertEquals(PURPOSE, request.getPurpose());
 			assertEquals(RAR_DETAILS, request.getAuthorizationDetails());
+			assertEquals(RESOURCES, request.getResources());
+			assertEquals(REQUEST_CONTEXT, request.getContext());
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
 			assertFalse(request.isSigned());
 			assertNull(request.getRequestJWT());
@@ -329,7 +347,7 @@ public class CIBARequestTest extends TestCase {
 	}
 	
 	
-	public void testBuilders() {
+	public void testBuilders_deprecatedLoginHintTokenString() {
 		
 		// Regular
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
@@ -348,6 +366,7 @@ public class CIBARequestTest extends TestCase {
 				.purpose(PURPOSE)
 				.authorizationDetails(RAR_DETAILS)
 				.resource(RESOURCES.get(0))
+				.context(REQUEST_CONTEXT)
 				.customParameter("custom-xyz", "abc")
 				.build();
 			
@@ -358,8 +377,104 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(ACR_VALUES, request.getACRValues());
 			assertEquals(hintBy, request.getHintType());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
+				assertNull(request.getLoginHintTokenString());
+			}
+			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
+				assertEquals(ID_TOKEN, request.getIDTokenHint());
+			} else {
+				assertNull(request.getIDTokenHint());
+			}
+			if (CIBAHintType.LOGIN_HINT.equals(hintBy)) {
+				assertEquals(LOGIN_HINT, request.getLoginHint());
+			} else {
+				assertNull(request.getLoginHint());
+			}
+			assertEquals(BINDING_MESSAGE, request.getBindingMessage());
+			assertEquals(USER_CODE, request.getUserCode());
+			assertEquals(REQUESTED_EXPIRY, request.getRequestedExpiry());
+			assertEquals(CLAIMS, request.getOIDCClaims());
+			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
+			assertEquals(PURPOSE, request.getPurpose());
+			assertEquals(RAR_DETAILS, request.getAuthorizationDetails());
+			assertEquals(Collections.singletonList(RESOURCES.get(0)), request.getResources());
+			assertEquals(REQUEST_CONTEXT, request.getContext());
+			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
+			
+			// Copy
+			request = new CIBARequest.Builder(request)
+				.build();
+			
+			assertEquals(ENDPOINT_URI, request.getEndpointURI());
+			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
+			assertEquals(SCOPE, request.getScope());
+			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
+			assertEquals(ACR_VALUES, request.getACRValues());
+			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
+				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
+			} else {
+				assertNull(request.getLoginHintToken());
+				assertNull(request.getLoginHintTokenString());
+			}
+			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
+				assertEquals(ID_TOKEN, request.getIDTokenHint());
+			} else {
+				assertNull(request.getIDTokenHint());
+			}
+			if (CIBAHintType.LOGIN_HINT.equals(hintBy)) {
+				assertEquals(LOGIN_HINT, request.getLoginHint());
+			} else {
+				assertNull(request.getLoginHint());
+			}
+			assertEquals(BINDING_MESSAGE, request.getBindingMessage());
+			assertEquals(USER_CODE, request.getUserCode());
+			assertEquals(REQUESTED_EXPIRY, request.getRequestedExpiry());
+			assertEquals(CLAIMS, request.getOIDCClaims());
+			assertEquals(CLAIMS_LOCALES, request.getClaimsLocales());
+			assertEquals(PURPOSE, request.getPurpose());
+			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
+		}
+	}
+
+
+	public void testBuilders() {
+
+		// Regular
+		for (CIBAHintType hintBy: CIBAHintType.values()) {
+			CIBARequest request = new CIBARequest.Builder(CLIENT_AUTH, SCOPE)
+				.endpointURI(ENDPOINT_URI)
+				.clientNotificationToken(CLIENT_NOTIFICATION_TOKEN)
+				.acrValues(ACR_VALUES)
+				.loginHintToken(CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy) ? LOGIN_HINT_TOKEN : null)
+				.idTokenHint(CIBAHintType.ID_TOKEN_HINT.equals(hintBy) ? ID_TOKEN : null)
+				.loginHint(CIBAHintType.LOGIN_HINT.equals(hintBy) ? LOGIN_HINT : null)
+				.bindingMessage(BINDING_MESSAGE)
+				.userCode(USER_CODE)
+				.requestedExpiry(REQUESTED_EXPIRY)
+				.claims(CLAIMS)
+				.claimsLocales(CLAIMS_LOCALES)
+				.purpose(PURPOSE)
+				.authorizationDetails(RAR_DETAILS)
+				.resource(RESOURCES.get(0))
+				.context(REQUEST_CONTEXT)
+				.customParameter("custom-xyz", "abc")
+				.build();
+
+			assertEquals(ENDPOINT_URI, request.getEndpointURI());
+			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
+			assertEquals(SCOPE, request.getScope());
+			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
+			assertEquals(ACR_VALUES, request.getACRValues());
+			assertEquals(hintBy, request.getHintType());
+			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
+				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
+			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
@@ -381,19 +496,21 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(RAR_DETAILS, request.getAuthorizationDetails());
 			assertEquals(Collections.singletonList(RESOURCES.get(0)), request.getResources());
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
-			
+
 			// Copy
 			request = new CIBARequest.Builder(request)
 				.build();
-			
+
 			assertEquals(ENDPOINT_URI, request.getEndpointURI());
 			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
 			assertEquals(SCOPE, request.getScope());
 			assertEquals(CLIENT_NOTIFICATION_TOKEN, request.getClientNotificationToken());
 			assertEquals(ACR_VALUES, request.getACRValues());
 			if (CIBAHintType.LOGIN_HINT_TOKEN.equals(hintBy)) {
+				assertEquals(LOGIN_HINT_TOKEN, request.getLoginHintToken());
 				assertEquals(LOGIN_HINT_TOKEN_STRING, request.getLoginHintTokenString());
 			} else {
+				assertNull(request.getLoginHintToken());
 				assertNull(request.getLoginHintTokenString());
 			}
 			if (CIBAHintType.ID_TOKEN_HINT.equals(hintBy)) {
@@ -414,6 +531,7 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(PURPOSE, request.getPurpose());
 			assertEquals(RAR_DETAILS, request.getAuthorizationDetails());
 			assertEquals(Collections.singletonList(RESOURCES.get(0)), request.getResources());
+			assertEquals(REQUEST_CONTEXT, request.getContext());
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
 		}
 	}
@@ -1093,6 +1211,60 @@ public class CIBARequestTest extends TestCase {
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Illegal resource parameter: Must be an absolute URI and with no query or fragment", e.getMessage());
+		}
+	}
+
+
+	public void testWithRequestContextParameter()
+		throws ParseException {
+
+		CIBARequest request = new CIBARequest.Builder(
+			CLIENT_AUTH,
+			SCOPE)
+			.endpointURI(ENDPOINT_URI)
+			.loginHint(LOGIN_HINT)
+			.context(REQUEST_CONTEXT)
+			.build();
+
+		Map<String,List<String>> params = request.toParameters();
+		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
+		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
+		assertEquals(Collections.singletonList(REQUEST_CONTEXT.toJSONString()), params.get("request_context"));
+		assertEquals(3, params.size());
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+
+		request = CIBARequest.parse(httpRequest);
+
+		params = request.toParameters();
+		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
+		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
+		assertEquals(Collections.singletonList(REQUEST_CONTEXT.toJSONString()), params.get("request_context"));
+		assertEquals(3, params.size());
+	}
+
+
+	public void testParseWithIllegalRequestContextParameter() {
+
+		CIBARequest request = new CIBARequest.Builder(
+			CLIENT_AUTH,
+			SCOPE)
+			.endpointURI(ENDPOINT_URI)
+			.loginHint(LOGIN_HINT)
+			.build();
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+
+		// Illegal resource
+		Map<String,List<String>> params = request.toParameters();
+		params.put("request_context", Collections.singletonList("xxx"));
+		httpRequest.setBody(URLUtils.serializeParameters(params));
+
+		try {
+			CIBARequest.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid request_context parameter", e.getMessage());
 		}
 	}
 }

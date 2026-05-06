@@ -21,12 +21,14 @@ package com.nimbusds.oauth2.sdk.auth;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.SerializeException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 
 import java.util.*;
@@ -39,10 +41,10 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), section 3.2.1.
+ *     <li>OAuth 2.0 (RFC 6749)
  *     <li>JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and
- *         Authorization Grants (RFC 7523).
- *     <li>OpenID Connect Core 1.0, section 9.
+ *         Authorization Grants (RFC 7523)
+ *     <li>OpenID Connect Core 1.0
  * </ul>
  */
 public abstract class JWTAuthentication extends ClientAuthentication {
@@ -85,10 +87,10 @@ public abstract class JWTAuthentication extends ClientAuthentication {
 
 		String subjectValue;
 		String issuerValue;
-
 		try {
-			subjectValue = jwt.getJWTClaimsSet().getSubject();
-			issuerValue = jwt.getJWTClaimsSet().getIssuer();
+			JWTClaimsSet jwtClaimsSet = jwt.getJWTClaimsSet();
+			subjectValue = jwtClaimsSet.getSubject();
+			issuerValue = jwtClaimsSet.getIssuer();
 
 		} catch (java.text.ParseException e) {
 
@@ -306,7 +308,7 @@ public abstract class JWTAuthentication extends ClientAuthentication {
 		
 		String clientIDString = MultivaluedMapUtils.getFirstValue(params, "client_id");
 
-		return clientIDString != null ? new ClientID(clientIDString) : null;
+		return StringUtils.isNotBlank(clientIDString) ? new ClientID(clientIDString) : null;
 	}
 	
 	
@@ -314,7 +316,8 @@ public abstract class JWTAuthentication extends ClientAuthentication {
 	 * Parses the specified HTTP request for a JSON Web Token (JWT) based
 	 * client authentication.
 	 *
-	 * @param httpRequest The HTTP request to parse. Must not be {@code null}.
+	 * @param httpRequest The HTTP request to parse. Must not be
+	 *                    {@code null}.
 	 *
 	 * @return The JSON Web Token (JWT) based client authentication.
 	 *
@@ -326,14 +329,8 @@ public abstract class JWTAuthentication extends ClientAuthentication {
 		throws ParseException {
 		
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
-		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
-		String query = httpRequest.getQuery();
-		
-		if (query == null)
-			throw new ParseException("Missing HTTP POST request entity body");
-		
-		Map<String,List<String>> params = URLUtils.parseParameters(query);
+
+		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
 		
 		JWSAlgorithm alg = parseClientAssertion(params).getHeader().getAlgorithm();
 			

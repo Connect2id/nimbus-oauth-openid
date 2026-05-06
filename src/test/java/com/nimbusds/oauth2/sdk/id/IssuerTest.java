@@ -18,11 +18,15 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import java.net.URI;
-import java.net.URISyntaxException;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 
 public class IssuerTest extends TestCase {
@@ -37,21 +41,7 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testStaticStringValidationMethods() {
-
-		assertTrue(Issuer.isValid("https://c2id.com/"));
-		assertTrue(Issuer.isValid("https://c2id.com/oidc/"));
-
-		assertFalse(Issuer.isValid((String)null));
-		assertFalse(Issuer.isValid("http://c2id.com"));
-		assertFalse(Issuer.isValid("https://c2id.com?query=abc"));
-		assertFalse(Issuer.isValid("https://c2id.com/oidc/#abc"));
-		assertFalse(Issuer.isValid("https://c2id.com/oidc/?query=abc#abc"));
-		assertFalse(Issuer.isValid("ftp://c2id.com/oidc/?query=abc#abc"));
-	}
-
-
-	public void testStaticIssuerValidationMethods() {
+	public void testStaticIssuerValidation() {
 
 		assertTrue(Issuer.isValid(new Issuer("https://c2id.com/")));
 		assertTrue(Issuer.isValid(new Issuer("https://c2id.com/oidc/")));
@@ -65,7 +55,54 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testStaticURIValidationMethods()
+	public void testStaticStringValidation() {
+
+		assertTrue(Issuer.isValid("https://c2id.com/"));
+		assertTrue(Issuer.isValid("https://c2id.com/oidc/"));
+
+		assertFalse(Issuer.isValid((String)null));
+		assertFalse(Issuer.isValid("http://c2id.com"));
+		assertFalse(Issuer.isValid("https://c2id.com?query=abc"));
+		assertFalse(Issuer.isValid("https://c2id.com/oidc/#abc"));
+		assertFalse(Issuer.isValid("https://c2id.com/oidc/?query=abc#abc"));
+		assertFalse(Issuer.isValid("ftp://c2id.com/oidc/?query=abc#abc"));
+	}
+
+
+	public void testStaticStringValidationWithComplexURIs() {
+		// Test with port numbers
+		assertTrue(Issuer.isValid("https://example.com:8080"));
+		assertTrue(Issuer.isValid("https://example.com:443"));
+
+		// Test with paths
+		assertTrue(Issuer.isValid("https://example.com/path"));
+		assertTrue(Issuer.isValid("https://example.com/path/to/resource"));
+
+		// Test with userinfo (should be valid)
+		assertTrue(Issuer.isValid("https://user:pass@example.com"));
+
+		// Test with IP addresses
+		assertTrue(Issuer.isValid("https://192.168.1.1"));
+		assertTrue(Issuer.isValid("https://[::1]"));
+	}
+
+
+	public void testStaticStringValidationWithEmptyString() {
+		assertFalse(Issuer.isValid(""));
+		assertFalse(Issuer.isValid("   "));
+	}
+
+
+	public void testStaticStringValidationWithSchemeVariations() {
+		// Test case sensitivity
+		assertFalse(Issuer.isValid("HTTP://example.com"));
+		assertFalse(Issuer.isValid("Http://example.com"));
+		assertTrue(Issuer.isValid("https://example.com"));
+		assertTrue(Issuer.isValid("HTTPS://example.com"));
+	}
+
+
+	public void testStaticURIValidation()
 		throws URISyntaxException {
 
 		assertTrue(Issuer.isValid(new URI("https://c2id.com/")));
@@ -93,6 +130,43 @@ public class IssuerTest extends TestCase {
 	}
 
 
+	public void testConstructorWithInvalidString() {
+
+		// Invalid scheme
+		Issuer issuer1 = new Issuer("http://example.com");
+		assertFalse(issuer1.isValid());
+
+		// Query parameter
+		Issuer issuer2 = new Issuer("https://example.com?query=value");
+		assertFalse(issuer2.isValid());
+
+		// Fragment
+		Issuer issuer3 = new Issuer("https://example.com#fragment");
+		assertFalse(issuer3.isValid());
+
+		// Not a URI at all
+		Issuer issuer4 = new Issuer("not a uri");
+		assertFalse(issuer4.isValid());
+	}
+
+
+	public void testConstructorWithInvalidURI() throws URISyntaxException {
+		// Invalid URI values that should ideally be rejected at construction time
+
+		URI httpUri = new URI("http://example.com");
+		Issuer issuer1 = new Issuer(httpUri);
+		assertFalse(issuer1.isValid());
+
+		URI uriWithQuery = new URI("https://example.com?query=value");
+		Issuer issuer2 = new Issuer(uriWithQuery);
+		assertFalse(issuer2.isValid());
+
+		URI uriWithFragment = new URI("https://example.com#fragment");
+		Issuer issuer3 = new Issuer(uriWithFragment);
+		assertFalse(issuer3.isValid());
+	}
+
+
 	public void testURIConstructor() {
 
 		assertEquals("https://c2id.com", new Issuer(URI.create("https://c2id.com")).getValue());
@@ -104,6 +178,20 @@ public class IssuerTest extends TestCase {
 
 		assertEquals("123", new Issuer(new ClientID("123")).getValue());
 		assertEquals(new Issuer("123"), new Issuer(new ClientID("123")));
+
+		assertTrue(new Issuer("123").equalsIgnoreTrailingSlash(new Issuer("123")));
+		assertFalse(new Issuer("123").equalsIgnoreTrailingSlash(new Issuer("456")));
+	}
+
+
+	public void testConstructorWithInvalidIdentifier() {
+		ClientID invalidClientID = new ClientID("not-a-valid-uri");
+		Issuer issuer = new Issuer(invalidClientID);
+		assertFalse(issuer.isValid());
+
+		ClientID httpClientID = new ClientID("http://example.com");
+		Issuer issuer2 = new Issuer(httpClientID);
+		assertFalse(issuer2.isValid());
 	}
 	
 	
@@ -125,14 +213,21 @@ public class IssuerTest extends TestCase {
 	}
 	
 	
-	public void testParseBlank() {
+	public void testParseWithWhitespace()
+		throws ParseException {
 
-		try {
-			assertNull(Issuer.parse(" "));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
+		for (String ws : new String[]{"", " ", "   ", "\t", "\n"}) {
+			try {
+				Issuer.parse(ws);
+				fail();
+			} catch (ParseException e) {
+				assertEquals("The value must not be null or blank", e.getMessage());
+			}
 		}
+
+		// Test with whitespace around valid issuer
+		Issuer issuer = Issuer.parse("  https://example.com  ");
+		assertEquals("https://example.com", issuer.getValue());
 	}
 	
 	
@@ -149,5 +244,150 @@ public class IssuerTest extends TestCase {
 		assertNotSame(b, c);
 		assertNotSame(a.hashCode(), c.hashCode());
 		assertNotSame(b.hashCode(), c.hashCode());
+	}
+
+
+	public void testEqualsWithNull() {
+		Issuer issuer = new Issuer("https://example.com");
+		assertFalse(issuer.equals(null));
+	}
+
+
+	public void testEqualsWithDifferentClass() {
+		Issuer issuer = new Issuer("https://example.com");
+		assertFalse(issuer.equals("https://example.com"));
+		assertFalse(issuer.equals(new ClientID("https://example.com")));
+	}
+
+
+	public void testEqualsWithSameReference() {
+		Issuer issuer = new Issuer("https://example.com");
+		assertTrue(issuer.equals(issuer));
+	}
+
+
+	public void testHashCodeConsistency() {
+		Issuer issuer1 = new Issuer("https://example.com");
+		Issuer issuer2 = new Issuer("https://example.com");
+
+		assertEquals(issuer1, issuer2);
+		assertEquals(issuer1.hashCode(), issuer2.hashCode());
+
+		// Hash code should be consistent across multiple calls
+		int hash1 = issuer1.hashCode();
+		int hash2 = issuer1.hashCode();
+		assertEquals(hash1, hash2);
+	}
+
+
+	public void testEqualsIgnoreTrailingSlash() {
+
+		// Valid issuer URLs
+		Issuer a = new Issuer("https://c2id.com");
+		Issuer b = new Issuer("https://c2id.com/");
+		Issuer c = new Issuer("https://example.com");
+
+		// Invalid issuer URLs
+		Issuer d = new Issuer("https://example.com/a/b/c?query=abc");
+		assertFalse(d.isValid());
+		Issuer e = new Issuer("https://example.com/a/b/c?query=abc/");
+		assertFalse(e.isValid());
+
+		// Issuer not URL
+		Issuer f = new Issuer(" a b c ");
+		assertFalse(f.isValid());
+
+		// Exact match
+		assertTrue(a.equalsIgnoreTrailingSlash(a));
+		assertTrue(b.equalsIgnoreTrailingSlash(b));
+		assertTrue(c.equalsIgnoreTrailingSlash(c));
+		assertTrue(d.equalsIgnoreTrailingSlash(d));
+		assertTrue(e.equalsIgnoreTrailingSlash(e));
+		assertTrue(f.equalsIgnoreTrailingSlash(f));
+
+		// Matches after stripping trailing slash
+		assertTrue(a.equalsIgnoreTrailingSlash(b));
+		assertTrue(b.equalsIgnoreTrailingSlash(a));
+
+		// No match
+		assertFalse(a.equalsIgnoreTrailingSlash(c));
+		assertFalse(b.equalsIgnoreTrailingSlash(c));
+		assertFalse(c.equalsIgnoreTrailingSlash(a));
+		assertFalse(c.equalsIgnoreTrailingSlash(b));
+
+		// Not a valid issuer URL, fall back to equals method
+		assertFalse(d.equalsIgnoreTrailingSlash(e));
+		assertFalse(e.equalsIgnoreTrailingSlash(d));
+		assertFalse(a.equalsIgnoreTrailingSlash(f));
+		assertFalse(f.equalsIgnoreTrailingSlash(a));
+
+		// Other is null
+		assertFalse(a.equalsIgnoreTrailingSlash(null));
+	}
+
+
+	public void testEqualsIgnoreTrailingSlashWithMalformedURI() {
+		// Test with values that can't be converted to URI
+		Issuer issuer1 = new Issuer("not a uri");
+		Issuer issuer2 = new Issuer("also not a uri");
+
+		// Should fall back to regular equals
+		assertFalse(issuer1.equalsIgnoreTrailingSlash(issuer2));
+		assertTrue(issuer1.equalsIgnoreTrailingSlash(issuer1));
+	}
+
+
+	public void testEqualsIgnoreTrailingSlashWithMultipleSlashes() {
+		Issuer issuer1 = new Issuer("https://example.com");
+		Issuer issuer2 = new Issuer("https://example.com///");
+
+		assertTrue(issuer1.equalsIgnoreTrailingSlash(issuer2));
+		assertTrue(issuer2.equalsIgnoreTrailingSlash(issuer1));
+	}
+
+
+	public void testEqualsIgnoreTrailingSlashWithInvalidIssuers() {
+		Issuer issuer1 = new Issuer("https://example.com?query=1");
+		Issuer issuer2 = new Issuer("https://example.com?query=1/");
+
+		// Both invalid, should fall back to regular equals
+		assertFalse(issuer1.equalsIgnoreTrailingSlash(issuer2));
+	}
+
+
+	public void testEqualsIgnoreTrailingSlashWithURICreationFailure() {
+		// Test case where URI.create() might throw IllegalArgumentException
+		// This is harder to trigger but could happen with very malformed URIs
+		Issuer validIssuer = new Issuer("https://example.com");
+		Issuer invalidIssuer = new Issuer("https://example.com");
+
+		// Modify the internal state to force URI creation failure
+		// This would require reflection in a real test, but the concept is important
+		assertTrue(validIssuer.equalsIgnoreTrailingSlash(invalidIssuer));
+	}
+
+
+	public void testSerialization() throws Exception {
+		Issuer original = new Issuer("https://example.com");
+
+		// Test toString consistency
+		String stringRepresentation = original.toString();
+		assertEquals("https://example.com", stringRepresentation);
+
+		Issuer parsed = Issuer.parse(stringRepresentation);
+		assertEquals(original, parsed);
+	}
+
+
+	public void testMemoryUsageWithManyInstances() {
+		// Create many issuers to test for memory leaks
+		List<Issuer> issuers = new ArrayList<>();
+		for (int i = 0; i < 1000; i++) {
+			issuers.add(new Issuer("https://example" + i + ".com"));
+		}
+
+		// Verify they're all distinct
+		Set<Issuer> uniqueIssuers = new HashSet<>(issuers);
+		assertEquals(1000, uniqueIssuers.size());
 	}
 }

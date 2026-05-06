@@ -30,9 +30,6 @@ import net.minidev.json.JSONObject;
 import java.util.*;
 
 
-/**
- * Tests access token response serialisation and parsing.
- */
 public class AccessTokenResponseTest extends TestCase {
 
 
@@ -110,7 +107,7 @@ public class AccessTokenResponseTest extends TestCase {
 
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		assertEquals(accessToken.getType().getValue(), jsonObject.get("token_type"));
 		assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
 		assertEquals(accessToken.getLifetime(), jsonObject.get("expires_in"));
@@ -157,7 +154,7 @@ public class AccessTokenResponseTest extends TestCase {
 
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		assertEquals(naToken.getType().getValue(), jsonObject.get("token_type"));
 		assertEquals(naToken.getValue(), jsonObject.get("access_token"));
 		assertEquals(naToken.getIssuedTokenType().toString(), jsonObject.get("issued_token_type"));
@@ -204,6 +201,17 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
+	public void testConstructor_rejectNullTokens() {
+
+		try {
+			new AccessTokenResponse(null);
+			fail();
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
+		}
+	}
+
+
 	public void testParseFromHTTPResponseWithCustomParams()
 		throws Exception {
 
@@ -228,7 +236,7 @@ public class AccessTokenResponseTest extends TestCase {
 		o.put("sub_sid", "abc");
 		o.put("priority", 10);
 
-		httpResponse.setContent(o.toString());
+		httpResponse.setBody(o.toString());
 
 
 		AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
@@ -266,7 +274,7 @@ public class AccessTokenResponseTest extends TestCase {
 		assertEquals("no-store", httpResponse.getCacheControl());
 		assertEquals("no-cache", httpResponse.getPragma());
 
-		o = httpResponse.getContentAsJSONObject();
+		o = httpResponse.getBodyAsJSONObject();
 
 		assertEquals(accessTokenString, o.get("access_token"));
 		assertEquals("Bearer", o.get("token_type"));
@@ -294,7 +302,7 @@ public class AccessTokenResponseTest extends TestCase {
 
 		o.put("token_type", "bearer");
 
-		httpResponse.setContent(o.toString());
+		httpResponse.setBody(o.toString());
 
 		AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
 
@@ -314,7 +322,7 @@ public class AccessTokenResponseTest extends TestCase {
 		assertEquals("no-store", httpResponse.getCacheControl());
 		assertEquals("no-cache", httpResponse.getPragma());
 
-		o = httpResponse.getContentAsJSONObject();
+		o = httpResponse.getBodyAsJSONObject();
 
 		assertEquals(accessTokenString, o.get("access_token"));
 		assertEquals("Bearer", o.get("token_type"));
@@ -339,7 +347,7 @@ public class AccessTokenResponseTest extends TestCase {
 		List<AuthorizationDetail> authorizationDetails = Collections.singletonList(new AuthorizationDetail.Builder(new AuthorizationType("example_api")).build());
 		o.put("authorization_details", AuthorizationDetail.toJSONArray(authorizationDetails));
 
-		httpResponse.setContent(o.toString());
+		httpResponse.setBody(o.toString());
 
 		AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
 
@@ -360,7 +368,7 @@ public class AccessTokenResponseTest extends TestCase {
 		assertEquals("no-store", httpResponse.getCacheControl());
 		assertEquals("no-cache", httpResponse.getPragma());
 
-		o = httpResponse.getContentAsJSONObject();
+		o = httpResponse.getBodyAsJSONObject();
 
 		assertEquals(accessTokenString, o.get("access_token"));
 		assertEquals("Bearer", o.get("token_type"));
@@ -386,9 +394,8 @@ public class AccessTokenResponseTest extends TestCase {
 		jsonObject.put("expires_in", 3600);
 		jsonObject.put("refresh_token", "tGzv3JOkF0XG5Qx2TlKWIA");
 		jsonObject.put("example_parameter", "example_value");
-		
-		Set<String> keys = new HashSet<>();
-		keys.addAll(jsonObject.keySet());
+
+                Set<String> keys = jsonObject.keySet();
 		
 		AccessTokenResponse response = AccessTokenResponse.parse(jsonObject);
 		assertEquals("2YotnFZFEjr1zCsicMWpAA", response.getTokens().getBearerAccessToken().getValue());
@@ -518,5 +525,34 @@ public class AccessTokenResponseTest extends TestCase {
 		assertEquals(60, bearerAccessToken.getLifetime());
 		assertEquals(TokenTypeURI.ACCESS_TOKEN, bearerAccessToken.getIssuedTokenType());
 		assertNull(bearerAccessToken.getScope());
+	}
+
+
+	// Reproduces the following example, adding a scope parameter
+	// https://datatracker.ietf.org/doc/html/rfc6749#section-5.1
+	public void testResponseWithScope()
+		throws ParseException {
+
+		BearerAccessToken accessToken = new BearerAccessToken(
+			"2YotnFZFEjr1zCsicMWpAA", // value
+			3600, // expires_in
+			new Scope("read", "write") // access token scope
+		);
+
+		RefreshToken refreshToken = new RefreshToken("tGzv3JOkF0XG5Qx2TlKWIA");
+
+		Map<String, Object> customParams = new HashMap<>();
+		customParams.put("example_parameter", "example_value");
+
+		AccessTokenResponse tokenResponse = new AccessTokenResponse(new Tokens(accessToken, refreshToken), customParams);
+
+		HTTPResponse httpResponse = tokenResponse.toHTTPResponse();
+		assertEquals(200, httpResponse.getStatusCode());
+		assertEquals(tokenResponse.toJSONObject(), httpResponse.getBodyAsJSONObject());
+
+		tokenResponse = AccessTokenResponse.parse(httpResponse);
+		assertEquals(accessToken, tokenResponse.getTokens().getAccessToken());
+		assertEquals(refreshToken, tokenResponse.getTokens().getRefreshToken());
+		assertEquals(customParams, tokenResponse.getCustomParameters());
 	}
 }

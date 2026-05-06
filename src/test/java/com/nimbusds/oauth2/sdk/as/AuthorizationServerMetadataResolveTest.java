@@ -18,20 +18,26 @@
 package com.nimbusds.oauth2.sdk.as;
 
 
-import java.io.IOException;
-
-import static net.jadler.Jadler.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-
 import com.nimbusds.oauth2.sdk.GeneralException;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
+import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.openid.connect.sdk.SubjectType;
+import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
+import java.util.Collections;
+
+import static net.jadler.Jadler.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 
 public class AuthorizationServerMetadataResolveTest {
@@ -115,6 +121,66 @@ public class AuthorizationServerMetadataResolveTest {
 		AuthorizationServerMetadata result = AuthorizationServerMetadata.resolve(issuer);
 		
 		assertEquals(issuer, result.getIssuer());
+	}
+
+
+	@Test
+	public void testResolveWithPathTrailingSlashFlagOK()
+		throws Exception {
+
+		final Issuer noTrailingSlashIssuer = new Issuer("https://localhost:" + port() + "/tenant-1");
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(noTrailingSlashIssuer);
+		metadata.applyDefaults();
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo("/tenant-1/.well-known/oauth-authorization-server")
+			.respond()
+			.withStatus(200)
+			.withContentType("application/json")
+			.withBody(metadata.toJSONObject().toJSONString());
+
+		Issuer issuerWithSlashToCompare = new Issuer("https://localhost:" + port() + "/tenant-1/");
+
+		try {
+			AuthorizationServerMetadata.resolve(
+				issuerWithSlashToCompare,
+				null,
+				new HTTPRequestModifier() {
+					@Override
+					public HTTPRequest modify(HTTPRequest httpRequest) {
+						// Jadler cannot handle HTTPS
+						String replacedURI = httpRequest.getURI().toString().replace("https://", "http://");
+						HTTPRequest modified = new HTTPRequest(httpRequest.getMethod(), URI.create(replacedURI));
+						modified.setAccept("application/json");
+						return modified;
+					}
+				},
+				false);
+			fail();
+		} catch (GeneralException generalException) {
+			assertEquals("Wrong message",
+				"The returned issuer doesn't match the expected: https://localhost:" + port() + "/tenant-1",
+				generalException.getMessage());
+		}
+
+		AuthorizationServerMetadata resolvedMetadata = AuthorizationServerMetadata.resolve(
+			issuerWithSlashToCompare,
+			null,
+			new HTTPRequestModifier() {
+				@Override
+				public HTTPRequest modify(HTTPRequest httpRequest) {
+					// Jadler cannot handle HTTPS
+					String replacedURI = httpRequest.getURI().toString().replace("https://", "http://");
+					HTTPRequest modified = new HTTPRequest(httpRequest.getMethod(), URI.create(replacedURI));
+					modified.setAccept("application/json");
+					return modified;
+				}
+			},
+			true);
+
+		assertEquals(metadata.toJSONObject(), resolvedMetadata.toJSONObject());
 	}
 	
 	
@@ -217,6 +283,56 @@ public class AuthorizationServerMetadataResolveTest {
 			fail();
 		} catch (GeneralException e) {
 			assertEquals("The returned issuer doesn't match the expected: http://localhost/abcdef", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testIssuerWithAltBaseURL() throws Exception {
+
+		Issuer issuer = new Issuer("https://op.example.com");
+		URL altBaseURL = new URL("http://localhost:" + port());
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
+		metadata.applyDefaults();
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo("/.well-known/oauth-authorization-server")
+			.respond()
+			.withStatus(200)
+			.withContentType("application/json")
+			.withBody(metadata.toJSONObject().toJSONString());
+
+		try {
+			AuthorizationServerMetadata result = AuthorizationServerMetadata.resolve(issuer, altBaseURL);
+			assertEquals(metadata.toJSONObject(), result.toJSONObject());
+		} catch (GeneralException e) {
+			fail("Should not raise exception: " + e.getLocalizedMessage());
+		}
+	}
+
+
+	@Test
+	public void testResolveURL_illegalIssuer() {
+
+		try {
+			AuthorizationServerMetadata.resolveURL(new Issuer("a b c"));
+			fail();
+		} catch (GeneralException e) {
+			assertEquals("The issuer is not a valid URL", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testResolveURL_illegalIssuer_containsQuery() {
+
+		try {
+			AuthorizationServerMetadata.resolveURL(new Issuer("https://op.example.com?abc"));
+			fail();
+		} catch (GeneralException e) {
+			assertEquals("The issuer must not contain a query component", e.getMessage());
 		}
 	}
 }

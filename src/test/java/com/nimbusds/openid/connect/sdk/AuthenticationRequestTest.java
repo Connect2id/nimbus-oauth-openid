@@ -18,6 +18,7 @@
 package com.nimbusds.openid.connect.sdk;
 
 
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -35,12 +36,14 @@ import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
+import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallenge;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod;
 import com.nimbusds.oauth2.sdk.pkce.CodeVerifier;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
+import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.assurance.IdentityTrustFramework;
 import com.nimbusds.openid.connect.sdk.assurance.request.MinimalVerificationSpec;
@@ -1351,6 +1354,29 @@ public class AuthenticationRequestTest extends TestCase {
 		assertNull(request.getPrompt());
 		assertEquals(4, request.toParameters().size());
 	}
+
+
+	public void testParseInvalidResponseType() {
+
+		AuthenticationRequest request = new AuthenticationRequest.Builder(
+			ResponseType.CODE,
+			new Scope("openid"),
+			new ClientID("123"),
+			URI.create("https://example.com/cb"))
+			.build();
+
+		Map<String, List<String>> params = request.toParameters();
+
+		// Illegal response_type
+		params.put("response_type", Collections.singletonList("'...\"id_token\"???...'"));
+
+                try {
+                        AuthenticationRequest.parse(params);
+			fail();
+                } catch (ParseException e) {
+                        assertEquals("Unsupported response_type parameter: Unsupported OpenID Connect response type value", e.getMessage());
+                }
+        }
 	
 	
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/345/token-and-authz-request-must-fail-with-400
@@ -1460,9 +1486,9 @@ public class AuthenticationRequestTest extends TestCase {
 			AuthenticationRequest.parse(query);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid display parameter: Unknown display type: mobile", e.getMessage());
+			assertEquals("Invalid display parameter: Unknown display type", e.getMessage());
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Invalid display parameter: Unknown display type: mobile", e.getErrorObject().getDescription());
+			assertEquals("Invalid request: Invalid display parameter: Unknown display type", e.getErrorObject().getDescription());
 			assertEquals(ResponseMode.QUERY, e.getResponseMode());
 			assertNull(e.getErrorObject().getURI());
 		}
@@ -1471,7 +1497,8 @@ public class AuthenticationRequestTest extends TestCase {
 
 	public void testParseInvalidMaxAge() {
 
-		String query = "response_type=code" +
+		String query =
+			"response_type=code" +
 			"&client_id=s6BhdRkqt3" +
 			"&redirect_uri=https%3A%2F%2Fclient.example.org%2Fcb" +
 			"&scope=openid%20profile" +
@@ -1482,9 +1509,9 @@ public class AuthenticationRequestTest extends TestCase {
 			AuthenticationRequest.parse(query);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid max_age parameter: zero", e.getMessage());
+			assertEquals("Invalid max_age parameter", e.getMessage());
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Invalid max_age parameter: zero", e.getErrorObject().getDescription());
+			assertEquals("Invalid request: Invalid max_age parameter", e.getErrorObject().getDescription());
 			assertEquals(ResponseMode.QUERY, e.getResponseMode());
 			assertNull(e.getErrorObject().getURI());
 		}
@@ -1504,10 +1531,9 @@ public class AuthenticationRequestTest extends TestCase {
 			AuthenticationRequest.parse(query);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid id_token_hint parameter: Invalid unsecured/JWS/JWE header: Invalid JSON: java.io.EOFException: End of input at line 1 column 2 path $.", e.getMessage());
+			assertEquals("Invalid id_token_hint parameter: Invalid unsecured/JWS/JWE header: Invalid JSON object", e.getMessage());
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Invalid id_token_hint parameter: Invalid unsecured/JWS/JWE header: Invalid JSON: java.io.EOFException: End of input at line 1 column 2 path $.", e.getErrorObject().getDescription());
-			assertEquals(ResponseMode.QUERY, e.getResponseMode());
+			assertEquals("Invalid request: Invalid id_token_hint parameter: Invalid unsecured/JWS/JWE header: Invalid JSON object", e.getErrorObject().getDescription());			assertEquals(ResponseMode.QUERY, e.getResponseMode());
 			assertNull(e.getErrorObject().getURI());
 		}
 	}
@@ -1864,7 +1890,7 @@ public class AuthenticationRequestTest extends TestCase {
 		try {
 			AuthenticationRequest.parse(params);
 		} catch (ParseException e) {
-			assertEquals("Invalid prompt parameter: Unknown prompt type: prompt-xxx", e.getMessage());
+			assertEquals("Invalid prompt parameter: Unknown prompt type", e.getMessage());
 		}
 	}
 
@@ -2578,8 +2604,8 @@ public class AuthenticationRequestTest extends TestCase {
 		try {
 			new AuthenticationRequest.Builder(new ResponseType("code"), new Scope("openid"), null, URI.create("https://example.com/cb"));
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The client ID must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 
@@ -2655,7 +2681,7 @@ public class AuthenticationRequestTest extends TestCase {
 			AuthenticationRequest.parse(parameters);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid authorization details: Invalid JSON: Unexpected token xxx at position 3.", e.getMessage());
+			assertEquals("Invalid authorization details: Invalid JSON", e.getMessage());
 		}
 	}
 	
@@ -3272,5 +3298,92 @@ public class AuthenticationRequestTest extends TestCase {
 			.build();
 		
 //		System.out.println(request.toURI());
+	}
+
+
+	public void testToHTTPRequest_POST_thenParse() throws ParseException {
+
+		AuthenticationRequest request = new AuthenticationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new Scope("openid"),
+			new ClientID(),
+			URI.create("https://example.com/cb"),
+			new State(),
+			new Nonce());
+
+		HTTPRequest httpRequest = request.toHTTPRequest(HTTPRequest.Method.POST);
+		assertEquals(request.getEndpointURI(), httpRequest.getURI());
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
+		assertEquals(request.toParameters(), httpRequest.getBodyAsFormParameters());
+
+		assertEquals(request.toURI(), AuthenticationRequest.parse(httpRequest).toURI());
+	}
+
+
+	public void testToHTTPRequest_GET_thenParse() throws ParseException {
+
+		AuthenticationRequest request = new AuthenticationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new Scope("openid"),
+			new ClientID(),
+			URI.create("https://example.com/cb"),
+			new State(),
+			new Nonce());
+
+		HTTPRequest httpRequest = request.toHTTPRequest(HTTPRequest.Method.GET);
+		assertEquals(request.getEndpointURI(), URIUtils.getBaseURI(httpRequest.getURI()));
+		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+		assertNull(httpRequest.getEntityContentType());
+		assertNull(httpRequest.getBody());
+		assertEquals(request.toParameters(), httpRequest.getQueryStringParameters());
+
+		assertEquals(request.toURI(), AuthenticationRequest.parse(httpRequest).toURI());
+	}
+
+
+	public void testToHTTPRequest_unexpectedMethod() {
+
+		AuthenticationRequest request = new AuthenticationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new Scope("openid"),
+			new ClientID(),
+			URI.create("https://example.com/cb"),
+			new State(),
+			new Nonce());
+
+		try {
+			request.toHTTPRequest(HTTPRequest.Method.PUT);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("HTTP GET or POST expected", e.getMessage());
+		}
+	}
+
+
+	public void testParseHTTPRequest_unexpectedMethod() {
+
+		AuthenticationRequest request = new AuthenticationRequest(
+			URI.create("https://c2id.com/login"),
+			ResponseType.CODE,
+			new Scope("openid"),
+			new ClientID(),
+			URI.create("https://example.com/cb"),
+			new State(),
+			new Nonce());
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, request.getEndpointURI());
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody(URLUtils.serializeParameters(request.toParameters()));
+
+		try {
+			AuthenticationRequest.parse(httpRequest).toURI();
+			fail();
+		} catch (ParseException e) {
+			assertEquals("HTTP GET or POST expected", e.getMessage());
+		}
 	}
 }

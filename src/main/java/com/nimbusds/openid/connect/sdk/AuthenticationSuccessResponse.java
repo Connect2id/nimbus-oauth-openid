@@ -18,11 +18,6 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
 import com.nimbusds.oauth2.sdk.*;
@@ -35,6 +30,11 @@ import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import net.jcip.annotations.Immutable;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -64,10 +64,9 @@ import net.jcip.annotations.Immutable;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Core 1.0, section 3.1.2.5, 3.1.2.6, 3.2.2.5, 3.2.2.6,
- *         3.3.2.5 and 3.3.2.6
- *     <li>OpenID Connect Session Management 1.0 - draft 23, section 3
- *     <li>OAuth 2.0 (RFC 6749), section 3.1
+ *     <li>OpenID Connect Core 1.0
+ *     <li>OpenID Connect Session Management 1.0
+ *     <li>OAuth 2.0 (RFC 6749)
  *     <li>OAuth 2.0 Multiple Response Type Encoding Practices 1.0
  *     <li>OAuth 2.0 Form Post Response Mode 1.0
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
@@ -435,6 +434,6 @@ public class AuthenticationSuccessResponse
 	public static AuthenticationSuccessResponse parse(final HTTPRequest httpRequest)
 		throws ParseException {
 
-		return parse(httpRequest.getURI(), parseResponseParameters(httpRequest));
+		return parse(URIUtils.getBaseURI(httpRequest.getURI()), parseResponseParameters(httpRequest));
 	}
 }

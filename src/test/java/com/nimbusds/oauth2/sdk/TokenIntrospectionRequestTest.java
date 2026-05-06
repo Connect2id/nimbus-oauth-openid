@@ -18,24 +18,20 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-import java.security.cert.X509Certificate;
-import java.util.*;
-
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
-import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
-import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
-import com.nimbusds.oauth2.sdk.auth.Secret;
+import com.nimbusds.oauth2.sdk.auth.*;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
-import com.nimbusds.oauth2.sdk.token.Token;
+import com.nimbusds.oauth2.sdk.token.TypelessAccessToken;
+import com.nimbusds.oauth2.sdk.token.TypelessToken;
+import junit.framework.TestCase;
+
+import java.net.URI;
+import java.security.cert.X509Certificate;
+import java.util.*;
 
 
 /**
@@ -58,24 +54,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		TokenIntrospectionRequest request = new TokenIntrospectionRequest(
 			URI.create("https://server.example.com/introspect"),
 			new BearerAccessToken("23410913-abewfq.123483"),
-			new Token("2YotnFZFEjr1zCsicMWpAA") {
-				@Override
-				public Set<String> getParameterNames() {
-					return null;
-				}
-
-
-				@Override
-				public JSONObject toJSONObject() {
-					return null;
-				}
-
-
-				@Override
-				public boolean equals(Object object) {
-					return false;
-				}
-			});
+			new TypelessToken("2YotnFZFEjr1zCsicMWpAA"));
 
 		assertEquals(URI.create("https://server.example.com/introspect"), request.getEndpointURI());
 		assertNull(request.getClientAuthentication());
@@ -96,12 +75,13 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals(URI.create("https://server.example.com/introspect"), request.getEndpointURI());
 		assertNull(request.getClientAuthentication());
 		assertEquals(new BearerAccessToken("23410913-abewfq.123483"), request.getClientAuthorization());
+		assertTrue(request.getToken() instanceof TypelessToken);
 		assertEquals("2YotnFZFEjr1zCsicMWpAA", request.getToken().getValue());
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
 
 
-	public void testRFCExample_clientSecretAuth()
+	public void testRFCExample_clientSecretBasicAuth()
 		throws Exception {
 
 		// POST /introspect HTTP/1.1
@@ -145,6 +125,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertNull(request.getClientAuthorization());
 		assertEquals("mF_9.B5f-4.1JqM", request.getToken().getValue());
 		assertTrue(request.getToken() instanceof AccessToken);
+		assertTrue(request.getToken() instanceof TypelessAccessToken);
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
 
@@ -220,7 +201,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 	}
 
 
-	public void testClientSecretAuthenticated_customParams()
+	public void testClientSecretBasicAuthenticated_customParams()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/inspect");
@@ -322,4 +303,178 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals(mtlsClientAuthz.getValue(), request.getClientAuthorization().getValue());
 		assertNull(request.getClientAuthentication());
 	}
+
+
+	public void testParseEmptyAccessTokenValue() {
+
+		URI endpoint = URI.create("https://c2id.com/token/introspect");
+
+		for (String hint: Arrays.asList(
+			"token_type_hint=access_token&",
+			"token_type_hint=refresh_token&",
+			"" // none
+		)) {
+
+			HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint);
+			httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+			httpRequest.setAuthorization(new BearerAccessToken("soo5Ruj8yieH").toAuthorizationHeader());
+			httpRequest.setBody(hint + "token=%20");
+
+			try {
+				TokenIntrospectionRequest.parse(httpRequest);
+				fail();
+			} catch (ParseException e) {
+				assertEquals("Missing required token parameter", e.getMessage());
+			}
+		}
+	}
+
+
+	public void testParseIgnoreUnknownTokenTypeHint()
+		throws Exception {
+
+		// POST /introspect HTTP/1.1
+		// Host: server.example.com
+		// Accept: application/json
+		// Content-Type: application/x-www-form-urlencoded
+		// Authorization: Bearer 23410913-abewfq.123483
+		//
+		// token=2YotnFZFEjr1zCsicMWpAA&token_type_hint=xxx
+
+		// https://datatracker.ietf.org/doc/html/rfc7662#section-2.1
+		// token_type_hint - An authorization server MAY ignore this
+		// parameter.
+
+		// Output to HTTP request
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://server.example.com/introspect"));
+		httpRequest.setAccept("application/json");
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setAuthorization(new BearerAccessToken("23410913-abewfq.123483").toAuthorizationHeader());
+		httpRequest.setBody("token=2YotnFZFEjr1zCsicMWpAA&token_type_hint=xxx");
+
+		// Parse from HTTP request
+		TokenIntrospectionRequest request = TokenIntrospectionRequest.parse(httpRequest);
+
+		assertEquals(URI.create("https://server.example.com/introspect"), request.getEndpointURI());
+		assertNull(request.getClientAuthentication());
+		assertEquals(new BearerAccessToken("23410913-abewfq.123483"), request.getClientAuthorization());
+		assertTrue(request.getToken() instanceof TypelessToken);
+		assertEquals("2YotnFZFEjr1zCsicMWpAA", request.getToken().getValue());
+		assertTrue(request.getCustomParameters().isEmpty());
+	}
+
+
+	public void testClientAuthenticationCandidates_roundTrip()
+		throws Exception {
+
+		URI endpoint = URI.create("https://c2id.com/token/introspect");
+		ClientID clientID = new ClientID("client-123");
+		Secret clientSecret = new Secret("secret");
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(clientID, clientSecret);
+		ClientSecretPost postAuth = new ClientSecretPost(clientID, clientSecret);
+
+		List<ClientAuthentication> clientAuthCandidates = Arrays.<ClientAuthentication>asList(
+			basicAuth,
+			postAuth
+		);
+
+		AccessToken introspectedToken = new BearerAccessToken("abc");
+		Map<String,List<String>> customParams = new HashMap<>();
+		customParams.put("resource", Collections.singletonList("https://rs.example.com"));
+
+		TokenIntrospectionRequest request = new TokenIntrospectionRequest(
+			endpoint,
+			clientAuthCandidates,
+			introspectedToken,
+			customParams);
+
+		assertEquals(endpoint, request.getEndpointURI());
+		assertEquals(basicAuth, request.getClientAuthentication());
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+		assertEquals(basicAuth, request.getClientAuthenticationCandidates().get(0));
+		assertEquals(postAuth, request.getClientAuthenticationCandidates().get(1));
+		assertEquals(introspectedToken, request.getToken());
+		assertNull(request.getClientAuthorization());
+		assertEquals(customParams, request.getCustomParameters());
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
+		assertEquals(basicAuth.toHTTPAuthorizationHeader(), httpRequest.getAuthorization());
+		assertEquals(Collections.singletonList(introspectedToken.getValue()), httpRequest.getBodyAsFormParameters().get("token"));
+		assertEquals(Collections.singletonList("access_token"), httpRequest.getBodyAsFormParameters().get("token_type_hint"));
+		assertEquals(Collections.singletonList(clientID.getValue()), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(Collections.singletonList(clientSecret.getValue()), httpRequest.getBodyAsFormParameters().get("client_secret"));
+		assertEquals(Collections.singletonList("https://rs.example.com"), httpRequest.getBodyAsFormParameters().get("resource"));
+		assertEquals(5, httpRequest.getBodyAsFormParameters().size());
+
+		request = TokenIntrospectionRequest.parse(httpRequest);
+
+		assertEquals(endpoint, request.getEndpointURI());
+		assertEquals(clientID, request.getClientAuthentication().getClientID());
+		assertTrue(request.getClientAuthentication() instanceof ClientSecretBasic);
+		assertEquals(2, request.getClientAuthenticationCandidates().size());
+
+		ClientSecretBasic basicOut = (ClientSecretBasic) request.getClientAuthenticationCandidates().get(0);
+		assertEquals(clientID, basicOut.getClientID());
+		assertEquals(clientSecret, basicOut.getClientSecret());
+
+		ClientSecretPost postOut = (ClientSecretPost) request.getClientAuthenticationCandidates().get(1);
+		assertEquals(clientID, postOut.getClientID());
+		assertEquals(clientSecret, postOut.getClientSecret());
+
+		assertEquals(introspectedToken.getValue(), request.getToken().getValue());
+		assertTrue(request.getToken() instanceof TypelessAccessToken);
+		assertNull(request.getClientAuthorization());
+		assertEquals(customParams, request.getCustomParameters());
+	}
+
+
+	public void testParseRejectMultipleClientAuthenticationCandidatesWithDiffClientID() {
+
+		URI endpoint = URI.create("https://c2id.com/token/introspect");
+
+		ClientSecretBasic basicAuth = new ClientSecretBasic(new ClientID("client-1"), new Secret("secret"));
+		ClientSecretPost postAuth = new ClientSecretPost(new ClientID("client-2"), new Secret("secret"));
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint);
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setBody("token=abc&token_type_hint=access_token");
+		basicAuth.applyTo(httpRequest);
+		postAuth.applyTo(httpRequest);
+
+		try {
+			TokenIntrospectionRequest.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
+			assertEquals(400, e.getErrorObject().getHTTPStatusCode());
+			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+			assertEquals("Invalid request: The client authentication methods have different client_id values", e.getErrorObject().getDescription());
+		}
+	}
+
+
+	public void testParseClientAuthorizationPreferredOverClientAuthenticationCandidates()
+		throws Exception {
+
+		URI endpoint = URI.create("https://c2id.com/token/introspect");
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint);
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		httpRequest.setAuthorization(new BearerAccessToken("bearer-authz").toAuthorizationHeader());
+		httpRequest.setBody("token=abc&token_type_hint=access_token");
+
+		TokenIntrospectionRequest request = TokenIntrospectionRequest.parse(httpRequest);
+
+		assertEquals(endpoint, request.getEndpointURI());
+		assertNull(request.getClientAuthentication());
+		assertNull(request.getClientAuthenticationCandidates());
+		assertEquals(new BearerAccessToken("bearer-authz"), request.getClientAuthorization());
+		assertEquals("abc", request.getToken().getValue());
+		assertTrue(request.getToken() instanceof TypelessAccessToken);
+		assertTrue(request.getCustomParameters().isEmpty());
+	}
 }
+

@@ -67,17 +67,17 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591), section
- *         2.
+ *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
- *         Access Tokens (RFC 8705), sections 2.1.2 and 3.4.
+ *         Access Tokens (RFC 8705)
+ *     <li>OAuth 2.0 Demonstrating Proof of Possession (DPoP) (RFC 9449)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
- *         OAuth 2.0 (JARM).
+ *         OAuth 2.0 (JARM)
  *     <li>OAuth 2.0 Pushed Authorization Requests (RFC 9126)
- *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396), section 10.
+ *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  *     <li>OpenID Connect Client Initiated Backchannel Authentication Flow -
  * 	   Core 1.0
- *     <li>OpenID Connect Federation 1.0 (draft 22)
+ *     <li>OpenID Connect Federation 1.0
  * </ul>
  */
 public class ClientMetadata {
@@ -127,6 +127,7 @@ public class ClientMetadata {
 		p.add("tls_client_auth_san_uri");
 		p.add("tls_client_auth_san_ip");
 		p.add("tls_client_auth_san_email");
+		p.add("dpop_bound_access_tokens");
 		p.add("authorization_signed_response_alg");
 		p.add("authorization_encrypted_response_alg");
 		p.add("authorization_encrypted_response_enc");
@@ -331,6 +332,12 @@ public class ClientMetadata {
 	 * the OAuth client will use in mutual TLS authentication.
 	 */
 	private String tlsClientAuthSanEmail = null;
+
+
+	/**
+	 * Preference for DPoP bound access tokens.
+	 */
+	private boolean dPoPBoundAccessTokens = false;
 	
 	
 	/**
@@ -458,6 +465,7 @@ public class ClientMetadata {
 		tlsClientAuthSanURI = metadata.getTLSClientAuthSanURI();
 		tlsClientAuthSanIP = metadata.getTLSClientAuthSanIP();
 		tlsClientAuthSanEmail = metadata.getTLSClientAuthSanEmail();
+		dPoPBoundAccessTokens = metadata.getDPoPBoundAccessTokens();
 		authzJWSAlg = metadata.getAuthorizationJWSAlg();
 		authzJWEAlg = metadata.getAuthorizationJWEAlg();
 		authzJWEEnc = metadata.getAuthorizationJWEEnc();
@@ -517,7 +525,7 @@ public class ClientMetadata {
 	 * Gets the redirection URIs for this client as strings. Corresponds to
 	 * the {@code redirect_uris} client metadata field.
 	 *
-	 * <p>This short-hand method is intended to enable string-based URI
+	 * <p>This shorthand method is intended to enable string-based URI
 	 * comparison.
 	 *
 	 * @return The redirection URIs as strings, {@code null} if not
@@ -1387,7 +1395,7 @@ public class ClientMetadata {
 	
 	
 	/**
-	 * Sets the preference for TLS client certificate bound access tokens.
+	 * Gets the preference for TLS client certificate bound access tokens.
 	 * Corresponds to the
 	 * {@code tls_client_certificate_bound_access_tokens} client metadata
 	 * field.
@@ -1402,7 +1410,7 @@ public class ClientMetadata {
 	
 	
 	/**
-	 * Gets the preference for TLS client certificate bound access tokens.
+	 * Sets the preference for TLS client certificate bound access tokens.
 	 * Corresponds to the
 	 * {@code tls_client_certificate_bound_access_tokens} client metadata
 	 * field.
@@ -1638,6 +1646,33 @@ public class ClientMetadata {
 				throw new IllegalStateException(exceptionMessage);
 			}
 		}
+	}
+
+
+	/**
+	 * Gets the preference for DPoP bound access tokens. Corresponds to the
+	 * {@code dpop_bound_access_tokens} client metadata field.
+	 *
+	 * @return {@code true} indicates a preference for DPoP bound access
+	 *         tokens, {@code false} if none.
+	 */
+	public boolean getDPoPBoundAccessTokens() {
+
+		return dPoPBoundAccessTokens;
+	}
+
+
+	/**
+	 * Sets the preference for DPoP bound access tokens. Corresponds to the
+	 * {@code dpop_bound_access_tokens} client metadata field.
+	 *
+	 * @param dPoPBoundAccessTokens {@code true} indicates a preference for
+	 *                              DPoP bound access tokens, {@code false}
+	 *                              if none.
+	 */
+	public void setDPoPBoundAccessTokens(final boolean dPoPBoundAccessTokens) {
+
+		this.dPoPBoundAccessTokens = dPoPBoundAccessTokens;
 	}
 	
 	
@@ -2236,10 +2271,10 @@ public class ClientMetadata {
 		
 		if (softwareStatement != null)
 			o.put("software_statement", softwareStatement.serialize());
-		
-		if (getTLSClientCertificateBoundAccessTokens()) {
-			o.put("tls_client_certificate_bound_access_tokens", tlsClientCertificateBoundAccessTokens);
-		}
+
+		// mTLS
+		if (tlsClientCertificateBoundAccessTokens)
+			o.put("tls_client_certificate_bound_access_tokens", true);
 		
 		if (tlsClientAuthSubjectDN != null)
 			o.put("tls_client_auth_subject_dn", tlsClientAuthSubjectDN);
@@ -2255,7 +2290,12 @@ public class ClientMetadata {
 		
 		if (tlsClientAuthSanEmail != null)
 			o.put("tls_client_auth_san_email", tlsClientAuthSanEmail);
-		
+
+		// DPoP
+		if (dPoPBoundAccessTokens)
+			o.put("dpop_bound_access_tokens", true);
+
+		// JARM
 		if (authzJWSAlg != null) {
 			o.put("authorization_signed_response_alg", authzJWSAlg.getName());
 		}
@@ -2318,7 +2358,7 @@ public class ClientMetadata {
 	
 	
 	/**
-	 * Parses an client metadata instance from the specified JSON object.
+	 * Parses a client metadata instance from the specified JSON object.
 	 *
 	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
@@ -2337,7 +2377,7 @@ public class ClientMetadata {
 
 
 	/**
-	 * Parses an client metadata instance from the specified JSON object.
+	 * Parses a client metadata instance from the specified JSON object.
 	 *
 	 * @param jsonObject The JSON object to parse, will be modified by
 	 *                   the parse routine. Must not be {@code null}.
@@ -2498,7 +2538,7 @@ public class ClientMetadata {
 
 			if (jsonObject.get("token_endpoint_auth_method") != null) {
 				metadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.parse(
-					JSONObjectUtils.getString(jsonObject, "token_endpoint_auth_method")));
+					JSONObjectUtils.getNonBlankString(jsonObject, "token_endpoint_auth_method")));
 
 				jsonObject.remove("token_endpoint_auth_method");
 			}
@@ -2506,7 +2546,7 @@ public class ClientMetadata {
 
 			if (jsonObject.get("token_endpoint_auth_signing_alg") != null) {
 				metadata.setTokenEndpointAuthJWSAlg(JWSAlgorithm.parse(
-					JSONObjectUtils.getString(jsonObject, "token_endpoint_auth_signing_alg")));
+					JSONObjectUtils.getNonBlankString(jsonObject, "token_endpoint_auth_signing_alg")));
 
 				jsonObject.remove("token_endpoint_auth_signing_alg");
 			}
@@ -2550,27 +2590,27 @@ public class ClientMetadata {
 			
 			if (jsonObject.get("request_object_signing_alg") != null) {
 				metadata.setRequestObjectJWSAlg(JWSAlgorithm.parse(
-					JSONObjectUtils.getString(jsonObject, "request_object_signing_alg")));
+					JSONObjectUtils.getNonBlankString(jsonObject, "request_object_signing_alg")));
 				
 				jsonObject.remove("request_object_signing_alg");
 			}
 			
 			if (jsonObject.get("request_object_encryption_alg") != null) {
 				metadata.setRequestObjectJWEAlg(JWEAlgorithm.parse(
-					JSONObjectUtils.getString(jsonObject, "request_object_encryption_alg")));
+					JSONObjectUtils.getNonBlankString(jsonObject, "request_object_encryption_alg")));
 				
 				jsonObject.remove("request_object_encryption_alg");
 			}
 			
 			if (jsonObject.get("request_object_encryption_enc") != null) {
 				metadata.setRequestObjectJWEEnc(EncryptionMethod.parse(
-					JSONObjectUtils.getString(jsonObject, "request_object_encryption_enc")));
+					JSONObjectUtils.getNonBlankString(jsonObject, "request_object_encryption_enc")));
 				
 				jsonObject.remove("request_object_encryption_enc");
 			}
 
 			if (jsonObject.get("software_id") != null) {
-				metadata.setSoftwareID(new SoftwareID(JSONObjectUtils.getString(jsonObject, "software_id")));
+				metadata.setSoftwareID(new SoftwareID(JSONObjectUtils.getNonBlankString(jsonObject, "software_id")));
 				jsonObject.remove("software_id");
 			}
 
@@ -2588,6 +2628,8 @@ public class ClientMetadata {
 				}
 				jsonObject.remove("software_statement");
 			}
+
+			// mTLS
 			
 			if (jsonObject.get("tls_client_certificate_bound_access_tokens") != null) {
 				metadata.setTLSClientCertificateBoundAccessTokens(JSONObjectUtils.getBoolean(jsonObject, "tls_client_certificate_bound_access_tokens"));
@@ -2595,44 +2637,53 @@ public class ClientMetadata {
 			}
 			
 			if (jsonObject.get("tls_client_auth_subject_dn") != null) {
-				metadata.setTLSClientAuthSubjectDN(JSONObjectUtils.getString(jsonObject, "tls_client_auth_subject_dn"));
+				metadata.setTLSClientAuthSubjectDN(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_subject_dn"));
 				jsonObject.remove("tls_client_auth_subject_dn");
 			}
 			
 			if (jsonObject.get("tls_client_auth_san_dns") != null) {
-				metadata.setTLSClientAuthSanDNS(JSONObjectUtils.getString(jsonObject, "tls_client_auth_san_dns"));
+				metadata.setTLSClientAuthSanDNS(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_dns"));
 				jsonObject.remove("tls_client_auth_san_dns");
 			}
 			
 			if (jsonObject.get("tls_client_auth_san_uri") != null) {
-				metadata.setTLSClientAuthSanURI(JSONObjectUtils.getString(jsonObject, "tls_client_auth_san_uri"));
+				metadata.setTLSClientAuthSanURI(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_uri"));
 				jsonObject.remove("tls_client_auth_san_uri");
 			}
 			
 			if (jsonObject.get("tls_client_auth_san_ip") != null) {
-				metadata.setTLSClientAuthSanIP(JSONObjectUtils.getString(jsonObject, "tls_client_auth_san_ip"));
+				metadata.setTLSClientAuthSanIP(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_ip"));
 				jsonObject.remove("tls_client_auth_san_ip");
 			}
 			
 			if (jsonObject.get("tls_client_auth_san_email") != null) {
-				metadata.setTLSClientAuthSanEmail(JSONObjectUtils.getString(jsonObject, "tls_client_auth_san_email"));
+				metadata.setTLSClientAuthSanEmail(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_email"));
 				jsonObject.remove("tls_client_auth_san_email");
 			}
 			
 			metadata.ensureExactlyOneCertSubjectFieldForTLSClientAuth();
+
+			// DPoP
+
+			if (jsonObject.get("dpop_bound_access_tokens") != null) {
+				metadata.setDPoPBoundAccessTokens(JSONObjectUtils.getBoolean(jsonObject, "dpop_bound_access_tokens"));
+				jsonObject.remove("dpop_bound_access_tokens");
+			}
+
+			// JARM
 			
 			if (jsonObject.get("authorization_signed_response_alg") != null) {
-				metadata.setAuthorizationJWSAlg(JWSAlgorithm.parse(JSONObjectUtils.getString(jsonObject, "authorization_signed_response_alg")));
+				metadata.setAuthorizationJWSAlg(JWSAlgorithm.parse(JSONObjectUtils.getNonBlankString(jsonObject, "authorization_signed_response_alg")));
 				jsonObject.remove("authorization_signed_response_alg");
 			}
 			
 			if (jsonObject.get("authorization_encrypted_response_alg") != null) {
-				metadata.setAuthorizationJWEAlg(JWEAlgorithm.parse(JSONObjectUtils.getString(jsonObject, "authorization_encrypted_response_alg")));
+				metadata.setAuthorizationJWEAlg(JWEAlgorithm.parse(JSONObjectUtils.getNonBlankString(jsonObject, "authorization_encrypted_response_alg")));
 				jsonObject.remove("authorization_encrypted_response_alg");
 			}
 			
 			if (jsonObject.get("authorization_encrypted_response_enc") != null) {
-				metadata.setAuthorizationJWEEnc(EncryptionMethod.parse(JSONObjectUtils.getString(jsonObject, "authorization_encrypted_response_enc")));
+				metadata.setAuthorizationJWEEnc(EncryptionMethod.parse(JSONObjectUtils.getNonBlankString(jsonObject, "authorization_encrypted_response_enc")));
 				jsonObject.remove("authorization_encrypted_response_enc");
 			}
 			
@@ -2657,7 +2708,7 @@ public class ClientMetadata {
 			// CIBA
 			
 			if (jsonObject.get("backchannel_token_delivery_mode") != null) {
-				metadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.parse(JSONObjectUtils.getString(jsonObject, "backchannel_token_delivery_mode")));
+				metadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.parse(JSONObjectUtils.getNonBlankString(jsonObject, "backchannel_token_delivery_mode")));
 				jsonObject.remove("backchannel_token_delivery_mode");
 			}
 			
@@ -2667,7 +2718,7 @@ public class ClientMetadata {
 			}
 			
 			if (jsonObject.get("backchannel_authentication_request_signing_alg") != null) {
-				metadata.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.parse(JSONObjectUtils.getString(jsonObject, "backchannel_authentication_request_signing_alg")));
+				metadata.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.parse(JSONObjectUtils.getNonBlankString(jsonObject, "backchannel_authentication_request_signing_alg")));
 				jsonObject.remove("backchannel_authentication_request_signing_alg");
 			}
 			

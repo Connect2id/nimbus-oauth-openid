@@ -35,7 +35,7 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect for Identity Assurance 1.0, section 5.1.1.3.
+ *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
  */
 public class VouchEvidence extends IdentityEvidence {
@@ -234,7 +234,7 @@ public class VouchEvidence extends IdentityEvidence {
 		
 		DateWithTimeZoneOffset time = null;
 		if (jsonObject.get("time") != null) {
-			time = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getString(jsonObject, "time"));
+			time = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "time"));
 		}
 		
 		Attestation attestation = null;

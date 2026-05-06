@@ -123,7 +123,7 @@ public class TrustMarkEntryTest extends TestCase {
 			TrustMarkEntry.parse(o);
 			fail();
 		} catch (ParseException e) {
-			assertTrue(e.getMessage().startsWith("Invalid trust mark: Invalid JWS header: Invalid JSON:"));
+			assertEquals("Invalid trust mark: Invalid JWS header: Invalid JSON object", e.getMessage());
 		}
 	}
 }

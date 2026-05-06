@@ -22,26 +22,25 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 
 import javax.security.auth.x500.X500Principal;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 
 /**
- * Base abstract class for client authentication at the Token endpoint.
+ * Base abstract class for client authentication.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), section 2.3.
+ *     <li>OAuth 2.0 (RFC 6749)
  *     <li>JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and
- *         Authorization Grants (RFC 7523), section 2.2.
+ *         Authorization Grants (RFC 7523)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
- *         Access Tokens (draft-ietf-oauth-mtls-15), section 2.
+ *         Access Tokens (RFC 8705)
  * </ul>
  */
 public abstract class ClientAuthentication {
@@ -68,16 +67,8 @@ public abstract class ClientAuthentication {
 	 */
 	protected ClientAuthentication(final ClientAuthenticationMethod method, final ClientID clientID) {
 	
-		if (method == null)
-			throw new IllegalArgumentException("The client authentication method must not be null");
-		
-		this.method = method;
-
-
-		if (clientID == null)
-			throw new IllegalArgumentException("The client identifier must not be null");
-
-		this.clientID = clientID;
+		this.method = Objects.requireNonNull(method);
+		this.clientID = Objects.requireNonNull(clientID);
 	}
 	
 	
@@ -104,7 +95,7 @@ public abstract class ClientAuthentication {
 	
 	
 	/**
-	 * Returns the name of the form parameters, if such are used by the
+	 * Returns the names of the form parameters if used by the
 	 * authentication method.
 	 *
 	 * @return The form parameter names, empty set if none.
@@ -114,79 +105,112 @@ public abstract class ClientAuthentication {
 	
 	/**
 	 * Parses the specified HTTP request for a supported client 
-	 * authentication (see {@link ClientAuthenticationMethod}). This method
-	 * is intended to aid parsing of authenticated 
-	 * {@link com.nimbusds.oauth2.sdk.TokenRequest}s.
+	 * authentication (see {@link ClientAuthenticationMethod}).
 	 *
 	 * @param httpRequest The HTTP request to parse. Must not be 
 	 *                    {@code null}.
 	 *
-	 * @return The client authentication method, {@code null} if none or 
-	 *         the method is not supported.
+	 * @return The client authentication, {@code null} if none or the HTTP
+	 *         method is not supported.
 	 *
-	 * @throws ParseException If the inferred client authentication 
-	 *                        couldn't be parsed.
+	 * @throws ParseException If the client authentication couldn't be
+	 *                        parsed.
 	 */
 	public static ClientAuthentication parse(final HTTPRequest httpRequest)
 		throws ParseException {
-	
-		// Check for client secret basic
-		if (httpRequest.getAuthorization() != null && 
-		    httpRequest.getAuthorization().startsWith("Basic")) {
-			
-			return ClientSecretBasic.parse(httpRequest);
+
+		List<ClientAuthentication> candidates = parseCandidates(httpRequest);
+		if (CollectionUtils.isEmpty(candidates)) {
+			return null;
+		} else {
+			return candidates.get(0);
 		}
-		
+	}
+
+
+	/**
+	 * Parses the specified HTTP request for a supported client
+	 * authentication (see {@link ClientAuthenticationMethod}).
+	 *
+	 * @param httpRequest The HTTP request to parse. Must not be
+	 *                    {@code null}.
+	 *
+	 * @return The client authentication candidates, {@code null} if none
+	 *         or the HTTP method is not supported.
+	 *
+	 * @throws ParseException If the client authentication couldn't be
+	 *                        parsed.
+	 */
+	public static List<ClientAuthentication> parseCandidates(final HTTPRequest httpRequest)
+		throws ParseException {
+
+		// Preserve legacy order: client_secret_basic, client_secret_post, JWT auth, TLS auth
+		Map<ClientAuthenticationMethod, ClientAuthentication> candidates = new LinkedHashMap<>();
+
+		// Check for client_secret_basic
+		if (httpRequest.getAuthorization() != null &&
+		    httpRequest.getAuthorization().startsWith("Basic ")) {
+
+			candidates.put(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, ClientSecretBasic.parse(httpRequest));
+		}
+
 		// The other methods require HTTP POST with URL-encoded params
-		if (httpRequest.getMethod() != HTTPRequest.Method.POST &&
-		    ! httpRequest.getEntityContentType().matches(ContentType.APPLICATION_URLENCODED)) {
-			return null; // no auth
-		}
-		
-		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
-		
-		// We have client secret post
-		if (StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_id")) && StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_secret"))) {
-			return ClientSecretPost.parse(httpRequest);
-		}
-		
-		// Do we have a signed JWT assertion?
-		if (StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_assertion")) && StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_assertion_type"))) {
-			return JWTAuthentication.parse(httpRequest);
-		}
-		
-		// Client TLS?
-		if (httpRequest.getClientX509Certificate() != null && StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_id"))) {
-			
-			// Check for self-issued first (not for self-signed (too expensive in terms of CPU time)
-			
-			X500Principal issuer = httpRequest.getClientX509Certificate().getIssuerX500Principal();
-			X500Principal subject = httpRequest.getClientX509Certificate().getSubjectX500Principal();
-			
-			if (issuer != null && issuer.equals(subject)) {
-				// Additional checks
-				if (httpRequest.getClientX509CertificateRootDN() != null) {
-					// If TLS proxy set issuer header it must match the certificate's
-					if (! httpRequest.getClientX509CertificateRootDN().equalsIgnoreCase(issuer.toString())) {
-						throw new ParseException("Client X.509 certificate issuer DN doesn't match HTTP request metadata");
+		if (httpRequest.getMethod().equals(HTTPRequest.Method.POST)
+		    && httpRequest.getEntityContentType() != null
+		    && httpRequest.getEntityContentType().matches(ContentType.APPLICATION_URLENCODED)) {
+
+			Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
+
+			// We have client_secret_post
+			if (StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_id")) && StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_secret"))) {
+				candidates.put(ClientAuthenticationMethod.CLIENT_SECRET_POST, ClientSecretPost.parse(httpRequest));
+			}
+
+			// Do we have a signed JWT assertion?
+			if (StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_assertion")) && StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_assertion_type"))) {
+				JWTAuthentication jwtAuth = JWTAuthentication.parse(httpRequest);
+				candidates.put(jwtAuth.getMethod(), jwtAuth);
+			}
+
+			// Client TLS?
+			if (httpRequest.getClientX509Certificate() != null && StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(params, "client_id"))) {
+
+				// Check for self-issued first (not for self-signed - too CPU expensive)
+
+				X500Principal issuer = httpRequest.getClientX509Certificate().getIssuerX500Principal();
+				X500Principal subject = httpRequest.getClientX509Certificate().getSubjectX500Principal();
+
+				if (issuer.equals(subject)) {
+					// Additional checks
+					if (httpRequest.getClientX509CertificateRootDN() != null) {
+						// If TLS proxy set issuer header it must match the certificate's
+						if (! httpRequest.getClientX509CertificateRootDN().equalsIgnoreCase(issuer.toString())) {
+							throw new ParseException("Client X.509 certificate issuer DN doesn't match HTTP request metadata");
+						}
 					}
-				}
-				if (httpRequest.getClientX509CertificateSubjectDN() != null) {
-					// If TLS proxy set subject header it must match the certificate's
-					if (! httpRequest.getClientX509CertificateSubjectDN().equalsIgnoreCase(subject.toString())) {
-						throw new ParseException("Client X.509 certificate subject DN doesn't match HTTP request metadata");
+					if (httpRequest.getClientX509CertificateSubjectDN() != null) {
+						// If TLS proxy set subject header it must match the certificate's
+						if (! httpRequest.getClientX509CertificateSubjectDN().equalsIgnoreCase(subject.toString())) {
+							throw new ParseException("Client X.509 certificate subject DN doesn't match HTTP request metadata");
+						}
 					}
+
+					// Self-issued (assumes self-signed)
+					candidates.put(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, SelfSignedTLSClientAuthentication.parse(httpRequest));
+				} else {
+					// PKI bound
+					candidates.put(ClientAuthenticationMethod.TLS_CLIENT_AUTH, PKITLSClientAuthentication.parse(httpRequest));
 				}
-				
-				// Self-issued (assumes self-signed)
-				return SelfSignedTLSClientAuthentication.parse(httpRequest);
-			} else {
-				// PKI bound
-				return PKITLSClientAuthentication.parse(httpRequest);
 			}
 		}
-		
-		return null; // no auth
+
+		if (candidates.isEmpty()) {
+			return null; // no auth
+		}
+
+		Utils.ensureSameClientID(candidates.values());
+
+		return new ArrayList<>(candidates.values());
 	}
 	
 	

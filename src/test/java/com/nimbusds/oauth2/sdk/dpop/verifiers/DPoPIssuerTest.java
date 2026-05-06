@@ -18,38 +18,44 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import junit.framework.TestCase;
-
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotSame;
 
 
-public class DPoPIssuerTest extends TestCase {
+public class DPoPIssuerTest {
 
 
-	public void testStringConstructor() {
+        @Test
+        public void testStringConstructor() {
 		
 		String value = "123";
 		DPoPIssuer issuer = new DPoPIssuer(value);
 		assertEquals(value, issuer.getValue());
 	}
-	
-	
-	public void testClientIDConstructor() {
+
+
+        @Test
+        public void testClientIDConstructor() {
 		
 		ClientID clientID = new ClientID("123");
 		DPoPIssuer issuer = new DPoPIssuer(clientID);
 		assertEquals(clientID.getValue(), issuer.getValue());
 	}
-	
-	
-	public void testEqualityAndHashCode() {
+
+
+        @Test
+        public void testEqualityAndHashCode() {
 		
 		assertEquals(new DPoPIssuer("123"), new DPoPIssuer("123"));
 		assertEquals(new DPoPIssuer("123").hashCode(), new DPoPIssuer("123").hashCode());
 	}
-	
-	
-	public void testInequalityAndHashCode() {
+
+
+        @Test
+        public void testInequalityAndHashCode() {
 		
 		assertNotSame(new DPoPIssuer("123"), new DPoPIssuer("abc"));
 		assertNotSame(new DPoPIssuer("123").hashCode(), new DPoPIssuer("abc").hashCode());

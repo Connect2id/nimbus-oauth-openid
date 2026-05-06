@@ -20,6 +20,7 @@ package com.nimbusds.openid.connect.sdk.validators;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import net.jcip.annotations.ThreadSafe;
 
@@ -94,18 +95,9 @@ public class IDTokenClaimsVerifier implements JWTClaimsSetVerifier, ClockSkewAwa
 				     final Nonce nonce,
 				     final int maxClockSkew) {
 
-		if (issuer == null) {
-			throw new IllegalArgumentException("The expected ID token issuer must not be null");
-		}
-		this.expectedIssuer = issuer;
-
-		if (clientID == null) {
-			throw new IllegalArgumentException("The client ID must not be null");
-		}
-		this.expectedClientID = clientID;
-
+		this.expectedIssuer = Objects.requireNonNull(issuer);
+		this.expectedClientID = Objects.requireNonNull(clientID);
 		this.expectedNonce = nonce;
-
 		setMaxClockSkew(maxClockSkew);
 	}
 
@@ -189,24 +181,14 @@ public class IDTokenClaimsVerifier implements JWTClaimsSetVerifier, ClockSkewAwa
 			throw new BadJWTException("Unexpected JWT audience: " + tokenAudience);
 		}
 
-
-		if (tokenAudience.size() > 1) {
-
-			final String tokenAzp;
-			try {
-				tokenAzp = claimsSet.getStringClaim("azp");
-			} catch (java.text.ParseException e) {
-				throw new BadJWTException("Invalid JWT authorized party (azp) claim: " + e.getMessage());
-			}
-
-			if (tokenAzp == null) {
-				throw new BadJWTException("JWT authorized party (azp) claim required when multiple (aud) audiences present");
-			}
-
-			if (! expectedClientID.getValue().equals(tokenAzp)) {
-				throw new BadJWTException("Unexpected JWT authorized party (azp) claim: " + tokenAzp);
-			}
-		}
+                try {
+                        // The optional "azp" claim is only checked for being
+                        // a string, extension-specific "azp" checks should be
+                        // subclassed or performed elsewhere.
+                        claimsSet.getStringClaim("azp");
+                } catch (java.text.ParseException e) {
+                        throw new BadJWTException("Invalid JWT authorized party (azp) claim: " + e.getMessage());
+                }
 
 		final Date exp = claimsSet.getExpirationTime();
 

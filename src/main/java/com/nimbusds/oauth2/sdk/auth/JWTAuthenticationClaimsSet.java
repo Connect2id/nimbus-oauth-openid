@@ -18,16 +18,15 @@
 package com.nimbusds.oauth2.sdk.auth;
 
 
-import java.util.Date;
-import java.util.List;
-
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.assertions.jwt.JWTAssertionDetails;
 import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONObject;
+
+import java.util.Date;
+import java.util.List;
 
 
 /**
@@ -43,7 +42,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * {
  *   "iss" : "https://client.example.com",
  *   "sub" : "https://client.example.com",
- *   "aud" : [ "https://idp.example.com/token" ],
+ *   "aud" : "https://server.c2id.com",
  *   "jti" : "d396036d-c4d9-40d8-8e98-f7e8327002d9",
  *   "exp" : 1311281970,
  *   "iat" : 1311280970
@@ -56,7 +55,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * {
  *   "iss" : "https://sts.example.com",
  *   "sub" : "https://client.example.com",
- *   "aud" : [ "https://idp.example.com/token" ],
+ *   "aud" : "https://server.c2id.com",
  *   "jti" : "d396036d-c4d9-40d8-8e98-f7e8327002d9",
  *   "exp" : 1311281970,
  *   "iat" : 1311280970
@@ -66,9 +65,9 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), section 3.2.1.
+ *     <li>OAuth 2.0 (RFC 6749)
  *     <li>JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and
- *         Authorization Grants (RFC 7523).
+ *         Authorization Grants (RFC 7523)
  * </ul>
  */
 public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
@@ -82,9 +81,8 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 	 *
 	 * @param clientID The client identifier. Used to specify the issuer
 	 *                 and the subject. Must not be {@code null}.
-	 * @param aud      The audience identifier, typically the URI of the
-	 *                 authorisation server's Token endpoint. Must not be
-	 *                 {@code null}.
+	 * @param aud      The audience, typically the authorisation server
+	 *                 issuer URI. Must not be {@code null}.
 	 */
 	public JWTAuthenticationClaimsSet(final ClientID clientID,
 					  final Audience aud) {
@@ -104,9 +102,8 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 	 *                 not be {@code null}.
 	 * @param clientID The client identifier. Used to specify the issuer
 	 *                 and the subject. Must not be {@code null}.
-	 * @param aud      The audience identifier, typically the URI of the
-	 *                 authorisation server's Token endpoint. Must not be
-	 *                 {@code null}.
+	 * @param aud      The audience, typically the authorisation server
+	 *                 issuer URI. Must not be {@code null}.
 	 */
 	public JWTAuthenticationClaimsSet(final Issuer iss,
 					  final ClientID clientID,
@@ -121,8 +118,8 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 	 *
 	 * @param clientID The client identifier. Used to specify the issuer 
 	 *                 and the subject. Must not be {@code null}.
-	 * @param aud      The audience, typically including the URI of the
-	 *                 authorisation server's Token endpoint. Must not be 
+	 * @param aud      The audience, typically a singleton list with the
+	 *                 authorisation server issuer URI. Must not be
 	 *                 {@code null}.
 	 * @param exp      The expiration time. Must not be {@code null}.
 	 * @param nbf      The time before which the token must not be 
@@ -152,8 +149,8 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 	 *                 not be {@code null}.
 	 * @param clientID The client identifier. Used to specify the subject.
 	 *                 Must not be {@code null}.
-	 * @param aud      The audience, typically including the URI of the
-	 *                 authorisation server's Token endpoint. Must not be
+	 * @param aud      The audience, typically a singleton list with the
+	 *                 authorisation server issuer URI. Must not be
 	 *                 {@code null}.
 	 * @param exp      The expiration time. Must not be {@code null}.
 	 * @param nbf      The time before which the token must not be

@@ -18,14 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
-import net.jcip.annotations.ThreadSafe;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.KeySourceException;
@@ -34,15 +26,24 @@ import com.nimbusds.jose.proc.DefaultJOSEObjectTypeVerifier;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
+import com.nimbusds.jwt.proc.JWTClaimsSetVerifier;
 import com.nimbusds.oauth2.sdk.dpop.DPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
+import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import net.jcip.annotations.ThreadSafe;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -67,10 +68,52 @@ class DPoPCommonVerifier {
 	private final Set<JWSAlgorithm> acceptedJWSAlgs;
 	
 	private final long maxClockSkewSeconds;
+
+	private final long maxAgeSeconds;
 	
-	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker;
+	private final SingleUseChecker<DPoPProofUse> singleUseChecker;
+
+	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> deprecatedSingleUseChecker;
+
 	
-	
+	/**
+	 * Creates a new DPoP proof JWT verifier.
+	 *
+	 * @param acceptedJWSAlgs     The accepted JWS algorithms. Must be
+	 *                            supported and not {@code null}.
+	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
+	 *                            clock skew, in seconds. A proof with
+	 *                            "iat" in the future is accepted if it is
+	 *                            within this skew tolerance. Intended to
+	 *                            prevent rejections due to client and
+	 *                            server system time differences.
+	 * @param maxAgeSeconds       The maximum accepted DPoP proof "iat" age
+	 *                            relative to the current system time, in
+	 *                            seconds. Intended to limit replay by
+	 *                            bounding how long a proof is valid after
+	 *                            issue.
+	 * @param singleUseChecker    The single use checker for the DPoP proof
+	 *                            "jti" (JWT ID) claims, {@code null} if
+	 *                            not specified.
+	 */
+	DPoPCommonVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
+			   final long maxClockSkewSeconds,
+			   final long maxAgeSeconds,
+			   final SingleUseChecker<DPoPProofUse> singleUseChecker) {
+		
+		if (! SUPPORTED_JWS_ALGORITHMS.containsAll(acceptedJWSAlgs)) {
+			throw new IllegalArgumentException("Unsupported JWS algorithms: " + acceptedJWSAlgs.retainAll(SUPPORTED_JWS_ALGORITHMS));
+		}
+		this.acceptedJWSAlgs = acceptedJWSAlgs;
+		
+		this.maxClockSkewSeconds = maxClockSkewSeconds;
+		this.maxAgeSeconds = maxAgeSeconds;
+
+		this.singleUseChecker = singleUseChecker;
+		this.deprecatedSingleUseChecker = null;
+	}
+
+
 	/**
 	 * Creates a new DPoP proof JWT verifier.
 	 *
@@ -84,18 +127,21 @@ class DPoPCommonVerifier {
 	 *                            "jti" (JWT ID) claims, {@code null} if
 	 *                            not specified.
 	 */
+	@Deprecated
 	DPoPCommonVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
 			   final long maxClockSkewSeconds,
 			   final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
-		
+
 		if (! SUPPORTED_JWS_ALGORITHMS.containsAll(acceptedJWSAlgs)) {
 			throw new IllegalArgumentException("Unsupported JWS algorithms: " + acceptedJWSAlgs.retainAll(SUPPORTED_JWS_ALGORITHMS));
 		}
 		this.acceptedJWSAlgs = acceptedJWSAlgs;
-		
+
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
-		
-		this.singleUseChecker = singleUseChecker;
+		this.maxAgeSeconds = maxClockSkewSeconds;
+
+		this.deprecatedSingleUseChecker = singleUseChecker;
+		this.singleUseChecker = null;
 	}
 	
 	
@@ -109,17 +155,21 @@ class DPoPCommonVerifier {
 	 *                    will be stripped from it before DPoP validation.
 	 *                    Must not be {@code null}.
 	 * @param issuer      Unique identifier for the DPoP proof issuer,
-	 *                    such as its client ID. Must not be {@code null}.
+	 *                    typically a client ID. Must not be {@code null}.
 	 * @param proof       The DPoP proof JWT. Must not be {@code null}.
 	 * @param accessToken The received and successfully validated DPoP
 	 *                    access token for a protected resource request,
 	 *                    {@code null} if not applicable.
 	 * @param cnf         The JWK SHA-256 thumbprint confirmation for the
 	 *                    DPoP access token, {@code null} if none.
-	 * @param nonce       The expected DPoP proof JWT nonce, {@code null}
-	 *                    if none.
+	 * @param nonces      The accepted DPoP proof JWT nonce(s),
+	 *                    {@code null} if none are expected.
+	 * @param ctxReceiver To access the DPoP proof JWT claims set,
+	 *                    {@code null} if not required.
 	 *
 	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid.
+	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
+	 *                                        invalid or missing.
 	 * @throws AccessTokenValidationException If an access token is
 	 *                                        expected and its validation
 	 *                                        failed.
@@ -132,7 +182,8 @@ class DPoPCommonVerifier {
 		    final SignedJWT proof,
 		    final DPoPAccessToken accessToken,
 		    final JWKThumbprintConfirmation cnf,
-		    final Nonce nonce)
+		    final Set<Nonce> nonces,
+		    final Receiver<DPoPProofContext> ctxReceiver)
 		throws
 		InvalidDPoPProofException,
 		AccessTokenValidationException,
@@ -155,19 +206,48 @@ class DPoPCommonVerifier {
 		proc.setJWSKeySelector(new DPoPKeySelector(acceptedJWSAlgs));
 		
 		// Validate the JWT claims
-		proc.setJWTClaimsSetVerifier(new DPoPProofClaimsSetVerifier(
-			URIUtils.getBaseURI(uri), method,
-			nonce,
-			maxClockSkewSeconds,
-			accessToken != null,
-			singleUseChecker
-		));
+		JWTClaimsSetVerifier<DPoPProofContext> claimsSetVerifier;
+		if (singleUseChecker != null || deprecatedSingleUseChecker == null) {
+			claimsSetVerifier = new DPoPProofClaimsSetVerifier(
+				URIUtils.getBaseURI(uri),
+				method,
+				nonces,
+				maxClockSkewSeconds,
+				maxAgeSeconds,
+				accessToken != null,
+				singleUseChecker
+			);
+		} else {
+			// Deprecated JWT claims set verifier
+			claimsSetVerifier = new DPoPProofClaimsSetVerifier(
+				URIUtils.getBaseURI(uri),
+				method,
+				nonces,
+				maxClockSkewSeconds,
+				accessToken != null,
+				deprecatedSingleUseChecker
+			);
+		}
+		proc.setJWTClaimsSetVerifier(claimsSetVerifier);
 		
-		DPoPProofContext context = new DPoPProofContext(issuer);
+		DPoPProofContext ctx = new DPoPProofContext(issuer);
 		try {
-			proc.process(proof, context);
+			proc.process(proof, ctx);
 		} catch (BadJOSEException | KeySourceException e) {
+			if (ctxReceiver != null) {
+				// Receive the context, JWT claims set may not
+				// be set, depending on the exception
+				ctxReceiver.receive(ctx);
+			}
+			if (e.getMessage() != null && e.getMessage().contains("nonce")) {
+				throw new InvalidDPoPNonceException("Invalid DPoP proof: " + e.getMessage(), e);
+			}
 			throw new InvalidDPoPProofException("Invalid DPoP proof: " + e.getMessage(), e);
+		}
+
+		if (ctxReceiver != null) {
+			// The context can be received now
+			ctxReceiver.receive(ctx);
 		}
 		
 		if (accessToken != null) {
@@ -177,8 +257,8 @@ class DPoPCommonVerifier {
 			Base64URL accessTokenHash = DPoPUtils.computeSHA256(accessToken);
 			
 			// Check the DPoP proof - access token binding
-			if (! context.getAccessTokenHash().equals(accessTokenHash)) {
-				throw new AccessTokenValidationException("The access token hash doesn't match the JWT ath claim");
+			if (! ctx.getAccessTokenHash().equals(accessTokenHash)) {
+				throw new AccessTokenValidationException("The access token hash doesn't match the DPoP proof ath claim");
 			}
 			
 			// Check the DPoP proof - access token cnf.jkt binding

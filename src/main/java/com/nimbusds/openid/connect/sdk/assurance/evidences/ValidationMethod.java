@@ -37,7 +37,7 @@ import com.nimbusds.openid.connect.sdk.assurance.Status;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect for Identity Assurance 1.0, section 5.1.1.
+ *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
  */
 @Immutable
@@ -124,18 +124,18 @@ public final class ValidationMethod extends CommonMethodAttributes {
 		throws ParseException {
 		
 		try {
-			ValidationMethodType type = new ValidationMethodType(JSONObjectUtils.getString(jsonObject, "type"));
+			ValidationMethodType type = new ValidationMethodType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
 			Policy policy = null;
 			if (jsonObject.get("policy") != null) {
-				policy = new Policy(JSONObjectUtils.getString(jsonObject, "policy"));
+				policy = new Policy(JSONObjectUtils.getNonBlankString(jsonObject, "policy"));
 			}
 			Procedure procedure = null;
 			if (jsonObject.get("procedure") != null) {
-				procedure = new Procedure(JSONObjectUtils.getString(jsonObject, "procedure"));
+				procedure = new Procedure(JSONObjectUtils.getNonBlankString(jsonObject, "procedure"));
 			}
 			Status status = null;
 			if (jsonObject.get("status") != null) {
-				status = new Status(JSONObjectUtils.getString(jsonObject, "status"));
+				status = new Status(JSONObjectUtils.getNonBlankString(jsonObject, "status"));
 			}
 			return new ValidationMethod(type, policy, procedure, status);
 		} catch (IllegalArgumentException e) {

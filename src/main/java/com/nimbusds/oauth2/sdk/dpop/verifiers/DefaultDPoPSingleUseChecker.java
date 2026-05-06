@@ -18,9 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.Map;
 import java.util.Timer;
@@ -29,7 +26,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.jcip.annotations.ThreadSafe;
 
-import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
 import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
@@ -41,6 +37,7 @@ import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
  * {@link #shutdown() shut down} when no longer in use.
  */
 @ThreadSafe
+@Deprecated
 public class DefaultDPoPSingleUseChecker implements SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> {
 	
 	private final Timer timer;
@@ -80,34 +77,11 @@ public class DefaultDPoPSingleUseChecker implements SingleUseChecker<Map.Entry<D
 	}
 	
 	
-	/**
-	 * Computes a SHA-256 hash for the specified access token.
-	 *
-	 * @param jti The access token. Must not be {@code null}.
-	 *
-	 * @return The hash, BASE64 URL encoded.
-	 *
-	 * @throws RuntimeException If hashing failed.
-	 */
-	private static Base64URL computeSHA256(final JWTID jti) {
-		
-		byte[] hash;
-		try {
-			MessageDigest md = MessageDigest.getInstance("SHA-256");
-			hash = md.digest(jti.getValue().getBytes(StandardCharsets.UTF_8));
-		} catch (NoSuchAlgorithmException e) {
-			throw new RuntimeException(e.getMessage(), e);
-		}
-		
-		return Base64URL.encode(hash);
-	}
-	
-	
 	@Override
 	public void markAsUsed(final Map.Entry<DPoPIssuer, JWTID> object)
 		throws AlreadyUsedException {
 		
-		String key = object.getKey().getValue() + ":" + computeSHA256(object.getValue());
+		String key = object.getKey().getValue() + ":" + InMemoryDPoPSingleUseChecker.computeSHA256(object.getValue());
 		
 		long nowMS = new Date().getTime();
 		

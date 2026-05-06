@@ -35,7 +35,7 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect for Identity Assurance 1.0, section 5.1.1.2.
+ *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
  */
 public class ElectronicRecordEvidence extends IdentityEvidence {
@@ -227,7 +227,7 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 		}
 		DateWithTimeZoneOffset dtz = null;
 		if (jsonObject.get("time") != null) {
-			dtz = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getString(jsonObject, "time"));
+			dtz = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "time"));
 		}
 		
 		ElectronicRecordDetails recordDetails = null;

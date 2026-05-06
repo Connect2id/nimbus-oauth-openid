@@ -48,7 +48,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * {
  *   "iss" : "https://client.example.com",
  *   "sub" : "https://client.example.com",
- *   "aud" : [ "https://idp.example.com/token" ],
+ *   "aud" : "https://server.c2id.com",
  *   "jti" : "d396036d-c4d9-40d8-8e98-f7e8327002d9",
  *   "exp" : 1311281970,
  *   "iat" : 1311280970
@@ -59,7 +59,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  *
  * <ul>
  *     <li>JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and
- *         Authorization Grants (RFC 7523), section 3.
+ *         Authorization Grants (RFC 7523)
  * </ul>
  */
 @Immutable
@@ -118,9 +118,8 @@ public class JWTAssertionDetails extends AssertionDetails {
 	 *
 	 * @param iss The issuer identifier. Must not be {@code null}.
 	 * @param sub The subject. Must not be {@code null}.
-	 * @param aud The audience identifier, typically the URI of the
-	 *            authorisation server's Token endpoint. Must not be
-	 *            {@code null}.
+	 * @param aud The audience, typically the authorisation server issuer
+	 *            URI. Must not be {@code null}.
 	 */
 	public JWTAssertionDetails(final Issuer iss,
 				   final Subject sub,
@@ -135,8 +134,8 @@ public class JWTAssertionDetails extends AssertionDetails {
 	 *
 	 * @param iss   The issuer identifier. Must not be {@code null}.
 	 * @param sub   The subject. Must not be {@code null}.
-	 * @param aud   The audience, typically including the URI of the
-	 *              authorisation server's token endpoint. Must not be
+	 * @param aud   The audience, typically a singleton list with the
+	 *              authorisation server issuer URI. Must not be
 	 *              {@code null}.
 	 * @param exp   The expiration time. Must not be {@code null}.
 	 * @param nbf   The time before which the token must not be accepted
@@ -212,7 +211,14 @@ public class JWTAssertionDetails extends AssertionDetails {
 		
 		o.put("iss", getIssuer().getValue());
 		o.put("sub", getSubject().getValue());
-		o.put("aud", Audience.toStringList(getAudience()));
+		List<String> audStringList = Audience.toStringList(getAudience());
+		if (audStringList != null) {
+			if (audStringList.size() == 1) {
+				o.put("aud", audStringList.get(0));
+			} else {
+				o.put("aud", audStringList);
+			}
+		}
 		o.put("exp", DateUtils.toSecondsSinceEpoch(getExpirationTime()));
 
 		if (nbf != null)
@@ -275,18 +281,18 @@ public class JWTAssertionDetails extends AssertionDetails {
 		throws ParseException {
 		
 		// Parse required claims
-		Issuer iss = new Issuer(JSONObjectUtils.getString(jsonObject, "iss"));
-		Subject sub = new Subject(JSONObjectUtils.getString(jsonObject, "sub"));
+		Issuer iss = new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "iss"));
+		Subject sub = new Subject(JSONObjectUtils.getNonBlankString(jsonObject, "sub"));
 
 		List<Audience> aud;
 
 		if (jsonObject.get("aud") instanceof String) {
-			aud = new Audience(JSONObjectUtils.getString(jsonObject, "aud")).toSingleAudienceList();
+			aud = new Audience(JSONObjectUtils.getNonBlankString(jsonObject, "aud")).toSingleAudienceList();
 		} else {
 			aud = Audience.create(JSONObjectUtils.getStringList(jsonObject, "aud"));
 		}
 
-		Date exp = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(jsonObject, "exp"));
+		Date exp = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "exp"));
 
 
 		// Parse optional claims
@@ -294,17 +300,17 @@ public class JWTAssertionDetails extends AssertionDetails {
 		Date nbf = null;
 
 		if (jsonObject.containsKey("nbf"))
-			nbf = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(jsonObject, "nbf"));
+			nbf = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "nbf"));
 
 		Date iat = null;
 
 		if (jsonObject.containsKey("iat"))
-			iat = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getLong(jsonObject, "iat"));
+			iat = DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "iat"));
 
 		JWTID jti = null;
 
 		if (jsonObject.containsKey("jti"))
-			jti = new JWTID(JSONObjectUtils.getString(jsonObject, "jti"));
+			jti = new JWTID(JSONObjectUtils.getNonBlankString(jsonObject, "jti"));
 
 		// Parse custom claims
 		Map<String,Object> other = null;

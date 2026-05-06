@@ -1,10 +1,10 @@
 # Nimbus OAuth 2.0 & 2.1 SDK with OpenID Connect extensions
 
-Copyright (c) Connect2id Ltd., 2012 - 2024
+Copyright (c) Connect2id Ltd., 2012 - 2026
 
 This open source SDK is your starting point for developing OAuth 2.0 and OpenID
-Connect based applications in Java. It is provided under the terms of the 
-[Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0).
+Connect applications in Java. It is provided under the terms of the [Apache 2.0 
+license](https://www.apache.org/licenses/LICENSE-2.0).
 
 ## About OAuth 2.0 and 2.1
 
@@ -52,7 +52,7 @@ This SDK version implements the following standards and drafts:
 
 * The OAuth 2.0 Authorization Framework (RFC 6749)
 
-* The OAuth 2.1 Authorization Framework (draft-ietf-oauth-v2-1-09)
+* The OAuth 2.1 Authorization Framework (draft-ietf-oauth-v2-1-11)
 
 * The OAuth 2.0 Authorization Framework: Bearer Token Usage (RFC 6750)
 
@@ -104,6 +104,8 @@ This SDK version implements the following standards and drafts:
 
 * OAuth 2.0 Rich Authorization Requests (RFC 9396)
 
+* OAuth 2.0 Step Up Authentication Challenge Protocol (RFC 9470)
+
 * OpenID Connect Core 1.0 (2014-02-25)
 
 * OpenID Connect Core Unmet Authentication Requirements 1.0 (2019-05-08)
@@ -118,16 +120,21 @@ This SDK version implements the following standards and drafts:
 
 * OpenID Connect Front-Channel Logout 1.0 (2022-09-12)
 
-* OpenID Connect Back-Channel Logout 1.0 (2022-09-12)
+* OpenID Connect Back-Channel Logout 1.0 (2023-12-15)
+
+* OpenID Connect Native SSO for Mobile Apps 1.0 - draft 07
+
+* OpenID Connect Client Initiated Backchannel Authentication (CIBA) Flow -
+  Core 1.0
 
 * OpenID Connect Extended Authentication Profile (EAP) ACR Values 1.0 -
   draft 00
 
 * OpenID Connect for Identity Assurance 1.0 - draft 12
 
-* OpenID Connect Federation 1.0 - draft 29
+* OpenID Federation 1.0 - draft 29
 
-* Initiating User Registration via OpenID Connect 1.0
+* Initiating User Registration via OpenID Connect 1.0 (2022-12-02)
 
 * OAuth 2.0 Multiple Response Type Encoding Practices 1.0 (2014-02-25)
 
@@ -140,10 +147,7 @@ This SDK version implements the following standards and drafts:
 * Financial-grade API: JWT Secured Authorization Response Mode for OAuth
   2.0 (JARM) (2018-10-17)
 
-* OpenID Connect Client Initiated Backchannel Authentication (CIBA) Flow - 
-  Core 1.0
-
 
 ## Questions or comments? 
 
-Email support@connect2id.com
+Email [Connect2id tech support](https://connect2id.com/contact#support).

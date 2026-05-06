@@ -185,7 +185,7 @@ public class ExternalAttachmentTest extends TestCase {
 	}
 	
 	
-	public void testParse_expiresInMustBePositive() {
+	public void testParse_rejectsZeroExpiresIn() {
 	
 		String json = 
 			"{" +
@@ -199,6 +199,29 @@ public class ExternalAttachmentTest extends TestCase {
 			"  \"expires_in\": 0" + // zero illegal
 			"}";
 		
+		try {
+			ExternalAttachment.parse(JSONObjectUtils.parse(json));
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The expires_in parameter must be a positive integer", e.getMessage());
+		}
+	}
+
+
+	public void testParse_rejectsNegativeExpiresIn() {
+
+		String json =
+			"{" +
+			"  \"desc\": \"Front of id document\"," +
+			"  \"digest\": {" +
+			"    \"alg\": \"SHA-256\"," +
+			"    \"value\": \"nVW19w6EVNWNQ8fmRCxrxqw4xLUs+T8eI0tpjZo820Bc\"" +
+			"  }," +
+			"  \"url\": \"https://example.com/attachments/pGL9yz4hZQ\"," +
+			"  \"access_token\": \"ksj3n283dke\"," +
+			"  \"expires_in\": -1" + // zero illegal
+			"}";
+
 		try {
 			ExternalAttachment.parse(JSONObjectUtils.parse(json));
 			fail();

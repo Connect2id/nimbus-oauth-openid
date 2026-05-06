@@ -27,6 +27,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 
 import java.util.*;
@@ -54,19 +55,14 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Core 1.0, section 2.
- *     <li>OpenID Connect Front-Channel Logout 1.0, section 3 (draft 02).
+ *     <li>OpenID Connect Core 1.0
+ *     <li>OpenID Connect Front-Channel Logout 1.0
+ *     <li>OpenID Connect Native SSO for Mobile Apps 1.0
  *     <li>Financial Services – Financial API - Part 2: Read and Write API
- *         Security Profile, section 5.1.
+ *         Security Profile
  * </ul>
  */
 public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
-
-
-	/**
-	 * The expiration time claim name.
-	 */
-	public static final String EXP_CLAIM_NAME = "exp";
 
 
 	/**
@@ -97,6 +93,12 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 	 * The state hash claim name.
 	 */
 	public static final String S_HASH_CLAIM_NAME = "s_hash";
+
+
+	/**
+	 * The device secret hash claim name.
+	 */
+	public static final String DS_HASH_CLAIM_NAME = "ds_hash";
 
 
 	/**
@@ -131,12 +133,12 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 
 	static {
 		Set<String> claimNames = new HashSet<>(CommonOIDCTokenClaimsSet.getStandardClaimNames());
-		claimNames.add(EXP_CLAIM_NAME);
 		claimNames.add(AUTH_TIME_CLAIM_NAME);
 		claimNames.add(NONCE_CLAIM_NAME);
 		claimNames.add(AT_HASH_CLAIM_NAME);
 		claimNames.add(C_HASH_CLAIM_NAME);
 		claimNames.add(S_HASH_CLAIM_NAME);
+		claimNames.add(DS_HASH_CLAIM_NAME);
 		claimNames.add(ACR_CLAIM_NAME);
 		claimNames.add(AMR_CLAIM_NAME);
 		claimNames.add(AZP_CLAIM_NAME);
@@ -174,11 +176,26 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 				final Date exp,
 				final Date iat) {
 
-		setIssuer(iss);
-		setSubject(sub);
-		setAudience(aud);
-		setDateClaim(EXP_CLAIM_NAME, exp);
-		setIssueTime(iat);
+		setClaim(ISS_CLAIM_NAME, iss.getValue());
+		setClaim(SUB_CLAIM_NAME, sub.getValue());
+
+		if (aud.isEmpty()) {
+			throw new IllegalArgumentException("The aud must not be empty");
+		}
+
+		JSONArray audList = new JSONArray();
+
+		for (Audience a: aud)
+			audList.add(a.getValue());
+
+		setClaim(AUD_CLAIM_NAME, audList);
+
+		if (exp.before(iat) || exp.equals(iat)) {
+			throw new IllegalArgumentException("The exp must be after iat");
+		}
+
+		setDateClaim(EXP_CLAIM_NAME, Objects.requireNonNull(exp));
+		setDateClaim(IAT_CLAIM_NAME, Objects.requireNonNull(iat));
 	}
 
 
@@ -249,20 +266,20 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 
 		// Code flow
 		// See http://openid.net/specs/openid-connect-core-1_0.html#CodeIDToken
-		if (new ResponseType("code").equals(responseType)) {
+		if (ResponseType.CODE.equals(responseType)) {
 			// nonce, c_hash and at_hash not required
 			return true; // ok
 		}
 
 		// Implicit flow
 		// See http://openid.net/specs/openid-connect-core-1_0.html#ImplicitIDToken
-		if (new ResponseType("id_token").equals(responseType)) {
+		if (ResponseType.IDTOKEN.equals(responseType)) {
 
 			return getNonce() != null;
 
 		}
 
-		if (new ResponseType("id_token", "token").equals(responseType)) {
+		if (ResponseType.IDTOKEN_TOKEN.equals(responseType)) {
 
 			if (getNonce() == null) {
 				// nonce required
@@ -274,7 +291,7 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 
 		// Hybrid flow
 		// See http://openid.net/specs/openid-connect-core-1_0.html#HybridIDToken
-		if (new ResponseType("code", "id_token").equals(responseType)) {
+		if (ResponseType.CODE_IDTOKEN.equals(responseType)) {
 
 			if (getNonce() == null) {
 				// nonce required
@@ -291,7 +308,7 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 
 		}
 
-		if (new ResponseType("code", "token").equals(responseType)) {
+		if (ResponseType.CODE_TOKEN.equals(responseType)) {
 
 			if (getNonce() == null) {
 				// nonce required
@@ -307,7 +324,7 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 			return true; // ok
 		}
 
-		if (new ResponseType("code", "id_token", "token").equals(responseType)) {
+		if (ResponseType.CODE_IDTOKEN_TOKEN.equals(responseType)) {
 
 			if (getNonce() == null) {
 				// nonce required
@@ -346,18 +363,6 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 	public boolean hasRequiredClaims(final ResponseType responseType) {
 
 		return hasRequiredClaims(responseType, true);
-	}
-
-
-	/**
-	 * Gets the ID token expiration time. Corresponds to the {@code exp}
-	 * claim.
-	 *
-	 * @return The expiration time.
-	 */
-	public Date getExpirationTime() {
-
-		return getDateClaim(EXP_CLAIM_NAME);
 	}
 
 
@@ -484,6 +489,32 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 	public void setStateHash(final StateHash sHash) {
 		
 		setClaim(S_HASH_CLAIM_NAME, sHash != null ? sHash.getValue() : null);
+	}
+
+
+	/**
+	 * Gets the device secret hash. Corresponds to the {@code ds_hash}
+	 * claim.
+	 *
+	 * @return The device secret hash, {@code null} if not specified or
+	 *         parsing failed.
+	 */
+	public DeviceSecretHash getDeviceSecretHash() {
+
+		String value = getStringClaim(DS_HASH_CLAIM_NAME);
+		return value != null ? new DeviceSecretHash(value) : null;
+	}
+
+
+	/**
+	 * Sets the device secret hash. Corresponds to the {@code ds_hash}
+	 * claim.
+	 *
+	 * @param dsHash The device secret hash, {@code null} if not specified.
+	 */
+	public void setDeviceSecretHash(final DeviceSecretHash dsHash) {
+
+		setClaim(DS_HASH_CLAIM_NAME, dsHash != null ? dsHash.getValue() : null);
 	}
 
 

@@ -36,8 +36,7 @@ import java.util.*;
 /**
  * Authorisation error response. Intended only for errors which are allowed to
  * be communicated back to the requesting OAuth 2.0 client, such as
- * {@code access_denied}. For a complete list see OAuth 2.0 (RFC 6749),
- * sections 4.1.2.1 and 4.2.2.1.
+ * {@code access_denied}.
  *
  * <p>If the authorisation request fails due to a missing, invalid, or
  * mismatching {@code redirect_uri}, or if the {@code client_id} is missing or
@@ -70,11 +69,11 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OAuth 2.0 (RFC 6749), sections 4.1.2.1 and 4.2.2.1.
- *     <li>OAuth 2.0 Multiple Response Type Encoding Practices 1.0.
- *     <li>OAuth 2.0 Form Post Response Mode 1.0.
+ *     <li>OAuth 2.0 (RFC 6749)
+ *     <li>OAuth 2.0 Multiple Response Type Encoding Practices 1.0
+ *     <li>OAuth 2.0 Form Post Response Mode 1.0
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
- *         OAuth 2.0 (JARM).
+ *         OAuth 2.0 (JARM)
  *     <li>OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
  * </ul>
  */
@@ -379,6 +378,6 @@ public class AuthorizationErrorResponse
 	public static AuthorizationErrorResponse parse(final HTTPRequest httpRequest)
 		throws ParseException {
 
-		return parse(httpRequest.getURI(), parseResponseParameters(httpRequest));
+		return parse(URIUtils.getBaseURI(httpRequest.getURI()), parseResponseParameters(httpRequest));
 	}
 }

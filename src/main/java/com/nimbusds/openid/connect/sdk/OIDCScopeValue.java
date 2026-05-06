@@ -18,14 +18,12 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import java.util.*;
-
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.Scope;
-
 import com.nimbusds.openid.connect.sdk.claims.ClaimRequirement;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
+import net.minidev.json.JSONObject;
+
+import java.util.*;
 
 
 /**
@@ -34,7 +32,7 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Core 1.0, section 5.2.
+ *     <li>OpenID Connect Core 1.0
  * </ul>
  */
 public class OIDCScopeValue extends Scope.Value {
@@ -127,6 +125,59 @@ public class OIDCScopeValue extends Scope.Value {
 
 
 	/**
+	 * Resolves the claim names for all scope values that expand to claims.
+	 * Recognises all standard OpenID Connect scope values as well as any
+	 * that are additionally specified in the optional map.
+	 *
+	 * @param scope The scope, {@code null} if not specified.
+	 *
+	 * @return The resolved claim names, as an unmodifiable set, empty set
+	 *         if none.
+	 */
+	public static Set<String> resolveClaimNames(final Scope scope) {
+
+		return resolveClaimNames(scope, null);
+	}
+
+
+	/**
+	 * Resolves the claim names for all scope values that expand to claims.
+	 * Recognises all standard OpenID Connect scope values as well as any
+	 * that are additionally specified in the optional map.
+	 *
+	 * @param scope        The scope, {@code null} if not specified.
+	 * @param customClaims Custom scope value to set of claim names map,
+	 *                     {@code null} if not specified.
+	 *
+	 * @return The resolved claim names, as an unmodifiable set, empty set
+	 *         if none.
+	 */
+	public static Set<String> resolveClaimNames(final Scope scope,
+						    final Map<Scope.Value, Set<String>> customClaims) {
+
+		Set<String> claimNames = new HashSet<>();
+
+		if (scope != null) {
+			for (Scope.Value value: scope) {
+				for (OIDCScopeValue oidcValue: OIDCScopeValue.values()) {
+					if (OIDCScopeValue.OPENID.equals(oidcValue)) {
+						continue; // skip
+					}
+					if (oidcValue.equals(value) && oidcValue.getClaimNames() != null) {
+						claimNames.addAll(oidcValue.getClaimNames());
+					}
+				}
+				if (customClaims != null && customClaims.get(value) != null) {
+					claimNames.addAll(customClaims.get(value));
+				}
+			}
+		}
+
+		return Collections.unmodifiableSet(claimNames);
+	}
+
+
+	/**
 	 * The names of the associated claims, {@code null} if not applicable.
 	 */
 	private final Set<String> claims;
@@ -184,7 +235,7 @@ public class OIDCScopeValue extends Scope.Value {
 	 * Gets the claims request JSON object for this OpenID Connect scope 
 	 * value.
 	 * 
-	 * <p>See OpenID Connect Core 1.0, section 5.1.
+	 * <p>See OpenID Connect Core 1.0
 	 * 
 	 * <p>Example JSON object for "openid" scope value:
 	 * 
@@ -235,7 +286,7 @@ public class OIDCScopeValue extends Scope.Value {
 	/**
 	 * Gets the claims request entries for this OpenID Connect scope value.
 	 * 
-	 * <p>See OpenID Connect Core 1.0, section 5.1.
+	 * <p>See OpenID Connect Core 1.0
 	 *
 	 * @see #toClaimsSetRequestEntries()
 	 * 
@@ -262,7 +313,7 @@ public class OIDCScopeValue extends Scope.Value {
 	 * Gets the OpenID claims request entries for this OpenID Connect scope
 	 * value.
 	 *
-	 * <p>See OpenID Connect Core 1.0, section 5.1.
+	 * <p>See OpenID Connect Core 1.0
 	 *
 	 * @return The OpenID claims request entries, {@code null} if not
 	 *         applicable (for scope values {@link #OPENID} and

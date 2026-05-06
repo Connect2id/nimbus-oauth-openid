@@ -19,6 +19,7 @@ package com.nimbusds.oauth2.sdk;
 
 
 import java.net.URI;
+import java.util.List;
 
 import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.id.ClientID;
@@ -50,7 +51,6 @@ public abstract class AbstractOptionallyIdentifiedRequest extends AbstractOption
 	 * The client identifier, {@code null} if not specified.
 	 */
 	private final ClientID clientID;
-	
 
 
 	/**
@@ -64,9 +64,26 @@ public abstract class AbstractOptionallyIdentifiedRequest extends AbstractOption
 	 */
 	protected AbstractOptionallyIdentifiedRequest(final URI uri,
 						      final ClientAuthentication clientAuth) {
-
 		super(uri, clientAuth);
 		clientID = null;
+	}
+
+
+	/**
+	 * Creates a new abstract request with optional client authentication
+	 * candidates.
+	 *
+	 * @param endpoint             The URI of the endpoint. May be
+	 *                             {@code null} if the
+	 *                             {@link #toHTTPRequest} method is not
+	 *                             going to be used.
+	 * @param clientAuthCandidates The client authentication candidates,
+	 *                             {@code null} if none.
+	 */
+	public AbstractOptionallyIdentifiedRequest(final URI endpoint,
+						   final List<ClientAuthentication> clientAuthCandidates) {
+		super(endpoint, clientAuthCandidates);
+		this.clientID = null;
 	}
 
 
@@ -82,8 +99,7 @@ public abstract class AbstractOptionallyIdentifiedRequest extends AbstractOption
 	 */
 	protected AbstractOptionallyIdentifiedRequest(final URI uri,
 						      final ClientID clientID) {
-
-		super(uri, null);
+		super(uri, (List<ClientAuthentication>) null);
 		this.clientID = clientID;
 	}
 
@@ -97,7 +113,6 @@ public abstract class AbstractOptionallyIdentifiedRequest extends AbstractOption
 	 * @return The client identifier, {@code null} if not specified.
 	 */
 	public ClientID getClientID() {
-
 		return clientID;
 	}
 }

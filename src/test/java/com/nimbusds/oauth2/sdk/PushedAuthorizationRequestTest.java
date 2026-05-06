@@ -18,24 +18,22 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URL;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-
-import junit.framework.TestCase;
-
 import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
-import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
-import com.nimbusds.oauth2.sdk.auth.Secret;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.oauth2.sdk.auth.*;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 import com.nimbusds.openid.connect.sdk.OIDCScopeValue;
+import junit.framework.TestCase;
+
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
+import java.util.*;
 
 
 public class PushedAuthorizationRequestTest extends TestCase {
@@ -48,7 +46,7 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		Secret clientSecret = new Secret();
 		ClientAuthentication clientAuth = new ClientSecretBasic(clientID, clientSecret);
 		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE), clientID)
+			ResponseType.CODE, clientID)
 			.scope(new Scope("read", "write"))
 			.build();
 		
@@ -75,6 +73,57 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 	
 	
+	public void testLifeCycle_clientSecretBasic_plainOAuth_twoClientAuthCandidates() throws Exception {
+		
+		URI endpoint = URI.create("https://c2id.com/par");
+
+		ClientID clientID = new ClientID();
+
+		Secret clientSecret = new Secret();
+		ClientSecretBasic clientSecretBasic  = new ClientSecretBasic(clientID, clientSecret);
+
+		RSAKey rsaKey = new RSAKeyGenerator(2048)
+			.keyID("1")
+			.generate();
+		PrivateKeyJWT privateKeyJWT = new PrivateKeyJWT(clientID, URI.create("https://c2id.com"), JWSAlgorithm.PS256, rsaKey.toPrivateKey(), rsaKey.getKeyID(), null);
+
+		List<ClientAuthentication> clientAuthCandidates = Arrays.asList(clientSecretBasic,  privateKeyJWT);
+
+		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
+			ResponseType.CODE, clientID)
+			.scope(new Scope("read", "write"))
+			.build();
+		
+		PushedAuthorizationRequest par = new PushedAuthorizationRequest(endpoint, clientAuthCandidates, authzRequest);
+		assertEquals(endpoint, par.getEndpointURI());
+		assertEquals(clientSecretBasic, par.getClientAuthentication());
+		assertEquals(clientAuthCandidates, par.getClientAuthenticationCandidates());
+		assertEquals(authzRequest, par.getAuthorizationRequest());
+		
+		HTTPRequest httpRequest = par.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
+		assertEquals(clientID, ClientSecretBasic.parse(httpRequest).getClientID());
+		assertEquals(clientSecret, ClientSecretBasic.parse(httpRequest).getClientSecret());
+		assertEquals(Collections.singletonList("code"), httpRequest.getBodyAsFormParameters().get("response_type"));
+		assertEquals(Collections.singletonList(clientID.getValue()), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(Collections.singletonList("read write"), httpRequest.getBodyAsFormParameters().get("scope"));
+		assertEquals(Collections.singletonList(PrivateKeyJWT.CLIENT_ASSERTION_TYPE),  httpRequest.getBodyAsFormParameters().get("client_assertion_type"));
+		assertEquals(Collections.singletonList(privateKeyJWT.getClientAssertion().serialize()),  httpRequest.getBodyAsFormParameters().get("client_assertion"));
+		assertEquals(5, httpRequest.getBodyAsFormParameters().size());
+		
+		par = PushedAuthorizationRequest.parse(httpRequest);
+		assertEquals(endpoint, par.getEndpointURI());
+		assertEquals(clientID, par.getClientAuthentication().getClientID());
+		assertEquals(clientSecret, ((ClientSecretBasic)par.getClientAuthentication()).getClientSecret());
+		assertEquals(authzRequest.toParameters(), par.getAuthorizationRequest().toParameters());
+
+		assertEquals(clientSecretBasic.getClientSecret(), ((ClientSecretBasic)par.getClientAuthenticationCandidates().get(0)).getClientSecret());
+		assertEquals(privateKeyJWT.getClientAssertion().serialize(), ((PrivateKeyJWT)par.getClientAuthenticationCandidates().get(1)).getClientAssertion().serialize());
+		assertEquals(2, par.getClientAuthenticationCandidates().size());
+	}
+	
+	
 	public void testLifeCycle_clientSecretBasic_openID() throws ParseException {
 		
 		URI endpoint = URI.create("https://c2id.com/par");
@@ -82,7 +131,7 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		Secret clientSecret = new Secret();
 		ClientAuthentication clientAuth = new ClientSecretBasic(clientID, clientSecret);
 		AuthorizationRequest authzRequest = new AuthenticationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE), new Scope(OIDCScopeValue.OPENID), clientID, URI.create("https://example.com/cb"))
+			ResponseType.CODE, new Scope(OIDCScopeValue.OPENID), clientID, URI.create("https://example.com/cb"))
 			.build();
 		
 		PushedAuthorizationRequest par = new PushedAuthorizationRequest(endpoint, clientAuth, authzRequest);
@@ -107,6 +156,43 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		assertEquals(clientSecret, ((ClientSecretBasic)par.getClientAuthentication()).getClientSecret());
 		assertEquals(authzRequest.toParameters(), par.getAuthorizationRequest().toParameters());
 	}
+
+
+	public void testLifeCycle_clientSecretPost_plainOAuth() throws ParseException {
+
+		URI endpoint = URI.create("https://c2id.com/par");
+		ClientID clientID = new ClientID();
+		Secret clientSecret = new Secret();
+		ClientAuthentication clientAuth = new ClientSecretPost(clientID, clientSecret);
+		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
+			ResponseType.CODE, clientID)
+			.scope(new Scope("read", "write"))
+			.build();
+
+		PushedAuthorizationRequest par = new PushedAuthorizationRequest(endpoint, clientAuth, authzRequest);
+		assertEquals(endpoint, par.getEndpointURI());
+		assertEquals(clientAuth, par.getClientAuthentication());
+		assertEquals(authzRequest, par.getAuthorizationRequest());
+
+		HTTPRequest httpRequest = par.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
+		assertEquals(clientID, ClientSecretPost.parse(httpRequest).getClientID());
+		assertEquals(clientSecret, ClientSecretPost.parse(httpRequest).getClientSecret());
+		assertEquals(Collections.singletonList(clientSecret.getValue()), httpRequest.getBodyAsFormParameters().get("client_secret"));
+		assertEquals(Collections.singletonList("code"), httpRequest.getBodyAsFormParameters().get("response_type"));
+		assertEquals(Collections.singletonList(clientID.getValue()), httpRequest.getBodyAsFormParameters().get("client_id"));
+		assertEquals(Collections.singletonList("read write"), httpRequest.getBodyAsFormParameters().get("scope"));
+		assertEquals(4, httpRequest.getBodyAsFormParameters().size());
+
+		par = PushedAuthorizationRequest.parse(httpRequest);
+		assertEquals(endpoint, par.getEndpointURI());
+		assertEquals(clientID, par.getClientAuthentication().getClientID());
+		assertEquals(clientSecret, ((ClientSecretPost)par.getClientAuthentication()).getClientSecret());
+		assertEquals(authzRequest.toParameters(), par.getAuthorizationRequest().toParameters());
+
+		assertEquals(1, par.getClientAuthenticationCandidates().size());
+	}
 	
 	
 	public void testLifeCycle_publicClient_plainOAuth() throws ParseException {
@@ -114,7 +200,7 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
 		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE), clientID)
+			ResponseType.CODE, clientID)
 			.scope(new Scope("read", "write"))
 			.build();
 		
@@ -145,7 +231,7 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		Secret clientSecret = new Secret();
 		ClientAuthentication clientAuth = new ClientSecretBasic(clientID, clientSecret);
 		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE), clientID)
+			ResponseType.CODE, clientID)
 			.scope(new Scope("read", "write"))
 			.build();
 		
@@ -161,11 +247,11 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		try {
 			new PushedAuthorizationRequest(
 				URI.create("https://c2id.com/par"),
-				null,
-				new AuthorizationRequest.Builder(new ResponseType(ResponseType.Value.CODE), new ClientID()).build());
+				(ClientAuthentication) null,
+				new AuthorizationRequest.Builder(ResponseType.CODE, new ClientID()).build());
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The client authentication must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
 		}
 	}
 	
@@ -179,8 +265,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 				new ClientSecretBasic(new ClientID(), new Secret()),
 				null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The authorization request must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertEquals("Cannot invoke \"com.nimbusds.oauth2.sdk.AuthorizationRequest.getRequestURI()\" because \"authzRequest\" is null", e.getMessage());
 		}
 		
 		// public client
@@ -189,8 +275,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 				URI.create("https://c2id.com/par"),
 				null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The authorization request must not be null", e.getMessage());
+		} catch (NullPointerException e) {
+			assertEquals("Cannot invoke \"com.nimbusds.oauth2.sdk.AuthorizationRequest.getRequestURI()\" because \"authzRequest\" is null", e.getMessage());
 		}
 	}
 	
@@ -213,7 +299,7 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		Secret clientSecret = new Secret();
 		ClientAuthentication clientAuth = new ClientSecretBasic(clientID, clientSecret);
 		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE), clientID)
+			ResponseType.CODE, clientID)
 			.scope(new Scope("read", "write"))
 			.build();
 		PushedAuthorizationRequest par = new PushedAuthorizationRequest(endpoint, clientAuth, authzRequest);
@@ -238,7 +324,7 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		Secret clientSecret = new Secret();
 		ClientAuthentication clientAuth = new ClientSecretBasic(clientID, clientSecret);
 		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE), clientID)
+			ResponseType.CODE, clientID)
 			.scope(new Scope("read", "write"))
 			.build();
 		PushedAuthorizationRequest par = new PushedAuthorizationRequest(endpoint, clientAuth, authzRequest);
@@ -263,7 +349,7 @@ public class PushedAuthorizationRequestTest extends TestCase {
 		Secret clientSecret = new Secret();
 		ClientAuthentication clientAuth = new ClientSecretBasic(clientID, clientSecret);
 		AuthorizationRequest authzRequest = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE), clientID)
+			ResponseType.CODE, clientID)
 			.scope(new Scope("read", "write"))
 			.build();
 		
@@ -302,14 +388,14 @@ public class PushedAuthorizationRequestTest extends TestCase {
 			new PushedAuthorizationRequest(endpoint, clientAuth, authzRequest);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("Authorization request_uri parameter not allowed", e.getMessage());
+			assertEquals("The request_uri parameter is prohibited", e.getMessage());
 		}
 		
 		try {
 			new PushedAuthorizationRequest(endpoint, authzRequest);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("Authorization request_uri parameter not allowed", e.getMessage());
+			assertEquals("The request_uri parameter is prohibited", e.getMessage());
 		}
 	}
 	
@@ -334,10 +420,34 @@ public class PushedAuthorizationRequestTest extends TestCase {
 			PushedAuthorizationRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Authorization request_uri parameter not allowed", e.getMessage());
+			assertEquals("The request_uri parameter is prohibited", e.getMessage());
 			assertEquals(400, e.getErrorObject().getHTTPStatusCode());
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Authorization request_uri parameter not allowed", e.getErrorObject().getDescription());
+			assertEquals("Invalid request: The request_uri parameter is prohibited", e.getErrorObject().getDescription());
+		}
+	}
+
+
+	public void testParseRejectMultipleClientAuthenticationCandidatesWithDiffClientID() throws MalformedURLException {
+
+		URI endpoint = URI.create("https://c2id.com/par");
+		ClientID clientID = new ClientID("client-1");
+		Secret clientSecret = new Secret();
+		ClientAuthentication clientAuth = new ClientSecretBasic(clientID, clientSecret);
+
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint.toURL());
+		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+		clientAuth.applyTo(httpRequest);
+		httpRequest.setBody("client_id=client-2&client_secret=xyz&response_type=code&scope=read");
+
+		try {
+			PushedAuthorizationRequest.parse(httpRequest);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The client authentication methods have different client_id values", e.getMessage());
+			assertEquals(400, e.getErrorObject().getHTTPStatusCode());
+			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+			assertEquals("Invalid request: The client authentication methods have different client_id values", e.getErrorObject().getDescription());
 		}
 	}
 }

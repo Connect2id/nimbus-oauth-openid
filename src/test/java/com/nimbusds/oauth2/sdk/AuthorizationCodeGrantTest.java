@@ -207,14 +207,14 @@ public class AuthorizationCodeGrantTest extends TestCase {
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
 		params.put("code", Collections.singletonList("abc"));
-		params.put("redirect_uri", Collections.singletonList("invalid uri"));
+		params.put("redirect_uri", Collections.singletonList("xxx invalid uri"));
 
 		try {
 			AuthorizationCodeGrant.parse(params);
 			fail();
 		} catch (ParseException e) {
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Invalid redirect_uri parameter: Illegal character in path at index 7: invalid uri", e.getErrorObject().getDescription());
+			assertEquals("Invalid request: Invalid redirect_uri parameter", e.getErrorObject().getDescription());
 			assertNull(e.getErrorObject().getURI());
 			assertTrue(e.getCause() instanceof URISyntaxException);
 		}

@@ -18,14 +18,6 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URL;
-import java.util.*;
-
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -38,6 +30,7 @@ import com.nimbusds.oauth2.sdk.as.AuthorizationServerEndpointMetadata;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerMetadata;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
+import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -52,6 +45,13 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgori
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimType;
 import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
+import net.minidev.json.JSONObject;
+
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
+import java.util.*;
 
 
 /**
@@ -60,16 +60,19 @@ import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistratio
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect Discovery 1.0, section 3.
- *     <li>OpenID Connect Session Management 1.0, section 2.1.
- *     <li>OpenID Connect Front-Channel Logout 1.0, section 3.
- *     <li>OpenID Connect Back-Channel Logout 1.0, section 2.1.
- *     <li>OpenID Connect for Identity Assurance 1.0 (draft 12).
- *     <li>OpenID Connect Federation 1.0 (draft 23).
+ *     <li>OpenID Connect Discovery 1.0
+ *     <li>OpenID Connect Session Management 1.0
+ *     <li>OpenID Connect Front-Channel Logout 1.0
+ *     <li>OpenID Connect Back-Channel Logout 1.0
+ *     <li>OpenID Connect Native SSO for Mobile Apps 1.0
+ *     <li>OpenID Connect for Identity Assurance 1.0
+ *     <li>OpenID Connect Federation 1.0
  *     <li>Initiating User Registration via OpenID Connect 1.0
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
  *         Access Tokens (RFC 8705)
+ *     <li>The OAuth 2.0 Authorization Framework: JWT-Secured Authorization
+ *         Request (JAR) (RFC 9101)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
  *         OAuth 2.0 (JARM)
  *     <li>OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
@@ -77,8 +80,7 @@ import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistratio
  *     <li>OAuth 2.0 Pushed Authorization Requests (RFC 9126)
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  *     <li>OAuth 2.0 Device Authorization Grant (RFC 8628)
- *     <li>OAuth 2.0 Incremental Authorization
- *         (draft-ietf-oauth-incremental-authz-04)
+ *     <li>OAuth 2.0 Incremental Authorization (draft-ietf-oauth-incremental-authz)
  * </ul>
  */
 public class OIDCProviderMetadata extends AuthorizationServerMetadata implements ReadOnlyOIDCProviderMetadata {
@@ -110,6 +112,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		p.add("backchannel_logout_session_supported");
 		p.add("frontchannel_logout_supported");
 		p.add("frontchannel_logout_session_supported");
+		p.add("native_sso_supported");
 		p.add("verified_claims_supported");
 		p.add("trust_frameworks_supported");
 		p.add("evidence_supported");
@@ -249,6 +252,13 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 * parameter is set, else not.
 	 */
 	private boolean backChannelLogoutSessionSupported = false;
+
+
+	/**
+	 * If {@code true} the {@code native_sso_supported} parameter is set,
+	 * else not.
+	 */
+	private boolean nativeSSOSupported = false;
 	
 	
 	/**
@@ -350,11 +360,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		
 		ensureAtLeastOneSubjectType(subjectTypes);
 		this.subjectTypes = subjectTypes;
-
-		if (jwkSetURI == null)
-			throw new IllegalArgumentException("The public JWK set URI must not be null");
-
-		setJWKSetURI(jwkSetURI);
+		setJWKSetURI(Objects.requireNonNull(jwkSetURI));
 		
 		// Default OpenID Connect setting is supported
 		setSupportsRequestURIParam(true);
@@ -362,9 +368,9 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 
 	/**
-	 * Creates a new OpenID Connect Federation 1.0 provider metadata
-	 * instance. The provider JWK set should be specified by
-	 * {@code jwks_uri}, {@code signed_jwks_uri} or {@code jwks}.
+	 * Creates a new OpenID Connect provider metadata instance with OpenID
+         * Federation 1.0 parameters. The provider JWK set should be specified
+         * by {@code jwks_uri}, {@code signed_jwks_uri} or {@code jwks}.
 	 *
 	 * @param issuer                  The issuer identifier. Must be a URI
 	 *                                using the https scheme with no query
@@ -374,13 +380,13 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 *                                one must be specified. Must not be
 	 *                                {@code null}.
 	 * @param clientRegistrationTypes The supported client registration
-	 *                                types. At least one must be
-	 *                                specified. Must not be {@code null}.
+	 *                                types, {@code null} or empty list if
+         *                                none.
 	 * @param jwkSetURI               The JWK set URI, {@code null} if
 	 *                                specified by another field.
 	 * @param signedJWKSetURI         The signed JWK set URI, {@code null}
 	 *                                if specified by another field.
-	 * @param jwkSet                  the JWK set, {@code null} if
+	 * @param jwkSet                  The JWK set, {@code null} if
 	 *                                specified by another field.
 	 */
 	public OIDCProviderMetadata(final Issuer issuer,
@@ -395,13 +401,10 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		ensureAtLeastOneSubjectType(subjectTypes);
 		this.subjectTypes = subjectTypes;
 		
-		if (clientRegistrationTypes.size() < 1) {
-			throw new IllegalArgumentException("At least one federation client registration type must be specified");
-		}
 		setClientRegistrationTypes(clientRegistrationTypes);
 		
 		if (jwkSetURI == null && signedJWKSetURI == null && jwkSet == null) {
-			throw new IllegalArgumentException("At least one public JWK must be specified");
+			throw new IllegalArgumentException("At least one public JWK set must be specified");
 		}
 
 		setJWKSetURI(jwkSetURI);
@@ -808,6 +811,24 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 */
 	public void setSupportsBackChannelLogoutSession(final boolean backChannelLogoutSessionSupported) {
 		this.backChannelLogoutSessionSupported = backChannelLogoutSessionSupported;
+	}
+
+
+	@Override
+	public boolean supportsNativeSSO() {
+		return nativeSSOSupported;
+	}
+
+
+	/**
+	 * Sets the support for OpenID Connect native SSO. Corresponds to the
+	 * {@code native_sso_supported} metadata field.
+	 *
+	 * @param nativeSSOSupported {@code true} if native SSO is supported,
+	 *                           else {@code false}.
+	 */
+	public void setSupportsNativeSSO(final boolean nativeSSOSupported) {
+		this.nativeSSOSupported = nativeSSOSupported;
 	}
 	
 	
@@ -1226,6 +1247,10 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		if (backChannelLogoutSupported) {
 			o.put("backchannel_logout_session_supported", backChannelLogoutSessionSupported);
 		}
+
+		if (nativeSSOSupported) {
+			o.put("native_sso_supported", true);
+		}
 		
 		// OpenID Connect for Identity Assurance 1.0
 		if (verifiedClaimsSupported) {
@@ -1307,35 +1332,18 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		}
 		
 		OIDCProviderMetadata op;
-		if (jsonObject.get("client_registration_types_supported") != null) {
-			// OIDC Federation 1.0 constructor
-			List<ClientRegistrationType> clientRegistrationTypes = new LinkedList<>();
-			for (String v: JSONObjectUtils.getStringList(jsonObject, "client_registration_types_supported")) {
-				clientRegistrationTypes.add(new ClientRegistrationType(v));
-			}
-			try {
-				JWKSet jwkSet = null;
-				if (jsonObject.get("jwks") != null) {
-					jwkSet = JWKSet.parse(JSONObjectUtils.getJSONObject(jsonObject, "jwks"));
-				}
-				
-				op = new OIDCProviderMetadata(
-					as.getIssuer(),
-					Collections.unmodifiableList(subjectTypes),
-					clientRegistrationTypes,
-					as.getJWKSetURI(),
-					JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri", null),
-					jwkSet);
-			} catch (java.text.ParseException | IllegalArgumentException e) {
-				throw new ParseException(e.getMessage(), e);
-			}
-		} else {
-			// Regular constructor
-			op = new OIDCProviderMetadata(
-				as.getIssuer(),
-				Collections.unmodifiableList(subjectTypes),
-				as.getJWKSetURI());
-		}
+                try {
+                        // OIDC Federation 1.0 constructor
+                        op = new OIDCProviderMetadata(
+                                as.getIssuer(),
+                                Collections.unmodifiableList(subjectTypes),
+                                as.getClientRegistrationTypes(),
+                                as.getJWKSetURI(),
+                                as.getSignedJWKSetURI(),
+                                as.getJWKSet());
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage(), e);
+                }
 		
 
 		// Endpoints
@@ -1373,6 +1381,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		op.setSupportsRequestParam(as.supportsRequestParam());
 		op.setSupportsRequestURIParam(as.supportsRequestURIParam());
 		op.setRequiresRequestURIRegistration(as.requiresRequestURIRegistration());
+		op.setRequiresSignedRequestObject(as.requiresSignedRequestObject());
 		
 		op.requiresPushedAuthorizationRequests(as.requiresPushedAuthorizationRequests());
 		
@@ -1561,7 +1570,11 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		
 		if (op.backChannelLogoutSupported && jsonObject.get("backchannel_logout_session_supported") != null)
 			op.backChannelLogoutSessionSupported = JSONObjectUtils.getBoolean(jsonObject, "backchannel_logout_session_supported");
-		
+
+		// Native SSO
+		if (jsonObject.get("native_sso_supported") != null)
+			op.setSupportsNativeSSO(JSONObjectUtils.getBoolean(jsonObject, "native_sso_supported"));
+
 		if (jsonObject.get("mtls_endpoint_aliases") != null)
 			op.setMtlsEndpointAliases(OIDCProviderEndpointMetadata.parse(JSONObjectUtils.getJSONObject(jsonObject, "mtls_endpoint_aliases")));
 		
@@ -1700,15 +1713,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	
 	
 	/**
-	 * Resolves OpenID Provider metadata URL from the specified issuer
-	 * identifier.
+	 * Resolves the OpenID Provider metadata URL for the specified issuer.
 	 *
-	 * @param issuer The OpenID Provider issuer identifier. Must represent
-	 *               a valid HTTPS or HTTP URL. Must not be {@code null}.
+	 * @param issuer The issuer. Must represent a valid HTTPS or HTTP URL.
+	 *               Must not be {@code null}.
 	 *
 	 * @return The OpenID Provider metadata URL.
 	 *
-	 * @throws GeneralException If the issuer identifier is invalid.
+	 * @throws GeneralException If the issuer is invalid.
 	 */
 	public static URL resolveURL(final Issuer issuer)
 		throws GeneralException {
@@ -1719,7 +1731,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			// Validate but don't insist on HTTPS, see
 			// http://openid.net/specs/openid-connect-core-1_0.html#Terminology
 			if (issuerURL.getQuery() != null && ! issuerURL.getQuery().trim().isEmpty()) {
-				throw new GeneralException("The issuer identifier must not contain a query component");
+				throw new GeneralException("The issuer must not contain a query component");
 			}
 			
 			if (issuerURL.getPath() != null && issuerURL.getPath().endsWith("/")) {
@@ -1729,40 +1741,63 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			}
 			
 		} catch (MalformedURLException e) {
-			throw new GeneralException("The issuer identifier doesn't represent a valid URL: " + e.getMessage(), e);
+			throw new GeneralException("The issuer is not a valid URL", e);
 		}
 	}
 	
 	
 	/**
-	 * Resolves OpenID Provider metadata from the specified issuer
-	 * identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OpenID Provider metadata for the specified issuer.
+	 * The metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/openid-configuration}.
 	 *
-	 * @param issuer The OpenID Provider issuer identifier. Must represent
-	 *               a valid HTTPS or HTTP URL. Must not be {@code null}.
+	 * @param issuer The issuer. Must represent a valid HTTPS or HTTP URL.
+	 *               Must not be {@code null}.
 	 *
 	 * @return The OpenID Provider metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
-	 * @throws IOException      On a HTTP exception.
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
 	 */
 	public static OIDCProviderMetadata resolve(final Issuer issuer)
 		throws GeneralException, IOException {
-		
-		return resolve(issuer, 0, 0);
+
+        	return resolve(issuer, null, 0, 0);
 	}
 
 
 	/**
-	 * Resolves OpenID Provider metadata from the specified issuer
-	 * identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/openid-configuration}.
+	 *
+	 * @param issuer     The issuer. Must represent a valid HTTPS or HTTP
+	 *                   URL. Must not be {@code null}.
+	 * @param altBaseURL Alternative base URL to use instead of the issuer
+	 *                   URL, when the issuer URL is not resolvable or
+	 *                   accessible. When {@code null} the issuer URL is
+	 *                   used as the base URL.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer, final URL altBaseURL)
+		throws GeneralException, IOException {
+
+		return resolve(issuer, altBaseURL, 0, 0);
+	}
+
+
+	/**
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/openid-configuration}, using the
 	 * specified HTTP timeouts.
 	 *
-	 * @param issuer         The issuer identifier. Must represent a valid
-	 *                       HTTPS or HTTP URL. Must not be {@code null}.
+	 * @param issuer         The issuer. Must represent a valid HTTPS or
+	 *                       HTTP URL. Must not be {@code null}.
 	 * @param connectTimeout The HTTP connect timeout, in milliseconds.
 	 *                       Zero implies no timeout. Must not be negative.
 	 * @param readTimeout    The HTTP response read timeout, in
@@ -1771,8 +1806,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 *
 	 * @return The OpenID Provider metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
+	 * @throws GeneralException On invalid issuer or metadata.
 	 * @throws IOException      On an HTTP exception.
 	 */
 	public static OIDCProviderMetadata resolve(final Issuer issuer,
@@ -1780,7 +1814,41 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 						   final int readTimeout)
 		throws GeneralException, IOException {
 
+        	return resolve(issuer, null, connectTimeout, readTimeout);
+	}
+
+
+	/**
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer-url]/.well-known/openid-configuration}, using the
+	 * specified HTTP timeouts.
+	 *
+	 * @param issuer         The issuer. Must represent a valid HTTPS or
+	 *                       HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL     Alternative base URL to use instead of the
+	 *                       issuer URL, when the issuer URL is not
+	 *                       resolvable or accessible. When {@code null}
+	 *                       the issuer URL is used as the base URL.
+	 * @param connectTimeout The HTTP connect timeout, in milliseconds.
+	 *                       Zero implies no timeout. Must not be negative.
+	 * @param readTimeout    The HTTP response read timeout, in
+	 *                       milliseconds. Zero implies no timeout. Must
+	 *                       not be negative.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer,
+						   final URL altBaseURL,
+						   final int connectTimeout,
+						   final int readTimeout)
+		throws GeneralException, IOException {
+
 		HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
+
 			@Override
 			public void configure(HTTPRequest httpRequest) {
 				httpRequest.setConnectTimeout(connectTimeout);
@@ -1788,52 +1856,126 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			}
 		};
 
-		return resolve(issuer, requestConfigurator);
+		return resolve(issuer, altBaseURL, requestConfigurator);
 	}
 
 
 	/**
-	 * Resolves OpenID Provider metadata from the specified issuer
-	 * identifier. The metadata is downloaded by HTTP GET from
+	 * Resolves the OpenID Provider metadata from the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
 	 * {@code [issuer-url]/.well-known/openid-configuration}, using the
 	 * specified HTTP request configurator.
 	 *
-	 * @param issuer              The issuer identifier. Must represent a
-	 *                            valid HTTPS or HTTP URL. Must not be
-	 *                            {@code null}.
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
 	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
 	 *                            instance to perform additional
-	 *                            {@link HTTPRequest} configuration to
-	 *                            fetch the OpenID Provider metadata. Must
+	 *                            {@link HTTPRequest} configuration. Must
 	 *                            not be {@code null}.
 	 *
 	 * @return The OpenID Provider metadata.
 	 *
-	 * @throws GeneralException If the issuer identifier or the downloaded
-	 *                          metadata are invalid.
+	 * @throws GeneralException On invalid issuer or metadata.
 	 * @throws IOException      On an HTTP exception.
 	 */
 	public static OIDCProviderMetadata resolve(final Issuer issuer,
 						   final HTTPRequestConfigurator requestConfigurator)
 		throws GeneralException, IOException {
 
-		URL configURL = resolveURL(issuer);
+		return resolve(issuer, null, requestConfigurator);
+	}
+
+
+	/**
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer]/.well-known/openid-configuration}, using the
+	 * specified HTTP request configurator.
+	 *
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL          Alternative base URL to use instead of
+	 *                            the issuer URL, when the issuer URL is
+	 *                            not resolvable or accessible. When
+	 *                            {@code null} the issuer URL is used as
+	 *                            the base URL.
+	 * @param requestConfigurator An {@link HTTPRequestConfigurator}
+	 *                            instance to perform additional
+	 *                            {@link HTTPRequest} configuration. Must
+	 *                            not be {@code null}.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer,
+						   final URL altBaseURL,
+						   final HTTPRequestConfigurator requestConfigurator)
+		throws GeneralException, IOException {
+
+		return resolve(
+			issuer,
+			altBaseURL,
+			new HTTPRequestModifier() {
+				@Override
+				public HTTPRequest modify(HTTPRequest httpRequest) {
+					requestConfigurator.configure(httpRequest);
+					return httpRequest;
+				}
+			},
+			false);
+	}
+
+
+	/**
+	 * Resolves the OpenID Provider metadata for the specified issuer. The
+	 * metadata is downloaded by HTTP GET from
+	 * {@code [issuer]/.well-known/openid-configuration}, using the
+	 * specified HTTP request modifier.
+	 *
+	 * @param issuer              The issuer. Must represent a valid HTTPS
+	 *                            or HTTP URL. Must not be {@code null}.
+	 * @param altBaseURL          Alternative base URL to use instead of
+	 *                            the issuer URL, when the issuer URL is
+	 *                            not resolvable or accessible. When
+	 *                            {@code null} the issuer URL is used as
+	 *                            the base URL.
+	 * @param requestModifier     An {@link HTTPRequestModifier} to perform
+	 *                            additional {@link HTTPRequest}
+	 *                            configuration. Must not be {@code null}.
+	 * @param ignoreTrailingSlash If {@code true} compares the issuer URL
+	 *                            to the issuer in the OpenID provider
+	 *                            metadata ignoring any trailing slashes.
+	 *
+	 * @return The OpenID Provider metadata.
+	 *
+	 * @throws GeneralException On invalid issuer or metadata.
+	 * @throws IOException      On an HTTP exception.
+	 */
+	public static OIDCProviderMetadata resolve(final Issuer issuer,
+						   final URL altBaseURL,
+						   final HTTPRequestModifier requestModifier,
+						   final boolean ignoreTrailingSlash)
+		throws GeneralException, IOException {
+
+		URL configURL = resolveURL(altBaseURL != null ? new Issuer(altBaseURL.toString()) : issuer);
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, configURL);
-		requestConfigurator.configure(httpRequest);
+		httpRequest = requestModifier.modify(httpRequest);
 
 		HTTPResponse httpResponse = httpRequest.send();
 
 		if (httpResponse.getStatusCode() != 200) {
 			throw new IOException("Couldn't download OpenID Provider metadata from " + configURL +
-				  ": Status code " + httpResponse.getStatusCode());
+				": Status code " + httpResponse.getStatusCode());
 		}
 
-		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
+		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 
 		OIDCProviderMetadata op = OIDCProviderMetadata.parse(jsonObject);
 
-		if (! issuer.equals(op.getIssuer())) {
+		if (ignoreTrailingSlash ? ! issuer.equalsIgnoreTrailingSlash(op.getIssuer()) : ! issuer.equals(op.getIssuer())) {
 			throw new GeneralException("The returned issuer doesn't match the expected: " + op.getIssuer());
 		}
 

@@ -20,18 +20,27 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.Base64URL;
+import com.nimbusds.jwt.JWTClaimsSet;
+
+import java.util.Objects;
 
 
 /**
  * DPoP proof JWT verification context.
  */
-class DPoPProofContext implements SecurityContext {
+public class DPoPProofContext implements SecurityContext {
 	
 	
 	/**
 	 * The DPoP issuer.
 	 */
 	private final DPoPIssuer issuer;
+
+
+	/**
+	 * The JWT claims set, {@code null} if not available.
+	 */
+	private JWTClaimsSet claimsSet;
 	
 	
 	/**
@@ -42,14 +51,11 @@ class DPoPProofContext implements SecurityContext {
 	
 	/**
 	 * Creates a new DPoP proof JWT verification context.
-	 *  @param issuer The DPoP proof issuer. Must not be {@code null}.
 	 *
+	 * @param issuer The DPoP proof issuer. Must not be {@code null}.
 	 */
 	public DPoPProofContext(final DPoPIssuer issuer) {
-		if (issuer == null) {
-			throw new IllegalArgumentException("The DPoP issuer must not be null");
-		}
-		this.issuer = issuer;
+		this.issuer = Objects.requireNonNull(issuer);
 	}
 	
 	
@@ -64,7 +70,7 @@ class DPoPProofContext implements SecurityContext {
 	
 	
 	/**
-	 * Sets the "ath" "ath" (access token hash) claim.
+	 * Sets the "ath" (access token hash) claim.
 	 *
 	 * @param ath The "ath" claim, {@code null} if not applicable.
 	 */
@@ -74,11 +80,31 @@ class DPoPProofContext implements SecurityContext {
 	
 	
 	/**
-	 * Gets the "ath" "ath" (access token hash) claim.
+	 * Gets the "ath" (access token hash) claim.
 	 *
 	 * @return The "ath" claim, {@code null} if not applicable.
 	 */
 	public Base64URL getAccessTokenHash() {
 		return ath;
+	}
+
+
+	/**
+	 * Sets the DPoP proof JWT claims set.
+	 *
+	 * @param claimsSet The claims set, {@code null} if not available.
+	 */
+	public void setJWTClaimsSet(final JWTClaimsSet claimsSet) {
+		this.claimsSet = claimsSet;
+	}
+
+
+	/**
+	 * Gets the DPoP proof JWT claims set.
+	 *
+	 * @return The claims set, {@code null} if not available.
+	 */
+	public JWTClaimsSet getJWTClaimsSet() {
+		return claimsSet;
 	}
 }

@@ -18,49 +18,83 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.util.Base64URL;
+import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 
-public class DPoPProofContextTest extends TestCase {
-	
-	
-	public void testConstructor() {
+public class DPoPProofContextTest {
+
+
+        @Test
+        public void testConstructor() {
 		
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		DPoPProofContext context = new DPoPProofContext(issuer);
 		assertEquals(issuer, context.getIssuer());
 		assertNull(context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
 	}
-	
-	
-	public void testConstructorWithAccessToken() throws JOSEException {
+
+
+        @Test
+        public void testWithAccessToken() throws JOSEException {
 		
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		AccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
 		Base64URL ath = DPoPUtils.computeSHA256(accessToken);
+
 		DPoPProofContext context = new DPoPProofContext(issuer);
+
 		assertEquals(issuer, context.getIssuer());
 		assertNull(context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
+
 		context.setAccessTokenHash(ath);
+		assertEquals(issuer, context.getIssuer());
 		assertEquals(ath, context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
 	}
-	
-	
-	public void testConstructor_rejectNullIssuer() {
+
+
+	@Test
+	public void testWithJWTClaimsSet() {
+
+		DPoPIssuer issuer = new DPoPIssuer("123");
+
+		DPoPProofContext context = new DPoPProofContext(issuer);
+
+		assertEquals(issuer, context.getIssuer());
+		assertNull(context.getAccessTokenHash());
+		assertNull(context.getJWTClaimsSet());
+
+		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
+			.subject(issuer.getValue())
+			.build();
+
+		context.setJWTClaimsSet(jwtClaimsSet);
+		assertEquals(issuer, context.getIssuer());
+		assertNull(context.getAccessTokenHash());
+		assertEquals(jwtClaimsSet, context.getJWTClaimsSet());
+	}
+
+
+        @Test
+        public void testConstructor_rejectNullIssuer() {
 		
-		IllegalArgumentException exception = null;
+		NullPointerException exception = null;
 		try {
 			new DPoPProofContext(null);
 			fail();
-		} catch (IllegalArgumentException e) {
+		} catch (NullPointerException e) {
 			exception = e;
 		}
-		assertEquals("The DPoP issuer must not be null", exception.getMessage());
+		assertNull(exception.getMessage());
 	}
 }

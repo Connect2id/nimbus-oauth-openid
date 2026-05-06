@@ -36,7 +36,7 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Connect for Identity Assurance 1.0, section 5.1.1.
+ *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
  */
 public abstract class IdentityEvidence implements JSONAware {
@@ -213,7 +213,7 @@ public abstract class IdentityEvidence implements JSONAware {
 	public static IdentityEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
 		
-		IdentityEvidenceType type = new IdentityEvidenceType(JSONObjectUtils.getString(jsonObject, "type"));
+		IdentityEvidenceType type = new IdentityEvidenceType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
 		
 		if (IdentityEvidenceType.DOCUMENT.equals(type)) {
 			return DocumentEvidence.parse(jsonObject);
@@ -247,7 +247,7 @@ public abstract class IdentityEvidence implements JSONAware {
 	protected static void ensureType(final IdentityEvidenceType expectedType, JSONObject jsonObject)
 		throws ParseException {
 		
-		String parsedType = JSONObjectUtils.getString(jsonObject, "type");
+		String parsedType = JSONObjectUtils.getNonBlankString(jsonObject, "type");
 		
 		if (! expectedType.getValue().equals(parsedType)) {
 			throw new ParseException("The identity evidence type must be " + expectedType);
