@@ -26,6 +26,7 @@ import net.minidev.json.JSONObject;
 
 import java.net.URI;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -350,5 +351,26 @@ public class FederationEntityMetadataTest extends TestCase {
 		assertEquals(URI.create("https://amanita.caesarea.example.com/trust_marked_list"), metadata.getTrustMarkListEndpointURI());
 		assertEquals("Ovulo Mushroom", metadata.getOrganizationName());
 		assertEquals(URI.create("https://amanita.caesarea.example.com"), metadata.getOrganizationURI());
+	}
+
+
+	public void testAuthJWSAlgs_rejectNone() {
+
+		try {
+			new FederationEntityMetadata()
+				.setAuthJWSAlgs(Collections.singletonList(new JWSAlgorithm("none")));
+			fail();
+		} catch (IllegalArgumentException expected) {
+			assertEquals("JWS algorithm must not be none", expected.getMessage());
+		}
+
+		JSONObject jsonObject = new JSONObject();
+		jsonObject.put("endpoint_auth_signing_alg_values_supported", Collections.singletonList("none"));
+		try {
+			FederationEntityMetadata.parse(jsonObject);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid federation entity metadata: JWS algorithm must not be none", e.getMessage());
+		}
 	}
 }
