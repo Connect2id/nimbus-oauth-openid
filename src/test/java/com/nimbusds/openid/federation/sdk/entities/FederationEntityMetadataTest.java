@@ -21,19 +21,22 @@ package com.nimbusds.openid.federation.sdk.entities;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.Test;
 
 import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.Assert.*;
 
-public class FederationEntityMetadataTest extends TestCase {
+
+public class FederationEntityMetadataTest {
 
 
-	public void testRegisteredParameterNames() {
+        @Test
+        public void testRegisteredParameterNames() {
 
 		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_fetch_endpoint"));
 		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_list_endpoint"));
@@ -54,9 +57,10 @@ public class FederationEntityMetadataTest extends TestCase {
 		assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("organization_uri"));
 		assertEquals(17, FederationEntityMetadata.getRegisteredParameterNames().size());
 	}
-	
-	
-	public void testGettersAndSetters() throws ParseException {
+
+
+        @Test
+        public void testGettersAndSetters() throws ParseException {
 
 		FederationEntityMetadata metadata = new FederationEntityMetadata();
 
@@ -195,14 +199,16 @@ public class FederationEntityMetadataTest extends TestCase {
 	}
 
 
-	public void testParseEmptyJSONObject() throws ParseException {
+        @Test
+        public void testParseEmptyJSONObject() throws ParseException {
 
 		FederationEntityMetadata metadata = FederationEntityMetadata.parse("{}");
 		assertEquals("{}", metadata.toString());
 	}
 
 
-	public void testWithCustomField() throws ParseException {
+        @Test
+        public void testWithCustomField() throws ParseException {
 
 		FederationEntityMetadata metadata = new FederationEntityMetadata();
 		assertTrue(metadata.getCustomFields().isEmpty());
@@ -229,7 +235,8 @@ public class FederationEntityMetadataTest extends TestCase {
 	}
 
 
-	public void testWithStandardAndTwoCustomFields() throws ParseException {
+        @Test
+        public void testWithStandardAndTwoCustomFields() throws ParseException {
 
 		FederationEntityMetadata metadata = new FederationEntityMetadata();
 		assertTrue(metadata.getCustomFields().isEmpty());
@@ -271,7 +278,8 @@ public class FederationEntityMetadataTest extends TestCase {
 	}
 
 
-	public void testSetCustomFields() {
+        @Test
+        public void testSetCustomFields() {
 
 		FederationEntityMetadata metadata = new FederationEntityMetadata();
 		assertTrue(metadata.getCustomFields().isEmpty());
@@ -284,9 +292,10 @@ public class FederationEntityMetadataTest extends TestCase {
 		metadata.setCustomFields(customFields);
 		assertEquals(customFields, metadata.getCustomFields());
 	}
-	
-	
-	public void testParseExample_1()
+
+
+        @Test
+        public void testParseExample_1()
 		throws ParseException {
 		
 		String json =
@@ -304,9 +313,10 @@ public class FederationEntityMetadataTest extends TestCase {
 		assertEquals("The example cooperation", metadata.getOrganizationName());
 		assertEquals(URI.create("https://www.example.com"), metadata.getOrganizationURI());
 	}
-	
-	
-	public void testParseExample_2()
+
+
+        @Test
+        public void testParseExample_2()
 		throws ParseException {
 		
 		String json =
@@ -326,9 +336,10 @@ public class FederationEntityMetadataTest extends TestCase {
 		assertEquals("The example cooperation", metadata.getOrganizationName());
 		assertEquals(URI.create("https://www.example.com"), metadata.getOrganizationURI());
 	}
-	
-	
-	public void testParseExample_3()
+
+
+        @Test
+        public void testParseExample_3()
 		throws ParseException {
 		
 		String json = 
@@ -354,7 +365,8 @@ public class FederationEntityMetadataTest extends TestCase {
 	}
 
 
-	public void testAuthJWSAlgs_rejectNone() {
+        @Test
+        public void testAuthJWSAlgs_rejectNone() {
 
 		try {
 			new FederationEntityMetadata()
