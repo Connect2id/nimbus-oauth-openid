@@ -385,4 +385,34 @@ public class FederationEntityMetadataTest {
 			assertEquals("Invalid federation entity metadata: JWS algorithm must not be none", e.getMessage());
 		}
 	}
+
+
+	@Test
+	public void testRejectListsWithNullItems() {
+
+		try {
+			new FederationEntityMetadata()
+				.setAuthJWSAlgs(Arrays.asList(JWSAlgorithm.RS256, null));
+			fail();
+		} catch (IllegalArgumentException expected) {
+			assertEquals("The collection must not contain null items", expected.getMessage());
+		}
+
+		try {
+			new FederationEntityMetadata()
+				.setKeywords(Arrays.asList("ekyc", null));
+			fail();
+		} catch (IllegalArgumentException expected) {
+			assertEquals("The collection must not contain null items", expected.getMessage());
+		}
+
+		try {
+			new FederationEntityMetadata()
+				.setContacts(Arrays.asList("federation@c2id.com", null));
+			fail();
+		} catch (IllegalArgumentException expected) {
+			assertEquals("The collection must not contain null items", expected.getMessage());
+		}
+	}
+
 }
