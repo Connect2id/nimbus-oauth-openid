@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -180,7 +180,7 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		setClaim(SUB_CLAIM_NAME, sub.getValue());
 
 		if (aud.isEmpty()) {
-			throw new IllegalArgumentException("The aud must not be empty");
+			throw new IllegalArgumentException("The " + AUD_CLAIM_NAME + " must not be empty");
 		}
 
 		JSONArray audList = new JSONArray();
@@ -191,7 +191,7 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		setClaim(AUD_CLAIM_NAME, audList);
 
 		if (exp.before(iat) || exp.equals(iat)) {
-			throw new IllegalArgumentException("The exp must be after iat");
+			throw new IllegalArgumentException("The " + EXP_CLAIM_NAME + " must be after " + IAT_CLAIM_NAME);
 		}
 
 		setDateClaim(EXP_CLAIM_NAME, Objects.requireNonNull(exp));
@@ -214,19 +214,19 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		super(jsonObject);
 
 		if (getIssuer() == null)
-			throw new ParseException("Missing or invalid iss");
+			throw new ParseException("Missing or invalid " + ISS_CLAIM_NAME);
 
 		if (getSubject() == null)
-			throw new ParseException("Missing or invalid sub");
+			throw new ParseException("Missing or invalid " + SUB_JWK_CLAIM_NAME);
 
 		if (getAudience() == null || getAudience().isEmpty())
-			throw new ParseException("Missing or invalid aud");
+			throw new ParseException("Missing or invalid " + AUD_CLAIM_NAME);
 
 		if (getExpirationTime() == null)
-			throw new ParseException("Missing or invalid exp");
+			throw new ParseException("Missing or invalid " + AUD_CLAIM_NAME);
 
 		if (getIssueTime() == null)
-			throw new ParseException("Missing or invalid iat");
+			throw new ParseException("Missing or invalid " + IAT_CLAIM_NAME);
 	}
 
 
