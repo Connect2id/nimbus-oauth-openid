@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -34,7 +34,7 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, sections 3.1.2 and 7.2.
  * </ul>
  */
 public class TrustMarkOwner {
@@ -60,11 +60,11 @@ public class TrustMarkOwner {
          *             and not be {@code null}.
          */
         public TrustMarkOwner(final Subject sub, final JWKSet jwks) {
-                this.sub = Objects.requireNonNull(sub, "The sub must not be null");
-                this.jwks = Objects.requireNonNull(jwks, "The jwks must not be null");
+                this.sub = Objects.requireNonNull(sub);
                 if (jwks.containsNonPublicKeys()) {
                         throw new IllegalArgumentException("The jwks must contain public keys only");
                 }
+                this.jwks = jwks;
         }
 
 

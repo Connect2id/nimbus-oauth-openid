@@ -29,7 +29,7 @@ import net.jcip.annotations.Immutable;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 1.2.
  * </ul>
  */
 @Immutable

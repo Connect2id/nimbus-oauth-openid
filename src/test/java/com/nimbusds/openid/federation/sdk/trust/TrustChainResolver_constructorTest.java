@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -23,13 +23,10 @@ import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.http.ApacheHTTPClient;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
-import com.nimbusds.openid.federation.sdk.trust.DefaultEntityStatementRetriever;
-import com.nimbusds.openid.federation.sdk.trust.EntityStatementRetriever;
-import com.nimbusds.openid.federation.sdk.trust.ResolveException;
-import com.nimbusds.openid.federation.sdk.trust.TrustChainResolver;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -105,13 +102,13 @@ public class TrustChainResolver_constructorTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				throw new ResolveException("Invalid target");
 			}
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
 				throw new ResolveException("Exception");
 			}
 		};

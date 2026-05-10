@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -24,33 +24,33 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkEntry;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkID;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.Test;
 
 import java.util.UUID;
 
+import static org.junit.Assert.*;
 
-public class TrustMarkEntryTest extends TestCase {
+
+public class TrustMarkEntryTest {
 
 
-	public void testConstructor() throws JOSEException, ParseException {
+        @Test
+        public void testConstructor() throws JOSEException, ParseException {
 		
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
-			new TrustMarkID("tm-1"),
-			DateUtils.fromSecondsSinceEpoch(1000));
+			new TrustMarkType("tm-1"),
+			DateUtils.fromSecondsSinceEpoch(1000),
+			null);
 
 		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 		
 		TrustMarkEntry entry = new TrustMarkEntry(tm);
 		
-		assertEquals(claimsSet.getID(), entry.getID());
-		assertEquals(claimsSet.getID(), entry.getKey());
+		assertEquals(claimsSet.getType(), entry.getType());
+		assertEquals(claimsSet.getType(), entry.getKey());
 		
 		assertEquals(tm, entry.getTrustMark());
 		assertEquals(tm, entry.getValue());
@@ -63,64 +63,64 @@ public class TrustMarkEntryTest extends TestCase {
 		}
 		
 		JSONObject jsonObject = entry.toJSONObject();
-		assertEquals(claimsSet.getID().getValue(), jsonObject.get("id"));
+		assertEquals(claimsSet.getType().getValue(), jsonObject.get("trust_mark_type"));
 		assertEquals(tm.getSignedJWT().serialize(), jsonObject.get("trust_mark"));
 		assertEquals(2, jsonObject.size());
 		
 		entry = TrustMarkEntry.parse(jsonObject);
 		
-		assertEquals(claimsSet.getID(), entry.getID());
+		assertEquals(claimsSet.getType(), entry.getType());
 		assertEquals(tm.getSignedJWT().serialize(), entry.getTrustMark().getSignedJWT().serialize());
 	}
 
 
-	public void testParse_id_and_tmID_doNotMatch() throws JOSEException {
+        @Test
+        public void testParse_id_and_tmID_doNotMatch() throws JOSEException {
 
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
-			new TrustMarkID("tm-1"),
-			DateUtils.fromSecondsSinceEpoch(1000));
+			new TrustMarkType("tm-1"),
+			DateUtils.fromSecondsSinceEpoch(1000),
+			null);
 
 		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
 		JSONObject jsonObject = tm.toEntry().toJSONObject();
-		jsonObject.put("id", UUID.randomUUID().toString()); // change ID
+		jsonObject.put("trust_mark_type", UUID.randomUUID().toString()); // change ID
 
 		try {
 			TrustMarkEntry.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The id must must match the trust mark id", e.getMessage());
+			assertEquals("The trust_mark_type values do not match", e.getMessage());
 		}
 	}
-	
-	
-	public void testConstructor_nullTrustMark() {
-		try {
-			new TrustMarkEntry(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertEquals("The trust mark must not be null", e.getMessage());
-		}
+
+
+        @Test(expected = NullPointerException.class)
+        public void testConstructor_nullTrustMark() {
+		new TrustMarkEntry(null);
 	}
-	
-	
-	public void testParse_rejectEmpty() {
+
+
+        @Test
+        public void testParse_rejectEmpty() {
 		
 		try {
 			TrustMarkEntry.parse(new JSONObject());
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key id", e.getMessage());
+			assertEquals("Missing JSON object member with key trust_mark_type", e.getMessage());
 		}
 	}
 
 
-	public void testParse_illegalJWT() {
+        @Test
+        public void testParse_illegalJWT() {
 		
 		JSONObject o = new JSONObject();
-		o.put("id", UUID.randomUUID().toString());
+		o.put("trust_mark_type", UUID.randomUUID().toString());
 		o.put("trust_mark", "abc.def.ghi");
 		
 		try {

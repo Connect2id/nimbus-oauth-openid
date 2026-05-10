@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -27,15 +27,12 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
-import com.nimbusds.openid.federation.sdk.registration.ExplicitClientRegistration;
-import com.nimbusds.openid.federation.sdk.registration.ExplicitClientRegistrationRequest;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
+import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import junit.framework.TestCase;
 
 import java.net.MalformedURLException;
@@ -45,15 +42,12 @@ import java.util.Date;
 import java.util.List;
 
 
-public class ExplicitClientRegistrationRequestTest extends TestCase {
+public class ExplicitClientRegistrationStatementRequestTest extends TestCase {
 	
 	
 	public static final RSAKey PR_JWK;
-	
-	
 	public static final JWKSet PR_JWK_SET;
-	
-	
+
 	static {
 		try {
 			PR_JWK = new RSAKeyGenerator(2048)
@@ -67,20 +61,18 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 	}
 	
 	
-	public static EntityStatementClaimsSet createRPEntityStatementClaimsSet() {
+	public static EntityConfigurationClaimsSet createRPEntityConfigurationClaimsSet() {
 		
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
 		
-		Issuer iss = new Issuer("https://example.com");
-		Subject sub = new Subject(iss.getValue());
+		Subject sub = new Subject("https://example.com");
 		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://federation.example.com"));
 		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			iss,
-			sub,
+		EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
+			new EntityID(sub),
 			iat,
 			exp,
 			PR_JWK_SET);
@@ -90,7 +82,7 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 		rpMetadata.setClientRegistrationTypes(Collections.singletonList(ClientRegistrationType.EXPLICIT));
 		rpMetadata.applyDefaults();
 		
-		stmt.setRPMetadata(rpMetadata);
+		stmt.setMetadata(EntityType.OPENID_RELYING_PARTY, rpMetadata.toJSONObject());
 		stmt.setAuthorityHints(authorityHints);
 		return stmt;
 	}
@@ -99,26 +91,26 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 	public void testLifeCycle()
 		throws Exception {
 		
-		EntityStatementClaimsSet claimsSet = createRPEntityStatementClaimsSet();
-		EntityStatement entityStatement = EntityStatement.sign(claimsSet, PR_JWK);
+		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
+		EntityConfiguration entityConfiguration = EntityConfiguration.sign(claimsSet, PR_JWK);
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
-		ExplicitClientRegistrationRequest request = new ExplicitClientRegistrationRequest(endpoint, entityStatement);
+		ExplicitClientRegistrationRequest request = new ExplicitClientRegistrationRequest(endpoint, entityConfiguration);
 		
 		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(entityStatement, request.getEntityStatement());
+		assertEquals(entityConfiguration, request.getEntityStatement());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(endpoint, httpRequest.getURI());
 		assertEquals(endpoint.toURL(), httpRequest.getURL());
-		assertEquals(ExplicitClientRegistration.CONTENT_TYPE, httpRequest.getEntityContentType());
-		assertEquals(entityStatement.getSignedJWT().serialize(), httpRequest.getQuery());
+		assertEquals(ExplicitClientRegistrationStatement.CONTENT_TYPE, httpRequest.getEntityContentType());
+		assertEquals(entityConfiguration.getSignedJWT().serialize(), httpRequest.getBody());
 		
 		request = ExplicitClientRegistrationRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(entityStatement.getSignedJWT().serialize(), request.getEntityStatement().getSignedJWT().getParsedString());
+		assertEquals(entityConfiguration.getSignedJWT().serialize(), request.getEntityStatement().getSignedJWT().getParsedString());
 	}
 	
 	
@@ -137,8 +129,8 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 	public void testParse_contentTypeHeaderMissing()
 		throws Exception {
 		
-		EntityStatementClaimsSet claimsSet = createRPEntityStatementClaimsSet();
-		EntityStatement entityStatement = EntityStatement.sign(claimsSet, PR_JWK);
+		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, PR_JWK);
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
@@ -157,8 +149,8 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 	public void testParse_contentTypeHeaderNotAccepted()
 		throws Exception {
 		
-		EntityStatementClaimsSet claimsSet = createRPEntityStatementClaimsSet();
-		EntityStatement entityStatement = EntityStatement.sign(claimsSet, PR_JWK);
+		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, PR_JWK);
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
@@ -170,7 +162,7 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 			ExplicitClientRegistrationRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/entity-statement+jwt, received application/jwt", e.getMessage());
+			assertEquals("The HTTP Content-Type header must be application/explicit-registration-response+jwt, received application/jwt", e.getMessage());
 		}
 	}
 	
@@ -181,14 +173,14 @@ public class ExplicitClientRegistrationRequestTest extends TestCase {
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint.toURL());
-		httpRequest.setEntityContentType(ExplicitClientRegistration.CONTENT_TYPE);
+		httpRequest.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
 		httpRequest.setBody("not-a-jwt");
 		
 		try {
 			ExplicitClientRegistrationRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid entity statement: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
+			assertEquals("Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
 		}
 	}
 }

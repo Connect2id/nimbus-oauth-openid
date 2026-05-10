@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -28,13 +28,13 @@ import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.proc.JWTClaimsSetVerifier;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 import java.security.PublicKey;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -96,32 +96,29 @@ public class JWTUtils {
 	/**
 	 * Signs the specified JWT claims set.
 	 *
-	 * @param signingJWK   The signing JWK. Must not be {@code null}.
-	 * @param requireKeyID Whether the JWK must include a key ID.
-	 * @param alg          The JWS algorithm. Must not be {@code null}.
-	 * @param type         The JOSE object type, {@code null} if not
-	 *                     specified,
-	 * @param claimsSet    The JWT claims set.
+	 * @param signingJWK The signing JWK. Must not be {@code null}.
+	 * @param alg        The JWS algorithm. Must not be {@code null}.
+	 * @param type       The JOSE object type. Must not be {@code null}.
+	 * @param claimsSet  The JWT claims set.
 	 *
 	 * @return The signed JWT.
 	 *
 	 * @throws JOSEException If signing failed.
 	 */
 	public static SignedJWT sign(final JWK signingJWK,
-				     final boolean requireKeyID,
-				     final JWSAlgorithm alg,
+	                             final JWSAlgorithm alg,
 				     final JOSEObjectType type,
 				     final JWTClaimsSet claimsSet)
 		throws JOSEException{
 
-		if (requireKeyID && signingJWK.getKeyID() == null) {
-			throw new JOSEException("The signing JWK must have a kid");
+		if (signingJWK.getKeyID() == null) {
+			throw new JOSEException("The signing JWK must include a kid");
 		}
 		
 		JWSSigner jwsSigner = new DefaultJWSSignerFactory().createJWSSigner(signingJWK, alg);
 		
 		JWSHeader jwsHeader = new JWSHeader.Builder(alg)
-			.type(type)
+			.type(Objects.requireNonNull(type))
 			.keyID(signingJWK.getKeyID())
 			.build();
 		
@@ -132,38 +129,21 @@ public class JWTUtils {
 	
 	
 	/**
-	 * Verifies the signature of the specified JWT.
+         * Verifies the signature of the specified JWT.
+         *
+         * @param jwt    The signed JWT. Must not be {@code null}.
+         * @param jwkSet The JWK set for the signature verification. Must not
+         *               be {@code null}.
 	 *
-	 * @param jwt            The signed JWT. Must not be {@code null}.
-	 * @param type           The expected JOSE object type. Must not be
-	 *                       {@code null}.
-	 * @param claimsVerifier The JWT claims verifier. Must not be
-	 *                       {@code null}.
-	 * @param jwkSet         The public JWK set. Must not be {@code null}.
+         * @return The thumbprint of the JWK used to successfully verify the
+         *         signature.
 	 *
-	 * @return The thumbprint of the JWK used to successfully verify the
-	 *         signature.
-	 *
-	 * @throws BadJOSEException If the JWT is invalid.
-	 * @throws JOSEException    If the signature verification failed.
-	 */
+         * @throws BadJOSEException If the signature is invalid.
+         * @throws JOSEException    If an internal JOSE exception occurred.
+         */
 	public static Base64URL verifySignature(final SignedJWT jwt,
-						final JOSEObjectType type,
-						final JWTClaimsSetVerifier<?> claimsVerifier,
-						final JWKSet jwkSet)
+                                                final JWKSet jwkSet)
 		throws BadJOSEException, JOSEException {
-		
-		if (! type.equals(jwt.getHeader().getType())) {
-			throw new BadJOSEException("JWT rejected: Invalid or missing JWT typ (type) header");
-		}
-		
-		// Check claims with JWT framework
-		
-		try {
-			claimsVerifier.verify(jwt.getJWTClaimsSet(), null);
-		} catch (java.text.ParseException e) {
-			throw new BadJOSEException(e.getMessage(), e);
-		}
 		
 		List<JWK> jwkMatches = new JWKSelector(JWKMatcher.forJWSHeader(jwt.getHeader())).select(jwkSet);
 		
@@ -201,14 +181,34 @@ public class JWTUtils {
 	public static JWTClaimsSet parseSignedJWTClaimsSet(final SignedJWT jwt)
 		throws ParseException {
 		
-		if (JWSObject.State.UNSIGNED.equals(jwt.getState())) {
-			throw new ParseException("The JWT must be signed");
-		}
-		
 		try {
-			return jwt.getJWTClaimsSet();
+			return requireSigned(jwt).getJWTClaimsSet();
 		} catch (java.text.ParseException e) {
 			throw new ParseException(e.getMessage(), e);
+		}
+	}
+
+
+	/**
+	 * Ensures the specified JWS header contains the specified type and a
+	 * key ID is present.
+	 *
+	 * @param header The JWS header. Must not be {@code null}.
+	 * @param type   The expected JOSE object type. Must not be
+	 *               {@code null}.
+	 *
+	 * @throws ParseException If the JWS header doesn't contain the
+	 *                        specified type and/or has no key ID.
+	 */
+	public static void ensureTypeAndKeyIDPresent(final JWSHeader header, final JOSEObjectType type)
+		throws ParseException {
+
+		if (! type.equals(header.getType())) {
+			throw new ParseException("Invalid or missing JWT typ (type) header");
+		}
+
+		if (header.getKeyID() == null) {
+			throw new ParseException("Missing JWT kid (key ID) header");
 		}
 	}
 

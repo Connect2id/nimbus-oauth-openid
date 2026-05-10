@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -32,6 +32,7 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
@@ -168,7 +169,7 @@ public class HistoricalKeysSuccessResponse extends HistoricalKeysResponse {
                         throw new JWKException("The JWK must be public");
                 }
 
-                if (jwk.getKeyID() == null) {
+                if (StringUtils.isBlank(jwk.getKeyID())) {
                         throw new JWKException("The JWK must have a kid");
                 }
 
@@ -223,9 +224,6 @@ public class HistoricalKeysSuccessResponse extends HistoricalKeysResponse {
                                                          final JWSAlgorithm jwsAlg)
                 throws JOSEException {
 
-                Objects.requireNonNull(iss);
-                Objects.requireNonNull(iat);
-
                 validateJWKList(jwkSet.getKeys());
 
                 Map<String, Object> customMembers = new HashMap<>();
@@ -236,7 +234,6 @@ public class HistoricalKeysSuccessResponse extends HistoricalKeysResponse {
                 try {
                         signedJWKSet = JWTUtils.sign(
                                 signingJWK,
-                                true,
                                 jwsAlg,
                                 JOSE_OBJECT_TYPE,
                                 JWTClaimsSet.parse(new JWKSet(jwkSet.getKeys(), customMembers).toJSONObject()));

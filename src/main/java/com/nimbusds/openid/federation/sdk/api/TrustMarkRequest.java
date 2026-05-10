@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkID;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -47,7 +47,7 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	/**
 	 * The trust mark ID.
 	 */
-	private final TrustMarkID trustMarkID;
+	private final TrustMarkType trustMarkID;
 
 
 	/**
@@ -65,7 +65,7 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	 * @param sub         The trust mark subject. Must not be {@code null}.
 	 */
 	public TrustMarkRequest(final URI endpoint,
-				final TrustMarkID trustMarkID,
+				final TrustMarkType trustMarkID,
 				final Subject sub) {
 
 		super(endpoint);
@@ -79,7 +79,7 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	 *
 	 * @return The trust mark ID.
 	 */
-	public TrustMarkID getTrustMarkID() {
+	public TrustMarkType getTrustMarkID() {
 		return trustMarkID;
 	}
 	
@@ -135,7 +135,7 @@ public class TrustMarkRequest extends FederationAPIRequest {
 		if (StringUtils.isBlank(value)) {
 			throw new ParseException("Missing or invalid trust_mark_id");
 		}
-		TrustMarkID trustMarkID = new TrustMarkID(value);
+		TrustMarkType trustMarkID = new TrustMarkType(value);
 
 		value = MultivaluedMapUtils.getFirstValue(params, "sub");
 		if (StringUtils.isBlank(value)) {

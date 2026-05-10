@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -23,11 +23,9 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.proc.BadJOSEException;
-import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
@@ -40,11 +38,11 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 7.
  * </ul>
  */
 @Immutable
-public final class TrustMark {
+public final class TrustMark extends OpenIDFederationJWT {
 
 
 	/**
@@ -62,18 +60,6 @@ public final class TrustMark {
 
 
 	/**
-	 * The trust mark as signed JWT.
-	 */
-	private final SignedJWT jwt;
-
-
-	/**
-	 * The trust mark claims set.
-	 */
-	private final TrustMarkClaimsSet claimsSet;
-
-
-	/**
 	 * Creates a new trust mark.
 	 *
 	 * @param jwt       The trust mark as signed JWT. Must not be
@@ -83,39 +69,13 @@ public final class TrustMark {
 	 */
 	private TrustMark(final SignedJWT jwt,
                           final TrustMarkClaimsSet claimsSet) {
-		
-		this.jwt = JWTUtils.requireSigned(jwt);
-		this.claimsSet = Objects.requireNonNull(claimsSet);
+		super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
 	}
 
 
-	/**
-	 * Returns the ID. Corresponds to the {@code id} claim.
-	 *
-	 * @return The ID.
-	 */
-	public TrustMarkID getID() {
-		return getClaimsSet().getID();
-	}
-	
-	
-	/**
-	 * Returns the signed JWT.
-	 *
-	 * @return The trust mark as signed JWT.
-	 */
-	public SignedJWT getSignedJWT() {
-		return jwt;
-	}
-	
-	
-	/**
-	 * Returns the trust mark claims set.
-	 *
-	 * @return The trust mark claims set.
-	 */
+	@Override
 	public TrustMarkClaimsSet getClaimsSet() {
-		return claimsSet;
+		return (TrustMarkClaimsSet) super.getClaimsSet();
 	}
 
 
@@ -130,41 +90,16 @@ public final class TrustMark {
 	
 	
 	/**
-	 * Verifies the JWT signature and checks its type, issue and
-	 * expiration times.
-	 *
-	 * @param jwkSet The JWK set to use for the signature verification.
-	 *               Must not be {@code null}.
-	 *
-	 * @return The SHA-256 thumbprint of the key used to successfully
-	 *         verify the signature.
-	 *
-	 * @throws BadJOSEException If the signature is invalid or the JWT
-	 *                          claims verification failed.
-	 * @throws JOSEException    On an internal JOSE exception.
-	 */
-	public Base64URL verifySignature(final JWKSet jwkSet)
-		throws BadJOSEException, JOSEException {
-		
-		return JWTUtils.verifySignature(
-			jwt,
-			JOSE_OBJECT_TYPE,
-			TrustMarkClaimsSet.Verifier.INSTANCE,
-			jwkSet);
-	}
-	
-	
-	/**
 	 * Signs the specified trust mark claims set.
 	 *
 	 * @param claimsSet  The trust mark claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must contain a key ID and
-	 *                   not be {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   Must not be {@code null}.
 	 *
 	 * @return The signed trust mark.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
 	public static TrustMark sign(final TrustMarkClaimsSet claimsSet,
                                      final JWK signingJWK)
@@ -179,14 +114,14 @@ public final class TrustMark {
 	 *
 	 * @param claimsSet  The trust mark claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must contain a key ID and
-	 *                   not be {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   Must not be {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
 	 *                   JWK and not {@code null}.
 	 *
 	 * @return The signed trust mark.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
 	public static TrustMark sign(final TrustMarkClaimsSet claimsSet,
                                      final JWK signingJWK,
@@ -197,7 +132,6 @@ public final class TrustMark {
 			return new TrustMark(
 				JWTUtils.sign(
 					signingJWK,
-					true,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),
@@ -219,8 +153,18 @@ public final class TrustMark {
 	 */
 	public static TrustMark parse(final SignedJWT jwt)
 		throws ParseException {
-		
-		return new TrustMark(jwt, new TrustMarkClaimsSet(JWTUtils.parseSignedJWTClaimsSet(jwt)));
+
+		try {
+			JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
+			return new TrustMark(
+				jwt,
+				new TrustMarkClaimsSet(
+					JWTUtils.parseSignedJWTClaimsSet(jwt)
+				)
+			);
+		} catch (ParseException e) {
+			throw new ParseException("Invalid trust mark: " + e.getMessage(), e);
+		}
 	}
 	
 	

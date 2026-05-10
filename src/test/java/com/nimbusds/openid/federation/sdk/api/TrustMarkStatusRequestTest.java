@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -30,11 +30,8 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.oauth2.sdk.util.URLUtils;
-import com.nimbusds.openid.federation.sdk.api.TrustMarkStatusRequest;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkID;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -49,14 +46,11 @@ public class TrustMarkStatusRequestTest extends TestCase {
 	private static final URI ENDPOINT = URI.create("https://tm.example.com/status");
 	private static final Issuer ISSUER = new Issuer("https://tm.example.com");
 	private static final Subject SUBJECT = new Subject("https://op.example.com");
-	private static final TrustMarkID TRUST_MARK_ID = new TrustMarkID("123");
+	private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("123");
 	private static final Date IAT = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
+	private static final Date EXP = DateUtils.fromSecondsSinceEpoch(new Date().getTime() + 3600 * 1000);
 	
-	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(
-		ISSUER,
-		SUBJECT,
-		TRUST_MARK_ID,
-		IAT);
+	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(ISSUER, SUBJECT, TRUST_MARK_TYPE, IAT, EXP);
 
 	private static final SignedJWT TRUST_MARK;
 	
@@ -72,84 +66,11 @@ public class TrustMarkStatusRequestTest extends TestCase {
 	}
 	
 	
-	public void testByTrustMarkID() throws ParseException {
-	
-		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, TRUST_MARK_ID, null);
-		
-		assertEquals(ENDPOINT, request.getEndpointURI());
-		assertEquals(SUBJECT, request.getSubject());
-		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(TRUST_MARK_ID, request.getTrustMarkID());
-		assertNull(request.getIssueTime());
-		assertNull(request.getTrustMark());
-		
-		Map<String, List<String>> params = request.toParameters();
-		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(TRUST_MARK_ID.getValue()), params.get("trust_mark_id"));
-		assertEquals(2, params.size());
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(ENDPOINT, httpRequest.getURI());
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
-		params = httpRequest.getBodyAsFormParameters();
-		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(TRUST_MARK_ID.getValue()), params.get("trust_mark_id"));
-		assertEquals(2, params.size());
-		
-		request = TrustMarkStatusRequest.parse(httpRequest);
-		assertEquals(SUBJECT, request.getSubject());
-		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(TRUST_MARK_ID, request.getTrustMarkID());
-		assertNull(request.getIssueTime());
-		assertNull(request.getTrustMark());
-	}
-	
-	
-	public void testByTrustMarkID_withOptionalIssueTime() throws ParseException {
-	
-		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, TRUST_MARK_ID, IAT);
-		
-		assertEquals(ENDPOINT, request.getEndpointURI());
-		assertEquals(SUBJECT, request.getSubject());
-		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(TRUST_MARK_ID, request.getTrustMarkID());
-		assertEquals(IAT, request.getIssueTime());
-		assertNull(request.getTrustMark());
-		
-		Map<String, List<String>> params = request.toParameters();
-		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(TRUST_MARK_ID.getValue()), params.get("trust_mark_id"));
-		assertEquals(Collections.singletonList(DateUtils.toSecondsSinceEpoch(IAT) + ""), params.get("iat"));
-		assertEquals(3, params.size());
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(ENDPOINT, httpRequest.getURI());
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
-		params = httpRequest.getBodyAsFormParameters();
-		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(Collections.singletonList(TRUST_MARK_ID.getValue()), params.get("trust_mark_id"));
-		assertEquals(Collections.singletonList(DateUtils.toSecondsSinceEpoch(IAT) + ""), params.get("iat"));
-		assertEquals(3, params.size());
-		
-		request = TrustMarkStatusRequest.parse(httpRequest);
-		assertEquals(SUBJECT, request.getSubject());
-		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
-		assertEquals(TRUST_MARK_ID, request.getTrustMarkID());
-		assertEquals(IAT, request.getIssueTime());
-		assertNull(request.getTrustMark());
-	}
-	
-	
-	public void testByTrustMarkJWT() throws ParseException {
+	public void testLifeCycle() throws ParseException {
 	
 		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, TRUST_MARK);
-		assertEquals(TRUST_MARK, request.getTrustMark());
-		assertNull(request.getSubject());
-		assertNull(request.getSubjectEntityID());
-		assertNull(request.getTrustMarkID());
-		assertNull(request.getIssueTime());
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(TRUST_MARK, request.getTrustMarkJWT());
 		
 		Map<String, List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(TRUST_MARK.serialize()), params.get("trust_mark"));
@@ -164,37 +85,12 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		assertEquals(1, params.size());
 		
 		request = TrustMarkStatusRequest.parse(httpRequest);
-		assertEquals(TRUST_MARK.serialize(), request.getTrustMark().serialize());
-		assertNull(request.getSubject());
-		assertNull(request.getSubjectEntityID());
-		assertNull(request.getTrustMarkID());
-		assertNull(request.getIssueTime());
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
 	}
 	
 	
-	public void testSubjectConstructor_nullSubject() {
-		
-		try {
-			new TrustMarkStatusRequest(ENDPOINT, null, TRUST_MARK_ID, null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
-	
-	
-	public void testSubjectConstructor_nullID() {
-		
-		try {
-			new TrustMarkStatusRequest(ENDPOINT, SUBJECT, null, null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
-	
-	
-	public void testTrustMarkConstructor_nullTrustMark() {
+	public void testConstructor_nullTrustMark() {
 		
 		try {
 			new TrustMarkStatusRequest(ENDPOINT, null);
@@ -245,25 +141,7 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			TrustMarkStatusRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid request", e.getMessage());
-		}
-	}
-	
-	
-	public void testParse_missingTrustMarkID() {
-		
-		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, SUBJECT, TRUST_MARK_ID, null);
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		Map<String, List<String>> params = request.toParameters();
-		params.remove("trust_mark_id");
-		httpRequest.setBody(URLUtils.serializeParameters(params));
-		
-		try {
-			TrustMarkStatusRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid request", e.getMessage());
+			assertEquals("Missing or invalid trust_mark", e.getMessage());
 		}
 	}
 }

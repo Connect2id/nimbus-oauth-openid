@@ -25,12 +25,12 @@ import java.util.List;
 
 
 /**
- * Read-only federation entity metadata.
+ * Read-only OpenID Federation entity metadata.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 5.1.1.
  * </ul>
  */
 public interface ReadOnlyFederationEntityMetadata {

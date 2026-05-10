@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.openid.federation.sdk.entities.ResolveStatement;
 import junit.framework.TestCase;
 
 import com.nimbusds.oauth2.sdk.ParseException;

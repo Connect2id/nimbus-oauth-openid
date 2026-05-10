@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -26,16 +26,16 @@ import java.util.Objects;
 
 
 /**
- * Fetch entity statement error response.
+ * Fetch subordinate statement error response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.1.2.
  * </ul>
  */
 @Immutable
-public class FetchEntityStatementErrorResponse extends FetchEntityStatementResponse {
+public class FetchSubordinateStatementErrorResponse extends FetchSubordinateStatementResponse {
 	
 	
 	/**
@@ -45,11 +45,11 @@ public class FetchEntityStatementErrorResponse extends FetchEntityStatementRespo
 	
 	
 	/**
-	 * Creates a new fetch entity statement error response.
+	 * Creates a new fetch subordinate statement error response.
 	 *
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
-	public FetchEntityStatementErrorResponse(final FederationAPIError error) {
+	public FetchSubordinateStatementErrorResponse(final FederationAPIError error) {
 		this.error = Objects.requireNonNull(error);
 	}
 	
@@ -77,18 +77,18 @@ public class FetchEntityStatementErrorResponse extends FetchEntityStatementRespo
 	
 	
 	/**
-	 * Parses a fetch entity statement error response from the specified
-	 * HTTP response.
+	 * Parses a fetch subordinate statement error response from the
+	 * specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The fetch entity statement error response.
+	 * @return The fetch subordinate statement error response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static FetchEntityStatementErrorResponse parse(final HTTPResponse httpResponse)
+	public static FetchSubordinateStatementErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		httpResponse.ensureStatusCodeNotOK();
-		return new FetchEntityStatementErrorResponse(FederationAPIError.parse(httpResponse));
+		return new FetchSubordinateStatementErrorResponse(FederationAPIError.parse(httpResponse));
 	}
 }

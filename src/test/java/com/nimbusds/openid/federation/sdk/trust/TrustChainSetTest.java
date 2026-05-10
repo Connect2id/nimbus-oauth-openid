@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -21,11 +21,12 @@ package com.nimbusds.openid.federation.sdk.trust;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
+import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import junit.framework.TestCase;
 
@@ -42,22 +43,22 @@ public class TrustChainSetTest extends TestCase {
 	public void testWithTwo() throws JOSEException {
 		
 		// chain with leaf and anchor
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain minimalChain = new TrustChain(leafEC, subordinateStatements);
 		
 		// chain with leaf, intermediate and anchor
-		leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intermediateClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intermediateStmtAboutLeaf = EntityStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intermediateClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intermediateStmtAboutLeaf = SubordinateStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutIntermediate = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		EntityStatement anchorStmtAboutIntermediate = EntityStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutIntermediate = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutIntermediate = SubordinateStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
 		
 		subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
 		TrustChain longerChain = new TrustChain(leafEC, subordinateStatements);

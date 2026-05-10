@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -35,6 +35,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
+import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.*;
@@ -45,15 +46,18 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.Add
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.DefaultOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.OneOfOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SubsetOfOperator;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.Assert;
+import org.junit.Test;
 
 import java.net.URI;
 import java.util.*;
 
+import static org.junit.Assert.*;
 
-public class TrustChainTest extends TestCase {
+
+public class TrustChainTest {
 	
 	
 	public static final EntityID ANCHOR_ID = new EntityID("https://federation.example.com");
@@ -135,23 +139,32 @@ public class TrustChainTest extends TestCase {
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-		
-		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(
-			new EntityID(iss),
-			new EntityID(sub),
-			iat,
-			exp,
-			OP_JWK_SET);
+
+		EntityStatementClaimsSet claimsSet;
+		if (iss.getValue().equals(sub.getValue())) {
+			claimsSet = new EntityConfigurationClaimsSet(
+				new EntityID(iss),
+				iat,
+				exp,
+				OP_JWK_SET);
+		} else {
+			claimsSet = new SubordinateStatementClaimsSet(
+				iss,
+				sub,
+				iat,
+				exp,
+				OP_JWK_SET);
+		}
 		if (includeMetadata) {
-			claimsSet.setOPMetadata(OP_METADATA);
+			claimsSet.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 		}
 		return claimsSet;
 	}
 	
 	
-	public static EntityStatementClaimsSet createClaimsSetForOP() {
+	public static EntityConfigurationClaimsSet createClaimsSetForOP() {
 		
-		return createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true);
+		return (EntityConfigurationClaimsSet) createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true);
 	}
 	
 	
@@ -164,49 +177,72 @@ public class TrustChainTest extends TestCase {
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
 
-                EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			INTERMEDIATE_JWK_SET);
+		EntityStatementClaimsSet claimsSet;
+		if (iss.getValue().equals(sub.getValue())) {
+			claimsSet = new EntityConfigurationClaimsSet(
+				new EntityID(iss),
+				iat,
+				exp,
+				INTERMEDIATE_JWK_SET);
+		} else {
+			claimsSet = new SubordinateStatementClaimsSet(
+				iss,
+				sub,
+				iat,
+				exp,
+				INTERMEDIATE_JWK_SET);
+		}
 		
 		if (includeMetadata) {
-			claimsSet.setFederationEntityMetadata(INTERMEDIATE_METADATA);
+			claimsSet.setMetadata(EntityType.FEDERATION_ENTITY, INTERMEDIATE_METADATA.toJSONObject());
 		}
 		
 		return claimsSet;
 	}
 	
 	
-	public static EntityStatementClaimsSet createClaimsSetForAnchor() {
+	public static EntityConfigurationClaimsSet createClaimsSetForAnchor() {
 		
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
 		
-		EntityStatementClaimsSet ecClaimsSet = new EntityStatementClaimsSet(
-			ANCHOR_ID,
+		EntityConfigurationClaimsSet ecClaimsSet = new EntityConfigurationClaimsSet(
 			ANCHOR_ID,
 			iat,
 			exp,
-			ANCHOR_JWK_SET
+			ANCHOR_JWK_SET.toPublicJWKSet()
 		);
-		ecClaimsSet.setFederationEntityMetadata(ANCHOR_METADATA);
+		ecClaimsSet.setMetadata(EntityType.FEDERATION_ENTITY, ANCHOR_METADATA.toJSONObject());
 		return ecClaimsSet;
+	}
+
+
+	public static TrustChain createSampleTrustChain() {
+
+		try {
+			EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+			SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+			SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+			List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+			return new TrustChain(leafEC, subordinateStatements);
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
 	}
 	
 	
 	// Anchor -> OP
-	public void testMinimal() throws Exception {
+        @Test
+        public void testMinimal() throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -247,17 +283,18 @@ public class TrustChainTest extends TestCase {
 	
 	
 	// Anchor -> Intermediate -> OP
-	public void testWithIntermediate() throws Exception {
+        @Test
+        public void testWithIntermediate() throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -304,14 +341,15 @@ public class TrustChainTest extends TestCase {
 	
 	
 	// Anchor -> Intermediate -> OP
-	public void testWithIntermediate_withConstraints() throws Exception {
+        @Test
+        public void testWithIntermediate_withConstraints() throws Exception {
 
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
 		NamingConstraints namingConstraints = new NamingConstraints(
 			Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(OP_ID)),
 			null
@@ -319,9 +357,9 @@ public class TrustChainTest extends TestCase {
 		AllowedEntityTypes entityTypeConstraint = new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_PROVIDER));
 		Constraints constraints = new Constraints(1, namingConstraints, entityTypeConstraint);
 		anchorClaimsAboutInt.setConstraints(constraints);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 
-		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -368,17 +406,18 @@ public class TrustChainTest extends TestCase {
 
 
 	// Anchor -> OP
-	public void testMinimal_withAnchorEC() throws Exception {
+        @Test
+        public void testMinimal_withAnchorEC() throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaims = createClaimsSetForAnchor();
-		EntityStatement anchorEC = EntityStatement.sign(anchorClaims, ANCHOR_RSA_JWK);
+		EntityConfigurationClaimsSet anchorClaims = createClaimsSetForAnchor();
+		EntityConfiguration anchorEC = EntityConfiguration.sign(anchorClaims, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
 		
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -422,20 +461,21 @@ public class TrustChainTest extends TestCase {
 	
 	
 	// Anchor -> Intermediate -> OP
-	public void testWithIntermediate_withAnchorEC() throws Exception {
+        @Test
+        public void testWithIntermediate_withAnchorEC() throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaims = createClaimsSetForAnchor();
-		EntityStatement anchorEC = EntityStatement.sign(anchorClaims, ANCHOR_RSA_JWK);
+		EntityConfigurationClaimsSet anchorClaims = createClaimsSetForAnchor();
+		EntityConfiguration anchorEC = EntityConfiguration.sign(anchorClaims, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
 		
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -482,76 +522,76 @@ public class TrustChainTest extends TestCase {
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
 	}
-	
-	
-	public void testMinimal_resolveExpirationTime() throws Exception {
+
+
+        @Test
+        public void testMinimal_resolveExpirationTime() throws Exception {
 		
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date nearestExp = DateUtils.fromSecondsSinceEpoch(nowTS + 10);
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
 		// Override exp
-		anchorClaimsAboutLeaf = new EntityStatementClaimsSet(
+		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(
 			new JWTClaimsSet.Builder(anchorClaimsAboutLeaf.toJWTClaimsSet())
 				.expirationTime(nearestExp)
 				.build());
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(nearestExp, trustChain.resolveExpirationTime());
 	}
-	
-	
-	public void testWithIntermediate_resolveExpirationTime() throws Exception {
+
+
+        @Test
+        public void testWithIntermediate_resolveExpirationTime() throws Exception {
 		
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date nearestExp = DateUtils.fromSecondsSinceEpoch(nowTS + 10);
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
 		// Override exp
-		intClaimsAboutLeaf = new EntityStatementClaimsSet(
+		intClaimsAboutLeaf = new SubordinateStatementClaimsSet(
 			new JWTClaimsSet.Builder(intClaimsAboutLeaf.toJWTClaimsSet())
 				.expirationTime(nearestExp)
 				.build());
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(nearestExp, trustChain.resolveExpirationTime());
 	}
-	
-	
-	public void testConstructor_nullLeaf() throws JOSEException {
+
+
+        @Test(expected = NullPointerException.class)
+        public void testConstructor_nullLeaf() throws JOSEException {
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
-		
-		try {
-			new TrustChain(null, subordinateStatements);
-			fail();
-		} catch (NullPointerException e) {
-			assertNotNull(e.getMessage());
-		}
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+
+		// Throws NPE
+		new TrustChain(null, subordinateStatements);
 	}
-	
-	
-	public void testConstructor_nullSuperiors() throws JOSEException {
+
+
+        @Test
+        public void testConstructor_nullSuperiors() throws JOSEException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
 		try {
 			new TrustChain(leafEC, null);
@@ -560,36 +600,38 @@ public class TrustChainTest extends TestCase {
 			assertEquals("There must be at least one subordinate statement", e.getMessage());
 		}
 	}
-	
-	
-	public void testConstructor_emptySuperiors() throws JOSEException {
+
+
+        @Test
+        public void testConstructor_emptySuperiors() throws JOSEException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
 		try {
-			new TrustChain(leafEC, Collections.<EntityStatement>emptyList());
+			new TrustChain(leafEC, Collections.<SubordinateStatement>emptyList());
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("There must be at least one subordinate statement", e.getMessage());
 		}
 	}
-	
-	
-	public void testConstructor_brokenSubIssChain() throws Exception {
+
+
+        @Test
+        public void testConstructor_brokenSubIssChain() throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
 		
 		// Replace sub with another
-		anchorClaimsAboutLeaf = new EntityStatementClaimsSet(
+		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(
 			new JWTClaimsSet.Builder(anchorClaimsAboutLeaf.toJWTClaimsSet())
 				.subject("https://invalid-subject.example.com")
 				.build());
 		
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		
 		try {
 			new TrustChain(leafEC, subordinateStatements);
@@ -598,16 +640,17 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Broken subject - issuer chain", e.getMessage());
 		}
 	}
-	
-	
-	public void testConstructor_illegalTrustAnchorConfig() throws Exception {
+
+
+        @Test
+        public void testConstructor_illegalTrustAnchorConfig() throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		
 		try {
 			new TrustChain(leafEC, subordinateStatements, leafEC); // leaf instead of anchor
@@ -616,39 +659,22 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Broken subject - issuer chain", e.getMessage());
 		}
 	}
-	
-	
-	public void testConstructor_illegalTrustAnchorConfig_noSelfStatement() throws Exception {
-		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
-		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
-		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
-		
-		try {
-			new TrustChain(leafEC, subordinateStatements, anchorStmtAboutLeaf); // statement instead of anchor
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchor entity statement must be an entity configuration", e.getMessage());
-		}
-	}
 
 
-	public void testConstructor_withIntermediate_violatedMaxPathLength() throws Exception {
+        @Test
+        public void testConstructor_withIntermediate_violatedMaxPathLength() throws Exception {
 
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
 		Constraints constraints = new Constraints(0);
 		anchorClaimsAboutInt.setConstraints(constraints);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 
-		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 
 		try {
 			new TrustChain(leafEC, subordinateStatements);
@@ -659,20 +685,21 @@ public class TrustChainTest extends TestCase {
 	}
 
 
-	public void testConstructor_withIntermediate_violatedEntityTypeConstraint() throws Exception {
+        @Test
+        public void testConstructor_withIntermediate_violatedEntityTypeConstraint() throws Exception {
 
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(new Issuer(OP_ID), new Subject(OP_ID), true), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
 		AllowedEntityTypes entityTypeConstraint = new AllowedEntityTypes(Collections.singleton(EntityType.OAUTH_RESOURCE));
 		Constraints constraints = new Constraints(-1, null, entityTypeConstraint);
 		anchorClaimsAboutInt.setConstraints(constraints);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 
-		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 
 		try {
 			new TrustChain(leafEC, subordinateStatements);
@@ -681,9 +708,10 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Violated allowed_entity_types constraint", e.getMessage());
 		}
 	}
-	
-	
-	public void testVerifySignature_invalidLeafSignature()
+
+
+        @Test
+        public void testVerifySignature_invalidLeafSignature()
 		throws Exception {
 		
 		EntityStatementClaimsSet leafClaims = createClaimsSetForOP();
@@ -698,12 +726,12 @@ public class TrustChainTest extends TestCase {
 			leafClaims.toJWTClaimsSet());
 		leafJWT.sign(new RSASSASigner(invalidKey));
 		
-		EntityStatement leafEC = EntityStatement.parse(leafJWT);
+		EntityConfiguration leafEC = EntityConfiguration.parse(leafJWT);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		try {
@@ -713,14 +741,15 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Invalid subject entity configuration: JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
-	public void testVerifySignature_invalidAnchorSignature()
+
+
+        @Test
+        public void testVerifySignature_invalidAnchorSignature()
 		throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
 		
 		RSAKey invalidKey = new RSAKeyGenerator(2048).keyID(ANCHOR_RSA_JWK.getKeyID()).generate();
 		
@@ -732,9 +761,9 @@ public class TrustChainTest extends TestCase {
 			anchorClaimsAboutLeaf.toJWTClaimsSet());
 		anchorJWT.sign(new RSASSASigner(invalidKey));
 		
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.parse(anchorJWT);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.parse(anchorJWT);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		try {
@@ -744,15 +773,16 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Invalid entity statement from https://federation.example.com: JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
-	public void testVerifySignature_invalidAnchorConfigSignature()
+
+
+        @Test
+        public void testVerifySignature_invalidAnchorConfigSignature()
 		throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
 		EntityStatementClaimsSet anchorClaims = createClaimsSetForAnchor();
 		RSAKey invalidKey = new RSAKeyGenerator(2048).keyID(ANCHOR_RSA_JWK.getKeyID()).generate();
@@ -763,9 +793,9 @@ public class TrustChainTest extends TestCase {
 				.build(),
 			anchorClaims.toJWTClaimsSet());
 		anchorJWT.sign(new RSASSASigner(invalidKey));
-		EntityStatement anchorEC = EntityStatement.parse(anchorJWT);
+		EntityConfiguration anchorEC = EntityConfiguration.parse(anchorJWT);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
 		
@@ -776,29 +806,29 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Invalid trust anchor entity configuration: JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
-	public void testVerifySignature_anchorKeyNotFoundInItsConfig()
+
+
+        @Test
+        public void testVerifySignature_anchorKeyNotFoundInItsConfig()
 		throws Exception {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
 		RSAKey newAnchorKey = new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate();
-		EntityStatementClaimsSet anchorClaims = createClaimsSetForAnchor();
-		anchorClaims = new EntityStatementClaimsSet(
-			anchorClaims.getIssuer(),
+		EntityConfigurationClaimsSet anchorClaims = createClaimsSetForAnchor();
+		anchorClaims = new EntityConfigurationClaimsSet(
 			anchorClaims.getSubject(),
 			anchorClaims.getIssueTime(),
 			anchorClaims.getExpirationTime(),
-			new JWKSet(newAnchorKey)
+			new JWKSet(newAnchorKey).toPublicJWKSet()
 		);
-		anchorClaims.setFederationEntityMetadata(ANCHOR_METADATA);
-		EntityStatement anchorEC = EntityStatement.sign(anchorClaims, newAnchorKey);
+		anchorClaims.setMetadata(EntityType.FEDERATION_ENTITY, ANCHOR_METADATA.toJSONObject());
+		EntityConfiguration anchorEC = EntityConfiguration.sign(anchorClaims, newAnchorKey);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
 		
@@ -812,11 +842,12 @@ public class TrustChainTest extends TestCase {
 	
 	
 	// Anchor -> OP
-	public void testMinimal_signingJWKNotRegisteredWithAnchor() throws JOSEException, ParseException {
+        @Test
+        public void testMinimal_signingJWKNotRegisteredWithAnchor() throws JOSEException, ParseException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
 		// Replace the signing JWK with some other key
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder(anchorClaimsAboutLeaf.toJWTClaimsSet())
 			.claim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, new JWKSet(new RSAKeyGenerator(2048)
@@ -824,11 +855,11 @@ public class TrustChainTest extends TestCase {
 				.keyUse(KeyUse.SIGNATURE)
 				.generate()).toJSONObject())
 			.build();
-		anchorClaimsAboutLeaf = new EntityStatementClaimsSet(jwtClaimsSet);
+		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(jwtClaimsSet);
 		
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -840,20 +871,19 @@ public class TrustChainTest extends TestCase {
 			trustChain.verifySignatures(ANCHOR_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
-			assertEquals(
-				"Signing JWK with thumbprint " + OP_RSA_JWK.computeThumbprint() + " not found in subordinate statement issued by https://federation.example.com",
-				e.getMessage());
+			assertEquals("Signing JWK with thumbprint " + OP_RSA_JWK.computeThumbprint() + " not found in subordinate statement issued by https://federation.example.com", e.getMessage());
 		}
 	}
-	
-	
-	public void testResolveMetadataPolicy_simple() throws JOSEException, BadJOSEException, PolicyViolationException {
+
+
+        @Test
+        public void testResolveMetadataPolicy_simple() throws JOSEException, BadJOSEException, PolicyViolationException {
 		
 		// Leaf OP self
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
 		// Anchor about OP
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
 		
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("ES256"));
@@ -898,10 +928,10 @@ public class TrustChainTest extends TestCase {
 		//    }
 		//  },
 		
-		anchorClaimsAboutLeaf.setMetadataPolicyJSONObject(metadataPolicyJSONObject);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		anchorClaimsAboutLeaf.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
+		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -918,15 +948,16 @@ public class TrustChainTest extends TestCase {
 		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_CLIENT).toJSONObject().isEmpty());
 		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_RESOURCE).toJSONObject().isEmpty());
 	}
-	
-	
-	public void testResolveMetadataPolicy_withIntermediate() throws JOSEException, BadJOSEException, PolicyViolationException, ParseException {
+
+
+        @Test
+        public void testResolveMetadataPolicy_withIntermediate() throws JOSEException, BadJOSEException, PolicyViolationException, ParseException {
 		
 		// Leaf OP about self
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
 		// Intermediate about OP
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("ES256"));
@@ -972,11 +1003,11 @@ public class TrustChainTest extends TestCase {
 		//    }
 		//  },
 		
-		intClaimsAboutLeaf.setMetadataPolicyJSONObject(metadataPolicyJSONObject);
+		intClaimsAboutLeaf.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
 		
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
 		
 		AddOperator add = new AddOperator();
 		add.configure(Collections.singletonList("support@federation.example.com"));
@@ -994,11 +1025,11 @@ public class TrustChainTest extends TestCase {
 		//  }
 		//}
 		
-		anchorClaimsAboutInt.setMetadataPolicyJSONObject(metadataPolicyJSONObject);
+		anchorClaimsAboutInt.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
 		
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
-		List<EntityStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -1032,9 +1063,10 @@ public class TrustChainTest extends TestCase {
 		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_CLIENT).toJSONObject().isEmpty());
 		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_RESOURCE).toJSONObject().isEmpty());
 	}
-	
-	
-	public void testParseJWTs_null() throws ParseException {
+
+
+        @Test
+        public void testParseJWTs_null() throws ParseException {
 		
 		try {
 			TrustChain.parse(null);
@@ -1043,9 +1075,10 @@ public class TrustChainTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
-	public void testParseSerializedJWTs_null() throws ParseException {
+
+
+        @Test
+        public void testParseSerializedJWTs_null() throws ParseException {
 		
 		try {
 			TrustChain.parseSerialized(null);
@@ -1054,32 +1087,35 @@ public class TrustChainTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
-	public void testParseJWTs_empty() {
+
+
+        @Test
+        public void testParseJWTs_empty() {
 		try {
 			TrustChain.parse(Collections.<SignedJWT>emptyList());
 			fail();
 		} catch (ParseException e) {
-			assertEquals("There must be at least 2 statement JWTs", e.getMessage());
+			assertEquals("Illegal trust chain: There must be at least 2 statement JWTs", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseJWTs_entityConfigOnly() throws JOSEException {
+
+
+        @Test
+        public void testParseJWTs_entityConfigOnly() throws JOSEException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
 		try {
 			TrustChain.parse(Collections.singletonList(leafEC.getSignedJWT()));
 			fail();
 		} catch (ParseException e) {
-			assertEquals("There must be at least 2 statement JWTs", e.getMessage());
+			assertEquals("Illegal trust chain: There must be at least 2 statement JWTs", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseSerializedJWTs_illegalJWTs() {
+
+
+        @Test
+        public void testParseSerializedJWTs_illegalJWTs() {
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList("abc.def.ghi", "111.222.333"));
@@ -1088,17 +1124,18 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Invalid JWT in trust chain: Invalid JWS header: Invalid JSON object", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() throws JOSEException {
+
+
+        @Test
+        public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() throws JOSEException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList(
@@ -1107,20 +1144,21 @@ public class TrustChainTest extends TestCase {
 				leafEC.getSignedJWT().serialize()));
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Illegal trust chain: The subject entity statement must be an entity configuration", e.getMessage());
+			assertEquals("Illegal trust chain: Illegal entity configuration: Entity configuration iss must be equal to sub", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() throws JOSEException {
+
+
+        @Test
+        public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() throws JOSEException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(INTERMEDIATE_ID), new Subject("https://xxx.exmaple.com"), false);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(INTERMEDIATE_ID), new Subject("https://xxx.exmaple.com"), false);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList(
@@ -1132,17 +1170,18 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() throws JOSEException {
+
+
+        @Test
+        public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() throws JOSEException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList(
@@ -1156,17 +1195,18 @@ public class TrustChainTest extends TestCase {
 			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseJWTs_ignoreNullsInList() throws JOSEException, ParseException, BadJOSEException {
+
+
+        @Test
+        public void testParseJWTs_ignoreNullsInList() throws JOSEException, ParseException, BadJOSEException {
 		
-		EntityStatement leafEC = EntityStatement.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
-		EntityStatementClaimsSet intClaimsAboutLeaf = createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		EntityStatement intStmtAboutLeaf = EntityStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 		
-		EntityStatementClaimsSet anchorClaimsAboutInt = createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		EntityStatement anchorStmtAboutInt = EntityStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
 		
 		TrustChain trustChain = TrustChain.parseSerialized(Arrays.asList(
 			leafEC.getSignedJWT().serialize(),

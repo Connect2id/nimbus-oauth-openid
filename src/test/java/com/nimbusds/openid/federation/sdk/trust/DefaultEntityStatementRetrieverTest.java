@@ -29,13 +29,10 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
-import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
+import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
+import com.nimbusds.openid.federation.sdk.entities.*;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
 import org.junit.After;
@@ -106,24 +103,15 @@ public class DefaultEntityStatementRetrieverTest {
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
 		
 		Subject subject = new Subject(opIssuer.getValue());
-		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://some-org.example.com"));
-		
-		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
-			issuer,
-			subject,
-			iat,
-			exp,
-			OP_JWK_SET);
-		stmt.setAuthorityHints(authorityHints);
-		
-		FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
-		federationEntityMetadata.setFetchEndpointURI(URI.create(opIssuer + "/federation"));
-		federationEntityMetadata.setOrganizationName("Federated OpenID Provider");
-		stmt.setFederationEntityMetadata(federationEntityMetadata);
-		
-		stmt.setOPMetadata(createOPMetadata(opIssuer));
-		
-		return stmt;
+
+		if (subject.getValue().equals(issuer.getValue())) {
+			EntityConfigurationClaimsSet ecClaims = new EntityConfigurationClaimsSet(new EntityID(opIssuer.getValue()), iat, exp, OP_JWK_SET);
+			ecClaims.setAuthorityHints(Collections.singletonList(new EntityID("https://some-org.example.com")));
+			ecClaims.setMetadata(EntityType.OPENID_PROVIDER, createOPMetadata(opIssuer).toJSONObject());
+			return ecClaims;
+		}
+
+		return new SubordinateStatementClaimsSet(issuer, subject, iat, exp, OP_JWK_SET);
 	}
 	
 	
@@ -149,13 +137,13 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchSelfIssuedEntityStatement_noPathInIssuer()
+	public void testFetchEntityConfiguration_noPathInIssuer()
 		throws Exception {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port());
 		
-		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, issuer);
-		EntityStatement entityStatement = EntityStatement.sign(claimsSet, OP_JWK);
+		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
@@ -167,9 +155,9 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
-		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 		
-		out.verifySignatureOfEntityConfiguration();
+		out.verifySignature();
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 		
@@ -178,13 +166,13 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSelfIssuedEntityStatement_withCustomHTTPClient()
+	public void testFetchEntityConfiguration_withCustomHTTPClient()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
 
-		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, issuer);
-		EntityStatement entityStatement = EntityStatement.sign(claimsSet, OP_JWK);
+		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
 
 		onRequest()
 			.havingMethodEqualTo("GET")
@@ -196,9 +184,9 @@ public class DefaultEntityStatementRetrieverTest {
 
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever(new ApacheHTTPClient());
 
-		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 
-		out.verifySignatureOfEntityConfiguration();
+		out.verifySignature();
 
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 
@@ -207,7 +195,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSelfIssuedEntityStatement_withCustomHTTPClient_rejectNull() {
+	public void testFetchEntityConfiguration_withCustomHTTPClient_rejectNull() {
 
 		try {
 			new DefaultEntityStatementRetriever(null);
@@ -219,13 +207,13 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchSelfIssuedEntityStatement_wellKnownPostFix()
+	public void testFetchEntityConfiguration_wellKnownPostFix()
 		throws Exception {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
 		
-		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, issuer);
-		EntityStatement entityStatement = EntityStatement.sign(claimsSet, OP_JWK);
+		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
@@ -237,9 +225,9 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
-		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 		
-		out.verifySignatureOfEntityConfiguration();
+		out.verifySignature();
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 		
@@ -248,13 +236,13 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchSelfIssuedEntityStatement_wellKnownInFix()
+	public void testFetchEntityConfiguration_wellKnownInFix()
 		throws Exception {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
 		
-		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, issuer);
-		EntityStatement entityStatement = EntityStatement.sign(claimsSet, OP_JWK);
+		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
@@ -266,9 +254,9 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
-		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 		
-		out.verifySignatureOfEntityConfiguration();
+		out.verifySignature();
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 		
@@ -283,7 +271,7 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchSelfIssuedEntityStatement_error_404_noPathInEntityID() {
+	public void testFetchEntityConfiguration_error_404_noPathInEntityID() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port());
 		
@@ -323,7 +311,7 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchSelfIssuedEntityStatement_error_404_pathInEntityID() {
+	public void testFetchEntityConfiguration_error_404_pathInEntityID() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/rp");
 		
@@ -390,14 +378,14 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchEntityStatementFromIntermediateAboutOP()
+	public void testFetchSubordinateStatementFromIntermediateAboutOP()
 		throws Exception {
 		
 		final Issuer issuer = new Issuer("http://localhost:" + port());
 		
 		final Issuer opIssuer = new Issuer("https://op.c2id.com");
-		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, opIssuer);
-		EntityStatement intermediateStatementAboutOP = EntityStatement.sign(claimsSet, INTERMEDIATE_JWK);
+		SubordinateStatementClaimsSet claimsSet = (SubordinateStatementClaimsSet) createOPStatementClaimsSet(issuer, opIssuer);
+		SubordinateStatement intermediateStatementAboutOP = SubordinateStatement.sign(claimsSet, INTERMEDIATE_JWK);
 		
 		onRequest()
 			.havingMethodEqualTo("GET")
@@ -406,10 +394,7 @@ public class DefaultEntityStatementRetrieverTest {
 				@Override
 				public boolean matches(Object o) {
 					Map<String,List<String>> params = URLUtils.parseParameters(o.toString());
-					return
-						params.get("iss").equals(Collections.singletonList(issuer.getValue()))
-							&&
-						params.get("sub").equals(Collections.singletonList(opIssuer.getValue()));
+					return params.get("sub").equals(Collections.singletonList(opIssuer.getValue()));
 				}
 				@Override
 				public void describeTo(Description description) {}
@@ -421,7 +406,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
-		EntityStatement out = retriever.fetchEntityStatement(URI.create(issuer + "/federation"), new EntityID(issuer.getValue()), new EntityID(opIssuer.getValue()));
+		SubordinateStatement out = retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
 		
 		out.verifySignature(INTERMEDIATE_JWK_SET);
 		
@@ -431,16 +416,15 @@ public class DefaultEntityStatementRetrieverTest {
 
 		assertTrue(fetchedURI.toString().startsWith("http://localhost:" + port() + "/federation?"));
 		Map<String,List<String>> queryParams = URLUtils.parseParameters(fetchedURI.getQuery());
-		assertEquals(Collections.singletonList(issuer.getValue()), queryParams.get("iss"));
 		assertEquals(Collections.singletonList(opIssuer.getValue()), queryParams.get("sub"));
-		assertEquals(2, queryParams.size());
+		assertEquals(1, queryParams.size());
 		
 		assertEquals(1, retriever.getRecordedRequests().size());
 	}
 	
 	
 	@Test
-	public void testFetchEntityStatement_error_invalidSubject() {
+	public void testFetchSubordinateStatement_error_invalidSubject() {
 		
 		final Issuer issuer = new Issuer("http://localhost:" + port());
 		final Issuer opIssuer = new Issuer("https://op.c2id.com");
@@ -452,10 +436,7 @@ public class DefaultEntityStatementRetrieverTest {
 				@Override
 				public boolean matches(Object o) {
 					Map<String,List<String>> params = URLUtils.parseParameters(o.toString());
-					return
-						params.get("iss").equals(Collections.singletonList(issuer.getValue()))
-							&&
-						params.get("sub").equals(Collections.singletonList(opIssuer.getValue()));
+					return params.get("sub").equals(Collections.singletonList(opIssuer.getValue()));
 				}
 				@Override
 				public void describeTo(Description description) {}
@@ -468,10 +449,10 @@ public class DefaultEntityStatementRetrieverTest {
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
 		try {
-			retriever.fetchEntityStatement(URI.create(issuer + "/federation"), new EntityID(issuer.getValue()), new EntityID(opIssuer.getValue()));
+			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (ResolveException e) {
-			assertEquals("Entity statement error response from " + issuer + " at " + issuer + "/federation: 400 invalid_subject", e.getMessage());
+			assertEquals("Subordinate statement error response from " + issuer + "/federation: 400 invalid_subject", e.getMessage());
 			assertEquals("invalid_subject", e.getErrorObject().getCode());
 			assertEquals("Invalid subject", e.getErrorObject().getDescription());
 			assertEquals(400, e.getErrorObject().getHTTPStatusCode());

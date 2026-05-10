@@ -18,16 +18,14 @@
 package com.nimbusds.openid.federation.sdk.registration;
 
 
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.proc.BadJOSEException;
-import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.federation.sdk.entities.CommonFederationStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
+import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
@@ -35,16 +33,28 @@ import java.util.Objects;
 
 
 /**
- * Explicit client registration statement.
+ * Explicit OpenID relying party / OAuth 2.0 client registration statement.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0m, section 12.2.3.
  * </ul>
  */
 @Immutable
-public final class ExplicitClientRegistration extends CommonFederationStatement {
+public final class ExplicitClientRegistrationStatement extends OpenIDFederationJWT {
+
+
+	/**
+	 * The JOSE object type ({@code explicit-registration-response+jwt}).
+	 */
+	public static final JOSEObjectType JOSE_OBJECT_TYPE = new JOSEObjectType("explicit-registration-response+jwt");
+
+
+	/**
+	 * The content type ({@code application/explicit-registration-response+jwt}).
+	 */
+	public static final ContentType CONTENT_TYPE = new ContentType("application", JOSE_OBJECT_TYPE.getType());
 
 
 	/**
@@ -55,27 +65,15 @@ public final class ExplicitClientRegistration extends CommonFederationStatement 
 	 * @param claimsSet The explicit client registration claims set. Must
 	 *                  not be {@code null}.
 	 */
-	private ExplicitClientRegistration(final SignedJWT jwt,
-                                           final ExplicitClientRegistrationClaimsSet claimsSet) {
+	private ExplicitClientRegistrationStatement(final SignedJWT jwt,
+	                                            final ExplicitClientRegistrationClaimsSet claimsSet) {
 		super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
 	}
 
 
 	@Override
-	public EntityStatementClaimsSet getClaimsSet() {
-		return (EntityStatementClaimsSet) super.getClaimsSet();
-	}
-
-
-	@Override
-	public Base64URL verifySignature(JWKSet jwkSet)
-		throws BadJOSEException, JOSEException {
-
-		return JWTUtils.verifySignature(
-			getSignedJWT(),
-			JOSE_OBJECT_TYPE,
-			new ExplicitClientRegistrationClaimsSet.Verifier(),
-			jwkSet);
+	public ExplicitClientRegistrationClaimsSet getClaimsSet() {
+		return (ExplicitClientRegistrationClaimsSet) super.getClaimsSet();
 	}
 
 
@@ -84,15 +82,15 @@ public final class ExplicitClientRegistration extends CommonFederationStatement 
 	 *
 	 * @param claimsSet  The explicit client registration claims set. Must
 	 *                   not be {@code null}.
-	 * @param signingJWK The private signing JWK. Must be contained in the
-	 *                   entity JWK set and not {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   Must not be {@code null}.
 	 *
 	 * @return The signed explicit client registration statement.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
-	public static ExplicitClientRegistration sign(final ExplicitClientRegistrationClaimsSet claimsSet,
-                                                      final JWK signingJWK)
+	public static ExplicitClientRegistrationStatement sign(final ExplicitClientRegistrationClaimsSet claimsSet,
+	                                                       final JWK signingJWK)
 		throws JOSEException {
 		
 		return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
@@ -104,25 +102,24 @@ public final class ExplicitClientRegistration extends CommonFederationStatement 
 	 *
 	 * @param claimsSet  The explicit client registration claims set. Must
 	 *                   not be {@code null}.
-	 * @param signingJWK The private signing JWK. Must be contained in the
-	 *                   entity JWK set and not {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   Must not be {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
 	 *                   JWK and not {@code null}.
 	 *
 	 * @return The signed explicit client registration statement.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
-	public static ExplicitClientRegistration sign(final ExplicitClientRegistrationClaimsSet claimsSet,
-                                                      final JWK signingJWK,
-                                                      final JWSAlgorithm jwsAlg)
+	public static ExplicitClientRegistrationStatement sign(final ExplicitClientRegistrationClaimsSet claimsSet,
+	                                                       final JWK signingJWK,
+	                                                       final JWSAlgorithm jwsAlg)
 		throws JOSEException {
 		
 		try {
-			return new ExplicitClientRegistration(
+			return new ExplicitClientRegistrationStatement(
 				JWTUtils.sign(
 					signingJWK,
-					true,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),
@@ -143,10 +140,19 @@ public final class ExplicitClientRegistration extends CommonFederationStatement 
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ExplicitClientRegistration parse(final SignedJWT jwt)
+	public static ExplicitClientRegistrationStatement parse(final SignedJWT jwt)
 		throws ParseException {
-		
-		return new ExplicitClientRegistration(jwt, new ExplicitClientRegistrationClaimsSet(JWTUtils.parseSignedJWTClaimsSet(jwt)));
+
+		try {
+			return new ExplicitClientRegistrationStatement(
+				jwt,
+				new ExplicitClientRegistrationClaimsSet(
+					JWTUtils.parseSignedJWTClaimsSet(jwt)
+				)
+			);
+		} catch (ParseException e) {
+			throw new ParseException("Invalid explicit client registration statement: " + e.getMessage(), e);
+		}
 	}
 	
 	
@@ -160,7 +166,7 @@ public final class ExplicitClientRegistration extends CommonFederationStatement 
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ExplicitClientRegistration parse(final String jwtString)
+	public static ExplicitClientRegistrationStatement parse(final String jwtString)
 		throws ParseException {
 		
 		try {

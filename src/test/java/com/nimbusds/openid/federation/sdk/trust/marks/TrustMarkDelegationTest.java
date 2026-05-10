@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -26,14 +26,10 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkDelegation;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkDelegationClaimsSet;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -44,7 +40,7 @@ public class TrustMarkDelegationTest extends TestCase {
 
         private static final Issuer ISS = new Issuer("https://registry.example.com/companies");
         private static final Subject SUB = new Subject("https://tm-issuer.example.com");
-        private static final Identifier ID = new Identifier("https://tm-issuer.example.com/registered-company");
+        private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("https://tm-issuer.example.com/registered-company");
         private static final Date NOW = DateUtils.nowWithSecondsPrecision();
         private static final Date IAT = NOW;
         private static final Date EXP = new Date(NOW.getTime() + 3_600_1000);
@@ -56,6 +52,7 @@ public class TrustMarkDelegationTest extends TestCase {
                 try {
                         RSA_JWK = new RSAKeyGenerator(2048)
                                 .keyUse(KeyUse.SIGNATURE)
+                                .keyIDFromThumbprint(true)
                                 .generate();
                         JWK_SET = new JWKSet(RSA_JWK);
                 } catch (JOSEException e) {
@@ -73,8 +70,7 @@ public class TrustMarkDelegationTest extends TestCase {
 
         public void testLifeCycle() throws Exception {
 
-                TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, ID, IAT);
-                claimsSet.setExpirationTime(EXP);
+                TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 claimsSet.setReference(REF);
 
                 TrustMarkDelegation delegation = TrustMarkDelegation.sign(
@@ -85,7 +81,8 @@ public class TrustMarkDelegationTest extends TestCase {
 
                 assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
                 assertEquals(TrustMarkDelegation.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
-                assertEquals(2, jwt.getHeader().toJSONObject().size());
+                assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
+                assertEquals(3, jwt.getHeader().toJSONObject().size());
 
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 
@@ -99,8 +96,7 @@ public class TrustMarkDelegationTest extends TestCase {
 
         public void testLifeCycle_PS256() throws Exception {
 
-                TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, ID, IAT);
-                claimsSet.setExpirationTime(EXP);
+                TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 claimsSet.setReference(REF);
 
                 TrustMarkDelegation delegation = TrustMarkDelegation.sign(
@@ -112,7 +108,8 @@ public class TrustMarkDelegationTest extends TestCase {
 
                 assertEquals(JWSAlgorithm.PS256, jwt.getHeader().getAlgorithm());
                 assertEquals(TrustMarkDelegation.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
-                assertEquals(2, jwt.getHeader().toJSONObject().size());
+                assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
+                assertEquals(3, jwt.getHeader().toJSONObject().size());
 
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 
@@ -135,32 +132,9 @@ public class TrustMarkDelegationTest extends TestCase {
         }
 
 
-        public void testVerify_expired() throws Exception {
-
-                TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, ID, IAT);
-                claimsSet.setExpirationTime(new Date(NOW.getTime() - 61_000));
-
-                TrustMarkDelegation delegation = TrustMarkDelegation.sign(
-                        claimsSet,
-                        RSA_JWK,
-                        JWSAlgorithm.PS256);
-
-                SignedJWT jwt = delegation.getSignedJWT();
-
-                delegation = TrustMarkDelegation.parse(jwt.serialize());
-
-                try {
-                        delegation.verifySignature(JWK_SET);
-                        fail();
-                } catch (BadJWTException e) {
-                        assertEquals("Expired JWT", e.getMessage());
-                }
-        }
-
-
         public void testVerify_invalidSignature() throws Exception {
 
-                TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, ID, IAT);
+                TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 
                 TrustMarkDelegation delegation = TrustMarkDelegation.sign(
                         claimsSet,

@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -20,6 +20,7 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import com.nimbusds.openid.federation.sdk.entities.ResolveStatement;
 import net.jcip.annotations.Immutable;
 
 import java.util.Objects;
@@ -31,7 +32,7 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
 @Immutable
@@ -56,8 +57,8 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	
 	
 	/**
-	 * Returns the resolve statement. No signature or expiration validation
-	 * is performed.
+	 * Returns the resolve statement. Signature or expiration validation
+	 * is not performed.
 	 *
 	 * @return The resolve statement.
 	 */
@@ -95,6 +96,8 @@ public class ResolveSuccessResponse extends ResolveResponse {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(ResolveStatement.CONTENT_TYPE);
-		return new ResolveSuccessResponse(ResolveStatement.parse(httpResponse.getBody()));
+		return new ResolveSuccessResponse(
+			ResolveStatement.parse(httpResponse.getBodyAsSignedJWT())
+		);
 	}
 }

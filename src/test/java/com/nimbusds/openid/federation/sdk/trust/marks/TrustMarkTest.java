@@ -26,15 +26,10 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkEntry;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkID;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -43,9 +38,10 @@ import java.util.Date;
 
 public class TrustMarkTest extends TestCase {
 
+
         private static final Issuer ISS = new Issuer("https://tm-issuer.example.com");
         private static final Subject SUB = new Subject("https://tm-holder.example.com");
-        private static final TrustMarkID ID = new TrustMarkID("https://tm-issuer.example.com/spec-xyz-compliant");
+        private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("https://tm-issuer.example.com/spec-xyz-compliant");
         private static final Date NOW = DateUtils.nowWithSecondsPrecision();
         private static final URI LOGO_URI = URI.create("https://tm-issuer.example.com/spec-xyz-compliant.png");
         private static final Date IAT = NOW;
@@ -74,18 +70,17 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testLifeCycle() throws Exception {
+        public void testLifeCycle_expiring() throws Exception {
 
-                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, ID, IAT);
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 claimsSet.setLogoURI(LOGO_URI);
-                claimsSet.setExpirationTime(EXP);
                 claimsSet.setReference(REF);
 
                 TrustMark trustMark = TrustMark.sign(
                         claimsSet,
                         RSA_JWK);
 
-                assertEquals(ID, trustMark.getID());
+                assertEquals(TRUST_MARK_TYPE, trustMark.getClaimsSet().getType());
 
                 SignedJWT jwt = trustMark.getSignedJWT();
 
@@ -97,28 +92,28 @@ public class TrustMarkTest extends TestCase {
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 
                 trustMark = TrustMark.parse(jwt.serialize());
-                assertEquals(ID, trustMark.getID());
+                assertEquals(TRUST_MARK_TYPE, trustMark.getClaimsSet().getType());
                 assertEquals(claimsSet.toJWTClaimsSet(), trustMark.getClaimsSet().toJWTClaimsSet());
                 assertEquals(jwt.serialize(), trustMark.getSignedJWT().serialize());
 
                 trustMark.verifySignature(JWK_SET);
 
                 TrustMarkEntry entry = trustMark.toEntry();
-                assertEquals(ID, entry.getID());
+                assertEquals(TRUST_MARK_TYPE, entry.getType());
                 assertEquals(trustMark, entry.getTrustMark());
         }
 
 
-        public void testLifeCycle_PS256() throws Exception {
+        public void testLifeCycle_nonExpiring_PS256() throws Exception {
 
-                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, ID, IAT);
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 
                 TrustMark trustMark = TrustMark.sign(
                         claimsSet,
                         RSA_JWK,
                         JWSAlgorithm.PS256);
 
-                assertEquals(ID, trustMark.getID());
+                assertEquals(TRUST_MARK_TYPE, trustMark.getClaimsSet().getType());
 
                 SignedJWT jwt = trustMark.getSignedJWT();
 
@@ -130,21 +125,21 @@ public class TrustMarkTest extends TestCase {
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 
                 trustMark = TrustMark.parse(jwt.serialize());
-                assertEquals(ID, trustMark.getID());
+                assertEquals(TRUST_MARK_TYPE, trustMark.getClaimsSet().getType());
                 assertEquals(claimsSet.toJWTClaimsSet(), trustMark.getClaimsSet().toJWTClaimsSet());
                 assertEquals(jwt.serialize(), trustMark.getSignedJWT().serialize());
 
                 trustMark.verifySignature(JWK_SET);
 
                 TrustMarkEntry entry = trustMark.toEntry();
-                assertEquals(ID, entry.getID());
+                assertEquals(TRUST_MARK_TYPE, entry.getType());
                 assertEquals(trustMark, entry.getTrustMark());
         }
 
 
         public void testSign_requireKeyID() {
 
-                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, ID, IAT);
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 
                 RSAKey keyWithoutID = new RSAKey.Builder(RSA_JWK)
                         .keyID(null)
@@ -154,7 +149,7 @@ public class TrustMarkTest extends TestCase {
                         TrustMark.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
                         fail();
                 } catch (JOSEException e) {
-                        assertEquals("The signing JWK must have a kid", e.getMessage());
+                        assertEquals("The signing JWK must include a kid", e.getMessage());
                 }
         }
 
@@ -170,32 +165,9 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testVerify_expired() throws Exception {
-
-                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, ID, IAT);
-                claimsSet.setExpirationTime(new Date(NOW.getTime() - 61_000));
-
-                TrustMark trustMark = TrustMark.sign(
-                        claimsSet,
-                        RSA_JWK,
-                        JWSAlgorithm.PS256);
-
-                SignedJWT jwt = trustMark.getSignedJWT();
-
-                trustMark = TrustMark.parse(jwt.serialize());
-
-                try {
-                        trustMark.verifySignature(JWK_SET);
-                        fail();
-                } catch (BadJWTException e) {
-                        assertEquals("Expired JWT", e.getMessage());
-                }
-        }
-
-
         public void testVerify_invalidSignature() throws Exception {
 
-                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, ID, IAT);
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 
                 TrustMark trustMark = TrustMark.sign(
                         claimsSet,

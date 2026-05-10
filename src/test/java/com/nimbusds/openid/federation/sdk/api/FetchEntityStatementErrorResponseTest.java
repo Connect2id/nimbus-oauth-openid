@@ -20,8 +20,6 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
-import com.nimbusds.openid.federation.sdk.api.FetchEntityStatementErrorResponse;
 import junit.framework.TestCase;
 
 
@@ -35,7 +33,7 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
 		
-		FetchEntityStatementErrorResponse response = new FetchEntityStatementErrorResponse(error);
+		FetchSubordinateStatementErrorResponse response = new FetchSubordinateStatementErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 		
@@ -44,7 +42,7 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 		
-		response = FetchEntityStatementErrorResponse.parse(httpResponse);
+		response = FetchSubordinateStatementErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
@@ -53,7 +51,7 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 	public void testRejectHTTPSuccess() {
 		
 		try {
-			FetchEntityStatementErrorResponse.parse(new HTTPResponse(200));
+			FetchSubordinateStatementErrorResponse.parse(new HTTPResponse(200));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
@@ -63,7 +61,7 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 	
 	public void testNoErrorObject() throws ParseException {
 		
-		FetchEntityStatementErrorResponse response = FetchEntityStatementErrorResponse.parse(new HTTPResponse(400));
+		FetchSubordinateStatementErrorResponse response = FetchSubordinateStatementErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
@@ -74,7 +72,7 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 	public void testRejectNullErrorObject() {
 		
 		try {
-			new FetchEntityStatementErrorResponse(null);
+			new FetchSubordinateStatementErrorResponse(null);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());

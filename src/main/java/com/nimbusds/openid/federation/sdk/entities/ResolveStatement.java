@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -15,7 +15,7 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.federation.sdk.api;
+package com.nimbusds.openid.federation.sdk.entities;
 
 
 import com.nimbusds.common.contenttype.ContentType;
@@ -23,12 +23,9 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.proc.BadJOSEException;
-import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.federation.sdk.entities.CommonFederationStatement;
+import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
@@ -41,11 +38,11 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
 @Immutable
-public final class ResolveStatement extends CommonFederationStatement {
+public final class ResolveStatement extends OpenIDFederationJWT {
 	
 	
 	/**
@@ -81,27 +78,17 @@ public final class ResolveStatement extends CommonFederationStatement {
 	}
 	
 	
-	@Override
-	public Base64URL verifySignature(final JWKSet jwkSet)
-		throws BadJOSEException, JOSEException {
-		
-		return JWTUtils.verifySignature(
-			getSignedJWT(),
-			JOSE_OBJECT_TYPE,
-			new ResolveStatementClaimsSet.Verifier(),
-			jwkSet);
-	}
-	
-	
 	/**
 	 * Signs the specified resolve statement claims set.
 	 *
-	 * @param claimsSet  The claims set. Must not be {@code null}.
-	 * @param signingJWK The private signing JWK. Must not be {@code null}.
+	 * @param claimsSet  The resolve statement claims set. Must not be
+	 *                   {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   Must not be {@code null}.
 	 *
 	 * @return The signed resolve statement.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
 	public static ResolveStatement sign(final ResolveStatementClaimsSet claimsSet,
 					    final JWK signingJWK)
@@ -114,7 +101,8 @@ public final class ResolveStatement extends CommonFederationStatement {
 	/**
 	 * Signs the specified resolve statement claims set.
 	 *
-	 * @param claimsSet  The claims set. Must not be {@code null}.
+	 * @param claimsSet  The resolve statement claims set. Must not be
+	 *                   {@code null}.
 	 * @param signingJWK The private signing JWK. Must contain a key ID and
 	 *                   not be {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
@@ -122,7 +110,7 @@ public final class ResolveStatement extends CommonFederationStatement {
 	 *
 	 * @return The signed resolve statement.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
 	public static ResolveStatement sign(final ResolveStatementClaimsSet claimsSet,
 					    final JWK signingJWK,
@@ -133,7 +121,6 @@ public final class ResolveStatement extends CommonFederationStatement {
 			return new ResolveStatement(
 				JWTUtils.sign(
 					signingJWK,
-					true,
 					jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),
@@ -147,35 +134,45 @@ public final class ResolveStatement extends CommonFederationStatement {
 	/**
 	 * Parses a resolve statement.
 	 *
-	 * @param signedStmt The resolve statement as a signed JWT. Must not be
+	 * @param jwt The resolve statement as a signed JWT. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The resolve statement.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveStatement parse(final SignedJWT signedStmt)
+	public static ResolveStatement parse(final SignedJWT jwt)
 		throws ParseException {
-		
-		return new ResolveStatement(signedStmt, new ResolveStatementClaimsSet(JWTUtils.parseSignedJWTClaimsSet(signedStmt)));
+
+		try {
+			JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
+			return new ResolveStatement(
+				jwt,
+				new ResolveStatementClaimsSet(
+					JWTUtils.parseSignedJWTClaimsSet(jwt)
+				)
+			);
+		} catch (ParseException e) {
+			throw new ParseException("Invalid resolve statement: " + e.getMessage(), e);
+		}
 	}
 	
 	
 	/**
 	 * Parses a resolve statement.
 	 *
-	 * @param signedStmtString The resolve statement as a signed JWT string.
-	 *                         Must not be {@code null}.
+	 * @param jwtString The resolve statement as a signed JWT string. Must
+	 *                  not be {@code null}.
 	 *
 	 * @return The resolve statement.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveStatement parse(final String signedStmtString)
+	public static ResolveStatement parse(final String jwtString)
 		throws ParseException {
 		
 		try {
-			return parse(SignedJWT.parse(signedStmtString));
+			return parse(SignedJWT.parse(jwtString));
 		} catch (java.text.ParseException e) {
 			throw new ParseException("Invalid resolve statement: " + e.getMessage(), e);
 		}

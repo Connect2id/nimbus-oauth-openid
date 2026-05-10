@@ -30,12 +30,12 @@ import java.util.*;
 
 
 /**
- * Federation entity metadata.
+ * OpenID Federation entity metadata.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 5.1.1.
  * </ul>
  */
 public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadata {

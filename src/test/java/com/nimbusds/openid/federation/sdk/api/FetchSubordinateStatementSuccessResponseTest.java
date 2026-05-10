@@ -27,27 +27,20 @@ import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
-import com.nimbusds.oauth2.sdk.GrantType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.api.FetchEntityStatementSuccessResponse;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
-import com.nimbusds.openid.connect.sdk.rp.ApplicationType;
-import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
 import junit.framework.TestCase;
 
-import java.net.URI;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashSet;
 
 
-public class FetchEntityStatementSuccessResponseTest extends TestCase {
+public class FetchSubordinateStatementSuccessResponseTest extends TestCase {
 	
 	
 	static final RSAKey RSA_KEY;
@@ -69,35 +62,24 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 	static final JWKSet JWK_SET = new JWKSet(RSA_KEY.toPublicJWK());
 	
 	
-	static EntityStatementClaimsSet createSampleEntityStatementClaimsSet() {
+	static SubordinateStatementClaimsSet createSampleSubordinateStatementClaimsSet() {
 		
 		long nowTs = DateUtils.toSecondsSinceEpoch(new Date());
 		
-		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(
-			new Issuer("https://openid.sunet.se"),
-			new Subject("https://openid.sunet.se"),
+		return new SubordinateStatementClaimsSet(
+			new Issuer("https://ta.example.com"),
+			new Subject("https://op.example.com"),
 			DateUtils.fromSecondsSinceEpoch(nowTs),
 			DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 			JWK_SET);
-		claimsSet.setAuthorityHints(Collections.singletonList(new EntityID("https://edugain.org/federation")));
-		
-		OIDCClientMetadata rpMetadata = new OIDCClientMetadata();
-		rpMetadata.setApplicationType(ApplicationType.WEB);
-		rpMetadata.setRedirectionURI(URI.create("https://openid.sunet.se/rp/callback"));
-		rpMetadata.setOrganizationName("SUNET");
-		rpMetadata.setLogoURI(URI.create("https://www.sunet.se/sunet/images/32x32.png"));
-		rpMetadata.setGrantTypes(new HashSet<>(Arrays.asList(GrantType.AUTHORIZATION_CODE, GrantType.IMPLICIT)));
-		rpMetadata.setJWKSetURI(URI.create("https://openid.sunet.se/rp/jwks.json"));
-		claimsSet.setRPMetadata(rpMetadata);
-		return claimsSet;
 	}
 	
 	
-	static EntityStatement createSignedEntityStatement() {
+	static SubordinateStatement createSignedSubordinateStatement() {
 		
 		try {
-			EntityStatementClaimsSet claimsSet = createSampleEntityStatementClaimsSet();
-			return EntityStatement.sign(claimsSet, RSA_KEY);
+			SubordinateStatementClaimsSet claimsSet = createSampleSubordinateStatementClaimsSet();
+			return SubordinateStatement.sign(claimsSet, RSA_KEY);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -106,29 +88,29 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 	
 	public void testLifeCycle() throws Exception {
 		
-		EntityStatement signedStmt = createSignedEntityStatement();
+		SubordinateStatement ss = createSignedSubordinateStatement();
 		
-		FetchEntityStatementSuccessResponse response = new FetchEntityStatementSuccessResponse(signedStmt);
-		assertEquals(signedStmt, response.getEntityStatement());
+		FetchSubordinateStatementSuccessResponse response = new FetchSubordinateStatementSuccessResponse(ss);
+		assertEquals(ss, response.getSubordinateStatement());
 		assertTrue(response.indicatesSuccess());
 		
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals(signedStmt.getSignedJWT().serialize(), httpResponse.getBody());
+		assertEquals(ss.getSignedJWT().serialize(), httpResponse.getBody());
 		
-		response = FetchEntityStatementSuccessResponse.parse(httpResponse);
-		assertEquals(signedStmt.getSignedJWT().serialize(), response.getEntityStatement().getSignedJWT().getParsedString());
+		response = FetchSubordinateStatementSuccessResponse.parse(httpResponse);
+		assertEquals(ss.getSignedJWT().serialize(), response.getSubordinateStatement().getSignedJWT().getParsedString());
 		assertTrue(response.indicatesSuccess());
 		
-		response.getEntityStatement().verifySignature(JWK_SET);
+		response.getSubordinateStatement().verifySignature(JWK_SET);
 	}
 	
 	
 	public void testParseHTTPResponse_not200() {
 		
 		try {
-			FetchEntityStatementSuccessResponse.parse(new HTTPResponse(404));
+			FetchSubordinateStatementSuccessResponse.parse(new HTTPResponse(404));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code 404, must be [200]", e.getMessage());
@@ -140,10 +122,10 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpResponse.setBody(createSignedEntityStatement().getSignedJWT().serialize());
+		httpResponse.setBody(createSignedSubordinateStatement().getSignedJWT().serialize());
 		
 		try {
-			FetchEntityStatementSuccessResponse.parse(httpResponse);
+			FetchSubordinateStatementSuccessResponse.parse(httpResponse);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The HTTP Content-Type header must be application/entity-statement+jwt, received application/x-www-form-urlencoded", e.getMessage());
@@ -158,10 +140,10 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		httpResponse.setBody("invalid-signed-jwt");
 		
 		try {
-			FetchEntityStatementSuccessResponse.parse(httpResponse);
+			FetchSubordinateStatementSuccessResponse.parse(httpResponse);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid entity statement: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
+			assertEquals("Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
 		}
 	}
 }

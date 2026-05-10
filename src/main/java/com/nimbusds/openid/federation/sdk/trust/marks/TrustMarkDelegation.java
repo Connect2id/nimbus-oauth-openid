@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -23,11 +23,9 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.proc.BadJOSEException;
-import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
@@ -40,11 +38,11 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 7.2.
  * </ul>
  */
 @Immutable
-public final class TrustMarkDelegation {
+public final class TrustMarkDelegation extends OpenIDFederationJWT {
 
 
 	/**
@@ -62,18 +60,6 @@ public final class TrustMarkDelegation {
 
 
 	/**
-	 * The trust mark delegation as signed JWT.
-	 */
-	private final SignedJWT jwt;
-
-
-	/**
-	 * The trust mark delegation claims set.
-	 */
-	private final TrustMarkDelegationClaimsSet claimsSet;
-
-
-	/**
 	 * Creates a new trust mark delegation.
 	 *
 	 * @param jwt       The trust mark delegation as signed JWT. Must not
@@ -83,54 +69,13 @@ public final class TrustMarkDelegation {
 	 */
 	private TrustMarkDelegation(final SignedJWT jwt,
                                     final TrustMarkDelegationClaimsSet claimsSet) {
-		
-		this.jwt = JWTUtils.requireSigned(jwt);
-		this.claimsSet = Objects.requireNonNull(claimsSet);
+		super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
 	}
 	
 	
-	/**
-	 * Returns the signed JWT.
-	 *
-	 * @return The trust mark delegation as signed JWT.
-	 */
-	public SignedJWT getSignedJWT() {
-		return jwt;
-	}
-	
-	
-	/**
-	 * Returns the trust mark delegation claims set.
-	 *
-	 * @return The trust mark delegation claims set.
-	 */
+	@Override
 	public TrustMarkDelegationClaimsSet getClaimsSet() {
-		return claimsSet;
-	}
-	
-	
-	/**
-	 * Verifies the JWT signature and checks its type, issue and
-	 * expiration times.
-	 *
-	 * @param jwkSet The JWK set to use for the signature verification.
-	 *               Must not be {@code null}.
-	 *
-	 * @return The SHA-256 thumbprint of the key used to successfully
-	 *         verify the signature.
-	 *
-	 * @throws BadJOSEException If the signature is invalid or the JWT
-	 *                          claims verification failed.
-	 * @throws JOSEException    On an internal JOSE exception.
-	 */
-	public Base64URL verifySignature(final JWKSet jwkSet)
-		throws BadJOSEException, JOSEException {
-		
-		return JWTUtils.verifySignature(
-			jwt,
-			JOSE_OBJECT_TYPE,
-			TrustMarkDelegationClaimsSet.Verifier.INSTANCE,
-			jwkSet);
+		return (TrustMarkDelegationClaimsSet) super.getClaimsSet();
 	}
 	
 	
@@ -139,12 +84,12 @@ public final class TrustMarkDelegation {
 	 *
 	 * @param claimsSet  The trust mark delegation claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must be contained in the
-	 *                   entity JWK set and not {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   Must not be {@code null}.
 	 *
 	 * @return The signed trust mark delegation.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
 	public static TrustMarkDelegation sign(final TrustMarkDelegationClaimsSet claimsSet,
                                                final JWK signingJWK)
@@ -159,13 +104,14 @@ public final class TrustMarkDelegation {
 	 *
 	 * @param claimsSet  The trust mark delegation claims set. Must not be
 	 *                   {@code null}.
-	 * @param signingJWK The private signing JWK. Must not be {@code null}.
+	 * @param signingJWK The private signing JWK. Must contain a key ID.
+	 *                   Must not be {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
 	 *                   JWK and not {@code null}.
 	 *
 	 * @return The signed trust mark delegation.
 	 *
-	 * @throws JOSEException On an internal signing exception.
+	 * @throws JOSEException If signing failed.
 	 */
 	public static TrustMarkDelegation sign(final TrustMarkDelegationClaimsSet claimsSet,
                                                final JWK signingJWK,
@@ -176,8 +122,7 @@ public final class TrustMarkDelegation {
 			return new TrustMarkDelegation(
 				JWTUtils.sign(
 					signingJWK,
-					false,
-					jwsAlg,
+                                        jwsAlg,
 					JOSE_OBJECT_TYPE,
 					claimsSet.toJWTClaimsSet()),
 				claimsSet);
@@ -199,8 +144,18 @@ public final class TrustMarkDelegation {
 	 */
 	public static TrustMarkDelegation parse(final SignedJWT jwt)
 		throws ParseException {
-		
-		return new TrustMarkDelegation(jwt, new TrustMarkDelegationClaimsSet(JWTUtils.parseSignedJWTClaimsSet(jwt)));
+
+		try {
+			JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
+			return new TrustMarkDelegation(
+				jwt,
+				new TrustMarkDelegationClaimsSet(
+					JWTUtils.parseSignedJWTClaimsSet(jwt)
+				)
+			);
+		} catch (ParseException e) {
+			throw new ParseException("Invalid trust mark delegation: " + e.getMessage(), e);
+		}
 	}
 	
 	

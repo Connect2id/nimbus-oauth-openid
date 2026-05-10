@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -32,11 +32,10 @@ import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import com.nimbusds.openid.federation.sdk.registration.ExplicitClientRegistrationClaimsSet;
+import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -47,7 +46,7 @@ import java.util.Date;
 import java.util.Map;
 
 
-public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
+public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
 
         private static final Issuer ISS = new Issuer("https://op.c2id.com");
 
@@ -78,7 +77,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
 
         public void testConstants() {
 
-                assertEquals("trust_anchor_id", ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME);
+                assertEquals("trust_anchor", ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME);
         }
 
 
@@ -90,7 +89,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.EXP_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.JWKS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.AUD_CLAIM_NAME));
-                assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME));
+                assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.METADATA_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.CRIT_CLAIM_NAME));
@@ -112,7 +111,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.IAT_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.EXP_CLAIM_NAME));;
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.AUD_CLAIM_NAME));
-                assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME));
+                assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.METADATA_CLAIM_NAME));
                 assertEquals(8, ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().size());
@@ -179,13 +178,10 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(EXP, claims.getExpirationTime());
                 assertNull(claims.getJWKSet());
                 assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchorID());
-                assertEquals(Collections.singletonList(AUTHORITY_HINT), claims.getAuthorityHints());
+                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
                 assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
                 assertNull(claims.getClientInformation());
-                assertNull(claims.getCriticalMetadataPolicyExtensions());
-                assertFalse(claims.isEntityConfiguration());
-                assertTrue(claims.hasMetadata());
 
                 // output
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
@@ -195,7 +191,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(IAT, jwtClaimsSet.getIssueTime());
                 assertEquals(EXP, jwtClaimsSet.getExpirationTime());
                 assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
-                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor_id"));
+                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
                 assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
                 Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
@@ -214,11 +210,10 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(EXP, claims.getExpirationTime());
                 assertNull(claims.getJWKSet());
                 assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchorID());
-                assertEquals(Collections.singletonList(AUTHORITY_HINT), claims.getAuthorityHints());
+                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
                 assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
                 assertNull(claims.getClientInformation());
-                assertNull(claims.getCriticalMetadataPolicyExtensions());
         }
 
 
@@ -237,13 +232,10 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(EXP, claims.getExpirationTime());
                 assertNull(claims.getJWKSet());
                 assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchorID());
-                assertEquals(Collections.singletonList(AUTHORITY_HINT), claims.getAuthorityHints());
+                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
                 assertEquals(clientInfo.toJSONObject(), claims.getClientInformation().toJSONObject());
                 assertNull(claims.getRPInformation());
-                assertNull(claims.getCriticalMetadataPolicyExtensions());
-                assertFalse(claims.isEntityConfiguration());
-                assertTrue(claims.hasMetadata());
 
                 // output
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
@@ -253,7 +245,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(IAT, jwtClaimsSet.getIssueTime());
                 assertEquals(EXP, jwtClaimsSet.getExpirationTime());
                 assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
-                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor_id"));
+                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
                 assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
                 Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
@@ -272,11 +264,10 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(EXP, claims.getExpirationTime());
                 assertNull(claims.getJWKSet());
                 assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchorID());
-                assertEquals(Collections.singletonList(AUTHORITY_HINT), claims.getAuthorityHints());
+                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
                 assertEquals(clientInfo.toJSONObject(), claims.getClientInformation().toJSONObject());
                 assertNull(claims.getRPInformation());
-                assertNull(claims.getCriticalMetadataPolicyExtensions());
         }
 
 
@@ -300,7 +291,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(IAT, jwtClaimsSet.getIssueTime());
                 assertEquals(EXP, jwtClaimsSet.getExpirationTime());
                 assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
-                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor_id"));
+                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
                 assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
                 Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
@@ -321,11 +312,10 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 assertEquals(EXP, claims.getExpirationTime());
                 assertEquals(JWK_SET, claims.getJWKSet());
                 assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchorID());
-                assertEquals(Collections.singletonList(AUTHORITY_HINT), claims.getAuthorityHints());
+                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
                 assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
                 assertNull(claims.getClientInformation());
-                assertNull(claims.getCriticalMetadataPolicyExtensions());
         }
 
 
@@ -373,24 +363,24 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
                 // break trust_anchor_id
-                claims.setClaim(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME, null);
+                claims.setClaim(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME, null);
 
                 try {
                         claims.toJWTClaimsSet();
                         fail();
                 } catch (ParseException e) {
-                        assertEquals("Missing or invalid trust_anchor_id", e.getMessage());
+                        assertEquals("Missing or invalid trust_anchor", e.getMessage());
                 }
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
-                        .claim(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME, null)
+                        .claim(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME, null)
                         .build();
 
                 try {
                         new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
                         fail();
                 } catch (ParseException e) {
-                        assertEquals("Missing or invalid trust_anchor_id", e.getMessage());
+                        assertEquals("Missing or invalid trust_anchor", e.getMessage());
                 }
         }
 
@@ -446,7 +436,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                         claims.toJWTClaimsSet();
                         fail();
                 } catch (ParseException e) {
-                        assertEquals("The authority_hints must contain exactly one entity ID", e.getMessage());
+                        assertEquals("Missing or invalid authority_hints", e.getMessage());
                 }
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
@@ -458,7 +448,7 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                         new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
                         fail();
                 } catch (ParseException e) {
-                        assertEquals("The authority_hints must contain exactly one entity ID", e.getMessage());
+                        assertEquals("Missing or invalid authority_hints", e.getMessage());
                 }
         }
 
@@ -504,9 +494,9 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                         ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
                 );
 
-                claims.setClaim(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_ID_CLAIM_NAME, new JSONObject()); // illegal
+                claims.setClaim(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME, new JSONObject()); // illegal
 
-                assertNull(claims.getTrustAnchorID());
+                assertNull(claims.getTrustAnchor());
         }
 
 
@@ -518,7 +508,10 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                         ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
                 );
 
-                claims.setMetadata(EntityType.OPENID_RELYING_PARTY, new JSONObject()); // illegal
+                JSONObject metadata = new JSONObject();
+                metadata.put(EntityType.OPENID_RELYING_PARTY.getValue(), new JSONObject()); // illegal
+
+                claims.setClaim(ExplicitClientRegistrationClaimsSet.METADATA_CLAIM_NAME, metadata);
 
                 assertNull(claims.getRPInformation());
         }
@@ -532,7 +525,10 @@ public class ExplicitClientRegistrationClaimsSetTest extends TestCase {
                         ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, clientInfo
                 );
 
-                claims.setMetadata(EntityType.OAUTH_CLIENT, new JSONObject()); // illegal
+                JSONObject metadata = new JSONObject();
+                metadata.put(EntityType.OAUTH_CLIENT.getValue(), new JSONObject()); // illegal
+
+                claims.setClaim(ExplicitClientRegistrationClaimsSet.METADATA_CLAIM_NAME, metadata);
 
                 assertNull(claims.getClientInformation());
         }

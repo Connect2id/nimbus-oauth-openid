@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -25,15 +25,12 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
-import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import com.nimbusds.openid.federation.sdk.entities.*;
+import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
+import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
+import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
+import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -51,9 +48,9 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 	
 	private static final JWKSet ANCHOR_JWK_SET;
 	
-	private static final EntityStatementClaimsSet ANCHOR_SELF_STMT_CLAIMS;
+	private static final EntityConfigurationClaimsSet ANCHOR_EC_CLAIMS;
 	
-	private static final EntityStatement ANCHOR_SELF_STMT;
+	private static final EntityConfiguration ANCHOR_EC;
 	
 	// Intermediate
 	private static final Issuer INTERMEDIATE_ISSUER = new Issuer("https://intermediate.com");
@@ -62,13 +59,13 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 	
 	private static final JWKSet INTERMEDIATE_JWK_SET;
 	
-	private static final EntityStatementClaimsSet INTERMEDIATE_SELF_STMT_CLAIMS;
+	private static final EntityConfigurationClaimsSet INTERMEDIATE_EC_CLAIMS;
 	
-	private static final EntityStatement INTERMEDIATE_SELF_STMT;
+	private static final EntityConfiguration INTERMEDIATE_EC;
 	
-	private static final EntityStatementClaimsSet ANCHOR_STMT_ABOUT_INTERMEDIATE_CLAIMS;
+	private static final SubordinateStatementClaimsSet ANCHOR_SS_ABOUT_INTERMEDIATE_CLAIMS;
 	
-	private static final EntityStatement ANCHOR_STMT_ABOUT_INTERMEDIATE;
+	private static final SubordinateStatement ANCHOR_SS_ABOUT_INTERMEDIATE;
 	
 	// Leaf
 	private static final Issuer OP_ISSUER = new Issuer("https://c2id.com");
@@ -77,13 +74,13 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 	
 	private static final OIDCProviderMetadata OP_METADATA;
 	
-	private static final EntityStatementClaimsSet OP_SELF_STMT_CLAIMS;
+	private static final EntityConfigurationClaimsSet OP_EC_CLAIMS;
 	
-	private static final EntityStatement OP_SELF_STMT;
+	private static final EntityConfiguration OP_EC;
 	
-	private static final EntityStatementClaimsSet INTERMEDIATE_STMT_ABOUT_OP_CLAIMS;
+	private static final SubordinateStatementClaimsSet INTERMEDIATE_SS_ABOUT_OP_CLAIMS;
 	
-	private static final EntityStatement INTERMEDIATE_STMT_ABOUT_OP;
+	private static final SubordinateStatement INTERMEDIATE_SS_ABOUT_OP;
 	
 	
 	static {
@@ -114,61 +111,56 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 			OP_METADATA = new OIDCProviderMetadata(OP_ISSUER, Collections.singletonList(SubjectType.PAIRWISE), URI.create(OP_ISSUER + "/jwks.json"));
 			OP_METADATA.applyDefaults();
 			
-			OP_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
-				OP_ISSUER,
-				new Subject(OP_ISSUER.getValue()),
+			OP_EC_CLAIMS = new EntityConfigurationClaimsSet(
+				new EntityID(OP_ISSUER),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				OP_JWK_SET.toPublicJWKSet());
-			OP_SELF_STMT_CLAIMS.setOPMetadata(OP_METADATA);
-			OP_SELF_STMT_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(INTERMEDIATE_ISSUER.getValue())));
+			OP_EC_CLAIMS.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+			OP_EC_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(INTERMEDIATE_ISSUER.getValue())));
 			
-			OP_SELF_STMT = EntityStatement.sign(OP_SELF_STMT_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
+			OP_EC = EntityConfiguration.sign(OP_EC_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
 			
-			INTERMEDIATE_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
-				INTERMEDIATE_ISSUER,
-				new Subject(INTERMEDIATE_ISSUER.getValue()),
+			INTERMEDIATE_EC_CLAIMS = new EntityConfigurationClaimsSet(
+				new EntityID(INTERMEDIATE_ISSUER),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				INTERMEDIATE_JWK_SET.toPublicJWKSet());
 			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
 			federationEntityMetadata.setFetchEndpointURI(INTERMEDIATE_FEDERATION_API_URI);
-			INTERMEDIATE_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
-			INTERMEDIATE_SELF_STMT_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
+			INTERMEDIATE_EC_CLAIMS.setMetadata(EntityType.FEDERATION_ENTITY, federationEntityMetadata.toJSONObject());
+			INTERMEDIATE_EC_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
 			
-			INTERMEDIATE_SELF_STMT = EntityStatement.sign(INTERMEDIATE_SELF_STMT_CLAIMS, INTERMEDIATE_JWK_SET.getKeyByKeyId("i1"));
+			INTERMEDIATE_EC = EntityConfiguration.sign(INTERMEDIATE_EC_CLAIMS, INTERMEDIATE_JWK_SET.getKeyByKeyId("i1"));
 			
-			INTERMEDIATE_STMT_ABOUT_OP_CLAIMS = new EntityStatementClaimsSet(
+			INTERMEDIATE_SS_ABOUT_OP_CLAIMS = new SubordinateStatementClaimsSet(
 				INTERMEDIATE_ISSUER,
 				new Subject(OP_ISSUER.getValue()),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				OP_JWK_SET.toPublicJWKSet());
-			INTERMEDIATE_STMT_ABOUT_OP_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(INTERMEDIATE_ISSUER.getValue())));
 			
-			INTERMEDIATE_STMT_ABOUT_OP = EntityStatement.sign(INTERMEDIATE_STMT_ABOUT_OP_CLAIMS, INTERMEDIATE_JWK_SET.getKeyByKeyId("i1"));
+			INTERMEDIATE_SS_ABOUT_OP = SubordinateStatement.sign(INTERMEDIATE_SS_ABOUT_OP_CLAIMS, INTERMEDIATE_JWK_SET.getKeyByKeyId("i1"));
 			
-			ANCHOR_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
-				ANCHOR_ISSUER,
-				new Subject(ANCHOR_ISSUER.getValue()),
+			ANCHOR_EC_CLAIMS = new EntityConfigurationClaimsSet(
+				new EntityID(ANCHOR_ISSUER),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
 			federationEntityMetadata = new FederationEntityMetadata();
 			federationEntityMetadata.setFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
-			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
+			ANCHOR_EC_CLAIMS.setMetadata(EntityType.FEDERATION_ENTITY, federationEntityMetadata.toJSONObject());
 			
-			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
+			ANCHOR_EC = EntityConfiguration.sign(ANCHOR_EC_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 			
-			ANCHOR_STMT_ABOUT_INTERMEDIATE_CLAIMS = new EntityStatementClaimsSet(
+			ANCHOR_SS_ABOUT_INTERMEDIATE_CLAIMS = new SubordinateStatementClaimsSet(
 				ANCHOR_ISSUER,
 				new Subject(INTERMEDIATE_ISSUER.getValue()),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				INTERMEDIATE_JWK_SET.toPublicJWKSet());
-			ANCHOR_STMT_ABOUT_INTERMEDIATE_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
-			
-			ANCHOR_STMT_ABOUT_INTERMEDIATE = EntityStatement.sign(ANCHOR_STMT_ABOUT_INTERMEDIATE_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
+
+			ANCHOR_SS_ABOUT_INTERMEDIATE = SubordinateStatement.sign(ANCHOR_SS_ABOUT_INTERMEDIATE_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 			
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -176,17 +168,18 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 	}
 	
 	
-	public void testResolve_fetchLeafStatement() throws ResolveException, InvalidEntityMetadataException {
+	public void testResolve_fetchLeafStatement()
+		throws Exception {
 		
-		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
+		EntityStatementRetriever retriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_SELF_STMT;
+					return INTERMEDIATE_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -194,15 +187,15 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_INTERMEDIATE;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_INTERMEDIATE;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_STMT_ABOUT_OP;
+				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return INTERMEDIATE_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				} else {
@@ -212,7 +205,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		};
 		
 		// Test the chain retriever
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
 		
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		
@@ -222,13 +215,13 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		TrustChain chain = trustChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
 		assertEquals(2, chain.getSubordinateStatements().size());
 		
 		// Test the chain resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, retriever);
 		
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 		
@@ -236,25 +229,25 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		chain = resolvedChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
 		assertEquals(2, chain.getSubordinateStatements().size());
 	}
 	
 	
 	public void testResolve_suppliedLeafStatement() throws ResolveException {
 		
-		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
+		EntityStatementRetriever retriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
 					fail();
 					return null;
 				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_SELF_STMT;
+					return INTERMEDIATE_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -262,15 +255,15 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_INTERMEDIATE;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_INTERMEDIATE;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_STMT_ABOUT_OP;
+				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return INTERMEDIATE_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				} else {
@@ -280,9 +273,9 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		};
 		
 		// Test the chain retriever
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(OP_SELF_STMT, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		
 		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
 		
@@ -290,23 +283,23 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		TrustChain chain = trustChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
 		assertEquals(2, chain.getSubordinateStatements().size());
 		
 		// Test the chain resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
+		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, retriever);
 		
-		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
+		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_EC);
 		
 		assertEquals(1, resolvedChains.size());
 		
 		chain = resolvedChains.iterator().next();
 		
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_STMT_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
 		assertEquals(2, chain.getSubordinateStatements().size());
 	}
 	
@@ -315,13 +308,13 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_SELF_STMT;
+					return INTERMEDIATE_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -329,15 +322,15 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_INTERMEDIATE;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_INTERMEDIATE;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_STMT_ABOUT_OP;
+				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return INTERMEDIATE_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				} else {
@@ -364,15 +357,15 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 	
 	public void testResolve_withExcludedConstraint() throws InvalidEntityMetadataException {
 		
-		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
+		EntityStatementRetriever retriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_SELF_STMT;
+					return INTERMEDIATE_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -380,15 +373,15 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_INTERMEDIATE;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_INTERMEDIATE;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_STMT_ABOUT_OP;
+				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return INTERMEDIATE_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				} else {
@@ -406,7 +399,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		assertNull(constraints.getNamingConstraints().getPermittedEntityIDs());
 		assertEquals(excluded, constraints.getNamingConstraints().getExcludedEntityIDs());
 		
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever, constraints);
+		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever, constraints);
 		assertEquals(constraints, chainRetriever.getConstraints());
 		
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));

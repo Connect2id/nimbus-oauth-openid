@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -21,8 +21,6 @@ package com.nimbusds.openid.federation.sdk.trust.marks;
 import java.net.URI;
 import java.text.ParseException;
 
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkID;
 import junit.framework.TestCase;
 
 import com.nimbusds.jose.JOSEObjectType;
@@ -36,38 +34,37 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 public class TrustMarkExamplesTest extends TestCase {
 
 
-	// https://openid.net/specs/openid-connect-federation-1_0.html#section-5.3.3
-	public void testParseExample() throws ParseException, com.nimbusds.oauth2.sdk.ParseException {
+	// https://openid.net/specs/openid-federation-1_0.html#section-8.4.2
+	public void testParseExample_figures_36_37() throws ParseException, com.nimbusds.oauth2.sdk.ParseException {
 		
 		String jwt =
-			"eyJraWQiOiJmdWtDdUtTS3hwWWJjN09lZUk3Ynlya3N5a0E1bDhPb2RFSXVyOHJ" +
-			"oNFlBIiwidHlwIjoidHJ1c3QtbWFyaytqd3QiLCJhbGciOiJSUzI1NiJ9" +
-			".eyJpc3MiOiJodHRwczovL3d3dy5hZ2lkLmdvdi5pdCIsInN1YiI6Imh0dHBzOi8" +
-			"vcnAuZXhhbXBsZS5pdC9zcGlkIiwiaWF0IjoxNTc5NjIxMTYwLCJpZCI6Imh0d" +
-			"HBzOi8vd3d3LnNwaWQuZ292Lml0L2NlcnRpZmljYXRpb24vcnAiLCJsb2dvX3V" +
-			"yaSI6Imh0dHBzOi8vd3d3LmFnaWQuZ292Lml0L3RoZW1lcy9jdXN0b20vYWdpZ" +
-			"C9sb2dvLnN2ZyIsInJlZiI6Imh0dHBzOi8vZG9jcy5pdGFsaWEuaXQvZG9jcy9" +
-			"zcGlkLWNpZS1vaWRjLWRvY3MvaXQvdmVyc2lvbmUtY29ycmVudGUvIn0.AGf5Y" +
-			"4MoJt22rznH4i7Wqpb2EF2LzE6BFEkTzY1dCBMCK-" +
-			"8P_vj4Boz7335pUF45XXr2jx5_waDRgDoS5vOO-wfc0NWb4Zb_T1RCwcryrzV0" +
-			"z3jJICePMPM_1hZnBZjTNQd4EsFNvKmUo_teR2yzAZjguR2Rid30O5PO8kJtGa" +
-			"XDmz-" +
-			"rWaHbmfLhlNGJnqcp9Lo1bhkU_4Cjpn2bdX7RN0JyfHVY5IJXwdxUMENxZd-" +
-			"VtA5QYiw7kPExT53XcJO89ebe_ik4D0dl-" +
-			"vINwYhrIz2RPnqgA1OdbK7jg0vm8Tb3aemRLG7oLntHwqLO-" +
-			"gGYr6evM2_SgqwA0lQ9mB9yhw";
+			"eyJ0eXAiOiJ0cnVzdC1tYXJrK2p3dCIsImFsZyI6IlJTMjU2Iiwia2" +
+			"lkIjoia29zR20yd3VaaDlER21OeEF0a3VPNDBwUGpwTDMtakNmMU4tcVBPLVllVSJ9." +
+			"eyJpc3MiOiJodHRwczovL3d3dy5hZ2lkLmdvdi5pdCIsInN1YiI6Imh0dHBzOi8" +
+			"vcnAuZXhhbXBsZS5pdC9zcGlkIiwiaWF0IjoxNTc5NjIxMTYwLCJ0cnVzdF9tYX" +
+			"JrX3R5cGUiOiJodHRwczovL3d3dy5zcGlkLmdvdi5pdC9jZXJ0aWZpY2F0aW9uL" +
+			"3JwIiwibG9nb191cmkiOiJodHRwczovL3d3dy5hZ2lkLmdvdi5pdC90aGVtZXMv" +
+			"Y3VzdG9tL2FnaWQvbG9nby5zdmciLCJyZWYiOiJodHRwczovL2RvY3MuaXRhbGl" +
+			"hLml0L2RvY3Mvc3BpZC1jaWUtb2lkYy1kb2NzL2l0L3ZlcnNpb25lLWNvcnJlbn" +
+			"RlLyJ9." +
+			"L_pSh1InEiFAcs3E-1HBM7fNZYwF5ru3UGA_8yc80dGS3sszfA_sbj4AoW_zAJW" +
+			"QBdZpjxnHBBmybYXFrfZBcqxcedsrvUYrmbt1nPYxbUE54fRRoZK-sJmVqh1GzS" +
+			"an5nOmkxuAtMinU8k_-aWnPWj83sYe2AzT2mMgkXiz8zhda3jZm8hoxZ4jR6B0Y" +
+			"AvbMlq2pPWO5OWKdZhiFRMSprwh0GYluQkK0j1aLNMGXD3keMJd2zEoWX9D7w2f" +
+			"XShAA48W3cNhuXyBVnCoum1K4IWK3s_fx4nIkp6W-V4jCBOpxp7Yo8LZ30o_xpE" +
+			"OzGTIECGWVR86azOAlwVC8XSA";
 		
 		SignedJWT trustMark = SignedJWT.parse(jwt);
 		
 		assertEquals(JWSAlgorithm.RS256, trustMark.getHeader().getAlgorithm());
 		assertEquals(new JOSEObjectType("trust-mark+jwt"), trustMark.getHeader().getType());
-		assertEquals("fukCuKSKxpYbc7OeeI7byrksykA5l8OodEIur8rh4YA", trustMark.getHeader().getKeyID());
+		assertEquals("kosGm2wuZh9DGmNxAtkuO40pPjpL3-jCf1N-qPO-YeU", trustMark.getHeader().getKeyID());
 		assertEquals(3, trustMark.getHeader().toJSONObject().size());
 		
 		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(trustMark.getJWTClaimsSet());
 		assertEquals(new Issuer("https://www.agid.gov.it"), trustMarkClaimsSet.getIssuer());
 		assertEquals(new Subject("https://rp.example.it/spid"), trustMarkClaimsSet.getSubject());
-		assertEquals(new TrustMarkID("https://www.spid.gov.it/certification/rp"), trustMarkClaimsSet.getID());
+		assertEquals(new TrustMarkType("https://www.spid.gov.it/certification/rp"), trustMarkClaimsSet.getType());
 		assertEquals(DateUtils.fromSecondsSinceEpoch(1579621160), trustMarkClaimsSet.getIssueTime());
 		assertEquals(URI.create("https://docs.italia.it/docs/spid-cie-oidc-docs/it/versione-corrente/"), trustMarkClaimsSet.getReference());
 		assertEquals(URI.create("https://www.agid.gov.it/themes/custom/agid/logo.svg"), trustMarkClaimsSet.getLogoURI());

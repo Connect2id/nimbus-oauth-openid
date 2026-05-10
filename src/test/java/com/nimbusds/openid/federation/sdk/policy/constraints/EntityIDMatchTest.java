@@ -54,7 +54,7 @@ public class EntityIDMatchTest extends TestCase {
 			EntityIDMatch.parse("ftp://example.com");
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The entity ID must be an URI with https or http scheme", e.getMessage());
+			assertEquals("The entity ID must be a URI with https or http scheme", e.getMessage());
 		}
 	}
 	
@@ -65,7 +65,7 @@ public class EntityIDMatchTest extends TestCase {
 			EntityIDMatch.parse("https:///");
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The entity ID must be an URI with authority (hostname)", e.getMessage());
+			assertEquals("The entity ID must be a URI with authority (hostname)", e.getMessage());
 		}
 	}
 }

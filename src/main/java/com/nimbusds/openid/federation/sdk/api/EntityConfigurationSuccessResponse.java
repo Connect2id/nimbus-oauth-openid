@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -20,6 +20,7 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 
 import java.util.Objects;
@@ -31,39 +32,39 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 9.2.
  * </ul>
  */
 public class EntityConfigurationSuccessResponse extends EntityConfigurationResponse {
 	
 	
 	/**
-	 * The entity statement.
+	 * The entity configuration.
 	 */
-	private final EntityStatement entityStatement;
+	private final EntityConfiguration entityConfiguration;
 	
 	
 	/**
 	 * Creates a new federation entity configuration success response.
 	 *
-	 * @param entityStatement The entity statement. Must not be
-	 *                        {@code null}.
+	 * @param entityConfiguration The entity configuration. Must not be
+	 *                            {@code null}.
 	 */
-	public EntityConfigurationSuccessResponse(final EntityStatement entityStatement) {
+	public EntityConfigurationSuccessResponse(final EntityConfiguration entityConfiguration) {
 		
-		this.entityStatement = Objects.requireNonNull(entityStatement, "The federation entity statement must not be null");
+		this.entityConfiguration = Objects.requireNonNull(entityConfiguration);
 	}
 	
 	
 	/**
-	 * Returns the entity statement. No signature or expiration validation
-	 * is performed.
+	 * Returns the entity configuration. Signature or expiration validation
+	 * is not performed.
 	 *
-	 * @return The entity statement.
+	 * @return The entity configuration.
 	 */
-	public EntityStatement getEntityStatement() {
+	public EntityConfiguration getEntityConfiguration() {
 		
-		return entityStatement;
+		return entityConfiguration;
 	}
 	
 	
@@ -78,7 +79,7 @@ public class EntityConfigurationSuccessResponse extends EntityConfigurationRespo
 		
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setBody(entityStatement.getSignedJWT().serialize());
+		httpResponse.setBody(entityConfiguration.getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
@@ -91,9 +92,7 @@ public class EntityConfigurationSuccessResponse extends EntityConfigurationRespo
 	 *
 	 * @return The federation entity configuration success response.
 	 *
-	 * @throws ParseException If HTTP response couldn't be parsed to a
-	 *                        federation entity configuration success
-	 *                        response.
+	 * @throws ParseException If parsing failed.
 	 */
 	public static EntityConfigurationSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
@@ -101,7 +100,7 @@ public class EntityConfigurationSuccessResponse extends EntityConfigurationRespo
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
 		return new EntityConfigurationSuccessResponse(
-			EntityStatement.parse(httpResponse.getBodyAsSignedJWT())
+			EntityConfiguration.parse(httpResponse.getBodyAsSignedJWT())
 		);
 	}
 }

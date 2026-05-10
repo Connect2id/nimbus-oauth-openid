@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -25,11 +25,12 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkOwner;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.Test;
 
-public class TrustMarkOwnerTest extends TestCase {
+import static org.junit.Assert.*;
+
+public class TrustMarkOwnerTest {
 
 
         private static final Subject SUB = new Subject("https://tm.c2id.com");
@@ -52,6 +53,7 @@ public class TrustMarkOwnerTest extends TestCase {
         }
 
 
+        @Test
         public void testLifeCycle() throws ParseException {
 
                 TrustMarkOwner tmOwner = new TrustMarkOwner(SUB, PUBLIC_JWK_SET);
@@ -75,40 +77,28 @@ public class TrustMarkOwnerTest extends TestCase {
         }
 
 
+        @Test
         public void testInequality() {
 
-                assertNotSame(
-                        new TrustMarkOwner(new Subject("https://tm_1.c2id.com"), PUBLIC_JWK_SET),
-                        new TrustMarkOwner(new Subject("https://tm_2.c2id.com"), PUBLIC_JWK_SET)
-                        );
+                assertNotSame(new TrustMarkOwner(new Subject("https://tm_1.c2id.com"), PUBLIC_JWK_SET), new TrustMarkOwner(new Subject("https://tm_2.c2id.com"), PUBLIC_JWK_SET));
 
-                assertNotSame(
-                        new TrustMarkOwner(new Subject("https://tm_1.c2id.com"), PUBLIC_JWK_SET).hashCode(),
-                        new TrustMarkOwner(new Subject("https://tm_2.c2id.com"), PUBLIC_JWK_SET).hashCode()
-                        );
+                assertNotSame(new TrustMarkOwner(new Subject("https://tm_1.c2id.com"), PUBLIC_JWK_SET).hashCode(), new TrustMarkOwner(new Subject("https://tm_2.c2id.com"), PUBLIC_JWK_SET).hashCode());
         }
 
 
+        @Test(expected = NullPointerException.class)
         public void testConstructor_rejectNullSubject() {
-                try {
-                        new TrustMarkOwner(null, PUBLIC_JWK_SET);
-                        fail();
-                } catch (NullPointerException e) {
-                        assertEquals("The sub must not be null", e.getMessage());
-                }
+                new TrustMarkOwner(null, PUBLIC_JWK_SET);
         }
 
 
+        @Test(expected = NullPointerException.class)
         public void testConstructor_rejectNullWKSet() {
-                try {
-                        new TrustMarkOwner(SUB, null);
-                        fail();
-                } catch (NullPointerException e) {
-                        assertEquals("The jwks must not be null", e.getMessage());
-                }
+                new TrustMarkOwner(SUB, null);
         }
 
 
+        @Test
         public void testConstructor_rejectPublicJWKSet() {
                 try {
                         new TrustMarkOwner(SUB, PRIVATE_JWK_SET);
@@ -119,6 +109,7 @@ public class TrustMarkOwnerTest extends TestCase {
         }
 
 
+        @Test
         public void testParseEmpty() {
 
                 try {
@@ -130,6 +121,7 @@ public class TrustMarkOwnerTest extends TestCase {
         }
 
 
+        @Test
         public void testParseMissingSub() {
 
                 JSONObject jsonObject = new JSONObject();
@@ -144,6 +136,7 @@ public class TrustMarkOwnerTest extends TestCase {
         }
 
 
+        @Test
         public void testParseMissingJWKSet() {
 
                 JSONObject jsonObject = new JSONObject();
@@ -158,6 +151,7 @@ public class TrustMarkOwnerTest extends TestCase {
         }
 
 
+        @Test
         public void testParseWithPrivateJWKSet() {
 
                 JSONObject jsonObject = new JSONObject();

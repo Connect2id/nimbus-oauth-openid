@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,23 +18,22 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import junit.framework.TestCase;
 
-import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 
-
-public class FetchEntityStatementResponseTest extends TestCase {
+public class FetchSubordinateStatementResponseTest extends TestCase {
 	
 	
 	public void testParseSuccess() throws Exception {
 		
-		EntityStatement signedStmt = FetchEntityStatementSuccessResponseTest.createSignedEntityStatement();
-		FetchEntityStatementSuccessResponse response = new FetchEntityStatementSuccessResponse(signedStmt);
+		SubordinateStatement ss = FetchSubordinateStatementSuccessResponseTest.createSignedSubordinateStatement();
+		FetchSubordinateStatementSuccessResponse response = new FetchSubordinateStatementSuccessResponse(ss);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = FetchEntityStatementResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(signedStmt.getSignedJWT().serialize(), response.getEntityStatement().getSignedJWT().serialize());
+		response = FetchSubordinateStatementResponse.parse(httpResponse).toSuccessResponse();
+		assertEquals(ss.getSignedJWT().serialize(), response.getSubordinateStatement().getSignedJWT().serialize());
 	}
 	
 	
@@ -45,10 +44,10 @@ public class FetchEntityStatementResponseTest extends TestCase {
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
 		
-		FetchEntityStatementErrorResponse response = new FetchEntityStatementErrorResponse(error);
+		FetchSubordinateStatementErrorResponse response = new FetchSubordinateStatementErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = FetchEntityStatementResponse.parse(httpResponse).toErrorResponse();
+		response = FetchSubordinateStatementResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 	}

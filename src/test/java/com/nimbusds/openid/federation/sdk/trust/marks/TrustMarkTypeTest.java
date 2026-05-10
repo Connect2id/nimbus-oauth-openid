@@ -18,67 +18,73 @@
 package com.nimbusds.openid.federation.sdk.trust.marks;
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkID;
-import junit.framework.TestCase;
+import org.junit.Test;
 
-public class TrustMarkIDTest extends TestCase {
+import static org.junit.Assert.*;
 
 
+public class TrustMarkTypeTest {
+
+
+        @Test
         public void testLifeCycle() throws ParseException {
 
                 String value = "tm-1";
 
-                TrustMarkID id = new TrustMarkID(value);
-                assertEquals(value, id.getValue());
+                TrustMarkType tmType = new TrustMarkType(value);
+                assertEquals(value, tmType.getValue());
 
-                assertEquals(id, TrustMarkID.parse(id.getValue()));
-                assertEquals(id, TrustMarkID.parseOptional(id.getValue()));
+                assertEquals(tmType, TrustMarkType.parse(tmType.getValue()));
+                assertEquals(tmType, TrustMarkType.parseOptional(tmType.getValue()));
 
-                assertEquals(id.hashCode(), TrustMarkID.parse(id.getValue()).hashCode());
-                assertEquals(id.hashCode(), TrustMarkID.parseOptional(id.getValue()).hashCode());
+                assertEquals(tmType.hashCode(), TrustMarkType.parse(tmType.getValue()).hashCode());
+                assertEquals(tmType.hashCode(), TrustMarkType.parseOptional(tmType.getValue()).hashCode());
         }
 
 
+        @Test
         public void testInequality() {
 
-                assertNotSame(new TrustMarkID("tm-1"), new TrustMarkID("tm-2"));
-                assertNotSame(new TrustMarkID("tm-1").hashCode(), new TrustMarkID("tm-2").hashCode());
+                assertNotSame(new TrustMarkType("tm-1"), new TrustMarkType("tm-2"));
+                assertNotSame(new TrustMarkType("tm-1").hashCode(), new TrustMarkType("tm-2").hashCode());
         }
 
 
+        @Test
         public void testParse() throws ParseException {
 
                 try {
-                        TrustMarkID.parse(null);
+                        TrustMarkType.parse(null);
                         fail();
                 } catch (ParseException e) {
                         assertEquals("The value must not be null or blank", e.getMessage());
                 }
 
                 try {
-                        TrustMarkID.parse("");
+                        TrustMarkType.parse("");
                         fail();
                 } catch (ParseException e) {
                         assertEquals("The value must not be null or blank", e.getMessage());
                 }
 
                 try {
-                        TrustMarkID.parse(" ");
+                        TrustMarkType.parse(" ");
                         fail();
                 } catch (ParseException e) {
                         assertEquals("The value must not be null or blank", e.getMessage());
                 }
 
-                assertEquals("tm-1", TrustMarkID.parse("tm-1").getValue());
+                assertEquals("tm-1", TrustMarkType.parse("tm-1").getValue());
         }
 
 
+        @Test
         public void testParseOptional() {
 
-                assertNull(TrustMarkID.parseOptional(null));
-                assertNull(TrustMarkID.parseOptional(""));
-                assertNull(TrustMarkID.parseOptional(" "));
+                assertNull(TrustMarkType.parseOptional(null));
+                assertNull(TrustMarkType.parseOptional(""));
+                assertNull(TrustMarkType.parseOptional(" "));
 
-                assertEquals("tm-1", TrustMarkID.parseOptional("tm-1").getValue());
+                assertEquals("tm-1", TrustMarkType.parseOptional("tm-1").getValue());
         }
 }

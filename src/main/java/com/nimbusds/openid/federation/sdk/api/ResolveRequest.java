@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -38,7 +38,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.3.1.
  * </ul>
  */
 @Immutable
@@ -54,11 +54,11 @@ public class ResolveRequest extends FederationAPIRequest {
 	/**
 	 * The trust anchor.
 	 */
-	private final EntityID anchor;
+	private final EntityID trustAnchor;
 	
 	
 	/**
-	 * The optional entity type to resolve.
+	 * The optional specific entity type to resolve.
 	 */
 	private final EntityType entityType;
 	
@@ -66,21 +66,20 @@ public class ResolveRequest extends FederationAPIRequest {
 	/**
 	 * Creates a new resolve request.
 	 *
-	 * @param endpoint   The federation resolve endpoint. Must not be
-	 *                   {@code null}.
-	 * @param subject    The subject. Must not be {@code null}.
-	 * @param anchor     The trust anchor. Must not be {@code null}.
-	 * @param entityType The entity type to resolve, {@code null} if not
-	 *                   specified.
+	 * @param endpoint    The resolve endpoint. Must not be {@code null}.
+	 * @param subject     The subject. Must not be {@code null}.
+	 * @param trustAnchor The trust anchor. Must not be {@code null}.
+	 * @param entityType  The specific entity type to resolve, {@code null}
+	 *                    if not specified.
 	 */
 	public ResolveRequest(final URI endpoint,
 			      final Subject subject,
-			      final EntityID anchor,
+			      final EntityID trustAnchor,
 			      final EntityType entityType) {
 		
 		super(endpoint);
 		this.subject = Objects.requireNonNull(subject);
-		this.anchor = Objects.requireNonNull(anchor);
+		this.trustAnchor = Objects.requireNonNull(trustAnchor);
 		this.entityType = entityType;
 	}
 	
@@ -111,7 +110,7 @@ public class ResolveRequest extends FederationAPIRequest {
 	 * @return The trust anchor.
 	 */
 	public EntityID getTrustAnchor() {
-		return anchor;
+		return trustAnchor;
 	}
 	
 	
@@ -129,9 +128,9 @@ public class ResolveRequest extends FederationAPIRequest {
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new LinkedHashMap<>();
 		params.put("sub", Collections.singletonList(getSubject().getValue()));
-		params.put("anchor", Collections.singletonList(getTrustAnchor().getValue()));
+		params.put("trust_anchor", Collections.singletonList(getTrustAnchor().getValue()));
 		if (getEntityType() != null) {
-			params.put("type", Collections.singletonList(getEntityType().getValue()));
+			params.put("entity_type", Collections.singletonList(getEntityType().getValue()));
 		}
 		return params;
 	}
@@ -161,14 +160,14 @@ public class ResolveRequest extends FederationAPIRequest {
 		}
 		Subject subject = new Subject(value);
 		
-		value = MultivaluedMapUtils.getFirstValue(params, "anchor");
+		value = MultivaluedMapUtils.getFirstValue(params, "trust_anchor");
 		if (StringUtils.isBlank(value)) {
-			throw new ParseException("Missing or invalid anchor");
+			throw new ParseException("Missing or invalid trust_anchor");
 		}
 		EntityID anchor = new EntityID(value);
 		
 		EntityType entityType = null;
-		value = MultivaluedMapUtils.getFirstValue(params, "type");
+		value = MultivaluedMapUtils.getFirstValue(params, "entity_type");
 		if (StringUtils.isNotBlank(value)) {
 			entityType = new EntityType(value);
 		}

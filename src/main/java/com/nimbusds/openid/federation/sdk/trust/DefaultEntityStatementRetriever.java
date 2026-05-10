@@ -25,12 +25,13 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestSender;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
-import com.nimbusds.openid.federation.sdk.api.FetchEntityStatementRequest;
-import com.nimbusds.openid.federation.sdk.api.FetchEntityStatementResponse;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationResponse;
+import com.nimbusds.openid.federation.sdk.api.FetchSubordinateStatementRequest;
+import com.nimbusds.openid.federation.sdk.api.FetchSubordinateStatementResponse;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 
 import java.io.IOException;
 import java.net.URI;
@@ -153,7 +154,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	
 	
 	@Override
-	public EntityStatement fetchEntityConfiguration(final EntityID target)
+	public EntityConfiguration fetchEntityConfiguration(final EntityID target)
 		throws ResolveException {
 		
 		EntityConfigurationRequest request = new EntityConfigurationRequest(target);
@@ -203,15 +204,15 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				errorObject);
 		}
 		
-		return response.toSuccessResponse().getEntityStatement();
+		return response.toSuccessResponse().getEntityConfiguration();
 	}
 	
 	
 	@Override
-	public EntityStatement fetchEntityStatement(final URI federationAPIEndpoint, final EntityID issuer, final EntityID subject)
+	public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
 		throws ResolveException {
 		
-		FetchEntityStatementRequest request = new FetchEntityStatementRequest(federationAPIEndpoint, issuer, subject);
+		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(fetchEndpoint, subject);
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);
 		
@@ -221,25 +222,25 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		try {
 			httpResponse = httpRequest.send();
 		} catch (IOException e) {
-			throw new ResolveException("Couldn't fetch entity statement from " + issuer + " at " + federationAPIEndpoint + ": " + e.getMessage(), e);
+			throw new ResolveException("Couldn't fetch subordinate statement from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}
 		
-		FetchEntityStatementResponse response;
+		FetchSubordinateStatementResponse response;
 		try {
-			response = FetchEntityStatementResponse.parse(httpResponse);
+			response = FetchSubordinateStatementResponse.parse(httpResponse);
 		} catch (ParseException e) {
-			throw new ResolveException("Error parsing entity statement response from " + issuer + " at " + federationAPIEndpoint + ": " + e.getMessage(), e);
+			throw new ResolveException("Error parsing subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}
 		
 		if (! response.indicatesSuccess()) {
 			ErrorObject errorObject = response.toErrorResponse().getErrorObject();
-			throw new ResolveException("Entity statement error response from " + issuer + " at " + federationAPIEndpoint + ": " +
+			throw new ResolveException("Subordinate statement error response from " + fetchEndpoint + ": " +
 				errorObject.getHTTPStatusCode() +
 				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""),
 				errorObject);
 		}
 		
-		return response.toSuccessResponse().getEntityStatement();
+		return response.toSuccessResponse().getSubordinateStatement();
 	}
 	
 	

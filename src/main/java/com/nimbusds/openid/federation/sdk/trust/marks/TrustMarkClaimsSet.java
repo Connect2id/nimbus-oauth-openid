@@ -18,22 +18,16 @@
 package com.nimbusds.openid.federation.sdk.trust.marks;
 
 
-import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.openid.connect.sdk.claims.CommonClaimsSet;
-import com.nimbusds.openid.federation.sdk.utils.ClaimsSetValidator;
-import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
-import net.jcip.annotations.Immutable;
 
 import java.net.URI;
-import java.util.*;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 
 /**
@@ -54,72 +48,16 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 7.1.
  * </ul>
  */
-public class TrustMarkClaimsSet extends CommonClaimsSet {
+public class TrustMarkClaimsSet extends CommonTrustMarkClaimsSet {
 
 
 	/**
-	 * Trust mark claims set verifier.
-	 *
-	 * <p>Verifies:
-	 *
-	 * <ul>
-	 *     <li>The presence of the required claims.
-	 *     <li>The current time is within the "iat" and "exp" window.
-	 * </ul>
-	 */
-	@Immutable
-	public static class Verifier extends DefaultJWTClaimsVerifier {
-
-
-		/**
-		 * A reusable static instance.
-		 */
-		public static final TrustMarkClaimsSet.Verifier INSTANCE = new TrustMarkClaimsSet.Verifier();
-
-
-		/**
-		 * Creates a new trust mark claims set verifier.
-		 */
-		public Verifier() {
-			super(null, TrustMarkClaimsSet.getRequiredClaimNames());
-		}
-
-
-		@Override
-		public void verify(final JWTClaimsSet claimsSet, final SecurityContext context)
-			throws BadJWTException {
-
-			super.verify(claimsSet, context);
-			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, getMaxClockSkew());
-		}
-	}
-	
-	
-	/**
-	 * The ID claim name.
-	 */
-	public static final String ID_CLAIM_NAME = "id";
-	
-	
-	/**
-	 * The mark / logo URI name.
+	 * The logo URI claim name.
 	 */
 	public static final String LOGO_URI_CLAIM_NAME = "logo_uri";
-	
-	
-	/**
-	 * The expiration time claim name.
-	 */
-	public static final String EXP_CLAIM_NAME = "exp";
-	
-	
-	/**
-	 * The reference claim name.
-	 */
-	public static final String REF_CLAIM_NAME = "ref";
 
 
 	/**
@@ -143,7 +81,7 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 		Set<String> stdClaimNames = new HashSet<>();
 		stdClaimNames.add(ISS_CLAIM_NAME);
 		stdClaimNames.add(SUB_CLAIM_NAME);
-		stdClaimNames.add(ID_CLAIM_NAME);
+		stdClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
 		stdClaimNames.add(IAT_CLAIM_NAME);
 		stdClaimNames.add(LOGO_URI_CLAIM_NAME);
 		stdClaimNames.add(EXP_CLAIM_NAME);
@@ -154,7 +92,7 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 		Set<String> requiredClaimNames = new HashSet<>();
 		requiredClaimNames.add(ISS_CLAIM_NAME);
 		requiredClaimNames.add(SUB_CLAIM_NAME);
-		requiredClaimNames.add(ID_CLAIM_NAME);
+		requiredClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
 		requiredClaimNames.add(IAT_CLAIM_NAME);
 		REQUIRED_CLAIM_NAMES = Collections.unmodifiableSet(requiredClaimNames);
 	}
@@ -186,24 +124,19 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 * Creates a new trust mark claims set with the minimum required
 	 * claims.
 	 *
-	 * @param iss  The issuer. Corresponds to the {@code iss} claim. Must
-	 *             not be {@code null}.
-	 * @param sub  The subject. Corresponds to the {@code sub} claim. Must
-	 *             not be {@code null}.
-	 * @param id   The ID. Corresponds to the {@code id} claim. Must not be
-	 *             {@code null}.
-	 * @param iat  The issue time. Corresponds to the {@code iat} claim.
-	 *             Must not be {@code null}.
+	 * @param iss  The issuer. Must not be {@code null}.
+	 * @param sub  The subject. Must not be {@code null}.
+	 * @param type The type. Must not be {@code null}.
+	 * @param iat  The issue time. Must not be {@code null}.
+	 * @param exp  The expiration time, {@code null} if not specified.
 	 */
 	public TrustMarkClaimsSet(final Issuer iss,
 				  final Subject sub,
-				  final TrustMarkID id,
-				  final Date iat) {
-		
-		setClaim(ISS_CLAIM_NAME, iss.getValue());
-		setClaim(SUB_CLAIM_NAME, sub.getValue());
-		setClaim(ID_CLAIM_NAME, id.getValue());
-		setDateClaim(IAT_CLAIM_NAME, Objects.requireNonNull(iat));
+				  final TrustMarkType type,
+				  final Date iat,
+				  final Date exp) {
+
+		super(iss, sub, type, iat, exp);
 	}
 	
 	
@@ -218,33 +151,27 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 */
 	public TrustMarkClaimsSet(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
-		
-		super(JSONObjectUtils.toJSONObject(jwtClaimsSet));
-
+		super(jwtClaimsSet);
 		validate();
 	}
 
 
-	/**
-	 * Validates this claims set.
-	 *
-	 * @throws ParseException If the claims set is invalid.
-	 */
-	private void validate()
+	@Override
+	protected void validate()
 		throws ParseException {
 
-		ClaimsSetValidator.ensureRequiredClaimsPresence(this, getRequiredClaimNames());
-	}
-	
-	
-	/**
-	 * Returns the ID. Corresponds to the {@code id} claim.
-	 *
-	 * @return The ID, {@code null} if not specified or parsing failed.
-	 */
-	public TrustMarkID getID() {
-		
-		return TrustMarkID.parseOptional(getStringClaim(ID_CLAIM_NAME));
+		// iat, iss, sub, exp, trust_mark_type, ref
+		super.validate();
+
+		// logo_uri
+		if (getClaim(LOGO_URI_CLAIM_NAME) != null && getLogoURI() == null) {
+			throw new ParseException("Invalid " + LOGO_URI_CLAIM_NAME);
+		}
+
+		// delegation
+		if (getClaim(DELEGATION_CLAIM_NAME) != null && getDelegation() == null) {
+			throw new ParseException("Invalid " + DELEGATION_CLAIM_NAME);
+		}
 	}
 	
 	
@@ -269,52 +196,6 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 		
 		setURIClaim(LOGO_URI_CLAIM_NAME, markURI);
 	}
-	
-	
-	/**
-	 * Gets the expiration time. Corresponds to the {@code exp} claim.
-	 *
-	 * @return The expiration time, {@code null} if not specified or
-	 *         parsing failed.
-	 */
-	public Date getExpirationTime() {
-		
-		return getDateClaim(EXP_CLAIM_NAME);
-	}
-	
-	
-	/**
-	 * Sets the expiration time. Corresponds to the {@code exp} claim.
-	 *
-	 * @param exp The expiration time, {@code null} if not specified.
-	 */
-	public void setExpirationTime(final Date exp) {
-		
-		setDateClaim(EXP_CLAIM_NAME, exp);
-	}
-	
-	
-	/**
-	 * Gets the reference URI. Corresponds to the {@code ref} claim.
-	 *
-	 * @return The reference URI, {@code null} if not specified or parsing
-	 *         failed.
-	 */
-	public URI getReference() {
-		
-		return getURIClaim(REF_CLAIM_NAME);
-	}
-	
-	
-	/**
-	 * Sets the reference URI. Corresponds to the {@code ref} claim.
-	 *
-	 * @param refURI The reference URI, {@code null} if not specified.
-	 */
-	public void setReference(final URI refURI) {
-		
-		setURIClaim(REF_CLAIM_NAME, refURI);
-	}
 
 
 	/**
@@ -326,9 +207,12 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	public TrustMarkDelegation getDelegation() {
 
 		String jwtString = getStringClaim(DELEGATION_CLAIM_NAME);
+		if (jwtString == null) {
+			return null;
+		}
+
 		try {
-			SignedJWT signedJWT = SignedJWT.parse(jwtString);
-			return TrustMarkDelegation.parse(signedJWT);
+			return TrustMarkDelegation.parse(jwtString);
 		} catch (Exception e) {
 			return null;
 		}
@@ -347,15 +231,5 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 		} else {
 			setClaim(DELEGATION_CLAIM_NAME, null);
 		}
-	}
-
-
-	@Override
-	public JWTClaimsSet toJWTClaimsSet()
-		throws ParseException {
-
-		validate();
-
-		return super.toJWTClaimsSet();
 	}
 }

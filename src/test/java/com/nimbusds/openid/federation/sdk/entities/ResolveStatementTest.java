@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -15,7 +15,7 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.federation.sdk.api;
+package com.nimbusds.openid.federation.sdk.entities;
 
 
 import com.nimbusds.common.contenttype.ContentType;
@@ -32,23 +32,24 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.federation.sdk.api.ResolveStatement;
-import com.nimbusds.openid.federation.sdk.api.ResolveStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
-import junit.framework.TestCase;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.trust.TrustChain;
+import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
 import net.minidev.json.JSONObject;
+import org.junit.Test;
 
 import java.net.URI;
-import java.text.ParseException;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
-public class ResolveStatementTest extends TestCase {
+
+public class ResolveStatementTest {
 	
 	public static final RSAKey RSA_JWK;
 	public static final JWKSet SIMPLE_JWK_SET;
@@ -67,6 +68,8 @@ public class ResolveStatementTest extends TestCase {
 		null);
 	
 	private static final Map<EntityType, JSONObject> METADATA = new HashMap<>();
+
+	private static final TrustChain TRUST_CHAIN = TrustChainTest.createSampleTrustChain();
 	
 	static {
 		try {
@@ -80,18 +83,21 @@ public class ResolveStatementTest extends TestCase {
 		}
 		METADATA.put(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 	}
-	
-	
-	public void testTypeConstant() {
+
+
+        @Test
+        public void testTypeConstant() {
 		
 		assertEquals(new JOSEObjectType("resolve-response+jwt"), ResolveStatement.JOSE_OBJECT_TYPE);
 		assertEquals(new ContentType("application", "resolve-response+jwt"), ResolveStatement.CONTENT_TYPE);
 	}
-	
 
-	public void testLifeCycle_defaultJWSAlg() throws JOSEException, BadJOSEException, ParseException, com.nimbusds.oauth2.sdk.ParseException {
+
+        @Test
+        public void testLifeCycle_defaultJWSAlg()
+		throws Exception {
 		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK);
 		
@@ -113,13 +119,15 @@ public class ResolveStatementTest extends TestCase {
 		
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
 	}
-	
 
-	public void testLifeCycle_explicitJWSAlg() throws JOSEException, BadJOSEException, ParseException, com.nimbusds.oauth2.sdk.ParseException {
+
+        @Test
+        public void testLifeCycle_explicitJWSAlg()
+		throws Exception {
 		
 		JWSAlgorithm alg = JWSAlgorithm.PS256;
 		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK, alg);
 		
@@ -143,9 +151,10 @@ public class ResolveStatementTest extends TestCase {
 	}
 
 
-	public void testSign_requireKeyID() {
+        @Test
+        public void testSign_requireKeyID() {
 
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 
 		RSAKey keyWithoutID = new RSAKey.Builder(RSA_JWK)
 			.keyID(null)
@@ -155,32 +164,15 @@ public class ResolveStatementTest extends TestCase {
 			ResolveStatement.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
 			fail();
 		} catch (JOSEException e) {
-			assertEquals("The signing JWK must have a kid", e.getMessage());
+			assertEquals("The signing JWK must include a kid", e.getMessage());
 		}
 	}
-	
-	
-	public void testExpired() throws Exception {
+
+
+        @Test
+        public void testInvalidSignature_signature() throws Exception {
 		
-		Date iat = new Date(0); // in the past
-		Date exp = new Date(1000); // in the past
-		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, iat, exp, METADATA);
-		
-		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK);
-		
-		try {
-			ResolveStatement.parse(resolveStatement.getSignedJWT()).verifySignature(SIMPLE_JWK_SET);
-			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("Expired JWT", e.getMessage());
-		}
-	}
-	
-	
-	public void testInvalidSignature_signature() throws Exception {
-		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID(RSA_JWK.getKeyID()) // copy kid
@@ -195,9 +187,10 @@ public class ResolveStatementTest extends TestCase {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseNotJWT() {
+
+
+        @Test
+        public void testParseNotJWT() {
 		
 		try {
 			ResolveStatement.parse("invalid-jwt");

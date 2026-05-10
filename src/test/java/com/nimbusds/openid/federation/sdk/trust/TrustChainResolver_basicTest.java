@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -27,9 +27,9 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
+import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -49,9 +49,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 	
 	private static final JWKSet ANCHOR_JWK_SET;
 	
-	private static final EntityStatementClaimsSet ANCHOR_SELF_STMT_CLAIMS;
+	private static final EntityConfigurationClaimsSet ANCHOR_EC_CLAIMS;
 	
-	private static final EntityStatement ANCHOR_SELF_STMT;
+	private static final EntityConfiguration ANCHOR_EC;
 	
 	// Leaf
 	private static final Issuer OP_ISSUER = new Issuer("https://c2id.com");
@@ -60,13 +60,13 @@ public class TrustChainResolver_basicTest extends TestCase {
 	
 	private static final OIDCProviderMetadata OP_METADATA;
 	
-	private static final EntityStatementClaimsSet OP_SELF_STMT_CLAIMS;
+	private static final EntityConfigurationClaimsSet OP_EC_CLAIMS;
 	
-	private static final EntityStatement OP_SELF_STMT;
+	private static final EntityConfiguration OP_EC;
 	
-	private static final EntityStatementClaimsSet ANCHOR_STMT_ABOUT_OP_CLAIMS;
+	private static final SubordinateStatementClaimsSet ANCHOR_SS_ABOUT_OP_CLAIMS;
 	
-	private static final EntityStatement ANCHOR_STMT_ABOUT_OP;
+	private static final SubordinateStatement ANCHOR_SS_ABOUT_OP;
 	
 	
 	static {
@@ -90,37 +90,35 @@ public class TrustChainResolver_basicTest extends TestCase {
 			OP_METADATA = new OIDCProviderMetadata(OP_ISSUER, Collections.singletonList(SubjectType.PAIRWISE), URI.create(OP_ISSUER + "/jwks.json"));
 			OP_METADATA.applyDefaults();
 			
-			OP_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
-				OP_ISSUER,
-				new Subject(OP_ISSUER.getValue()),
+			OP_EC_CLAIMS = new EntityConfigurationClaimsSet(
+				new EntityID(OP_ISSUER),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				OP_JWK_SET.toPublicJWKSet());
-			OP_SELF_STMT_CLAIMS.setOPMetadata(OP_METADATA);
-			OP_SELF_STMT_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
+			OP_EC_CLAIMS.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+			OP_EC_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
 			
-			OP_SELF_STMT = EntityStatement.sign(OP_SELF_STMT_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
+			OP_EC = EntityConfiguration.sign(OP_EC_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
 			
-			ANCHOR_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
-				ANCHOR_ISSUER,
-				new Subject(ANCHOR_ISSUER.getValue()),
+			ANCHOR_EC_CLAIMS = new EntityConfigurationClaimsSet(
+				new EntityID(ANCHOR_ISSUER),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
 			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
 			federationEntityMetadata.setFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
-			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
+			ANCHOR_EC_CLAIMS.setMetadata(EntityType.FEDERATION_ENTITY, federationEntityMetadata.toJSONObject());
 			
-			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
+			ANCHOR_EC = EntityConfiguration.sign(ANCHOR_EC_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 			
-			ANCHOR_STMT_ABOUT_OP_CLAIMS = new EntityStatementClaimsSet(
+			ANCHOR_SS_ABOUT_OP_CLAIMS = new SubordinateStatementClaimsSet(
 				ANCHOR_ISSUER,
 				new Subject(OP_ISSUER.getValue()),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				OP_JWK_SET.toPublicJWKSet());
 			
-			ANCHOR_STMT_ABOUT_OP = EntityStatement.sign(ANCHOR_STMT_ABOUT_OP_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
+			ANCHOR_SS_ABOUT_OP = SubordinateStatement.sign(ANCHOR_SS_ABOUT_OP_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -143,11 +141,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -155,10 +153,10 @@ public class TrustChainResolver_basicTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_OP;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				}
@@ -176,8 +174,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		TrustChain chain = trustChains.getShortest();
 		
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
@@ -194,8 +192,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
@@ -208,8 +206,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 		resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
@@ -220,11 +218,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -232,10 +230,10 @@ public class TrustChainResolver_basicTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_OP;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				}
@@ -276,8 +274,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		TrustChain chain = trustChains.getShortest();
 		
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
@@ -296,8 +294,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 		opMetadataValidatorCalled.set(false);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
@@ -313,8 +311,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 		opMetadataValidatorCalled.set(false);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
@@ -325,24 +323,23 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		Date now = DateUtils.nowWithSecondsPrecision();
 		
-		EntityStatementClaimsSet opECClaims = new EntityStatementClaimsSet(
-			OP_ISSUER,
-			new Subject(OP_ISSUER.getValue()),
+		EntityConfigurationClaimsSet opECClaims = new EntityConfigurationClaimsSet(
+			new EntityID(OP_ISSUER),
 			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now)),
 			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) + 3600),
 			OP_JWK_SET.toPublicJWKSet());
-		opECClaims.setOPMetadata(null); // to fail validation
+		opECClaims.setMetadata(EntityType.OPENID_PROVIDER, null); // to fail validation
 		opECClaims.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
 		
-		final EntityStatement opEC = EntityStatement.sign(opECClaims, OP_JWK_SET.getKeyByKeyId("op1"));
+		final EntityConfiguration opEC = EntityConfiguration.sign(opECClaims, OP_JWK_SET.getKeyByKeyId("op1"));
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
 					return opEC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -350,10 +347,10 @@ public class TrustChainResolver_basicTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_OP;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				}
@@ -416,12 +413,12 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
 					fail();
 					return null;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -429,10 +426,10 @@ public class TrustChainResolver_basicTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_OP;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				}
@@ -444,14 +441,14 @@ public class TrustChainResolver_basicTest extends TestCase {
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
 		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(OP_SELF_STMT, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		
 		assertEquals(1, trustChains.size());
 		
 		TrustChain chain = trustChains.getShortest();
 		
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
@@ -465,11 +462,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals(anchors, resolver.getTrustAnchors());
 		assertEquals(Constraints.NONE, resolver.getConstraints());
 		
-		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
+		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_EC);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
@@ -479,11 +476,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		resolver = new TrustChainResolver(anchors, Constraints.NONE, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());
 		
-		resolvedChains = resolver.resolveTrustChains(OP_SELF_STMT);
+		resolvedChains = resolver.resolveTrustChains(OP_EC);
 		
 		chain = resolvedChains.getShortest();
-		assertEquals(OP_SELF_STMT, chain.getSubjectEntityConfiguration());
-		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSubordinateStatements().get(0));
+		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
+		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
 		assertEquals(1, resolvedChains.size());
@@ -494,13 +491,13 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				throw new ResolveException("Invalid target");
 			}
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) {
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) {
 				fail();
 				return null;
 			}
@@ -535,14 +532,14 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
 					try {
-						EntityStatementClaimsSet claims = new EntityStatementClaimsSet(ANCHOR_SELF_STMT_CLAIMS.toJWTClaimsSet());
-						claims.setFederationEntityMetadata(new FederationEntityMetadata());
-						return EntityStatement.sign(claims, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
+						EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(ANCHOR_EC_CLAIMS.toJWTClaimsSet());
+						claims.setMetadata(EntityType.FEDERATION_ENTITY, new FederationEntityMetadata().toJSONObject());
+						return EntityConfiguration.sign(claims, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 					} catch (ParseException | JOSEException e) {
 						fail(e.getMessage());
 					}
@@ -553,7 +550,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) {
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) {
 				fail();
 				return null;
 			}
@@ -566,10 +563,10 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertTrue(trustChains.isEmpty());
 		
 		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
-		assertEquals("No federation fetch URI in metadata for https://federation.com", e1.getMessage());
+		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", e1.getMessage());
 		
 		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("No federation fetch URI in metadata for https://federation.com", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
@@ -578,7 +575,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 			resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 			fail();
 		} catch (ResolveException e) {
-			assertEquals("Couldn't resolve trust chain: No federation fetch URI in metadata for https://federation.com", e.getMessage());
+			assertEquals("Couldn't resolve trust chain: No federation_fetch_endpoint in metadata for https://federation.com", e.getMessage());
 			assertEquals(1, e.getCauses().size());
 		}
 	}
@@ -588,11 +585,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				}
 				fail();
 				return null;
@@ -600,7 +597,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject)
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
 				throws ResolveException {
 				throw new ResolveException("HTTP timeout");
 			}
@@ -613,10 +610,10 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertTrue(trustChains.isEmpty());
 		
 		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
-		assertEquals("Couldn't fetch entity statement from https://federation.com/api: HTTP timeout", e1.getMessage());
+		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", e1.getMessage());
 		
 		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("Couldn't fetch entity statement from https://federation.com/api: HTTP timeout", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
@@ -625,7 +622,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 			resolver.resolveTrustChains(new EntityID(OP_ISSUER));
 			fail();
 		} catch (ResolveException e) {
-			assertEquals("Couldn't resolve trust chain: Couldn't fetch entity statement from https://federation.com/api: HTTP timeout", e.getMessage());
+			assertEquals("Couldn't resolve trust chain: Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", e.getMessage());
 			assertEquals(1, e.getCauses().size());
 		}
 	}

@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -22,8 +22,8 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 
 import java.util.*;
@@ -35,7 +35,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 4.
  * </ul>
  */
 public class TrustChainResolver {
@@ -60,9 +60,8 @@ public class TrustChainResolver {
 	
 	
 	/**
-	 * Creates a new trust chain resolver with a single trust anchor, with
-	 * {@link Constraints#NONE no trust chain
-	 * constraints}.
+	 * Creates a new trust chain resolver with a single trust anchor,
+	 * {@link Constraints#NONE without trust chain constraints}.
 	 *
 	 * @param trustAnchor The trust anchor. Must not be {@code null}.
 	 */
@@ -72,9 +71,8 @@ public class TrustChainResolver {
 	
 	
 	/**
-	 * Creates a new trust chain resolver with a single trust anchor, with
-	 * {@link Constraints#NONE no trust chain
-	 * constraints}.
+	 * Creates a new trust chain resolver with a single trust anchor,
+	 * {@link Constraints#NONE without trust chain constraints}.
 	 *
 	 * @param trustAnchor       The trust anchor. Must not be {@code null}.
 	 * @param trustAnchorJWKSet The trust anchor public JWK set,
@@ -91,9 +89,8 @@ public class TrustChainResolver {
 	
 	
 	/**
-	 * Creates a new trust chain resolver with multiple trust anchors, with
-	 * {@link Constraints#NONE no trust chain
-	 * constraints}.
+	 * Creates a new trust chain resolver with multiple trust anchors,
+	 * {@link Constraints#NONE without trust chain constraints}.
 	 *
 	 * @param trustAnchors         The trust anchors with their public JWK
 	 *                             sets (if available). Must contain at
@@ -118,7 +115,7 @@ public class TrustChainResolver {
 	
 	
 	/**
-	 * Creates new trust chain resolver.
+	 * Creates a new trust chain resolver.
 	 *
 	 * @param trustAnchors       The trust anchors with their public JWK
 	 *                           sets. Must contain at least one anchor.
@@ -136,15 +133,8 @@ public class TrustChainResolver {
 		}
 		this.trustAnchors = trustAnchors;
 		
-		if (constraints == null) {
-			throw new IllegalArgumentException("The trust chain constraints must not be null");
-		}
-		this.constraints = constraints;
-		
-		if (statementRetriever == null) {
-			throw new IllegalArgumentException("The entity statement retriever must not be null");
-		}
-		this.statementRetriever = statementRetriever;
+		this.constraints = Objects.requireNonNull(constraints);
+		this.statementRetriever = Objects.requireNonNull(statementRetriever);
 	}
 	
 	
@@ -180,9 +170,9 @@ public class TrustChainResolver {
 	
 	
 	/**
-	 * Resolves the trust chains for the specified target.
+	 * Resolves the trust chains for the specified target entity.
 	 *
-	 * @param target The target. Must not be {@code null}.
+	 * @param target The entity ID of the target. Must not be {@code null}.
 	 *
 	 * @return The resolved trust chains, containing at least one valid and
 	 *         verified chain.
@@ -202,12 +192,13 @@ public class TrustChainResolver {
 	
 	
 	/**
-	 * Resolves the trust chains for the specified target, with optional
-	 * validation of the target entity metadata. The validator can for
-	 * example check that for an entity which is expected to be an OpenID
-	 * relying party the required party metadata is present.
+	 * Resolves the trust chains for the specified target entity, with
+	 * optional validation of the target entity metadata. The validator
+	 * can, for example, check that the entity is an OpenID relying party
+	 * and that the required metadata is present.
 	 *
-	 * @param target                  The target. Must not be {@code null}.
+	 * @param target                  The entity ID of the target. Must not
+	 *                                be {@code null}.
 	 * @param targetMetadataValidator To perform optional validation of the
 	 *                                retrieved target entity metadata,
 	 *                                before proceeding with retrieving the
@@ -244,23 +235,23 @@ public class TrustChainResolver {
 	/**
 	 * Resolves the trust chains for the specified target.
 	 *
-	 * @param targetStatement The target entity statement. Must not be
-	 *                        {@code null}.
+	 * @param targetEntityConfiguration The target entity configuration.
+	 *                                  Must not be {@code null}.
 	 *
 	 * @return The resolved trust chains, containing at least one valid and
 	 *         verified chain.
 	 *
 	 * @throws ResolveException If no trust chain could be resolved.
 	 */
-	public TrustChainSet resolveTrustChains(final EntityStatement targetStatement)
+	public TrustChainSet resolveTrustChains(final EntityConfiguration targetEntityConfiguration)
 		throws ResolveException {
 		
-		if (trustAnchors.get(targetStatement.getEntityID()) != null) {
+		if (trustAnchors.get(targetEntityConfiguration.getClaimsSet().getSubjectEntityID()) != null) {
 			throw new ResolveException("Target is trust anchor");
 		}
 		
 		TrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever, constraints);
-		Set<TrustChain> fetchedTrustChains = retriever.retrieve(targetStatement, trustAnchors.keySet());
+		Set<TrustChain> fetchedTrustChains = retriever.retrieve(targetEntityConfiguration, trustAnchors.keySet());
 		return verifyTrustChains(
 			fetchedTrustChains,
 			retriever.getAccumulatedTrustAnchorJWKSets(),

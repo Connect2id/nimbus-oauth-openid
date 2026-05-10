@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,12 +18,12 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkStatusStatement;
 import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
+
+import java.util.Objects;
 
 
 /**
@@ -32,38 +32,37 @@ import net.minidev.json.JSONObject;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.4.2.
  * </ul>
  */
 @Immutable
 public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
-	
-	
+
+
 	/**
-	 * The trust mark active status.
+	 * The trust mark.
 	 */
-	private final boolean active;
+	private final TrustMarkStatusStatement statement;
 	
 	
 	/**
 	 * Creates a new trust mark status success response.
 	 *
-	 * @param active {@code true} if the trust mark is active,
-	 *               {@code false} if invalid.
+	 * @param statement The trust mark status statement. Must not be
+	 *                  {@code null}.
 	 */
-	public TrustMarkStatusSuccessResponse(final boolean active) {
-		this.active = active;
+	public TrustMarkStatusSuccessResponse(final TrustMarkStatusStatement statement) {
+		this.statement = Objects.requireNonNull(statement);
 	}
-	
-	
+
+
 	/**
-	 * Returns the trust mark active status.
+	 * Returns the trust mark status statement.
 	 *
-	 * @return {@code true} if the trust mark is active, {@code false} if
-	 *         invalid.
+	 * @return The trust mark status statement.
 	 */
-	public boolean isActive() {
-		return active;
+	public TrustMarkStatusStatement getStatement() {
+		return statement;
 	}
 	
 	
@@ -75,11 +74,10 @@ public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 	
 	@Override
 	public HTTPResponse toHTTPResponse() {
+
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("active", isActive());
-		httpResponse.setBody(jsonObject.toJSONString());
+		httpResponse.setEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
+		httpResponse.setBody(getStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
@@ -96,9 +94,11 @@ public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 	 */
 	public static TrustMarkStatusSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
-		boolean active = JSONObjectUtils.getBoolean(jsonObject, "active");
-		return new TrustMarkStatusSuccessResponse(active);
+		httpResponse.ensureEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
+		return new TrustMarkStatusSuccessResponse(
+			TrustMarkStatusStatement.parse(httpResponse.getBodyAsSignedJWT())
+		);
 	}
 }

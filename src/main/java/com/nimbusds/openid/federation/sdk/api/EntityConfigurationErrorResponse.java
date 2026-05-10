@@ -32,7 +32,7 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 9.2.
  * </ul>
  */
 public class EntityConfigurationErrorResponse extends EntityConfigurationResponse implements ErrorResponse {

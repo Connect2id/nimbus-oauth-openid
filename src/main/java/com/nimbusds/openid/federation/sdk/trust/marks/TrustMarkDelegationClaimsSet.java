@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,22 +18,15 @@
 package com.nimbusds.openid.federation.sdk.trust.marks;
 
 
-import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.openid.connect.sdk.claims.CommonClaimsSet;
-import com.nimbusds.openid.federation.sdk.utils.ClaimsSetValidator;
-import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
-import net.jcip.annotations.Immutable;
 
-import java.net.URI;
-import java.util.*;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 
 /**
@@ -43,77 +36,20 @@ import java.util.*;
  *
  * <pre>
  * {
- *   "iss": "https://swamid.se",
- *   "sub": "https://umu.se/op",
- *   "iat": 1577833200,
- *   "exp": 1609369200,
- *   "id": "https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf"
+ *   "sub": "https://tmi.example.org",
+ *   "trust_mark_type": "https://refeds.org/sirtfi",
+ *   "iss": "https://tm_owner.example.org",
+ *   "iat": 1725176302
  * }
  * </pre>
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 7.2.1.
  * </ul>
  */
-public class TrustMarkDelegationClaimsSet extends CommonClaimsSet {
-
-
-	/**
-	 * Trust mark delegation claims set verifier.
-	 *
-	 * <p>Verifies:
-	 *
-	 * <ul>
-	 *     <li>The presence of the required claims.
-	 *     <li>The current time is within the "iat" and "exp" window.
-	 * </ul>
-	 */
-	@Immutable
-	public static class Verifier extends DefaultJWTClaimsVerifier {
-
-
-		/**
-		 * A reusable static instance.
-		 */
-		public static final Verifier INSTANCE = new Verifier();
-
-
-		/**
-		 * Creates a new trust mark delegation claims set verifier.
-		 */
-		public Verifier() {
-			super(null, TrustMarkDelegationClaimsSet.getRequiredClaimNames());
-		}
-
-
-		@Override
-		public void verify(final JWTClaimsSet claimsSet, final SecurityContext context)
-			throws BadJWTException {
-
-			super.verify(claimsSet, context);
-			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, getMaxClockSkew());
-		}
-	}
-
-
-	/**
-	 * The trust mark identifier claim name.
-	 */
-	public static final String ID_CLAIM_NAME = "id";
-
-
-	/**
-	 * The expiration time claim name.
-	 */
-	public static final String EXP_CLAIM_NAME = "exp";
-
-
-	/**
-	 * The reference claim name.
-	 */
-	public static final String REF_CLAIM_NAME = "ref";
+public class TrustMarkDelegationClaimsSet extends CommonTrustMarkClaimsSet {
 
 
 	/**
@@ -131,7 +67,7 @@ public class TrustMarkDelegationClaimsSet extends CommonClaimsSet {
 		Set<String> stdClaimNames = new HashSet<>();
 		stdClaimNames.add(ISS_CLAIM_NAME);
 		stdClaimNames.add(SUB_CLAIM_NAME);
-		stdClaimNames.add(ID_CLAIM_NAME);
+		stdClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
 		stdClaimNames.add(IAT_CLAIM_NAME);
 		stdClaimNames.add(EXP_CLAIM_NAME);
 		stdClaimNames.add(REF_CLAIM_NAME);
@@ -140,7 +76,7 @@ public class TrustMarkDelegationClaimsSet extends CommonClaimsSet {
 		Set<String> requiredClaimNames = new HashSet<>();
 		requiredClaimNames.add(ISS_CLAIM_NAME);
 		requiredClaimNames.add(SUB_CLAIM_NAME);
-		requiredClaimNames.add(ID_CLAIM_NAME);
+		requiredClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
 		requiredClaimNames.add(IAT_CLAIM_NAME);
 		REQUIRED_CLAIM_NAMES = Collections.unmodifiableSet(requiredClaimNames);
 	}
@@ -172,24 +108,19 @@ public class TrustMarkDelegationClaimsSet extends CommonClaimsSet {
 	 * Creates a new trust mark delegation claims set with the minimum
 	 * required claims.
 	 *
-	 * @param iss  The issuer. Corresponds to the {@code iss} claim. Must
-	 *             not be {@code null}.
-	 * @param sub  The subject. Corresponds to the {@code sub} claim. Must
-	 *             not be {@code null}.
-	 * @param id   The identifier. Corresponds to the {@code id} claim.
-	 *             Must not be {@code null}.
-	 * @param iat  The issue time. Corresponds to the {@code iat} claim.
-	 *             Must not be {@code null}.
+	 * @param iss  The issuer. Must not be {@code null}.
+	 * @param sub  The subject. Must not be {@code null}.
+	 * @param type The type. Must not be {@code null}.
+	 * @param iat  The issue time. Must not be {@code null}.
+	 * @param exp  The expiration time, {@code null} if not specified.
 	 */
 	public TrustMarkDelegationClaimsSet(final Issuer iss,
                                             final Subject sub,
-                                            final Identifier id,
-                                            final Date iat) {
+                                            final TrustMarkType type,
+                                            final Date iat,
+					    final Date exp) {
 
-		setClaim(ISS_CLAIM_NAME, iss.getValue());
-		setClaim(SUB_CLAIM_NAME, sub.getValue());
-		setClaim(ID_CLAIM_NAME, id.getValue());
-		setDateClaim(IAT_CLAIM_NAME, Objects.requireNonNull(iat));
+		super(iss, sub, type, iat, exp);
 	}
 
 
@@ -204,66 +135,7 @@ public class TrustMarkDelegationClaimsSet extends CommonClaimsSet {
 	 */
 	public TrustMarkDelegationClaimsSet(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
-		
-		super(JSONObjectUtils.toJSONObject(jwtClaimsSet));
-		ClaimsSetValidator.ensureRequiredClaimsPresence(this, getRequiredClaimNames());
-	}
-	
-	
-	/**
-	 * Returns the trust mark identifier. Corresponds to the {@code id}
-	 * claim.
-	 *
-	 * @return The identifier.
-	 */
-	public Identifier getID() {
-		
-		return Identifier.parseOptional(getStringClaim(ID_CLAIM_NAME));
-	}
-	
-	
-	/**
-	 * Gets the expiration time. Corresponds to the {@code exp} claim.
-	 *
-	 * @return The expiration time, {@code null} if not specified or
-	 *         parsing failed.
-	 */
-	public Date getExpirationTime() {
-		
-		return getDateClaim(EXP_CLAIM_NAME);
-	}
-	
-	
-	/**
-	 * Sets the expiration time. Corresponds to the {@code exp} claim.
-	 *
-	 * @param exp The expiration time, {@code null} if not specified.
-	 */
-	public void setExpirationTime(final Date exp) {
-		
-		setDateClaim(EXP_CLAIM_NAME, exp);
-	}
-	
-	
-	/**
-	 * Gets the reference URI. Corresponds to the {@code ref} claim.
-	 *
-	 * @return The reference URI, {@code null} if not specified or parsing
-	 *         failed.
-	 */
-	public URI getReference() {
-		
-		return getURIClaim(REF_CLAIM_NAME);
-	}
-	
-	
-	/**
-	 * Sets the reference URI. Corresponds to the {@code ref} claim.
-	 *
-	 * @param refURI The reference URI, {@code null} if not specified.
-	 */
-	public void setReference(final URI refURI) {
-		
-		setURIClaim(REF_CLAIM_NAME, refURI);
+		super(jwtClaimsSet);
+		validate();
 	}
 }

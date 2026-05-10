@@ -31,14 +31,10 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.jwt.util.DateUtils;
-import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import junit.framework.TestCase;
 
 import java.text.ParseException;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 
 
@@ -69,26 +65,27 @@ public class JWTUtilsTest extends TestCase {
 	}
 	
 	
-	public void testSign() throws JOSEException, com.nimbusds.oauth2.sdk.ParseException {
+	public void testSignAndVerify()
+		throws Exception {
 		
 		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
 		JOSEObjectType type = JOSEObjectType.JWT;
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
 
-		for (boolean requireKeyID: Arrays.asList(true, false)) {
-			SignedJWT jwt = JWTUtils.sign(jwk, requireKeyID, alg, type, claimsSet);
-			assertEquals(JWSObject.State.SIGNED, jwt.getState());
+		SignedJWT jwt = JWTUtils.sign(jwk, alg, type, claimsSet);
+		assertEquals(JWSObject.State.SIGNED, jwt.getState());
 
-			assertEquals(alg, jwt.getHeader().getAlgorithm());
-			assertEquals(type, jwt.getHeader().getType());
-			assertEquals(jwk.getKeyID(), jwt.getHeader().getKeyID());
-			assertEquals(3, jwt.getHeader().toJSONObject().size());
+		assertEquals(alg, jwt.getHeader().getAlgorithm());
+		assertEquals(type, jwt.getHeader().getType());
+		assertEquals(jwk.getKeyID(), jwt.getHeader().getKeyID());
+		assertEquals(3, jwt.getHeader().toJSONObject().size());
 
-			assertEquals(claimsSet, JWTUtils.parseSignedJWTClaimsSet(jwt));
+		assertEquals(claimsSet, JWTUtils.parseSignedJWTClaimsSet(jwt));
 
-			assertTrue(jwt.verify(new RSASSAVerifier(jwk.toRSAKey().toPublicJWK())));
-		}
+		assertTrue(jwt.verify(new RSASSAVerifier(jwk.toRSAKey().toPublicJWK())));
+
+		JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()));
 	}
 
 
@@ -100,54 +97,37 @@ public class JWTUtilsTest extends TestCase {
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
 
 		try {
-			JWTUtils.sign(jwk, true, alg, type, claimsSet);
+			JWTUtils.sign(jwk, alg, type, claimsSet);
 			fail();
 		} catch (JOSEException e) {
-			assertEquals("The signing JWK must have a kid", e.getMessage());
+			assertEquals("The signing JWK must include a kid", e.getMessage());
 		}
 
 	}
 	
 	
-	public void testVerify() throws JOSEException, BadJOSEException, ParseException {
+	public void testVerifySignature() throws JOSEException, BadJOSEException, ParseException {
 		
 		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
 		JOSEObjectType type = JOSEObjectType.JWT;
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
 		
-		SignedJWT jwt = JWTUtils.sign(jwk, true, alg, type, claimsSet);
+		SignedJWT jwt = JWTUtils.sign(jwk, alg, type, claimsSet);
 		
 		assertEquals(
 			ThumbprintUtils.compute(jwk),
 			JWTUtils.verifySignature(
 				jwt,
-				type,
-				new DefaultJWTClaimsVerifier<>(claimsSet, Collections.<String>emptySet()),
 				new JWKSet(jwk)
 			)
 		);
-		
-		// Bad type
-		try {
-			JWTUtils.verifySignature(
-				jwt,
-				new JOSEObjectType("xxx"),
-				new DefaultJWTClaimsVerifier<>(claimsSet, Collections.<String>emptySet()),
-				new JWKSet(jwk)
-			);
-			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("JWT rejected: Invalid or missing JWT typ (type) header", e.getMessage());
-		}
 		
 		// No key match
 		try {
 			JWTUtils.verifySignature(
 				jwt,
-				type,
-				new DefaultJWTClaimsVerifier<>(claimsSet, Collections.<String>emptySet()),
-				new JWKSet(new ECKeyGenerator(Curve.P_256).generate().toPublicJWK()) // other key
+				new JWKSet(new ECKeyGenerator(Curve.P_256).generate().toPublicJWK()) // another key
 			);
 			fail();
 		} catch (BadJOSEException e) {
@@ -160,8 +140,6 @@ public class JWTUtilsTest extends TestCase {
 			
 			JWTUtils.verifySignature(
 				badJWT,
-				type,
-				new DefaultJWTClaimsVerifier<>(claimsSet, Collections.<String>emptySet()),
 				new JWKSet(jwk)
 			);
 			fail();
@@ -171,37 +149,15 @@ public class JWTUtilsTest extends TestCase {
 	}
 	
 	
-	public void testVerify_missingType() throws JOSEException {
-		
-		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
-		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
-		
-		SignedJWT jwt = JWTUtils.sign(jwk, true, alg, null, claimsSet);
-		
-		// Bad type
-		try {
-			JWTUtils.verifySignature(
-				jwt,
-				JOSEObjectType.JWT,
-				new DefaultJWTClaimsVerifier<>(claimsSet, Collections.<String>emptySet()),
-				new JWKSet(jwk)
-			);
-			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("JWT rejected: Invalid or missing JWT typ (type) header", e.getMessage());
-		}
-	}
-	
-	
-	public void testParseSignedJWTClaimsSet_notSigned() {
+	public void testParseSignedJWTClaimsSet_notSigned()
+		throws com.nimbusds.oauth2.sdk.ParseException {
 		
 		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), new JWTClaimsSet.Builder().subject("alice").build());
 		
 		try {
 			JWTUtils.parseSignedJWTClaimsSet(jwt);
 			fail();
-		} catch (com.nimbusds.oauth2.sdk.ParseException e) {
+		} catch (IllegalArgumentException e) {
 			assertEquals("The JWT must be signed", e.getMessage());
 		}
 	}

@@ -21,50 +21,51 @@ package com.nimbusds.openid.federation.sdk.api;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import net.jcip.annotations.Immutable;
 
 import java.util.Objects;
 
 
 /**
- * Fetch entity statement success response.
+ * Fetch subordinate statement success response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.1.2.
  * </ul>
  */
 @Immutable
-public class FetchEntityStatementSuccessResponse extends FetchEntityStatementResponse {
+public class FetchSubordinateStatementSuccessResponse extends FetchSubordinateStatementResponse {
 	
 	
 	/**
-	 * The entity statement.
+	 * The subordinate statement.
 	 */
-	private final EntityStatement entityStatement;
+	private final SubordinateStatement subordinateStatement;
 	
 	
 	/**
-	 * Creates a new fetch entity statement success response.
+	 * Creates a new fetch subordinate statement success response.
 	 *
-	 * @param entityStatement The entity statement. Must not be
-	 *                        {@code null}.
+	 * @param subordinateStatement The subordinate statement. Must not be
+	 *                             {@code null}.
 	 */
-	public FetchEntityStatementSuccessResponse(final EntityStatement entityStatement) {
-		this.entityStatement = Objects.requireNonNull(entityStatement);
+	public FetchSubordinateStatementSuccessResponse(final SubordinateStatement subordinateStatement) {
+		this.subordinateStatement = Objects.requireNonNull(subordinateStatement);
 	}
 	
 	
 	/**
-	 * Returns the entity statement. No signature or expiration validation
-	 * is performed.
+	 * Returns the subordinate statement. Signature or expiration
+	 * validation is not performed.
 	 *
-	 * @return The entity statement.
+	 * @return The subordinate statement.
 	 */
-	public EntityStatement getEntityStatement() {
+	public SubordinateStatement getSubordinateStatement() {
 		
-		return entityStatement;
+		return subordinateStatement;
 	}
 	
 	
@@ -76,29 +77,31 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 	
 	@Override
 	public HTTPResponse toHTTPResponse() {
+
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setBody(getEntityStatement().getSignedJWT().serialize());
+		httpResponse.setBody(getSubordinateStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
 	
 	/**
-	 * Parses a fetch entity statement success response from the specified
-	 * HTTP response.
+	 * Parses a fetch subordinate statement success response from the
+	 * specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The fetch entity statement success response.
+	 * @return The fetch subordinate statement success response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static FetchEntityStatementSuccessResponse parse(final HTTPResponse httpResponse)
+	public static FetchSubordinateStatementSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
-		EntityStatement entityStatement = EntityStatement.parse(httpResponse.getBody());
-		return new FetchEntityStatementSuccessResponse(entityStatement);
+		return new FetchSubordinateStatementSuccessResponse(
+			SubordinateStatement.parse(httpResponse.getBodyAsSignedJWT())
+		);
 	}
 }

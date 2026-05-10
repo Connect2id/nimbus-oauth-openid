@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -22,7 +22,6 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.api.FetchEntityStatementRequest;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import junit.framework.TestCase;
 
@@ -34,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 
-public class FetchEntityStatementRequestTest extends TestCase {
+public class FetchSubordinateStatementRequestTest extends TestCase {
 
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/federation_api_endpoint");
 
@@ -43,62 +42,51 @@ public class FetchEntityStatementRequestTest extends TestCase {
 	private static final Subject SUBJECT = new Subject("https://https://ntnu.andreas.labs.uninett.no/");
 
 
-	public void testConstructorMinimal() throws Exception {
-		FetchEntityStatementRequest request = new FetchEntityStatementRequest(ENDPOINT, ISSUER, null);
+	public void testConstructor_withSubject() throws Exception {
+		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(ENDPOINT, SUBJECT);
 		assertEquals(ENDPOINT, request.getEndpointURI());
-		assertEquals(ISSUER, request.getIssuer());
-		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());;
-		assertNull(request.getSubject());
-		assertNull(request.getSubjectEntityID());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertTrue(httpRequest.getURI().toString().startsWith(ENDPOINT.toString()));
 		Map<String, List<String>> params = httpRequest.getQueryStringParameters();
-		assertEquals(Collections.singletonList(ISSUER.getValue()), params.get("iss"));
+		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
 		assertEquals(1, params.size());
 
-		request = FetchEntityStatementRequest.parse(httpRequest);
+		request = FetchSubordinateStatementRequest.parse(httpRequest);
 		assertEquals(ENDPOINT, request.getEndpointURI());
-		assertEquals(ISSUER, request.getIssuer());
-		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());;
-		assertNull(request.getSubject());
-		assertNull(request.getSubjectEntityID());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
 	}
 	
 	
-	public void testEntityIDConstructor() throws Exception {
+	public void testConstructor_withSubjectEntityID() throws Exception {
 		
-		FetchEntityStatementRequest request = new FetchEntityStatementRequest(ENDPOINT, new EntityID(ISSUER), new EntityID(SUBJECT));
+		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(ENDPOINT, new EntityID(SUBJECT));
 		assertEquals(ENDPOINT, request.getEndpointURI());
-		assertEquals(ISSUER.getValue(), request.getIssuer().getValue());
-		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());
-		assertEquals(SUBJECT.getValue(), request.getSubject().getValue());
-		assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
-		
-		Map<String,List<String>> params = request.toParameters();
-		assertEquals(Collections.singletonList(ISSUER.getValue()), params.get("iss"));
-		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-		assertEquals(2, params.size());
-		
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertTrue(httpRequest.getURI().toString().startsWith(ENDPOINT.toString()));
-		assertEquals(params, httpRequest.getQueryStringParameters());
-		
-		request = FetchEntityStatementRequest.parse(httpRequest);
+		Map<String, List<String>> params = httpRequest.getQueryStringParameters();
+		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
+		assertEquals(1, params.size());
+
+		request = FetchSubordinateStatementRequest.parse(httpRequest);
 		assertEquals(ENDPOINT, request.getEndpointURI());
-		assertEquals(ISSUER.getValue(), request.getIssuer().getValue());
-		assertEquals(ISSUER.getValue(), request.getIssuerEntityID().getValue());
-		assertEquals(SUBJECT.getValue(), request.getSubject().getValue());
-		assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
 	}
 	
 	
 	public void testParse_notGET() throws MalformedURLException {
 		
 		try {
-			FetchEntityStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/federation")));
+			FetchSubordinateStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/federation")));
 			fail();
 		} catch (ParseException  e) {
 			assertEquals("The HTTP request method must be GET", e.getMessage());

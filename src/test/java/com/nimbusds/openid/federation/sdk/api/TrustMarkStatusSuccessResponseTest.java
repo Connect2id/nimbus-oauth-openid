@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,56 +18,80 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.jwk.KeyUse;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.openid.federation.sdk.api.TrustMarkStatusSuccessResponse;
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.trust.marks.*;
+import org.junit.Test;
+
+import java.util.Date;
+
+import static org.junit.Assert.*;
 
 
-public class TrustMarkStatusSuccessResponseTest extends TestCase {
-	
-	
-	public void testLifecycle() throws Exception {
+public class TrustMarkStatusSuccessResponseTest {
+
+
+	private static final RSAKey RSA_JWK;
+	private static final Issuer ISSUER = new Issuer("https://abc-federation.c2id.com");
+	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(
+		ISSUER,
+		new Subject("https://rp.example.com"),
+		new TrustMarkType("https://abs-federation.c2id.com/trust-marks/gold"),
+		new Date(),
+		new Date(new Date().getTime() + 3600 * 1000)
+	);
+	private static final TrustMark TRUST_MARK;
+
+	static {
+		try {
+			RSA_JWK = new RSAKeyGenerator(2048)
+				.keyIDFromThumbprint(true)
+				.keyUse(KeyUse.SIGNATURE)
+				.generate();
+
+			TRUST_MARK = TrustMark.sign(TRUST_MARK_CLAIMS_SET, RSA_JWK);
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+
+        @Test
+        public void testLifecycle()
+		throws Exception {
+
+		TrustMarkStatusClaimsSet trustMarkStatusClaimsSet = new TrustMarkStatusClaimsSet(
+			ISSUER,
+			new Date(),
+			TRUST_MARK,
+			TrustMarkStatus.ACTIVE
+		);
+
+		TrustMarkStatusStatement statement = TrustMarkStatusStatement.sign(trustMarkStatusClaimsSet, RSA_JWK);
 		
-		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(true);
-		assertTrue(response.isActive());
+		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(statement);
 		assertTrue(response.indicatesSuccess());
-		
+		assertEquals(statement, response.getStatement());
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
-		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "active"));
-		assertEquals(1, jsonObject.size());
+		assertEquals(TrustMarkStatusStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
+		assertEquals(statement.getSignedJWT().serialize(), httpResponse.getBody());
 		
 		response = TrustMarkStatusSuccessResponse.parse(httpResponse);
-		assertTrue(response.isActive());
 		assertTrue(response.indicatesSuccess());
+		assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
 	}
-	
-	
-	public void testLifecycle_notActive() throws Exception {
-		
-		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(false);
-		assertFalse(response.isActive());
-		assertTrue(response.indicatesSuccess());
-		
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
-		assertFalse(JSONObjectUtils.getBoolean(jsonObject, "active"));
-		assertEquals(1, jsonObject.size());
-		
-		response = TrustMarkStatusSuccessResponse.parse(httpResponse);
-		assertFalse(response.isActive());
-		assertTrue(response.indicatesSuccess());
-	}
-	
-	
-	public void testRejectNotOK() {
+
+
+        @Test
+        public void testRejectNotOK() {
 		
 		try {
 			TrustMarkStatusSuccessResponse.parse(new HTTPResponse(400));

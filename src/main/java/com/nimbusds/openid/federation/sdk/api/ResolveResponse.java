@@ -29,7 +29,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
 public abstract class ResolveResponse implements Response {

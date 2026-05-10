@@ -19,8 +19,8 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 
 import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import net.jcip.annotations.NotThreadSafe;
 
 import java.util.List;
@@ -65,21 +65,21 @@ interface TrustChainRetriever {
 	
 	/**
 	 * Fetches the trust chains for the specified target entity. Intended
-	 * for use in explicit federation client registration.
+	 * for use in explicit client registration.
 	 *
-	 * @param targetStatement The target entity statement. Must not be
+	 * @param targetStatement The target entity configuration. Must not be
 	 *                        {@code null}.
 	 * @param trustAnchors    The trust anchors. Must contain at least one
 	 *                        trust anchor.
 	 *
 	 * @return The successfully fetched trust chains, empty set if none.
 	 */
-	TrustChainSet retrieve(final EntityStatement targetStatement, final Set<EntityID> trustAnchors);
+	TrustChainSet retrieve(final EntityConfiguration targetStatement, final Set<EntityID> trustAnchors);
 	
 	
 	/**
-	 * Returns the accumulated trust anchor JWK sets from self-issued
-	 * entity statements during the last retrieve.
+	 * Returns the accumulated trust anchor JWK sets from entity
+	 * configurations during the last retrieval.
 	 *
 	 * @return The JWK set map, empty if none.
 	 */

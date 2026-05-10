@@ -22,7 +22,6 @@ import com.nimbusds.oauth2.sdk.AbstractRequest;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.SerializeException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import net.jcip.annotations.Immutable;
 
@@ -84,7 +83,7 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 		}
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-		httpRequest.setEntityContentType(EntityStatement.CONTENT_TYPE);
+		httpRequest.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
 		httpRequest.setBody(getEntityStatement().getSignedJWT().serialize());
 		return httpRequest;
 	}
@@ -107,13 +106,10 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 		// Only HTTP POST accepted
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
-		httpRequest.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
-		
-		String jwtString = httpRequest.getBody();
-		if (StringUtils.isBlank(jwtString)) {
-			throw new ParseException("Missing entity body");
-		}
-		
-		return new ExplicitClientRegistrationRequest(uri, EntityStatement.parse(jwtString));
+		httpRequest.ensureEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
+		return new ExplicitClientRegistrationRequest(
+			uri,
+			EntityStatement.parse(httpRequest.getBodyAsSignedJWT())
+		);
 	}
 }

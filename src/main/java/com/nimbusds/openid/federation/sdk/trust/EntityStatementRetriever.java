@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,10 +18,11 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
-import java.net.URI;
-
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
+
+import java.net.URI;
 
 
 /**
@@ -35,29 +36,26 @@ public interface EntityStatementRetriever {
 	 *
 	 * @param target The entity ID. Must not be {@code null}.
 	 *
-	 * @return The entity statement.
+	 * @return The entity configuration.
 	 *
 	 * @throws ResolveException If fetching failed.
 	 */
-	EntityStatement fetchEntityConfiguration(final EntityID target)
+	EntityConfiguration fetchEntityConfiguration(final EntityID target)
 		throws ResolveException;
 	
 	
 	/**
-	 * Fetches an entity statement.
+	 * Fetches a subordinate statement.
 	 *
-	 * @param federationAPIEndpoint The federation API endpoint. Must not
-	 *                              be {@code null}.
-	 * @param issuer                The entity statement issuer, typically
-	 *                              the ID of the entity operating the
-	 *                              endpoint. Must not be {@code null}.
-	 * @param subject               The entity statement subject. Must not
-	 *                              be {@code null}.
+	 * @param fetchEndpoint The federation fetch endpoint. Must not be
+	 *                      {@code null}.
+	 * @param subject       The subordinate statement subject. Must not be
+	 *                      {@code null}.
 	 *
-	 * @return The entity statement.
+	 * @return The subordinate statement.
 	 *
 	 * @throws ResolveException If fetching failed.
 	 */
-	EntityStatement fetchEntityStatement(final URI federationAPIEndpoint, final EntityID issuer, final EntityID subject)
+	SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
 		throws ResolveException;
 }

@@ -33,11 +33,11 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 3.1.2.
  * </ul>
  */
 @Immutable
-public final class TrustMarkEntry implements Map.Entry<TrustMarkID, TrustMark> {
+public final class TrustMarkEntry implements Map.Entry<TrustMarkType, TrustMark> {
 	
 	
 	/**
@@ -52,17 +52,17 @@ public final class TrustMarkEntry implements Map.Entry<TrustMarkID, TrustMark> {
 	 * @param trustMark The trust mark. Must not be {@code null}.
 	 */
 	public TrustMarkEntry(final TrustMark trustMark) {
-		this.trustMark = Objects.requireNonNull(trustMark, "The trust mark must not be null");
+		this.trustMark = Objects.requireNonNull(trustMark);
 	}
 	
 	
 	/**
-	 * Returns the trust mark ID.
+	 * Returns the trust mark type.
 	 *
-	 * @return The trust mark ID.
+	 * @return The trust mark type.
 	 */
-	public TrustMarkID getID() {
-		return trustMark.getID();
+	public TrustMarkType getType() {
+		return trustMark.getClaimsSet().getType();
 	}
 	
 	
@@ -77,8 +77,8 @@ public final class TrustMarkEntry implements Map.Entry<TrustMarkID, TrustMark> {
 	
 	
 	@Override
-	public TrustMarkID getKey() {
-		return getID();
+	public TrustMarkType getKey() {
+		return getType();
 	}
 	
 	
@@ -89,7 +89,7 @@ public final class TrustMarkEntry implements Map.Entry<TrustMarkID, TrustMark> {
 	
 	
 	@Override
-	public TrustMark setValue(TrustMark trustMark) {
+	public TrustMark setValue(final TrustMark trustMark) {
 		throw new UnsupportedOperationException();
 	}
 	
@@ -101,7 +101,7 @@ public final class TrustMarkEntry implements Map.Entry<TrustMarkID, TrustMark> {
 	 */
 	public JSONObject toJSONObject() {
 		JSONObject o = new JSONObject();
-		o.put("id", getID().getValue());
+		o.put("trust_mark_type", getType().getValue());
 		o.put("trust_mark", getTrustMark().getSignedJWT().serialize());
 		return o;
 	}
@@ -119,13 +119,13 @@ public final class TrustMarkEntry implements Map.Entry<TrustMarkID, TrustMark> {
 	public static TrustMarkEntry parse(final JSONObject jsonObject)
 		throws ParseException {
 		
-		String idString = JSONObjectUtils.getString(jsonObject, "id");
+		String tmTypeString = JSONObjectUtils.getString(jsonObject, "trust_mark_type");
 		String jwtString = JSONObjectUtils.getString(jsonObject, "trust_mark");
 
 		TrustMark tm = TrustMark.parse(jwtString);
 
-		if (! tm.getID().getValue().equals(idString)) {
-			throw new ParseException("The id must must match the trust mark id");
+		if (! tm.getClaimsSet().getType().getValue().equals(tmTypeString)) {
+			throw new ParseException("The trust_mark_type values do not match");
 		}
 
 		return new TrustMarkEntry(tm);

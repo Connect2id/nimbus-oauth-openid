@@ -37,7 +37,10 @@ import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.oauth2.sdk.id.*;
+import com.nimbusds.oauth2.sdk.id.ClientID;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.JWTID;
+import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallenge;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod;
 import com.nimbusds.oauth2.sdk.pkce.CodeVerifier;
@@ -50,8 +53,6 @@ import com.nimbusds.openid.connect.sdk.assurance.request.MinimalVerificationSpec
 import com.nimbusds.openid.connect.sdk.assurance.request.VerifiedClaimsSetRequest;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
 import junit.framework.TestCase;
@@ -2713,15 +2714,8 @@ public class AuthenticationRequestTest extends TestCase {
 	
 	
 	// OIDC Federation 1.0
-	static TrustChain createSampleTrustChain() throws JOSEException {
-		
-		EntityStatement leafEC = EntityStatement.sign(TrustChainTest.createClaimsSetForOP(), TrustChainTest.OP_RSA_JWK);
-		
-		EntityStatementClaimsSet anchorClaimsAboutLeaf = TrustChainTest.createClaimsSetForOP(new Issuer(TrustChainTest.ANCHOR_ID), new Subject(TrustChainTest.OP_ID), false);
-		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, TrustChainTest.ANCHOR_RSA_JWK);
-		
-		List<EntityStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
-		return new TrustChain(leafEC, subordinateStatements);
+	static TrustChain createSampleTrustChain() {
+		return TrustChainTest.createSampleTrustChain();
 	}
 	
 	

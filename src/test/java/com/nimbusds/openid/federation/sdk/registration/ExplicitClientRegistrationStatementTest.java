@@ -43,15 +43,13 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import com.nimbusds.openid.federation.sdk.registration.ExplicitClientRegistration;
-import com.nimbusds.openid.federation.sdk.registration.ExplicitClientRegistrationClaimsSet;
 import junit.framework.TestCase;
 
 import java.net.URI;
 import java.util.Date;
 
 
-public class ExplicitClientRegistrationTest extends TestCase {
+public class ExplicitClientRegistrationStatementTest extends TestCase {
 
 
 	public static final RSAKey OP_RSA_JWK;
@@ -123,14 +121,14 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 
-		ExplicitClientRegistration statement = ExplicitClientRegistration.sign(claimsSet, OP_RSA_JWK);
+		ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
 
-		assertEquals(RP_SUBJECT.getValue(), statement.getEntityID().getValue());
+		assertEquals(RP_SUBJECT.getValue(), statement.getClaimsSet().getSubjectEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), statement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
 		JWSHeader jwsHeader = statement.getSignedJWT().getHeader();
 		assertEquals(JWSAlgorithm.RS256, jwsHeader.getAlgorithm());
-		assertEquals(EntityStatement.JOSE_OBJECT_TYPE, jwsHeader.getType());
+		assertEquals(ExplicitClientRegistrationStatement.JOSE_OBJECT_TYPE, jwsHeader.getType());
 		assertEquals(OP_RSA_JWK.getKeyID(), jwsHeader.getKeyID());
 		assertEquals(3,  jwsHeader.toJSONObject().size());
 		
@@ -138,9 +136,9 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
 		assertTrue(signedJWT.verify(new RSASSAVerifier(OP_RSA_JWK.toRSAPublicKey())));
 
-		statement = ExplicitClientRegistration.parse(signedJWT.serialize());
+		statement = ExplicitClientRegistrationStatement.parse(signedJWT.serialize());
 
-		assertEquals(RP_SUBJECT.getValue(), statement.getEntityID().getValue());
+		assertEquals(RP_SUBJECT.getValue(), statement.getClaimsSet().getSubjectEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), statement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
 		assertEquals(OP_RSA_JWK_THUMBPRINT, statement.verifySignature(OP_SIMPLE_JWK_SET));
@@ -151,14 +149,14 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 		
-		ExplicitClientRegistration statement = ExplicitClientRegistration.sign(claimsSet, OP_RSA_JWK, JWSAlgorithm.RS512);
+		ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK, JWSAlgorithm.RS512);
 		
-		assertEquals(RP_SUBJECT.getValue(), statement.getEntityID().getValue());
+		assertEquals(RP_SUBJECT.getValue(), statement.getClaimsSet().getSubjectEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), statement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
 		JWSHeader jwsHeader = statement.getSignedJWT().getHeader();
 		assertEquals(JWSAlgorithm.RS512, jwsHeader.getAlgorithm());
-		assertEquals(EntityStatement.JOSE_OBJECT_TYPE, jwsHeader.getType());
+		assertEquals(ExplicitClientRegistrationStatement.JOSE_OBJECT_TYPE, jwsHeader.getType());
 		assertEquals(OP_RSA_JWK.getKeyID(), jwsHeader.getKeyID());
 		assertEquals(3,  jwsHeader.toJSONObject().size());
 		
@@ -166,9 +164,9 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
 		assertTrue(signedJWT.verify(new RSASSAVerifier(OP_RSA_JWK.toRSAPublicKey())));
 		
-		statement = ExplicitClientRegistration.parse(signedJWT.serialize());
+		statement = ExplicitClientRegistrationStatement.parse(signedJWT.serialize());
 		
-		assertEquals(RP_SUBJECT.getValue(), statement.getEntityID().getValue());
+		assertEquals(RP_SUBJECT.getValue(), statement.getClaimsSet().getSubjectEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), statement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
 		assertEquals(OP_RSA_JWK_THUMBPRINT, statement.verifySignature(OP_SIMPLE_JWK_SET));
@@ -190,32 +188,13 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		
 		claimsSet = new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
 		
-		ExplicitClientRegistration statement = ExplicitClientRegistration.sign(claimsSet, OP_RSA_JWK);
+		ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
 		
 		try {
-			ExplicitClientRegistration.parse(statement.getSignedJWT()).verifySignature(OP_SIMPLE_JWK_SET);
+			ExplicitClientRegistrationStatement.parse(statement.getSignedJWT()).verifySignature(OP_SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("Expired JWT", e.getMessage());
-		}
-	}
-	
-	
-	public void testInvalidSignature_missingTypeHeader() throws Exception {
-		
-		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
-		
-		SignedJWT signedJWT = new SignedJWT(
-			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(OP_RSA_JWK.getKeyID()).build(),
-			claimsSet.toJWTClaimsSet()
-		);
-		signedJWT.sign(new RSASSASigner(OP_RSA_JWK));
-		
-		try {
-			ExplicitClientRegistration.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
-			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("JWT rejected: Invalid or missing JWT typ (type) header", e.getMessage());
 		}
 	}
 	
@@ -231,7 +210,7 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		signedJWT.sign(new RSASSASigner(OP_RSA_JWK));
 		
 		try {
-			ExplicitClientRegistration.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
+			ExplicitClientRegistrationStatement.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid or missing JWT typ (type) header", e.getMessage());
@@ -254,7 +233,7 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		signedJWT.sign(new RSASSASigner(rsaJWK));
 		
 		try {
-			ExplicitClientRegistration.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
+			ExplicitClientRegistrationStatement.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
@@ -277,7 +256,7 @@ public class ExplicitClientRegistrationTest extends TestCase {
 		signedJWT.sign(new RSASSASigner(rsaJWK)); // sign with non-registered key
 		
 		try {
-			ExplicitClientRegistration.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
+			ExplicitClientRegistrationStatement.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
@@ -288,7 +267,7 @@ public class ExplicitClientRegistrationTest extends TestCase {
 	public void testParseNotJWT() {
 		
 		try {
-			ExplicitClientRegistration.parse("invalid-jwt");
+			ExplicitClientRegistrationStatement.parse("invalid-jwt");
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Invalid explicit client registration statement: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());

@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -29,12 +29,13 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.federation.sdk.api.ResolveStatement;
-import com.nimbusds.openid.federation.sdk.api.ResolveStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.api.ResolveSuccessResponse;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import com.nimbusds.openid.federation.sdk.entities.EntityType;
+import com.nimbusds.openid.federation.sdk.entities.ResolveStatement;
+import com.nimbusds.openid.federation.sdk.entities.ResolveStatementClaimsSet;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.trust.TrustChain;
+import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -64,6 +65,8 @@ public class ResolveSuccessResponseTest extends TestCase {
 		null);
 	
 	private static final Map<EntityType, JSONObject> METADATA = new HashMap<>();
+
+	private static final TrustChain TRUST_CHAIN = TrustChainTest.createSampleTrustChain();
 	
 	static {
 		try {
@@ -81,7 +84,7 @@ public class ResolveSuccessResponseTest extends TestCase {
 	
 	static ResolveStatement createSampleResolveStatement() {
 		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA);
+		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
 		try {
 			return ResolveStatement.sign(claimsSet, RSA_JWK);

@@ -25,12 +25,9 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
-import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import com.nimbusds.openid.federation.sdk.entities.*;
+import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import junit.framework.TestCase;
 
 import java.net.URI;
@@ -47,9 +44,9 @@ public class TrustChainResolver_unknownAnchorTest extends TestCase {
 	
 	private static final JWKSet ANCHOR_JWK_SET;
 	
-	private static final EntityStatementClaimsSet ANCHOR_SELF_STMT_CLAIMS;
+	private static final EntityConfigurationClaimsSet ANCHOR_EC_CLAIMS;
 	
-	private static final EntityStatement ANCHOR_SELF_STMT;
+	private static final EntityConfiguration ANCHOR_EC;
 	
 	// Leaf
 	private static final Issuer OP_ISSUER = new Issuer("https://c2id.com");
@@ -58,13 +55,13 @@ public class TrustChainResolver_unknownAnchorTest extends TestCase {
 	
 	private static final OIDCProviderMetadata OP_METADATA;
 	
-	private static final EntityStatementClaimsSet OP_SELF_STMT_CLAIMS;
+	private static final EntityConfigurationClaimsSet OP_EC_CLAIMS;
 	
-	private static final EntityStatement OP_SELF_STMT;
+	private static final EntityConfiguration OP_EC;
 	
-	private static final EntityStatementClaimsSet ANCHOR_STMT_ABOUT_OP_CLAIMS;
+	private static final SubordinateStatementClaimsSet ANCHOR_SS_ABOUT_OP_CLAIMS;
 	
-	private static final EntityStatement ANCHOR_STMT_ABOUT_OP;
+	private static final SubordinateStatement ANCHOR_SS_ABOUT_OP;
 	
 	
 	static {
@@ -88,37 +85,35 @@ public class TrustChainResolver_unknownAnchorTest extends TestCase {
 			OP_METADATA = new OIDCProviderMetadata(OP_ISSUER, Collections.singletonList(SubjectType.PAIRWISE), URI.create(OP_ISSUER + "/jwks.json"));
 			OP_METADATA.applyDefaults();
 			
-			OP_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
-				OP_ISSUER,
-				new Subject(OP_ISSUER.getValue()),
+			OP_EC_CLAIMS = new EntityConfigurationClaimsSet(
+				new EntityID(OP_ISSUER),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				OP_JWK_SET.toPublicJWKSet());
-			OP_SELF_STMT_CLAIMS.setOPMetadata(OP_METADATA);
-			OP_SELF_STMT_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
+			OP_EC_CLAIMS.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+			OP_EC_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
 			
-			OP_SELF_STMT = EntityStatement.sign(OP_SELF_STMT_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
+			OP_EC = EntityConfiguration.sign(OP_EC_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
 			
-			ANCHOR_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
-				ANCHOR_ISSUER,
-				new Subject(ANCHOR_ISSUER.getValue()),
+			ANCHOR_EC_CLAIMS = new EntityConfigurationClaimsSet(
+				new EntityID(ANCHOR_ISSUER),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
 			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
 			federationEntityMetadata.setFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
-			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(federationEntityMetadata);
+			ANCHOR_EC_CLAIMS.setMetadata(EntityType.FEDERATION_ENTITY, federationEntityMetadata.toJSONObject());
 			
-			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
+			ANCHOR_EC = EntityConfiguration.sign(ANCHOR_EC_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 			
-			ANCHOR_STMT_ABOUT_OP_CLAIMS = new EntityStatementClaimsSet(
+			ANCHOR_SS_ABOUT_OP_CLAIMS = new SubordinateStatementClaimsSet(
 				ANCHOR_ISSUER,
 				new Subject(OP_ISSUER.getValue()),
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				OP_JWK_SET.toPublicJWKSet());
 			
-			ANCHOR_STMT_ABOUT_OP = EntityStatement.sign(ANCHOR_STMT_ABOUT_OP_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
+			ANCHOR_SS_ABOUT_OP = SubordinateStatement.sign(ANCHOR_SS_ABOUT_OP_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -129,11 +124,11 @@ public class TrustChainResolver_unknownAnchorTest extends TestCase {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
-			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
+			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
 				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_SELF_STMT;
+					return OP_EC;
 				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_SELF_STMT;
+					return ANCHOR_EC;
 				} else {
 					throw new ResolveException("Invalid target");
 				}
@@ -141,10 +136,10 @@ public class TrustChainResolver_unknownAnchorTest extends TestCase {
 			
 			
 			@Override
-			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
-					if (ANCHOR_ISSUER.getValue().equals(issuer.getValue()) && OP_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_STMT_ABOUT_OP;
+			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
+					if (OP_ISSUER.getValue().equals(subject.getValue())) {
+						return ANCHOR_SS_ABOUT_OP;
 					}
 					throw new ResolveException("Unknown subject: " + subject);
 				}
