@@ -33,7 +33,7 @@ import java.util.*;
 
 
 /**
- * Trust marked entities listing request.
+ * Trust-marked entity listing request.
  *
  * <p>Related specifications:
  *
@@ -42,7 +42,7 @@ import java.util.*;
  * </ul>
  */
 @Immutable
-public class TrustMarkedListingRequest extends FederationAPIRequest {
+public class TrustMarkedEntityListingRequest extends FederationAPIRequest {
 
 
 	/**
@@ -58,17 +58,17 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 
 
 	/**
-	 * Creates a new trust marked entities listing request.
+	 * Creates a new trust-marked entity listing request.
 	 *
-	 * @param endpoint      The trust marked entities list endpoint. Must
+	 * @param endpoint      The trust marked entity list endpoint. Must
 	 *                      not be {@code null}.
 	 * @param trustMarkType The trust mark type. Must not be {@code null}.
 	 * @param sub           The trust mark subject, {@code null} if not
 	 *                      specified.
 	 */
-	public TrustMarkedListingRequest(final URI endpoint,
-					 final TrustMarkType trustMarkType,
-                                         final Subject sub) {
+	public TrustMarkedEntityListingRequest(final URI endpoint,
+	                                       final TrustMarkType trustMarkType,
+	                                       final Subject sub) {
 		super(endpoint);
 		this.trustMarkType = Objects.requireNonNull(trustMarkType);
 		this.sub = sub;
@@ -113,7 +113,7 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 
 
 	/**
-	 * Parses a trust marked entity listing request from the specified HTTP
+	 * Parses a trust-marked entity listing request from the specified HTTP
 	 * request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
@@ -122,7 +122,7 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static TrustMarkedListingRequest parse(final HTTPRequest httpRequest)
+	public static TrustMarkedEntityListingRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
 		
 		httpRequest.ensureMethod(HTTPRequest.Method.GET);
@@ -142,6 +142,6 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 			sub = new Subject(value);
 		}
 
-		return new TrustMarkedListingRequest(URIUtils.getBaseURI(httpRequest.getURI()), trustMarkType, sub);
+		return new TrustMarkedEntityListingRequest(URIUtils.getBaseURI(httpRequest.getURI()), trustMarkType, sub);
 	}
 }

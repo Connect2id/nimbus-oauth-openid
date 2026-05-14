@@ -32,7 +32,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 
-public class TrustMarkedListingRequestTest {
+public class TrustMarkedEntityListingRequestTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/trust_marks/list");
@@ -45,7 +45,7 @@ public class TrustMarkedListingRequestTest {
         @Test
         public void testLifecycle() throws Exception {
 
-		TrustMarkedListingRequest request = new TrustMarkedListingRequest(
+		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(
 			ENDPOINT,
 			TRUST_MARK_TYPE,
 			null);
@@ -63,7 +63,7 @@ public class TrustMarkedListingRequestTest {
 		assertEquals(Collections.singletonList(TRUST_MARK_TYPE.getValue()), params.get("trust_mark_type"));
 		assertEquals(1, params.size());
 
-		request = TrustMarkedListingRequest.parse(httpRequest);
+		request = TrustMarkedEntityListingRequest.parse(httpRequest);
 
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
@@ -74,7 +74,7 @@ public class TrustMarkedListingRequestTest {
         @Test
         public void testLifecycle_withSubject() throws Exception {
 
-		TrustMarkedListingRequest request = new TrustMarkedListingRequest(
+		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(
 			ENDPOINT,
 			TRUST_MARK_TYPE,
 			SUB);
@@ -94,7 +94,7 @@ public class TrustMarkedListingRequestTest {
 		assertEquals(Collections.singletonList(SUB.getValue()), params.get("sub"));
 		assertEquals(2, params.size());
 
-		request = TrustMarkedListingRequest.parse(httpRequest);
+		request = TrustMarkedEntityListingRequest.parse(httpRequest);
 
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
@@ -105,7 +105,7 @@ public class TrustMarkedListingRequestTest {
 	@Test
 	public void testConstructor_nullEndpoint() {
 
-		TrustMarkedListingRequest request = new TrustMarkedListingRequest(null, TRUST_MARK_TYPE, SUB);
+		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(null, TRUST_MARK_TYPE, SUB);
 		assertNull(request.getEndpointURI());
 		assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
 		assertEquals(SUB, request.getSubject());
@@ -120,7 +120,7 @@ public class TrustMarkedListingRequestTest {
         @Test(expected = NullPointerException.class)
         public void testConstructor_nullTrustMarkID() {
 
-		new TrustMarkedListingRequest(
+		new TrustMarkedEntityListingRequest(
 			ENDPOINT,
 			null,
 			SUB);
@@ -131,7 +131,7 @@ public class TrustMarkedListingRequestTest {
         public void testParse_unsupportedMethod() {
 		
 		try {
-			TrustMarkedListingRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
+			TrustMarkedEntityListingRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The HTTP request method must be GET", e.getMessage());
@@ -143,7 +143,7 @@ public class TrustMarkedListingRequestTest {
         public void testParse_MissingTrustMarkType() {
 
 		try {
-			TrustMarkedListingRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT));
+			TrustMarkedEntityListingRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing or invalid trust_mark_type: The value must not be null or blank", e.getMessage());
@@ -158,7 +158,7 @@ public class TrustMarkedListingRequestTest {
 		httpRequest.appendQueryString("trust_mark_type=");
 
 		try {
-			TrustMarkedListingRequest.parse(httpRequest);
+			TrustMarkedEntityListingRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing or invalid trust_mark_type: The value must not be null or blank", e.getMessage());
@@ -173,7 +173,7 @@ public class TrustMarkedListingRequestTest {
 		httpRequest.appendQueryString("trust_mark_type=   ");
 
 		try {
-			TrustMarkedListingRequest.parse(httpRequest);
+			TrustMarkedEntityListingRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing or invalid trust_mark_type: The value must not be null or blank", e.getMessage());
@@ -187,7 +187,7 @@ public class TrustMarkedListingRequestTest {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("trust_mark_type=" + TRUST_MARK_TYPE.getValue() + "&sub=");
 
-		TrustMarkedListingRequest request = TrustMarkedListingRequest.parse(httpRequest);
+		TrustMarkedEntityListingRequest request = TrustMarkedEntityListingRequest.parse(httpRequest);
 
 		assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
 		assertNull(request.getSubject());
@@ -197,7 +197,7 @@ public class TrustMarkedListingRequestTest {
 	@Test
 	public void testToHTTPRequest_verifyURIConstruction() {
 
-		TrustMarkedListingRequest request = new TrustMarkedListingRequest(
+		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(
 			ENDPOINT,
 			TRUST_MARK_TYPE,
 			SUB);
