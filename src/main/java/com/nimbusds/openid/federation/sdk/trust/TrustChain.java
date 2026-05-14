@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -348,6 +348,17 @@ public final class TrustChain {
 	}
 
 
+	/**
+	 * Resolves the metadata for the specified entity type. Uses the
+	 * {@link StandardOperators#INSTANCE standard policy operators schema}.
+	 *
+	 * @param entityType The entity type. Must not be {@code null}.
+	 *
+	 * @return The resolved metadata, {@code null} if no metadata is
+	 *         available.
+	 *
+	 * @throws PolicyViolationException On a policy violation exception.
+	 */
 	public JSONObject resolveMetadata(final EntityType entityType)
 		throws PolicyViolationException {
 
@@ -355,6 +366,18 @@ public final class TrustChain {
 	}
 
 
+	/**
+	 * Resolves the metadata for the specified entity type.
+	 *
+	 * @param entityType     The entity type. Must not be {@code null}.
+	 * @param operatorSchema The policy operator schema. Must not be
+	 *                       {@code null}.
+	 *
+	 * @return The resolved metadata, {@code null} if no metadata is
+	 *         available.
+	 *
+	 * @throws PolicyViolationException On a policy violation exception.
+	 */
 	public JSONObject resolveMetadata(final EntityType entityType,
 					  final OperatorSchema operatorSchema)
 		throws PolicyViolationException {
