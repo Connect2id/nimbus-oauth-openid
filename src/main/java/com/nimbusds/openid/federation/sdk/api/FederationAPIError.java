@@ -29,7 +29,7 @@ import net.minidev.json.JSONObject;
  * Federation API error.
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, sections 8, 9.
  * </ul>
  */
 @Immutable
