@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -24,52 +24,53 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 /**
- * Entity (subordinate and trust marked entities) listing response.
+ * Subordinate listing response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.2.2.
  * </ul>
  */
-public abstract class EntityListingResponse implements Response {
+public abstract class SubordinateListingResponse implements Response {
 	
 	
 	/**
-	 * Casts this response to an entity listing success response.
+	 * Casts this response to a subordinate listing success response.
 	 *
-	 * @return The entity listing success response.
+	 * @return The subordinate listing success response.
 	 */
-	public EntityListingSuccessResponse toSuccessResponse() {
-		return (EntityListingSuccessResponse)this;
+	public SubordinateListingSuccessResponse toSuccessResponse() {
+		return (SubordinateListingSuccessResponse)this;
 	}
 	
 	
 	/**
-	 * Casts this response to an entity listing error response.
+	 * Casts this response to a subordinate listing error response.
 	 *
-	 * @return The entity listing error response.
+	 * @return The subordinate listing error response.
 	 */
-	public EntityListingErrorResponse toErrorResponse() {
-		return (EntityListingErrorResponse)this;
+	public SubordinateListingErrorResponse toErrorResponse() {
+		return (SubordinateListingErrorResponse)this;
 	}
 	
 	
 	/**
-	 * Parses an entity listing response from the specified HTTP response.
+	 * Parses a subordinate listing response from the specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The entity listing response.
+	 * @return The subordinate listing response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static EntityListingResponse parse(final HTTPResponse httpResponse)
+	public static SubordinateListingResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
+
 		if (httpResponse.indicatesSuccess()) {
-			return EntityListingSuccessResponse.parse(httpResponse);
+			return SubordinateListingSuccessResponse.parse(httpResponse);
 		} else {
-			return EntityListingErrorResponse.parse(httpResponse);
+			return SubordinateListingErrorResponse.parse(httpResponse);
 		}
 	}
 }

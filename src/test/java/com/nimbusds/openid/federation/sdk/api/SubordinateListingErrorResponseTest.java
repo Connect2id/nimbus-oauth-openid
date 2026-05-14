@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,67 +18,70 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import com.nimbusds.openid.federation.sdk.api.EntityListingErrorResponse;
-import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
-import junit.framework.TestCase;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 
-public class EntityListingErrorResponseTest extends TestCase {
-	
-	
-	public void testLifecycle() throws Exception {
-		
+public class SubordinateListingErrorResponseTest {
+
+
+        @Test
+        public void testLifecycle() throws Exception {
+
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
-			"Missing required iss (issuer) request parameter")
+			"Invalid trust_marked request parameter")
 			.withStatusCode(400);
-		
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+
+		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
-		
-		response = EntityListingErrorResponse.parse(httpResponse);
+
+		response = SubordinateListingErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
-	
-	
-	public void testRejectHTTPSuccess() {
+
+
+        @Test
+        public void testRejectNullErrorObject() {
 		
 		try {
-			EntityListingErrorResponse.parse(new HTTPResponse(200));
+			new SubordinateListingErrorResponse(null);
+			fail();
+		} catch (NullPointerException e) {
+			assertNull(e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testParse_rejectHTTPSuccess() {
+
+		try {
+			SubordinateListingErrorResponse.parse(new HTTPResponse(200));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
 		}
 	}
-	
-	
-	public void testNoErrorObject() throws ParseException {
-		
-		EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
+
+
+	@Test
+	public void testParse_noErrorObject() throws ParseException {
+
+		SubordinateListingErrorResponse response = SubordinateListingErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
 		assertNull(error.getCode());
-	}
-	
-	
-	public void testRejectNullErrorObject() {
-		
-		try {
-			new EntityListingErrorResponse(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
 	}
 }

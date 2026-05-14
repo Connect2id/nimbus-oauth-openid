@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,58 +18,61 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import static com.nimbusds.openid.federation.sdk.api.EntityListingSuccessResponseTest.ENTITY_IDS;
-
-import junit.framework.TestCase;
+import static com.nimbusds.openid.federation.sdk.api.SubordinateListingSuccessResponseTest.ENTITY_IDS;
+import static org.junit.Assert.*;
 
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import org.junit.Test;
 
 
-public class EntityListingResponseTest extends TestCase {
-	
-	
-	public void testParseSuccess() throws ParseException {
+public class SubordinateListingResponseTest {
+
+
+        @Test
+        public void testParseSuccess() throws ParseException {
 		
-		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
+		SubordinateListingSuccessResponse response = new SubordinateListingSuccessResponse(ENTITY_IDS);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingResponse.parse(httpResponse).toSuccessResponse();
+		response = SubordinateListingResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(ENTITY_IDS, response.getEntityIDs());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
-	public void testUnsupportedParameterError() throws ParseException {
+
+
+        @Test
+        public void testUnsupportedParameterError() throws ParseException {
 		
 		FederationAPIError error = new FederationAPIError(
 			"unsupported_parameter",
 			"Unsupported parameter")
 			.withStatusCode(400);
 		
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		
 		assertEquals(OAuth2Error.UNSUPPORTED_PARAMETER, response.getErrorObject());
 	}
-	
-	
-	public void testParseError() throws ParseException {
+
+
+        @Test
+        public void testParseError() throws ParseException {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
-			"Missing required iss (issuer) request parameter")
+			"Invalid trust_marked request parameter")
 			.withStatusCode(400);
 		
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		

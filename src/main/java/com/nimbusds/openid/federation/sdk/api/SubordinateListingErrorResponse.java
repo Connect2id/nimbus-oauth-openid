@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -26,16 +26,16 @@ import java.util.Objects;
 
 
 /**
- * Entity (subordinate and trust marked entities) listing error response.
+ * Subordinate listing error response.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.2.2.
  * </ul>
  */
 @Immutable
-public class EntityListingErrorResponse extends EntityListingResponse {
+public class SubordinateListingErrorResponse extends SubordinateListingResponse {
 	
 	
 	/**
@@ -45,11 +45,11 @@ public class EntityListingErrorResponse extends EntityListingResponse {
 	
 	
 	/**
-	 * Creates a new entity listing error response.
+	 * Creates a new subordinate listing error response.
 	 *
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
-	public EntityListingErrorResponse(final FederationAPIError error) {
+	public SubordinateListingErrorResponse(final FederationAPIError error) {
 		this.error = Objects.requireNonNull(error);
 	}
 	
@@ -77,18 +77,19 @@ public class EntityListingErrorResponse extends EntityListingResponse {
 	
 	
 	/**
-	 * Parses an entity listing error response from the specified HTTP
+	 * Parses a subordinate listing error response from the specified HTTP
 	 * response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The entity listing error response.
+	 * @return The subordinate listing error response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static EntityListingErrorResponse parse(final HTTPResponse httpResponse)
+	public static SubordinateListingErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
+
 		httpResponse.ensureStatusCodeNotOK();
-		return new EntityListingErrorResponse(FederationAPIError.parse(httpResponse));
+		return new SubordinateListingErrorResponse(FederationAPIError.parse(httpResponse));
 	}
 }
