@@ -26,17 +26,17 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
 
-public class FetchSubordinateStatementResponseTest {
+public class SubordinateStatementResponseTest {
 
 
         @Test
         public void testParseSuccess() throws Exception {
 		
 		SubordinateStatement ss = FetchSubordinateStatementSuccessResponseTest.createSignedSubordinateStatement();
-		FetchSubordinateStatementSuccessResponse response = new FetchSubordinateStatementSuccessResponse(ss);
+		SubordinateStatementSuccessResponse response = new SubordinateStatementSuccessResponse(ss);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = FetchSubordinateStatementResponse.parse(httpResponse).toSuccessResponse();
+		response = SubordinateStatementResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
 	}
 
@@ -49,10 +49,10 @@ public class FetchSubordinateStatementResponseTest {
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
 		
-		FetchSubordinateStatementErrorResponse response = new FetchSubordinateStatementErrorResponse(error);
+		SubordinateStatementErrorResponse response = new SubordinateStatementErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = FetchSubordinateStatementResponse.parse(httpResponse).toErrorResponse();
+		response = SubordinateStatementResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 	}

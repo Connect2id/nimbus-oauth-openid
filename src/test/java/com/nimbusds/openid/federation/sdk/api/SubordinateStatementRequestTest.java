@@ -34,7 +34,7 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 
-public class FetchSubordinateStatementRequestTest {
+public class SubordinateStatementRequestTest {
 
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/federation_api_endpoint");
 	private static final Subject SUBJECT = new Subject("https://https://ntnu.andreas.labs.uninett.no/");
@@ -42,7 +42,7 @@ public class FetchSubordinateStatementRequestTest {
 
         @Test
         public void testConstructor_withSubject() throws Exception {
-		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(ENDPOINT, SUBJECT);
+		SubordinateStatementRequest request = new SubordinateStatementRequest(ENDPOINT, SUBJECT);
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
@@ -54,7 +54,7 @@ public class FetchSubordinateStatementRequestTest {
 		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
 		assertEquals(1, params.size());
 
-		request = FetchSubordinateStatementRequest.parse(httpRequest);
+		request = SubordinateStatementRequest.parse(httpRequest);
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
@@ -64,7 +64,7 @@ public class FetchSubordinateStatementRequestTest {
         @Test
         public void testConstructor_withSubjectEntityID() throws Exception {
 		
-		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(ENDPOINT, new EntityID(SUBJECT));
+		SubordinateStatementRequest request = new SubordinateStatementRequest(ENDPOINT, new EntityID(SUBJECT));
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
@@ -76,7 +76,7 @@ public class FetchSubordinateStatementRequestTest {
 		assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
 		assertEquals(1, params.size());
 
-		request = FetchSubordinateStatementRequest.parse(httpRequest);
+		request = SubordinateStatementRequest.parse(httpRequest);
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
@@ -87,7 +87,7 @@ public class FetchSubordinateStatementRequestTest {
         public void testParse_notGET() throws MalformedURLException {
 		
 		try {
-			FetchSubordinateStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/federation")));
+			SubordinateStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/federation")));
 			fail();
 		} catch (ParseException  e) {
 			assertEquals("The HTTP request method must be GET", e.getMessage());

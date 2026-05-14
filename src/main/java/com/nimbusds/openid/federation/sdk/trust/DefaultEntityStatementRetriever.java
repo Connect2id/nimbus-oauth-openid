@@ -27,8 +27,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationResponse;
-import com.nimbusds.openid.federation.sdk.api.FetchSubordinateStatementRequest;
-import com.nimbusds.openid.federation.sdk.api.FetchSubordinateStatementResponse;
+import com.nimbusds.openid.federation.sdk.api.SubordinateStatementRequest;
+import com.nimbusds.openid.federation.sdk.api.SubordinateStatementResponse;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
@@ -212,7 +212,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
 		throws ResolveException {
 		
-		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(fetchEndpoint, subject);
+		SubordinateStatementRequest request = new SubordinateStatementRequest(fetchEndpoint, subject);
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);
 		
@@ -225,9 +225,9 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 			throw new ResolveException("Couldn't fetch subordinate statement from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}
 		
-		FetchSubordinateStatementResponse response;
+		SubordinateStatementResponse response;
 		try {
-			response = FetchSubordinateStatementResponse.parse(httpResponse);
+			response = SubordinateStatementResponse.parse(httpResponse);
 		} catch (ParseException e) {
 			throw new ResolveException("Error parsing subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}

@@ -26,7 +26,7 @@ import java.util.Objects;
 
 
 /**
- * Fetch subordinate statement error response.
+ * Subordinate statement error response.
  *
  * <p>Related specifications:
  *
@@ -35,7 +35,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public class FetchSubordinateStatementErrorResponse extends FetchSubordinateStatementResponse {
+public class SubordinateStatementErrorResponse extends SubordinateStatementResponse {
 	
 	
 	/**
@@ -45,11 +45,11 @@ public class FetchSubordinateStatementErrorResponse extends FetchSubordinateStat
 	
 	
 	/**
-	 * Creates a new fetch subordinate statement error response.
+	 * Creates a new subordinate statement error response.
 	 *
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
-	public FetchSubordinateStatementErrorResponse(final FederationAPIError error) {
+	public SubordinateStatementErrorResponse(final FederationAPIError error) {
 		this.error = Objects.requireNonNull(error);
 	}
 	
@@ -77,18 +77,18 @@ public class FetchSubordinateStatementErrorResponse extends FetchSubordinateStat
 	
 	
 	/**
-	 * Parses a fetch subordinate statement error response from the
-	 * specified HTTP response.
+	 * Parses a subordinate statement error response from the specified
+	 * HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The fetch subordinate statement error response.
+	 * @return The subordinate statement error response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static FetchSubordinateStatementErrorResponse parse(final HTTPResponse httpResponse)
+	public static SubordinateStatementErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		httpResponse.ensureStatusCodeNotOK();
-		return new FetchSubordinateStatementErrorResponse(FederationAPIError.parse(httpResponse));
+		return new SubordinateStatementErrorResponse(FederationAPIError.parse(httpResponse));
 	}
 }

@@ -32,7 +32,7 @@ import java.util.*;
 
 
 /**
- * Fetch subordinate statement request.
+ * Subordinate statement request.
  *
  * <p>Related specifications:
  *
@@ -41,7 +41,7 @@ import java.util.*;
  * </ul>
  */
 @Immutable
-public class FetchSubordinateStatementRequest extends FederationAPIRequest {
+public class SubordinateStatementRequest extends FederationAPIRequest {
 	
 	
 	/**
@@ -51,26 +51,26 @@ public class FetchSubordinateStatementRequest extends FederationAPIRequest {
 	
 	
 	/**
-         * Creates a new fetch subordinate statement request.
+         * Creates a new subordinate statement request.
          *
          * @param endpoint The fetch endpoint. Must not be {@code null}.
          * @param subject  The subject entity identifier. Must not be
 	 *                 {@code null}.
          */
-	public FetchSubordinateStatementRequest(final URI endpoint, final Subject subject) {
+	public SubordinateStatementRequest(final URI endpoint, final Subject subject) {
 		super(endpoint);
 		this.subject = Objects.requireNonNull(subject);
 	}
 	
 	
 	/**
-	 * Creates a new fetch entity statement request.
+	 * Creates a new subordinate statement request.
 	 *
 	 * @param endpoint The fetch endpoint. Must not be {@code null}.
 	 * @param subject  The subject entity identifier. Must not be
 	 *                 {@code null}.
 	 */
-	public FetchSubordinateStatementRequest(final URI endpoint, final EntityID subject) {
+	public SubordinateStatementRequest(final URI endpoint, final EntityID subject) {
 		this(endpoint, new Subject(subject.getValue()));
 	}
 	
@@ -111,42 +111,42 @@ public class FetchSubordinateStatementRequest extends FederationAPIRequest {
 
 
 	/**
-	 * Parses a fetch subordinate statement request from the specified
-	 * query string parameters.
+	 * Parses a subordinate statement request from the specified query
+	 * string parameters.
 	 *
 	 * @param params The query string parameters. Must not be {@code null}.
 	 *
-	 * @return The fetch subordinate statement request.
+	 * @return The subordinate statement request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static FetchSubordinateStatementRequest parse(final Map<String, List<String>> params)
+	public static SubordinateStatementRequest parse(final Map<String, List<String>> params)
 		throws ParseException {
 		
 		String subjectValue = MultivaluedMapUtils.getFirstValue(params, "sub");
 		if (StringUtils.isBlank(subjectValue)) {
 			throw new ParseException("Missing or invalid sub");
 		}
-		return new FetchSubordinateStatementRequest(null, new Subject(subjectValue));
+		return new SubordinateStatementRequest(null, new Subject(subjectValue));
 	}
 	
 	
 	/**
-	 * Parses a fetch subordinate statement request from the specified HTTP
+	 * Parses a subordinate statement request from the specified HTTP
 	 * request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
 	 *
-	 * @return The fetch subordinate statement request.
+	 * @return The subordinate statement request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static FetchSubordinateStatementRequest parse(final HTTPRequest httpRequest)
+	public static SubordinateStatementRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
 		
 		httpRequest.ensureMethod(HTTPRequest.Method.GET);
-		FetchSubordinateStatementRequest request = parse(httpRequest.getQueryStringParameters());
-		return new FetchSubordinateStatementRequest(
+		SubordinateStatementRequest request = parse(httpRequest.getQueryStringParameters());
+		return new SubordinateStatementRequest(
 			URIUtils.getBaseURI(httpRequest.getURI()),
                         request.getSubject());
 	}

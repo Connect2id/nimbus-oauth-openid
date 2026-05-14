@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 /**
- * Fetch subordinate statement response.
+ * Subordinate statement response.
  *
  * <p>Related specifications:
  *
@@ -32,46 +32,45 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  *     <li>OpenID Federation 1.0, section 8.1.2.
  * </ul>
  */
-public abstract class FetchSubordinateStatementResponse implements Response {
+public abstract class SubordinateStatementResponse implements Response {
 	
 	
 	/**
-	 * Casts this response to a fetch subordinate statement success
-	 * response.
+	 * Casts this response to a subordinate statement success response.
 	 *
-	 * @return The fetch subordinate statement success response.
+	 * @return The subordinate statement success response.
 	 */
-	public FetchSubordinateStatementSuccessResponse toSuccessResponse() {
-		return (FetchSubordinateStatementSuccessResponse)this;
+	public SubordinateStatementSuccessResponse toSuccessResponse() {
+		return (SubordinateStatementSuccessResponse)this;
 	}
 	
 	
 	/**
-	 * Casts this response to a fetch subordinate statement error response.
+	 * Casts this response to a subordinate statement error response.
 	 *
-	 * @return The fetch subordinate statement error response.
+	 * @return The subordinate statement error response.
 	 */
-	public FetchSubordinateStatementErrorResponse toErrorResponse() {
-		return (FetchSubordinateStatementErrorResponse)this;
+	public SubordinateStatementErrorResponse toErrorResponse() {
+		return (SubordinateStatementErrorResponse)this;
 	}
 	
 	
 	/**
-	 * Parses a fetch subordinate statement response from the specified HTTP
+	 * Parses a subordinate statement response from the specified HTTP
 	 * response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The fetch subordinate statement response.
+	 * @return The subordinate statement response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static FetchSubordinateStatementResponse parse(final HTTPResponse httpResponse)
+	public static SubordinateStatementResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		if (httpResponse.indicatesSuccess()) {
-			return FetchSubordinateStatementSuccessResponse.parse(httpResponse);
+			return SubordinateStatementSuccessResponse.parse(httpResponse);
 		} else {
-			return FetchSubordinateStatementErrorResponse.parse(httpResponse);
+			return SubordinateStatementErrorResponse.parse(httpResponse);
 		}
 	}
 }

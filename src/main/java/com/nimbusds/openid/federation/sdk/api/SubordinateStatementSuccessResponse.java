@@ -28,7 +28,7 @@ import java.util.Objects;
 
 
 /**
- * Fetch subordinate statement success response.
+ * Subordinate statement success response.
  *
  * <p>Related specifications:
  *
@@ -37,23 +37,23 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public class FetchSubordinateStatementSuccessResponse extends FetchSubordinateStatementResponse {
+public class SubordinateStatementSuccessResponse extends SubordinateStatementResponse {
 	
 	
 	/**
 	 * The subordinate statement.
 	 */
-	private final SubordinateStatement subordinateStatement;
+	private final SubordinateStatement statement;
 	
 	
 	/**
-	 * Creates a new fetch subordinate statement success response.
+	 * Creates a new subordinate statement success response.
 	 *
-	 * @param subordinateStatement The subordinate statement. Must not be
-	 *                             {@code null}.
+	 * @param statement The subordinate statement. Must not be
+	 *                  {@code null}.
 	 */
-	public FetchSubordinateStatementSuccessResponse(final SubordinateStatement subordinateStatement) {
-		this.subordinateStatement = Objects.requireNonNull(subordinateStatement);
+	public SubordinateStatementSuccessResponse(final SubordinateStatement statement) {
+		this.statement = Objects.requireNonNull(statement);
 	}
 	
 	
@@ -65,7 +65,7 @@ public class FetchSubordinateStatementSuccessResponse extends FetchSubordinateSt
 	 */
 	public SubordinateStatement getStatement() {
 		
-		return subordinateStatement;
+		return statement;
 	}
 	
 	
@@ -86,21 +86,21 @@ public class FetchSubordinateStatementSuccessResponse extends FetchSubordinateSt
 	
 	
 	/**
-	 * Parses a fetch subordinate statement success response from the
-	 * specified HTTP response.
+	 * Parses a subordinate statement success response from the specified
+	 * HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The fetch subordinate statement success response.
+	 * @return The subordinate statement success response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static FetchSubordinateStatementSuccessResponse parse(final HTTPResponse httpResponse)
+	public static SubordinateStatementSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
-		return new FetchSubordinateStatementSuccessResponse(
+		return new SubordinateStatementSuccessResponse(
 			SubordinateStatement.parse(httpResponse.getBodyAsSignedJWT())
 		);
 	}

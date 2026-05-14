@@ -93,7 +93,7 @@ public class FetchSubordinateStatementSuccessResponseTest {
 		
 		SubordinateStatement ss = createSignedSubordinateStatement();
 		
-		FetchSubordinateStatementSuccessResponse response = new FetchSubordinateStatementSuccessResponse(ss);
+		SubordinateStatementSuccessResponse response = new SubordinateStatementSuccessResponse(ss);
 		assertEquals(ss, response.getStatement());
 		assertTrue(response.indicatesSuccess());
 		
@@ -102,7 +102,7 @@ public class FetchSubordinateStatementSuccessResponseTest {
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
 		assertEquals(ss.getSignedJWT().serialize(), httpResponse.getBody());
 		
-		response = FetchSubordinateStatementSuccessResponse.parse(httpResponse);
+		response = SubordinateStatementSuccessResponse.parse(httpResponse);
 		assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().getParsedString());
 		assertTrue(response.indicatesSuccess());
 		
@@ -114,7 +114,7 @@ public class FetchSubordinateStatementSuccessResponseTest {
         public void testParseHTTPResponse_not200() {
 		
 		try {
-			FetchSubordinateStatementSuccessResponse.parse(new HTTPResponse(404));
+			SubordinateStatementSuccessResponse.parse(new HTTPResponse(404));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code 404, must be [200]", e.getMessage());
@@ -130,7 +130,7 @@ public class FetchSubordinateStatementSuccessResponseTest {
 		httpResponse.setBody(createSignedSubordinateStatement().getSignedJWT().serialize());
 		
 		try {
-			FetchSubordinateStatementSuccessResponse.parse(httpResponse);
+			SubordinateStatementSuccessResponse.parse(httpResponse);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The HTTP Content-Type header must be application/entity-statement+jwt, received application/x-www-form-urlencoded", e.getMessage());
@@ -146,7 +146,7 @@ public class FetchSubordinateStatementSuccessResponseTest {
 		httpResponse.setBody("invalid-signed-jwt");
 		
 		try {
-			FetchSubordinateStatementSuccessResponse.parse(httpResponse);
+			SubordinateStatementSuccessResponse.parse(httpResponse);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
