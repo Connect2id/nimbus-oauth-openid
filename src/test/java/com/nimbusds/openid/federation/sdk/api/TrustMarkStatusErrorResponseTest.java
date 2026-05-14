@@ -20,13 +20,16 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import junit.framework.TestCase;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 
-public class TrustMarkStatusErrorResponseTest extends TestCase {
-	
-	
-	public void testLifecycle() throws Exception {
+public class TrustMarkStatusErrorResponseTest {
+
+
+        @Test
+        public void testLifecycle() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
@@ -46,9 +49,10 @@ public class TrustMarkStatusErrorResponseTest extends TestCase {
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
-	
-	
-	public void testRejectHTTPSuccess() {
+
+
+        @Test
+        public void testRejectHTTPSuccess() {
 		
 		try {
 			TrustMarkStatusErrorResponse.parse(new HTTPResponse(200));
@@ -57,9 +61,10 @@ public class TrustMarkStatusErrorResponseTest extends TestCase {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
 		}
 	}
-	
-	
-	public void testNoErrorObject() throws ParseException {
+
+
+        @Test
+        public void testNoErrorObject() throws ParseException {
 		
 		TrustMarkStatusErrorResponse response = TrustMarkStatusErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
@@ -67,9 +72,10 @@ public class TrustMarkStatusErrorResponseTest extends TestCase {
 		assertNull(error.getDescription());
 		assertNull(error.getCode());
 	}
-	
-	
-	public void testRejectNullErrorObject() {
+
+
+        @Test
+        public void testRejectNullErrorObject() {
 		
 		try {
 			new TrustMarkStatusErrorResponse(null);
