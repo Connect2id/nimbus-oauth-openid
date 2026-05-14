@@ -204,7 +204,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				errorObject);
 		}
 		
-		return response.toSuccessResponse().getEntityConfiguration();
+		return response.toSuccessResponse().getStatement();
 	}
 	
 	
@@ -240,7 +240,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				errorObject);
 		}
 		
-		return response.toSuccessResponse().getSubordinateStatement();
+		return response.toSuccessResponse().getStatement();
 	}
 	
 	

@@ -37,7 +37,7 @@ public class FetchSubordinateStatementResponseTest {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
 		response = FetchSubordinateStatementResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(ss.getSignedJWT().serialize(), response.getSubordinateStatement().getSignedJWT().serialize());
+		assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
 	}
 
 

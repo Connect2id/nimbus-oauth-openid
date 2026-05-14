@@ -44,209 +44,209 @@ import java.util.Date;
 
 
 public class EntityConfigurationSuccessResponseTest extends TestCase {
-	
-	
-	private static final RSAKey RSA_JWK;
-	private static final JWKSet SIMPLE_JWK_SET;
-	private static final OIDCProviderMetadata OP_METADATA;
-	
-	static {
-		try {
-			RSA_JWK = new RSAKeyGenerator(2048)
-				.keyIDFromThumbprint(true)
-				.keyUse(KeyUse.SIGNATURE)
-				.generate();
-			SIMPLE_JWK_SET = new JWKSet(RSA_JWK.toPublicJWK());
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-		
-		OP_METADATA = new OIDCProviderMetadata(
-			new Issuer("https://op.c2id.com"),
-			Collections.singletonList(SubjectType.PAIRWISE),
-			URI.create("https://op.c2id.com/jwks.json"));
-		OP_METADATA.setAuthorizationEndpointURI(URI.create("https://op.c2id.com/login"));
-		OP_METADATA.setTokenEndpointURI(URI.create("https://op.c2id.com/token"));
-		OP_METADATA.applyDefaults();
-	}
-	
-	
-	public void testLifeCycle()
-		throws Exception {
-		
-		Date now = new Date();
-		long nowTS = DateUtils.toSecondsSinceEpoch(now);
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-		
-		EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-			new EntityID(OP_METADATA.getIssuer()),
-			iat,
-			exp,
-			SIMPLE_JWK_SET);
-		stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
-		
-		EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
-		
-		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
-		
-		SignedJWT signedJWT = response.getEntityConfiguration().getSignedJWT();
-		assertEquals(JWSAlgorithm.RS256, signedJWT.getHeader().getAlgorithm());
-		assertEquals(stmt.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
-		
-		response.getEntityConfiguration().verifySignature();
-		assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getEntityConfiguration().getClaimsSet().toJWTClaimsSet().getClaims());
-		
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals(signedJWT.serialize(), httpResponse.getContent());
-		
-		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
-		
-		assertEquals(signedJWT.serialize(), response.getEntityConfiguration().getSignedJWT().getParsedString());
-		
-		response.getEntityConfiguration().verifySignature();
-		assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getEntityConfiguration().getClaimsSet().toJWTClaimsSet().getClaims());
-	}
-	
-	
-	public void testInvalidSignature()
-		throws Exception {
-		
-		Date now = new Date();
-		long nowTS = DateUtils.toSecondsSinceEpoch(now);
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-		
-		EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-			new EntityID(OP_METADATA.getIssuer()),
-			iat,
-			exp,
-			SIMPLE_JWK_SET);
-		stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
-		
-		RSAKey signingJWK = new RSAKeyGenerator(2048)
-			.keyID(RSA_JWK.getKeyID())
-			.generate();
-		
-		SignedJWT signedStatement = new SignedJWT(
-			new JWSHeader.Builder(JWSAlgorithm.RS256)
-				.type(EntityStatement.JOSE_OBJECT_TYPE)
-				.keyID(signingJWK.getKeyID())
-				.build(),
-			stmt.toJWTClaimsSet());
-		signedStatement.sign(new RSASSASigner(signingJWK));
-		
-		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(EntityConfiguration.parse(signedStatement));
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
-		
-		try {
-			response.getEntityConfiguration().verifySignature();
-			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("JWT rejected: Invalid signature", e.getMessage());
-		}
-	}
-	
-	
-	public void testNotSelfIssued()
-		throws Exception {
-		
-		Issuer iss = OP_METADATA.getIssuer();
-		Subject sub = new Subject("https://some-host.example.com");
-		
-		Date now = new Date();
-		long nowTS = DateUtils.toSecondsSinceEpoch(now);
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 3600);
-		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
-		
-		SubordinateStatementClaimsSet stmt = new SubordinateStatementClaimsSet(
-			iss,
-			sub,
-			iat,
-			exp,
-			SIMPLE_JWK_SET);
-		stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
-		
-		SubordinateStatement subordinateStatement = SubordinateStatement.sign(stmt, RSA_JWK);
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setBody(subordinateStatement.getSignedJWT().serialize());
-		
-		try {
-			EntityConfigurationSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Illegal entity configuration: Entity configuration iss must be equal to sub", e.getMessage());
-		}
-	}
-	
-	
-	public void testExpired()
-		throws Exception {
-		
-		Date now = new Date();
-		long nowTS = DateUtils.toSecondsSinceEpoch(now);
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 3600);
-		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
-		
-		EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-			new EntityID(OP_METADATA.getIssuer()),
-			iat,
-			exp,
-			SIMPLE_JWK_SET);
-		stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
-		
-		EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
-		
-		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 
-		// Expiration ignored
-		response.getEntityConfiguration().verifySignature();
-	}
-	
-	
-	public void testIssueTimeInFuture()
-		throws Exception {
-		
-		Date now = new Date();
-		long nowTS = DateUtils.toSecondsSinceEpoch(now);
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS + 1800);
-		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 3600);
-		
-		EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-			new EntityID(OP_METADATA.getIssuer()),
-			iat,
-			exp,
-			SIMPLE_JWK_SET);
-		stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
-		
-		EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
-		
-		EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+        private static final RSAKey RSA_JWK;
+        private static final JWKSet SIMPLE_JWK_SET;
+        private static final OIDCProviderMetadata OP_METADATA;
 
-		// Issue time in future ignored
-		response.getEntityConfiguration().verifySignature();
-	}
-	
-	
-	public void testParseEmptyEntityBody() {
-		
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		
-		try {
-			EntityConfigurationSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing or empty HTTP message body", e.getMessage());
-		}
-	}
+        static {
+                try {
+                        RSA_JWK = new RSAKeyGenerator(2048)
+                                .keyIDFromThumbprint(true)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .generate();
+                        SIMPLE_JWK_SET = new JWKSet(RSA_JWK.toPublicJWK());
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+
+                OP_METADATA = new OIDCProviderMetadata(
+                        new Issuer("https://op.c2id.com"),
+                        Collections.singletonList(SubjectType.PAIRWISE),
+                        URI.create("https://op.c2id.com/jwks.json"));
+                OP_METADATA.setAuthorizationEndpointURI(URI.create("https://op.c2id.com/login"));
+                OP_METADATA.setTokenEndpointURI(URI.create("https://op.c2id.com/token"));
+                OP_METADATA.applyDefaults();
+        }
+
+
+        public void testLifeCycle()
+                throws Exception {
+
+                Date now = new Date();
+                long nowTS = DateUtils.toSecondsSinceEpoch(now);
+                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
+                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+
+                EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
+                        new EntityID(OP_METADATA.getIssuer()),
+                        iat,
+                        exp,
+                        SIMPLE_JWK_SET);
+                stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+
+                EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
+
+                EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
+
+                SignedJWT signedJWT = response.getStatement().getSignedJWT();
+                assertEquals(JWSAlgorithm.RS256, signedJWT.getHeader().getAlgorithm());
+                assertEquals(stmt.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
+
+                response.getStatement().verifySignature();
+                assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
+                assertEquals(signedJWT.serialize(), httpResponse.getContent());
+
+                response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+
+                assertEquals(signedJWT.serialize(), response.getStatement().getSignedJWT().getParsedString());
+
+                response.getStatement().verifySignature();
+                assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
+        }
+
+
+        public void testInvalidSignature()
+                throws Exception {
+
+                Date now = new Date();
+                long nowTS = DateUtils.toSecondsSinceEpoch(now);
+                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
+                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+
+                EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
+                        new EntityID(OP_METADATA.getIssuer()),
+                        iat,
+                        exp,
+                        SIMPLE_JWK_SET);
+                stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+
+                RSAKey signingJWK = new RSAKeyGenerator(2048)
+                        .keyID(RSA_JWK.getKeyID())
+                        .generate();
+
+                SignedJWT signedStatement = new SignedJWT(
+                        new JWSHeader.Builder(JWSAlgorithm.RS256)
+                                .type(EntityStatement.JOSE_OBJECT_TYPE)
+                                .keyID(signingJWK.getKeyID())
+                                .build(),
+                        stmt.toJWTClaimsSet());
+                signedStatement.sign(new RSASSASigner(signingJWK));
+
+                EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(EntityConfiguration.parse(signedStatement));
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+
+                try {
+                        response.getStatement().verifySignature();
+                        fail();
+                } catch (BadJOSEException e) {
+                        assertEquals("JWT rejected: Invalid signature", e.getMessage());
+                }
+        }
+
+
+        public void testNotSelfIssued()
+                throws Exception {
+
+                Issuer iss = OP_METADATA.getIssuer();
+                Subject sub = new Subject("https://some-host.example.com");
+
+                Date now = new Date();
+                long nowTS = DateUtils.toSecondsSinceEpoch(now);
+                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 3600);
+                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
+
+                SubordinateStatementClaimsSet stmt = new SubordinateStatementClaimsSet(
+                        iss,
+                        sub,
+                        iat,
+                        exp,
+                        SIMPLE_JWK_SET);
+                stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+
+                SubordinateStatement subordinateStatement = SubordinateStatement.sign(stmt, RSA_JWK);
+
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
+                httpResponse.setBody(subordinateStatement.getSignedJWT().serialize());
+
+                try {
+                        EntityConfigurationSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Illegal entity configuration: Entity configuration iss must be equal to sub", e.getMessage());
+                }
+        }
+
+
+        public void testExpired()
+                throws Exception {
+
+                Date now = new Date();
+                long nowTS = DateUtils.toSecondsSinceEpoch(now);
+                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 3600);
+                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
+
+                EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
+                        new EntityID(OP_METADATA.getIssuer()),
+                        iat,
+                        exp,
+                        SIMPLE_JWK_SET);
+                stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+
+                EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
+
+                EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+
+                // Expiration ignored
+                response.getStatement().verifySignature();
+        }
+
+
+        public void testIssueTimeInFuture()
+                throws Exception {
+
+                Date now = new Date();
+                long nowTS = DateUtils.toSecondsSinceEpoch(now);
+                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS + 1800);
+                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 3600);
+
+                EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
+                        new EntityID(OP_METADATA.getIssuer()),
+                        iat,
+                        exp,
+                        SIMPLE_JWK_SET);
+                stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+
+                EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
+
+                EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
+
+                // Issue time in future ignored
+                response.getStatement().verifySignature();
+        }
+
+
+        public void testParseEmptyEntityBody() {
+
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
+
+                try {
+                        EntityConfigurationSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or empty HTTP message body", e.getMessage());
+                }
+        }
 }

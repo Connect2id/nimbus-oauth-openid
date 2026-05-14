@@ -38,7 +38,7 @@ public class ResolveResponseTest {
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
 		response = ResolveResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(statement.getSignedJWT().serialize(), response.getResolveStatement().getSignedJWT().serialize());
+		assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
 		assertTrue(response.indicatesSuccess());
 	}
 

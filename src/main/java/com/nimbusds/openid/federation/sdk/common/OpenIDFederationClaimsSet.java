@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -76,7 +76,7 @@ public abstract class OpenIDFederationClaimsSet extends CommonClaimsSet {
 	protected void validate()
 		throws ParseException {
 
-		// iss
+		// iat
 		if (getIssueTime() == null) {
 			throw new ParseException("Missing or invalid " + IAT_CLAIM_NAME);
 		}

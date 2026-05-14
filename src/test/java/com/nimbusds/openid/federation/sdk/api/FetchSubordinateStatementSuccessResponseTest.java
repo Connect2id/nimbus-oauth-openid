@@ -34,8 +34,6 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
-import junit.framework.TestCase;
-import org.junit.Assert;
 import org.junit.Test;
 
 import java.util.Collections;
@@ -96,7 +94,7 @@ public class FetchSubordinateStatementSuccessResponseTest {
 		SubordinateStatement ss = createSignedSubordinateStatement();
 		
 		FetchSubordinateStatementSuccessResponse response = new FetchSubordinateStatementSuccessResponse(ss);
-		assertEquals(ss, response.getSubordinateStatement());
+		assertEquals(ss, response.getStatement());
 		assertTrue(response.indicatesSuccess());
 		
 		HTTPResponse httpResponse = response.toHTTPResponse();
@@ -105,10 +103,10 @@ public class FetchSubordinateStatementSuccessResponseTest {
 		assertEquals(ss.getSignedJWT().serialize(), httpResponse.getBody());
 		
 		response = FetchSubordinateStatementSuccessResponse.parse(httpResponse);
-		assertEquals(ss.getSignedJWT().serialize(), response.getSubordinateStatement().getSignedJWT().getParsedString());
+		assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().getParsedString());
 		assertTrue(response.indicatesSuccess());
 		
-		response.getSubordinateStatement().verifySignature(JWK_SET);
+		response.getStatement().verifySignature(JWK_SET);
 	}
 
 

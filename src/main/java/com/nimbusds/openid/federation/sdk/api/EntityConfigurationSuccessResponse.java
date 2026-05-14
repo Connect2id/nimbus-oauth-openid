@@ -62,7 +62,7 @@ public class EntityConfigurationSuccessResponse extends EntityConfigurationRespo
 	 *
 	 * @return The entity configuration.
 	 */
-	public EntityConfiguration getEntityConfiguration() {
+	public EntityConfiguration getStatement() {
 		
 		return entityConfiguration;
 	}
@@ -79,7 +79,7 @@ public class EntityConfigurationSuccessResponse extends EntityConfigurationRespo
 		
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setBody(entityConfiguration.getSignedJWT().serialize());
+		httpResponse.setBody(getStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	

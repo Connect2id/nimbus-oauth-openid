@@ -103,7 +103,7 @@ public class ResolveSuccessResponseTest {
 		ResolveStatement statement = createSampleResolveStatement();
 		
 		ResolveSuccessResponse response = new ResolveSuccessResponse(statement);
-		assertEquals(statement, response.getResolveStatement());
+		assertEquals(statement, response.getStatement());
 		assertTrue(response.indicatesSuccess());
 		
 		HTTPResponse httpResponse = response.toHTTPResponse();
@@ -111,7 +111,7 @@ public class ResolveSuccessResponseTest {
 		assertEquals(ResolveStatement.CONTENT_TYPE, httpResponse.getEntityContentType());
 		
 		response = ResolveSuccessResponse.parse(httpResponse);
-		assertEquals(statement.getSignedJWT().serialize(), response.getResolveStatement().getSignedJWT().serialize());
+		assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
 		assertTrue(response.indicatesSuccess());
 	}
 

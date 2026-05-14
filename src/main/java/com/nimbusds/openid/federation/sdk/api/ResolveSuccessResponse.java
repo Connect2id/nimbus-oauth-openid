@@ -62,7 +62,7 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	 *
 	 * @return The resolve statement.
 	 */
-	public ResolveStatement getResolveStatement() {
+	public ResolveStatement getStatement() {
 		return resolveStatement;
 	}
 	
@@ -77,7 +77,7 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(ResolveStatement.CONTENT_TYPE);
-		httpResponse.setBody(getResolveStatement().getSignedJWT().serialize());
+		httpResponse.setBody(getStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
