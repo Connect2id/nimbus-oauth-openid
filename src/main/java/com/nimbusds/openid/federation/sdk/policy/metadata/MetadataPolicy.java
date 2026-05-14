@@ -168,7 +168,7 @@ public final class MetadataPolicy implements JSONAware {
 	 *
 	 * @throws PolicyViolationException On a policy violation.
 	 */
-	public JSONObject apply(final JSONObject metadata)
+	public JSONObject applyTo(final JSONObject metadata)
 		throws PolicyViolationException {
 
 		if (metadata == null) {

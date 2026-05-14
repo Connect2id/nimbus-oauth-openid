@@ -27,8 +27,6 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
-import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
@@ -171,7 +169,7 @@ public class MetadataPolicy_ExamplesTest extends TestCase {
 		mergedRpMetadata.putAll(rpMetadataJSONObject);
 		mergedRpMetadata.putAll(intAssertedMetadataJSONObject);
 
-		JSONObject finalRpMetadata = mergedPolicy.apply(mergedRpMetadata);
+		JSONObject finalRpMetadata = mergedPolicy.applyTo(mergedRpMetadata);
 
 		String expectedResolvedRpMetadataJSON =
 			"{" +

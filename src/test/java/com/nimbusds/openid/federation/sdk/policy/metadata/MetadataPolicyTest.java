@@ -22,8 +22,6 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
-import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
-import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.AdditionalOperators;
@@ -236,7 +234,7 @@ public class MetadataPolicyTest extends TestCase {
 	}
 	
 	
-	public void testApply_copyVerbatim() throws PolicyViolationException {
+	public void testApplyTo_copyVerbatim() throws PolicyViolationException {
 
 		MetadataPolicy policy = new MetadataPolicy(Collections.<MetadataParameterPolicy>emptySet());
 		
@@ -245,11 +243,11 @@ public class MetadataPolicyTest extends TestCase {
 		metadata.setContacts(Collections.singletonList("admin@example.com"));
 		metadata.applyDefaults();
 		
-		assertEquals(metadata.toJSONObject(), policy.apply(metadata.toJSONObject()));
+		assertEquals(metadata.toJSONObject(), policy.applyTo(metadata.toJSONObject()));
 	}
 	
 	
-	public void testApply() throws PolicyViolationException {
+	public void testApplyTo() throws PolicyViolationException {
 
 		DefaultOperator defaultOp = DefaultOperator.create(URI.create("https://example.com/policy.html").toString());
 		MetadataParameterPolicy policyURIPolicy = new MetadataParameterPolicy("policy_uri", defaultOp);
@@ -264,12 +262,12 @@ public class MetadataPolicyTest extends TestCase {
 		rpMetadata.setPolicyURI(URI.create("https://example.com/policy.html"));
 		JSONObject expectedOut = rpMetadata.toJSONObject();
 		
-		assertEquals(expectedOut, rpPolicy.apply(rpMetadata.toJSONObject()));
+		assertEquals(expectedOut, rpPolicy.applyTo(rpMetadata.toJSONObject()));
 	}
 
 
 	// https://openid.bitbucket.io/connect/openid-federation-1_0.html#section-6.1.8
-	public void testApply_example() throws ParseException, PolicyViolationException {
+	public void testApplyTo_example() throws ParseException, PolicyViolationException {
 
 		String federationRpPolicyJSON =
 			"{" +
@@ -345,7 +343,7 @@ public class MetadataPolicyTest extends TestCase {
 
 		JSONObject expectedResolvedRpMetadata = JSONObjectUtils.parse(expectedResolvedRpMetadataJSON);
 
-		assertEquals(expectedResolvedRpMetadata, mergedPolicy.apply(rpMetadata));
+		assertEquals(expectedResolvedRpMetadata, mergedPolicy.applyTo(rpMetadata));
 	}
 
 
@@ -648,14 +646,14 @@ public class MetadataPolicyTest extends TestCase {
 		String metadataJSON = 
 			"{}";
 
-		assertTrue(taPolicy.apply(JSONObjectUtils.parse(metadataJSON)).isEmpty());
+		assertTrue(taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON)).isEmpty());
 
 		metadataJSON =
 			"{" +
 			"  \"default_max_age\": 3600" +
 			"}";
 
-		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		JSONObject result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
 
 		metadataJSON =
@@ -664,7 +662,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
@@ -691,14 +689,14 @@ public class MetadataPolicyTest extends TestCase {
 			"  \"default_max_age\": 3600" +
 			"}";
 
-		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		JSONObject result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
 
 		metadataJSON =
 			"{}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed essential check", e.getMessage());
@@ -709,7 +707,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  \"default_max_age\": 3600" +
 			"}";
 
-		result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
 
 		metadataJSON =
@@ -718,7 +716,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
@@ -746,7 +744,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  \"default_max_age\": 3600" +
 			"}";
 
-		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		JSONObject result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
 
 		metadataJSON =
@@ -755,7 +753,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
@@ -767,7 +765,7 @@ public class MetadataPolicyTest extends TestCase {
 			"{" +
 			"  \"default_max_age\": 3600" +
 			"}";
-		result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(expectedMetadataJSON), result);
 	}
 
@@ -793,7 +791,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  \"default_max_age\": 3600" +
 			"}";
 
-		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		JSONObject result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
 
 		metadataJSON =
@@ -802,7 +800,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
@@ -814,7 +812,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed gte check", e.getMessage());
@@ -826,7 +824,7 @@ public class MetadataPolicyTest extends TestCase {
 			"{" +
 			"  \"default_max_age\": 3600" +
 			"}";
-		result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(expectedMetadataJSON), result);
 	}
 
@@ -851,7 +849,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  \"default_max_age\": 3600" +
 			"}";
 
-		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		JSONObject result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
 
 		metadataJSON =
@@ -860,7 +858,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed one_of check", e.getMessage());
@@ -904,7 +902,7 @@ public class MetadataPolicyTest extends TestCase {
 			"  \"default_max_age\": 3600" +
 			"}";
 
-		JSONObject result = taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+		JSONObject result = taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 		assertEquals(JSONObjectUtils.parse(metadataJSON), result);
 
 		metadataJSON =
@@ -913,7 +911,7 @@ public class MetadataPolicyTest extends TestCase {
 			"}";
 
 		try {
-			taPolicy.apply(JSONObjectUtils.parse(metadataJSON));
+			taPolicy.applyTo(JSONObjectUtils.parse(metadataJSON));
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Invalid default_max_age: Failed one_of check", e.getMessage());

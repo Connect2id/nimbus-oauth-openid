@@ -378,7 +378,7 @@ public final class TrustChain {
 			mergedMetadata.putAll(immediateSuperiorMetadata);
 		}
 
-		return metadataPolicy.apply(mergedMetadata);
+		return metadataPolicy.applyTo(mergedMetadata);
 	}
 	
 	
