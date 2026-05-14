@@ -22,7 +22,6 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SubsetOfOperator;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -37,7 +36,7 @@ public class SubsetOfOperatorTest extends TestCase {
 
 	public void testActionType() {
 
-		assertEquals(new HashSet<>(Arrays.asList(ActionType.CHECK, ActionType.MODIFIER)), new SubsetOfOperator().getActionTypes());
+		assertEquals(new HashSet<>(Arrays.asList(ActionType.CHECK, ActionType.MODIFY)), new SubsetOfOperator().getActionTypes());
 	}
 	
 	

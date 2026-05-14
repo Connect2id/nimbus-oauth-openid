@@ -23,7 +23,6 @@ import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.AddOperator;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -37,7 +36,7 @@ public class AddOperatorTest extends TestCase {
 
 	public void testActionType() {
 
-		assertEquals(Collections.singleton(ActionType.MODIFIER), new AddOperator().getActionTypes());
+		assertEquals(Collections.singleton(ActionType.MODIFY), new AddOperator().getActionTypes());
 	}
 	
 

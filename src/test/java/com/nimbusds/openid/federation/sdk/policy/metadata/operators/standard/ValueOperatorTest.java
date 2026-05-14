@@ -22,7 +22,6 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.ValueOperator;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -36,7 +35,7 @@ public class ValueOperatorTest extends TestCase {
 
 	public void testActionType() {
 
-		assertEquals(Collections.singleton(ActionType.MODIFIER), new ValueOperator().getActionTypes());
+		assertEquals(Collections.singleton(ActionType.MODIFY), new ValueOperator().getActionTypes());
 	}
 	
 	

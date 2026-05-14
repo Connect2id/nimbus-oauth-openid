@@ -91,7 +91,7 @@ public class DefaultOperator implements Operator, GenericConfigurable {
 
 	@Override
 	public Set<ActionType> getActionTypes() {
-		return Collections.singleton(ActionType.MODIFIER);
+		return Collections.singleton(ActionType.MODIFY);
 	}
 
 	@Override

@@ -30,7 +30,7 @@ public enum ActionType {
 
 
         /**
-         * Modifier.
+         * Modify.
          */
-        MODIFIER
+        MODIFY
 }

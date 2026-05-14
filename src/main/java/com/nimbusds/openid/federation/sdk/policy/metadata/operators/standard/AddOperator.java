@@ -88,7 +88,7 @@ public class AddOperator implements Operator, JSONArrayConfigurable {
 
 	@Override
 	public Set<ActionType> getActionTypes() {
-		return Collections.singleton(ActionType.MODIFIER);
+		return Collections.singleton(ActionType.MODIFY);
 	}
 
 	@Override
