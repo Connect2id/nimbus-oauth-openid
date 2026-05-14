@@ -109,7 +109,7 @@ public class SubordinateListingSuccessResponseTest {
 
 
         @Test
-        public void testParse_illegalContentType() {
+        public void testParse_invalidContentType() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JWT);
