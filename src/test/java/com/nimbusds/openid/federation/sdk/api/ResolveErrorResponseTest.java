@@ -33,7 +33,7 @@ public class ResolveErrorResponseTest {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
-			"Missing required iss (issuer) request parameter")
+			"Missing required sub (subject) request parameter")
 			.withStatusCode(400);
 		
 		ResolveErrorResponse response = new ResolveErrorResponse(error);
