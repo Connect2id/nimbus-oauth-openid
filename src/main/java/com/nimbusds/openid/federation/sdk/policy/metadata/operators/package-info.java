@@ -15,6 +15,6 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * OpenID Federation 1.0 metadata policy operators.
+ * OpenID Federation metadata policy operators.
  */
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators;

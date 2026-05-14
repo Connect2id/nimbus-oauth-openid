@@ -16,6 +16,6 @@
  */
 
 /**
- * OpenID Federation 1.0 constraint policies.
+ * OpenID Federation constraint policies.
  */
 package com.nimbusds.openid.federation.sdk.policy.constraints;

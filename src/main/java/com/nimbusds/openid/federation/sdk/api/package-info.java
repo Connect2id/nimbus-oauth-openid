@@ -15,6 +15,6 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * OpenID Federation 1.0 API classes.
+ * OpenID Federation API classes.
  */
 package com.nimbusds.openid.federation.sdk.api;

@@ -16,6 +16,6 @@
  */
 
 /**
- * OpenID Federation 1.0 operator utilities.
+ * OpenID Federation operator utilities.
  */
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators.util;

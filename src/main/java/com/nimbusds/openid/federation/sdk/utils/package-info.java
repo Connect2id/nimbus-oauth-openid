@@ -16,6 +16,6 @@
  */
 
 /**
- * OpenID Federation 1.0 utilities.
+ * OpenID Federation utilities.
  */
 package com.nimbusds.openid.federation.sdk.utils;

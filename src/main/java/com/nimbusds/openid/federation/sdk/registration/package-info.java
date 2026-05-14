@@ -15,6 +15,6 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * OpenID Federation 1.0 explicit client registration.
+ * OpenID Federation explicit client registration.
  */
 package com.nimbusds.openid.federation.sdk.registration;
