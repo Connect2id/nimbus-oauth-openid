@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -35,12 +35,16 @@ import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
 import junit.framework.TestCase;
+import org.junit.Assert;
+import org.junit.Test;
 
 import java.util.Collections;
 import java.util.Date;
 
+import static org.junit.Assert.*;
 
-public class FetchSubordinateStatementSuccessResponseTest extends TestCase {
+
+public class FetchSubordinateStatementSuccessResponseTest {
 	
 	
 	static final RSAKey RSA_KEY;
@@ -84,9 +88,10 @@ public class FetchSubordinateStatementSuccessResponseTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
-	public void testLifeCycle() throws Exception {
+
+
+        @Test
+        public void testLifeCycle() throws Exception {
 		
 		SubordinateStatement ss = createSignedSubordinateStatement();
 		
@@ -105,9 +110,10 @@ public class FetchSubordinateStatementSuccessResponseTest extends TestCase {
 		
 		response.getSubordinateStatement().verifySignature(JWK_SET);
 	}
-	
-	
-	public void testParseHTTPResponse_not200() {
+
+
+        @Test
+        public void testParseHTTPResponse_not200() {
 		
 		try {
 			FetchSubordinateStatementSuccessResponse.parse(new HTTPResponse(404));
@@ -116,9 +122,10 @@ public class FetchSubordinateStatementSuccessResponseTest extends TestCase {
 			assertEquals("Unexpected HTTP status code 404, must be [200]", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseHTTPResponse_notContentTypeJOSE() {
+
+
+        @Test
+        public void testParseHTTPResponse_invalidContentType() {
 		
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -131,9 +138,10 @@ public class FetchSubordinateStatementSuccessResponseTest extends TestCase {
 			assertEquals("The HTTP Content-Type header must be application/entity-statement+jwt, received application/x-www-form-urlencoded", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseHTTPResponse_contentNotSignedJWT() {
+
+
+        @Test
+        public void testParseHTTPResponse_contentNotSignedJWT() {
 		
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);

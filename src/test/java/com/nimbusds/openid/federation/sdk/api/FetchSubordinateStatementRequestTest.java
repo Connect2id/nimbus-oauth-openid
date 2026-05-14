@@ -20,10 +20,9 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import junit.framework.TestCase;
+import org.junit.Test;
 
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -32,17 +31,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.Assert.*;
 
-public class FetchSubordinateStatementRequestTest extends TestCase {
+
+public class FetchSubordinateStatementRequestTest {
 
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/federation_api_endpoint");
-
-	private static final Issuer ISSUER = new Issuer("https://openid.sunet.se");
-
 	private static final Subject SUBJECT = new Subject("https://https://ntnu.andreas.labs.uninett.no/");
 
 
-	public void testConstructor_withSubject() throws Exception {
+        @Test
+        public void testConstructor_withSubject() throws Exception {
 		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(ENDPOINT, SUBJECT);
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(SUBJECT, request.getSubject());
@@ -60,9 +59,10 @@ public class FetchSubordinateStatementRequestTest extends TestCase {
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
 	}
-	
-	
-	public void testConstructor_withSubjectEntityID() throws Exception {
+
+
+        @Test
+        public void testConstructor_withSubjectEntityID() throws Exception {
 		
 		FetchSubordinateStatementRequest request = new FetchSubordinateStatementRequest(ENDPOINT, new EntityID(SUBJECT));
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -81,9 +81,10 @@ public class FetchSubordinateStatementRequestTest extends TestCase {
 		assertEquals(SUBJECT, request.getSubject());
 		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
 	}
-	
-	
-	public void testParse_notGET() throws MalformedURLException {
+
+
+        @Test
+        public void testParse_notGET() throws MalformedURLException {
 		
 		try {
 			FetchSubordinateStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/federation")));

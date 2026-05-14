@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -21,16 +21,21 @@ package com.nimbusds.openid.federation.sdk.api;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import junit.framework.TestCase;
+import org.junit.Assert;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 
-public class FetchEntityStatementErrorResponseTest extends TestCase {
-	
-	
-	public void testLifecycle() throws Exception {
+public class FetchSubordinateStatementErrorResponseTest {
+
+
+        @Test
+        public void testLifecycle() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
-			"Missing required iss (issuer) request parameter")
+			"Missing required sub (subject) request parameter")
 			.withStatusCode(400);
 		
 		FetchSubordinateStatementErrorResponse response = new FetchSubordinateStatementErrorResponse(error);
@@ -46,9 +51,10 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
-	
-	
-	public void testRejectHTTPSuccess() {
+
+
+        @Test
+        public void testRejectHTTPSuccess() {
 		
 		try {
 			FetchSubordinateStatementErrorResponse.parse(new HTTPResponse(200));
@@ -57,9 +63,10 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
 		}
 	}
-	
-	
-	public void testNoErrorObject() throws ParseException {
+
+
+        @Test
+        public void testNoErrorObject() throws ParseException {
 		
 		FetchSubordinateStatementErrorResponse response = FetchSubordinateStatementErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
@@ -67,9 +74,10 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 		assertNull(error.getDescription());
 		assertNull(error.getCode());
 	}
-	
-	
-	public void testRejectNullErrorObject() {
+
+
+        @Test
+        public void testRejectNullErrorObject() {
 		
 		try {
 			new FetchSubordinateStatementErrorResponse(null);
