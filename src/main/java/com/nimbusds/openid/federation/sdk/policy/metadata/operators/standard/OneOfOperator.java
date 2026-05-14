@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -51,7 +51,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 6.1.3.1.4.
  * </ul>
  */
 public class OneOfOperator extends AbstractSetBasedOperator {

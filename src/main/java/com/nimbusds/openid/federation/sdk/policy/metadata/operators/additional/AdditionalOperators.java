@@ -44,7 +44,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 6.1.3.2.
  * </ul>
  */
 public class AdditionalOperators extends StandardOperators {

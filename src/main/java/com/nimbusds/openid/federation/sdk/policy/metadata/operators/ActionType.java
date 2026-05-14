@@ -20,6 +20,12 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 
 /**
  * Action type.
+ *
+ * <p>Related specifications:
+ *
+ * <ul>
+ *     <li>OpenID Federation 1.0, section 6.1.3.
+ * </ul>
  */
 public enum ActionType {
 

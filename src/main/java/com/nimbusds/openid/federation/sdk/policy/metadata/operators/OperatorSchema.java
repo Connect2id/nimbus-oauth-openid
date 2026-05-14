@@ -30,7 +30,7 @@ import java.util.Set;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 6.1.3.
  * </ul>
  */
 public interface OperatorSchema {

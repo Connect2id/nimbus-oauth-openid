@@ -27,6 +27,12 @@ import java.util.Set;
 
 /**
  * Metadata parameter policy operator.
+ *
+ * <p>Related specifications:
+ *
+ * <ul>
+ *     <li>OpenID Federation 1.0, section 6.1.3.
+ * </ul>
  */
 public interface Operator {
 	

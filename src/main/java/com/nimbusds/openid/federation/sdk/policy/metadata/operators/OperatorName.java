@@ -25,6 +25,12 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Policy operator name.
+ *
+ * <p>Related specifications:
+ *
+ * <ul>
+ *     <li>OpenID Federation 1.0, section 6.1.3.
+ * </ul>
  */
 @Immutable
 public final class OperatorName extends Identifier {
