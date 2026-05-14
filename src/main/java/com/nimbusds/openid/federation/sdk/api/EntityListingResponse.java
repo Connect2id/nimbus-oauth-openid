@@ -24,15 +24,16 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 /**
- * Subordinate listing response.
+ * Entity listing response. Intended for subordinate entity and trustmarked
+ * entity listing responses.
  *
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0, section 8.2.2.
+ *     <li>OpenID Federation 1.0, sections 8.2.2, 8.5.2.
  * </ul>
  */
-public abstract class SubordinateListingResponse implements Response {
+public abstract class EntityListingResponse implements Response {
 	
 	
 	/**
@@ -40,8 +41,8 @@ public abstract class SubordinateListingResponse implements Response {
 	 *
 	 * @return The subordinate listing success response.
 	 */
-	public SubordinateListingSuccessResponse toSuccessResponse() {
-		return (SubordinateListingSuccessResponse)this;
+	public EntityListingSuccessResponse toSuccessResponse() {
+		return (EntityListingSuccessResponse)this;
 	}
 	
 	
@@ -50,27 +51,27 @@ public abstract class SubordinateListingResponse implements Response {
 	 *
 	 * @return The subordinate listing error response.
 	 */
-	public SubordinateListingErrorResponse toErrorResponse() {
-		return (SubordinateListingErrorResponse)this;
+	public EntityListingErrorResponse toErrorResponse() {
+		return (EntityListingErrorResponse)this;
 	}
 	
 	
 	/**
-	 * Parses a subordinate listing response from the specified HTTP response.
+	 * Parses an entity listing response from the specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The subordinate listing response.
+	 * @return The entity listing response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static SubordinateListingResponse parse(final HTTPResponse httpResponse)
+	public static EntityListingResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 
 		if (httpResponse.indicatesSuccess()) {
-			return SubordinateListingSuccessResponse.parse(httpResponse);
+			return EntityListingSuccessResponse.parse(httpResponse);
 		} else {
-			return SubordinateListingErrorResponse.parse(httpResponse);
+			return EntityListingErrorResponse.parse(httpResponse);
 		}
 	}
 }

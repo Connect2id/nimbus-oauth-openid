@@ -27,16 +27,16 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.Test;
 
 
-public class SubordinateListingResponseTest {
+public class EntityListingResponseTest {
 
 
         @Test
         public void testParseSuccess() throws ParseException {
 		
-		SubordinateListingSuccessResponse response = new SubordinateListingSuccessResponse(ENTITY_IDS);
+		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = SubordinateListingResponse.parse(httpResponse).toSuccessResponse();
+		response = EntityListingResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(ENTITY_IDS, response.getEntityIDs());
 		assertTrue(response.indicatesSuccess());
 	}
@@ -50,10 +50,10 @@ public class SubordinateListingResponseTest {
 			"Unsupported parameter")
 			.withStatusCode(400);
 		
-		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
+		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		
@@ -69,10 +69,10 @@ public class SubordinateListingResponseTest {
 			"Invalid trust_marked request parameter")
 			.withStatusCode(400);
 		
-		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
+		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = SubordinateListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		

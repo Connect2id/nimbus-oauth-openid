@@ -36,7 +36,7 @@ public class SubordinateListingErrorResponseTest {
 			"Invalid trust_marked request parameter")
 			.withStatusCode(400);
 
-		SubordinateListingErrorResponse response = new SubordinateListingErrorResponse(error);
+		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 
@@ -45,7 +45,7 @@ public class SubordinateListingErrorResponseTest {
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 
-		response = SubordinateListingErrorResponse.parse(httpResponse);
+		response = EntityListingErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
@@ -55,7 +55,7 @@ public class SubordinateListingErrorResponseTest {
         public void testRejectNullErrorObject() {
 		
 		try {
-			new SubordinateListingErrorResponse(null);
+			new EntityListingErrorResponse(null);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
@@ -67,7 +67,7 @@ public class SubordinateListingErrorResponseTest {
 	public void testParse_rejectHTTPSuccess() {
 
 		try {
-			SubordinateListingErrorResponse.parse(new HTTPResponse(200));
+			EntityListingErrorResponse.parse(new HTTPResponse(200));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
@@ -78,7 +78,7 @@ public class SubordinateListingErrorResponseTest {
 	@Test
 	public void testParse_noErrorObject() throws ParseException {
 
-		SubordinateListingErrorResponse response = SubordinateListingErrorResponse.parse(new HTTPResponse(400));
+		EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
