@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -25,6 +25,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -37,7 +38,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.5.1.
  * </ul>
  */
 @Immutable
@@ -45,9 +46,9 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 
 
 	/**
-	 * The trust mark ID.
+	 * The trust mark type.
 	 */
-	private final Identifier trustMarkID;
+	private final TrustMarkType trustMarkType;
 
 
 	/**
@@ -59,28 +60,28 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 	/**
 	 * Creates a new trust marked entities listing request.
 	 *
-	 * @param endpoint    The trust marked entities list endpoint. Must not
-	 *                    be {@code null}.
-	 * @param trustMarkID The trust mark ID. Must not be {@code null}.
-	 * @param sub         The trust mark subject, {@code null} if not
-	 *                    specified.
+	 * @param endpoint      The trust marked entities list endpoint. Must
+	 *                      not be {@code null}.
+	 * @param trustMarkType The trust mark type. Must not be {@code null}.
+	 * @param sub           The trust mark subject, {@code null} if not
+	 *                      specified.
 	 */
 	public TrustMarkedListingRequest(final URI endpoint,
-					 final Identifier trustMarkID,
+					 final TrustMarkType trustMarkType,
                                          final Subject sub) {
 		super(endpoint);
-		this.trustMarkID = Objects.requireNonNull(trustMarkID);
+		this.trustMarkType = Objects.requireNonNull(trustMarkType);
 		this.sub = sub;
 	}
 
 
 	/**
-	 * Returns the trust mark ID.
+	 * Returns the trust mark type.
 	 *
-	 * @return The trust mark ID.
+	 * @return The trust mark type.
 	 */
-	public Identifier getTrustMarkID() {
-		return trustMarkID;
+	public Identifier getTrustMarkType() {
+		return trustMarkType;
 	}
 
 
@@ -97,7 +98,7 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new HashMap<>();
-		params.put("trust_mark_id", Collections.singletonList(getTrustMarkID().getValue()));
+		params.put("trust_mark_type", Collections.singletonList(getTrustMarkType().getValue()));
 		if (getSubject() != null) {
 			params.put("sub", Collections.singletonList(getSubject().getValue()));
 		}
@@ -128,11 +129,11 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 
 		Map<String, List<String>> params = httpRequest.getQueryStringParameters();
 		
-		Identifier trustMarkID;
+		TrustMarkType trustMarkType;
 		try {
-			trustMarkID = Identifier.parse(MultivaluedMapUtils.getFirstValue(params, "trust_mark_id"));
+			trustMarkType = TrustMarkType.parse(MultivaluedMapUtils.getFirstValue(params, "trust_mark_type"));
 		} catch (ParseException e) {
-			throw new ParseException("Missing or invalid trust_mark_id: " + e.getMessage());
+			throw new ParseException("Missing or invalid trust_mark_type: " + e.getMessage());
 		}
 
 		Subject sub = null;
@@ -141,6 +142,6 @@ public class TrustMarkedListingRequest extends FederationAPIRequest {
 			sub = new Subject(value);
 		}
 
-		return new TrustMarkedListingRequest(URIUtils.getBaseURI(httpRequest.getURI()), trustMarkID, sub);
+		return new TrustMarkedListingRequest(URIUtils.getBaseURI(httpRequest.getURI()), trustMarkType, sub);
 	}
 }
