@@ -32,7 +32,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
-import junit.framework.TestCase;
+import org.junit.Test;
 
 import java.net.URI;
 import java.util.Collections;
@@ -40,8 +40,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.Assert.*;
 
-public class TrustMarkStatusRequestTest extends TestCase {
+
+public class TrustMarkStatusRequestTest {
 	
 	private static final URI ENDPOINT = URI.create("https://tm.example.com/status");
 	private static final Issuer ISSUER = new Issuer("https://tm.example.com");
@@ -64,9 +66,10 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
-	public void testLifeCycle() throws ParseException {
+
+
+        @Test
+        public void testLifeCycle() throws ParseException {
 	
 		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, TRUST_MARK);
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -88,9 +91,10 @@ public class TrustMarkStatusRequestTest extends TestCase {
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
 	}
-	
-	
-	public void testConstructor_nullTrustMark() {
+
+
+        @Test
+        public void testConstructor_nullTrustMark() {
 		
 		try {
 			new TrustMarkStatusRequest(ENDPOINT, null);
@@ -99,9 +103,10 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_notPOST() {
+
+
+        @Test
+        public void testParse_notPOST() {
 		try {
 			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT));
 			fail();
@@ -109,9 +114,10 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			assertEquals("The HTTP request method must be POST", e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_missingContentType() {
+
+
+        @Test
+        public void testParse_missingContentType() {
 		try {
 			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT));
 			fail();
@@ -119,9 +125,10 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			assertEquals("Missing HTTP Content-Type header", e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_invalidContentType() {
+
+
+        @Test
+        public void testParse_invalidContentType() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpRequest.setBody("{}");
@@ -132,9 +139,10 @@ public class TrustMarkStatusRequestTest extends TestCase {
 			assertEquals("The HTTP Content-Type header must be application/x-www-form-urlencoded, received application/json", e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_emptyQuery() {
+
+
+        @Test
+        public void testParse_emptyQuery() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		try {

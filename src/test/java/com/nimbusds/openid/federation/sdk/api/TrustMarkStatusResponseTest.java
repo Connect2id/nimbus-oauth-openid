@@ -92,7 +92,7 @@ public class TrustMarkStatusResponseTest {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
-			"Missing required sub (subject) request parameter")
+			"Missing required trust_mark request parameter")
 			.withStatusCode(400);
 		
 		TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);

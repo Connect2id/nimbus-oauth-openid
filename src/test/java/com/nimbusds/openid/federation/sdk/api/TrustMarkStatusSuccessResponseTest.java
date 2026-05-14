@@ -91,7 +91,7 @@ public class TrustMarkStatusSuccessResponseTest {
 
 
         @Test
-        public void testRejectNotOK() {
+        public void testParse_rejectNotOK() {
 		
 		try {
 			TrustMarkStatusSuccessResponse.parse(new HTTPResponse(400));
@@ -99,5 +99,68 @@ public class TrustMarkStatusSuccessResponseTest {
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code 400, must be [200]", e.getMessage());
 		}
+	}
+
+
+	@Test
+	public void testParse_missingContentType() throws JOSEException {
+
+		TrustMarkStatusClaimsSet trustMarkStatusClaimsSet = new TrustMarkStatusClaimsSet(
+			ISSUER,
+			new Date(),
+			TRUST_MARK,
+			TrustMarkStatus.ACTIVE
+		);
+
+		TrustMarkStatusStatement statement = TrustMarkStatusStatement.sign(trustMarkStatusClaimsSet, RSA_JWK);
+
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setBody(statement.getSignedJWT().serialize());
+
+		try {
+			TrustMarkStatusSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing HTTP Content-Type header", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testParse_invalidJWT() {
+
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
+		httpResponse.setBody("invalid-jwt-string");
+
+		try {
+			TrustMarkStatusSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testParse_emptyBody() {
+
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
+		httpResponse.setBody("");
+
+		try {
+			TrustMarkStatusSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing or empty HTTP message body", e.getMessage());
+		}
+	}
+
+
+	@Test( expected = NullPointerException.class)
+	public void testConstructor_nullStatement() {
+
+		new TrustMarkStatusSuccessResponse(null);
 	}
 }
