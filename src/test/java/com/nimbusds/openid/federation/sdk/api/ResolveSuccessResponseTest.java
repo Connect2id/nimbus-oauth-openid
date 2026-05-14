@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
@@ -36,8 +37,8 @@ import com.nimbusds.openid.federation.sdk.entities.ResolveStatementClaimsSet;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.Test;
 
 import java.net.URI;
 import java.util.Collections;
@@ -45,8 +46,10 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.Assert.*;
 
-public class ResolveSuccessResponseTest extends TestCase {
+
+public class ResolveSuccessResponseTest {
 	
 	public static final RSAKey RSA_JWK;
 	public static final JWKSet SIMPLE_JWK_SET;
@@ -92,9 +95,10 @@ public class ResolveSuccessResponseTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
-	public void testLifecycle() throws Exception {
+
+
+        @Test
+        public void testLifecycle() throws Exception {
 		
 		ResolveStatement statement = createSampleResolveStatement();
 		
@@ -110,15 +114,87 @@ public class ResolveSuccessResponseTest extends TestCase {
 		assertEquals(statement.getSignedJWT().serialize(), response.getResolveStatement().getSignedJWT().serialize());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
-	public void testRejectNotOK() {
+
+
+        @Test
+        public void testRejectNotOK() {
 		
 		try {
 			ResolveSuccessResponse.parse(new HTTPResponse(400));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code 400, must be [200]", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testRejectInvalidContentType() {
+
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+		httpResponse.setBody(createSampleResolveStatement().getSignedJWT().serialize());
+
+		try {
+			ResolveSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The HTTP Content-Type header must be application/resolve-response+jwt, received application/json", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testRejectEmptyBody() {
+
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(ResolveStatement.CONTENT_TYPE);
+		httpResponse.setBody("");
+
+		try {
+			ResolveSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing or empty HTTP message body", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testRejectInvalidJWTFormat() {
+
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(ResolveStatement.CONTENT_TYPE);
+		httpResponse.setBody("not.a.valid.jwt");
+
+		try {
+			ResolveSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid unsecured/JWS/JWE header: Invalid JSON object", e.getMessage());
+		}
+	}
+
+
+	@Test( expected = NullPointerException.class)
+	public void testNullResolveStatement() {
+
+		new ResolveSuccessResponse(null);
+	}
+
+
+	@Test
+	public void testRejectMalformedJWT() {
+
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(ResolveStatement.CONTENT_TYPE);
+		httpResponse.setBody("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.malformed");
+
+		try {
+			ResolveSuccessResponse.parse(httpResponse);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid serialized unsecured/JWS/JWE object: Missing second delimiter", e.getMessage());
 		}
 	}
 }
