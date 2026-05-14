@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -39,7 +39,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.2.1.
  * </ul>
  */
 @Immutable
@@ -47,25 +47,25 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * Entity types to list.
+	 * Optional filter of the entity types.
 	 */
 	private final Set<EntityType> entityTypes;
 
 
 	/**
-	 * {@code true} to list only entities with valid trust marks.
+	 * {@code true} to include only entities with valid trust marks.
 	 */
 	private final boolean trustMarked;
 
 
 	/**
-	 * Optional trust mark ID to filter the entities.
+	 * Optional filter of the trust mark type.
 	 */
-	private final TrustMarkType trustMarkID;
+	private final TrustMarkType trustMarkType;
 
 
 	/**
-	 * {@code true} to list only intermediate entities.
+	 * {@code true} to include only intermediate entities.
 	 */
 	private final boolean intermediate;
 	
@@ -84,34 +84,36 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	/**
 	 * Creates a new subordinate listing request.
 	 *
-	 * @param endpoint     The subordinate list endpoint. Must not be
-	 *                     {@code null}.
-	 * @param entityTypes  The entity types to list, empty set or
-	 *                     {@code null} for all.
-	 * @param trustMarked  {@code true} to list only entities with valid
-	 *                     trust marks.
-	 * @param trustMarkID  Specifies an optional trust mark ID to filter
-	 *                     the entities, {@code null} if none.
-	 * @param intermediate {@code true} to list only intermediate
-	 *                     entities.
+	 * @param endpoint      The subordinate list endpoint. Must not be
+	 *                      {@code null}.
+	 * @param entityTypes   The entity types to include in the listing,
+	 *                      empty set or {@code null} for any.
+	 * @param trustMarked   {@code true} to include only entities with
+	 *                      valid trust marks.
+	 * @param trustMarkType Optional trust mark type to filter the
+	 *                      entities, {@code null} if none.
+	 * @param intermediate  {@code true} to include only intermediate
+	 *                      entities.
 	 */
 	public SubordinateListingRequest(final URI endpoint,
 					 final Set<EntityType> entityTypes,
 					 final boolean trustMarked,
-					 final TrustMarkType trustMarkID,
+					 final TrustMarkType trustMarkType,
 					 final boolean intermediate) {
 		super(endpoint);
-		this.entityTypes = entityTypes != null ? entityTypes : Collections.<EntityType>emptySet();
+		this.entityTypes = entityTypes != null ?
+			Collections.unmodifiableSet(entityTypes) :
+			Collections.<EntityType>emptySet();
 		this.trustMarked = trustMarked;
-		this.trustMarkID = trustMarkID;
+		this.trustMarkType = trustMarkType;
 		this.intermediate = intermediate;
 	}
 	
 	
 	/**
-	 * Returns the entity types to list.
+	 * Returns the entity types to include in the listing.
 	 *
-	 * @return The entity types to list, empty set for all.
+	 * @return The entity types, empty set for any.
 	 */
 	public Set<EntityType> getEntityTypes() {
 		return entityTypes;
@@ -119,10 +121,11 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 
 
 	/**
-	 * Returns {@code true} if only entities with valid trust marks are to
-	 * be listed.
+	 * Returns {@code true} to include only entities with valid trust
+	 * marks.
 	 *
-	 * @return {@code true} to list only entities with valid trust marks.
+	 * @return {@code true} to include only entities with valid trust
+	 *         marks.
 	 */
 	public boolean trustMarkedOnly() {
 		return trustMarked;
@@ -130,21 +133,19 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 
 
 	/**
-	 * Returns the optional trust mark ID to filter entities.
+	 * Returns the trust mark type to filter the entities.
 	 *
-	 * @return The trust mark ID to filter the entities, {@code null} if
-	 *         none.
+	 * @return The trust mark type, {@code null} if none.
 	 */
-	public TrustMarkType getTrustMarkID() {
-		return trustMarkID;
+	public TrustMarkType getTrustMarkType() {
+		return trustMarkType;
 	}
 
 
 	/**
-	 * Returns {@code true} if only intermediate entities are to be
-	 * listed.
+	 * Returns {@code true} to include only intermediate entities.
 	 *
-	 * @return {@code true} to list only intermediate entities.
+	 * @return {@code true} to include only intermediate entities.
 	 */
 	public boolean intermediateEntitiesOnly() {
 		return intermediate;
@@ -155,13 +156,13 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new HashMap<>();
 		if (CollectionUtils.isNotEmpty(getEntityTypes())) {
-			params.put("entity_type", new LinkedList<>(Identifier.toStringList(getEntityTypes())));
+			params.put("entity_type", Identifier.toStringList(getEntityTypes()));
 		}
 		if (trustMarkedOnly()) {
 			params.put("trust_marked", Collections.singletonList(trustMarkedOnly() + ""));
 		}
-		if (getTrustMarkID() != null) {
-			params.put("trust_mark_id", Collections.singletonList(getTrustMarkID().getValue()));
+		if (getTrustMarkType() != null) {
+			params.put("trust_mark_type", Collections.singletonList(getTrustMarkType().getValue()));
 		}
 		if (intermediateEntitiesOnly()) {
 			params.put("intermediate", Collections.singletonList(intermediateEntitiesOnly() + ""));
@@ -204,7 +205,7 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 
 		boolean trustMarked = "true".equals(MultivaluedMapUtils.getFirstValue(params, "trust_marked"));
 
-		TrustMarkType trustMarkID = TrustMarkType.parseOptional(MultivaluedMapUtils.getFirstValue(params, "trust_mark_id"));
+		TrustMarkType trustMarkType = TrustMarkType.parseOptional(MultivaluedMapUtils.getFirstValue(params, "trust_mark_type"));
 
 		boolean intermediate = "true".equals(MultivaluedMapUtils.getFirstValue(params, "intermediate"));
 
@@ -212,7 +213,7 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 			URIUtils.getBaseURI(httpRequest.getURI()),
 			entityTypes,
 			trustMarked,
-			trustMarkID,
+			trustMarkType,
 			intermediate);
 	}
 }
