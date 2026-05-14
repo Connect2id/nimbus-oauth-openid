@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -37,7 +37,7 @@ import java.util.*;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0.
+ *     <li>OpenID Federation 1.0, section 8.6.1.
  * </ul>
  */
 @Immutable
@@ -45,9 +45,9 @@ public class TrustMarkRequest extends FederationAPIRequest {
 
 
 	/**
-	 * The trust mark ID.
+	 * The trust mark type.
 	 */
-	private final TrustMarkType trustMarkID;
+	private final TrustMarkType trustMarkType;
 
 
 	/**
@@ -59,28 +59,28 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	/**
 	 * Creates a new trust mark request.
 	 *
-	 * @param endpoint    The trust mark endpoint. Must not be
-	 *                    {@code null}.
-	 * @param trustMarkID The trust mark ID. Must not be {@code null}.
-	 * @param sub         The trust mark subject. Must not be {@code null}.
+	 * @param endpoint      The trust mark endpoint. Must not be
+	 *                      {@code null}.
+	 * @param trustMarkType The trust mark type. Must not be {@code null}.
+	 * @param sub           The trust mark subject. Must not be {@code null}.
 	 */
 	public TrustMarkRequest(final URI endpoint,
-				final TrustMarkType trustMarkID,
+				final TrustMarkType trustMarkType,
 				final Subject sub) {
 
 		super(endpoint);
-		this.trustMarkID = Objects.requireNonNull(trustMarkID);
+		this.trustMarkType = Objects.requireNonNull(trustMarkType);
 		this.subject = Objects.requireNonNull(sub);
 	}
 
 
 	/**
-	 * Returns the trust mark ID.
+	 * Returns the trust mark type.
 	 *
-	 * @return The trust mark ID.
+	 * @return The trust mark type.
 	 */
-	public TrustMarkType getTrustMarkID() {
-		return trustMarkID;
+	public TrustMarkType getTrustMarkType() {
+		return trustMarkType;
 	}
 	
 	
@@ -107,7 +107,7 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new LinkedHashMap<>();
-		params.put("trust_mark_id", Collections.singletonList(getTrustMarkID().getValue()));
+		params.put("trust_mark_type", Collections.singletonList(getTrustMarkType().getValue()));
 		params.put("sub", Collections.singletonList(getSubject().getValue()));
 		return params;
 	}
@@ -131,9 +131,9 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	public static TrustMarkRequest parse(final Map<String, List<String>> params)
 		throws ParseException {
 
-		String value = MultivaluedMapUtils.getFirstValue(params, "trust_mark_id");
+		String value = MultivaluedMapUtils.getFirstValue(params, "trust_mark_type");
 		if (StringUtils.isBlank(value)) {
-			throw new ParseException("Missing or invalid trust_mark_id");
+			throw new ParseException("Missing or invalid trust_mark_type");
 		}
 		TrustMarkType trustMarkID = new TrustMarkType(value);
 
@@ -165,6 +165,6 @@ public class TrustMarkRequest extends FederationAPIRequest {
 		
 		httpRequest.ensureMethod(HTTPRequest.Method.GET);
 		TrustMarkRequest request = TrustMarkRequest.parse(httpRequest.getQueryStringParameters());
-		return new TrustMarkRequest(httpRequest.getURI(), request.getTrustMarkID(), request.getSubject());
+		return new TrustMarkRequest(httpRequest.getURI(), request.getTrustMarkType(), request.getSubject());
 	}
 }
