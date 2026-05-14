@@ -25,7 +25,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 
-public class ResolveErrorResponseTest {
+public class ResolveEntityErrorResponseTest {
 
 
         @Test
@@ -36,7 +36,7 @@ public class ResolveErrorResponseTest {
 			"Missing required sub (subject) request parameter")
 			.withStatusCode(400);
 		
-		ResolveErrorResponse response = new ResolveErrorResponse(error);
+		ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 		
@@ -45,7 +45,7 @@ public class ResolveErrorResponseTest {
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 		
-		response = ResolveErrorResponse.parse(httpResponse);
+		response = ResolveEntityErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
@@ -55,7 +55,7 @@ public class ResolveErrorResponseTest {
         public void testRejectHTTPSuccess() {
 		
 		try {
-			ResolveErrorResponse.parse(new HTTPResponse(200));
+			ResolveEntityErrorResponse.parse(new HTTPResponse(200));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
@@ -66,7 +66,7 @@ public class ResolveErrorResponseTest {
         @Test
         public void testNoErrorObject() throws ParseException {
 		
-		ResolveErrorResponse response = ResolveErrorResponse.parse(new HTTPResponse(400));
+		ResolveEntityErrorResponse response = ResolveEntityErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
@@ -78,7 +78,7 @@ public class ResolveErrorResponseTest {
         public void testRejectNullErrorObject() {
 		
 		try {
-			new ResolveErrorResponse(null);
+			new ResolveEntityErrorResponse(null);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());

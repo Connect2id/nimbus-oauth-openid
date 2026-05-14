@@ -24,22 +24,18 @@ import java.net.URL;
 import java.util.List;
 import java.util.Map;
 
-import com.nimbusds.openid.federation.sdk.api.ResolveRequest;
-import junit.framework.TestCase;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import org.junit.Assert;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
 
 
-public class ResolveRequestTest {
+public class ResolveEntityRequestTest {
 
 
         @Test
@@ -50,7 +46,7 @@ public class ResolveRequestTest {
 		EntityID anchor = new EntityID("https://swamid.se");
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		
-		ResolveRequest request = new ResolveRequest(
+		ResolveEntityRequest request = new ResolveEntityRequest(
 			endpoint,
 			subject,
 			anchor,
@@ -74,14 +70,14 @@ public class ResolveRequestTest {
 		assertTrue(httpRequest.getURL().toString().startsWith(endpoint.toURL().toString()));
 		assertEquals(params, httpRequest.getQueryStringParameters());
 		
-		request = ResolveRequest.parse(httpRequest);
+		request = ResolveEntityRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(subject, request.getSubject());
 		assertEquals(new EntityID(subject), request.getSubjectEntityID());
 		assertEquals(anchor, request.getTrustAnchor());
 		assertEquals(entityType, request.getEntityType());
 		
-		request = ResolveRequest.parse(params);
+		request = ResolveEntityRequest.parse(params);
 		assertNull(request.getEndpointURI());
 		assertEquals(subject, request.getSubject());
 		assertEquals(new EntityID(subject), request.getSubjectEntityID());
@@ -97,7 +93,7 @@ public class ResolveRequestTest {
 		Subject subject = new Subject("https://idp.umu.se/openid");
 		EntityID anchor = new EntityID("https://swamid.se");
 		
-		ResolveRequest request = new ResolveRequest(
+		ResolveEntityRequest request = new ResolveEntityRequest(
 			endpoint,
 			subject,
 			anchor,
@@ -120,14 +116,14 @@ public class ResolveRequestTest {
 		assertTrue(httpRequest.getURL().toString().startsWith(endpoint.toURL().toString()));
 		assertEquals(params, httpRequest.getQueryStringParameters());
 		
-		request = ResolveRequest.parse(httpRequest);
+		request = ResolveEntityRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(subject, request.getSubject());
 		assertEquals(new EntityID(subject), request.getSubjectEntityID());
 		assertEquals(anchor, request.getTrustAnchor());
 		assertNull(request.getEntityType());
 		
-		request = ResolveRequest.parse(params);
+		request = ResolveEntityRequest.parse(params);
 		assertNull(request.getEndpointURI());
 		assertEquals(subject, request.getSubject());
 		assertEquals(new EntityID(subject), request.getSubjectEntityID());
@@ -140,7 +136,7 @@ public class ResolveRequestTest {
         public void testParse_notGET() throws MalformedURLException {
 		
 		try {
-			ResolveRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/resolve")));
+			ResolveEntityRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/resolve")));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The HTTP request method must be GET", e.getMessage());
@@ -155,7 +151,7 @@ public class ResolveRequestTest {
 		httpRequest.appendQueryString("anchor=https%3A%2F%2Fswamid.se&type=openid_provider");
 		
 		try {
-			ResolveRequest.parse(httpRequest);
+			ResolveEntityRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing or invalid sub", e.getMessage());
@@ -170,7 +166,7 @@ public class ResolveRequestTest {
 		httpRequest.appendQueryString("sub=https%3A%2F%2Fidp.umu.se%2Fopenid&type=openid_provider");
 		
 		try {
-			ResolveRequest.parse(httpRequest);
+			ResolveEntityRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing or invalid trust_anchor", e.getMessage());

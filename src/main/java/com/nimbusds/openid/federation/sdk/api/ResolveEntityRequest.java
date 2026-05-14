@@ -33,7 +33,7 @@ import java.util.*;
 
 
 /**
- * Resolve request.
+ * Resolve entity request.
  *
  * <p>Related specifications:
  *
@@ -42,7 +42,7 @@ import java.util.*;
  * </ul>
  */
 @Immutable
-public class ResolveRequest extends FederationAPIRequest {
+public class ResolveEntityRequest extends FederationAPIRequest {
 	
 	
 	/**
@@ -64,7 +64,7 @@ public class ResolveRequest extends FederationAPIRequest {
 	
 	
 	/**
-	 * Creates a new resolve request.
+	 * Creates a new resolve entity request.
 	 *
 	 * @param endpoint    The resolve endpoint. Must not be {@code null}.
 	 * @param subject     The subject. Must not be {@code null}.
@@ -72,10 +72,10 @@ public class ResolveRequest extends FederationAPIRequest {
 	 * @param entityType  The specific entity type to resolve, {@code null}
 	 *                    if not specified.
 	 */
-	public ResolveRequest(final URI endpoint,
-			      final Subject subject,
-			      final EntityID trustAnchor,
-			      final EntityType entityType) {
+	public ResolveEntityRequest(final URI endpoint,
+	                            final Subject subject,
+	                            final EntityID trustAnchor,
+	                            final EntityType entityType) {
 		
 		super(endpoint);
 		this.subject = Objects.requireNonNull(subject);
@@ -143,15 +143,16 @@ public class ResolveRequest extends FederationAPIRequest {
 
 
 	/**
-	 * Parses a resolve request from the specified query string parameters.
+	 * Parses a resolve entity request from the specified query string
+	 * parameters.
 	 *
 	 * @param params The query string parameters. Must not be {@code null}.
 	 *
-	 * @return The resolve request.
+	 * @return The resolve entity request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveRequest parse(final Map<String, List<String>> params)
+	public static ResolveEntityRequest parse(final Map<String, List<String>> params)
 		throws ParseException {
 		
 		String value = MultivaluedMapUtils.getFirstValue(params, "sub");
@@ -172,27 +173,27 @@ public class ResolveRequest extends FederationAPIRequest {
 			entityType = new EntityType(value);
 		}
 		
-		return new ResolveRequest(null, subject, anchor, entityType);
+		return new ResolveEntityRequest(null, subject, anchor, entityType);
 	}
 	
 	
 	/**
-	 * Parses a resolve request from the specified HTTP request.
+	 * Parses a resolve entity request from the specified HTTP request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
 	 *
-	 * @return The resolve request.
+	 * @return The resolve entity request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveRequest parse(final HTTPRequest httpRequest)
+	public static ResolveEntityRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
 		
 		httpRequest.ensureMethod(HTTPRequest.Method.GET);
 		
-		ResolveRequest request = ResolveRequest.parse(httpRequest.getQueryStringParameters());
+		ResolveEntityRequest request = ResolveEntityRequest.parse(httpRequest.getQueryStringParameters());
 		
-		return new ResolveRequest(
+		return new ResolveEntityRequest(
 			URIUtils.getBaseURI(httpRequest.getURI()),
 			request.getSubject(),
 			request.getTrustAnchor(),

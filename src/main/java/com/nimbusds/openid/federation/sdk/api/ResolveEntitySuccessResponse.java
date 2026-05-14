@@ -20,14 +20,14 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.federation.sdk.entities.ResolveStatement;
+import com.nimbusds.openid.federation.sdk.entities.ResolvedEntityStatement;
 import net.jcip.annotations.Immutable;
 
 import java.util.Objects;
 
 
 /**
- * Resolve success response.
+ * Resolve entity success response.
  *
  * <p>Related specifications:
  *
@@ -36,33 +36,33 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public class ResolveSuccessResponse extends ResolveResponse {
+public class ResolveEntitySuccessResponse extends ResolveEntityResponse {
 	
 	
 	/**
-	 * The resolve statement.
+	 * The resolved entity statement.
 	 */
-	private final ResolveStatement resolveStatement;
+	private final ResolvedEntityStatement resolveStatement;
 	
 	
 	/**
-	 * Creates a new resolve success response.
+	 * Creates a new resolve entity success response.
 	 *
-	 * @param resolveStatement The resolve statement. Must not be
-	 *                         {@code null}.
+	 * @param statement The resolved entity statement. Must not be
+	 *                  {@code null}.
 	 */
-	public ResolveSuccessResponse(final ResolveStatement resolveStatement) {
-		this.resolveStatement = Objects.requireNonNull(resolveStatement);
+	public ResolveEntitySuccessResponse(final ResolvedEntityStatement statement) {
+		this.resolveStatement = Objects.requireNonNull(statement);
 	}
 	
 	
 	/**
-	 * Returns the resolve statement. Signature or expiration validation
-	 * is not performed.
+	 * Returns the resolved entity statement. Signature or expiration
+	 * validation is not performed.
 	 *
-	 * @return The resolve statement.
+	 * @return The resolved entity statement.
 	 */
-	public ResolveStatement getStatement() {
+	public ResolvedEntityStatement getStatement() {
 		return resolveStatement;
 	}
 	
@@ -76,28 +76,29 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(ResolveStatement.CONTENT_TYPE);
+		httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
 		httpResponse.setBody(getStatement().getSignedJWT().serialize());
 		return httpResponse;
 	}
 	
 	
 	/**
-	 * Parses a resolve success response from the specified HTTP response.
+	 * Parses a resolve entity success response from the specified HTTP
+	 * response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The resolve success response.
+	 * @return The resolve entity success response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveSuccessResponse parse(final HTTPResponse httpResponse)
+	public static ResolveEntitySuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		httpResponse.ensureEntityContentType(ResolveStatement.CONTENT_TYPE);
-		return new ResolveSuccessResponse(
-			ResolveStatement.parse(httpResponse.getBodyAsSignedJWT())
+		httpResponse.ensureEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
+		return new ResolveEntitySuccessResponse(
+			ResolvedEntityStatement.parse(httpResponse.getBodyAsSignedJWT())
 		);
 	}
 }

@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 /**
- * Resolve response.
+ * Resolve entity response.
  *
  * <p>Related specifications:
  *
@@ -32,44 +32,44 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
-public abstract class ResolveResponse implements Response {
+public abstract class ResolveEntityResponse implements Response {
 	
 	
 	/**
-	 * Casts this response to a resolve success response.
+	 * Casts this response to a resolve entity success response.
 	 *
-	 * @return The resolve success response.
+	 * @return The resolve entity success response.
 	 */
-	public ResolveSuccessResponse toSuccessResponse() {
-		return (ResolveSuccessResponse)this;
+	public ResolveEntitySuccessResponse toSuccessResponse() {
+		return (ResolveEntitySuccessResponse)this;
 	}
 	
 	
 	/**
-	 * Casts this response to a resolve error response.
+	 * Casts this response to a resolve entity error response.
 	 *
-	 * @return The resolve error response.
+	 * @return The resolve entity error response.
 	 */
-	public ResolveErrorResponse toErrorResponse() {
-		return (ResolveErrorResponse)this;
+	public ResolveEntityErrorResponse toErrorResponse() {
+		return (ResolveEntityErrorResponse)this;
 	}
 	
 	
 	/**
-	 * Parses a resolve response from the specified HTTP response.
+	 * Parses a resolve entity response from the specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The resolve response.
+	 * @return The resolve entity response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveResponse parse(final HTTPResponse httpResponse)
+	public static ResolveEntityResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		if (httpResponse.indicatesSuccess()) {
-			return ResolveSuccessResponse.parse(httpResponse);
+			return ResolveEntitySuccessResponse.parse(httpResponse);
 		} else {
-			return ResolveErrorResponse.parse(httpResponse);
+			return ResolveEntityErrorResponse.parse(httpResponse);
 		}
 	}
 }

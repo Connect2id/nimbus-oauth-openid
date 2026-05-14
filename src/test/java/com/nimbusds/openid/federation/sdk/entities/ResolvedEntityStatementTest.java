@@ -49,7 +49,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 
-public class ResolveStatementTest {
+public class ResolvedEntityStatementTest {
 	
 	public static final RSAKey RSA_JWK;
 	public static final JWKSet SIMPLE_JWK_SET;
@@ -88,8 +88,8 @@ public class ResolveStatementTest {
         @Test
         public void testTypeConstant() {
 		
-		assertEquals(new JOSEObjectType("resolve-response+jwt"), ResolveStatement.JOSE_OBJECT_TYPE);
-		assertEquals(new ContentType("application", "resolve-response+jwt"), ResolveStatement.CONTENT_TYPE);
+		assertEquals(new JOSEObjectType("resolve-response+jwt"), ResolvedEntityStatement.JOSE_OBJECT_TYPE);
+		assertEquals(new ContentType("application", "resolve-response+jwt"), ResolvedEntityStatement.CONTENT_TYPE);
 	}
 
 
@@ -97,15 +97,15 @@ public class ResolveStatementTest {
         public void testLifeCycle_defaultJWSAlg()
 		throws Exception {
 		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
+		ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
-		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK);
+		ResolvedEntityStatement resolveStatement = ResolvedEntityStatement.sign(claimsSet, RSA_JWK);
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
 		SignedJWT jwt = resolveStatement.getSignedJWT();
 		assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
-		assertEquals(ResolveStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
+		assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
 		assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
 		assertEquals(3, jwt.getHeader().toJSONObject().size());
 		
@@ -113,7 +113,7 @@ public class ResolveStatementTest {
 		
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
 		
-		resolveStatement = ResolveStatement.parse(jwt.serialize());
+		resolveStatement = ResolvedEntityStatement.parse(jwt.serialize());
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
@@ -127,15 +127,15 @@ public class ResolveStatementTest {
 		
 		JWSAlgorithm alg = JWSAlgorithm.PS256;
 		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
+		ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
-		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK, alg);
+		ResolvedEntityStatement resolveStatement = ResolvedEntityStatement.sign(claimsSet, RSA_JWK, alg);
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
 		SignedJWT jwt = resolveStatement.getSignedJWT();
 		assertEquals(alg, jwt.getHeader().getAlgorithm());
-		assertEquals(ResolveStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
+		assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
 		assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
 		assertEquals(3, jwt.getHeader().toJSONObject().size());
 		
@@ -143,7 +143,7 @@ public class ResolveStatementTest {
 		
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
 		
-		resolveStatement = ResolveStatement.parse(jwt.serialize());
+		resolveStatement = ResolvedEntityStatement.parse(jwt.serialize());
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
@@ -154,14 +154,14 @@ public class ResolveStatementTest {
         @Test
         public void testSign_requireKeyID() {
 
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
+		ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 
 		RSAKey keyWithoutID = new RSAKey.Builder(RSA_JWK)
 			.keyID(null)
 			.build();
 
 		try {
-			ResolveStatement.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
+			ResolvedEntityStatement.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
 			fail();
 		} catch (JOSEException e) {
 			assertEquals("The signing JWK must include a kid", e.getMessage());
@@ -172,16 +172,16 @@ public class ResolveStatementTest {
         @Test
         public void testInvalidSignature_signature() throws Exception {
 		
-		ResolveStatementClaimsSet claimsSet = new ResolveStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
+		ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID(RSA_JWK.getKeyID()) // copy kid
 			.generate();
 		
-		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, rsaJWK); // sign with non-registered key
+		ResolvedEntityStatement resolveStatement = ResolvedEntityStatement.sign(claimsSet, rsaJWK); // sign with non-registered key
 		
 		try {
-			ResolveStatement.parse(resolveStatement.getSignedJWT().serialize()).verifySignature(SIMPLE_JWK_SET);
+			ResolvedEntityStatement.parse(resolveStatement.getSignedJWT().serialize()).verifySignature(SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
@@ -193,7 +193,7 @@ public class ResolveStatementTest {
         public void testParseNotJWT() {
 		
 		try {
-			ResolveStatement.parse("invalid-jwt");
+			ResolvedEntityStatement.parse("invalid-jwt");
 			fail();
 		} catch (com.nimbusds.oauth2.sdk.ParseException e) {
 			assertEquals("Invalid resolve statement: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());

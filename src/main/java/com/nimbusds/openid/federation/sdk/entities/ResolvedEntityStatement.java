@@ -33,7 +33,7 @@ import java.util.Objects;
 
 
 /**
- * Resolve statement.
+ * Resolved entity statement.
  *
  * <p>Related specifications:
  *
@@ -42,7 +42,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public final class ResolveStatement extends OpenIDFederationJWT {
+public final class ResolvedEntityStatement extends OpenIDFederationJWT {
 	
 	
 	/**
@@ -58,40 +58,40 @@ public final class ResolveStatement extends OpenIDFederationJWT {
 	
 	
 	/**
-	 * Creates a new resolve statement.
+	 * Creates a new resolved entity statement.
 	 *
-	 * @param jwt       The resolve statement as signed JWT. Must not be
-	 *                  {@code null}.
-	 * @param claimsSet The resolve statement claims set. Must not be
-	 *                  {@code null}.
+	 * @param jwt       The resolved entity statement as signed JWT. Must
+	 *                  not be {@code null}.
+	 * @param claimsSet The resolved entity statement claims set. Must not
+	 *                  be {@code null}.
 	 */
-	private ResolveStatement(final SignedJWT jwt,
-				 final ResolveStatementClaimsSet claimsSet) {
+	private ResolvedEntityStatement(final SignedJWT jwt,
+	                                final ResolvedEntityStatementClaimsSet claimsSet) {
 
 		super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
 	}
 	
 	
 	@Override
-	public ResolveStatementClaimsSet getClaimsSet() {
-		return (ResolveStatementClaimsSet) super.getClaimsSet();
+	public ResolvedEntityStatementClaimsSet getClaimsSet() {
+		return (ResolvedEntityStatementClaimsSet) super.getClaimsSet();
 	}
 	
 	
 	/**
-	 * Signs the specified resolve statement claims set.
+	 * Signs the specified resolved entity statement claims set.
 	 *
-	 * @param claimsSet  The resolve statement claims set. Must not be
-	 *                   {@code null}.
+	 * @param claimsSet  The resolved entity statement claims set. Must not
+	 *                   be {@code null}.
 	 * @param signingJWK The private signing JWK. Must contain a key ID.
 	 *                   Must not be {@code null}.
 	 *
-	 * @return The signed resolve statement.
+	 * @return The signed resolved entity statement.
 	 *
 	 * @throws JOSEException If signing failed.
 	 */
-	public static ResolveStatement sign(final ResolveStatementClaimsSet claimsSet,
-					    final JWK signingJWK)
+	public static ResolvedEntityStatement sign(final ResolvedEntityStatementClaimsSet claimsSet,
+	                                           final JWK signingJWK)
 		throws JOSEException {
 		
 		return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
@@ -99,26 +99,26 @@ public final class ResolveStatement extends OpenIDFederationJWT {
 	
 	
 	/**
-	 * Signs the specified resolve statement claims set.
+	 * Signs the specified resolved entity statement claims set.
 	 *
-	 * @param claimsSet  The resolve statement claims set. Must not be
-	 *                   {@code null}.
+	 * @param claimsSet  The resolved entity statement claims set. Must not
+	 *                   be {@code null}.
 	 * @param signingJWK The private signing JWK. Must contain a key ID and
 	 *                   not be {@code null}.
 	 * @param jwsAlg     The signing algorithm. Must be supported by the
 	 *                   JWK and not {@code null}.
 	 *
-	 * @return The signed resolve statement.
+	 * @return The signed resolved entity statement.
 	 *
 	 * @throws JOSEException If signing failed.
 	 */
-	public static ResolveStatement sign(final ResolveStatementClaimsSet claimsSet,
-					    final JWK signingJWK,
-					    final JWSAlgorithm jwsAlg)
+	public static ResolvedEntityStatement sign(final ResolvedEntityStatementClaimsSet claimsSet,
+	                                           final JWK signingJWK,
+	                                           final JWSAlgorithm jwsAlg)
 		throws JOSEException {
 		
 		try {
-			return new ResolveStatement(
+			return new ResolvedEntityStatement(
 				JWTUtils.sign(
 					signingJWK,
 					jwsAlg,
@@ -132,23 +132,23 @@ public final class ResolveStatement extends OpenIDFederationJWT {
 	
 	
 	/**
-	 * Parses a resolve statement.
+	 * Parses a resolved entity statement.
 	 *
-	 * @param jwt The resolve statement as a signed JWT. Must not be
-	 *                   {@code null}.
+	 * @param jwt The resolved entity statement as a signed JWT. Must not
+	 *            be {@code null}.
 	 *
-	 * @return The resolve statement.
+	 * @return The resolved entity statement.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveStatement parse(final SignedJWT jwt)
+	public static ResolvedEntityStatement parse(final SignedJWT jwt)
 		throws ParseException {
 
 		try {
 			JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
-			return new ResolveStatement(
+			return new ResolvedEntityStatement(
 				jwt,
-				new ResolveStatementClaimsSet(
+				new ResolvedEntityStatementClaimsSet(
 					JWTUtils.parseSignedJWTClaimsSet(jwt)
 				)
 			);
@@ -159,22 +159,22 @@ public final class ResolveStatement extends OpenIDFederationJWT {
 	
 	
 	/**
-	 * Parses a resolve statement.
+	 * Parses a resolved entity statement.
 	 *
-	 * @param jwtString The resolve statement as a signed JWT string. Must
-	 *                  not be {@code null}.
+	 * @param jwtString The resolved entity statement as a signed JWT
+	 *                  string. Must not be {@code null}.
 	 *
-	 * @return The resolve statement.
+	 * @return The resolved entity statement.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveStatement parse(final String jwtString)
+	public static ResolvedEntityStatement parse(final String jwtString)
 		throws ParseException {
 		
 		try {
 			return parse(SignedJWT.parse(jwtString));
 		} catch (java.text.ParseException e) {
-			throw new ParseException("Invalid resolve statement: " + e.getMessage(), e);
+			throw new ParseException("Invalid resolved entity statement: " + e.getMessage(), e);
 		}
 	}
 }

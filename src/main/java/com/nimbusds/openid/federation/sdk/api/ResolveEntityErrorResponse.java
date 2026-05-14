@@ -26,7 +26,7 @@ import java.util.Objects;
 
 
 /**
- * Resolve error response.
+ * Resolve entity error response.
  *
  * <p>Related specifications:
  *
@@ -35,7 +35,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public class ResolveErrorResponse extends ResolveResponse {
+public class ResolveEntityErrorResponse extends ResolveEntityResponse {
 	
 	
 	/**
@@ -45,11 +45,11 @@ public class ResolveErrorResponse extends ResolveResponse {
 	
 	
 	/**
-	 * Creates a new resolve error response.
+	 * Creates a new resolve entity error response.
 	 *
 	 * @param error The federation API error. Must not be {@code null}.
 	 */
-	public ResolveErrorResponse(final FederationAPIError error) {
+	public ResolveEntityErrorResponse(final FederationAPIError error) {
 		this.error = Objects.requireNonNull(error);
 	}
 	
@@ -77,17 +77,18 @@ public class ResolveErrorResponse extends ResolveResponse {
 	
 	
 	/**
-	 * Parses a resolve error response from the specified HTTP response.
+	 * Parses a resolve entity error response from the specified HTTP
+	 * response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
-	 * @return The resolve error response.
+	 * @return The resolve entity error response.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveErrorResponse parse(final HTTPResponse httpResponse)
+	public static ResolveEntityErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
 		httpResponse.ensureStatusCodeNotOK();
-		return new ResolveErrorResponse(FederationAPIError.parse(httpResponse));
+		return new ResolveEntityErrorResponse(FederationAPIError.parse(httpResponse));
 	}
 }

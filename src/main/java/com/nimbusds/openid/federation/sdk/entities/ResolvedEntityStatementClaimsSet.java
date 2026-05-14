@@ -35,7 +35,7 @@ import java.util.*;
 
 
 /**
- * Resolve statement claims set.
+ * Resolved entity statement claims set.
  *
  * <p>Related specifications:
  *
@@ -43,7 +43,7 @@ import java.util.*;
  *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
-public class ResolveStatementClaimsSet extends EntityWithMetadataClaimsSet {
+public class ResolvedEntityStatementClaimsSet extends EntityWithMetadataClaimsSet {
 
 
 	/**
@@ -114,8 +114,8 @@ public class ResolveStatementClaimsSet extends EntityWithMetadataClaimsSet {
 	
 	
 	/**
-	 * Creates a new resolve statement claims set with the minimum required
-	 * claims.
+	 * Creates a new resolved entity statement claims set with the minimum
+	 * required claims.
 	 *
 	 * @param iss        The issuer. Must not be {@code null}.
 	 * @param sub        The subject. Must not be {@code null}.
@@ -124,20 +124,20 @@ public class ResolveStatementClaimsSet extends EntityWithMetadataClaimsSet {
 	 * @param metadata   The entity metadata. Must not be {@code null}.
 	 * @param trustChain The trust chain. Must not be {@code null}.
 	 */
-	public ResolveStatementClaimsSet(final EntityID iss,
-					 final EntityID sub,
-					 final Date iat,
-					 final Date exp,
-					 final Map<EntityType, JSONObject> metadata,
-					 final TrustChain trustChain) {
+	public ResolvedEntityStatementClaimsSet(final EntityID iss,
+	                                        final EntityID sub,
+	                                        final Date iat,
+	                                        final Date exp,
+	                                        final Map<EntityType, JSONObject> metadata,
+	                                        final TrustChain trustChain) {
 		
 		this(iss.toIssuer(), sub.toSubject(), iat, exp, metadata, trustChain);
 	}
 
 
 	/**
-	 * Creates a new resolve statement claims set with the minimum required
-	 * claims.
+	 * Creates a new resolved entity statement claims set with the minimum
+	 * required claims.
 	 *
 	 * @param iss        The issuer. Must not be {@code null}.
 	 * @param sub        The subject. Must not be {@code null}.
@@ -146,12 +146,12 @@ public class ResolveStatementClaimsSet extends EntityWithMetadataClaimsSet {
 	 * @param metadata   The entity metadata. Must not be {@code null}.
 	 * @param trustChain The trust chain. Must not be {@code null}.
 	 */
-	public ResolveStatementClaimsSet(final Issuer iss,
-					 final Subject sub,
-					 final Date iat,
-					 final Date exp,
-					 final Map<EntityType, JSONObject> metadata,
-					 final TrustChain trustChain) {
+	public ResolvedEntityStatementClaimsSet(final Issuer iss,
+	                                        final Subject sub,
+	                                        final Date iat,
+	                                        final Date exp,
+	                                        final Map<EntityType, JSONObject> metadata,
+	                                        final TrustChain trustChain) {
 
 		super(iss, sub, iat, Objects.requireNonNull(exp));
 
@@ -166,15 +166,15 @@ public class ResolveStatementClaimsSet extends EntityWithMetadataClaimsSet {
 	
 	
 	/**
-	 * Creates a new resolve statement claims set from the specified JWT
-	 * claims set.
+	 * Creates a new resolved entity statement claims set from the
+	 * specified JWT claims set.
 	 *
 	 * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
 	 *
 	 * @throws ParseException If the JWT claims set doesn't represent a
-	 * 	                  valid resolve statement claims set.
+	 * 	                  valid resolved entity statement claims set.
 	 */
-	public ResolveStatementClaimsSet(final JWTClaimsSet jwtClaimsSet)
+	public ResolvedEntityStatementClaimsSet(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
 		
 		super(jwtClaimsSet);
