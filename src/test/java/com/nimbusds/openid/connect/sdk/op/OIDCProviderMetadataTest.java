@@ -834,31 +834,59 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 		try {
 			meta.setTokenEndpointJWSAlgs(tokenEndpointJWTAlgs);
-
-			fail("Failed to raise IllegalArgumentException");
-
+			fail();
 		} catch (IllegalArgumentException e) {
-			// ok
+			assertEquals("JWS algorithm must not be none", e.getMessage());
 		}
 
 
 		// Simulate JSON object with none token endpoint JWT algs
 		JSONObject jsonObject = meta.toJSONObject();
 
-		List<String> stringList = new ArrayList<>();
-		stringList.add("none");
+		List<String> stringList = Collections.singletonList("none");
 
 		jsonObject.put("token_endpoint_auth_signing_alg_values_supported", stringList);
 
-
 		try {
 			OIDCProviderMetadata.parse(jsonObject.toJSONString());
-
-			fail("Failed to raise ParseException");
-
+			fail();
 		} catch (ParseException e) {
-			// ok
+			assertEquals("JSON object member with key token_endpoint_auth_signing_alg_values_supported contains JWS algorithm none", e.getMessage());
 		}
+	}
+
+
+	public void testAllowNoneAlg_idToken_requestObject_userInfo()
+		throws Exception {
+
+		Issuer issuer = new Issuer("https://c2id.com");
+		List<SubjectType> subjectTypes = Collections.singletonList(SubjectType.PUBLIC);
+		URI jwksURI = new URI("https://c2id.com/jwks.json");
+
+		OIDCProviderMetadata meta = new OIDCProviderMetadata(issuer, subjectTypes, jwksURI);
+
+		List<JWSAlgorithm> jwsAlgsIncludingNone = Arrays.asList(JWSAlgorithm.RS256, new JWSAlgorithm("none"));
+
+		meta.setIDTokenJWSAlgs(jwsAlgsIncludingNone);
+		assertEquals(jwsAlgsIncludingNone, meta.getIDTokenJWSAlgs());
+
+		meta.setRequestObjectJWSAlgs(jwsAlgsIncludingNone);
+		assertEquals(jwsAlgsIncludingNone, meta.getRequestObjectJWSAlgs());
+
+		meta.setUserInfoJWSAlgs(jwsAlgsIncludingNone);
+		assertEquals(jwsAlgsIncludingNone, meta.getUserInfoJWSAlgs());
+
+		meta.applyDefaults();
+
+		String json = meta.toJSONObject().toJSONString();
+
+		OIDCProviderMetadata parsed = OIDCProviderMetadata.parse(json);
+
+		assertEquals(jwsAlgsIncludingNone, parsed.getIDTokenJWSAlgs());
+		assertEquals(jwsAlgsIncludingNone, parsed.getRequestObjectJWSAlgs());
+		assertEquals(jwsAlgsIncludingNone, parsed.getUserInfoJWSAlgs());
+
+		assertEquals(meta.toJSONObject(), parsed.toJSONObject());
 	}
 
 

@@ -18,7 +18,6 @@
 package com.nimbusds.oauth2.sdk.as;
 
 
-import com.nimbusds.jose.Algorithm;
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -622,9 +621,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                algorithm.
 	 */
 	public void setTokenEndpointJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
-		if (jwsAlgs != null && jwsAlgs.contains(Algorithm.NONE))
-			throw new IllegalArgumentException("The \"none\" algorithm is not accepted");
-		
+		JOSEUtils.ensureNoNoneJWSAlg(jwsAlgs);
 		this.tokenEndpointJWSAlgs = jwsAlgs;
 	}
 	
@@ -668,10 +665,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                algorithm.
 	 */
 	public void setIntrospectionEndpointJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
-		
-		if (jwsAlgs != null && jwsAlgs.contains(Algorithm.NONE))
-			throw new IllegalArgumentException("The \"none\" algorithm is not accepted");
-		
+		JOSEUtils.ensureNoNoneJWSAlg(jwsAlgs);
 		introspectionEndpointJWSAlgs = jwsAlgs;
 	}
 	
@@ -713,10 +707,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                algorithm.
 	 */
 	public void setRevocationEndpointJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
-		
-		if (jwsAlgs != null && jwsAlgs.contains(Algorithm.NONE))
-			throw new IllegalArgumentException("The \"none\" algorithm is not accepted");
-		
+		JOSEUtils.ensureNoNoneJWSAlg(jwsAlgs);
 		revocationEndpointJWSAlgs = jwsAlgs;
 	}
 	
@@ -1043,12 +1034,13 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	/**
 	 * Sets the supported JWS algorithms for Demonstrating
 	 * Proof-of-Possession at the Application Layer (DPoP). Corresponds to
-	 * the "dpop_signing_alg_values_supported" metadata field.
+	 * the {@code dpop_signing_alg_values_supported} metadata field.
 	 *
 	 * @param dPoPJWSAlgs The supported JWS algorithms for DPoP,
 	 *                    {@code null} if none.
 	 */
 	public void setDPoPJWSAlgs(final List<JWSAlgorithm> dPoPJWSAlgs) {
+		JOSEUtils.ensureNoNoneJWSAlg(dPoPJWSAlgs);
 		this.dPoPJWSAlgs = dPoPJWSAlgs;
 	}
 	
@@ -1068,6 +1060,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                     not specified.
 	 */
 	public void setAuthorizationJWSAlgs(final List<JWSAlgorithm> authzJWSAlgs) {
+		JOSEUtils.ensureNoNoneJWSAlg(authzJWSAlgs);
 		this.authzJWSAlgs = authzJWSAlgs;
 	}
 	
@@ -1201,6 +1194,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                                      {@code null} if not specified.
 	 */
 	public void setBackChannelAuthenticationRequestJWSAlgs(final List<JWSAlgorithm> backChannelAuthRequestJWSAlgs) {
+		JOSEUtils.ensureNoNoneJWSAlg(backChannelAuthRequestJWSAlgs);
 		this.backChannelAuthRequestJWSAlgs = backChannelAuthRequestJWSAlgs;
 	}
 	
@@ -1349,6 +1343,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                specified.
 	 */
 	public void setClientRegistrationAuthnJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
+		JOSEUtils.ensureNoNoneJWSAlg(jwsAlgs);
 		clientRegistrationAuthJWSAlgs = jwsAlgs;
 	}
 	
@@ -1906,9 +1901,9 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			}
 		}
 
-		as.tokenEndpointJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "token_endpoint_auth_signing_alg_values_supported", null);
-		JOSEUtils.ensureNoNoneJWSAlg(as.tokenEndpointJWSAlgs);
-		
+		// auth JWS algs, none not allowed
+		as.tokenEndpointJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "token_endpoint_auth_signing_alg_values_supported", false, null);
+
 		if (jsonObject.get("introspection_endpoint_auth_methods_supported") != null) {
 			
 			as.introspectionEndpointAuthMethods = new ArrayList<>();
@@ -1920,9 +1915,9 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			}
 		}
 
-		as.introspectionEndpointJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "introspection_endpoint_auth_signing_alg_values_supported", null);
-		JOSEUtils.ensureNoNoneJWSAlg(as.introspectionEndpointJWSAlgs);
-		
+		// auth JWS algs, none not allowed
+		as.introspectionEndpointJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "introspection_endpoint_auth_signing_alg_values_supported", false, null);
+
 		if (jsonObject.get("revocation_endpoint_auth_methods_supported") != null) {
 			
 			as.revocationEndpointAuthMethods = new ArrayList<>();
@@ -1934,14 +1929,12 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			}
 		}
 
-		as.revocationEndpointJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "revocation_endpoint_auth_signing_alg_values_supported", null);
-		JOSEUtils.ensureNoNoneJWSAlg(as.revocationEndpointJWSAlgs);
-		
-		
-		// Request object
-		as.requestObjectJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "request_object_signing_alg_values_supported", null);
-		JOSEUtils.ensureNoNoneJWSAlg(as.requestObjectJWSAlgs);
+		// auth JWS algs, none not allowed
+		as.revocationEndpointJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "revocation_endpoint_auth_signing_alg_values_supported", false, null);
 
+		
+		// Request object, none allowed
+		as.requestObjectJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "request_object_signing_alg_values_supported", true, null);
 		as.requestObjectJWEAlgs = JSONObjectUtils.getJWEAlgList(jsonObject, "request_object_encryption_alg_values_supported", null);
 		as.requestObjectJWEEncs = JSONObjectUtils.getJWEEncList(jsonObject, "request_object_encryption_enc_values_supported", null);
 
@@ -2012,14 +2005,11 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		if (jsonObject.get("tls_client_certificate_bound_access_tokens") != null)
 			as.tlsClientCertificateBoundAccessTokens = JSONObjectUtils.getBoolean(jsonObject, "tls_client_certificate_bound_access_tokens");
 		
-		// DPoP
-		as.dPoPJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "dpop_signing_alg_values_supported", null);
-		JOSEUtils.ensureNoNoneJWSAlg(as.dPoPJWSAlgs);
-		
-		// JARM
-		as.authzJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "authorization_signing_alg_values_supported", null);
-		JOSEUtils.ensureNoNoneJWSAlg(as.authzJWSAlgs);
+		// DPoP, none not allowed
+		as.dPoPJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "dpop_signing_alg_values_supported", false, null);
 
+		// JARM, none not allowed
+		as.authzJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "authorization_signing_alg_values_supported", false, null);
 		as.authzJWEAlgs = JSONObjectUtils.getJWEAlgList(jsonObject, "authorization_encryption_alg_values_supported", null);
 		as.authzJWEEncs = JSONObjectUtils.getJWEEncList(jsonObject, "authorization_encryption_enc_values_supported", null);
 		
@@ -2072,9 +2062,9 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			}
 		}
 
-		as.backChannelAuthRequestJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "backchannel_authentication_request_signing_alg_values_supported", null);
-		JOSEUtils.ensureNoNoneJWSAlg(as.backChannelAuthRequestJWSAlgs);
-		
+		// request JWS algs, none not allowed
+		as.backChannelAuthRequestJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "backchannel_authentication_request_signing_alg_values_supported", false, null);
+
 		if (jsonObject.get("backchannel_user_code_parameter_supported") != null) {
 			as.backChannelUserCodeSupported = JSONObjectUtils.getBoolean(jsonObject, "backchannel_user_code_parameter_supported");
 		}
@@ -2122,9 +2112,9 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				}
 				as.setClientRegistrationAuthnMethods(requestAuthMethods);
 			}
-			
-			as.clientRegistrationAuthJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "request_authentication_signing_alg_values_supported", null);
-			JOSEUtils.ensureNoNoneJWSAlg(as.clientRegistrationAuthJWSAlgs);
+
+			// request auth JWS algs, none not allowed
+			as.clientRegistrationAuthJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "request_authentication_signing_alg_values_supported", false, null);
 
 			as.federationRegistrationEndpoint = JSONObjectUtils.getURI(jsonObject, "federation_registration_endpoint", null);
 		}

@@ -649,7 +649,7 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
 			metadata.setTrustMarkListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_list_endpoint", null));
 			metadata.setTrustMarkEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_endpoint", null));
 			metadata.setHistoricalKeysEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_historical_keys_endpoint", null));
-			metadata.setAuthJWSAlgs(JSONObjectUtils.getJWSAlgList(jsonObject, "endpoint_auth_signing_alg_values_supported", null));
+			metadata.setAuthJWSAlgs(JSONObjectUtils.getJWSAlgList(jsonObject, "endpoint_auth_signing_alg_values_supported", false, null));
 			metadata.setOrganizationName(JSONObjectUtils.getString(jsonObject, "organization_name", null));
 			metadata.setDisplayName(JSONObjectUtils.getString(jsonObject, "display_name", null));
 			metadata.setDescription(JSONObjectUtils.getString(jsonObject, "description", null));

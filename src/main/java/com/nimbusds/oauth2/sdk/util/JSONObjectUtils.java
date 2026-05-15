@@ -857,15 +857,20 @@ public final class JSONObjectUtils {
 	/**
 	 * Gets a JWS algorithm list member of a JSON object.
 	 *
-	 * @param o   The JSON object. Must not be {@code null}.
-	 * @param key The JSON object member key. Must not be {@code null}.
+	 * @param o            The JSON object. Must not be {@code null}.
+	 * @param key          The JSON object member key. Must not be
+	 *                     {@code null}.
+	 * @param allowAlgNone {@code true} to allow the {@code none}
+	 *                     algorithm, {@code false} to reject it.
 	 *
 	 * @return The member value.
 	 *
 	 * @throws ParseException If the value is not of the expected type or
 	 *                        contains null or illegal JWS algorithm names.
 	 */
-	public static List<JWSAlgorithm> getJWSAlgList(final JSONObject o, final String key)
+	public static List<JWSAlgorithm> getJWSAlgList(final JSONObject o,
+						       final String key,
+						       final boolean allowAlgNone)
 		throws ParseException {
 
 		List<JWSAlgorithm> algList = new ArrayList<>();
@@ -875,6 +880,9 @@ public final class JSONObjectUtils {
 			}
 			algList.add(JWSAlgorithm.parse(s));
 		}
+		if (! allowAlgNone && JOSEUtils.containsNoneJWSAlg(algList)) {
+			throw new ParseException("JSON object member with key " + key + " contains JWS algorithm none");
+		}
 		return algList;
 	}
 
@@ -882,21 +890,32 @@ public final class JSONObjectUtils {
 	/**
 	 * Gets a JWS algorithm list member of a JSON object.
 	 *
-	 * @param o   The JSON object. Must not be {@code null}.
-	 * @param key The JSON object member key. Must not be {@code null}.
-	 * @param def The default value to return if the key is not present or
-	 *            the value is {@code null}. May be {@code null}.
+	 * @param o            The JSON object. Must not be {@code null}.
+	 * @param key          The JSON object member key. Must not be
+	 *                     {@code null}.
+	 * @param allowAlgNone {@code true} to allow the {@code "none"}
+	 *                     algorithm, {@code false} to reject it.
+	 * @param def          The default value to return if the key is not
+	 *                     present or the value is {@code null}. May be
+	 *                     {@code null}.
 	 *
 	 * @return The member value.
 	 *
 	 * @throws ParseException If the value is not of the expected type or
 	 *                        contains null or illegal JWS algorithm names.
 	 */
-	public static List<JWSAlgorithm> getJWSAlgList(final JSONObject o, final String key, final List<JWSAlgorithm> def)
+	public static List<JWSAlgorithm> getJWSAlgList(final JSONObject o,
+	                                               final String key,
+	                                               final boolean allowAlgNone,
+						       final List<JWSAlgorithm> def)
 		throws ParseException {
 
+		if (! allowAlgNone) {
+			JOSEUtils.ensureNoNoneJWSAlg(def);
+		}
+
 		if (o.get(key) != null) {
-			return getJWSAlgList(o, key);
+			return getJWSAlgList(o, key, allowAlgNone);
 		}
 
 		return def;
