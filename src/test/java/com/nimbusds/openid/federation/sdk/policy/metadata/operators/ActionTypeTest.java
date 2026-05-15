@@ -17,14 +17,18 @@
 
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 
-import junit.framework.TestCase;
+import org.junit.Test;
 
-public class ActionTypeTest extends TestCase {
+import static org.junit.Assert.assertEquals;
 
+
+public class ActionTypeTest {
+
+        @Test
         public void testConstants() {
 
                 assertEquals("CHECK", ActionType.CHECK.name());
-                assertEquals("MODIFIER", ActionType.MODIFY.name());
+                assertEquals("MODIFY", ActionType.MODIFY.name());
                 assertEquals(2, ActionType.values().length);
         }
 }
