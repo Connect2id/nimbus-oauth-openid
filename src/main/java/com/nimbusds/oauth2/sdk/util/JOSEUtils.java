@@ -33,6 +33,28 @@ public final class JOSEUtils {
 
 
         /**
+         * Returns {@code true} if the specified collection of JWS algorithms
+         * contains the {@code none} algorithm.
+         *
+         * @param jwsAlgs The JWS algorithms to check. May be {@code null}.
+         *
+         * @return {@code true} if the collection contains the {@code none}
+         *         algorithm, else {@code false}.
+         */
+        public static boolean containsNoneJWSAlg(final Collection<JWSAlgorithm> jwsAlgs) {
+                if (jwsAlgs == null)
+                        return false;
+                for (JWSAlgorithm alg : jwsAlgs) {
+                        if (alg == null)
+                                continue;
+                        if (alg.equals(JWSAlgorithm.NONE))
+                                return true;
+                }
+                return false;
+        }
+
+
+        /**
          * Ensures that the specified collection of JWS algorithms does not
          * contain the {@code none} algorithm.
          *
@@ -42,16 +64,9 @@ public final class JOSEUtils {
          *                                  {@code none} algorithm.
          */
         public static void ensureNoNoneJWSAlg(final Collection<JWSAlgorithm> jwsAlgs) {
-                if (jwsAlgs == null)
-                        return;
 
-                for (JWSAlgorithm alg : jwsAlgs) {
-                        if (alg == null)
-                                continue;
-
-                        if (alg.equals(JWSAlgorithm.NONE))
-                                throw new IllegalArgumentException("JWS algorithm must not be none");
-                }
+                if (containsNoneJWSAlg(jwsAlgs))
+                        throw new IllegalArgumentException("JWS algorithm must not be none");
         }
 
 
