@@ -22,6 +22,7 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.jose.util.JSONObjectUtils;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -38,6 +39,8 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.Assert;
+import org.junit.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -45,8 +48,10 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.Map;
 
+import static org.junit.Assert.*;
 
-public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
+
+public class ExplicitClientRegistrationStatementClaimsSetTest {
 
         private static final Issuer ISS = new Issuer("https://op.c2id.com");
 
@@ -75,12 +80,14 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testConstants() {
 
                 assertEquals("trust_anchor", ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME);
         }
 
 
+        @Test
         public void testStandardClaimNames() {
 
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.ISS_CLAIM_NAME));
@@ -104,6 +111,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testRequiredClaimNames() {
 
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.ISS_CLAIM_NAME));
@@ -163,6 +171,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testForRP()
                 throws Exception {
 
@@ -195,7 +204,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
                 assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
                 Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-                assertEquals(rpInfo.toJSONObject(), com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(metadata, EntityType.OPENID_RELYING_PARTY.getValue()));
+                assertEquals(rpInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OPENID_RELYING_PARTY.getValue()));
                 assertEquals(1, metadata.size());
 
                 assertEquals(8, jwtClaimsSet.getClaims().size());
@@ -217,6 +226,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testForOAuthClient()
                 throws Exception {
 
@@ -249,7 +259,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
                 assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
                 Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-                assertEquals(clientInfo.toJSONObject(), com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(metadata, EntityType.OAUTH_CLIENT.getValue()));
+                assertEquals(clientInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OAUTH_CLIENT.getValue()));
                 assertEquals(1, metadata.size());
 
                 assertEquals(8, jwtClaimsSet.getClaims().size());
@@ -271,6 +281,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testWithJWKSet()
                 throws Exception {
 
@@ -295,7 +306,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
                 assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
                 Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-                assertEquals(rpInfo.toJSONObject(), com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(metadata, EntityType.OPENID_RELYING_PARTY.getValue()));
+                assertEquals(rpInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OPENID_RELYING_PARTY.getValue()));
                 assertEquals(1, metadata.size());
 
                 assertEquals(JWK_SET.toJSONObject(), jwtClaimsSet.getJSONObjectClaim("jwks"));
@@ -319,6 +330,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testValidate_invalidAud() throws ParseException {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
@@ -352,6 +364,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testValidate_invalidTrustAnchorID() throws ParseException {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
@@ -385,6 +398,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testValidate_invalidTrustAuthorityHints() throws ParseException {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
@@ -418,6 +432,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testValidate_invalidTrustAuthorityHints_greaterThanOne() throws ParseException {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
@@ -453,6 +468,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testValidate_missingMetadata() throws ParseException {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
@@ -486,6 +502,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testGetTrustAnchorID_parseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
@@ -500,6 +517,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testGetRPInformation_parseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
@@ -517,6 +535,7 @@ public class ExplicitClientRegistrationStatementClaimsSetTest extends TestCase {
         }
 
 
+        @Test
         public void testGetClientInformation_parseException() {
 
                 ClientInformation clientInfo = createClientInfo(SUB);
