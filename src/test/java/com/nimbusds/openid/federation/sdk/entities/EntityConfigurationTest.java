@@ -249,4 +249,62 @@ public class EntityConfigurationTest {
                         assertEquals("Illegal entity configuration: Invalid or missing JWT typ (type) header", e.getMessage());
                 }
         }
+
+
+        @Test
+        public void testVerifySignatureWithoutJWKSet() throws JOSEException, ParseException {
+
+                // Create claims set without JWK set
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, null);
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+                SignedJWT jwt = JWTUtils.sign(RSA_JWK, JWSAlgorithm.RS256, EntityConfiguration.JOSE_OBJECT_TYPE, jwtClaimsSet);
+
+                EntityConfiguration ec = EntityConfiguration.parse(jwt);
+
+                try {
+                        ec.verifySignature();
+                        fail();
+                } catch (BadJOSEException e) {
+                        assertEquals("Entity configuration claims set does not contain a JWK set", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testSignWithExplicitAlgorithm() throws JOSEException, BadJOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK, JWSAlgorithm.RS256);
+
+                assertNotNull(ec);
+                assertEquals(JWSAlgorithm.RS256, ec.getSignedJWT().getHeader().getAlgorithm());
+
+                // Verify signature
+                Base64URL jwkThumbprint = ec.verifySignature();
+                assertEquals(RSA_JWK.computeThumbprint(), jwkThumbprint);
+        }
+
+
+        @Test
+        public void testGetClaimsSet() throws JOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
+
+                EntityConfigurationClaimsSet retrievedClaimsSet = ec.getClaimsSet();
+
+                assertNotNull(retrievedClaimsSet);
+                assertEquals(claimsSet, retrievedClaimsSet);
+                assertEquals(SUB, retrievedClaimsSet.getSubject());
+                assertEquals(IAT, retrievedClaimsSet.getIssueTime());
+                assertEquals(EXP, retrievedClaimsSet.getExpirationTime());
+                assertEquals(RP_JWK_SET.toPublicJWKSet().toJSONObject(), retrievedClaimsSet.getJWKSet().toJSONObject());
+        }
 }
