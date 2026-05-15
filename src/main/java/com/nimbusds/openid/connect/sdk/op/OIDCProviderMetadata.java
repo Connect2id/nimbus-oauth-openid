@@ -1333,7 +1333,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		
 		OIDCProviderMetadata op;
                 try {
-                        // OIDC Federation 1.0 constructor
+                        // OIDC Federation constructor
                         op = new OIDCProviderMetadata(
                                 as.getIssuer(),
                                 Collections.unmodifiableList(subjectTypes),
