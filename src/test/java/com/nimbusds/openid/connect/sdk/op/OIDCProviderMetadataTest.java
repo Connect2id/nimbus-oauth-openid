@@ -2469,4 +2469,46 @@ public class OIDCProviderMetadataTest extends TestCase {
 			assertEquals("Unknown prompt type", e.getMessage());
 		}
 	}
+
+
+	public void testCIBA()
+		throws Exception {
+
+		Issuer issuer = new Issuer("https://c2id.com");
+		List<SubjectType> subjectTypes = Arrays.asList(SubjectType.PAIRWISE, SubjectType.PUBLIC);
+		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
+
+		OIDCProviderMetadata meta = new OIDCProviderMetadata(issuer, subjectTypes, jwkSetURI);
+		meta.setGrantTypes(Arrays.asList(GrantType.CIBA, GrantType.REFRESH_TOKEN));
+		meta.setResponseTypes(Collections.<ResponseType>emptyList());
+		meta.setResponseModes(Collections.<ResponseMode>emptyList());
+		meta.setTokenEndpointAuthMethods(Collections.singletonList(ClientAuthenticationMethod.PRIVATE_KEY_JWT));
+		meta.setTokenEndpointJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
+		meta.setSupportsRequestParam(false);
+		meta.setSupportsRequestURIParam(false);
+
+		meta.setBackChannelTokenDeliveryModes(Collections.singletonList(BackChannelTokenDeliveryMode.POLL));
+		meta.setBackChannelAuthenticationEndpointURI(URI.create("https://c2id.com/backchannel_auth"));
+		meta.setBackChannelAuthenticationRequestJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
+		meta.setSupportsBackChannelUserCodeParam(true);
+
+		meta.applyDefaults();
+
+		String metadataJSON = meta.toJSONObject().toJSONString();
+
+		OIDCProviderMetadata parsedMeta = OIDCProviderMetadata.parse(metadataJSON);
+		assertEquals(meta.toJSONObject(), parsedMeta.toJSONObject());
+
+		// Reject auth JWS alg none
+
+		JSONObject metadataJSONObject = meta.toJSONObject();
+		metadataJSONObject.put("backchannel_authentication_request_signing_alg_values_supported", Collections.singletonList("none"));
+
+		try {
+			OIDCProviderMetadata.parse(metadataJSONObject.toJSONString());
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key backchannel_authentication_request_signing_alg_values_supported contains JWS algorithm none", e.getMessage());
+		}
+	}
 }
