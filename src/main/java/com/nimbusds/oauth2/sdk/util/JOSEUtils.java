@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+
 /**
  * Javascript Object Signing and Encryption (JOSE) utilities.
  */
@@ -54,9 +55,21 @@ public final class JOSEUtils {
         }
 
 
+        /**
+         * Returns a string list representation of the specified JOSE algorithm
+         * collection.
+         *
+         * @param algs The JOSE algorithm collection, {@code null} if not
+         *             specified.
+         *
+         * @return The string list representation, {@code null} if not
+         *         specified.
+         */
         public static <T extends Algorithm> List<String> toStringList(final Collection<T> algs) {
-                if (algs == null)
+
+                if (algs == null) {
                         return null;
+                }
 
                 List<String> list = new ArrayList<>(algs.size());
                 for (T alg : algs) {
