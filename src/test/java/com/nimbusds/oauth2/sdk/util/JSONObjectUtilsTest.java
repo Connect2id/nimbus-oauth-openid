@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -24,6 +24,8 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+import com.nimbusds.jose.EncryptionMethod;
+import com.nimbusds.jose.JWEAlgorithm;
 import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
@@ -963,6 +965,284 @@ public class JSONObjectUtilsTest extends TestCase {
 
 		try {
 			JSONObjectUtils.getJWSAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEAlgList()
+		throws Exception {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RSA-OAEP-256");
+		algArray.add("ECDH-ES+A128KW");
+		o.put("algs", algArray);
+
+		List<JWEAlgorithm> algList = JSONObjectUtils.getJWEAlgList(o, "algs");
+
+		assertEquals(JWEAlgorithm.RSA_OAEP_256, algList.get(0));
+		assertEquals(JWEAlgorithm.ECDH_ES_A128KW, algList.get(1));
+		assertEquals(2, algList.size());
+	}
+
+
+	public void testGetJWEAlgList_defaultValue_missing()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		assertNull(JSONObjectUtils.getJWEAlgList(o, "algs", null));
+
+		List<JWEAlgorithm> def = Collections.emptyList();
+		assertEquals(def, JSONObjectUtils.getJWEAlgList(o, "algs", def));
+	}
+
+
+	public void testGetJWEAlgList_defaultValue_null()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("algs", null);
+
+		List<JWEAlgorithm> def = Collections.emptyList();
+		assertEquals(def, JSONObjectUtils.getJWEAlgList(o, "algs", def));
+	}
+
+
+	public void testGetJWEAlgList_defaultValue_valid()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RSA-OAEP-256");
+		algArray.add("ECDH-ES+A128KW");
+		o.put("algs", algArray);
+
+		List<JWEAlgorithm> def = Collections.emptyList();
+		List<JWEAlgorithm> algList = JSONObjectUtils.getJWEAlgList(o, "algs", def);
+
+		assertEquals(JWEAlgorithm.RSA_OAEP_256, algList.get(0));
+		assertEquals(JWEAlgorithm.ECDH_ES_A128KW, algList.get(1));
+		assertEquals(2, algList.size());
+	}
+
+
+	public void testGetJWEAlgList_invalidType() {
+
+		JSONObject o = new JSONObject();
+		o.put("algs", 1);
+
+		try {
+			JSONObjectUtils.getJWEAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Unexpected type of JSON object member with key algs", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEAlgList_jsonArrayWithNonStringElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RSA-OAEP-256");
+		algArray.add(123);
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs is not an array of strings", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEAlgList_jsonArrayWithNullElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RSA-OAEP-256");
+		algArray.add(null);
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEAlgList_jsonArrayWithEmptyElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RSA-OAEP-256");
+		algArray.add("");
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEAlgList_jsonArrayWithBlankElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("RSA-OAEP-256");
+		algArray.add(" ");
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEAlgList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEEncList()
+		throws Exception {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("A128GCM");
+		algArray.add("A256GCM");
+		o.put("algs", algArray);
+
+		List<EncryptionMethod> algList = JSONObjectUtils.getJWEEncList(o, "algs");
+
+		assertEquals(EncryptionMethod.A128GCM, algList.get(0));
+		assertEquals(EncryptionMethod.A256GCM, algList.get(1));
+		assertEquals(2, algList.size());
+	}
+
+
+	public void testGetJWEEncList_defaultValue_missing()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		assertNull(JSONObjectUtils.getJWEEncList(o, "algs", null));
+
+		List<EncryptionMethod> def = Collections.emptyList();
+		assertEquals(def, JSONObjectUtils.getJWEEncList(o, "algs", def));
+	}
+
+
+	public void testGetJWEEncList_defaultValue_null()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		o.put("algs", null);
+
+		List<EncryptionMethod> def = Collections.emptyList();
+		assertEquals(def, JSONObjectUtils.getJWEEncList(o, "algs", def));
+	}
+
+
+	public void testGetJWEEncList_defaultValue_valid()
+		throws ParseException {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("A128GCM");
+		algArray.add("A256GCM");
+		o.put("algs", algArray);
+
+		List<EncryptionMethod> def = Collections.emptyList();
+		List<EncryptionMethod> algList = JSONObjectUtils.getJWEEncList(o, "algs", def);
+
+		assertEquals(EncryptionMethod.A128GCM, algList.get(0));
+		assertEquals(EncryptionMethod.A256GCM, algList.get(1));
+		assertEquals(2, algList.size());
+	}
+
+
+	public void testGetJWEEncList_invalidType() {
+
+		JSONObject o = new JSONObject();
+		o.put("algs", 1);
+
+		try {
+			JSONObjectUtils.getJWEEncList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Unexpected type of JSON object member with key algs", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEEncList_jsonArrayWithNonStringElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("A128GCM");
+		algArray.add(123);
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEEncList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs is not an array of strings", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEEncList_jsonArrayWithNullElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("A128GCM");
+		algArray.add(null);
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEEncList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEEncList_jsonArrayWithEmptyElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("A128GCM");
+		algArray.add("");
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEEncList(o, "algs");
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());
+		}
+	}
+
+
+	public void testGetJWEEncList_jsonArrayWithBlankElement() {
+
+		JSONObject o = new JSONObject();
+		JSONArray algArray = new JSONArray();
+		algArray.add("A128GCM");
+		algArray.add(" ");
+		o.put("algs", algArray);
+
+		try {
+			JSONObjectUtils.getJWEEncList(o, "algs");
 			fail();
 		} catch (ParseException e) {
 			assertEquals("JSON object member with key algs contains null or blank elements", e.getMessage());

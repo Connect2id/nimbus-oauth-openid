@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,6 +18,8 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import com.nimbusds.jose.EncryptionMethod;
+import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jwt.JWTClaimsSet;
@@ -895,6 +897,104 @@ public final class JSONObjectUtils {
 
 		if (o.get(key) != null) {
 			return getJWSAlgList(o, key);
+		}
+
+		return def;
+	}
+
+
+	/**
+	 * Gets a JWE algorithm list member of a JSON object.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        contains null or illegal JWE algorithm names.
+	 */
+	public static List<JWEAlgorithm> getJWEAlgList(final JSONObject o, final String key)
+		throws ParseException {
+
+		List<JWEAlgorithm> algList = new ArrayList<>();
+		for (String s: getStringList(o, key)) {
+			if (StringUtils.isBlank(s)) {
+				throw new ParseException("JSON object member with key " + key + " contains null or blank elements");
+			}
+			algList.add(JWEAlgorithm.parse(s));
+		}
+		return algList;
+	}
+
+
+	/**
+	 * Gets a JWE algorithm list member of a JSON object.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 * @param def The default value to return if the key is not present or
+	 *            the value is {@code null}. May be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        contains null or illegal JWE algorithm names.
+	 */
+	public static List<JWEAlgorithm> getJWEAlgList(final JSONObject o, final String key, final List<JWEAlgorithm> def)
+		throws ParseException {
+
+		if (o.get(key) != null) {
+			return getJWEAlgList(o, key);
+		}
+
+		return def;
+	}
+
+
+	/**
+	 * Gets a JWE method list member of a JSON object.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        contains null or illegal JWE algorithm names.
+	 */
+	public static List<EncryptionMethod> getJWEEncList(final JSONObject o, final String key)
+		throws ParseException {
+
+		List<EncryptionMethod> encList = new ArrayList<>();
+		for (String s: getStringList(o, key)) {
+			if (StringUtils.isBlank(s)) {
+				throw new ParseException("JSON object member with key " + key + " contains null or blank elements");
+			}
+			encList.add(EncryptionMethod.parse(s));
+		}
+		return encList;
+	}
+
+
+	/**
+	 * Gets a JWE method list member of a JSON object.
+	 *
+	 * @param o   The JSON object. Must not be {@code null}.
+	 * @param key The JSON object member key. Must not be {@code null}.
+	 * @param def The default value to return if the key is not present or
+	 *            the value is {@code null}. May be {@code null}.
+	 *
+	 * @return The member value.
+	 *
+	 * @throws ParseException If the value is not of the expected type or
+	 *                        contains null or illegal JWE method names.
+	 */
+	public static List<EncryptionMethod> getJWEEncList(final JSONObject o, final String key, final List<EncryptionMethod> def)
+		throws ParseException {
+
+		if (o.get(key) != null) {
+			return getJWEEncList(o, key);
 		}
 
 		return def;
