@@ -196,7 +196,7 @@ public class ResolvedEntityStatementTest {
 			ResolvedEntityStatement.parse("invalid-jwt");
 			fail();
 		} catch (com.nimbusds.oauth2.sdk.ParseException e) {
-			assertEquals("Invalid resolve statement: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
+			assertEquals("Invalid resolved entity statement: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
 		}
 	}
 }
