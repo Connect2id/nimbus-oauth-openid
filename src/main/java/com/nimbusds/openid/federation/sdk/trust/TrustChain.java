@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -54,6 +55,12 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @Immutable
 public final class TrustChain {
+
+
+	/**
+	 * The content type ({@code application/trust-chain+json}).
+	 */
+	public static final ContentType CONTENT_TYPE = new ContentType("application", "trust-chain+json");
 	
 	
 	/**
