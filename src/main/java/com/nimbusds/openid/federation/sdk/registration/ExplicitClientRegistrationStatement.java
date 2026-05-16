@@ -38,7 +38,7 @@ import java.util.Objects;
  * <p>Related specifications:
  *
  * <ul>
- *     <li>OpenID Federation 1.0m, section 12.2.3.
+ *     <li>OpenID Federation 1.0, section 12.2.3.
  * </ul>
  */
 @Immutable
