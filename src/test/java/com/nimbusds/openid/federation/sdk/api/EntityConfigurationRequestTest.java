@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,23 +18,25 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
-import junit.framework.TestCase;
-
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 
-public class EntityConfigurationRequestTest extends TestCase {
-	
-	
-	public void testWellKnownConstant() {
+public class EntityConfigurationRequestTest {
+
+
+        @Test
+        public void testWellKnownConstant() {
 		assertEquals("/.well-known/openid-federation", EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH);
 	}
-	
-	
-	public void testConstruct() {
+
+
+        @Test
+        public void testConstruct() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
@@ -43,9 +45,10 @@ public class EntityConfigurationRequestTest extends TestCase {
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://op.c2id.com/.well-known/openid-federation", httpRequest.getURL().toString());
 	}
-	
-	
-	public void testConstruct_defaultPostfix() {
+
+
+        @Test
+        public void testConstruct_defaultPostfix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
@@ -54,9 +57,10 @@ public class EntityConfigurationRequestTest extends TestCase {
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://op.c2id.com/server/.well-known/openid-federation", httpRequest.getURL().toString());
 	}
-	
-	
-	public void testConstruct_postfix() {
+
+
+        @Test
+        public void testConstruct_postfix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.POSTFIX);
@@ -65,9 +69,10 @@ public class EntityConfigurationRequestTest extends TestCase {
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://op.c2id.com/server/.well-known/openid-federation", httpRequest.getURL().toString());
 	}
-	
-	
-	public void testConstruct_infix() {
+
+
+        @Test
+        public void testConstruct_infix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.INFIX);
@@ -76,9 +81,10 @@ public class EntityConfigurationRequestTest extends TestCase {
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://op.c2id.com/.well-known/openid-federation/server", httpRequest.getURL().toString());
 	}
-	
-	
-	public void testConstruct_trailingSlashInURI() {
+
+
+        @Test
+        public void testConstruct_trailingSlashInURI() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);

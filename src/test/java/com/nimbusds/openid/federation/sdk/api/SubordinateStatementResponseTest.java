@@ -32,7 +32,7 @@ public class SubordinateStatementResponseTest {
         @Test
         public void testParseSuccess() throws Exception {
 		
-		SubordinateStatement ss = FetchSubordinateStatementSuccessResponseTest.createSignedSubordinateStatement();
+		SubordinateStatement ss = SubordinateStatementSuccessResponseTest.createSignedSubordinateStatement();
 		SubordinateStatementSuccessResponse response = new SubordinateStatementSuccessResponse(ss);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		

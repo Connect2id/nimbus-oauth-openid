@@ -39,7 +39,7 @@ public class ResolveEntityRequestTest {
 
 
         @Test
-        public void testLifecycle() throws Exception {
+        public void testLifeCycle() throws Exception {
 		
 		URI endpoint = URI.create("https://openid.sunet.se/resolve");
 		Subject subject = new Subject("https://idp.umu.se/openid");
@@ -87,7 +87,7 @@ public class ResolveEntityRequestTest {
 
 
         @Test
-        public void testLifecycle_entityTypeNotSpecified() throws Exception {
+        public void testLifeCycle_entityTypeNotSpecified() throws Exception {
 		
 		URI endpoint = URI.create("https://openid.sunet.se/resolve");
 		Subject subject = new Subject("https://idp.umu.se/openid");

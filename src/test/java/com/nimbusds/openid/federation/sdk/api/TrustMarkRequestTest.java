@@ -130,7 +130,7 @@ public class TrustMarkRequestTest {
         }
 
         @Test
-        public void testParse_missingTrustMarkType() throws Exception {
+        public void testParse_missingTrustMarkType() {
                 Map<String, List<String>> params = new HashMap<>();
                 params.put("sub", Collections.singletonList("https://entity.example.com"));
 

@@ -81,7 +81,7 @@ public class TrustMarkStatusResponseTest {
 
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = TrustMarkStatusSuccessResponse.parse(httpResponse).toSuccessResponse();
+		response = TrustMarkStatusResponse.parse(httpResponse).toSuccessResponse();
 		assertTrue(response.indicatesSuccess());
 		assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
 	}
@@ -98,7 +98,7 @@ public class TrustMarkStatusResponseTest {
 		TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = TrustMarkStatusErrorResponse.parse(httpResponse).toErrorResponse();
+		response = TrustMarkStatusResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 	}

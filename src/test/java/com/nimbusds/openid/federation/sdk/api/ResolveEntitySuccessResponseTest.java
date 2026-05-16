@@ -98,7 +98,7 @@ public class ResolveEntitySuccessResponseTest {
 
 
         @Test
-        public void testLifecycle() throws Exception {
+        public void testLifeCycle() throws Exception {
 		
 		ResolvedEntityStatement statement = createSampleResolveStatement();
 		
@@ -176,7 +176,7 @@ public class ResolveEntitySuccessResponseTest {
 	}
 
 
-	@Test( expected = NullPointerException.class)
+	@Test(expected = NullPointerException.class)
 	public void testNullResolveStatement() {
 
 		new ResolveEntitySuccessResponse(null);

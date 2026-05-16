@@ -43,7 +43,7 @@ public class SubordinateListingSuccessResponseTest {
 
 
         @Test
-        public void testLifecycle() throws ParseException {
+        public void testLifeCycle() throws ParseException {
 		
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
 		assertEquals(ENTITY_IDS, response.getEntityIDs());
@@ -65,7 +65,7 @@ public class SubordinateListingSuccessResponseTest {
 
 
         @Test
-        public void testLifecycle_emptyList() throws ParseException {
+        public void testLifeCycle_emptyList() throws ParseException {
 		
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(Collections.<EntityID>emptyList());
 		assertTrue(response.getEntityIDs().isEmpty());
