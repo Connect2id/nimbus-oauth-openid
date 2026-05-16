@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -23,7 +23,14 @@ import net.jcip.annotations.Immutable;
 
 
 /**
- * OpenID Federation 1.0 client registration type.
+ * OpenID relying party / OAuth 2.0 client registration types in the context of
+ * an OpenID Federation.
+ *
+ * <p>Related specifications:
+ *
+ * <ul>
+ *     <li>OpenID Federation 1.0, section 5.1.2.
+ * </ul>
  */
 @Immutable
 public final class ClientRegistrationType extends Identifier {
@@ -39,16 +46,16 @@ public final class ClientRegistrationType extends Identifier {
 	
 	
 	/**
-	 * Explicit client registration at the
+	 * Explicit client registration at a
 	 * {@code federation_registration_endpoint}.
 	 */
 	public static final ClientRegistrationType EXPLICIT = new ClientRegistrationType("explicit");
 
 
 	/**
-	 * Creates a new federation type with the specified identifier value.
+	 * Creates a new client registration type with the specified value.
 	 *
-	 * @param value The identifier value. Must not be {@code null}.
+	 * @param value The value. Must not be {@code null}.
 	 */
 	public ClientRegistrationType(final String value) {
 		super(value);
