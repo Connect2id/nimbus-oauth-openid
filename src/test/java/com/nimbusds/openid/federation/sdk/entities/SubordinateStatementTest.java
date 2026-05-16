@@ -17,13 +17,17 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
+import java.net.URI;
 import java.util.Date;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
@@ -137,4 +141,164 @@ public class SubordinateStatementTest {
                 }
         }
 
+        @Test
+        public void testInvalidSignature() throws JOSEException, java.text.ParseException, ParseException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK);
+                String jwtString = statement.getSignedJWT().serialize();
+                // System.out.println(jwtString);
+
+                Base64URL[] jwtParts = JWSObject.split(jwtString);
+                assertEquals(3, jwtParts.length);
+
+                jwtParts[2] = new Base64URL("abc123");
+
+                jwtString = jwtParts[0] + "." + jwtParts[1] + "." + jwtParts[2];
+
+                SubordinateStatement parsedStatement = SubordinateStatement.parse(jwtString);
+                try {
+                        parsedStatement.verifySignature(JWK_SET);
+                        fail();
+                } catch (BadJOSEException e) {
+                        assertEquals("JWT rejected: Invalid signature", e.getMessage());
+                }
+        }
+
+        // AI Generated Test
+
+        @Test
+        public void testSignWithExplicitAlgorithm() throws JOSEException, BadJOSEException, ParseException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK, JWSAlgorithm.RS256);
+
+                assertNotNull(statement);
+                assertEquals(JWSAlgorithm.RS256, statement.getSignedJWT().getHeader().getAlgorithm());
+                assertEquals(SubordinateStatement.JOSE_OBJECT_TYPE, statement.getSignedJWT().getHeader().getType());
+                assertEquals(RSA_JWK.getKeyID(), statement.getSignedJWT().getHeader().getKeyID());
+
+                Base64URL jwkThumbprint = statement.verifySignature(JWK_SET);
+                assertEquals(RSA_JWK.computeThumbprint(), jwkThumbprint);
+        }
+
+        @Test
+        public void testParseFromSignedJWT() throws JOSEException, ParseException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK);
+
+                SignedJWT signedJWT = statement.getSignedJWT();
+                SubordinateStatement parsedStatement = SubordinateStatement.parse(signedJWT);
+
+                assertEquals(claimsSet, parsedStatement.getClaimsSet());
+                assertSame(signedJWT, parsedStatement.getSignedJWT());
+        }
+
+        @Test
+        public void testMissingKeyID() throws JOSEException, ParseException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+                JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+                JWSHeader jwsHeader = new JWSHeader.Builder(JWSAlgorithm.RS256)
+                                .type(SubordinateStatement.JOSE_OBJECT_TYPE)
+                                .build();
+
+                SignedJWT jwt = new SignedJWT(jwsHeader, jwtClaimsSet);
+                jwt.sign(new RSASSASigner(RSA_JWK));
+
+                try {
+                        SubordinateStatement.parse(jwt.serialize());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid subordinate statement: Missing JWT kid (key ID) header", e.getMessage());
+                }
+        }
+
+        @Test
+        public void testMissingType() throws JOSEException, ParseException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+                JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+                JWSHeader jwsHeader = new JWSHeader.Builder(JWSAlgorithm.RS256)
+                                .keyID(RSA_JWK.getKeyID())
+                                .build();
+
+                SignedJWT jwt = new SignedJWT(jwsHeader, jwtClaimsSet);
+                jwt.sign(new RSASSASigner(RSA_JWK));
+
+                try {
+                        SubordinateStatement.parse(jwt.serialize());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid subordinate statement: Invalid or missing JWT typ (type) header",
+                                        e.getMessage());
+                }
+        }
+
+        @Test
+        public void testGetClaimsSet() throws JOSEException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK);
+
+                SubordinateStatementClaimsSet retrievedClaimsSet = statement.getClaimsSet();
+                assertNotNull(retrievedClaimsSet);
+                assertEquals(claimsSet, retrievedClaimsSet);
+                assertEquals(ISS, retrievedClaimsSet.getIssuer());
+                assertEquals(SUB, retrievedClaimsSet.getSubject());
+                assertEquals(IAT, retrievedClaimsSet.getIssueTime());
+                assertEquals(EXP, retrievedClaimsSet.getExpirationTime());
+                assertEquals(JWK_SET.toPublicJWKSet().toJSONObject(),
+                                retrievedClaimsSet.getJWKSet().toJSONObject());
+        }
+
+        @Test
+        public void testEntityStatementParseRoutesToSubordinate()
+                        throws JOSEException, ParseException, BadJOSEException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+                SubordinateStatement signed = SubordinateStatement.sign(claimsSet, RSA_JWK);
+                String jwtString = signed.getSignedJWT().serialize();
+
+                EntityStatement parsed = EntityStatement.parse(jwtString);
+
+                assertTrue("EntityStatement.parse should return a SubordinateStatement when iss != sub",
+                                parsed instanceof SubordinateStatement);
+                assertEquals(claimsSet, parsed.getClaimsSet());
+
+                Base64URL thumbprint = parsed.verifySignature(JWK_SET);
+                assertEquals(RSA_JWK.computeThumbprint(), thumbprint);
+        }
+
+        @Test
+        public void testSourceEndpointRoundTrip() throws JOSEException, ParseException, BadJOSEException {
+                URI sourceEndpoint = URI.create("https://int.example.com/federation_fetch");
+
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+                claimsSet.setSourceEndpointURI(sourceEndpoint);
+
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK);
+                SubordinateStatement parsedStatement = SubordinateStatement.parse(statement.getSignedJWT().serialize());
+
+                assertEquals(sourceEndpoint, parsedStatement.getClaimsSet().getSourceEndpointURI());
+                assertEquals(RSA_JWK.computeThumbprint(), parsedStatement.verifySignature(JWK_SET));
+        }
+
+        @Test
+        public void testParseInvalidJWTString() {
+                try {
+                        SubordinateStatement.parse("not-a-jwt");
+                        fail();
+                } catch (ParseException e) {
+                        assertTrue("Expected message to start with 'Invalid entity statement: ', got: "
+                                        + e.getMessage(),
+                                        e.getMessage().startsWith("Invalid entity statement: "));
+                }
+        }
 }
