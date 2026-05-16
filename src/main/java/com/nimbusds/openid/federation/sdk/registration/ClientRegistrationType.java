@@ -24,7 +24,7 @@ import net.jcip.annotations.Immutable;
 
 /**
  * OpenID relying party / OAuth 2.0 client registration types in the context of
- * an OpenID Federation.
+ * OpenID Federation.
  *
  * <p>Related specifications:
  *
