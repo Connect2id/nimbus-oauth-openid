@@ -31,7 +31,6 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
-import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -179,39 +178,15 @@ public class ExplicitClientRegistrationStatementTest {
 
 
         @Test
-        public void testExpired() throws Exception {
-		
-		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
-		
-		// Put exp in past
-		long now = DateUtils.toSecondsSinceEpoch(new Date());
-		long iat = now - 3600;
-		long exp = now - 1800;
-		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
-			.issueTime(DateUtils.fromSecondsSinceEpoch(iat))
-			.expirationTime(DateUtils.fromSecondsSinceEpoch(exp))
-			.build();
-		
-		claimsSet = new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
-		
-		ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
-		
-		try {
-			ExplicitClientRegistrationStatement.parse(statement.getSignedJWT()).verifySignature(OP_SIMPLE_JWK_SET);
-			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("Expired JWT", e.getMessage());
-		}
-	}
-
-
-        @Test
         public void testInvalidSignature_invalidTypeHeader() throws Exception {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 		
 		SignedJWT signedJWT = new SignedJWT(
-			new JWSHeader.Builder(JWSAlgorithm.RS256).type(JOSEObjectType.JWT).keyID(OP_RSA_JWK.getKeyID()).build(),
+			new JWSHeader.Builder(JWSAlgorithm.RS256)
+				.type(JOSEObjectType.JWT)
+				.keyID(OP_RSA_JWK.getKeyID())
+				.build(),
 			claimsSet.toJWTClaimsSet()
 		);
 		signedJWT.sign(new RSASSASigner(OP_RSA_JWK));

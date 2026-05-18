@@ -37,16 +37,11 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-import org.junit.Assert;
 import org.junit.Test;
 
 import java.net.URI;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.Map;
+import java.util.*;
 
 import static org.junit.Assert.*;
 
@@ -177,52 +172,57 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
-                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
-                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
-                );
+                for (ExplicitClientRegistrationClaimsSet claims: Arrays.asList(
+                        new ExplicitClientRegistrationClaimsSet(
+                                ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                        ),
+                        new ExplicitClientRegistrationClaimsSet(
+                                new EntityID(ISS), new EntityID(SUB), IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                        ))) {
 
-                assertEquals(ISS, claims.getIssuer());
-                assertEquals(SUB, claims.getSubject());
-                assertEquals(IAT, claims.getIssueTime());
-                assertEquals(EXP, claims.getExpirationTime());
-                assertNull(claims.getJWKSet());
-                assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
-                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
-                assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
-                assertNull(claims.getClientInformation());
+                        assertEquals(ISS, claims.getIssuer());
+                        assertEquals(SUB, claims.getSubject());
+                        assertEquals(IAT, claims.getIssueTime());
+                        assertEquals(EXP, claims.getExpirationTime());
+                        assertNull(claims.getJWKSet());
+                        assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
+                        assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                        assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
+                        assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
+                        assertNull(claims.getClientInformation());
 
-                // output
-                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+                        // output
+                        JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
-                assertEquals(ISS.getValue(), jwtClaimsSet.getIssuer());
-                assertEquals(SUB.getValue(), jwtClaimsSet.getSubject());
-                assertEquals(IAT, jwtClaimsSet.getIssueTime());
-                assertEquals(EXP, jwtClaimsSet.getExpirationTime());
-                assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
-                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
-                assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
+                        assertEquals(ISS.getValue(), jwtClaimsSet.getIssuer());
+                        assertEquals(SUB.getValue(), jwtClaimsSet.getSubject());
+                        assertEquals(IAT, jwtClaimsSet.getIssueTime());
+                        assertEquals(EXP, jwtClaimsSet.getExpirationTime());
+                        assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
+                        assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
+                        assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
-                Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-                assertEquals(rpInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OPENID_RELYING_PARTY.getValue()));
-                assertEquals(1, metadata.size());
+                        Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
+                        assertEquals(rpInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OPENID_RELYING_PARTY.getValue()));
+                        assertEquals(1, metadata.size());
 
-                assertEquals(8, jwtClaimsSet.getClaims().size());
+                        assertEquals(8, jwtClaimsSet.getClaims().size());
 
 
-                // parse
-                claims = new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        // parse
+                        claims = new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
 
-                assertEquals(ISS, claims.getIssuer());
-                assertEquals(SUB, claims.getSubject());
-                assertEquals(IAT, claims.getIssueTime());
-                assertEquals(EXP, claims.getExpirationTime());
-                assertNull(claims.getJWKSet());
-                assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
-                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
-                assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
-                assertNull(claims.getClientInformation());
+                        assertEquals(ISS, claims.getIssuer());
+                        assertEquals(SUB, claims.getSubject());
+                        assertEquals(IAT, claims.getIssueTime());
+                        assertEquals(EXP, claims.getExpirationTime());
+                        assertNull(claims.getJWKSet());
+                        assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
+                        assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                        assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
+                        assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
+                        assertNull(claims.getClientInformation());
+                }
         }
 
 
@@ -232,52 +232,58 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
 
                 ClientInformation clientInfo = createClientInfo(SUB);
 
-                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
-                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, clientInfo
-                );
+                for (ExplicitClientRegistrationClaimsSet claims: Arrays.asList(
+                        new ExplicitClientRegistrationClaimsSet(
+                                ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, clientInfo
+                        ),
+                        new ExplicitClientRegistrationClaimsSet(
+                                new EntityID(ISS), new EntityID(SUB), IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, clientInfo
+                        )
+                )) {
 
-                assertEquals(ISS, claims.getIssuer());
-                assertEquals(SUB, claims.getSubject());
-                assertEquals(IAT, claims.getIssueTime());
-                assertEquals(EXP, claims.getExpirationTime());
-                assertNull(claims.getJWKSet());
-                assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
-                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
-                assertEquals(clientInfo.toJSONObject(), claims.getClientInformation().toJSONObject());
-                assertNull(claims.getRPInformation());
+                        assertEquals(ISS, claims.getIssuer());
+                        assertEquals(SUB, claims.getSubject());
+                        assertEquals(IAT, claims.getIssueTime());
+                        assertEquals(EXP, claims.getExpirationTime());
+                        assertNull(claims.getJWKSet());
+                        assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
+                        assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                        assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
+                        assertEquals(clientInfo.toJSONObject(), claims.getClientInformation().toJSONObject());
+                        assertNull(claims.getRPInformation());
 
-                // output
-                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+                        // output
+                        JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
-                assertEquals(ISS.getValue(), jwtClaimsSet.getIssuer());
-                assertEquals(SUB.getValue(), jwtClaimsSet.getSubject());
-                assertEquals(IAT, jwtClaimsSet.getIssueTime());
-                assertEquals(EXP, jwtClaimsSet.getExpirationTime());
-                assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
-                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
-                assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
+                        assertEquals(ISS.getValue(), jwtClaimsSet.getIssuer());
+                        assertEquals(SUB.getValue(), jwtClaimsSet.getSubject());
+                        assertEquals(IAT, jwtClaimsSet.getIssueTime());
+                        assertEquals(EXP, jwtClaimsSet.getExpirationTime());
+                        assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
+                        assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
+                        assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
 
-                Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
-                assertEquals(clientInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OAUTH_CLIENT.getValue()));
-                assertEquals(1, metadata.size());
+                        Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
+                        assertEquals(clientInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OAUTH_CLIENT.getValue()));
+                        assertEquals(1, metadata.size());
 
-                assertEquals(8, jwtClaimsSet.getClaims().size());
+                        assertEquals(8, jwtClaimsSet.getClaims().size());
 
 
-                // parse
-                claims = new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        // parse
+                        claims = new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
 
-                assertEquals(ISS, claims.getIssuer());
-                assertEquals(SUB, claims.getSubject());
-                assertEquals(IAT, claims.getIssueTime());
-                assertEquals(EXP, claims.getExpirationTime());
-                assertNull(claims.getJWKSet());
-                assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
-                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
-                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
-                assertEquals(clientInfo.toJSONObject(), claims.getClientInformation().toJSONObject());
-                assertNull(claims.getRPInformation());
+                        assertEquals(ISS, claims.getIssuer());
+                        assertEquals(SUB, claims.getSubject());
+                        assertEquals(IAT, claims.getIssueTime());
+                        assertEquals(EXP, claims.getExpirationTime());
+                        assertNull(claims.getJWKSet());
+                        assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
+                        assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                        assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
+                        assertEquals(clientInfo.toJSONObject(), claims.getClientInformation().toJSONObject());
+                        assertNull(claims.getRPInformation());
+                }
         }
 
 
@@ -327,6 +333,59 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
                 assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
                 assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
                 assertNull(claims.getClientInformation());
+        }
+
+
+        @Test
+        public void testWithCrit()
+                throws Exception {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                assertNull(claims.getCriticalExtensionClaims());
+
+                Set<String> crit = Collections.unmodifiableSet(new HashSet<>(Arrays.asList("crit_1", "crit_2")));
+                claims.setCriticalExtensionClaims(crit);
+                assertEquals(crit, claims.getCriticalExtensionClaims());
+
+                // output
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                assertEquals(ISS.getValue(), jwtClaimsSet.getIssuer());
+                assertEquals(SUB.getValue(), jwtClaimsSet.getSubject());
+                assertEquals(IAT, jwtClaimsSet.getIssueTime());
+                assertEquals(EXP, jwtClaimsSet.getExpirationTime());
+                assertEquals(Audience.toStringList(new Audience(SUB).toSingleAudienceList()), jwtClaimsSet.getAudience());
+                assertEquals(TRUST_ANCHOR_ID.getValue(), jwtClaimsSet.getStringClaim("trust_anchor"));
+                assertEquals(Collections.singletonList(AUTHORITY_HINT.getValue()), jwtClaimsSet.getStringListClaim("authority_hints"));
+
+                Map<String, Object> metadata = jwtClaimsSet.getJSONObjectClaim("metadata");
+                assertEquals(rpInfo.toJSONObject(), JSONObjectUtils.getJSONObject(metadata, EntityType.OPENID_RELYING_PARTY.getValue()));
+                assertEquals(1, metadata.size());
+
+                assertEquals(new LinkedList<>(crit), jwtClaimsSet.getStringListClaim("crit"));
+
+                assertEquals(9, jwtClaimsSet.getClaims().size());
+
+
+                // parse
+                claims = new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+
+                assertEquals(ISS, claims.getIssuer());
+                assertEquals(SUB, claims.getSubject());
+                assertEquals(IAT, claims.getIssueTime());
+                assertEquals(EXP, claims.getExpirationTime());
+                assertNull(claims.getJWKSet());
+                assertEquals(new Audience(SUB).toSingleAudienceList(), claims.getAudience());
+                assertEquals(TRUST_ANCHOR_ID, claims.getTrustAnchor());
+                assertEquals(AUTHORITY_HINT, claims.getAuthorityHint());
+                assertEquals(rpInfo.toJSONObject(), claims.getRPInformation().toJSONObject());
+                assertNull(claims.getClientInformation());
+                assertEquals(crit, claims.getCriticalExtensionClaims());
         }
 
 
@@ -550,5 +609,252 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
                 claims.setClaim(ExplicitClientRegistrationClaimsSet.METADATA_CLAIM_NAME, metadata);
 
                 assertNull(claims.getClientInformation());
+        }
+
+
+        @Test
+        public void testValidate_missingIssuer() throws ParseException {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .issuer((String) null)
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or invalid iss", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testValidate_missingSubject() throws ParseException {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .subject((String) null)
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or invalid sub", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testValidate_missingIssuedAtTime() throws ParseException {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .issueTime((Date) null)
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or invalid iat", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testValidate_missingExpirationTime() throws ParseException {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .expirationTime((Date) null)
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or invalid exp", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testGetAuthorityHint_parseException() {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                claims.setClaim(ExplicitClientRegistrationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME, new JSONObject()); // illegal
+
+                assertNull(claims.getAuthorityHint());
+        }
+
+
+        @Test
+        public void testGetJWKSet_parseException() throws ParseException {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                claims.setClaim(ExplicitClientRegistrationClaimsSet.JWKS_CLAIM_NAME, "invalid"); // illegal
+
+                assertNull(claims.getJWKSet());
+        }
+
+
+        @Test
+        public void testValidate_audienceNotEqualToSubject() throws ParseException {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .audience("https://different.example.com")
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The aud does not match the sub", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testWithNullJWKSet() throws Exception {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+                claims.setJWKSet(null);
+
+                assertNull(claims.getJWKSet());
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                assertNull(jwtClaimsSet.getClaim("jwks"));
+
+                assertEquals(8, jwtClaimsSet.getClaims().size());
+        }
+
+
+        @Test
+        public void testValidate_metadataWithBothRPAndOAuthClient() throws Exception {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+                ClientInformation clientInfo = createClientInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                JSONObject metadata = new JSONObject();
+                metadata.put(EntityType.OPENID_RELYING_PARTY.getValue(), rpInfo.toJSONObject());
+                metadata.put(EntityType.OAUTH_CLIENT.getValue(), clientInfo.toJSONObject());
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .claim(ExplicitClientRegistrationClaimsSet.METADATA_CLAIM_NAME, metadata)
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Both OpenID relying party and OAuth 2.0 client metadata present", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testValidate_emptyMetadata() throws Exception {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .claim(ExplicitClientRegistrationClaimsSet.METADATA_CLAIM_NAME, new JSONObject())
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing client registration metadata", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testValidate_invalidCrit() throws Exception {
+
+                OIDCClientInformation rpInfo = createRPInfo(SUB);
+
+                ExplicitClientRegistrationClaimsSet claims = new ExplicitClientRegistrationClaimsSet(
+                        ISS, SUB, IAT, EXP, TRUST_ANCHOR_ID, AUTHORITY_HINT, rpInfo
+                );
+
+                JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
+
+                jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
+                        .claim(ExplicitClientRegistrationClaimsSet.CRIT_CLAIM_NAME, 123)
+                        .build();
+
+                try {
+                        new ExplicitClientRegistrationClaimsSet(jwtClaimsSet);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid crit", e.getMessage());
+                }
         }
 }
