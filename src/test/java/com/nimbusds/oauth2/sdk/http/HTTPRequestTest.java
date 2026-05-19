@@ -1270,6 +1270,76 @@ public class HTTPRequestTest {
 		assertEquals("fragment", url.getRef());
 	}
 
+
+	@Test
+	public void testEnsureMethods_singleMethod_match()
+		throws Exception {
+
+		URL url = new URL("https://localhost/login");
+		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+
+		request.ensureMethods(HTTPRequest.Method.POST);
+	}
+
+
+	@Test
+	public void testEnsureMethods_singleMethod_mismatch()
+		throws Exception {
+
+		URL url = new URL("https://localhost/login");
+		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+
+		try {
+			request.ensureMethods(HTTPRequest.Method.GET);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The HTTP request method must be one of [GET]", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testEnsureMethods_multipleMethods_match()
+		throws Exception {
+
+		URL url = new URL("https://localhost/login");
+		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+
+		request.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+	}
+
+
+	@Test
+	public void testEnsureMethods_multipleMethods_mismatch()
+		throws Exception {
+
+		URL url = new URL("https://localhost/login");
+		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.DELETE, url);
+
+		try {
+			request.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testEnsureMethods_emptyArray()
+		throws Exception {
+
+		URL url = new URL("https://localhost/login");
+		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+
+		try {
+			request.ensureMethods();
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The expected methods must not be empty", e.getMessage());
+		}
+	}
+
 	@Test
 	public void testSend_POST_debug_closeStreamsExceptions()
 		throws Exception {
