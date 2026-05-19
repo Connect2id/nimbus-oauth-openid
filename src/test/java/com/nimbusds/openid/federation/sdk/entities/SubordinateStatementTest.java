@@ -53,6 +53,8 @@ public class SubordinateStatementTest {
         private static Date EXP = new Date(IAT.getTime() + 60 * 60 * 1000);
         private static RSAKey RSA_JWK;
         private static JWKSet JWK_SET;
+        private static RSAKey SUPERIOR_RSA_JWK;
+        private static JWKSet SUPERIOR_JWK_SET;
 
         static {
                 try {
@@ -61,6 +63,11 @@ public class SubordinateStatementTest {
                                         .keyUse(KeyUse.SIGNATURE)
                                         .generate();
                         JWK_SET = new JWKSet(RSA_JWK);
+                        SUPERIOR_RSA_JWK = new RSAKeyGenerator(4096)
+                                        .keyIDFromThumbprint(true)
+                                        .keyUse(KeyUse.SIGNATURE)
+                                        .generate();
+                        SUPERIOR_JWK_SET = new JWKSet(SUPERIOR_RSA_JWK);
                 } catch (JOSEException e) {
                         throw new RuntimeException(e);
                 }
@@ -75,15 +82,15 @@ public class SubordinateStatementTest {
         public void testRoundTrip() throws JOSEException, ParseException, BadJOSEException {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
-                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK);
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
                 String jwtString = statement.getSignedJWT().serialize();
                 System.out.println(jwtString);
 
                 SubordinateStatement parsedStatement = SubordinateStatement.parse(jwtString);
 
-                // Verify signature of SS
-                Base64URL jwkThumbprint = parsedStatement.verifySignature(JWK_SET);
-                assertEquals(RSA_JWK.computeThumbprint(), jwkThumbprint);
+                // Verify signature of SS using the superior's JWK set
+                Base64URL jwkThumbprint = parsedStatement.verifySignature(SUPERIOR_JWK_SET);
+                assertEquals(SUPERIOR_RSA_JWK.computeThumbprint(), jwkThumbprint);
 
                 SubordinateStatementClaimsSet receivedClaimsSet = parsedStatement.getClaimsSet();
                 assertEquals(claimsSet, receivedClaimsSet);
@@ -113,7 +120,8 @@ public class SubordinateStatementTest {
                                 .build();
                 assertNull(brokenJWTClaimsSet.getClaims().get("sub"));
 
-                SignedJWT signedJWT = JWTUtils.sign(RSA_JWK, JWSAlgorithm.RS256, SubordinateStatement.JOSE_OBJECT_TYPE,
+                SignedJWT signedJWT = JWTUtils.sign(SUPERIOR_RSA_JWK, JWSAlgorithm.RS256,
+                                SubordinateStatement.JOSE_OBJECT_TYPE,
                                 brokenJWTClaimsSet);
                 String jwtString = signedJWT.serialize();
 
@@ -127,13 +135,27 @@ public class SubordinateStatementTest {
         }
 
         @Test
+        public void testRejectSignWhenSigningJWKPresentInSubordinateJWKSet() throws ParseException, JOSEException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+
+                try {
+                        SubordinateStatement.sign(claimsSet, RSA_JWK);
+                        fail();
+                } catch (JOSEException e) {
+                        assertEquals("The signing JWK must not be present in the subordinate statement jwks",
+                                        e.getMessage());
+                }
+        }
+
+        @Test
         public void testIssuerAndSubjectNotEqual() throws ParseException, JOSEException {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 claimsSet.setIssuer(new Issuer(SUB.getValue()));
 
                 try {
-                        SubordinateStatement.sign(claimsSet, RSA_JWK);
+                        SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
                         fail();
                 } catch (JOSEException e) {
                         assertEquals("The iss and sub must be different", e.getMessage());
@@ -144,7 +166,7 @@ public class SubordinateStatementTest {
         public void testInvalidSignature() throws JOSEException, java.text.ParseException, ParseException {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
-                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK);
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
                 String jwtString = statement.getSignedJWT().serialize();
                 // System.out.println(jwtString);
 
@@ -157,7 +179,7 @@ public class SubordinateStatementTest {
 
                 SubordinateStatement parsedStatement = SubordinateStatement.parse(jwtString);
                 try {
-                        parsedStatement.verifySignature(JWK_SET);
+                        parsedStatement.verifySignature(SUPERIOR_JWK_SET);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Invalid signature", e.getMessage());
@@ -175,12 +197,13 @@ public class SubordinateStatementTest {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
 
-                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, RSA_JWK, JWSAlgorithm.RS256);
+                SubordinateStatement statement = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK,
+                                JWSAlgorithm.RS256);
 
                 JWSHeader header = statement.getSignedJWT().getHeader();
                 assertEquals(JWSAlgorithm.RS256, header.getAlgorithm());
                 assertEquals(SubordinateStatement.JOSE_OBJECT_TYPE, header.getType());
-                assertEquals(RSA_JWK.getKeyID(), header.getKeyID());
+                assertEquals(SUPERIOR_RSA_JWK.getKeyID(), header.getKeyID());
         }
 
         // Covers SubordinateStatement.parse(SignedJWT) — the overload that does
@@ -192,7 +215,7 @@ public class SubordinateStatementTest {
         public void testParseFromSignedJWT() throws JOSEException, ParseException {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
-                SignedJWT signedJWT = SubordinateStatement.sign(claimsSet, RSA_JWK).getSignedJWT();
+                SignedJWT signedJWT = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK).getSignedJWT();
 
                 SubordinateStatement parsedStatement = SubordinateStatement.parse(signedJWT);
 
@@ -211,7 +234,7 @@ public class SubordinateStatementTest {
                                 .type(SubordinateStatement.JOSE_OBJECT_TYPE)
                                 .build();
                 SignedJWT jwt = new SignedJWT(header, claimsSet.toJWTClaimsSet());
-                jwt.sign(new RSASSASigner(RSA_JWK));
+                jwt.sign(new RSASSASigner(SUPERIOR_RSA_JWK));
 
                 try {
                         SubordinateStatement.parse(jwt.serialize());
@@ -228,10 +251,10 @@ public class SubordinateStatementTest {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.RS256)
-                                .keyID(RSA_JWK.getKeyID())
+                                .keyID(SUPERIOR_RSA_JWK.getKeyID())
                                 .build();
                 SignedJWT jwt = new SignedJWT(header, claimsSet.toJWTClaimsSet());
-                jwt.sign(new RSASSASigner(RSA_JWK));
+                jwt.sign(new RSASSASigner(SUPERIOR_RSA_JWK));
 
                 try {
                         SubordinateStatement.parse(jwt.serialize());
