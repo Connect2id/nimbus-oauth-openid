@@ -88,13 +88,6 @@ public class EntityConfigurationTest {
 
         }
 
-
-        @Test
-        public void testJWK() {
-
-                System.out.println(RSA_JWK.toPublicJWK().toJSONObject().keySet());
-        }
-
         @Test
         public void testRejectSignWhenSigningJWKNotPresentInJWKSet() {
 
@@ -118,11 +111,11 @@ public class EntityConfigurationTest {
                 // RP creates its own EC
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+                claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, RP_INFO.toJSONObject());
 
                 EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
 
                 String jwtString = ec.getSignedJWT().serialize();
-                System.out.println(jwtString);
 
                 // Some IdP receives the EC of the RP
                 EntityConfiguration parsedEC = EntityConfiguration.parse(jwtString);

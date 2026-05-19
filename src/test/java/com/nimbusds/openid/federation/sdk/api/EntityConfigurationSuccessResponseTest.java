@@ -36,14 +36,17 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import junit.framework.TestCase;
+import org.junit.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
-public class EntityConfigurationSuccessResponseTest extends TestCase {
+
+public class EntityConfigurationSuccessResponseTest {
 
 
         private static final RSAKey RSA_JWK;
@@ -71,6 +74,7 @@ public class EntityConfigurationSuccessResponseTest extends TestCase {
         }
 
 
+        @Test
         public void testLifeCycle()
                 throws Exception {
 
@@ -111,6 +115,7 @@ public class EntityConfigurationSuccessResponseTest extends TestCase {
         }
 
 
+        @Test
         public void testInvalidSignature()
                 throws Exception {
 
@@ -151,6 +156,7 @@ public class EntityConfigurationSuccessResponseTest extends TestCase {
         }
 
 
+        @Test
         public void testNotSelfIssued()
                 throws Exception {
 
@@ -185,6 +191,7 @@ public class EntityConfigurationSuccessResponseTest extends TestCase {
         }
 
 
+        @Test
         public void testExpired()
                 throws Exception {
 
@@ -211,6 +218,7 @@ public class EntityConfigurationSuccessResponseTest extends TestCase {
         }
 
 
+        @Test
         public void testIssueTimeInFuture()
                 throws Exception {
 
@@ -237,6 +245,7 @@ public class EntityConfigurationSuccessResponseTest extends TestCase {
         }
 
 
+        @Test
         public void testParseEmptyEntityBody() {
 
                 HTTPResponse httpResponse = new HTTPResponse(200);

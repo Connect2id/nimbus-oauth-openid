@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -30,6 +30,42 @@ import static org.junit.Assert.*;
 
 
 public class JOSEUtilsTest {
+
+        @Test
+        public void testContainsNoneJWSAlg_nullCollection() {
+                assertFalse(JOSEUtils.containsNoneJWSAlg(null));
+        }
+
+
+        @Test
+        public void testContainsNoneJWSAlg_emptyCollection() {
+                assertFalse(JOSEUtils.containsNoneJWSAlg(new ArrayList<JWSAlgorithm>()));
+        }
+
+
+        @Test
+        public void testContainsNoneJWSAlg_validAlgorithms() {
+                assertFalse(JOSEUtils.containsNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.HS256, JWSAlgorithm.ES256)));
+        }
+
+
+        @Test
+        public void testContainsNoneJWSAlg_withNullElements() {
+                assertFalse(JOSEUtils.containsNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, null, JWSAlgorithm.HS256)));
+        }
+
+
+        @Test
+        public void testContainsNoneJWSAlg_containsNone() {
+                assertTrue(JOSEUtils.containsNoneJWSAlg(Collections.singletonList(JWSAlgorithm.parse("none"))));
+        }
+
+
+        @Test
+        public void testContainsNoneJWSAlg_containsNoneWithOthers() {
+                assertTrue(JOSEUtils.containsNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.parse("none"), JWSAlgorithm.HS256)));
+        }
+
 
         @Test
         public void testEnsureNoNoneJWSAlg_nullCollection() {

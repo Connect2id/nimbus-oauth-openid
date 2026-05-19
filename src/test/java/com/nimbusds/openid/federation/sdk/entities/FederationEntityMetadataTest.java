@@ -162,7 +162,7 @@ public class FederationEntityMetadataTest {
 		assertEquals(tmListEndpoint.toString(), jsonObject.get("federation_trust_mark_list_endpoint"));
 		assertEquals(tmEndpoint.toString(), jsonObject.get("federation_trust_mark_endpoint"));
 		assertEquals(historicalKeysEndpoint.toString(), jsonObject.get("federation_historical_keys_endpoint"));
-		assertEquals(authJWSAlgs, JSONObjectUtils.getJWSAlgList(jsonObject, "endpoint_auth_signing_alg_values_supported"));
+		assertEquals(authJWSAlgs, JSONObjectUtils.getJWSAlgList(jsonObject, "endpoint_auth_signing_alg_values_supported", false));
 		assertEquals(orgName, jsonObject.get("organization_name"));
 		assertEquals(displayName, jsonObject.get("display_name"));
 		assertEquals(description, jsonObject.get("description"));
@@ -382,7 +382,7 @@ public class FederationEntityMetadataTest {
 			FederationEntityMetadata.parse(jsonObject);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid federation entity metadata: JWS algorithm must not be none", e.getMessage());
+			assertEquals("Invalid federation entity metadata: JSON object member with key endpoint_auth_signing_alg_values_supported contains JWS algorithm none", e.getMessage());
 		}
 	}
 

@@ -27,13 +27,12 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
+import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import junit.framework.TestCase;
+import com.nimbusds.openid.federation.sdk.entities.*;
+import com.nimbusds.openid.federation.sdk.trust.TrustChain;
+import org.junit.Test;
 
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -41,80 +40,136 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.Assert.*;
 
-public class ExplicitClientRegistrationStatementRequestTest extends TestCase {
-	
-	
-	public static final RSAKey PR_JWK;
-	public static final JWKSet PR_JWK_SET;
+
+public class ExplicitClientRegistrationStatementRequestTest {
+
+
+	private static final EntityID ANCHOR_ID = new EntityID("https://federation.example.com");
+	private static final RSAKey ANCHOR_JWK;
+	private static final FederationEntityMetadata ANCHOR_METADATA;
+
+	private static final RSAKey RP_JWK;
+	private static final JWKSet RP_JWK_SET;
+
+	private static final Date NOW = DateUtils.nowWithSecondsPrecision();
+	private static final Date IAT = NOW;
+	private static final Date EXP = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(NOW) + 60 * 60);
 
 	static {
 		try {
-			PR_JWK = new RSAKeyGenerator(2048)
+			// Trust anchor
+			ANCHOR_JWK = new RSAKeyGenerator(2048)
 				.keyIDFromThumbprint(true)
 				.keyUse(KeyUse.SIGNATURE)
 				.generate();
-			PR_JWK_SET = new JWKSet(PR_JWK.toPublicJWK());
+
+			ANCHOR_METADATA = new FederationEntityMetadata();
+			ANCHOR_METADATA.setFetchEndpointURI(URI.create(ANCHOR_ID + "/api/fetch"));
+
+			// Leaf RP
+			RP_JWK = new RSAKeyGenerator(2048)
+				.keyIDFromThumbprint(true)
+				.keyUse(KeyUse.SIGNATURE)
+				.generate();
+			RP_JWK_SET = new JWKSet(RP_JWK.toPublicJWK());
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
 	}
 	
 	
-	public static EntityConfigurationClaimsSet createRPEntityConfigurationClaimsSet() {
+	private static EntityConfigurationClaimsSet createRPEntityConfigurationClaimsSet() {
 		
-		Date now = new Date();
-		long nowTS = DateUtils.toSecondsSinceEpoch(now);
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+		Subject sub = new Subject("https://rp.example.com");
+		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://ta.example.com"));
 		
-		Subject sub = new Subject("https://example.com");
-		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://federation.example.com"));
-		
-		EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-			new EntityID(sub),
-			iat,
-			exp,
-			PR_JWK_SET);
+		EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(new EntityID(sub), IAT, EXP, RP_JWK_SET);
 		
 		OIDCClientMetadata rpMetadata = new OIDCClientMetadata();
-		rpMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+		rpMetadata.setRedirectionURI(URI.create("https://rp.example.com/callback"));
 		rpMetadata.setClientRegistrationTypes(Collections.singletonList(ClientRegistrationType.EXPLICIT));
 		rpMetadata.applyDefaults();
 		
-		stmt.setMetadata(EntityType.OPENID_RELYING_PARTY, rpMetadata.toJSONObject());
-		stmt.setAuthorityHints(authorityHints);
-		return stmt;
+		claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, rpMetadata.toJSONObject());
+		claimsSet.setAuthorityHints(authorityHints);
+		return claimsSet;
 	}
-	
-	
-	public void testLifeCycle()
+
+
+	private static SubordinateStatementClaimsSet createRPSubordinateStatementClaimsSet() {
+
+		Issuer iss = new Issuer("https://ta.example.com");
+		Subject sub = new Subject("https://rp.example.com");
+
+		return new SubordinateStatementClaimsSet(iss, sub, IAT, EXP, RP_JWK_SET);
+	}
+
+
+        @Test
+        public void testLifeCycle_withEC()
 		throws Exception {
 		
-		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
-		EntityConfiguration entityConfiguration = EntityConfiguration.sign(claimsSet, PR_JWK);
+		EntityConfigurationClaimsSet ecClaims = createRPEntityConfigurationClaimsSet();
+		EntityConfiguration ec = EntityConfiguration.sign(ecClaims, RP_JWK);
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
-		ExplicitClientRegistrationRequest request = new ExplicitClientRegistrationRequest(endpoint, entityConfiguration);
+		ExplicitClientRegistrationRequest request = new ExplicitClientRegistrationRequest(endpoint, ec);
 		
 		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(entityConfiguration, request.getEntityStatement());
+		assertEquals(ec, request.getEntityConfiguration());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(endpoint, httpRequest.getURI());
 		assertEquals(endpoint.toURL(), httpRequest.getURL());
-		assertEquals(ExplicitClientRegistrationStatement.CONTENT_TYPE, httpRequest.getEntityContentType());
-		assertEquals(entityConfiguration.getSignedJWT().serialize(), httpRequest.getBody());
+		assertEquals(EntityConfiguration.CONTENT_TYPE, httpRequest.getEntityContentType());
+		assertEquals(ec.getSignedJWT().serialize(), httpRequest.getBody());
 		
 		request = ExplicitClientRegistrationRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(entityConfiguration.getSignedJWT().serialize(), request.getEntityStatement().getSignedJWT().getParsedString());
+		assertEquals(ec.getSignedJWT().serialize(), request.getEntityConfiguration().getSignedJWT().getParsedString());
 	}
-	
-	
-	public void testParse_methodNotPOST()
+
+
+        @Test
+        public void testLifeCycle_withTrustChain()
+		throws Exception {
+
+		EntityConfigurationClaimsSet ecClaims = createRPEntityConfigurationClaimsSet();
+		EntityConfiguration ec = EntityConfiguration.sign(ecClaims, RP_JWK);
+
+		SubordinateStatementClaimsSet ssClaims = createRPSubordinateStatementClaimsSet();
+		SubordinateStatement ss = SubordinateStatement.sign(ssClaims, ANCHOR_JWK);
+
+		TrustChain trustChain = new TrustChain(ec, Collections.singletonList(ss));
+
+		URI endpoint = URI.create("https://c2id.com/federation/clients");
+
+		ExplicitClientRegistrationRequest request = new ExplicitClientRegistrationRequest(endpoint, trustChain);
+
+		assertEquals(endpoint, request.getEndpointURI());
+		assertEquals(trustChain, request.getTrustChain());
+		assertNull(request.getEntityConfiguration());
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(endpoint, httpRequest.getURI());
+		assertEquals(endpoint.toURL(), httpRequest.getURL());
+		assertEquals(TrustChain.CONTENT_TYPE, httpRequest.getEntityContentType());
+		assertEquals(trustChain.toSerializedJWTs(), httpRequest.getBodyAsJSONArray());
+
+		request = ExplicitClientRegistrationRequest.parse(httpRequest);
+		assertEquals(endpoint, request.getEndpointURI());
+		assertEquals(trustChain.toSerializedJWTs(), request.getTrustChain().toSerializedJWTs());
+		assertNull(request.getEntityConfiguration());
+	}
+
+
+        @Test
+        public void testParse_methodNotPOST()
 		throws MalformedURLException {
 		
 		try {
@@ -124,13 +179,14 @@ public class ExplicitClientRegistrationStatementRequestTest extends TestCase {
 			assertEquals("The HTTP request method must be POST", e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_contentTypeHeaderMissing()
+
+
+        @Test
+        public void testParse_contentTypeHeaderMissing()
 		throws Exception {
 		
 		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
-		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, PR_JWK);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, RP_JWK);
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
@@ -144,13 +200,14 @@ public class ExplicitClientRegistrationStatementRequestTest extends TestCase {
 			assertEquals("Missing HTTP Content-Type header", e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_contentTypeHeaderNotAccepted()
+
+
+        @Test
+        public void testParse_withEC_invalidContentTypeHeader()
 		throws Exception {
 		
 		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
-		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, PR_JWK);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, RP_JWK);
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
@@ -162,18 +219,19 @@ public class ExplicitClientRegistrationStatementRequestTest extends TestCase {
 			ExplicitClientRegistrationRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/explicit-registration-response+jwt, received application/jwt", e.getMessage());
+			assertEquals("The HTTP Content-Type header must be application/entity-statement+jwt or application/trust-chain+json", e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_invalidSignedJWT()
+
+
+        @Test
+        public void testParse_withEC_invalidSignedJWT()
 		throws Exception {
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint.toURL());
-		httpRequest.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
+		httpRequest.setEntityContentType(EntityConfiguration.CONTENT_TYPE);
 		httpRequest.setBody("not-a-jwt");
 		
 		try {

@@ -285,7 +285,7 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
                         throw new ParseException("The " + AUD_CLAIM_NAME + " contains more than one entity ID");
                 }
                 if (! audList.get(0).getValue().equals(getSubject().getValue())) {
-                        throw new ParseException("The " + AUD_CLAIM_NAME + " doesn't match the " + SUB_CLAIM_NAME);
+                        throw new ParseException("The " + AUD_CLAIM_NAME + " does not match the " + SUB_CLAIM_NAME);
                 }
 
                 // trust_anchor
@@ -301,6 +301,10 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
                 // metadata for RP or OAuth 2.0 client
                 if (getRPInformation() == null && getClientInformation() == null) {
                         throw new ParseException("Missing client registration metadata");
+                }
+
+                if (getRPInformation() != null && getClientInformation() != null) {
+                        throw new ParseException("Both OpenID relying party and OAuth 2.0 client metadata present");
                 }
 
                 // crit

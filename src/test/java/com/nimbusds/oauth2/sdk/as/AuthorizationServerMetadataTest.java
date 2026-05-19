@@ -33,8 +33,8 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.Prompt;
-import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.EndpointName;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
@@ -259,30 +259,72 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 	
 	
-	public void testRejectAlgNoneInEndpointJWSAlgs() {
+	public void testRejectAlgNoneWhereRequired() {
 		
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		List<JWSAlgorithm> jwsAlgsWithNone = Collections.singletonList(new JWSAlgorithm("none"));
 		
 		try {
-			as.setTokenEndpointJWSAlgs(Collections.singletonList(new JWSAlgorithm("none")));
+			as.setTokenEndpointJWSAlgs(jwsAlgsWithNone);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("The \"none\" algorithm is not accepted", e.getMessage());
+			assertEquals("JWS algorithm must not be none", e.getMessage());
 		}
 		
 		try {
-			as.setIntrospectionEndpointJWSAlgs(Collections.singletonList(new JWSAlgorithm("none")));
+			as.setIntrospectionEndpointJWSAlgs(jwsAlgsWithNone);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("The \"none\" algorithm is not accepted", e.getMessage());
+			assertEquals("JWS algorithm must not be none", e.getMessage());
 		}
 		
 		try {
-			as.setRevocationEndpointJWSAlgs(Collections.singletonList(new JWSAlgorithm("none")));
+			as.setRevocationEndpointJWSAlgs(jwsAlgsWithNone);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("The \"none\" algorithm is not accepted", e.getMessage());
+			assertEquals("JWS algorithm must not be none", e.getMessage());
 		}
+
+		try {
+			as.setAuthorizationJWSAlgs(jwsAlgsWithNone);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("JWS algorithm must not be none", e.getMessage());
+		}
+
+		try {
+			as.setDPoPJWSAlgs(jwsAlgsWithNone);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("JWS algorithm must not be none", e.getMessage());
+		}
+
+		try {
+			as.setBackChannelAuthenticationRequestJWSAlgs(jwsAlgsWithNone);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("JWS algorithm must not be none", e.getMessage());
+		}
+
+		try {
+			as.setClientRegistrationAuthnJWSAlgs(jwsAlgsWithNone);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("JWS algorithm must not be none", e.getMessage());
+		}
+	}
+
+
+	public void testIncludeAlgNoneWhereAllowed() {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		List<JWSAlgorithm> jwsAlgsWithNone = Collections.singletonList(new JWSAlgorithm("none"));
+
+		// request_object_signing_alg_values_supported
+		as.setRequestObjectJWSAlgs(jwsAlgsWithNone);
+		assertEquals(jwsAlgsWithNone, as.getRequestObjectJWSAlgs());
 	}
 	
 	
@@ -309,6 +351,14 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		
 		as = AuthorizationServerMetadata.parse(as.toJSONObject());
 		assertEquals(Collections.emptyList(), as.getDPoPJWSAlgs());
+
+		// reject none
+		try {
+			as.setDPoPJWSAlgs(Collections.singletonList(new JWSAlgorithm("none")));
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("JWS algorithm must not be none", e.getMessage());
+		}
 		
 		// one JWS alg
 		as.setDPoPJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
@@ -987,5 +1037,234 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), jsonObject.get("jwks"));
 
 		assertEquals(7, jsonObject.size());
+	}
+
+
+	public void testJWKSet_null() throws ParseException {
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		assertNull(metadata.getJWKSet());
+
+		metadata.setJWKSet(null);
+		assertNull(metadata.getJWKSet());
+
+		metadata.applyDefaults();
+		assertNull(metadata.getJWKSet());
+
+		JSONObject jsonObject = metadata.toJSONObject();
+		assertFalse(jsonObject.containsKey("jwks"));
+
+		metadata = AuthorizationServerMetadata.parse(jsonObject);
+		assertNull(metadata.getJWKSet());
+	}
+
+
+	public void testJWKSet_empty() throws ParseException, JOSEException {
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		JWKSet emptyJWKSet = new JWKSet();
+		metadata.setJWKSet(emptyJWKSet);
+		assertEquals(emptyJWKSet.toJSONObject(), metadata.getJWKSet().toJSONObject());
+
+		JSONObject jsonObject = metadata.toJSONObject();
+		assertEquals(emptyJWKSet.toJSONObject(), jsonObject.get("jwks"));
+
+		metadata = AuthorizationServerMetadata.parse(jsonObject);
+		assertEquals(emptyJWKSet.toJSONObject(), metadata.getJWKSet().toJSONObject());
+	}
+
+
+	public void testJWKSet_getter() throws JOSEException {
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		JWKSet jwkSet = new JWKSet(
+			new RSAKeyGenerator(2048)
+				.keyID("1")
+				.generate());
+
+		metadata.setJWKSet(jwkSet.toPublicJWKSet());
+		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), metadata.getJWKSet().toJSONObject());
+	}
+
+
+	public void testJWKSet_parse() throws JOSEException, ParseException {
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		JWKSet jwkSet = new JWKSet(
+			new RSAKeyGenerator(2048)
+				.keyID("1")
+				.generate());
+
+		JSONObject jsonObject = metadata.toJSONObject();
+		jsonObject.put("jwks", jwkSet.toPublicJWKSet().toJSONObject());
+
+		metadata = AuthorizationServerMetadata.parse(jsonObject);
+		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), metadata.getJWKSet().toJSONObject());
+	}
+
+
+	public void testJWKSet_serialize() throws JOSEException {
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		JWKSet jwkSet = new JWKSet(
+			new RSAKeyGenerator(2048)
+				.keyID("1")
+				.generate());
+
+		metadata.setJWKSet(jwkSet.toPublicJWKSet());
+
+		JSONObject jsonObject = metadata.toJSONObject();
+		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), jsonObject.get("jwks"));
+	}
+
+
+	public void testJWKSet_coexistWithJWKSetURI() throws JOSEException, ParseException {
+
+		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+
+		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
+		metadata.setJWKSetURI(jwkSetURI);
+
+		JWKSet jwkSet = new JWKSet(
+			new RSAKeyGenerator(2048)
+				.keyID("1")
+				.generate());
+
+		metadata.setJWKSet(jwkSet.toPublicJWKSet());
+
+		assertEquals(jwkSetURI, metadata.getJWKSetURI());
+		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), metadata.getJWKSet().toJSONObject());
+
+		JSONObject jsonObject = metadata.toJSONObject();
+		assertEquals(jwkSetURI.toString(), jsonObject.get("jwks_uri"));
+		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), jsonObject.get("jwks"));
+
+		metadata = AuthorizationServerMetadata.parse(jsonObject);
+		assertEquals(jwkSetURI, metadata.getJWKSetURI());
+		assertEquals(jwkSet.toPublicJWKSet().toJSONObject(), metadata.getJWKSet().toJSONObject());
+	}
+
+
+	public void testRequestParamSupported_true() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.supportsRequestParam());
+
+		as.setSupportsRequestParam(true);
+		assertTrue(as.supportsRequestParam());
+
+		JSONObject jsonObject = as.toJSONObject();
+		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "request_parameter_supported"));
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.supportsRequestParam());
+	}
+
+
+	public void testRequestParamSupported_parse() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		as.applyDefaults();
+		JSONObject jsonObject = as.toJSONObject();
+
+		jsonObject.put("request_parameter_supported", true);
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.supportsRequestParam());
+	}
+
+
+	public void testRequireRequestURIRegistration_defaultFalse() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.requiresRequestURIRegistration());
+
+		as.applyDefaults();
+		assertFalse(as.requiresRequestURIRegistration());
+
+		JSONObject jsonObject = as.toJSONObject();
+		assertFalse(jsonObject.containsKey("require_request_uri_registration"));
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertFalse(as.requiresRequestURIRegistration());
+	}
+
+
+	public void testRequireRequestURIRegistration_true() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.requiresRequestURIRegistration());
+
+		as.setRequiresRequestURIRegistration(true);
+		assertTrue(as.requiresRequestURIRegistration());
+
+		JSONObject jsonObject = as.toJSONObject();
+		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "require_request_uri_registration"));
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.requiresRequestURIRegistration());
+	}
+
+
+	public void testRequireRequestURIRegistration_parse() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		as.applyDefaults();
+		JSONObject jsonObject = as.toJSONObject();
+
+		jsonObject.put("require_request_uri_registration", true);
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.requiresRequestURIRegistration());
+	}
+
+
+	public void testTLSClientCertificateBoundAccessTokens_defaultFalse() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.supportsTLSClientCertificateBoundAccessTokens());
+
+		as.applyDefaults();
+		assertFalse(as.supportsTLSClientCertificateBoundAccessTokens());
+
+		JSONObject jsonObject = as.toJSONObject();
+		assertFalse(jsonObject.containsKey("tls_client_certificate_bound_access_tokens"));
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertFalse(as.supportsTLSClientCertificateBoundAccessTokens());
+	}
+
+
+	public void testTLSClientCertificateBoundAccessTokens_true() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		assertFalse(as.supportsTLSClientCertificateBoundAccessTokens());
+
+		as.setSupportsTLSClientCertificateBoundAccessTokens(true);
+		assertTrue(as.supportsTLSClientCertificateBoundAccessTokens());
+
+		JSONObject jsonObject = as.toJSONObject();
+		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "tls_client_certificate_bound_access_tokens"));
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.supportsTLSClientCertificateBoundAccessTokens());
+	}
+
+
+	public void testTLSClientCertificateBoundAccessTokens_parse() throws ParseException {
+
+		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
+		as.applyDefaults();
+		JSONObject jsonObject = as.toJSONObject();
+
+		jsonObject.put("tls_client_certificate_bound_access_tokens", true);
+
+		as = AuthorizationServerMetadata.parse(jsonObject);
+		assertTrue(as.supportsTLSClientCertificateBoundAccessTokens());
 	}
 }

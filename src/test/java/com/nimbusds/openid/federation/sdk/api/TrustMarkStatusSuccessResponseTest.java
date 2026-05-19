@@ -158,7 +158,7 @@ public class TrustMarkStatusSuccessResponseTest {
 	}
 
 
-	@Test( expected = NullPointerException.class)
+	@Test(expected = NullPointerException.class)
 	public void testConstructor_nullStatement() {
 
 		new TrustMarkStatusSuccessResponse(null);

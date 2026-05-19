@@ -40,7 +40,7 @@ public class SubordinateListingRequestTest {
 
 
         @Test
-        public void testLifecycle()
+        public void testLifeCycle()
 		throws ParseException {
 		
 		SubordinateListingRequest request = new SubordinateListingRequest(ENDPOINT);
@@ -67,7 +67,7 @@ public class SubordinateListingRequestTest {
 
 
         @Test
-        public void testLifecycle_withEntityType() throws Exception {
+        public void testLifeCycle_withEntityType() throws Exception {
 		
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		SubordinateListingRequest request = new SubordinateListingRequest(
@@ -103,7 +103,7 @@ public class SubordinateListingRequestTest {
 
 
         @Test
-        public void testLifecycle_withTrustMarkParams() throws Exception {
+        public void testLifeCycle_withTrustMarkParams() throws Exception {
 
 		Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		SubordinateListingRequest request = new SubordinateListingRequest(
@@ -143,7 +143,7 @@ public class SubordinateListingRequestTest {
 
 
         @Test
-        public void testLifecycle_withIntermediateParam() throws Exception {
+        public void testLifeCycle_withIntermediateParam() throws Exception {
 
 		SubordinateListingRequest request = new SubordinateListingRequest(
 			ENDPOINT,
@@ -178,7 +178,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testLifecycle_withMultipleEntityTypes() throws Exception {
+	public void testLifeCycle_withMultipleEntityTypes() throws Exception {
 
 		Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(
 			EntityType.OPENID_PROVIDER,
@@ -217,7 +217,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testLifecycle_withAllParameters() throws Exception {
+	public void testLifeCycle_withAllParameters() throws Exception {
 
 		Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		SubordinateListingRequest request = new SubordinateListingRequest(

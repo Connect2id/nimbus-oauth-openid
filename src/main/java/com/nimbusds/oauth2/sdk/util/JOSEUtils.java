@@ -25,10 +25,33 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+
 /**
  * Javascript Object Signing and Encryption (JOSE) utilities.
  */
 public final class JOSEUtils {
+
+
+        /**
+         * Returns {@code true} if the specified collection of JWS algorithms
+         * contains the {@code none} algorithm.
+         *
+         * @param jwsAlgs The JWS algorithms to check. May be {@code null}.
+         *
+         * @return {@code true} if the collection contains the {@code none}
+         *         algorithm, else {@code false}.
+         */
+        public static boolean containsNoneJWSAlg(final Collection<JWSAlgorithm> jwsAlgs) {
+                if (jwsAlgs == null)
+                        return false;
+                for (JWSAlgorithm alg : jwsAlgs) {
+                        if (alg == null)
+                                continue;
+                        if (alg.equals(JWSAlgorithm.NONE))
+                                return true;
+                }
+                return false;
+        }
 
 
         /**
@@ -41,22 +64,27 @@ public final class JOSEUtils {
          *                                  {@code none} algorithm.
          */
         public static void ensureNoNoneJWSAlg(final Collection<JWSAlgorithm> jwsAlgs) {
-                if (jwsAlgs == null)
-                        return;
 
-                for (JWSAlgorithm alg : jwsAlgs) {
-                        if (alg == null)
-                                continue;
-
-                        if (alg.equals(JWSAlgorithm.NONE))
-                                throw new IllegalArgumentException("JWS algorithm must not be none");
-                }
+                if (containsNoneJWSAlg(jwsAlgs))
+                        throw new IllegalArgumentException("JWS algorithm must not be none");
         }
 
 
+        /**
+         * Returns a string list representation of the specified JOSE algorithm
+         * collection.
+         *
+         * @param algs The JOSE algorithm collection, {@code null} if not
+         *             specified.
+         *
+         * @return The string list representation, {@code null} if not
+         *         specified.
+         */
         public static <T extends Algorithm> List<String> toStringList(final Collection<T> algs) {
-                if (algs == null)
+
+                if (algs == null) {
                         return null;
+                }
 
                 List<String> list = new ArrayList<>(algs.size());
                 for (T alg : algs) {

@@ -29,7 +29,7 @@ public class ResolveEntityErrorResponseTest {
 
 
         @Test
-        public void testLifecycle() throws Exception {
+        public void testLifeCycle() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",

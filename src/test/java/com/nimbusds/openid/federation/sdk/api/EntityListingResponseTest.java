@@ -18,13 +18,13 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import static com.nimbusds.openid.federation.sdk.api.SubordinateListingSuccessResponseTest.ENTITY_IDS;
-import static org.junit.Assert.*;
-
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.Test;
+
+import static com.nimbusds.openid.federation.sdk.api.SubordinateListingSuccessResponseTest.ENTITY_IDS;
+import static org.junit.Assert.*;
 
 
 public class EntityListingResponseTest {
@@ -53,7 +53,7 @@ public class EntityListingResponseTest {
 		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = EntityListingResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		
@@ -72,7 +72,7 @@ public class EntityListingResponseTest {
 		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
+		response = EntityListingResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 		

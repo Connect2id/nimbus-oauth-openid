@@ -21,6 +21,7 @@ package com.nimbusds.openid.federation.sdk.entities;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
+import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
@@ -75,7 +76,7 @@ public final class SubordinateStatement extends EntityStatement {
          * @throws JOSEException If signing failed.
          */
         public static SubordinateStatement sign(final SubordinateStatementClaimsSet claimsSet,
-                                           final JWK signingJWK)
+                                                final JWK signingJWK)
                 throws JOSEException {
 
                 return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
@@ -100,6 +101,16 @@ public final class SubordinateStatement extends EntityStatement {
                                                 final JWK signingJWK,
                                                 final JWSAlgorithm jwsAlg)
                 throws JOSEException {
+
+                JWKSet subordinateJWKSet = claimsSet.getJWKSet();
+                if (subordinateJWKSet == null) {
+                        throw new JOSEException("Missing subordinate statement jwks");
+                }
+                for (JWK jwk: subordinateJWKSet.getKeys()) {
+                        if (jwk.equals(signingJWK)) {
+                                throw new JOSEException("The signing JWK must not be present in the subordinate statement jwks");
+                        }
+                }
 
                 try {
                         return new SubordinateStatement(

@@ -54,13 +54,13 @@ public class ResolveEntityResponseTest {
 		ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		
-		response = ResolveEntityErrorResponse.parse(httpResponse).toErrorResponse();
+		response = ResolveEntityResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 	}
 
 
-        @Test( expected = NullPointerException.class)
+        @Test(expected = NullPointerException.class)
         public void testParseNullHTTPResponse() throws ParseException {
 
 		ResolveEntityResponse.parse(null);

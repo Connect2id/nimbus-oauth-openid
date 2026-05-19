@@ -834,31 +834,59 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 		try {
 			meta.setTokenEndpointJWSAlgs(tokenEndpointJWTAlgs);
-
-			fail("Failed to raise IllegalArgumentException");
-
+			fail();
 		} catch (IllegalArgumentException e) {
-			// ok
+			assertEquals("JWS algorithm must not be none", e.getMessage());
 		}
 
 
 		// Simulate JSON object with none token endpoint JWT algs
 		JSONObject jsonObject = meta.toJSONObject();
 
-		List<String> stringList = new ArrayList<>();
-		stringList.add("none");
+		List<String> stringList = Collections.singletonList("none");
 
 		jsonObject.put("token_endpoint_auth_signing_alg_values_supported", stringList);
 
-
 		try {
 			OIDCProviderMetadata.parse(jsonObject.toJSONString());
-
-			fail("Failed to raise ParseException");
-
+			fail();
 		} catch (ParseException e) {
-			// ok
+			assertEquals("JSON object member with key token_endpoint_auth_signing_alg_values_supported contains JWS algorithm none", e.getMessage());
 		}
+	}
+
+
+	public void testAllowNoneAlg_idToken_requestObject_userInfo()
+		throws Exception {
+
+		Issuer issuer = new Issuer("https://c2id.com");
+		List<SubjectType> subjectTypes = Collections.singletonList(SubjectType.PUBLIC);
+		URI jwksURI = new URI("https://c2id.com/jwks.json");
+
+		OIDCProviderMetadata meta = new OIDCProviderMetadata(issuer, subjectTypes, jwksURI);
+
+		List<JWSAlgorithm> jwsAlgsIncludingNone = Arrays.asList(JWSAlgorithm.RS256, new JWSAlgorithm("none"));
+
+		meta.setIDTokenJWSAlgs(jwsAlgsIncludingNone);
+		assertEquals(jwsAlgsIncludingNone, meta.getIDTokenJWSAlgs());
+
+		meta.setRequestObjectJWSAlgs(jwsAlgsIncludingNone);
+		assertEquals(jwsAlgsIncludingNone, meta.getRequestObjectJWSAlgs());
+
+		meta.setUserInfoJWSAlgs(jwsAlgsIncludingNone);
+		assertEquals(jwsAlgsIncludingNone, meta.getUserInfoJWSAlgs());
+
+		meta.applyDefaults();
+
+		String json = meta.toJSONObject().toJSONString();
+
+		OIDCProviderMetadata parsed = OIDCProviderMetadata.parse(json);
+
+		assertEquals(jwsAlgsIncludingNone, parsed.getIDTokenJWSAlgs());
+		assertEquals(jwsAlgsIncludingNone, parsed.getRequestObjectJWSAlgs());
+		assertEquals(jwsAlgsIncludingNone, parsed.getUserInfoJWSAlgs());
+
+		assertEquals(meta.toJSONObject(), parsed.toJSONObject());
 	}
 
 
@@ -2439,6 +2467,48 @@ public class OIDCProviderMetadataTest extends TestCase {
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Unknown prompt type", e.getMessage());
+		}
+	}
+
+
+	public void testCIBA()
+		throws Exception {
+
+		Issuer issuer = new Issuer("https://c2id.com");
+		List<SubjectType> subjectTypes = Arrays.asList(SubjectType.PAIRWISE, SubjectType.PUBLIC);
+		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
+
+		OIDCProviderMetadata meta = new OIDCProviderMetadata(issuer, subjectTypes, jwkSetURI);
+		meta.setGrantTypes(Arrays.asList(GrantType.CIBA, GrantType.REFRESH_TOKEN));
+		meta.setResponseTypes(Collections.<ResponseType>emptyList());
+		meta.setResponseModes(Collections.<ResponseMode>emptyList());
+		meta.setTokenEndpointAuthMethods(Collections.singletonList(ClientAuthenticationMethod.PRIVATE_KEY_JWT));
+		meta.setTokenEndpointJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
+		meta.setSupportsRequestParam(false);
+		meta.setSupportsRequestURIParam(false);
+
+		meta.setBackChannelTokenDeliveryModes(Collections.singletonList(BackChannelTokenDeliveryMode.POLL));
+		meta.setBackChannelAuthenticationEndpointURI(URI.create("https://c2id.com/backchannel_auth"));
+		meta.setBackChannelAuthenticationRequestJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
+		meta.setSupportsBackChannelUserCodeParam(true);
+
+		meta.applyDefaults();
+
+		String metadataJSON = meta.toJSONObject().toJSONString();
+
+		OIDCProviderMetadata parsedMeta = OIDCProviderMetadata.parse(metadataJSON);
+		assertEquals(meta.toJSONObject(), parsedMeta.toJSONObject());
+
+		// Reject auth JWS alg none
+
+		JSONObject metadataJSONObject = meta.toJSONObject();
+		metadataJSONObject.put("backchannel_authentication_request_signing_alg_values_supported", Collections.singletonList("none"));
+
+		try {
+			OIDCProviderMetadata.parse(metadataJSONObject.toJSONString());
+			fail();
+		} catch (ParseException e) {
+			assertEquals("JSON object member with key backchannel_authentication_request_signing_alg_values_supported contains JWS algorithm none", e.getMessage());
 		}
 	}
 }

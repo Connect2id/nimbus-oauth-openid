@@ -231,8 +231,15 @@ public class TrustChainTest {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
+	@Test
+	public void testConstants() {
+
+		assertEquals("application/trust-chain+json", TrustChain.CONTENT_TYPE.toString());
+	}
+
+
 	// Anchor -> OP
         @Test
         public void testMinimal() throws Exception {

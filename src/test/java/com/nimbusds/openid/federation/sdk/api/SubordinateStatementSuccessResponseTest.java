@@ -42,7 +42,7 @@ import java.util.Date;
 import static org.junit.Assert.*;
 
 
-public class FetchSubordinateStatementSuccessResponseTest {
+public class SubordinateStatementSuccessResponseTest {
 	
 	
 	static final RSAKey RSA_KEY;

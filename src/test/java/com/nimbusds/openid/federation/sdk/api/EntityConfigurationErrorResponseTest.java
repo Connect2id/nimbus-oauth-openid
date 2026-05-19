@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -22,15 +22,16 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.federation.sdk.api.EntityConfigurationErrorResponse;
-import com.nimbusds.openid.federation.sdk.api.EntityConfigurationResponse;
-import junit.framework.TestCase;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 
-public class EntityConfigurationErrorResponseTest extends TestCase {
-	
-	
-	public void testWithErrorCode()
+public class EntityConfigurationErrorResponseTest {
+
+
+        @Test
+        public void testWithErrorCode()
 		throws Exception {
 		
 		ErrorObject errorObject = OAuth2Error.SERVER_ERROR;
@@ -48,9 +49,10 @@ public class EntityConfigurationErrorResponseTest extends TestCase {
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
 	}
-	
-	
-	public void testNoErrorCode()
+
+
+        @Test
+        public void testNoErrorCode()
 		throws Exception {
 		
 		ErrorObject errorObject = new ErrorObject(null);

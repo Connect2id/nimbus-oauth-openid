@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,25 +18,36 @@
 package com.nimbusds.openid.federation.sdk.registration;
 
 
-import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
-import junit.framework.TestCase;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 
-public class ClientRegistrationTypeTest extends TestCase {
-	
-	
-	public void testConstants() {
+public class ClientRegistrationTypeTest {
+
+
+        @Test
+        public void testConstants() {
 		
 		assertEquals("automatic", ClientRegistrationType.AUTOMATIC.getValue());
 		assertEquals("explicit", ClientRegistrationType.EXPLICIT.getValue());
 	}
-	
-	public void testConstructor() {
+
+        @Test
+        public void testConstructor() {
 		
 		ClientRegistrationType federationType = new ClientRegistrationType("automatic");
 		assertEquals("automatic", federationType.getValue());
 		
 		assertEquals(ClientRegistrationType.AUTOMATIC, federationType);
 		assertEquals(ClientRegistrationType.AUTOMATIC.hashCode(), federationType.hashCode());
+	}
+
+        @Test
+        public void testInequality() {
+
+		assertNotEquals(ClientRegistrationType.AUTOMATIC, ClientRegistrationType.EXPLICIT);
+		assertNotEquals(ClientRegistrationType.AUTOMATIC.hashCode(), ClientRegistrationType.EXPLICIT.hashCode());
 	}
 }
