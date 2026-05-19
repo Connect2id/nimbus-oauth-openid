@@ -157,7 +157,7 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
         private static final Set<String> REQUIRED_CLAIM_NAMES;
 
         static {
-                Set<String> stdClaimNames = new HashSet<>(EntityWithMetadataClaimsSet.getStandardClaimNames());
+                Set<String> stdClaimNames = new HashSet<>(EntityStatementClaimsSet.getStandardClaimNames());
                 stdClaimNames.add(CONSTRAINTS_CLAIM_NAME);
                 stdClaimNames.add(METADATA_POLICY_CLAIM_NAME);
                 stdClaimNames.add(METADATA_POLICY_CRIT_CLAIM_NAME);
