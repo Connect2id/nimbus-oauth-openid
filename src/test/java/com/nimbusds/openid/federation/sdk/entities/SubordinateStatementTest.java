@@ -135,6 +135,23 @@ public class SubordinateStatementTest {
         }
 
         @Test
+        public void testRejectSignWhenSubordinateJWKSetMissing() throws ParseException, JOSEException {
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                JWK_SET.toPublicJWKSet());
+
+                // Remove the jwks claim so getJWKSet() returns null
+                claimsSet.setClaim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, null);
+                assertNull(claimsSet.getJWKSet());
+
+                try {
+                        SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+                        fail();
+                } catch (JOSEException e) {
+                        assertEquals("Missing subordinate statement jwks", e.getMessage());
+                }
+        }
+
+        @Test
         public void testRejectSignWhenSigningJWKPresentInSubordinateJWKSet() throws ParseException, JOSEException {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
