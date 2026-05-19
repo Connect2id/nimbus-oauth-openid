@@ -107,7 +107,7 @@ public final class SubordinateStatement extends EntityStatement {
                         throw new JOSEException("Missing subordinate statement jwks");
                 }
                 for (JWK jwk: subordinateJWKSet.getKeys()) {
-                        if (jwk.equals(signingJWK)) {
+                        if (signingJWK.equals(jwk)) {
                                 throw new JOSEException("The signing JWK must not be present in the subordinate statement jwks");
                         }
                 }
