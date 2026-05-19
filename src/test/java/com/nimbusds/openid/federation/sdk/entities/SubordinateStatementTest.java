@@ -81,7 +81,7 @@ public class SubordinateStatementTest {
 
                 SubordinateStatement parsedStatement = SubordinateStatement.parse(jwtString);
 
-                // Verify signature of self-signed SS
+                // Verify signature of SS
                 Base64URL jwkThumbprint = parsedStatement.verifySignature(JWK_SET);
                 assertEquals(RSA_JWK.computeThumbprint(), jwkThumbprint);
 
