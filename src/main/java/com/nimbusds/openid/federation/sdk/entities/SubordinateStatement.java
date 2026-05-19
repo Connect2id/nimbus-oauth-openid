@@ -22,6 +22,7 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
@@ -106,8 +107,9 @@ public final class SubordinateStatement extends EntityStatement {
                 if (subordinateJWKSet == null) {
                         throw new JOSEException("Missing subordinate statement jwks");
                 }
+                Base64URL jkt = signingJWK.computeThumbprint();
                 for (JWK jwk: subordinateJWKSet.getKeys()) {
-                        if (signingJWK.equals(jwk)) {
+                        if (jkt.equals(jwk.computeThumbprint())) {
                                 throw new JOSEException("The signing JWK must not be present in the subordinate statement jwks");
                         }
                 }
