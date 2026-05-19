@@ -139,7 +139,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
         private static final Set<String> REQUIRED_CLAIM_NAMES;
 
         static {
-                Set<String> stdClaimNames = new HashSet<>(EntityWithMetadataClaimsSet.getStandardClaimNames());
+                Set<String> stdClaimNames = new HashSet<>(EntityStatementClaimsSet.getStandardClaimNames());
                 stdClaimNames.add(AUTHORITY_HINTS_CLAIM_NAME);
                 stdClaimNames.add(TRUST_ANCHOR_HINTS_CLAIM_NAME);
                 stdClaimNames.add(TRUST_MARKS_CLAIM_NAME);

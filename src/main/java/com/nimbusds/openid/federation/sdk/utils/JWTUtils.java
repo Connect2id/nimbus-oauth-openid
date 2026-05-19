@@ -40,7 +40,7 @@ import java.util.Objects;
 /**
  * Federation JWT utilities.
  */
-public class JWTUtils {
+public final class JWTUtils {
 	
 	
 	/**

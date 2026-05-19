@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -36,8 +36,10 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.security.cert.X509Certificate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 
 /**
@@ -290,6 +292,30 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 		
 		if (method != expectedMethod)
 			throw new ParseException("The HTTP request method must be " + expectedMethod);
+	}
+
+
+	/**
+	 * Ensures this HTTP request has one of the specified methods.
+	 *
+	 * @param expectedMethods The expected methods. Must be at least one
+	 *                        and not {@code null}.
+	 *
+	 * @throws ParseException If the method doesn't match the expected.
+	 */
+	public void ensureMethods(final Method ... expectedMethods)
+		throws ParseException {
+
+		if (expectedMethods.length == 0) {
+			throw new IllegalArgumentException("The expected methods must not be empty");
+		}
+
+		for (Method expectedMethod : expectedMethods) {
+			if (method == expectedMethod) {
+				return;
+			}
+		}
+		throw new ParseException("The HTTP request method must be one of " + Arrays.toString(expectedMethods));
 	}
 	
 	
