@@ -132,7 +132,7 @@ public final class SubordinateStatement extends EntityStatement {
          * @param jwt The subordinate statement as a signed JWT. Must not be
          *            {@code null}.
          *
-         * @return The suborindate statement.
+         * @return The subordinate statement.
          *
          * @throws ParseException If parsing failed.
          */
