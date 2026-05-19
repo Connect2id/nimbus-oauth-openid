@@ -19,12 +19,14 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.utils.RequestAuthenticationUtils;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -58,8 +60,7 @@ public class SubordinateStatementRequest extends FederationAPIRequest {
 	 *                 {@code null}.
          */
 	public SubordinateStatementRequest(final URI endpoint, final Subject subject) {
-		super(endpoint);
-		this.subject = Objects.requireNonNull(subject);
+		this(endpoint, null, subject);
 	}
 	
 	
@@ -71,7 +72,40 @@ public class SubordinateStatementRequest extends FederationAPIRequest {
 	 *                 {@code null}.
 	 */
 	public SubordinateStatementRequest(final URI endpoint, final EntityID subject) {
-		this(endpoint, new Subject(subject.getValue()));
+		this(endpoint, null, new Subject(subject.getValue()));
+	}
+
+
+	/**
+         * Creates a new subordinate statement request.
+         *
+         * @param endpoint      The fetch endpoint. Must not be {@code null}.
+	 * @param privateKeyJWT Optional {@code private_key_jwt}
+	 *                      authentication, {@code null} if none.
+         * @param subject       The subject entity identifier. Must not be
+	 *                      {@code null}.
+         */
+	public SubordinateStatementRequest(final URI endpoint,
+	                                   final PrivateKeyJWT privateKeyJWT,
+					   final Subject subject) {
+		super(endpoint, privateKeyJWT);
+		this.subject = Objects.requireNonNull(subject);
+	}
+
+
+	/**
+	 * Creates a new subordinate statement request.
+	 *
+	 * @param endpoint      The fetch endpoint. Must not be {@code null}.
+	 * @param privateKeyJWT Optional {@code private_key_jwt}
+	 *                      authentication, {@code null} if none.
+	 * @param subject       The subject entity identifier. Must not be
+	 *                      {@code null}.
+	 */
+	public SubordinateStatementRequest(final URI endpoint,
+					   final PrivateKeyJWT privateKeyJWT,
+					   final EntityID subject) {
+		this(endpoint, privateKeyJWT, new Subject(subject.getValue()));
 	}
 	
 	
@@ -99,35 +133,39 @@ public class SubordinateStatementRequest extends FederationAPIRequest {
 	public Map<String, List<String>> toParameters() {
 		
 		Map<String, List<String>> params = new HashMap<>();
+		if (getPrivateKeyJWT() != null) {
+			params.putAll(getPrivateKeyJWT().toParameters());
+		}
 		params.put("sub", Collections.singletonList(getSubject().getValue()));
 		return params;
 	}
 
 
-	@Override
-	protected boolean requiresPOST() {
-		return false;
-	}
-
-
 	/**
-	 * Parses a subordinate statement request from the specified query
-	 * string parameters.
+	 * Parses a subordinate statement request from the specified
+	 * parameters.
 	 *
-	 * @param params The query string parameters. Must not be {@code null}.
+	 * @param method The HTTP method. Must not be {@code null}.
+	 * @param params The parameters. Must not be {@code null}.
 	 *
 	 * @return The subordinate statement request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static SubordinateStatementRequest parse(final Map<String, List<String>> params)
+	public static SubordinateStatementRequest parse(final HTTPRequest.Method method,
+							final Map<String, List<String>> params)
 		throws ParseException {
-		
+
+		PrivateKeyJWT privateKeyJWT = null;
+		if (HTTPRequest.Method.POST.equals(method)) {
+			privateKeyJWT = RequestAuthenticationUtils.parsePrivateKeyJWT(params);
+		}
+
 		String subjectValue = MultivaluedMapUtils.getFirstValue(params, "sub");
 		if (StringUtils.isBlank(subjectValue)) {
 			throw new ParseException("Missing or invalid sub");
 		}
-		return new SubordinateStatementRequest(null, new Subject(subjectValue));
+		return new SubordinateStatementRequest(null, privateKeyJWT, new Subject(subjectValue));
 	}
 	
 	
@@ -143,11 +181,19 @@ public class SubordinateStatementRequest extends FederationAPIRequest {
 	 */
 	public static SubordinateStatementRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
-		httpRequest.ensureMethod(HTTPRequest.Method.GET);
-		SubordinateStatementRequest request = parse(httpRequest.getQueryStringParameters());
+
+		httpRequest.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+
+		SubordinateStatementRequest request;
+		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
+			request = parse(HTTPRequest.Method.GET, httpRequest.getQueryStringParameters());
+		} else {
+			request = parse(HTTPRequest.Method.POST, httpRequest.getBodyAsFormParameters());
+		}
+
 		return new SubordinateStatementRequest(
 			URIUtils.getBaseURI(httpRequest.getURI()),
+			request.getPrivateKeyJWT(),
                         request.getSubject());
 	}
 }

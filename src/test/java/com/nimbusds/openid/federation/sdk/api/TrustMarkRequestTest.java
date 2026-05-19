@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -17,8 +17,15 @@
 
 package com.nimbusds.openid.federation.sdk.api;
 
+import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
+import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
@@ -26,107 +33,154 @@ import org.junit.Test;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 
 
 public class TrustMarkRequestTest {
 
-        @Test
-        public void testConstructor() throws Exception {
-                URI endpoint = new URI("https://example.com/trust_mark");
-                TrustMarkType trustMarkType = new TrustMarkType("https://example.com/trustmark/001");
-                Subject subject = new Subject("https://entity.example.com");
+        private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("https://example.com/trustmark/001");
+        private static final EntityID AUTHORITY = new EntityID("https://ta.example.com");
+        private static final URI ENDPOINT = URI.create("https://ta.example.com/trust_mark");
+        private static final Subject SUBJECT = new Subject("https://rp.example.com");
+        private static final RSAKey CLIENT_JWK;
+        private static final PrivateKeyJWT PRIVATE_KEY_JWT;
 
-                TrustMarkRequest request = new TrustMarkRequest(endpoint, trustMarkType, subject);
+        static {
+                try {
+                        CLIENT_JWK = new RSAKeyGenerator(2048)
+                                .keyIDFromThumbprint(true)
+                                .generate();
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
 
-                assertEquals(endpoint, request.getEndpointURI());
-                assertEquals(trustMarkType, request.getTrustMarkType());
-                assertEquals(subject, request.getSubject());
-                assertEquals(subject.getValue(), request.getSubjectEntityID().getValue());
+                try {
+                        PRIVATE_KEY_JWT = new PrivateKeyJWT(
+                                new ClientID(SUBJECT),
+                                URI.create(AUTHORITY.getValue()),
+                                JWSAlgorithm.RS256,
+                                CLIENT_JWK.toPrivateKey(),
+                                CLIENT_JWK.getKeyID(),
+                                null);
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
         }
-
-        @Test
-        public void testConstructor_nullEndpoint() {
-                TrustMarkType trustMarkType = new TrustMarkType("https://example.com/trustmark/001");
-                Subject subject = new Subject("https://entity.example.com");
-                TrustMarkRequest request = new TrustMarkRequest(null, trustMarkType, subject);
-                assertNull(request.getEndpointURI());
-                assertEquals(trustMarkType, request.getTrustMarkType());
-                assertEquals(subject, request.getSubject());
-        }
-
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_nullTrustMarkType() throws Exception {
-                URI endpoint = new URI("https://example.com/trust_mark");
-                Subject subject = new Subject("https://entity.example.com");
-
-                new TrustMarkRequest(endpoint, null, subject);
-        }
-
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_nullSubject() throws Exception {
-                URI endpoint = new URI("https://example.com/trust_mark");
-                TrustMarkType trustMarkType = new TrustMarkType("https://example.com/trustmark/001");
-
-                new TrustMarkRequest(endpoint, trustMarkType, null);
-        }
+        
 
         @Test
-        public void testGetSubjectEntityID() throws Exception {
-                URI endpoint = new URI("https://example.com/trust_mark");
-                TrustMarkType trustMarkType = new TrustMarkType("https://example.com/trustmark/001");
-                Subject subject = new Subject("https://entity.example.com");
+        public void testLifeCycle() throws Exception {
 
-                TrustMarkRequest request = new TrustMarkRequest(endpoint, trustMarkType, subject);
+                TrustMarkRequest request = new TrustMarkRequest(ENDPOINT, TRUST_MARK_TYPE, SUBJECT);
+                assertEquals(ENDPOINT, request.getEndpointURI());
+                assertNull(request.getPrivateKeyJWT());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
 
-                EntityID entityID = request.getSubjectEntityID();
-                assertNotNull(entityID);
-                assertEquals("https://entity.example.com", entityID.getValue());
-        }
-
-        @Test
-        public void testToParameters() throws Exception {
-                URI endpoint = new URI("https://example.com/trust_mark");
-                TrustMarkType trustMarkType = new TrustMarkType("https://example.com/trustmark/001");
-                Subject subject = new Subject("https://entity.example.com");
-
-                TrustMarkRequest request = new TrustMarkRequest(endpoint, trustMarkType, subject);
+                assertFalse(request.requiresPOST());
 
                 Map<String, List<String>> params = request.toParameters();
 
-                assertNotNull(params);
+                assertEquals(Collections.singletonList(TRUST_MARK_TYPE.getValue()), params.get("trust_mark_type"));
+                assertEquals(Collections.singletonList("https://rp.example.com"), params.get("sub"));
                 assertEquals(2, params.size());
-                assertTrue(params.containsKey("trust_mark_type"));
-                assertTrue(params.containsKey("sub"));
-                assertEquals("https://example.com/trustmark/001", params.get("trust_mark_type").get(0));
-                assertEquals("https://entity.example.com", params.get("sub").get(0));
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertNull(httpRequest.getEntityContentType());
+                assertEquals(params, httpRequest.getQueryStringParameters());
+
+                request = TrustMarkRequest.parse(httpRequest);
+                assertEquals(ENDPOINT, request.getEndpointURI());
+                assertNull(request.getPrivateKeyJWT());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
+
+                request = TrustMarkRequest.parse(HTTPRequest.Method.GET, params);
+                assertNull(request.getEndpointURI());
+                assertNull(request.getPrivateKeyJWT());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
         }
 
-        @Test
-        public void testRequiresPOST() throws Exception {
-                URI endpoint = new URI("https://example.com/trust_mark");
-                TrustMarkType trustMarkType = new TrustMarkType("https://example.com/trustmark/001");
-                Subject subject = new Subject("https://entity.example.com");
 
-                TrustMarkRequest request = new TrustMarkRequest(endpoint, trustMarkType, subject);
+        @Test
+        public void testLifeCycle_withPrivateKeyJWT() throws Exception {
+
+                TrustMarkRequest request = new TrustMarkRequest(ENDPOINT, PRIVATE_KEY_JWT, TRUST_MARK_TYPE, SUBJECT);
+                assertEquals(ENDPOINT, request.getEndpointURI());
+                assertEquals(PRIVATE_KEY_JWT, request.getPrivateKeyJWT());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
 
                 assertTrue(request.requiresPOST());
+
+                Map<String, List<String>> params = request.toParameters();
+
+                assertEquals(Collections.singletonList(PrivateKeyJWT.CLIENT_ASSERTION_TYPE), params.get("client_assertion_type"));
+                assertEquals(Collections.singletonList(PRIVATE_KEY_JWT.getClientAssertion().serialize()), params.get("client_assertion"));
+                assertEquals(Collections.singletonList(TRUST_MARK_TYPE.getValue()), params.get("trust_mark_type"));
+                assertEquals(Collections.singletonList("https://rp.example.com"), params.get("sub"));
+                assertEquals(4, params.size());
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
+                assertTrue(httpRequest.getQueryStringParameters().isEmpty());
+                assertEquals(params, httpRequest.getBodyAsFormParameters());
+
+                request = TrustMarkRequest.parse(httpRequest);
+                assertEquals(ENDPOINT, request.getEndpointURI());
+                assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), request.getPrivateKeyJWT().getClientAssertion().serialize());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
+
+                // POST
+                request = TrustMarkRequest.parse(HTTPRequest.Method.POST, params);
+                assertNull(request.getEndpointURI());
+                assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), request.getPrivateKeyJWT().getClientAssertion().serialize());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
+
+                // With GET private_key_jwt is ignored
+                request = TrustMarkRequest.parse(HTTPRequest.Method.GET, params);
+                assertNull(request.getEndpointURI());
+                assertNull(request.getPrivateKeyJWT());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
         }
 
+
         @Test
-        public void testParse_fromParameters() throws Exception {
-                Map<String, List<String>> params = new HashMap<>();
-                params.put("trust_mark_type", Collections.singletonList("https://example.com/trustmark/001"));
-                params.put("sub", Collections.singletonList("https://entity.example.com"));
-
-                TrustMarkRequest request = TrustMarkRequest.parse(params);
-
-                assertNotNull(request);
+        public void testConstructor_nullEndpoint() {
+                TrustMarkRequest request = new TrustMarkRequest(null, TRUST_MARK_TYPE, SUBJECT);
                 assertNull(request.getEndpointURI());
-                assertEquals("https://example.com/trustmark/001", request.getTrustMarkType().getValue());
-                assertEquals("https://entity.example.com", request.getSubject().getValue());
+                assertNull(request.getPrivateKeyJWT());
+                assertEquals(TRUST_MARK_TYPE, request.getTrustMarkType());
+                assertEquals(SUBJECT, request.getSubject());
+                assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
+        }
+
+        @Test(expected = NullPointerException.class)
+        public void testConstructor_nullTrustMarkType() {
+                new TrustMarkRequest(ENDPOINT, null, SUBJECT);
+        }
+
+        @Test(expected = NullPointerException.class)
+        public void testConstructor_nullSubject() {
+                new TrustMarkRequest(ENDPOINT, TRUST_MARK_TYPE, null);
         }
 
         @Test
@@ -135,7 +189,7 @@ public class TrustMarkRequestTest {
                 params.put("sub", Collections.singletonList("https://entity.example.com"));
 
                 try {
-                        TrustMarkRequest.parse(params);
+                        TrustMarkRequest.parse(HTTPRequest.Method.GET, params);
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid trust_mark_type", e.getMessage());
@@ -149,7 +203,7 @@ public class TrustMarkRequestTest {
                 params.put("sub", Collections.singletonList("https://entity.example.com"));
 
                 try {
-                        TrustMarkRequest.parse(params);
+                        TrustMarkRequest.parse(HTTPRequest.Method.GET, params);
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid trust_mark_type", e.getMessage());
@@ -162,7 +216,7 @@ public class TrustMarkRequestTest {
                 params.put("trust_mark_type", Collections.singletonList("https://example.com/trustmark/001"));
 
                 try {
-                        TrustMarkRequest.parse(params);
+                        TrustMarkRequest.parse(HTTPRequest.Method.GET, params);
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid sub", e.getMessage());
@@ -176,7 +230,7 @@ public class TrustMarkRequestTest {
                 params.put("sub", Collections.singletonList(""));
 
                 try {
-                        TrustMarkRequest.parse(params);
+                        TrustMarkRequest.parse(HTTPRequest.Method.GET, params);
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid sub", e.getMessage());
@@ -184,29 +238,15 @@ public class TrustMarkRequestTest {
         }
 
         @Test
-        public void testParse_fromHTTPRequest() throws Exception {
-                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET,
-                        new URI("https://example.com/trust_mark?trust_mark_type=https://example.com/trustmark/001&sub=https://entity.example.com"));
-
-                TrustMarkRequest request = TrustMarkRequest.parse(httpRequest);
-
-                assertNotNull(request);
-                assertEquals(new URI("https://example.com/trust_mark?trust_mark_type=https://example.com/trustmark/001&sub=https://entity.example.com"),
-                        request.getEndpointURI());
-                assertEquals("https://example.com/trustmark/001", request.getTrustMarkType().getValue());
-                assertEquals("https://entity.example.com", request.getSubject().getValue());
-        }
-
-        @Test
         public void testParse_fromHTTPRequest_invalidMethod() throws URISyntaxException {
-                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST,
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT,
                         new URI("https://example.com/trust_mark?trust_mark_type=https://example.com/trustmark/001&sub=https://entity.example.com"));
 
                 try {
                         TrustMarkRequest.parse(httpRequest);
                         fail();
                 } catch (ParseException e) {
-                        assertEquals("The HTTP request method must be GET", e.getMessage());
+                        assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
                 }
         }
 }

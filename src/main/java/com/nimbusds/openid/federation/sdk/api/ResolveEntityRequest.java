@@ -19,6 +19,7 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
@@ -26,6 +27,7 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
+import com.nimbusds.openid.federation.sdk.utils.RequestAuthenticationUtils;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -77,7 +79,28 @@ public class ResolveEntityRequest extends FederationAPIRequest {
 	                            final EntityID trustAnchor,
 	                            final EntityType entityType) {
 		
-		super(endpoint);
+		this(endpoint, null, subject, trustAnchor, entityType);
+	}
+
+
+	/**
+	 * Creates a new resolve entity request.
+	 *
+	 * @param endpoint      The resolve endpoint. Must not be {@code null}.
+	 * @param privateKeyJWT Optional {@code private_key_jwt}
+	 *                      authentication, {@code null} if none.
+	 * @param subject       The subject. Must not be {@code null}.
+	 * @param trustAnchor   The trust anchor. Must not be {@code null}.
+	 * @param entityType    The specific entity type to resolve,
+	 *                      {@code null} if not specified.
+	 */
+	public ResolveEntityRequest(final URI endpoint,
+	                            final PrivateKeyJWT privateKeyJWT,
+	                            final Subject subject,
+	                            final EntityID trustAnchor,
+	                            final EntityType entityType) {
+
+		super(endpoint, privateKeyJWT);
 		this.subject = Objects.requireNonNull(subject);
 		this.trustAnchor = Objects.requireNonNull(trustAnchor);
 		this.entityType = entityType;
@@ -127,6 +150,9 @@ public class ResolveEntityRequest extends FederationAPIRequest {
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new LinkedHashMap<>();
+		if (getPrivateKeyJWT() != null) {
+			params.putAll(getPrivateKeyJWT().toParameters());
+		}
 		params.put("sub", Collections.singletonList(getSubject().getValue()));
 		params.put("trust_anchor", Collections.singletonList(getTrustAnchor().getValue()));
 		if (getEntityType() != null) {
@@ -136,24 +162,24 @@ public class ResolveEntityRequest extends FederationAPIRequest {
 	}
 
 
-	@Override
-	protected boolean requiresPOST() {
-		return false;
-	}
-
-
 	/**
-	 * Parses a resolve entity request from the specified query string
-	 * parameters.
+	 * Parses a resolve entity request from the specified parameters.
 	 *
-	 * @param params The query string parameters. Must not be {@code null}.
+	 * @param method The HTTP method. Must not be {@code null}.
+	 * @param params The parameters. Must not be {@code null}.
 	 *
 	 * @return The resolve entity request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static ResolveEntityRequest parse(final Map<String, List<String>> params)
+	public static ResolveEntityRequest parse(final HTTPRequest.Method method,
+						 final Map<String, List<String>> params)
 		throws ParseException {
+
+		PrivateKeyJWT privateKeyJWT = null;
+		if (HTTPRequest.Method.POST.equals(method)) {
+			privateKeyJWT = RequestAuthenticationUtils.parsePrivateKeyJWT(params);
+		}
 		
 		String value = MultivaluedMapUtils.getFirstValue(params, "sub");
 		if (StringUtils.isBlank(value)) {
@@ -173,7 +199,7 @@ public class ResolveEntityRequest extends FederationAPIRequest {
 			entityType = new EntityType(value);
 		}
 		
-		return new ResolveEntityRequest(null, subject, anchor, entityType);
+		return new ResolveEntityRequest(null, privateKeyJWT, subject, anchor, entityType);
 	}
 	
 	
@@ -189,12 +215,18 @@ public class ResolveEntityRequest extends FederationAPIRequest {
 	public static ResolveEntityRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
 		
-		httpRequest.ensureMethod(HTTPRequest.Method.GET);
-		
-		ResolveEntityRequest request = ResolveEntityRequest.parse(httpRequest.getQueryStringParameters());
-		
+		httpRequest.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+
+		ResolveEntityRequest request;
+		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
+			request = parse(HTTPRequest.Method.GET, httpRequest.getQueryStringParameters());
+		} else {
+			request = parse(HTTPRequest.Method.POST, httpRequest.getBodyAsFormParameters());
+		}
+
 		return new ResolveEntityRequest(
 			URIUtils.getBaseURI(httpRequest.getURI()),
+			request.getPrivateKeyJWT(),
 			request.getSubject(),
 			request.getTrustAnchor(),
 			request.getEntityType());

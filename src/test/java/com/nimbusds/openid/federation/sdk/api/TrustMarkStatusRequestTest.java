@@ -108,10 +108,10 @@ public class TrustMarkStatusRequestTest {
         @Test
         public void testParse_notPOST() {
 		try {
-			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT));
+			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The HTTP request method must be POST", e.getMessage());
+			assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
 		}
 	}
 

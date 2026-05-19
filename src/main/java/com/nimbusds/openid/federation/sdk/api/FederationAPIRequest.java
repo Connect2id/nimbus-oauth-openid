@@ -20,6 +20,7 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.AbstractRequest;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 
@@ -38,6 +39,12 @@ import java.util.Map;
  * </ul>
  */
 public abstract class FederationAPIRequest extends AbstractRequest {
+
+
+	/**
+	 * Optional {@code private_key_jwt} for authentication.
+	 */
+	protected final PrivateKeyJWT privateKeyJWT;
 	
 	
 	/**
@@ -47,7 +54,33 @@ public abstract class FederationAPIRequest extends AbstractRequest {
 	 *                 {@code null}.
 	 */
 	public FederationAPIRequest(final URI endpoint) {
+		this(endpoint, null);
+	}
+
+
+	/**
+	 * Creates a new federation API request.
+	 *
+	 * @param endpoint      The federation API endpoint. Must not be
+	 *                      {@code null}.
+	 * @param privateKeyJWT Optional {@code private_key_jwt}
+	 *                      authentication, {@code null} if none.
+	 */
+	public FederationAPIRequest(final URI endpoint,
+				    final PrivateKeyJWT privateKeyJWT) {
 		super(endpoint);
+		this.privateKeyJWT = privateKeyJWT;
+	}
+
+
+	/**
+	 * Returns the {@code private_key_jwt} authentication.
+	 *
+	 * @return The {@code private_key_jwt} authentication, {@code null} if
+	 *         none.
+	 */
+	public PrivateKeyJWT getPrivateKeyJWT() {
+		return privateKeyJWT;
 	}
 	
 	
@@ -65,7 +98,9 @@ public abstract class FederationAPIRequest extends AbstractRequest {
 	 * @return {@code true} if HTTP POST is required, {@code false} implies
 	 *         the default HTTP GET.
 	 */
-	protected abstract boolean requiresPOST();
+	public boolean requiresPOST() {
+		return getPrivateKeyJWT() != null;
+	}
 	
 	
 	@Override
@@ -74,6 +109,9 @@ public abstract class FederationAPIRequest extends AbstractRequest {
 		if (requiresPOST()) {
 			HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 			httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+			if (getPrivateKeyJWT() != null) {
+				privateKeyJWT.applyTo(httpRequest);
+			}
 			httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
 			return httpRequest;
 		}

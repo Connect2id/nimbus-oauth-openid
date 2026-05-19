@@ -18,70 +18,160 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URL;
-import java.util.List;
-import java.util.Map;
-
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
+import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import org.junit.Test;
 
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+
 import static org.junit.Assert.*;
 
 
 public class ResolveEntityRequestTest {
 
+	private static final EntityID ANCHOR = new EntityID("https://swamid.se");
+	private static final EntityID AUTHORITY = new EntityID("https://openid.sunet.se");
+	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/resolve");
+	private static final Subject SUBJECT = new Subject("https://idp.umu.se/openid");
+	private static final RSAKey CLIENT_JWK;
+	private static final PrivateKeyJWT PRIVATE_KEY_JWT;
+
+	static {
+		try {
+			CLIENT_JWK = new RSAKeyGenerator(2048)
+				.keyIDFromThumbprint(true)
+				.generate();
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+
+		try {
+			PRIVATE_KEY_JWT = new PrivateKeyJWT(
+				new ClientID(SUBJECT),
+				URI.create(AUTHORITY.getValue()),
+				JWSAlgorithm.RS256,
+				CLIENT_JWK.toPrivateKey(),
+				CLIENT_JWK.getKeyID(),
+				null);
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
 
         @Test
         public void testLifeCycle() throws Exception {
 		
-		URI endpoint = URI.create("https://openid.sunet.se/resolve");
-		Subject subject = new Subject("https://idp.umu.se/openid");
-		EntityID anchor = new EntityID("https://swamid.se");
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		
 		ResolveEntityRequest request = new ResolveEntityRequest(
-			endpoint,
-			subject,
-			anchor,
+			ENDPOINT,
+			SUBJECT,
+			ANCHOR,
 			entityType
 		);
 		
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(subject, request.getSubject());
-		assertEquals(new EntityID(subject), request.getSubjectEntityID());
-		assertEquals(anchor, request.getTrustAnchor());
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
 		assertEquals(entityType, request.getEntityType());
 		
 		Map<String, List<String>> params = request.toParameters();
-		assertEquals(subject.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
-		assertEquals(anchor.getValue(), MultivaluedMapUtils.getFirstValue(params, "trust_anchor"));
+		assertEquals(SUBJECT.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
+		assertEquals(ANCHOR.getValue(), MultivaluedMapUtils.getFirstValue(params, "trust_anchor"));
 		assertEquals(entityType.getValue(), MultivaluedMapUtils.getFirstValue(params, "entity_type"));
 		assertEquals(3, params.size());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertTrue(httpRequest.getURL().toString().startsWith(endpoint.toURL().toString()));
+		assertTrue(httpRequest.getURL().toString().startsWith(ENDPOINT.toURL().toString()));
 		assertEquals(params, httpRequest.getQueryStringParameters());
 		
 		request = ResolveEntityRequest.parse(httpRequest);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(subject, request.getSubject());
-		assertEquals(new EntityID(subject), request.getSubjectEntityID());
-		assertEquals(anchor, request.getTrustAnchor());
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
 		assertEquals(entityType, request.getEntityType());
 		
-		request = ResolveEntityRequest.parse(params);
+		request = ResolveEntityRequest.parse(HTTPRequest.Method.GET, params);
 		assertNull(request.getEndpointURI());
-		assertEquals(subject, request.getSubject());
-		assertEquals(new EntityID(subject), request.getSubjectEntityID());
-		assertEquals(anchor, request.getTrustAnchor());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
+		assertEquals(entityType, request.getEntityType());
+	}
+
+
+        @Test
+        public void testLifeCycle_withPrivateKeyJWT() throws Exception {
+
+		EntityType entityType = EntityType.OPENID_PROVIDER;
+
+		ResolveEntityRequest request = new ResolveEntityRequest(
+			ENDPOINT,
+			PRIVATE_KEY_JWT,
+			SUBJECT,
+			ANCHOR,
+			entityType
+		);
+
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
+		assertEquals(entityType, request.getEntityType());
+
+		Map<String, List<String>> params = request.toParameters();
+		assertEquals(PrivateKeyJWT.CLIENT_ASSERTION_TYPE, MultivaluedMapUtils.getFirstValue(params, "client_assertion_type"));
+		assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), MultivaluedMapUtils.getFirstValue(params, "client_assertion"));
+		assertEquals(SUBJECT.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
+		assertEquals(ANCHOR.getValue(), MultivaluedMapUtils.getFirstValue(params, "trust_anchor"));
+		assertEquals(entityType.getValue(), MultivaluedMapUtils.getFirstValue(params, "entity_type"));
+		assertEquals(5, params.size());
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertTrue(httpRequest.getURL().toString().startsWith(ENDPOINT.toURL().toString()));
+		assertTrue(httpRequest.getQueryStringParameters().isEmpty());
+		assertEquals(params, httpRequest.getBodyAsFormParameters());
+
+		request = ResolveEntityRequest.parse(httpRequest);
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), request.getPrivateKeyJWT().getClientAssertion().serialize());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
+		assertEquals(entityType, request.getEntityType());
+
+		request = ResolveEntityRequest.parse(HTTPRequest.Method.POST, params);
+		assertNull(request.getEndpointURI());
+		assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), request.getPrivateKeyJWT().getClientAssertion().serialize());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
+		assertEquals(entityType, request.getEntityType());
+
+		// With GET private_key_jwt is ignored
+		request = ResolveEntityRequest.parse(HTTPRequest.Method.GET, params);
+		assertNull(request.getEndpointURI());
+		assertNull(request.getPrivateKeyJWT());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
 		assertEquals(entityType, request.getEntityType());
 	}
 
@@ -89,66 +179,62 @@ public class ResolveEntityRequestTest {
         @Test
         public void testLifeCycle_entityTypeNotSpecified() throws Exception {
 		
-		URI endpoint = URI.create("https://openid.sunet.se/resolve");
-		Subject subject = new Subject("https://idp.umu.se/openid");
-		EntityID anchor = new EntityID("https://swamid.se");
-		
 		ResolveEntityRequest request = new ResolveEntityRequest(
-			endpoint,
-			subject,
-			anchor,
+			ENDPOINT,
+			SUBJECT,
+			ANCHOR,
 			null
 		);
 		
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(subject, request.getSubject());
-		assertEquals(new EntityID(subject), request.getSubjectEntityID());
-		assertEquals(anchor, request.getTrustAnchor());
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
 		assertNull(request.getEntityType());
 		
 		Map<String, List<String>> params = request.toParameters();
-		assertEquals(subject.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
-		assertEquals(anchor.getValue(), MultivaluedMapUtils.getFirstValue(params, "trust_anchor"));
+		assertEquals(SUBJECT.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
+		assertEquals(ANCHOR.getValue(), MultivaluedMapUtils.getFirstValue(params, "trust_anchor"));
 		assertEquals(2, params.size());
 		
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertTrue(httpRequest.getURL().toString().startsWith(endpoint.toURL().toString()));
+		assertTrue(httpRequest.getURL().toString().startsWith(ENDPOINT.toURL().toString()));
 		assertEquals(params, httpRequest.getQueryStringParameters());
 		
 		request = ResolveEntityRequest.parse(httpRequest);
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(subject, request.getSubject());
-		assertEquals(new EntityID(subject), request.getSubjectEntityID());
-		assertEquals(anchor, request.getTrustAnchor());
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
 		assertNull(request.getEntityType());
 		
-		request = ResolveEntityRequest.parse(params);
+		request = ResolveEntityRequest.parse(HTTPRequest.Method.GET, params);
 		assertNull(request.getEndpointURI());
-		assertEquals(subject, request.getSubject());
-		assertEquals(new EntityID(subject), request.getSubjectEntityID());
-		assertEquals(anchor, request.getTrustAnchor());
+		assertEquals(SUBJECT, request.getSubject());
+		assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
+		assertEquals(ANCHOR, request.getTrustAnchor());
 		assertNull(request.getEntityType());
 	}
 
 
         @Test
-        public void testParse_notGET() throws MalformedURLException {
+        public void testParse_notGET_notPOST() {
 		
 		try {
-			ResolveEntityRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/resolve")));
+			ResolveEntityRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The HTTP request method must be GET", e.getMessage());
+			assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testParse_missingSubject() throws Exception {
+        public void testParse_missingSubject() {
 		
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://openid.sunet.se/resolve"));
-		httpRequest.appendQueryString("anchor=https%3A%2F%2Fswamid.se&type=openid_provider");
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
+		httpRequest.appendQueryString("ANCHOR=https%3A%2F%2Fswamid.se&type=openid_provider");
 		
 		try {
 			ResolveEntityRequest.parse(httpRequest);
@@ -160,9 +246,9 @@ public class ResolveEntityRequestTest {
 
 
         @Test
-        public void testParse_missingAnchor() throws Exception {
+        public void testParse_missingAnchor() {
 		
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://openid.sunet.se/federation_api_endpoint"));
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("sub=https%3A%2F%2Fidp.umu.se%2Fopenid&type=openid_provider");
 		
 		try {

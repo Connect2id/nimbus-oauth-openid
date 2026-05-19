@@ -19,12 +19,15 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
+import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
+import com.nimbusds.openid.federation.sdk.utils.RequestAuthenticationUtils;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -68,7 +71,26 @@ public class TrustMarkRequest extends FederationAPIRequest {
 				final TrustMarkType trustMarkType,
 				final Subject sub) {
 
-		super(endpoint);
+		this(endpoint, null, trustMarkType, sub);
+	}
+
+
+	/**
+	 * Creates a new trust mark request.
+	 *
+	 * @param endpoint      The trust mark endpoint. Must not be
+	 *                      {@code null}.
+	 * @param privateKeyJWT Optional {@code private_key_jwt}
+	 *                      authentication, {@code null} if none.
+	 * @param trustMarkType The trust mark type. Must not be {@code null}.
+	 * @param sub           The trust mark subject. Must not be {@code null}.
+	 */
+	public TrustMarkRequest(final URI endpoint,
+	                        final PrivateKeyJWT privateKeyJWT,
+				final TrustMarkType trustMarkType,
+				final Subject sub) {
+
+		super(endpoint, privateKeyJWT);
 		this.trustMarkType = Objects.requireNonNull(trustMarkType);
 		this.subject = Objects.requireNonNull(sub);
 	}
@@ -107,29 +129,33 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new LinkedHashMap<>();
+		if (getPrivateKeyJWT() != null) {
+			params.putAll(getPrivateKeyJWT().toParameters());
+		}
 		params.put("trust_mark_type", Collections.singletonList(getTrustMarkType().getValue()));
 		params.put("sub", Collections.singletonList(getSubject().getValue()));
 		return params;
-	}
-
-
-	@Override
-	protected boolean requiresPOST() {
-		return true;
 	}
 	
 	
 	/**
 	 * Parses a trust mark request from the specified request parameters.
 	 *
+	 * @param method The HTTP request method. Must not be {@code null}.
 	 * @param params The request parameters. Must not be {@code null}.
 	 *
 	 * @return The trust mark request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static TrustMarkRequest parse(final Map<String, List<String>> params)
+	public static TrustMarkRequest parse(final HTTPRequest.Method method,
+					     final Map<String, List<String>> params)
 		throws ParseException {
+
+		PrivateKeyJWT privateKeyJWT = null;
+		if (HTTPRequest.Method.POST.equals(method)) {
+			privateKeyJWT = RequestAuthenticationUtils.parsePrivateKeyJWT(params);
+		}
 
 		String value = MultivaluedMapUtils.getFirstValue(params, "trust_mark_type");
 		if (StringUtils.isBlank(value)) {
@@ -144,7 +170,7 @@ public class TrustMarkRequest extends FederationAPIRequest {
 		Subject subject = new Subject(value);
 
 		try {
-			return new TrustMarkRequest(null, trustMarkID, subject);
+			return new TrustMarkRequest(null, privateKeyJWT, trustMarkID, subject);
 		} catch (NullPointerException e) {
 			throw new ParseException("Invalid request");
 		}
@@ -163,8 +189,17 @@ public class TrustMarkRequest extends FederationAPIRequest {
 	public static TrustMarkRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
 		
-		httpRequest.ensureMethod(HTTPRequest.Method.GET);
-		TrustMarkRequest request = TrustMarkRequest.parse(httpRequest.getQueryStringParameters());
-		return new TrustMarkRequest(httpRequest.getURI(), request.getTrustMarkType(), request.getSubject());
+		httpRequest.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+		TrustMarkRequest request;
+		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
+			request = parse(HTTPRequest.Method.GET, httpRequest.getQueryStringParameters());
+		} else {
+			request = parse(HTTPRequest.Method.POST, httpRequest.getBodyAsFormParameters());
+		}
+		return new TrustMarkRequest(
+			URIUtils.getBaseURI(httpRequest.getURI()),
+			request.getPrivateKeyJWT(),
+			request.getTrustMarkType(),
+			request.getSubject());
 	}
 }

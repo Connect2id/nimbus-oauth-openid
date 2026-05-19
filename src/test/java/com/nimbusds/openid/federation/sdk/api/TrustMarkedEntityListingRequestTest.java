@@ -134,7 +134,7 @@ public class TrustMarkedEntityListingRequestTest {
 			TrustMarkedEntityListingRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The HTTP request method must be GET", e.getMessage());
+			assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
 		}
 	}
 

@@ -18,12 +18,14 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
+import com.nimbusds.oauth2.sdk.util.URIUtils;
+import com.nimbusds.openid.federation.sdk.utils.RequestAuthenticationUtils;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -61,6 +63,23 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		super(endpoint);
 		this.trustMarkJWT = Objects.requireNonNull(trustMarkJWT);
 	}
+
+
+	/**
+	 * Creates a new trust mark status request.
+	 *
+	 * @param endpoint      The trust mark status endpoint. Must not be
+	 *                      {@code null}.
+	 * @param privateKeyJWT Optional {@code private_key_jwt}
+	 *                      authentication, {@code null} if none.
+	 * @param trustMarkJWT  The trust mark JWT. Must not be {@code null}.
+	 */
+	public TrustMarkStatusRequest(final URI endpoint,
+				      final PrivateKeyJWT privateKeyJWT,
+				      final SignedJWT trustMarkJWT) {
+		super(endpoint, privateKeyJWT);
+		this.trustMarkJWT = Objects.requireNonNull(trustMarkJWT);
+	}
 	
 	
 	/**
@@ -71,21 +90,24 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public SignedJWT getTrustMarkJWT() {
 		return trustMarkJWT;
 	}
-	
-	
+
+
 	@Override
-	public Map<String, List<String>> toParameters() {
-		Map<String, List<String>> params = new LinkedHashMap<>();
-		if (getTrustMarkJWT() != null) {
-			params.put("trust_mark", Collections.singletonList(getTrustMarkJWT().serialize()));
-		}
-		return params;
+	public boolean requiresPOST() {
+		return true;
 	}
 
 
 	@Override
-	protected boolean requiresPOST() {
-		return true;
+	public Map<String, List<String>> toParameters() {
+		Map<String, List<String>> params = new LinkedHashMap<>();
+		if (getPrivateKeyJWT() != null) {
+			params.putAll(getPrivateKeyJWT().toParameters());
+		}
+		if (getTrustMarkJWT() != null) {
+			params.put("trust_mark", Collections.singletonList(getTrustMarkJWT().serialize()));
+		}
+		return params;
 	}
 	
 	
@@ -93,14 +115,21 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 * Parses a trust mark status request from the specified request
 	 * parameters.
 	 *
+	 * @param method The HTTP request method. Must not be {@code null}.
 	 * @param params The request parameters. Must not be {@code null}.
 	 *
 	 * @return The trust mark status request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static TrustMarkStatusRequest parse(final Map<String, List<String>> params)
+	public static TrustMarkStatusRequest parse(final HTTPRequest.Method method,
+						   final Map<String, List<String>> params)
 		throws ParseException {
+
+		PrivateKeyJWT privateKeyJWT = null;
+		if (HTTPRequest.Method.POST.equals(method)) {
+			privateKeyJWT = RequestAuthenticationUtils.parsePrivateKeyJWT(params);
+		}
 		
 		String jwtString = MultivaluedMapUtils.getFirstValue(params, "trust_mark");
 		if (StringUtils.isBlank(jwtString)) {
@@ -108,7 +137,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		}
 
 		try {
-			return new TrustMarkStatusRequest(null, SignedJWT.parse(jwtString));
+			return new TrustMarkStatusRequest(null, privateKeyJWT, SignedJWT.parse(jwtString));
 		} catch (java.text.ParseException e) {
 			throw new ParseException("Invalid trust mark: " + e.getMessage(), e);
 		}
@@ -126,10 +155,17 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 */
 	public static TrustMarkStatusRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
-		httpRequest.ensureMethod(HTTPRequest.Method.POST);
-		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
-		TrustMarkStatusRequest request = TrustMarkStatusRequest.parse(httpRequest.getBodyAsFormParameters());
-		return new TrustMarkStatusRequest(httpRequest.getURI(), request.getTrustMarkJWT());
+
+		httpRequest.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+		TrustMarkStatusRequest request;
+		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
+			request = parse(HTTPRequest.Method.GET, httpRequest.getQueryStringParameters());
+		} else {
+			request = parse(HTTPRequest.Method.POST, httpRequest.getBodyAsFormParameters());
+		}
+		return new TrustMarkStatusRequest(
+			URIUtils.getBaseURI(httpRequest.getURI()),
+			request.getPrivateKeyJWT(),
+			request.getTrustMarkJWT());
 	}
 }

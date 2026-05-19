@@ -19,6 +19,7 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
@@ -27,6 +28,7 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
+import com.nimbusds.openid.federation.sdk.utils.RequestAuthenticationUtils;
 import net.jcip.annotations.Immutable;
 
 import java.net.URI;
@@ -44,8 +46,8 @@ import java.util.*;
  */
 @Immutable
 public class SubordinateListingRequest extends FederationAPIRequest {
-	
-	
+
+
 	/**
 	 * Optional filter of the entity types.
 	 */
@@ -68,8 +70,8 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	 * {@code true} to include only intermediate entities.
 	 */
 	private final boolean intermediate;
-	
-	
+
+
 	/**
 	 * Creates a new subordinate listing request.
 	 *
@@ -79,8 +81,8 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	public SubordinateListingRequest(final URI endpoint) {
 		this(endpoint, null, false, null, false);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new subordinate listing request.
 	 *
@@ -100,16 +102,42 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 					 final boolean trustMarked,
 					 final TrustMarkType trustMarkType,
 					 final boolean intermediate) {
-		super(endpoint);
+		this(endpoint, null, entityTypes, trustMarked, trustMarkType, intermediate);
+	}
+
+
+	/**
+	 * Creates a new subordinate listing request.
+	 *
+	 * @param endpoint      The subordinate list endpoint. Must not be
+	 *                      {@code null}.
+	 * @param privateKeyJWT Optional {@code private_key_jwt}
+	 *                      authentication, {@code null} if none.
+	 * @param entityTypes   The entity types to include in the listing,
+	 *                      empty set or {@code null} for any.
+	 * @param trustMarked   {@code true} to include only entities with
+	 *                      valid trust marks.
+	 * @param trustMarkType Optional trust mark type to filter the
+	 *                      entities, {@code null} if none.
+	 * @param intermediate  {@code true} to include only intermediate
+	 *                      entities.
+	 */
+	public SubordinateListingRequest(final URI endpoint,
+	                                 final PrivateKeyJWT privateKeyJWT,
+					 final Set<EntityType> entityTypes,
+					 final boolean trustMarked,
+					 final TrustMarkType trustMarkType,
+					 final boolean intermediate) {
+		super(endpoint, privateKeyJWT);
 		this.entityTypes = entityTypes != null ?
 			Collections.unmodifiableSet(entityTypes) :
-			Collections.<EntityType>emptySet();
+			Collections.emptySet();
 		this.trustMarked = trustMarked;
 		this.trustMarkType = trustMarkType;
 		this.intermediate = intermediate;
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity types to include in the listing.
 	 *
@@ -155,6 +183,9 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new HashMap<>();
+		if (getPrivateKeyJWT() != null) {
+			params.putAll(getPrivateKeyJWT().toParameters());
+		}
 		if (CollectionUtils.isNotEmpty(getEntityTypes())) {
 			params.put("entity_type", Identifier.toStringList(getEntityTypes()));
 		}
@@ -171,28 +202,26 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 	}
 
 
-	@Override
-	protected boolean requiresPOST() {
-		return false;
-	}
-
-
 	/**
-	 * Parses an entity listing request from the specified HTTP request.
+	 * Parses a subordinate listing request from the specified parameters.
 	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
+	 * @param method The HTTP method. Must not be {@code null}.
+	 * @param params The parameters. Must not be {@code null}.
 	 *
-	 * @return The entity listing request.
+	 * @return The subordinate listing request.
 	 *
 	 * @throws ParseException If parsing failed.
 	 */
-	public static SubordinateListingRequest parse(final HTTPRequest httpRequest)
+	public static SubordinateListingRequest parse(final HTTPRequest.Method method,
+						      final Map<String, List<String>> params)
 		throws ParseException {
-		
-		httpRequest.ensureMethod(HTTPRequest.Method.GET);
-		
+
+		PrivateKeyJWT privateKeyJWT = null;
+		if (HTTPRequest.Method.POST.equals(method)) {
+			privateKeyJWT = RequestAuthenticationUtils.parsePrivateKeyJWT(params);
+		}
+
 		Set<EntityType> entityTypes = null;
-		Map<String, List<String>> params = httpRequest.getQueryStringParameters();
 		List<String> values = params.get("entity_type");
 		if (CollectionUtils.isNotEmpty(values)) {
 			entityTypes = new HashSet<>();
@@ -210,10 +239,42 @@ public class SubordinateListingRequest extends FederationAPIRequest {
 		boolean intermediate = "true".equals(MultivaluedMapUtils.getFirstValue(params, "intermediate"));
 
 		return new SubordinateListingRequest(
-			URIUtils.getBaseURI(httpRequest.getURI()),
+			null,
+			privateKeyJWT,
 			entityTypes,
 			trustMarked,
 			trustMarkType,
 			intermediate);
+	}
+
+
+	/**
+	 * Parses an entity listing request from the specified HTTP request.
+	 *
+	 * @param httpRequest The HTTP request. Must not be {@code null}.
+	 *
+	 * @return The entity listing request.
+	 *
+	 * @throws ParseException If parsing failed.
+	 */
+	public static SubordinateListingRequest parse(final HTTPRequest httpRequest)
+		throws ParseException {
+
+		httpRequest.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+
+		SubordinateListingRequest request;
+		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
+			request = parse(HTTPRequest.Method.GET, httpRequest.getQueryStringParameters());
+		} else {
+			request = parse(HTTPRequest.Method.POST, httpRequest.getBodyAsFormParameters());
+		}
+
+		return new SubordinateListingRequest(
+			URIUtils.getBaseURI(httpRequest.getURI()),
+			request.getPrivateKeyJWT(),
+			request.getEntityTypes(),
+			request.trustMarkedOnly(),
+			request.getTrustMarkType(),
+			request.intermediateEntitiesOnly());
 	}
 }
