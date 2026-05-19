@@ -2715,3 +2715,6 @@ version 11.37.1 (2026-05-06)
 
 version 11.37.2 (2026-05-19)
     * Updates to JSON Smart 2.6.0.
+
+version 12.0 (2026-05-19)
+    * Bumps compile source and target from Java 7 to Java 8.
