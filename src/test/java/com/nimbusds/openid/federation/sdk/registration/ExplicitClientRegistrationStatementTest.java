@@ -54,15 +54,11 @@ public class ExplicitClientRegistrationStatementTest {
 
 
 	public static final RSAKey OP_RSA_JWK;
-
 	public static final Base64URL OP_RSA_JWK_THUMBPRINT;
-
 	public static final JWKSet OP_SIMPLE_JWK_SET;
-
 	public static final Issuer OP_ISSUER = new Issuer("https://op.example.com");
 
 	public static final Subject RP_SUBJECT = new Subject("https://rp.example.com");
-
 	public static final OIDCClientInformation RP_INFO;
 	
 	
@@ -192,10 +188,10 @@ public class ExplicitClientRegistrationStatementTest {
 		signedJWT.sign(new RSASSASigner(OP_RSA_JWK));
 		
 		try {
-			ExplicitClientRegistrationStatement.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
+			ExplicitClientRegistrationStatement.parse(signedJWT.serialize());
 			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("JWT rejected: Invalid or missing JWT typ (type) header", e.getMessage());
+		} catch (ParseException e) {
+			assertEquals("Illegal explicit client registration statement: Invalid or missing JWT typ (type) header", e.getMessage());
 		}
 	}
 
@@ -210,13 +206,17 @@ public class ExplicitClientRegistrationStatementTest {
 			.generate();
 		
 		SignedJWT signedJWT = new SignedJWT(
-			new JWSHeader.Builder(JWSAlgorithm.RS256).type(EntityStatement.JOSE_OBJECT_TYPE).keyID(rsaJWK.getKeyID()).build(),
+			new JWSHeader.Builder(JWSAlgorithm.RS256)
+				.type(ExplicitClientRegistrationStatement.JOSE_OBJECT_TYPE)
+				.keyID(rsaJWK.getKeyID())
+				.build(),
 			claimsSet.toJWTClaimsSet()
 		);
 		signedJWT.sign(new RSASSASigner(rsaJWK));
 		
 		try {
-			ExplicitClientRegistrationStatement.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
+			ExplicitClientRegistrationStatement.parse(signedJWT.serialize())
+				.verifySignature(OP_SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
@@ -234,13 +234,17 @@ public class ExplicitClientRegistrationStatementTest {
 			.generate();
 		
 		SignedJWT signedJWT = new SignedJWT(
-			new JWSHeader.Builder(JWSAlgorithm.RS256).type(EntityStatement.JOSE_OBJECT_TYPE).keyID(rsaJWK.getKeyID()).build(),
+			new JWSHeader.Builder(JWSAlgorithm.RS256)
+				.type(ExplicitClientRegistrationStatement.JOSE_OBJECT_TYPE)
+				.keyID(rsaJWK.getKeyID())
+				.build(),
 			claimsSet.toJWTClaimsSet()
 		);
 		signedJWT.sign(new RSASSASigner(rsaJWK)); // sign with non-registered key
 		
 		try {
-			ExplicitClientRegistrationStatement.parse(signedJWT.serialize()).verifySignature(OP_SIMPLE_JWK_SET);
+			ExplicitClientRegistrationStatement.parse(signedJWT.serialize())
+				.verifySignature(OP_SIMPLE_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
