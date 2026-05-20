@@ -22,7 +22,6 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.jwk.KeyOperation;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
@@ -36,7 +35,6 @@ import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
 import org.junit.Test;
 
-import java.util.Collections;
 import java.util.Date;
 
 import static org.junit.Assert.*;
@@ -44,16 +42,21 @@ import static org.junit.Assert.*;
 
 public class SubordinateStatementSuccessResponseTest {
 	
-	
-	static final RSAKey RSA_KEY;
+	static final RSAKey SUPERIOR_RSA_JWK;
+	static final RSAKey LEAF_RSA_JWK;
 	
 	static {
 		try {
-			RSA_KEY = new RSAKeyGenerator(2048)
-				.keyID("1")
+			SUPERIOR_RSA_JWK = new RSAKeyGenerator(2048)
+				.keyIDFromThumbprint(true)
 				.algorithm(JWSAlgorithm.RS256)
 				.keyUse(KeyUse.SIGNATURE)
-				.keyOperations(Collections.singleton(KeyOperation.VERIFY))
+				.generate();
+
+			LEAF_RSA_JWK = new RSAKeyGenerator(2048)
+				.keyIDFromThumbprint(true)
+				.algorithm(JWSAlgorithm.RS256)
+				.keyUse(KeyUse.SIGNATURE)
 				.generate();
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
@@ -61,7 +64,7 @@ public class SubordinateStatementSuccessResponseTest {
 	}
 	
 	
-	static final JWKSet JWK_SET = new JWKSet(RSA_KEY.toPublicJWK());
+	static final JWKSet LEAF_JWK_SET = new JWKSet(LEAF_RSA_JWK.toPublicJWK());
 	
 	
 	static SubordinateStatementClaimsSet createSampleSubordinateStatementClaimsSet() {
@@ -73,7 +76,7 @@ public class SubordinateStatementSuccessResponseTest {
 			new Subject("https://op.example.com"),
 			DateUtils.fromSecondsSinceEpoch(nowTs),
 			DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
-			JWK_SET);
+			LEAF_JWK_SET);
 	}
 	
 	
@@ -81,7 +84,7 @@ public class SubordinateStatementSuccessResponseTest {
 		
 		try {
 			SubordinateStatementClaimsSet claimsSet = createSampleSubordinateStatementClaimsSet();
-			return SubordinateStatement.sign(claimsSet, RSA_KEY);
+			return SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -106,7 +109,7 @@ public class SubordinateStatementSuccessResponseTest {
 		assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().getParsedString());
 		assertTrue(response.indicatesSuccess());
 		
-		response.getStatement().verifySignature(JWK_SET);
+		response.getStatement().verifySignature(new JWKSet(SUPERIOR_RSA_JWK.toPublicJWK()));
 	}
 
 
