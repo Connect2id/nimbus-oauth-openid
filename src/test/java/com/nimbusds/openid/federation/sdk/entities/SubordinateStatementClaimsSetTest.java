@@ -25,8 +25,18 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
+import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
+import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
+import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
+import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SubsetOfOperator;
+import java.net.URI;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 import com.nimbusds.jwt.util.DateUtils;
 import net.minidev.json.JSONObject;
 
@@ -122,6 +132,22 @@ public class SubordinateStatementClaimsSetTest {
             fail();
         } catch (ParseException e) {
             assertEquals("Missing or invalid iat", e.getMessage());
+        }
+    }
+
+    @Test
+    public void testConstructor_rejectsJwksWithPrivateKeys() {
+        JWK_SET = new JWKSet(RSA_JWK);
+        try {
+            new SubordinateStatementClaimsSet(
+                    new EntityID(ISS_VALUE),
+                    new EntityID(SUB_VALUE),
+                    new Date(),
+                    new Date(),
+                    JWK_SET);
+            fail();
+        } catch (IllegalArgumentException e) {
+            assertEquals("The jwks must contain public keys only", e.getMessage());
         }
     }
 
@@ -400,5 +426,142 @@ public class SubordinateStatementClaimsSetTest {
                     + EntityConfigurationClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME,
                     e.getMessage());
         }
+    }
+
+    // -- set/get + JWT serialisation/parsing roundtrip --
+
+    /**
+     * Returns a fresh, minimally-valid {@link SubordinateStatementClaimsSet}
+     * that can be mutated via setters and then roundtripped through
+     * {@link SubordinateStatementClaimsSet#toJWTClaimsSet()} +
+     * {@code new SubordinateStatementClaimsSet(JWTClaimsSet)}.
+     */
+    private static SubordinateStatementClaimsSet newValidClaimsSet() {
+        Date iat = DateUtils.nowWithSecondsPrecision();
+        Date exp = new Date(iat.getTime() + 60 * 60 * 1000);
+        return new SubordinateStatementClaimsSet(
+                new EntityID(ISS_VALUE),
+                new EntityID(SUB_VALUE),
+                iat,
+                exp,
+                new JWKSet(RSA_JWK).toPublicJWKSet());
+    }
+
+    @Test
+    public void testMetadata_setGetAndRoundtrip() throws ParseException {
+        JSONObject rpMetadata = new JSONObject();
+        rpMetadata.put("redirect_uris",
+                Collections.singletonList("https://rp.example.com/cb"));
+
+        SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
+        claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, rpMetadata);
+
+        assertEquals(rpMetadata, claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
+
+        SubordinateStatementClaimsSet roundtripped = new SubordinateStatementClaimsSet(
+                claimsSet.toJWTClaimsSet());
+        assertEquals(rpMetadata, roundtripped.getMetadata(EntityType.OPENID_RELYING_PARTY));
+
+        // clear
+        claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, null);
+        assertNull(claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
+    }
+
+    @Test
+    public void testCrit_setGetAndRoundtrip() throws ParseException {
+        Set<String> crit = new HashSet<>(Arrays.asList("jti", "custom_claim"));
+
+        SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
+        claimsSet.setCriticalExtensionClaims(crit);
+
+        assertEquals(crit, claimsSet.getCriticalExtensionClaims());
+
+        SubordinateStatementClaimsSet roundtripped = new SubordinateStatementClaimsSet(
+                claimsSet.toJWTClaimsSet());
+        assertEquals(crit, roundtripped.getCriticalExtensionClaims());
+
+        // clear via empty set
+        claimsSet.setCriticalExtensionClaims(Collections.<String>emptySet());
+        assertNull(claimsSet.getCriticalExtensionClaims());
+    }
+
+    @Test
+    public void testConstraints_setGetAndRoundtrip() throws ParseException {
+        Constraints constraints = new Constraints(2);
+
+        SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
+        claimsSet.setConstraints(constraints);
+
+        assertEquals(2, claimsSet.getConstraints().getMaxPathLength());
+
+        SubordinateStatementClaimsSet roundtripped = new SubordinateStatementClaimsSet(
+                claimsSet.toJWTClaimsSet());
+        assertEquals(constraints.toJSONObject(), roundtripped.getConstraints().toJSONObject());
+
+        // clear
+        claimsSet.setConstraints(null);
+        assertNull(claimsSet.getConstraints());
+    }
+
+    @Test
+    public void testMetadataPolicy_setGetAndRoundtrip()
+            throws ParseException, PolicyViolationException {
+        SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("RS256", "ES256"));
+        MetadataParameterPolicy paramPolicy = new MetadataParameterPolicy(
+                "id_token_signing_alg_values_supported", subsetOf);
+        MetadataPolicy policy = new MetadataPolicy(Collections.singleton(paramPolicy));
+
+        SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
+        claimsSet.setMetadataPolicy(EntityType.OPENID_PROVIDER, policy);
+
+        assertEquals(policy.toJSONObject(),
+                claimsSet.getMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
+
+        SubordinateStatementClaimsSet roundtripped = new SubordinateStatementClaimsSet(
+                claimsSet.toJWTClaimsSet());
+        assertEquals(policy.toJSONObject(),
+                roundtripped.getMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
+
+        // clear
+        claimsSet.setMetadataPolicy(EntityType.OPENID_PROVIDER, null);
+        assertNull(claimsSet.getMetadataPolicy(EntityType.OPENID_PROVIDER));
+    }
+
+    @Test
+    public void testMetadataPolicyCrit_setGetAndRoundtrip() throws ParseException {
+        Set<OperatorName> critOperators = new HashSet<>(Arrays.asList(
+                SubsetOfOperator.NAME,
+                new OperatorName("custom_op")));
+
+        SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
+        claimsSet.setCriticalMetadataPolicyExtensions(critOperators);
+
+        assertEquals(critOperators, claimsSet.getCriticalMetadataPolicyExtensions());
+
+        SubordinateStatementClaimsSet roundtripped = new SubordinateStatementClaimsSet(
+                claimsSet.toJWTClaimsSet());
+        assertEquals(critOperators, roundtripped.getCriticalMetadataPolicyExtensions());
+
+        // clear via empty set
+        claimsSet.setCriticalMetadataPolicyExtensions(Collections.<OperatorName>emptySet());
+        assertNull(claimsSet.getCriticalMetadataPolicyExtensions());
+    }
+
+    @Test
+    public void testSourceEndpoint_setGetAndRoundtrip() throws ParseException {
+        URI sourceURI = URI.create("https://feide.no/federation_api/fetch");
+
+        SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
+        claimsSet.setSourceEndpointURI(sourceURI);
+
+        assertEquals(sourceURI, claimsSet.getSourceEndpointURI());
+
+        SubordinateStatementClaimsSet roundtripped = new SubordinateStatementClaimsSet(
+                claimsSet.toJWTClaimsSet());
+        assertEquals(sourceURI, roundtripped.getSourceEndpointURI());
+
+        // clear
+        claimsSet.setSourceEndpointURI(null);
+        assertNull(claimsSet.getSourceEndpointURI());
     }
 }

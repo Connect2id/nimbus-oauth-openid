@@ -17,6 +17,7 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
+import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -25,9 +26,19 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkEntry;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkOwner;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import com.nimbusds.jwt.util.DateUtils;
 import net.minidev.json.JSONObject;
 
@@ -151,14 +162,31 @@ public class EntityConfigurationClaimsSetTest {
                                 JWK_SET.toPublicJWKSet());
         }
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullJwks() {
-                JWK_SET = new JWKSet(RSA_JWK);
-                new EntityConfigurationClaimsSet(
+        @Test
+        public void testConstructor_allowsNullJwks() {
+                // Leaf entities may omit the jwks claim when permitted by the
+                // OpenID Federation profile, so the constructor must accept it.
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
                                 new EntityID("https://rp.example.com"),
                                 new Date(),
-                                null,
-                                JWK_SET.toPublicJWKSet());
+                                new Date(),
+                                null);
+                assertNull(claimsSet.getJWKSet());
+        }
+
+        @Test
+        public void testConstructor_rejectsJwksWithPrivateKeys() {
+                JWK_SET = new JWKSet(RSA_JWK);
+                try {
+                        new EntityConfigurationClaimsSet(
+                                        new EntityID("https://rp.example.com"),
+                                        new Date(),
+                                        new Date(),
+                                        JWK_SET);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The jwks must contain public keys only", e.getMessage());
+                }
         }
 
         @Test
@@ -197,7 +225,6 @@ public class EntityConfigurationClaimsSetTest {
                                 .claim(EntityConfigurationClaimsSet.JWKS_CLAIM_NAME, publicJWKSet.toJSONObject());
         }
 
-
         @Test
         public void testValidate_happyPath() throws ParseException {
                 JWKSet publicJWKSet = new JWKSet(RSA_JWK).toPublicJWKSet();
@@ -223,7 +250,6 @@ public class EntityConfigurationClaimsSetTest {
                 assertEquals(publicJWKSet.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
         }
 
-
         @Test
         public void testValidate_issAndSubMismatch() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
@@ -239,7 +265,6 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-
         @Test
         public void testValidate_invalidAuthorityHints() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
@@ -253,7 +278,6 @@ public class EntityConfigurationClaimsSetTest {
                                         e.getMessage());
                 }
         }
-
 
         @Test
         public void testValidate_invalidTrustAnchorHints() {
@@ -269,7 +293,6 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-
         @Test
         public void testValidate_invalidTrustMarks() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
@@ -283,7 +306,6 @@ public class EntityConfigurationClaimsSetTest {
                                         e.getMessage());
                 }
         }
-
 
         @Test
         public void testValidate_invalidTrustMarkIssuers() {
@@ -300,7 +322,6 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-
         @Test
         public void testValidate_invalidTrustMarkOwners() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
@@ -315,7 +336,6 @@ public class EntityConfigurationClaimsSetTest {
                                         e.getMessage());
                 }
         }
-
 
         @Test
         public void testValidate_rejectsConstraintsClaim() {
@@ -332,7 +352,6 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-
         @Test
         public void testValidate_rejectsMetadataPolicyClaim() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
@@ -347,7 +366,6 @@ public class EntityConfigurationClaimsSetTest {
                                         e.getMessage());
                 }
         }
-
 
         @Test
         public void testValidate_rejectsMetadataPolicyCritClaim() {
@@ -365,7 +383,6 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-
         @Test
         public void testValidate_rejectsSourceEndpointClaim() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
@@ -380,5 +397,193 @@ public class EntityConfigurationClaimsSetTest {
                                         + SubordinateStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME,
                                         e.getMessage());
                 }
+        }
+
+        // -- set/get + JSON serialisation/parsing roundtrip --
+
+        /**
+         * Returns a fresh, minimally-valid {@link EntityConfigurationClaimsSet}
+         * that can be mutated via setters and then roundtripped through
+         * {@link EntityConfigurationClaimsSet#toJWTClaimsSet()} +
+         * {@code new EntityConfigurationClaimsSet(JWTClaimsSet)}.
+         */
+        private static EntityConfigurationClaimsSet newValidClaimsSet() {
+                Date iat = DateUtils.nowWithSecondsPrecision();
+                Date exp = new Date(iat.getTime() + 60 * 60 * 1000);
+                return new EntityConfigurationClaimsSet(
+                                new EntityID("https://rp.example.com"),
+                                iat,
+                                exp,
+                                new JWKSet(RSA_JWK).toPublicJWKSet());
+        }
+
+        @Test
+        public void testMetadata_setGetAndRoundtrip() throws ParseException {
+                JSONObject rpMetadata = new JSONObject();
+                rpMetadata.put("redirect_uris",
+                                Collections.singletonList("https://rp.example.com/cb"));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, rpMetadata);
+
+                assertEquals(rpMetadata, claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(rpMetadata, roundtripped.getMetadata(EntityType.OPENID_RELYING_PARTY));
+
+                // clear
+                claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, null);
+                assertNull(claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
+        }
+
+        @Test
+        public void testCrit_setGetAndRoundtrip() throws ParseException {
+                Set<String> crit = new HashSet<>(Arrays.asList("jti", "custom_claim"));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                claimsSet.setCriticalExtensionClaims(crit);
+
+                assertEquals(crit, claimsSet.getCriticalExtensionClaims());
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(crit, roundtripped.getCriticalExtensionClaims());
+
+                // clear via empty set
+                claimsSet.setCriticalExtensionClaims(Collections.<String>emptySet());
+                assertNull(claimsSet.getCriticalExtensionClaims());
+        }
+
+        @Test
+        public void testAuthorityHints_setGetAndRoundtrip() throws ParseException {
+                List<EntityID> hints = Arrays.asList(
+                                new EntityID("https://int.example.com"),
+                                new EntityID("https://ta.example.com"));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                claimsSet.setAuthorityHints(hints);
+
+                assertEquals(hints, claimsSet.getAuthorityHints());
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(hints, roundtripped.getAuthorityHints());
+
+                // clear via null and empty list (both equivalent for trust anchors)
+                claimsSet.setAuthorityHints(null);
+                assertNull(claimsSet.getAuthorityHints());
+                claimsSet.setAuthorityHints(Collections.<EntityID>emptyList());
+                assertNull(claimsSet.getAuthorityHints());
+        }
+
+        @Test
+        public void testTrustAnchorHints_setGetAndRoundtrip() throws ParseException {
+                List<EntityID> hints = Arrays.asList(
+                                new EntityID("https://ta1.example.com"),
+                                new EntityID("https://ta2.example.com"));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                claimsSet.setTrustAnchorHints(hints);
+
+                assertEquals(hints, claimsSet.getTrustAnchorHints());
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(hints, roundtripped.getTrustAnchorHints());
+
+                // clear
+                claimsSet.setTrustAnchorHints(null);
+                assertNull(claimsSet.getTrustAnchorHints());
+        }
+
+        @Test
+        public void testTrustMarks_setGetAndRoundtrip() throws ParseException, JOSEException {
+                Subject sub = new Subject("https://rp.example.com");
+                Date iat = DateUtils.nowWithSecondsPrecision();
+
+                TrustMarkClaimsSet tmClaims1 = new TrustMarkClaimsSet(
+                                new Issuer("https://tm1.example.com"), sub,
+                                new TrustMarkType("https://tm.example.com/badge-1"), iat, null);
+                TrustMarkClaimsSet tmClaims2 = new TrustMarkClaimsSet(
+                                new Issuer("https://tm2.example.com"), sub,
+                                new TrustMarkType("https://tm.example.com/badge-2"), iat, null);
+
+                TrustMark tm1 = TrustMark.sign(tmClaims1,
+                                new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+                TrustMark tm2 = TrustMark.sign(tmClaims2,
+                                new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+
+                List<TrustMarkEntry> marks = Arrays.asList(new TrustMarkEntry(tm1), new TrustMarkEntry(tm2));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                claimsSet.setTrustMarks(marks);
+
+                assertEquals(2, claimsSet.getTrustMarks().size());
+                assertEquals(tm1.getSignedJWT().serialize(),
+                                claimsSet.getTrustMarks().get(0).getTrustMark().getSignedJWT().serialize());
+                assertEquals(tm2.getSignedJWT().serialize(),
+                                claimsSet.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(2, roundtripped.getTrustMarks().size());
+                assertEquals(tm1.getSignedJWT().serialize(),
+                                roundtripped.getTrustMarks().get(0).getTrustMark().getSignedJWT().serialize());
+                assertEquals(tm2.getSignedJWT().serialize(),
+                                roundtripped.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
+
+                // clear
+                claimsSet.setTrustMarks(null);
+                assertNull(claimsSet.getTrustMarks());
+        }
+
+        @Test
+        public void testTrustMarkIssuers_setGetAndRoundtrip() throws ParseException {
+                TrustMarkType type1 = new TrustMarkType("https://tm.example.com/badge-1");
+                TrustMarkType type2 = new TrustMarkType("https://tm.example.com/badge-2");
+
+                Map<TrustMarkType, List<EntityID>> issuers = new LinkedHashMap<>();
+                issuers.put(type1, Arrays.asList(
+                                new EntityID("https://tm1.example.com"),
+                                new EntityID("https://tm1b.example.com")));
+                issuers.put(type2, Collections.singletonList(new EntityID("https://tm2.example.com")));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                claimsSet.setTrustMarkIssuers(issuers);
+
+                assertEquals(issuers, claimsSet.getTrustMarkIssuers());
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(issuers, roundtripped.getTrustMarkIssuers());
+
+                // clear
+                claimsSet.setTrustMarkIssuers(null);
+                assertNull(claimsSet.getTrustMarkIssuers());
+        }
+
+        @Test
+        public void testTrustMarkOwners_setGetAndRoundtrip() throws ParseException {
+                JWKSet publicJWKSet = new JWKSet(RSA_JWK).toPublicJWKSet();
+                TrustMarkType type1 = new TrustMarkType("https://tm.example.com/badge-1");
+                TrustMarkType type2 = new TrustMarkType("https://tm.example.com/badge-2");
+
+                Map<TrustMarkType, TrustMarkOwner> owners = new LinkedHashMap<>();
+                owners.put(type1, new TrustMarkOwner(new Subject("https://owner1.example.com"), publicJWKSet));
+                owners.put(type2, new TrustMarkOwner(new Subject("https://owner2.example.com"), publicJWKSet));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                claimsSet.setTrustMarkOwners(owners);
+
+                assertEquals(owners, claimsSet.getTrustMarkOwners());
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(owners, roundtripped.getTrustMarkOwners());
+
+                // clear
+                claimsSet.setTrustMarkOwners(null);
+                assertNull(claimsSet.getTrustMarkOwners());
         }
 }

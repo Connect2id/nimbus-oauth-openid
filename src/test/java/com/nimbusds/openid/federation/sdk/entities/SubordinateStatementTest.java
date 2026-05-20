@@ -221,6 +221,7 @@ public class SubordinateStatementTest {
                 assertEquals(JWSAlgorithm.RS256, header.getAlgorithm());
                 assertEquals(SubordinateStatement.JOSE_OBJECT_TYPE, header.getType());
                 assertEquals(SUPERIOR_RSA_JWK.getKeyID(), header.getKeyID());
+                assertEquals(3, header.toJSONObject().size());
         }
 
         // Covers SubordinateStatement.parse(SignedJWT) — the overload that does
