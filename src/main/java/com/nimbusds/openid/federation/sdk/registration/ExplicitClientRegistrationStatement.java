@@ -144,6 +144,7 @@ public final class ExplicitClientRegistrationStatement extends OpenIDFederationJ
 		throws ParseException {
 
 		try {
+			JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
 			return new ExplicitClientRegistrationStatement(
 				jwt,
 				new ExplicitClientRegistrationClaimsSet(
@@ -151,7 +152,7 @@ public final class ExplicitClientRegistrationStatement extends OpenIDFederationJ
 				)
 			);
 		} catch (ParseException e) {
-			throw new ParseException("Invalid explicit client registration statement: " + e.getMessage(), e);
+			throw new ParseException("Illegal explicit client registration statement: " + e.getMessage(), e);
 		}
 	}
 	

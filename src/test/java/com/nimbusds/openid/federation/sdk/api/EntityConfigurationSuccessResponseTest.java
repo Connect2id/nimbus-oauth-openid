@@ -176,7 +176,12 @@ public class EntityConfigurationSuccessResponseTest {
                         SIMPLE_JWK_SET);
                 stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 
-                SubordinateStatement subordinateStatement = SubordinateStatement.sign(stmt, RSA_JWK);
+                RSAKey anotherJWK = new RSAKeyGenerator(2048)
+                        .keyIDFromThumbprint(true)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
+
+                SubordinateStatement subordinateStatement = SubordinateStatement.sign(stmt, anotherJWK);
 
                 HTTPResponse httpResponse = new HTTPResponse(200);
                 httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
