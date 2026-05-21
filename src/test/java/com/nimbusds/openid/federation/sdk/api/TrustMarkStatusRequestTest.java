@@ -19,15 +19,19 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
+import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
@@ -55,7 +59,9 @@ public class TrustMarkStatusRequestTest {
 	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(ISSUER, SUBJECT, TRUST_MARK_TYPE, IAT, EXP);
 
 	private static final SignedJWT TRUST_MARK;
-	
+	private static final RSAKey CLIENT_JWK;
+	private static final PrivateKeyJWT PRIVATE_KEY_JWT;
+
 	static {
 		try {
 			TRUST_MARK = new SignedJWT(
@@ -63,6 +69,26 @@ public class TrustMarkStatusRequestTest {
 				TRUST_MARK_CLAIMS_SET.toJWTClaimsSet());
 			TRUST_MARK.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
 		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+
+		try {
+			CLIENT_JWK = new RSAKeyGenerator(2048)
+					.keyIDFromThumbprint(true)
+					.generate();
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+
+		try {
+			PRIVATE_KEY_JWT = new PrivateKeyJWT(
+					new ClientID(SUBJECT),
+					ENDPOINT,
+					JWSAlgorithm.RS256,
+					CLIENT_JWK.toPrivateKey(),
+					CLIENT_JWK.getKeyID(),
+					null);
+		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
 	}
@@ -89,6 +115,48 @@ public class TrustMarkStatusRequestTest {
 		
 		request = TrustMarkStatusRequest.parse(httpRequest);
 		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
+	}
+
+
+        @Test
+        public void testConstructor_withPrivateKeyJWT() throws Exception {
+
+		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, PRIVATE_KEY_JWT, TRUST_MARK);
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(PRIVATE_KEY_JWT, request.getPrivateKeyJWT());
+		assertEquals(TRUST_MARK, request.getTrustMarkJWT());
+
+		HTTPRequest httpRequest = request.toHTTPRequest();
+		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
+		assertTrue(httpRequest.getURI().toString().startsWith(ENDPOINT.toString()));
+		assertTrue(httpRequest.getQueryStringParameters().isEmpty());
+		Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
+		assertEquals(Collections.singletonList(TRUST_MARK.serialize()), params.get("trust_mark"));
+		assertEquals(Collections.singletonList(PrivateKeyJWT.CLIENT_ASSERTION_TYPE),
+				params.get("client_assertion_type"));
+		assertEquals(Collections.singletonList(PRIVATE_KEY_JWT.getClientAssertion().serialize()),
+				params.get("client_assertion"));
+		assertEquals(3, params.size());
+
+		request = TrustMarkStatusRequest.parse(httpRequest);
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(),
+				request.getPrivateKeyJWT().getClientAssertion().serialize());
+		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
+
+		// POST
+		request = TrustMarkStatusRequest.parse(HTTPRequest.Method.POST, request.toParameters());
+		assertNull(request.getEndpointURI());
+		assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(),
+				request.getPrivateKeyJWT().getClientAssertion().serialize());
+		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
+
+		// With GET private_key_jwt is ignored
+		request = TrustMarkStatusRequest.parse(HTTPRequest.Method.GET, request.toParameters());
+		assertNull(request.getEndpointURI());
+		assertNull(request.getPrivateKeyJWT());
 		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
 	}
 
