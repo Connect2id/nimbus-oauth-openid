@@ -1,0 +1,70 @@
+/*
+ * oauth2-oidc-sdk
+ *
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the
+ * License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed
+ * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+ * CONDITIONS OF ANY KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations under the License.
+ */
+
+package com.nimbusds.openid.federation.sdk.api;
+
+
+import com.nimbusds.jwt.util.DateUtils;
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.openid.federation.sdk.entities.HistoricalKeysStatement;
+import com.nimbusds.openid.federation.sdk.entities.HistoricalKeysStatementClaimsSet;
+import org.junit.Test;
+
+import java.util.Date;
+
+import static com.nimbusds.openid.federation.sdk.api.HistoricalKeysSuccessResponseTest.PAYLOAD_JWK_SET;
+import static com.nimbusds.openid.federation.sdk.api.HistoricalKeysSuccessResponseTest.SIGNING_RSA_JWK;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+
+
+public class HistoricalKeysResponseTest {
+
+
+        @Test
+        public void testParseSuccess() throws Exception {
+
+		HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(
+			new Issuer("https://abc-federation.c2id.com"),
+			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(new Date())),
+			PAYLOAD_JWK_SET.getKeys());
+		HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, SIGNING_RSA_JWK);
+		HistoricalKeysSuccessResponse response = new HistoricalKeysSuccessResponse(statement);
+		HTTPResponse httpResponse = response.toHTTPResponse();
+
+		response = HistoricalKeysResponse.parse(httpResponse).toSuccessResponse();
+		assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
+	}
+
+
+        @Test
+        public void testParseError() throws Exception {
+
+		FederationAPIError error = new FederationAPIError(
+			"invalid_request",
+			"Missing required iss (issuer) request parameter")
+			.withStatusCode(400);
+
+		HistoricalKeysErrorResponse response = new HistoricalKeysErrorResponse(error);
+		HTTPResponse httpResponse = response.toHTTPResponse();
+
+		response = HistoricalKeysResponse.parse(httpResponse).toErrorResponse();
+		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
+		assertFalse(response.indicatesSuccess());
+	}
+}
