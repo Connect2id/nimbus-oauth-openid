@@ -240,41 +240,6 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchEntityConfiguration_wellKnownInFix()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
-		
-		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
-		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/op")
-			.respond()
-			.withStatus(200)
-			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(entityStatement.getSignedJWT().serialize());
-		
-		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
-		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
-		
-		out.verifySignature();
-		
-		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-		
-		assertEquals(
-			Arrays.asList(
-				URI.create("http://localhost:" + port() + "/op/.well-known/openid-federation"),
-				URI.create("http://localhost:" + port() + "/.well-known/openid-federation/op")
-			),
-			retriever.getRecordedRequests()
-		);
-	}
-	
-	
-	@Test
 	public void testFetchEntityConfiguration_error_404_noPathInEntityID() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -315,7 +280,7 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchEntityConfiguration_error_404_pathInEntityID() {
+	public void testFetchEntityConfiguration_error_404_mustNotTriggerInfixStrategy() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/rp");
 		
@@ -327,9 +292,9 @@ public class DefaultEntityStatementRetrieverTest {
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {
-				
+
 				}
-				
+
 				@Override
 				public boolean matches(Object o) {
 					numPostfixInvocations.incrementAndGet();
@@ -364,18 +329,15 @@ public class DefaultEntityStatementRetrieverTest {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 			fail();
 		} catch (ResolveException e) {
-			assertEquals("Entity configuration error response from http://localhost:" + port() + "/.well-known/openid-federation/rp: 404", e.getMessage());
+			assertEquals("Entity configuration error response from http://localhost:" + port() + "/rp/.well-known/openid-federation: 404", e.getMessage());
 			assertEquals(404, e.getErrorObject().getHTTPStatusCode());
 		}
 		
 		assertEquals(1, numPostfixInvocations.get());
-		assertEquals(1, numInfixInvocations.get());
+		assertEquals(0, numInfixInvocations.get());
 		
 		assertEquals(
-			Arrays.asList(
-				URI.create("http://localhost:" + port() + "/rp/.well-known/openid-federation"),
-				URI.create("http://localhost:" + port() + "/.well-known/openid-federation/rp")
-			),
+			Collections.singletonList(URI.create("http://localhost:" + port() + "/rp/.well-known/openid-federation")),
 			retriever.getRecordedRequests()
 		);
 	}
@@ -640,7 +602,7 @@ public class DefaultEntityStatementRetrieverTest {
 			fail();
 		} catch (ResolveException e) {
 			assertEquals(
-				"Couldn't fetch subordinate statement from " + issuer + ": Connection refused",
+				"Couldn't fetch subordinate statement from " + issuer + "/federation: Connection refused",
 				e.getMessage()
 			);
 		}
