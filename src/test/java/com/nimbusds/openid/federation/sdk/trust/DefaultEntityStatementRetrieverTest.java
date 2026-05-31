@@ -141,7 +141,7 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchEntityConfiguration_noPathInIssuer()
+	public void testFetchEntityConfiguration()
 		throws Exception {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -165,6 +165,35 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 		
+		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
+	}
+
+
+	@Test
+	public void testFetchEntityConfiguration_pathInIssuer()
+		throws Exception {
+
+		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
+
+		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo("/op" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.respond()
+			.withStatus(200)
+			.withContentType(EntityStatement.CONTENT_TYPE.toString())
+			.withBody(entityStatement.getSignedJWT().serialize());
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+
+		out.verifySignature();
+
+		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
+
 		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
 
@@ -207,35 +236,6 @@ public class DefaultEntityStatementRetrieverTest {
 		} catch (IllegalArgumentException e) {
 			assertEquals("The HTTP request sender must not be null", e.getMessage());
 		}
-	}
-	
-	
-	@Test
-	public void testFetchEntityConfiguration_wellKnownPostFix()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
-		
-		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
-		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/op" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-			.respond()
-			.withStatus(200)
-			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(entityStatement.getSignedJWT().serialize());
-		
-		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
-		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
-		
-		out.verifySignature();
-		
-		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-		
-		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
 	
 	
