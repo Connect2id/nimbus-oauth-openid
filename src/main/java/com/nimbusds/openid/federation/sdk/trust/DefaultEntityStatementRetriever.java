@@ -171,7 +171,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				httpResponse = httpRequest.send();
 			}
 		} catch (IOException e) {
-			throw new ResolveException("Couldn't retrieve entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
+			throw new ResolveException("Couldn't fetch entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
 		
 		if (StringUtils.isNotBlank(target.toURI().getPath()) && HTTPResponse.SC_NOT_FOUND == httpResponse.getStatusCode()) {
@@ -185,7 +185,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 			try {
 				httpResponse = httpRequest.send();
 			} catch (IOException e) {
-				throw new ResolveException("Couldn't retrieve entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
+				throw new ResolveException("Couldn't fetch entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
 			}
 		}
 		
@@ -193,7 +193,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		try {
 			response = EntityConfigurationResponse.parse(httpResponse);
 		} catch (ParseException e) {
-			throw new ResolveException("Error parsing entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
+			throw new ResolveException("Invalid entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
 		
 		if (! response.indicatesSuccess()) {
@@ -229,7 +229,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		try {
 			response = SubordinateStatementResponse.parse(httpResponse);
 		} catch (ParseException e) {
-			throw new ResolveException("Error parsing subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
+			throw new ResolveException("Invalid subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}
 		
 		if (! response.indicatesSuccess()) {
