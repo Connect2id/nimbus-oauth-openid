@@ -18,7 +18,6 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
-import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.openid.federation.sdk.entities.*;
@@ -181,6 +180,8 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		
 		// The next level of authority hints, keyed by superior entity ID
 		Map<EntityID,List<EntityID>> nextLevelAuthorityHints = new HashMap<>();
+
+		final Date now = new Date();
 		
 		for (EntityID authority: authorities) {
 
@@ -206,6 +207,11 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				nextLevelAuthorityHints.put(authority, superiorEC.getClaimsSet().getAuthorityHints());
 			} catch (ResolveException e) {
 				collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
+				continue;
+			}
+
+			if (superiorEC.getClaimsSet().isExpired(now)) {
+				collectedExceptions.add(new ResolveException("Entity configuration is expired: " + authority));
 				continue;
 			}
 			
@@ -241,6 +247,11 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 					subject);
 			} catch (ResolveException e) {
 				collectedExceptions.add(new ResolveException("Couldn't fetch subordinate statement from " + fetchEndpointURI + ": " + e.getMessage(), e));
+				continue;
+			}
+
+			if (subordinateStatement.getClaimsSet().isExpired(now)) {
+				collectedExceptions.add(new ResolveException("Subordinate statement is expired: " + authority));
 				continue;
 			}
 			
