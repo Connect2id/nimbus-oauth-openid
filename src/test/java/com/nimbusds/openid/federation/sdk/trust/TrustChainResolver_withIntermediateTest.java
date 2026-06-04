@@ -209,7 +209,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		assertEquals(1, trustChains.size());
 		
@@ -277,7 +277,7 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		assertEquals(1, trustChains.size());
 		
@@ -349,9 +349,9 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException resolveException = (ResolveException)chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException resolveException = (ResolveException)chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Reached max number of intermediates in chain at " + INTERMEDIATE_ISSUER, resolveException.getMessage());
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
 	}
 	
 	
@@ -405,8 +405,8 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException resolveException = (ResolveException)chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException resolveException = (ResolveException)chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Reached authority which isn't permitted according to constraints: " + INTERMEDIATE_ISSUER, resolveException.getMessage());
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
 	}
 }

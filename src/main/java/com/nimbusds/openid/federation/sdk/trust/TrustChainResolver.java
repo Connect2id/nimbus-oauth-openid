@@ -227,8 +227,8 @@ public class TrustChainResolver {
 		Set<TrustChain> fetchedTrustChains = retriever.retrieve(target, targetMetadataValidator, trustAnchors.keySet());
 		return verifyTrustChains(
 			fetchedTrustChains,
-			retriever.getAccumulatedTrustAnchorJWKSets(),
-			retriever.getAccumulatedExceptions());
+			trustAnchors,
+			retriever.getCollectedExceptions());
 	}
 	
 	
@@ -254,8 +254,8 @@ public class TrustChainResolver {
 		Set<TrustChain> fetchedTrustChains = retriever.retrieve(targetEntityConfiguration, trustAnchors.keySet());
 		return verifyTrustChains(
 			fetchedTrustChains,
-			retriever.getAccumulatedTrustAnchorJWKSets(),
-			retriever.getAccumulatedExceptions());
+			trustAnchors,
+			retriever.getCollectedExceptions());
 	}
 	
 	

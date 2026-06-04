@@ -151,7 +151,7 @@ public class TrustChainResolver_unknownAnchorTest extends TestCase {
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		TrustChainSet trustChains = retriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID("https://federation.com")));
 		assertTrue(trustChains.isEmpty());
-		assertTrue(retriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID("https://federation.com"), new JWKSet()), Constraints.NONE, statementRetriever);

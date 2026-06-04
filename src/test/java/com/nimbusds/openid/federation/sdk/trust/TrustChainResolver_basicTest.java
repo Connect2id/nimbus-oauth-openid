@@ -177,11 +177,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
 		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
+		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chain.getTrustAnchorConfiguration().getClaimsSet().getJWKSet().toJSONObject());
 		
-		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
-		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
-		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
@@ -277,11 +275,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
 		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
+		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chain.getTrustAnchorConfiguration().getClaimsSet().getJWKSet().toJSONObject());
 		
-		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
-		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
-		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
@@ -450,11 +446,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
 		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
+		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chain.getTrustAnchorConfiguration().getClaimsSet().getJWKSet().toJSONObject());
 		
-		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
-		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
-		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
@@ -509,11 +503,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException e1 = (ResolveException) chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Invalid target", e1.getMessage());
 		
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("Invalid target", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+		assertEquals("Invalid target", chainRetriever.getCollectedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
@@ -562,11 +556,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException e1 = (ResolveException) chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", e1.getMessage());
 		
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", chainRetriever.getCollectedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
@@ -609,11 +603,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER.getValue())));
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException e1 = (ResolveException) chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", e1.getMessage());
 		
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", chainRetriever.getCollectedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);

@@ -34,16 +34,19 @@ import java.util.*;
  */
 class DefaultTrustChainRetriever implements TrustChainRetriever {
 
+	// Configuration and setup
 	private final EntityStatementRetriever retriever;
 	private final Constraints constraints;
-	private final List<Throwable> accumulatedExceptions = new LinkedList<>();
-	private final Map<EntityID, JWKSet> accumulatedTrustAnchorJWKSets = new HashMap<>();
-	
+
+	// Collected during trust chain retrieval, cleared at the start of each
+	// new retrieval
+	private final Map<EntityID, EntityConfiguration> collectedTrustAnchorECs = new HashMap<>();
+	private final List<Throwable> collectedExceptions = new LinkedList<>();
+
 	
 	/**
-	 * Creates a new trust chain retriever, with
-	 * {@link Constraints#NONE no trust chain
-	 * constraints}.
+	 * Creates a new trust chain retriever, with {@link Constraints#NONE no
+	 * trust chain constraints}.
 	 *
 	 * @param retriever The entity statement retriever. Must not be
 	 *                  {@code null}.
@@ -89,14 +92,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			throw new IllegalArgumentException("The trust anchors must not be empty");
 		}
 		
-		accumulatedExceptions.clear();
-		accumulatedTrustAnchorJWKSets.clear();
+		collectedExceptions.clear();
+		collectedTrustAnchorECs.clear();
 		
 		EntityConfiguration targetStatement;
 		try {
 			targetStatement = retriever.fetchEntityConfiguration(target);
 		} catch (ResolveException e) {
-			accumulatedExceptions.add(e);
+			collectedExceptions.add(e);
 			return new TrustChainSet();
 		}
 		
@@ -104,7 +107,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			
 			EntityType type = targetMetadataValidator.getType();
 			if (type == null) {
-				throw new IllegalArgumentException("The target metadata validation doesn't specify a federation entity type");
+				throw new IllegalArgumentException("The target metadata validator must specify a federation entity type");
 			}
 			
 			targetMetadataValidator.validate(target, targetStatement.getClaimsSet().getMetadata(type));
@@ -121,14 +124,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			throw new IllegalArgumentException("The trust anchors must not be empty");
 		}
 		
-		accumulatedExceptions.clear();
-		accumulatedTrustAnchorJWKSets.clear();
+		collectedExceptions.clear();
+		collectedTrustAnchorECs.clear();
 		
 		List<EntityID> authorityHints = targetStatement.getClaimsSet().getAuthorityHints();
 		
 		if (CollectionUtils.isEmpty(authorityHints)) {
 			// Dead end
-			accumulatedExceptions.add(new ResolveException("Entity " + targetStatement.getClaimsSet().getSubjectEntityID() + " has no authority_hints"));
+			collectedExceptions.add(new ResolveException("Entity " + targetStatement.getClaimsSet().getSubjectEntityID() + " has no authority_hints"));
 			return new TrustChainSet();
 		}
 		
@@ -136,15 +139,15 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		try {
 			subject = EntityID.parse(targetStatement.getClaimsSet().getSubject());
 		} catch (ParseException e) {
-			accumulatedExceptions.add(new ResolveException("Entity " + targetStatement.getClaimsSet().getSubjectEntityID() + " subject is illegal: " + e.getMessage(), e));
+			collectedExceptions.add(new ResolveException("Entity " + targetStatement.getClaimsSet().getSubjectEntityID() + " subject is illegal: " + e.getMessage(), e));
 			return new TrustChainSet();
 		}
 		
-		Set<List<SubordinateStatement>> anchoredChains = fetchStatementsFromAuthorities(subject, authorityHints, trustAnchors, Collections.<SubordinateStatement>emptyList());
+		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject, authorityHints, trustAnchors, Collections.emptyList());
 		
 		TrustChainSet trustChains = new TrustChainSet();
-		for (List<SubordinateStatement> chain: anchoredChains) {
-			trustChains.add(new TrustChain(targetStatement, chain));
+		for (AnchoredSubordinateStatementChain chain: anchoredChains) {
+			trustChains.add(new TrustChain(targetStatement, chain.getSubordinateStatements(), chain.getTrustAnchorEntityConfiguration()));
 		}
 		
 		return trustChains;
@@ -156,22 +159,22 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 * its authorities.
 	 *
 	 * @param subject      The subject entity. Must not be {@code null}.
-	 * @param authorities  The authorities from which to fetch entity
+	 * @param authorities  The authorities from which to fetch subordinate
 	 *                     statements about the subject. Must contain at
 	 *                     least one.
 	 * @param trustAnchors The configured trust anchors. Immutable. Must
 	 *                     contain at least one.
-	 * @param partialChain The current partial (non-anchored) entity
+	 * @param partialChain The current partial (non-anchored) subordinate
 	 *                     statement chains where newly fetched matching
 	 *                     subordinate statements can be appended. Empty on
 	 *                     the first iteration. Must not be {@code null}.
 	 *
-	 * @return The anchored entity statement chains.
+	 * @return The anchored subordinate statement chains.
 	 */
-	private Set<List<SubordinateStatement>> fetchStatementsFromAuthorities(final EntityID subject,
-									       final List<EntityID> authorities,
-									       final Set<EntityID> trustAnchors,
-									       final List<SubordinateStatement> partialChain) {
+	private Set<AnchoredSubordinateStatementChain> fetchStatementsFromAuthorities(final EntityID subject,
+									              final List<EntityID> authorities,
+									              final Set<EntityID> trustAnchors,
+									              final List<SubordinateStatement> partialChain) {
 		
 		// Number of updated chains equals number of authority_hints
 		Set<List<SubordinateStatement>> updatedChains = new HashSet<>();
@@ -188,34 +191,32 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			}
 			
 			if (! constraints.isPermitted(partialChain.size())) {
-				accumulatedExceptions.add(new ResolveException("Reached max number of intermediates in chain at " + subject));
+				collectedExceptions.add(new ResolveException("Reached max number of intermediates in chain at " + subject));
 				continue;
 			}
 			
 			if (! constraints.getNamingConstraints().isPermitted(authority)) {
-				accumulatedExceptions.add(new ResolveException("Reached authority which isn't permitted according to constraints: " + authority));
+				collectedExceptions.add(new ResolveException("Reached authority which isn't permitted according to constraints: " + authority));
 				continue;
 			}
-			
-			// TODO allowed_entity_types
-			
+
 			EntityConfiguration superiorEC;
 			try {
 				superiorEC = retriever.fetchEntityConfiguration(authority);
 				nextLevelAuthorityHints.put(authority, superiorEC.getClaimsSet().getAuthorityHints());
 			} catch (ResolveException e) {
-				accumulatedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
+				collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
 				continue;
 			}
 			
 			if (trustAnchors.contains(superiorEC.getClaimsSet().getSubjectEntityID())) {
-				// Reached superior that is a trust anchor, store its JWK set
-				accumulatedTrustAnchorJWKSets.put(superiorEC.getClaimsSet().getSubjectEntityID(), superiorEC.getClaimsSet().getJWKSet());
+				// Reached superior that is a trust anchor, store its EC and JWK set
+				collectedTrustAnchorECs.put(superiorEC.getClaimsSet().getSubjectEntityID(), superiorEC);
 			}
 			
 			JSONObject metadataJSONObject = superiorEC.getClaimsSet().getMetadata(EntityType.FEDERATION_ENTITY);
 			if (metadataJSONObject == null) {
-				accumulatedExceptions.add(new ResolveException("No federation entity metadata for " + authority));
+				collectedExceptions.add(new ResolveException("No federation entity metadata for " + authority));
 				continue;
 			}
 
@@ -223,13 +224,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			try {
 				authorityMetadata = FederationEntityMetadata.parse(metadataJSONObject);
 			} catch (ParseException e) {
-				accumulatedExceptions.add(new ResolveException("Invalid federation entity metadata for " + authority + ": " + e.getMessage(), e));
+				collectedExceptions.add(new ResolveException("Invalid federation entity metadata for " + authority + ": " + e.getMessage(), e));
 				continue;
 			}
 			
 			URI fetchEndpointURI = authorityMetadata.getFetchEndpointURI();
 			if (fetchEndpointURI == null) {
-				accumulatedExceptions.add(new ResolveException("No federation_fetch_endpoint in metadata for " + authority));
+				collectedExceptions.add(new ResolveException("No federation_fetch_endpoint in metadata for " + authority));
 				continue;
 			}
 			
@@ -239,7 +240,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 					fetchEndpointURI,
 					subject);
 			} catch (ResolveException e) {
-				accumulatedExceptions.add(new ResolveException("Couldn't fetch subordinate statement from " + fetchEndpointURI + ": " + e.getMessage(), e));
+				collectedExceptions.add(new ResolveException("Couldn't fetch subordinate statement from " + fetchEndpointURI + ": " + e.getMessage(), e));
 				continue;
 			}
 			
@@ -249,14 +250,15 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		}
 		
 		// Find out which chains are now anchored and which still partial
-		Set<List<SubordinateStatement>> anchoredChains = new LinkedHashSet<>();
+		Set<AnchoredSubordinateStatementChain> anchoredChains = new LinkedHashSet<>();
 		Set<List<SubordinateStatement>> remainingPartialChains = new LinkedHashSet<>();
 		
 		for (List<SubordinateStatement> chain: updatedChains) {
 			SubordinateStatement last = chain.get(chain.size() - 1);
-			if (trustAnchors.contains(last.getClaimsSet().getIssuerEntityID())) {
+			EntityID lastIssuer = last.getClaimsSet().getIssuerEntityID();
+			if (trustAnchors.contains(lastIssuer)) {
 				// Reached statement from trust anchor about leaf or intermediate
-				anchoredChains.add(chain);
+				anchoredChains.add(new AnchoredSubordinateStatementChain(chain, collectedTrustAnchorECs.get(lastIssuer)));
 			} else {
 				// Add to incomplete chains
 				remainingPartialChains.add(chain);
@@ -285,13 +287,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	
 	
 	@Override
-	public Map<EntityID, JWKSet> getAccumulatedTrustAnchorJWKSets() {
-		return accumulatedTrustAnchorJWKSets;
-	}
-	
-	
-	@Override
-	public List<Throwable> getAccumulatedExceptions() {
-		return accumulatedExceptions;
+	public List<Throwable> getCollectedExceptions() {
+		return collectedExceptions;
 	}
 }

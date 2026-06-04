@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,13 +18,11 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
-import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import net.jcip.annotations.NotThreadSafe;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 
@@ -37,8 +35,7 @@ interface TrustChainRetriever {
 	
 	
 	/**
-	 * Fetches the trust chains for the specified target entity. Intended
-	 * for use in automatic federation client registration.
+	 * Fetches the trust chains for the specified target entity.
 	 *
 	 * @param target                  The target entity ID. Must not be
 	 *                                {@code null}.
@@ -64,8 +61,7 @@ interface TrustChainRetriever {
 	
 	
 	/**
-	 * Fetches the trust chains for the specified target entity. Intended
-	 * for use in explicit client registration.
+	 * Fetches the trust chains for the specified target entity.
 	 *
 	 * @param targetStatement The target entity configuration. Must not be
 	 *                        {@code null}.
@@ -74,22 +70,15 @@ interface TrustChainRetriever {
 	 *
 	 * @return The successfully fetched trust chains, empty set if none.
 	 */
-	TrustChainSet retrieve(final EntityConfiguration targetStatement, final Set<EntityID> trustAnchors);
+	TrustChainSet retrieve(final EntityConfiguration targetStatement,
+			       final Set<EntityID> trustAnchors);
 	
 	
 	/**
-	 * Returns the accumulated trust anchor JWK sets from entity
-	 * configurations during the last retrieval.
+	 * Returns the collected exceptions during the last retrieval. The map
+	 * is cleared at the start of each new retrieval.
 	 *
-	 * @return The JWK set map, empty if none.
+	 * @return The collected exceptions, empty list if none.
 	 */
-	Map<EntityID, JWKSet> getAccumulatedTrustAnchorJWKSets();
-	
-	
-	/**
-	 * Returns the accumulated exceptions during the last retrieval.
-	 *
-	 * @return The accumulated exceptions, empty list if none.
-	 */
-	List<Throwable> getAccumulatedExceptions();
+	List<Throwable> getCollectedExceptions();
 }

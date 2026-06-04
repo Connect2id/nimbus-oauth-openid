@@ -191,7 +191,7 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
 		
-		assertTrue(retriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(
