@@ -45,10 +45,11 @@ import net.minidev.json.JSONObject;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
+
 public class EntityConfigurationClaimsSetTest {
 
-        private static RSAKey RSA_JWK;
-        private static JWKSet JWK_SET;
+        private static final RSAKey RSA_JWK;
+        private static final JWKSet JWK_SET;
 
         static {
                 try {
@@ -56,6 +57,7 @@ public class EntityConfigurationClaimsSetTest {
                                         .keyIDFromThumbprint(true)
                                         .keyUse(KeyUse.SIGNATURE)
                                         .generate();
+                        JWK_SET = new JWKSet(RSA_JWK);
                 } catch (Exception e) {
                         throw new RuntimeException(e);
                 }
@@ -122,7 +124,7 @@ public class EntityConfigurationClaimsSetTest {
         }
 
         @Test
-        public void testInvalidJWTClaimsSet() throws ParseException {
+        public void testInvalidJWTClaimsSet() {
 
                 try {
                         new EntityConfigurationClaimsSet(new JWTClaimsSet.Builder().build());
@@ -134,7 +136,7 @@ public class EntityConfigurationClaimsSetTest {
 
         @Test(expected = NullPointerException.class)
         public void testConstructor_rejectNullIssuerSubject_asEntityID() {
-                JWK_SET = new JWKSet(RSA_JWK);
+
                 new EntityConfigurationClaimsSet(
                                 (EntityID) null,
                                 new Date(),
@@ -144,7 +146,7 @@ public class EntityConfigurationClaimsSetTest {
 
         @Test(expected = NullPointerException.class)
         public void testConstructor_rejectNullIatTime() {
-                JWK_SET = new JWKSet(RSA_JWK);
+
                 new EntityConfigurationClaimsSet(
                                 new EntityID("https://rp.example.com"),
                                 null,
@@ -154,7 +156,7 @@ public class EntityConfigurationClaimsSetTest {
 
         @Test(expected = NullPointerException.class)
         public void testConstructor_rejectNullExpTime() {
-                JWK_SET = new JWKSet(RSA_JWK);
+
                 new EntityConfigurationClaimsSet(
                                 new EntityID("https://rp.example.com"),
                                 new Date(),
@@ -176,7 +178,7 @@ public class EntityConfigurationClaimsSetTest {
 
         @Test
         public void testConstructor_rejectsJwksWithPrivateKeys() {
-                JWK_SET = new JWKSet(RSA_JWK);
+
                 try {
                         new EntityConfigurationClaimsSet(
                                         new EntityID("https://rp.example.com"),
@@ -191,7 +193,7 @@ public class EntityConfigurationClaimsSetTest {
 
         @Test
         public void testMinimal() {
-                JWK_SET = new JWKSet(RSA_JWK);
+
                 Date issDate = DateUtils.nowWithSecondsPrecision();
                 Date expDate = DateUtils.fromSecondsSinceEpoch(issDate.getTime() / 1000 + 60 * 60 * 1000);
 
