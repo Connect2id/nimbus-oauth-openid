@@ -93,6 +93,21 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
 
 
         /**
+         * Returns {@code true} if the claims set is expired.
+         *
+         * @param now The current time. Must not be {@code null}.
+         *
+         * @return {@code true} if the claims set is expired, else
+         *         {@code false}.
+         */
+        public boolean isExpired(final Date now) {
+
+                Date exp = getExpirationTime();
+                return exp == null || now.after(exp);
+        }
+
+
+        /**
          * Gets the entity types from the entity metadata.
          *
          * @return The entity types, as an unmodifiable set. The

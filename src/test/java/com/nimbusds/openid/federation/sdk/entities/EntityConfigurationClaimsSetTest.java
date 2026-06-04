@@ -208,6 +208,10 @@ public class EntityConfigurationClaimsSetTest {
                 assertEquals(issDate, claimsSet.getIssueTime());
                 assertEquals(expDate, claimsSet.getExpirationTime());
                 assertEquals(JWK_SET.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
+
+                // Test isExpired
+                assertFalse(claimsSet.isExpired(new Date()));
+                assertTrue(claimsSet.isExpired(new Date(expDate.getTime() + 1000)));
         }
 
         /**
@@ -250,6 +254,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertEquals(iat, claimsSet.getIssueTime());
                 assertEquals(exp, claimsSet.getExpirationTime());
                 assertEquals(publicJWKSet.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
+
+                assertFalse(claimsSet.isExpired(new Date()));
         }
 
         @Test

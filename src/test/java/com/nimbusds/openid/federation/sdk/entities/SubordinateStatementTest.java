@@ -74,17 +74,11 @@ public class SubordinateStatementTest {
         }
 
         @Test
-        public void testJWK() {
-                System.out.println(RSA_JWK.toPublicJWK().toJSONObject().keySet());
-        }
-
-        @Test
         public void testRoundTrip() throws JOSEException, ParseException, BadJOSEException {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 SubordinateStatement statement = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
                 String jwtString = statement.getSignedJWT().serialize();
-                System.out.println(jwtString);
 
                 SubordinateStatement parsedStatement = SubordinateStatement.parse(jwtString);
 
@@ -94,6 +88,10 @@ public class SubordinateStatementTest {
 
                 SubordinateStatementClaimsSet receivedClaimsSet = parsedStatement.getClaimsSet();
                 assertEquals(claimsSet, receivedClaimsSet);
+
+                // Test isExpired
+                assertFalse(claimsSet.isExpired(EXP));
+                assertTrue(claimsSet.isExpired(new Date(EXP.getTime() + 1000)));
         }
 
         @Test
