@@ -32,6 +32,7 @@ import com.nimbusds.oauth2.sdk.util.ListUtils;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
+import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSchema;
@@ -157,10 +158,20 @@ public final class TrustChain {
 		}
 
 		// constraints.naming_constraints
+		List<EntityID> subjectEntityIDs = new LinkedList<>();
 		for (SubordinateStatement ss: sss) {
+			// Collect the entity IDs, starting from the trust chain subject
+			subjectEntityIDs.add(ss.getClaimsSet().getSubjectEntityID());
 			Constraints constraints = ss.getClaimsSet().getConstraints();
 			if (constraints == null) {
 				continue;
+			}
+			NamingConstraints namingConstraints = constraints.getNamingConstraints();
+			// Make sure the current collected subordinate entity ID names are permitted
+			for (EntityID entityID: subjectEntityIDs) {
+				if (! namingConstraints.isPermitted(entityID)) {
+					throw new IllegalArgumentException("Violated naming_constraints constraint");
+				}
 			}
 		}
 
@@ -423,7 +434,7 @@ public final class TrustChain {
 	public Iterator<EntityStatement> iteratorFromSubject() {
 		
 		// Init
-		final AtomicReference<EntityStatement> next = new AtomicReference<>((EntityStatement) subjectEC);
+		final AtomicReference<EntityStatement> next = new AtomicReference<>(subjectEC);
 		final Iterator<SubordinateStatement> ssIterator = sss.iterator();
 		
 		return new Iterator<EntityStatement>() {
