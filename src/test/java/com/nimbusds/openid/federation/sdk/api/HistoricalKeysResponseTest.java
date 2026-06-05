@@ -67,4 +67,39 @@ public class HistoricalKeysResponseTest {
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
 	}
+
+
+        @Test(expected = ClassCastException.class)
+        public void testToSuccessResponse_onErrorResponse_throwsClassCastException() throws Exception {
+
+		FederationAPIError error = new FederationAPIError(
+			"invalid_request",
+			"Missing required iss (issuer) request parameter")
+			.withStatusCode(400);
+
+		HTTPResponse httpResponse = new HistoricalKeysErrorResponse(error).toHTTPResponse();
+
+		HistoricalKeysResponse parsed = HistoricalKeysResponse.parse(httpResponse);
+		assertFalse(parsed.indicatesSuccess());
+
+		// Calling the wrong cast on an error response must fail fast
+		parsed.toSuccessResponse();
+	}
+
+
+        @Test(expected = ClassCastException.class)
+        public void testToErrorResponse_onSuccessResponse_throwsClassCastException() throws Exception {
+
+		HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(
+			new Issuer("https://abc-federation.c2id.com"),
+			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(new Date())),
+			PAYLOAD_JWK_SET.getKeys());
+		HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, SIGNING_RSA_JWK);
+		HTTPResponse httpResponse = new HistoricalKeysSuccessResponse(statement).toHTTPResponse();
+
+		HistoricalKeysResponse parsed = HistoricalKeysResponse.parse(httpResponse);
+
+		// Calling the wrong cast on a success response must fail fast
+		parsed.toErrorResponse();
+	}
 }
