@@ -24,7 +24,6 @@ import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestSender;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationResponse;
 import com.nimbusds.openid.federation.sdk.api.SubordinateStatementRequest;
@@ -171,29 +170,14 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				httpResponse = httpRequest.send();
 			}
 		} catch (IOException e) {
-			throw new ResolveException("Couldn't retrieve entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
-		}
-		
-		if (StringUtils.isNotBlank(target.toURI().getPath()) && HTTPResponse.SC_NOT_FOUND == httpResponse.getStatusCode()) {
-			// We have a path in the entity ID URL, try infix strategy
-			request = new EntityConfigurationRequest(target, WellKnownPathComposeStrategy.INFIX);
-			httpRequest = request.toHTTPRequest();
-			applyTimeouts(httpRequest);
-			
-			record(httpRequest);
-			
-			try {
-				httpResponse = httpRequest.send();
-			} catch (IOException e) {
-				throw new ResolveException("Couldn't retrieve entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
-			}
+			throw new ResolveException("Couldn't fetch entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
 		
 		EntityConfigurationResponse response;
 		try {
 			response = EntityConfigurationResponse.parse(httpResponse);
 		} catch (ParseException e) {
-			throw new ResolveException("Error parsing entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
+			throw new ResolveException("Invalid entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
 		
 		if (! response.indicatesSuccess()) {
@@ -229,7 +213,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		try {
 			response = SubordinateStatementResponse.parse(httpResponse);
 		} catch (ParseException e) {
-			throw new ResolveException("Error parsing subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
+			throw new ResolveException("Invalid subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}
 		
 		if (! response.indicatesSuccess()) {

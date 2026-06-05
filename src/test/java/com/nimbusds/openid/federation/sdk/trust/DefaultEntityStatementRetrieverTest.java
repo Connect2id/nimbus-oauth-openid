@@ -51,14 +51,8 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	private static final RSAKey OP_JWK;
-	
-	
 	private static final JWKSet OP_JWK_SET;
-	
-	
 	private static final RSAKey INTERMEDIATE_JWK;
-	
-	
 	private static final JWKSet INTERMEDIATE_JWK_SET;
 	
 	
@@ -133,6 +127,16 @@ public class DefaultEntityStatementRetrieverTest {
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_CONNECT_TIMEOUT_MS, retriever.getHTTPConnectTimeout());
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_READ_TIMEOUT_MS, retriever.getHTTPReadTimeout());
+	}
+
+
+	@Test
+	public void testCustomHTTPTimeouts() {
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever(5_000, 10_000);
+
+		assertEquals(5_000, retriever.getHTTPConnectTimeout());
+		assertEquals(10_000, retriever.getHTTPReadTimeout());
 	}
 	
 	
@@ -236,41 +240,6 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchEntityConfiguration_wellKnownInFix()
-		throws Exception {
-		
-		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
-		
-		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
-		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
-		
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/op")
-			.respond()
-			.withStatus(200)
-			.withContentType(EntityStatement.CONTENT_TYPE.toString())
-			.withBody(entityStatement.getSignedJWT().serialize());
-		
-		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
-		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
-		
-		out.verifySignature();
-		
-		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-		
-		assertEquals(
-			Arrays.asList(
-				URI.create("http://localhost:" + port() + "/op/.well-known/openid-federation"),
-				URI.create("http://localhost:" + port() + "/.well-known/openid-federation/op")
-			),
-			retriever.getRecordedRequests()
-		);
-	}
-	
-	
-	@Test
 	public void testFetchEntityConfiguration_error_404_noPathInEntityID() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -311,7 +280,7 @@ public class DefaultEntityStatementRetrieverTest {
 	
 	
 	@Test
-	public void testFetchEntityConfiguration_error_404_pathInEntityID() {
+	public void testFetchEntityConfiguration_error_404_mustNotTriggerInfixStrategy() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/rp");
 		
@@ -323,9 +292,9 @@ public class DefaultEntityStatementRetrieverTest {
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {
-				
+
 				}
-				
+
 				@Override
 				public boolean matches(Object o) {
 					numPostfixInvocations.incrementAndGet();
@@ -360,20 +329,97 @@ public class DefaultEntityStatementRetrieverTest {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 			fail();
 		} catch (ResolveException e) {
-			assertEquals("Entity configuration error response from http://localhost:" + port() + "/.well-known/openid-federation/rp: 404", e.getMessage());
+			assertEquals("Entity configuration error response from http://localhost:" + port() + "/rp/.well-known/openid-federation: 404", e.getMessage());
 			assertEquals(404, e.getErrorObject().getHTTPStatusCode());
 		}
 		
 		assertEquals(1, numPostfixInvocations.get());
-		assertEquals(1, numInfixInvocations.get());
+		assertEquals(0, numInfixInvocations.get());
 		
 		assertEquals(
-			Arrays.asList(
-				URI.create("http://localhost:" + port() + "/rp/.well-known/openid-federation"),
-				URI.create("http://localhost:" + port() + "/.well-known/openid-federation/rp")
-			),
+			Collections.singletonList(URI.create("http://localhost:" + port() + "/rp/.well-known/openid-federation")),
 			retriever.getRecordedRequests()
 		);
+	}
+
+
+	@Test
+	public void testFetchEntityConfiguration_error_invalidContentType()
+		throws JOSEException {
+
+		Issuer issuer = new Issuer("http://localhost:" + port());
+
+		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(issuer, issuer);
+
+		try {
+			EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
+
+			onRequest()
+				.havingMethodEqualTo("GET")
+				.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+				.respond()
+				.withStatus(200)
+				.withContentType("text/plain")
+				.withBody(entityStatement.getSignedJWT().serialize());
+
+			DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+			fail();
+		} catch (ResolveException e) {
+			assertEquals(
+				"Invalid entity configuration response from " + issuer + "/.well-known/openid-federation: " +
+					"The HTTP Content-Type header must be application/entity-statement+jwt, received text/plain",
+				e.getMessage()
+			);
+		}
+	}
+
+
+	@Test
+	public void testFetchEntityConfiguration_error_invalidJWT() {
+
+		Issuer issuer = new Issuer("http://localhost:" + port());
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.respond()
+			.withStatus(200)
+			.withContentType(EntityStatement.CONTENT_TYPE.toString())
+			.withBody("invalid.jwt.token");
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+			fail();
+		} catch (ResolveException e) {
+			assertEquals(
+				"Invalid entity configuration response from " + issuer + "/.well-known/openid-federation: Invalid unsecured/JWS/JWE header: Invalid JSON object",
+				e.getMessage()
+			);
+		}
+	}
+
+
+	@Test
+	public void testFetchEntityConfiguration_error_connectionRefused() {
+
+		int invalidPort = port() - 1;
+		Issuer issuer = new Issuer("http://localhost:" + invalidPort);
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+			fail();
+		} catch (ResolveException e) {
+			assertEquals(
+				"Couldn't fetch entity configuration for " + issuer + "/.well-known/openid-federation: Connection refused",
+				e.getMessage()
+			);
+		}
 	}
 	
 	
@@ -456,6 +502,109 @@ public class DefaultEntityStatementRetrieverTest {
 			assertEquals("invalid_subject", e.getErrorObject().getCode());
 			assertEquals("Invalid subject", e.getErrorObject().getDescription());
 			assertEquals(400, e.getErrorObject().getHTTPStatusCode());
+		}
+	}
+
+
+	@Test
+	public void testFetchSubordinateStatement_error_invalidContentType()
+		throws JOSEException {
+
+		final Issuer issuer = new Issuer("http://localhost:" + port());
+		final Issuer opIssuer = new Issuer("https://op.c2id.com");
+
+		try {
+			SubordinateStatementClaimsSet claimsSet = (SubordinateStatementClaimsSet) createOPStatementClaimsSet(issuer, opIssuer);
+			SubordinateStatement intermediateStatementAboutOP = SubordinateStatement.sign(claimsSet, INTERMEDIATE_JWK);
+
+			onRequest()
+				.havingMethodEqualTo("GET")
+				.havingPathEqualTo("/federation")
+				.havingQueryString(new BaseMatcher<String>() {
+					@Override
+					public boolean matches(Object o) {
+						Map<String, List<String>> params = URLUtils.parseParameters(o.toString());
+						return params.get("sub").equals(Collections.singletonList(opIssuer.getValue()));
+					}
+
+					@Override
+					public void describeTo(Description description) {
+					}
+				})
+				.respond()
+				.withStatus(200)
+				.withContentType("text/plain")
+				.withBody(intermediateStatementAboutOP.getSignedJWT().serialize());
+
+			DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+			fail();
+		} catch (ResolveException e) {
+			assertEquals(
+				"Invalid subordinate statement response from " + issuer + "/federation: The HTTP Content-Type header must be application/entity-statement+jwt, received text/plain",
+				e.getMessage()
+			);
+		}
+	}
+
+
+	@Test
+	public void testFetchSubordinateStatement_error_invalidJWT() {
+
+		final Issuer issuer = new Issuer("http://localhost:" + port());
+		final Issuer opIssuer = new Issuer("https://op.c2id.com");
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo("/federation")
+			.havingQueryString(new BaseMatcher<String>() {
+				@Override
+				public boolean matches(Object o) {
+					Map<String, List<String>> params = URLUtils.parseParameters(o.toString());
+					return params.get("sub").equals(Collections.singletonList(opIssuer.getValue()));
+				}
+
+				@Override
+				public void describeTo(Description description) {
+				}
+			})
+			.respond()
+			.withStatus(200)
+			.withContentType(EntityStatement.CONTENT_TYPE.toString())
+			.withBody("invalid.jwt.token");
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+			fail();
+		} catch (ResolveException e) {
+			assertEquals(
+				"Invalid subordinate statement response from " + issuer + "/federation: Invalid unsecured/JWS/JWE header: Invalid JSON object",
+				e.getMessage()
+			);
+		}
+	}
+
+
+	@Test
+	public void testFetchSubordinateStatement_error_connectionRefused() {
+
+		int invalidPort = port() - 1;
+		final Issuer issuer = new Issuer("http://localhost:" + invalidPort);
+		final Issuer opIssuer = new Issuer("https://op.c2id.com");
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+			fail();
+		} catch (ResolveException e) {
+			assertEquals(
+				"Couldn't fetch subordinate statement from " + issuer + "/federation: Connection refused",
+				e.getMessage()
+			);
 		}
 	}
 }

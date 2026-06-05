@@ -35,7 +35,7 @@ public abstract class AbstractConfigurationRequest extends AbstractRequest {
 	 * Creates a new base abstract request.
 	 *
 	 * @param baseURI       The base URI. Must not be {@code null}.
-	 * @param wellKnownPath The well known path to prepend to any existing
+	 * @param wellKnownPath The well-known path to prepend to any existing
 	 *                      path component in the base URI. Must not be
 	 *                      {@code null}.
 	 * @param strategy      The well-known path composition strategy. Must
