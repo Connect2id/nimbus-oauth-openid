@@ -24,6 +24,7 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 
 import java.util.*;
@@ -184,7 +185,7 @@ public class TrustChainResolver {
 		
 		try {
 			return resolveTrustChains(target, null);
-		} catch (InvalidEntityMetadataException e) {
+		} catch (UnsupportedEntityTypeException e) {
 			// Should never occur if target metadata validator omitted
 			throw new IllegalStateException("Unexpected exception: " + e.getMessage(), e);
 		}
@@ -211,20 +212,22 @@ public class TrustChainResolver {
 	 *
 	 * @throws ResolveException               If a trust chain could not be
 	 *                                        resolved.
-	 * @throws InvalidEntityMetadataException If the optional target entity
+	 * @throws UnsupportedEntityTypeException If the optional target entity
 	 *                                        metadata validation didn't
 	 *                                        pass.
 	 */
 	public TrustChainSet resolveTrustChains(final EntityID target,
 						final EntityMetadataValidator targetMetadataValidator)
-		throws ResolveException, InvalidEntityMetadataException {
+                throws ResolveException, UnsupportedEntityTypeException {
 		
 		if (trustAnchors.get(target) != null) {
 			throw new ResolveException("Target is trust anchor");
 		}
 		
-		TrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever, constraints);
-		Set<TrustChain> fetchedTrustChains = retriever.retrieve(target, targetMetadataValidator, trustAnchors.keySet());
+		TrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), TrustChainResolveSettings.DEFAULT);
+		// TODO update after API change:
+		Set<TrustChain> fetchedTrustChains = retriever.retrieve(target, targetMetadataValidator.getType());
 		return verifyTrustChains(
 			fetchedTrustChains,
 			trustAnchors,
@@ -250,8 +253,9 @@ public class TrustChainResolver {
 			throw new ResolveException("Target is trust anchor");
 		}
 		
-		TrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever, constraints);
-		Set<TrustChain> fetchedTrustChains = retriever.retrieve(targetEntityConfiguration, trustAnchors.keySet());
+		TrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), TrustChainResolveSettings.DEFAULT);
+		Set<TrustChain> fetchedTrustChains = retriever.retrieve(targetEntityConfiguration);
 		return verifyTrustChains(
 			fetchedTrustChains,
 			trustAnchors,

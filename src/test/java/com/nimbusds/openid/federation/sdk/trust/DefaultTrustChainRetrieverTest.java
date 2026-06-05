@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -25,10 +25,8 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import net.minidev.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -55,6 +53,8 @@ public class DefaultTrustChainRetrieverTest {
 
         private static final RSAKey LEAF_JWK;
         private static final JWKSet LEAF_JWK_SET;
+
+        static final EntityType AI_AGENT_TYPE = new EntityType("ai_agent");
 
         static {
                 try {
@@ -223,27 +223,6 @@ public class DefaultTrustChainRetrieverTest {
         }
 
 
-        static final EntityType AI_AGENT_TYPE = new EntityType("ai_agent");
-
-
-        static class AIAgentMetadataValidator implements EntityMetadataValidator {
-
-                @Override
-                public EntityType getType() {
-                        return AI_AGENT_TYPE;
-                }
-
-                @Override
-                public void validate(final EntityID entityID, final JSONObject metadata)
-                        throws InvalidEntityMetadataException {
-
-                        if (metadata.get("llm") == null) {
-                                throw new InvalidEntityMetadataException("Missing ll field in ai_agent metadata");
-                        }
-                }
-        }
-
-
         @Before
         public void setUp() {
                 initJadler();
@@ -257,35 +236,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testBasicConstructor() {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                assertEquals(Constraints.NONE, retriever.getConstraints());
-                assertTrue(retriever.getCollectedExceptions().isEmpty());
-        }
-
-
-        @Test
-        public void testConstructorWithConstraints() {
-
-                int maxPathLength = 3;
-                Constraints constraints = new Constraints(maxPathLength);
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever(),
-                        constraints
-                );
-
-                assertEquals(constraints, retriever.getConstraints());
-                assertTrue(retriever.getCollectedExceptions().isEmpty());
-        }
-
-
-        @Test
-        public void testRetrieveByEntityID()
+        public void testInitWithTrustAnchor_retrieveByEntityID()
                 throws Exception {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
@@ -324,7 +275,10 @@ public class DefaultTrustChainRetrieverTest {
                         .withContentType(EntityStatement.CONTENT_TYPE.toString())
                         .withBody(taAboutLeafSS.getSignedJWT().serialize());
 
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, new AIAgentMetadataValidator(), Collections.singleton(taEntityID));
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
+
+                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
+                System.out.println(retriever.getCollectedExceptions());
                 assertEquals(1, trustChainSet.size());
 
                 assertTrue(retriever.getCollectedExceptions().isEmpty());
@@ -343,7 +297,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityID_oneIntermediate()
+        public void testInitWithTrustAnchor_retrieveByEntityID_oneIntermediate()
                 throws Exception {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
@@ -403,7 +357,9 @@ public class DefaultTrustChainRetrieverTest {
                         .withBody(taAboutIntermediateSS.getSignedJWT().serialize());
 
 
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, new AIAgentMetadataValidator(), Collections.singleton(taEntityID));
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
+
+                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
 
                 assertEquals(1, trustChainSet.size());
 
@@ -424,7 +380,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityConfiguration()
+        public void testInitWithTrustAnchor_retrieveByEntityConfiguration()
                 throws Exception {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
@@ -455,7 +411,9 @@ public class DefaultTrustChainRetrieverTest {
                         .withBody(taAboutLeafSS.getSignedJWT().serialize());
 
 
-                TrustChainSet trustChainSet = retriever.retrieve(leafEC, Collections.singleton(taEntityID));
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
+
+                TrustChainSet trustChainSet = retriever.retrieve(leafEC);
                 assertEquals(1, trustChainSet.size());
 
                 assertTrue(retriever.getCollectedExceptions().isEmpty());
@@ -475,8 +433,8 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityID_leafECNotReachable()
-                throws InvalidEntityMetadataException {
+        public void testInitWithTrustAnchor_RetrieveByEntityID_leafECNotReachable()
+                throws Exception {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
                         new DefaultEntityStatementRetriever()
@@ -486,7 +444,9 @@ public class DefaultTrustChainRetrieverTest {
                 EntityID taEntityID = new EntityID("http://localhost:" + invalidPort + "/ta");
                 EntityID leafEntityID = new EntityID("http://localhost:" + invalidPort + "/leaf");
 
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, new AIAgentMetadataValidator(), Collections.singleton(taEntityID));
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
+
+                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
                 assertTrue(trustChainSet.isEmpty());
 
                 List<Throwable> exceptions = retriever.getCollectedExceptions();
@@ -500,7 +460,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityID_leafECReturns404()
+        public void testInitWithTrustAnchor_retrieveByEntityID_leafECReturns404()
                 throws Exception {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
@@ -520,7 +480,9 @@ public class DefaultTrustChainRetrieverTest {
                         .withContentType(EntityStatement.CONTENT_TYPE.toString())
                         .withBody(leafEC.getSignedJWT().serialize());
 
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, new AIAgentMetadataValidator(), Collections.singleton(taEntityID));
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
+
+                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
                 assertTrue(trustChainSet.isEmpty());
 
                 List<Throwable> exceptions = retriever.getCollectedExceptions();
@@ -534,7 +496,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityID_taECReturns404()
+        public void testInitWithTrustAnchor_retrieveByEntityID_taECReturns404()
                 throws Exception {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
@@ -554,7 +516,9 @@ public class DefaultTrustChainRetrieverTest {
                         .withContentType(EntityStatement.CONTENT_TYPE.toString())
                         .withBody(leafEC.getSignedJWT().serialize());
 
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, new AIAgentMetadataValidator(), Collections.singleton(taEntityID));
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
+
+                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
                 assertTrue(trustChainSet.isEmpty());
 
                 List<Throwable> exceptions = retriever.getCollectedExceptions();
@@ -568,7 +532,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityID_taFetchEndpointReturns404()
+        public void testInitWithTrustAnchor_retrieveByEntityID_taFetchEndpointReturns404()
                 throws Exception {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
@@ -597,7 +561,9 @@ public class DefaultTrustChainRetrieverTest {
                         .withContentType(EntityStatement.CONTENT_TYPE.toString())
                         .withBody(taEC.getSignedJWT().serialize());
 
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, new AIAgentMetadataValidator(), Collections.singleton(taEntityID));
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
+
+                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
                 assertTrue(trustChainSet.isEmpty());
 
                 assertEquals(1, retriever.getCollectedExceptions().size());
@@ -610,22 +576,14 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityID_illegalTrustAnchorsSet()
-                throws InvalidEntityMetadataException {
+        public void testInitWithTrustAnchor_illegalTrustAnchorsSet() {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
                         new DefaultEntityStatementRetriever()
                 );
 
                 try {
-                        retriever.retrieve(new EntityID("https://example.com"), new AIAgentMetadataValidator(), null);
-                        fail();
-                } catch (IllegalArgumentException e) {
-                        assertEquals("The trust anchors must not be empty", e.getMessage());
-                }
-
-                try {
-                        retriever.retrieve(new EntityID("https://example.com"), new AIAgentMetadataValidator(), Collections.emptySet());
+                        retriever.initWithTrustAnchorEntityIDs(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
                         fail();
                 } catch (IllegalArgumentException e) {
                         assertEquals("The trust anchors must not be empty", e.getMessage());
@@ -634,25 +592,17 @@ public class DefaultTrustChainRetrieverTest {
 
 
         @Test
-        public void testRetrieveByEntityConfiguration_illegalTrustAnchorsSet()
-                throws InvalidEntityMetadataException {
+        public void testInitWithTrustAnchorEC_retrieveByEntityConfiguration_illegalTrustAnchorsSet() {
 
                 DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
                         new DefaultEntityStatementRetriever()
                 );
 
                 try {
-                        retriever.retrieve(new EntityID("https://example.com"), new AIAgentMetadataValidator(), null);
+                        retriever.initWithTrustAnchorEntityConfigurations(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
                         fail();
                 } catch (IllegalArgumentException e) {
-                        assertEquals("The trust anchors must not be empty", e.getMessage());
-                }
-
-                try {
-                        retriever.retrieve(new EntityID("https://example.com"), new AIAgentMetadataValidator(), Collections.emptySet());
-                        fail();
-                } catch (IllegalArgumentException e) {
-                        assertEquals("The trust anchors must not be empty", e.getMessage());
+                        assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
                 }
         }
 }

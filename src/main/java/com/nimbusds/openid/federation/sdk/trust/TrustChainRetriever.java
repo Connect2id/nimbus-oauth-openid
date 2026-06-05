@@ -20,6 +20,8 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.entities.EntityType;
+import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
 import net.jcip.annotations.NotThreadSafe;
 
 import java.util.List;
@@ -27,51 +29,93 @@ import java.util.Set;
 
 
 /**
- * Single use trust chain retriever. Implementations are not considered
- * thread-safe.
+ * Single use trust chain retriever.
+ *
+ * <p>The retriever must be initialised before use:
+ *
+ * <ul>
+ *     <li>With a set of one or more trust anchor entity configurations,
+ *         {@see #initWithTrustAnchorEntityConfigurations}.
+ *     <li>With a set of one or more trust anchor entity IDs,
+ *         {@see #initWithTrustAnchorEntityIDs}.
+ * </ul>
+ *
+ * <p>To retrieve the trust chains for a target entity, provide either a target
+ * entity ID or an entity configuration:
+ *
+ * <ul>
+ *     <li>With a target entity ID, {@see #retrieve(EntityID, EntityType)}.
+ *     <li>With an entity configuration, {@see #retrieve(EntityConfiguration)}.
+ * </ul>
+ *
+ * <p>Implementations are not considered thread-safe.
  */
 @NotThreadSafe
 interface TrustChainRetriever {
+
+
+	/**
+	 * Initialises the trust chain retriever with the specified provided
+	 * trust anchor entity configurations.
+	 *
+	 * @param trustAnchorECs The trust anchor entity configurations. Must
+	 *                       contain at least one entity configuration.
+	 * @param settings       The trust chain resolve settings. Must not be
+	 *                       {@code null}.
+	 */
+	void initWithTrustAnchorEntityConfigurations(final Set<EntityConfiguration> trustAnchorECs,
+	                                             final TrustChainResolveSettings settings);
+
+
+	/**
+	 * Initialises the trust chain retriever with the specified trust
+	 * anchors.
+	 *
+	 * @param trustAnchors The trust anchors. Must contain at least one
+	 *                     trust anchor.
+	 * @param settings     The trust chain resolve settings. Must not be
+	 *                     {@code null}.
+	 */
+	void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors,
+	                                  final TrustChainResolveSettings settings);
 	
 	
 	/**
 	 * Fetches the trust chains for the specified target entity.
 	 *
-	 * @param target                  The target entity ID. Must not be
-	 *                                {@code null}.
-	 * @param targetMetadataValidator To perform optional validation of the
-	 *                                retrieved target entity metadata,
-	 *                                before proceeding with retrieving the
-	 *                                entity statements from the
-	 *                                authorities, {@code null} if not
-	 *                                specified.
-	 * @param trustAnchors            The trust anchors. Must contain at
-	 *                                least one trust anchor.
+	 * @param target           The target entity ID. Must not be
+	 *                         {@code null}.
+	 * @param targetEntityType The expected type of the target entity,
+	 *                         {@code null} if not specified. If the
+	 *                         retrieved entity configuration of the
+	 *                         target entity does support the specified
+	 *                         entity type, an exception will be recorded
+	 *                         and an empty trust chain set will be
+	 *                         returned.
 	 *
-	 * @return The successfully fetched trust chains, empty set if none.
+	 * @return The fetched trust chains, empty set if none could be
+	 *         retrieved.
 	 *
-	 * @throws InvalidEntityMetadataException If the optional target entity
-	 *                                        metadata validation didn't
-	 *                                        pass.
+	 * @throws UnsupportedEntityTypeException If the retrieved
+	 *                                        configuration of the target
+	 *                                        entity does not support the
+	 *                                        specified entity type.
 	 */
 	TrustChainSet retrieve(final EntityID target,
-			       final EntityMetadataValidator targetMetadataValidator,
-			       final Set<EntityID> trustAnchors)
-		throws InvalidEntityMetadataException;
+			       final EntityType targetEntityType)
+		throws UnsupportedEntityTypeException;
 	
 	
 	/**
 	 * Fetches the trust chains for the specified target entity.
 	 *
-	 * @param targetStatement The target entity configuration. Must not be
-	 *                        {@code null}.
-	 * @param trustAnchors    The trust anchors. Must contain at least one
-	 *                        trust anchor.
+	 * @param entityConfiguration The configuration of the target entity.
+	 *                            Must not be {@code null}.
 	 *
-	 * @return The successfully fetched trust chains, empty set if none.
+	 * @return The fetched trust chains, empty set if none could be
+	 *         retrieved.
 	 */
-	TrustChainSet retrieve(final EntityConfiguration targetStatement,
-			       final Set<EntityID> trustAnchors);
+	TrustChainSet retrieve(final EntityConfiguration entityConfiguration);
 	
 	
 	/**

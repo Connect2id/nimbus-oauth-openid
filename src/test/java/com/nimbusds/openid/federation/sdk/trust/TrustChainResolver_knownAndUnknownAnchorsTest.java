@@ -145,7 +145,8 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 	}
 	
 	
-	public void testResolve() throws ResolveException, InvalidEntityMetadataException {
+	public void testResolve()
+		throws Exception {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
@@ -180,8 +181,9 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID("https://federation.com")), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = retriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID("https://federation.com")));
+		TrustChainSet trustChains = retriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		
 		assertEquals(1, trustChains.size());
 		

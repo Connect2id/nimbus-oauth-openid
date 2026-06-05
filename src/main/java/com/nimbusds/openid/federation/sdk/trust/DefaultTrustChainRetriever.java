@@ -21,11 +21,12 @@ package com.nimbusds.openid.federation.sdk.trust;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import net.minidev.json.JSONObject;
 
 import java.net.URI;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 
 /**
@@ -33,120 +34,132 @@ import java.util.*;
  */
 class DefaultTrustChainRetriever implements TrustChainRetriever {
 
-	// Configuration and setup
-	private final EntityStatementRetriever retriever;
-	private final Constraints constraints;
 
-	// Collected during trust chain retrieval, cleared at the start of each
-	// new retrieval
-	private final Map<EntityID, EntityConfiguration> collectedTrustAnchorECs = new HashMap<>();
+	/**
+	 * The entity statement retriever.
+	 */
+	private final EntityStatementRetriever retriever;
+
+
+	/**
+	 * The configured trust anchors, empty if trust anchor entity
+	 * configurations are provided.
+	 */
+	private final Set<EntityID> trustAnchorIDs = new HashSet<>();
+
+
+	/**
+	 * The trust chain resolve limits. Make sure it is always defined.
+	 */
+	private TrustChainResolveSettings limits = TrustChainResolveSettings.DEFAULT;
+
+
+	/**
+	 * The trust anchor entity configurations, keyed by trust anchor entity
+	 * ID. Either provided at initialisation or fetched during the
+	 * retrieval.
+	 */
+	private final ConcurrentMap<EntityID, EntityConfiguration> trustAnchorECs = new ConcurrentHashMap<>();
+
+
+	/**
+	 * Collected exceptions during the retrieval.
+	 */
 	private final List<Throwable> collectedExceptions = new LinkedList<>();
 
 	
 	/**
-	 * Creates a new trust chain retriever, with {@link Constraints#NONE no
-	 * trust chain constraints}.
+	 * Creates a new trust chain retriever.
 	 *
 	 * @param retriever The entity statement retriever. Must not be
 	 *                  {@code null}.
 	 */
 	DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
-		this(retriever, Constraints.NONE);
-	}
-	
-	
-	/**
-	 * Creates a new trust chain retriever.
-	 *
-	 * @param retriever   The entity statement retriever. Must not be
-	 *                    {@code null}.
-	 * @param constraints The constraints to apply during retrieval. Must
-	 *                    not be {@code null}.
-	 */
-	DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
-				   final Constraints constraints) {
-
 		this.retriever = Objects.requireNonNull(retriever);
-		this.constraints = Objects.requireNonNull(constraints);
 	}
-	
-	
-	/**
-	 * Returns the configured trust chain constraints.
-	 *
-	 * @return The constraints.
-	 */
-	public Constraints getConstraints() {
-		return constraints;
+
+
+	@Override
+	public void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors, final TrustChainResolveSettings limits) {
+		if (CollectionUtils.isEmpty(trustAnchors)) {
+			throw new IllegalArgumentException("The trust anchors must not be empty");
+		}
+		this.limits = Objects.requireNonNull(limits);
+		this.trustAnchorIDs.clear();
+		this.trustAnchorIDs.addAll(trustAnchors);
+	}
+
+
+	@Override
+	public void initWithTrustAnchorEntityConfigurations(final Set<EntityConfiguration> trustAnchorECs, final TrustChainResolveSettings settings) {
+		if (CollectionUtils.isEmpty(trustAnchorECs)) {
+			throw new IllegalArgumentException("The trust anchor entity configurations must not be empty");
+		}
+		this.trustAnchorECs.clear();
+		for (EntityConfiguration ec: trustAnchorECs) {
+			this.trustAnchorECs.put(ec.getClaimsSet().getSubjectEntityID(), ec);
+		}
+		this.limits = Objects.requireNonNull(settings);
 	}
 	
 	
 	@Override
 	public TrustChainSet retrieve(final EntityID target,
-				      final EntityMetadataValidator targetMetadataValidator,
-				      final Set<EntityID> trustAnchors)
-		throws InvalidEntityMetadataException {
-		
-		if (CollectionUtils.isEmpty(trustAnchors)) {
-			throw new IllegalArgumentException("The trust anchors must not be empty");
-		}
-		
+				      final EntityType targetEntityType)
+		throws UnsupportedEntityTypeException {
+
 		collectedExceptions.clear();
-		collectedTrustAnchorECs.clear();
 		
-		EntityConfiguration targetStatement;
+		EntityConfiguration targetEC;
 		try {
-			targetStatement = retriever.fetchEntityConfiguration(target);
+			targetEC = retriever.fetchEntityConfiguration(target);
 		} catch (ResolveException e) {
 			collectedExceptions.add(e);
 			return new TrustChainSet();
 		}
 		
-		if (targetMetadataValidator != null) {
-			
-			EntityType type = targetMetadataValidator.getType();
-			if (type == null) {
-				throw new IllegalArgumentException("The target metadata validator must specify a federation entity type");
+		if (targetEntityType != null) {
+			// Target entity must support the specified entity type
+			if (targetEC.getClaimsSet().getMetadata(targetEntityType) == null) {
+				throw new UnsupportedEntityTypeException("Entity " + target + " is not " + targetEntityType.getValue());
 			}
-			
-			targetMetadataValidator.validate(target, targetStatement.getClaimsSet().getMetadata(type));
 		}
 		
-		return retrieve(targetStatement, trustAnchors);
+		return retrieve(targetEC);
 	}
 	
 	
 	@Override
-	public TrustChainSet retrieve(final EntityConfiguration targetStatement, final Set<EntityID> trustAnchors) {
-		
-		if (CollectionUtils.isEmpty(trustAnchors)) {
-			throw new IllegalArgumentException("The trust anchors must not be empty");
-		}
+	public TrustChainSet retrieve(final EntityConfiguration entityConfiguration) {
 		
 		collectedExceptions.clear();
-		collectedTrustAnchorECs.clear();
+		trustAnchorECs.clear();
 		
-		List<EntityID> authorityHints = targetStatement.getClaimsSet().getAuthorityHints();
+		List<EntityID> authorityHints = entityConfiguration.getClaimsSet().getAuthorityHints();
 		
 		if (CollectionUtils.isEmpty(authorityHints)) {
 			// Dead end
-			collectedExceptions.add(new ResolveException("Entity " + targetStatement.getClaimsSet().getSubjectEntityID() + " has no authority_hints"));
+			collectedExceptions.add(new ResolveException("Entity " + entityConfiguration.getClaimsSet().getSubjectEntityID() + " has no authority_hints"));
+			return new TrustChainSet();
+		} else if (authorityHints.size() > limits.getMaxAuthorityHints()) {
+			// Too many URLs to follow in authority_hints
+			collectedExceptions.add(new ResolveException("Too many authority_hints for " + entityConfiguration.getClaimsSet().getSubjectEntityID() + ": " + authorityHints.size()));
 			return new TrustChainSet();
 		}
 		
 		EntityID subject;
 		try {
-			subject = EntityID.parse(targetStatement.getClaimsSet().getSubject());
+			subject = EntityID.parse(entityConfiguration.getClaimsSet().getSubject());
 		} catch (ParseException e) {
-			collectedExceptions.add(new ResolveException("Entity " + targetStatement.getClaimsSet().getSubjectEntityID() + " subject is illegal: " + e.getMessage(), e));
+			collectedExceptions.add(new ResolveException("Entity " + entityConfiguration.getClaimsSet().getSubjectEntityID() + " subject is illegal: " + e.getMessage(), e));
 			return new TrustChainSet();
 		}
 		
-		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject, authorityHints, trustAnchors, Collections.emptyList());
+		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject, authorityHints, trustAnchorIDs, Collections.emptyList());
 		
 		TrustChainSet trustChains = new TrustChainSet();
 		for (AnchoredSubordinateStatementChain chain: anchoredChains) {
-			trustChains.add(new TrustChain(targetStatement, chain.getSubordinateStatements(), chain.getTrustAnchorEntityConfiguration()));
+			trustChains.add(new TrustChain(entityConfiguration, chain.getSubordinateStatements(), chain.getTrustAnchorEntityConfiguration()));
 		}
 		
 		return trustChains;
@@ -178,8 +191,8 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		// Number of updated chains equals number of authority_hints
 		Set<List<SubordinateStatement>> updatedChains = new HashSet<>();
 		
-		// The next level of authority hints, keyed by superior entity ID
-		Map<EntityID,List<EntityID>> nextLevelAuthorityHints = new HashMap<>();
+		// The authority hints of the superior(s), keyed by superior entity ID
+		Map<EntityID,List<EntityID>> authorityHintsOfSuperiors = new HashMap<>();
 
 		final Date now = new Date();
 		
@@ -191,20 +204,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue; // skip
 			}
 			
-			if (! constraints.isPermitted(partialChain.size())) {
+			if (partialChain.size() >= limits.getMaxPathLength()) {
 				collectedExceptions.add(new ResolveException("Reached max number of intermediates in chain at " + subject));
-				continue;
-			}
-			
-			if (! constraints.getNamingConstraints().isPermitted(authority)) {
-				collectedExceptions.add(new ResolveException("Reached authority which isn't permitted according to constraints: " + authority));
 				continue;
 			}
 
 			EntityConfiguration superiorEC;
 			try {
 				superiorEC = retriever.fetchEntityConfiguration(authority);
-				nextLevelAuthorityHints.put(authority, superiorEC.getClaimsSet().getAuthorityHints());
 			} catch (ResolveException e) {
 				collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
 				continue;
@@ -214,10 +221,18 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				collectedExceptions.add(new ResolveException("Entity configuration is expired: " + authority));
 				continue;
 			}
+
+			List<EntityID> authorityHints = superiorEC.getClaimsSet().getAuthorityHints();
+			if (CollectionUtils.isNotEmpty(authorityHints) && authorityHints.size() > limits.getMaxAuthorityHints()) {
+				// Too many URLs to follow in authority_hints
+				collectedExceptions.add(new ResolveException("Too many authority_hints for " + authority + ": " + authorityHints.size()));
+				continue;
+			}
+			authorityHintsOfSuperiors.put(authority, authorityHints);
 			
 			if (trustAnchors.contains(superiorEC.getClaimsSet().getSubjectEntityID())) {
 				// Reached superior that is a trust anchor, store its EC and JWK set
-				collectedTrustAnchorECs.put(superiorEC.getClaimsSet().getSubjectEntityID(), superiorEC);
+				trustAnchorECs.put(superiorEC.getClaimsSet().getSubjectEntityID(), superiorEC);
 			}
 			
 			JSONObject metadataJSONObject = superiorEC.getClaimsSet().getMetadata(EntityType.FEDERATION_ENTITY);
@@ -269,7 +284,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			EntityID lastIssuer = last.getClaimsSet().getIssuerEntityID();
 			if (trustAnchors.contains(lastIssuer)) {
 				// Reached statement from trust anchor about leaf or intermediate
-				anchoredChains.add(new AnchoredSubordinateStatementChain(chain, collectedTrustAnchorECs.get(lastIssuer)));
+				anchoredChains.add(new AnchoredSubordinateStatementChain(chain, trustAnchorECs.get(lastIssuer)));
 			} else {
 				// Add to incomplete chains
 				remainingPartialChains.add(chain);
@@ -280,8 +295,9 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			
 			SubordinateStatement last = chain.get(chain.size() - 1);
 			
-			List<EntityID> nextAuthorities = nextLevelAuthorityHints.get(last.getClaimsSet().getIssuerEntityID());
+			List<EntityID> nextAuthorities = authorityHintsOfSuperiors.get(last.getClaimsSet().getIssuerEntityID());
 			if (CollectionUtils.isEmpty(nextAuthorities)) {
+				// Dead end
 				continue;
 			}
 			
