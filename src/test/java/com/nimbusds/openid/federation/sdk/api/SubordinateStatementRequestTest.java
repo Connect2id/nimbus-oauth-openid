@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.api;
 
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -41,7 +40,6 @@ import java.util.Map;
 
 import static org.junit.Assert.*;
 
-
 public class SubordinateStatementRequestTest {
 
 	private static final EntityID AUTHORITY = new EntityID("https://openid.sunet.se");
@@ -51,35 +49,33 @@ public class SubordinateStatementRequestTest {
 	private static final PrivateKeyJWT PRIVATE_KEY_JWT;
 
 	static {
-                try {
-                        CLIENT_JWK = new RSAKeyGenerator(2048)
-                                .keyIDFromThumbprint(true)
-                                .generate();
-                } catch (JOSEException e) {
-                        throw new RuntimeException(e);
-                }
+		try {
+			CLIENT_JWK = new RSAKeyGenerator(2048)
+					.keyIDFromThumbprint(true)
+					.generate();
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
 
-                try {
-                        PRIVATE_KEY_JWT = new PrivateKeyJWT(
-                                new ClientID(SUBJECT),
-                                URI.create(AUTHORITY.getValue()),
-                                JWSAlgorithm.RS256,
-                                CLIENT_JWK.toPrivateKey(),
-                                CLIENT_JWK.getKeyID(),
-                                null);
-                } catch (JOSEException e) {
-                        throw new RuntimeException(e);
-                }
-        }
+		try {
+			PRIVATE_KEY_JWT = new PrivateKeyJWT(
+					new ClientID(SUBJECT),
+					URI.create(AUTHORITY.getValue()),
+					JWSAlgorithm.RS256,
+					CLIENT_JWK.toPrivateKey(),
+					CLIENT_JWK.getKeyID(),
+					null);
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
 
+	@Test
+	public void testConstructor() throws Exception {
 
-        @Test
-        public void testConstructor() throws Exception {
-
-		for (SubordinateStatementRequest request: Arrays.asList(
-			new SubordinateStatementRequest(ENDPOINT, SUBJECT),
-			new SubordinateStatementRequest(ENDPOINT, new EntityID(SUBJECT)))
-		) {
+		for (SubordinateStatementRequest request : Arrays.asList(
+				new SubordinateStatementRequest(ENDPOINT, SUBJECT),
+				new SubordinateStatementRequest(ENDPOINT, new EntityID(SUBJECT)))) {
 
 			assertEquals(ENDPOINT, request.getEndpointURI());
 			assertNull(request.getPrivateKeyJWT());
@@ -102,14 +98,12 @@ public class SubordinateStatementRequestTest {
 		}
 	}
 
+	@Test
+	public void testConstructor_withPrivateKeyJWT() throws Exception {
 
-        @Test
-        public void testConstructor_withPrivateKeyJWT() throws Exception {
-
-		for (SubordinateStatementRequest request: Arrays.asList(
-			new SubordinateStatementRequest(ENDPOINT, PRIVATE_KEY_JWT, SUBJECT),
-			new SubordinateStatementRequest(ENDPOINT, PRIVATE_KEY_JWT, new EntityID(SUBJECT)))
-		) {
+		for (SubordinateStatementRequest request : Arrays.asList(
+				new SubordinateStatementRequest(ENDPOINT, PRIVATE_KEY_JWT, SUBJECT),
+				new SubordinateStatementRequest(ENDPOINT, PRIVATE_KEY_JWT, new EntityID(SUBJECT)))) {
 			assertEquals(ENDPOINT, request.getEndpointURI());
 			assertEquals(SUBJECT, request.getSubject());
 			assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
@@ -121,20 +115,24 @@ public class SubordinateStatementRequestTest {
 			assertTrue(httpRequest.getQueryStringParameters().isEmpty());
 			Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
 			assertEquals(Collections.singletonList(SUBJECT.getValue()), params.get("sub"));
-			assertEquals(Collections.singletonList(PrivateKeyJWT.CLIENT_ASSERTION_TYPE), params.get("client_assertion_type"));
-			assertEquals(Collections.singletonList(PRIVATE_KEY_JWT.getClientAssertion().serialize()), params.get("client_assertion"));
+			assertEquals(Collections.singletonList(PrivateKeyJWT.CLIENT_ASSERTION_TYPE),
+					params.get("client_assertion_type"));
+			assertEquals(Collections.singletonList(PRIVATE_KEY_JWT.getClientAssertion().serialize()),
+					params.get("client_assertion"));
 			assertEquals(3, params.size());
 
 			request = SubordinateStatementRequest.parse(httpRequest);
 			assertEquals(ENDPOINT, request.getEndpointURI());
-			assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), request.getPrivateKeyJWT().getClientAssertion().serialize());
+			assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(),
+					request.getPrivateKeyJWT().getClientAssertion().serialize());
 			assertEquals(SUBJECT, request.getSubject());
 			assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
 
 			// POST
 			request = SubordinateStatementRequest.parse(HTTPRequest.Method.POST, request.toParameters());
 			assertNull(request.getEndpointURI());
-			assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), request.getPrivateKeyJWT().getClientAssertion().serialize());
+			assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(),
+					request.getPrivateKeyJWT().getClientAssertion().serialize());
 			assertEquals(SUBJECT, request.getSubject());
 			assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
 
@@ -147,14 +145,27 @@ public class SubordinateStatementRequestTest {
 		}
 	}
 
+	@Test
+	public void testParse_missingSub() {
 
-        @Test
-        public void testParse_notGET_notPOST() throws MalformedURLException {
-		
 		try {
-			SubordinateStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, new URL("https://c2id.com/federation")));
+			SubordinateStatementRequest.parse(
+					HTTPRequest.Method.GET,
+					Collections.<String, List<String>>emptyMap());
 			fail();
-		} catch (ParseException  e) {
+		} catch (ParseException e) {
+			assertEquals("Missing or invalid sub", e.getMessage());
+		}
+	}
+
+	@Test
+	public void testParse_notGET_notPOST() throws MalformedURLException {
+
+		try {
+			SubordinateStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT,
+					new URL("https://c2id.com/federation")));
+			fail();
+		} catch (ParseException e) {
 			assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
 		}
 	}

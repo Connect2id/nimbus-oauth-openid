@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.api;
 
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
@@ -46,17 +45,17 @@ import java.util.Map;
 
 import static org.junit.Assert.*;
 
-
 public class TrustMarkStatusRequestTest {
-	
+
 	private static final URI ENDPOINT = URI.create("https://tm.example.com/status");
 	private static final Issuer ISSUER = new Issuer("https://tm.example.com");
 	private static final Subject SUBJECT = new Subject("https://op.example.com");
 	private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("123");
 	private static final Date IAT = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
 	private static final Date EXP = DateUtils.fromSecondsSinceEpoch(new Date().getTime() + 3600 * 1000);
-	
-	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(ISSUER, SUBJECT, TRUST_MARK_TYPE, IAT, EXP);
+
+	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(ISSUER, SUBJECT,
+			TRUST_MARK_TYPE, IAT, EXP);
 
 	private static final SignedJWT TRUST_MARK;
 	private static final RSAKey CLIENT_JWK;
@@ -65,8 +64,10 @@ public class TrustMarkStatusRequestTest {
 	static {
 		try {
 			TRUST_MARK = new SignedJWT(
-				new JWSHeader.Builder(JWSAlgorithm.RS256).type(new JOSEObjectType("trust-mark+jwt")).keyID("1").build(),
-				TRUST_MARK_CLAIMS_SET.toJWTClaimsSet());
+					new JWSHeader.Builder(JWSAlgorithm.RS256)
+							.type(new JOSEObjectType("trust-mark+jwt")).keyID("1")
+							.build(),
+					TRUST_MARK_CLAIMS_SET.toJWTClaimsSet());
 			TRUST_MARK.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -93,18 +94,17 @@ public class TrustMarkStatusRequestTest {
 		}
 	}
 
+	@Test
+	public void testLifeCycle() throws ParseException {
 
-        @Test
-        public void testLifeCycle() throws ParseException {
-	
 		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, TRUST_MARK);
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(TRUST_MARK, request.getTrustMarkJWT());
-		
+
 		Map<String, List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(TRUST_MARK.serialize()), params.get("trust_mark"));
 		assertEquals(1, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
@@ -112,15 +112,14 @@ public class TrustMarkStatusRequestTest {
 		params = httpRequest.getBodyAsFormParameters();
 		assertEquals(Collections.singletonList(TRUST_MARK.serialize()), params.get("trust_mark"));
 		assertEquals(1, params.size());
-		
+
 		request = TrustMarkStatusRequest.parse(httpRequest);
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
 	}
 
-
-        @Test
-        public void testConstructor_withPrivateKeyJWT() throws Exception {
+	@Test
+	public void testConstructor_withPrivateKeyJWT() throws Exception {
 
 		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, PRIVATE_KEY_JWT, TRUST_MARK);
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -160,10 +159,9 @@ public class TrustMarkStatusRequestTest {
 		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
 	}
 
+	@Test
+	public void testConstructor_nullTrustMark() {
 
-        @Test
-        public void testConstructor_nullTrustMark() {
-		
 		try {
 			new TrustMarkStatusRequest(ENDPOINT, null);
 			fail();
@@ -172,9 +170,8 @@ public class TrustMarkStatusRequestTest {
 		}
 	}
 
-
-        @Test
-        public void testParse_notPOST() {
+	@Test
+	public void testParse_notPOST() {
 		try {
 			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
@@ -183,9 +180,8 @@ public class TrustMarkStatusRequestTest {
 		}
 	}
 
-
-        @Test
-        public void testParse_missingContentType() {
+	@Test
+	public void testParse_missingContentType() {
 		try {
 			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT));
 			fail();
@@ -194,9 +190,8 @@ public class TrustMarkStatusRequestTest {
 		}
 	}
 
-
-        @Test
-        public void testParse_invalidContentType() {
+	@Test
+	public void testParse_invalidContentType() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpRequest.setBody("{}");
@@ -204,13 +199,14 @@ public class TrustMarkStatusRequestTest {
 			TrustMarkStatusRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/x-www-form-urlencoded, received application/json", e.getMessage());
+			assertEquals(
+					"The HTTP Content-Type header must be application/x-www-form-urlencoded, received application/json",
+					e.getMessage());
 		}
 	}
 
-
-        @Test
-        public void testParse_emptyQuery() {
+	@Test
+	public void testParse_emptyQuery() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		try {
@@ -218,6 +214,32 @@ public class TrustMarkStatusRequestTest {
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing or invalid trust_mark", e.getMessage());
+		}
+	}
+
+	@Test
+	public void testParse_httpRequestGET() throws ParseException {
+
+		// Serialized JWTs are URL-safe (base64url + dots), no encoding needed
+		URI getURI = URI.create(ENDPOINT + "?trust_mark=" + TRUST_MARK.serialize());
+		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getURI);
+
+		TrustMarkStatusRequest request = TrustMarkStatusRequest.parse(httpRequest);
+		assertEquals(ENDPOINT, request.getEndpointURI());
+		assertNull(request.getPrivateKeyJWT());
+		assertEquals(TRUST_MARK.serialize(), request.getTrustMarkJWT().serialize());
+	}
+
+	@Test
+	public void testParse_invalidTrustMarkJWT() {
+
+		try {
+			TrustMarkStatusRequest.parse(
+					HTTPRequest.Method.GET,
+					Collections.singletonMap("trust_mark", Collections.singletonList("not-a-jwt")));
+			fail();
+		} catch (ParseException e) {
+			assertTrue(e.getMessage().startsWith("Invalid trust mark: "));
 		}
 	}
 }

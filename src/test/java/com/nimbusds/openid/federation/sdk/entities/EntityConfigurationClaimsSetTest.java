@@ -432,7 +432,9 @@ public class EntityConfigurationClaimsSetTest {
                                 Collections.singletonList("https://rp.example.com/cb"));
 
                 EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                assertFalse(claimsSet.hasMetadata());
                 claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, rpMetadata);
+                assertTrue(claimsSet.hasMetadata());
 
                 assertEquals(rpMetadata, claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
 
@@ -443,6 +445,7 @@ public class EntityConfigurationClaimsSetTest {
                 // clear
                 claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, null);
                 assertNull(claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
+                assertFalse(claimsSet.hasMetadata());
         }
 
         @Test
@@ -532,6 +535,14 @@ public class EntityConfigurationClaimsSetTest {
                                 claimsSet.getTrustMarks().get(0).getTrustMark().getSignedJWT().serialize());
                 assertEquals(tm2.getSignedJWT().serialize(),
                                 claimsSet.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
+
+                assertEquals(2, claimsSet.getTrustMarkTypes().size());
+                assertTrue(claimsSet.getTrustMarkTypes().contains(new TrustMarkType("https://tm.example.com/badge-1")));
+                assertTrue(claimsSet.getTrustMarkTypes().contains(new TrustMarkType("https://tm.example.com/badge-2")));
+                assertEquals(tm1.getSignedJWT().serialize(),
+                                claimsSet.getTrustMarkByType(new TrustMarkType("https://tm.example.com/badge-1"))
+                                                .getSignedJWT().serialize());
+                assertNull(claimsSet.getTrustMarkByType(new TrustMarkType("https://tm.example.com/unknown")));
 
                 EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
                                 claimsSet.toJWTClaimsSet());

@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.api;
 
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -43,11 +42,10 @@ import java.util.Collections;
 import java.util.Date;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-
 public class EntityConfigurationSuccessResponseTest {
-
 
         private static final RSAKey RSA_JWK;
         private static final JWKSet SIMPLE_JWK_SET;
@@ -56,27 +54,26 @@ public class EntityConfigurationSuccessResponseTest {
         static {
                 try {
                         RSA_JWK = new RSAKeyGenerator(2048)
-                                .keyIDFromThumbprint(true)
-                                .keyUse(KeyUse.SIGNATURE)
-                                .generate();
+                                        .keyIDFromThumbprint(true)
+                                        .keyUse(KeyUse.SIGNATURE)
+                                        .generate();
                         SIMPLE_JWK_SET = new JWKSet(RSA_JWK.toPublicJWK());
                 } catch (JOSEException e) {
                         throw new RuntimeException(e);
                 }
 
                 OP_METADATA = new OIDCProviderMetadata(
-                        new Issuer("https://op.c2id.com"),
-                        Collections.singletonList(SubjectType.PAIRWISE),
-                        URI.create("https://op.c2id.com/jwks.json"));
+                                new Issuer("https://op.c2id.com"),
+                                Collections.singletonList(SubjectType.PAIRWISE),
+                                URI.create("https://op.c2id.com/jwks.json"));
                 OP_METADATA.setAuthorizationEndpointURI(URI.create("https://op.c2id.com/login"));
                 OP_METADATA.setTokenEndpointURI(URI.create("https://op.c2id.com/token"));
                 OP_METADATA.applyDefaults();
         }
 
-
         @Test
         public void testLifeCycle()
-                throws Exception {
+                        throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -84,22 +81,24 @@ public class EntityConfigurationSuccessResponseTest {
                 Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
 
                 EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-                        new EntityID(OP_METADATA.getIssuer()),
-                        iat,
-                        exp,
-                        SIMPLE_JWK_SET);
+                                new EntityID(OP_METADATA.getIssuer()),
+                                iat,
+                                exp,
+                                SIMPLE_JWK_SET);
                 stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 
                 EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
 
                 EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(entityStatement);
+                assertTrue(response.indicatesSuccess());
 
                 SignedJWT signedJWT = response.getStatement().getSignedJWT();
                 assertEquals(JWSAlgorithm.RS256, signedJWT.getHeader().getAlgorithm());
                 assertEquals(stmt.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
 
                 response.getStatement().verifySignature();
-                assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
+                assertEquals(stmt.toJWTClaimsSet().getClaims(),
+                                response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
 
                 HTTPResponse httpResponse = response.toHTTPResponse();
                 assertEquals(200, httpResponse.getStatusCode());
@@ -111,13 +110,13 @@ public class EntityConfigurationSuccessResponseTest {
                 assertEquals(signedJWT.serialize(), response.getStatement().getSignedJWT().getParsedString());
 
                 response.getStatement().verifySignature();
-                assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
+                assertEquals(stmt.toJWTClaimsSet().getClaims(),
+                                response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
         }
-
 
         @Test
         public void testInvalidSignature()
-                throws Exception {
+                        throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -125,25 +124,26 @@ public class EntityConfigurationSuccessResponseTest {
                 Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
 
                 EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-                        new EntityID(OP_METADATA.getIssuer()),
-                        iat,
-                        exp,
-                        SIMPLE_JWK_SET);
+                                new EntityID(OP_METADATA.getIssuer()),
+                                iat,
+                                exp,
+                                SIMPLE_JWK_SET);
                 stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 
                 RSAKey signingJWK = new RSAKeyGenerator(2048)
-                        .keyID(RSA_JWK.getKeyID())
-                        .generate();
+                                .keyID(RSA_JWK.getKeyID())
+                                .generate();
 
                 SignedJWT signedStatement = new SignedJWT(
-                        new JWSHeader.Builder(JWSAlgorithm.RS256)
-                                .type(EntityStatement.JOSE_OBJECT_TYPE)
-                                .keyID(signingJWK.getKeyID())
-                                .build(),
-                        stmt.toJWTClaimsSet());
+                                new JWSHeader.Builder(JWSAlgorithm.RS256)
+                                                .type(EntityStatement.JOSE_OBJECT_TYPE)
+                                                .keyID(signingJWK.getKeyID())
+                                                .build(),
+                                stmt.toJWTClaimsSet());
                 signedStatement.sign(new RSASSASigner(signingJWK));
 
-                EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(EntityConfiguration.parse(signedStatement));
+                EntityConfigurationSuccessResponse response = new EntityConfigurationSuccessResponse(
+                                EntityConfiguration.parse(signedStatement));
                 HTTPResponse httpResponse = response.toHTTPResponse();
                 response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 
@@ -155,10 +155,9 @@ public class EntityConfigurationSuccessResponseTest {
                 }
         }
 
-
         @Test
         public void testNotSelfIssued()
-                throws Exception {
+                        throws Exception {
 
                 Issuer iss = OP_METADATA.getIssuer();
                 Subject sub = new Subject("https://some-host.example.com");
@@ -169,17 +168,17 @@ public class EntityConfigurationSuccessResponseTest {
                 Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
 
                 SubordinateStatementClaimsSet stmt = new SubordinateStatementClaimsSet(
-                        iss,
-                        sub,
-                        iat,
-                        exp,
-                        SIMPLE_JWK_SET);
+                                iss,
+                                sub,
+                                iat,
+                                exp,
+                                SIMPLE_JWK_SET);
                 stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 
                 RSAKey anotherJWK = new RSAKeyGenerator(2048)
-                        .keyIDFromThumbprint(true)
-                        .keyUse(KeyUse.SIGNATURE)
-                        .generate();
+                                .keyIDFromThumbprint(true)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .generate();
 
                 SubordinateStatement subordinateStatement = SubordinateStatement.sign(stmt, anotherJWK);
 
@@ -191,14 +190,14 @@ public class EntityConfigurationSuccessResponseTest {
                         EntityConfigurationSuccessResponse.parse(httpResponse);
                         fail();
                 } catch (ParseException e) {
-                        assertEquals("Illegal entity configuration: Entity configuration iss must be equal to sub", e.getMessage());
+                        assertEquals("Illegal entity configuration: Entity configuration iss must be equal to sub",
+                                        e.getMessage());
                 }
         }
 
-
         @Test
         public void testExpired()
-                throws Exception {
+                        throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -206,10 +205,10 @@ public class EntityConfigurationSuccessResponseTest {
                 Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
 
                 EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-                        new EntityID(OP_METADATA.getIssuer()),
-                        iat,
-                        exp,
-                        SIMPLE_JWK_SET);
+                                new EntityID(OP_METADATA.getIssuer()),
+                                iat,
+                                exp,
+                                SIMPLE_JWK_SET);
                 stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 
                 EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
@@ -222,10 +221,9 @@ public class EntityConfigurationSuccessResponseTest {
                 response.getStatement().verifySignature();
         }
 
-
         @Test
         public void testIssueTimeInFuture()
-                throws Exception {
+                        throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -233,10 +231,10 @@ public class EntityConfigurationSuccessResponseTest {
                 Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 3600);
 
                 EntityConfigurationClaimsSet stmt = new EntityConfigurationClaimsSet(
-                        new EntityID(OP_METADATA.getIssuer()),
-                        iat,
-                        exp,
-                        SIMPLE_JWK_SET);
+                                new EntityID(OP_METADATA.getIssuer()),
+                                iat,
+                                exp,
+                                SIMPLE_JWK_SET);
                 stmt.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
 
                 EntityConfiguration entityStatement = EntityConfiguration.sign(stmt, RSA_JWK);
@@ -248,7 +246,6 @@ public class EntityConfigurationSuccessResponseTest {
                 // Issue time in future ignored
                 response.getStatement().verifySignature();
         }
-
 
         @Test
         public void testParseEmptyEntityBody() {
