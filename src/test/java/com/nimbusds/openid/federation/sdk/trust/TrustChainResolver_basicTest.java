@@ -125,19 +125,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 	}
 	
 	
-	public void testFetch_emptyTrustAnchors() {
-		
-		try {
-			new DefaultTrustChainRetriever(new DefaultEntityStatementRetriever())
-				.retrieve(new EntityID("https://example.com"), null, Collections.<EntityID>emptySet());
-			fail();
-		} catch (IllegalArgumentException | InvalidEntityMetadataException e) {
-			assertEquals("The trust anchors must not be empty", e.getMessage());
-		}
-	}
-	
-	
-	public void testSimple_fetchStatement_oneStep() throws ResolveException, InvalidEntityMetadataException {
+	public void testSimple_fetchStatement_oneStep()
+		throws Exception {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
@@ -166,9 +155,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
-		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		
 		assertEquals(1, trustChains.size());
 		
@@ -177,11 +166,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
 		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
+		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chain.getTrustAnchorConfiguration().getClaimsSet().getJWKSet().toJSONObject());
 		
-		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
-		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
-		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
@@ -214,7 +201,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 	}
 	
 	
-	public void testSimple_fetchStatement_oneStep_withOPMetadataValidator() throws ResolveException, InvalidEntityMetadataException {
+	public void testSimple_fetchStatement_oneStep_withOPMetadataValidator()
+		throws Exception {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
@@ -243,7 +231,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
 		final AtomicBoolean opMetadataValidatorCalled = new AtomicBoolean(false);
 		
@@ -265,8 +253,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		TrustChainSet trustChains = chainRetriever.retrieve(
 			new EntityID(OP_ISSUER),
-			opMetadataValidator,
-			Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+			opMetadataValidator.getType()
+		);
 		
 		assertTrue(opMetadataValidatorCalled.get());
 		opMetadataValidatorCalled.set(false);
@@ -277,11 +265,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
 		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
+		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chain.getTrustAnchorConfiguration().getClaimsSet().getJWKSet().toJSONObject());
 		
-		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
-		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
-		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
@@ -319,7 +305,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 	}
 	
 	
-	public void testSimple_fetchStatement_oneStep_withOPMetadataValidator_missingOPMetadata() throws ResolveException, JOSEException {
+	public void testSimple_fetchStatement_oneStep_withOPMetadataValidator_missingOPMetadata()
+		throws Exception {
 		
 		Date now = DateUtils.nowWithSecondsPrecision();
 		
@@ -360,7 +347,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
 		final AtomicBoolean opMetadataValidatorCalled = new AtomicBoolean(false);
 		
@@ -379,16 +366,11 @@ public class TrustChainResolver_basicTest extends TestCase {
 				}
 			}
 		};
-		
-		try {
-			chainRetriever.retrieve(
-				new EntityID(OP_ISSUER),
-				opMetadataValidator,
-				Collections.singleton(new EntityID(ANCHOR_ISSUER)));
-			fail();
-		} catch (InvalidEntityMetadataException e) {
-			assertEquals("Missing required OP metadata for " + OP_ISSUER, e.getMessage());
-		}
+
+		assertTrue(chainRetriever.retrieve(new EntityID(OP_ISSUER), opMetadataValidator.getType()).isEmpty());
+
+		assertEquals(0, chainRetriever.getCollectedExceptions().size());
+		assertEquals("Missing required OP metadata for " + OP_ISSUER, chainRetriever.getCollectedExceptions().get(0).getMessage());
 		
 		assertTrue(opMetadataValidatorCalled.get());
 		opMetadataValidatorCalled.set(false);
@@ -402,7 +384,7 @@ public class TrustChainResolver_basicTest extends TestCase {
 		try {
 			resolver.resolveTrustChains(new EntityID(OP_ISSUER), opMetadataValidator);
 			fail();
-		} catch (InvalidEntityMetadataException e) {
+		} catch (UnsupportedEntityTypeException e) {
 			assertEquals("Missing required OP metadata for " + OP_ISSUER, e.getMessage());
 		}
 		assertTrue(opMetadataValidatorCalled.get());
@@ -439,9 +421,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		assertEquals(Constraints.NONE, chainRetriever.getConstraints());
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC);
 		
 		assertEquals(1, trustChains.size());
 		
@@ -450,11 +432,9 @@ public class TrustChainResolver_basicTest extends TestCase {
 		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
 		assertEquals(ANCHOR_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
 		assertEquals(1, chain.getSubordinateStatements().size());
+		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chain.getTrustAnchorConfiguration().getClaimsSet().getJWKSet().toJSONObject());
 		
-		assertEquals(ANCHOR_JWK_SET.toJSONObject(), chainRetriever.getAccumulatedTrustAnchorJWKSets().get(new EntityID(ANCHOR_ISSUER)).toJSONObject());
-		assertEquals(1, chainRetriever.getAccumulatedTrustAnchorJWKSets().size());
-		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		// Test the resolver
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
@@ -487,7 +467,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 	}
 	
 	
-	public void testResolve_entityConfigurationRetrievalThrowsResolveException() throws InvalidEntityMetadataException {
+	public void testResolve_entityConfigurationRetrievalThrowsResolveException()
+		throws Exception {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
@@ -505,15 +486,16 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException e1 = (ResolveException) chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Invalid target", e1.getMessage());
 		
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("Invalid target", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+		assertEquals("Invalid target", chainRetriever.getCollectedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
@@ -528,7 +510,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 	}
 	
 	
-	public void testResolve_noFederationAPIURI() throws InvalidEntityMetadataException {
+	public void testResolve_noFederationAPIURI()
+		throws Exception {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
@@ -558,15 +541,16 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException e1 = (ResolveException) chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", e1.getMessage());
 		
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+		assertEquals("No federation_fetch_endpoint in metadata for https://federation.com", chainRetriever.getCollectedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);
@@ -581,7 +565,8 @@ public class TrustChainResolver_basicTest extends TestCase {
 	}
 	
 	
-	public void testResolve_fetchEntityStatementException() throws InvalidEntityMetadataException {
+	public void testResolve_fetchEntityStatementException()
+		throws Exception {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
@@ -605,15 +590,16 @@ public class TrustChainResolver_basicTest extends TestCase {
 		
 		// Test the retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER.getValue())));
+		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException e1 = (ResolveException) chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException e1 = (ResolveException) chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", e1.getMessage());
 		
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
-		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", chainRetriever.getAccumulatedExceptions().get(0).getMessage());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+		assertEquals("Couldn't fetch subordinate statement from https://federation.com/api: HTTP timeout", chainRetriever.getCollectedExceptions().get(0).getMessage());
 		
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, statementRetriever);

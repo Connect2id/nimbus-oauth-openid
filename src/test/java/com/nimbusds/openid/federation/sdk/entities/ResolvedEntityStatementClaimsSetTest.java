@@ -142,6 +142,10 @@ public class ResolvedEntityStatementClaimsSetTest {
                 assertEquals(TRUST_CHAIN.toSerializedJWTs(), claimsSet.getTrustChain().toSerializedJWTs());
                 assertNull(claimsSet.getTrustMarks());
 
+                // Test isExpired
+                assertFalse(claimsSet.isExpired(EXP));
+                assertTrue(claimsSet.isExpired(new Date(EXP.getTime() + 1000)));
+
                 // clear trust_chain
                 claimsSet.setTrustChain(null);
                 assertNull(claimsSet.getTrustChain());

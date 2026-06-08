@@ -358,8 +358,8 @@ public class TrustChainTest {
 
 		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
 		NamingConstraints namingConstraints = new NamingConstraints(
-			Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(OP_ID)),
-			null
+			Arrays.asList(new EntityIDExactMatch(INTERMEDIATE_ID), new EntityIDExactMatch(OP_ID)),
+			Collections.singletonList(new EntityIDExactMatch(new EntityID("https://notallowed.com")))
 		);
 		AllowedEntityTypes entityTypeConstraint = new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_PROVIDER));
 		Constraints constraints = new Constraints(1, namingConstraints, entityTypeConstraint);

@@ -206,10 +206,11 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		// Test the chain retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		assertEquals(1, trustChains.size());
 		
@@ -274,10 +275,11 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		
 		// Test the chain retriever
 		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC);
 		
-		assertTrue(chainRetriever.getAccumulatedExceptions().isEmpty());
+		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
 		
 		assertEquals(1, trustChains.size());
 		
@@ -304,7 +306,8 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 	}
 	
 	
-	public void testResolve_withMaxPathLengthConstraint() throws InvalidEntityMetadataException {
+	public void testResolve_withMaxPathLengthConstraint()
+		throws Exception {
 		
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
@@ -343,19 +346,20 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		Constraints constraints = new Constraints(0);
 		assertEquals(0, constraints.getMaxPathLength());
 		
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever, constraints);
-		assertEquals(constraints, chainRetriever.getConstraints());
+		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException resolveException = (ResolveException)chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException resolveException = (ResolveException)chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Reached max number of intermediates in chain at " + INTERMEDIATE_ISSUER, resolveException.getMessage());
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
 	}
 	
 	
-	public void testResolve_withExcludedConstraint() throws InvalidEntityMetadataException {
+	public void testResolve_withExcludedConstraint()
+		throws Exception {
 		
 		EntityStatementRetriever retriever = new EntityStatementRetriever() {
 			@Override
@@ -399,14 +403,14 @@ public class TrustChainResolver_withIntermediateTest extends TestCase {
 		assertNull(constraints.getNamingConstraints().getPermittedEntityIDs());
 		assertEquals(excluded, constraints.getNamingConstraints().getExcludedEntityIDs());
 		
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever, constraints);
-		assertEquals(constraints, chainRetriever.getConstraints());
+		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
+		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
 		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID(ANCHOR_ISSUER)));
+		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
 		assertTrue(trustChains.isEmpty());
 		
-		ResolveException resolveException = (ResolveException)chainRetriever.getAccumulatedExceptions().get(0);
+		ResolveException resolveException = (ResolveException)chainRetriever.getCollectedExceptions().get(0);
 		assertEquals("Reached authority which isn't permitted according to constraints: " + INTERMEDIATE_ISSUER, resolveException.getMessage());
-		assertEquals(1, chainRetriever.getAccumulatedExceptions().size());
+		assertEquals(1, chainRetriever.getCollectedExceptions().size());
 	}
 }
