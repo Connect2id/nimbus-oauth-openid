@@ -35,9 +35,12 @@ import org.junit.Test;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static net.jadler.Jadler.*;
 import static org.junit.Assert.*;
@@ -598,11 +601,257 @@ public class DefaultTrustChainRetrieverTest {
                         new DefaultEntityStatementRetriever()
                 );
 
-                try {
-                        retriever.initWithTrustAnchorEntityConfigurations(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
-                        fail();
-                } catch (IllegalArgumentException e) {
-                        assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
-                }
-        }
+		try {
+			retriever.initWithTrustAnchorEntityConfigurations(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
+		}
+	}
+
+
+	// ------------------------------------------------------------------
+	// authority_hints loop detection (OpenID Federation 1.0, section 10.1)
+	// and multiple / branching chains.
+	//
+	// These use an in-memory EntityStatementRetriever (same style as the
+	// TrustChainResolver_* tests) since it's far easier to build cyclic
+	// and branching graphs than with the Jadler HTTP stub.
+	// ------------------------------------------------------------------
+
+	private static EntityConfiguration mockEC(final EntityID entityID,
+						  final List<EntityID> authorityHints,
+						  final boolean withFetchEndpoint) {
+
+		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+			entityID,
+			DateUtils.fromSecondsSinceEpoch(nowTS),
+			DateUtils.fromSecondsSinceEpoch(nowTS + 60),
+			LEAF_JWK_SET.toPublicJWKSet()
+		);
+
+		if (withFetchEndpoint) {
+			FederationEntityMetadata metadata = new FederationEntityMetadata();
+			metadata.setFetchEndpointURI(URI.create(entityID.getValue() + "/fetch"));
+			claims.setMetadata(EntityType.FEDERATION_ENTITY, metadata.toJSONObject());
+		}
+
+		if (authorityHints != null) {
+			claims.setAuthorityHints(authorityHints);
+		}
+
+		try {
+			return EntityConfiguration.sign(claims, LEAF_JWK);
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+
+	private static SubordinateStatement mockSS(final EntityID issuer, final EntityID subject) {
+
+		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		// The signer key (LEAF_JWK) must not be present in the statement
+		// jwks, so use a different key set for the subordinate's keys; the
+		// retriever does not verify signatures here.
+		SubordinateStatementClaimsSet claims = new SubordinateStatementClaimsSet(
+			new Issuer(issuer.getValue()),
+			new Subject(subject.getValue()),
+			DateUtils.fromSecondsSinceEpoch(nowTS),
+			DateUtils.fromSecondsSinceEpoch(nowTS + 60),
+			TA_JWK_SET.toPublicJWKSet()
+		);
+
+		try {
+			return SubordinateStatement.sign(claims, LEAF_JWK);
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+
+	private static final class MapStatementRetriever implements EntityStatementRetriever {
+
+		private final Map<EntityID, EntityConfiguration> configs = new HashMap<>();
+
+		private final Map<String, SubordinateStatement> statements = new HashMap<>();
+
+
+		MapStatementRetriever putEC(final EntityConfiguration ec) {
+			configs.put(ec.getClaimsSet().getSubjectEntityID(), ec);
+			return this;
+		}
+
+
+		MapStatementRetriever putSS(final EntityID authority, final SubordinateStatement ss) {
+			statements.put(authority.getValue() + "/fetch|" + ss.getClaimsSet().getSubject().getValue(), ss);
+			return this;
+		}
+
+
+		@Override
+		public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
+			EntityConfiguration ec = configs.get(target);
+			if (ec == null) {
+				throw new ResolveException("Unknown entity: " + target);
+			}
+			return ec;
+		}
+
+
+		@Override
+		public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
+			SubordinateStatement ss = statements.get(fetchEndpoint + "|" + subject.getValue());
+			if (ss == null) {
+				throw new ResolveException("No subordinate statement at " + fetchEndpoint + " about " + subject);
+			}
+			return ss;
+		}
+	}
+
+
+	private static final EntityID LEAF_ID = new EntityID("https://leaf.example.com");
+	private static final EntityID A_ID = new EntityID("https://a.example.com");
+	private static final EntityID B_ID = new EntityID("https://b.example.com");
+	private static final EntityID ANCHOR_ID = new EntityID("https://anchor.example.com");
+
+
+	@Test
+	public void testRetrieve_loop_selfReference() {
+
+		// leaf -> leaf
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(LEAF_ID), false);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(new MapStatementRetriever());
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertTrue(trustChains.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals("Loop detected in authority_hints at " + LEAF_ID, retriever.getCollectedExceptions().get(0).getMessage());
+	}
+
+
+	@Test
+	public void testRetrieve_loop_directCycle_noAnchor() {
+
+		// leaf -> A -> leaf  (no anchor reachable)
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(A_ID), false);
+		EntityConfiguration aEC = mockEC(A_ID, Collections.singletonList(LEAF_ID), true);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(aEC)
+			.putSS(A_ID, mockSS(A_ID, LEAF_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertTrue(trustChains.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals("Loop detected in authority_hints at " + LEAF_ID, retriever.getCollectedExceptions().get(0).getMessage());
+	}
+
+
+	@Test
+	public void testRetrieve_loop_intermediateCycle_noAnchor() {
+
+		// leaf -> A -> B -> A  (no anchor reachable)
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(A_ID), false);
+		EntityConfiguration aEC = mockEC(A_ID, Collections.singletonList(B_ID), true);
+		EntityConfiguration bEC = mockEC(B_ID, Collections.singletonList(A_ID), true);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(aEC)
+			.putEC(bEC)
+			.putSS(A_ID, mockSS(A_ID, LEAF_ID))
+			.putSS(B_ID, mockSS(B_ID, A_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertTrue(trustChains.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals("Loop detected in authority_hints at " + A_ID, retriever.getCollectedExceptions().get(0).getMessage());
+	}
+
+
+	@Test
+	public void testRetrieve_loop_cycleWithValidExit() {
+
+		// leaf -> A,  A -> B + anchor,  B -> A (loop),  anchor terminates.
+		// The looping B branch is dropped; the anchor branch yields one chain.
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(A_ID), false);
+		EntityConfiguration aEC = mockEC(A_ID, Arrays.asList(B_ID, ANCHOR_ID), true);
+		EntityConfiguration bEC = mockEC(B_ID, Collections.singletonList(A_ID), true);
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(aEC)
+			.putEC(bEC)
+			.putEC(anchorEC)
+			.putSS(A_ID, mockSS(A_ID, LEAF_ID))
+			.putSS(B_ID, mockSS(B_ID, A_ID))
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+
+		TrustChain chain = trustChains.getShortest();
+		assertEquals(leafEC, chain.getSubjectEntityConfiguration());
+		assertEquals(2, chain.getSubordinateStatements().size());
+		assertEquals(anchorEC, chain.getTrustAnchorConfiguration());
+
+		// The looping branch must still have been reported
+		boolean loopReported = false;
+		for (Throwable t : retriever.getCollectedExceptions()) {
+			if (("Loop detected in authority_hints at " + A_ID).equals(t.getMessage())) {
+				loopReported = true;
+			}
+		}
+		assertTrue("Expected a reported loop at " + A_ID, loopReported);
+	}
+
+
+	@Test
+	public void testRetrieve_diamond_twoChains() {
+
+		// leaf -> A,B ; A -> anchor ; B -> anchor : two distinct chains.
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Arrays.asList(A_ID, B_ID), false);
+		EntityConfiguration aEC = mockEC(A_ID, Collections.singletonList(ANCHOR_ID), true);
+		EntityConfiguration bEC = mockEC(B_ID, Collections.singletonList(ANCHOR_ID), true);
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(aEC)
+			.putEC(bEC)
+			.putEC(anchorEC)
+			.putSS(A_ID, mockSS(A_ID, LEAF_ID))
+			.putSS(B_ID, mockSS(B_ID, LEAF_ID))
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID))
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, B_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(2, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+
+		for (TrustChain chain : trustChains) {
+			assertEquals(leafEC, chain.getSubjectEntityConfiguration());
+			assertEquals(2, chain.getSubordinateStatements().size());
+			assertEquals(anchorEC, chain.getTrustAnchorConfiguration());
+		}
+	}
 }

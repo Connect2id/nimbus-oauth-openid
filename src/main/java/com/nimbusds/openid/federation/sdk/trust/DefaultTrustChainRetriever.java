@@ -155,7 +155,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			return new TrustChainSet();
 		}
 		
-		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject, authorityHints, trustAnchorIDs, Collections.emptyList());
+		// Track the entities already on the path (starting with the trust
+		// chain subject) to detect and break authority_hints loops
+		Set<EntityID> pathEntities = new HashSet<>();
+		pathEntities.add(subject);
+
+		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject,
+				authorityHints, trustAnchorIDs, Collections.emptyList(), pathEntities);
 		
 		TrustChainSet trustChains = new TrustChainSet();
 		for (AnchoredSubordinateStatementChain chain: anchoredChains) {
@@ -180,13 +186,19 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 *                     statement chains where newly fetched matching
 	 *                     subordinate statements can be appended. Empty on
 	 *                     the first iteration. Must not be {@code null}.
+	 * @param pathEntities The entity IDs already on the current path, from
+	 *                     the trust chain subject up to (and including) the
+	 *                     subject of this call. Used to detect and break
+	 *                     {@code authority_hints} loops. Must not be
+	 *                     {@code null}.
 	 *
 	 * @return The anchored subordinate statement chains.
 	 */
 	private Set<AnchoredSubordinateStatementChain> fetchStatementsFromAuthorities(final EntityID subject,
 									              final List<EntityID> authorities,
 									              final Set<EntityID> trustAnchors,
-									              final List<SubordinateStatement> partialChain) {
+			final List<SubordinateStatement> partialChain,
+			final Set<EntityID> pathEntities) {
 		
 		// Number of updated chains equals number of authority_hints
 		Set<List<SubordinateStatement>> updatedChains = new HashSet<>();
@@ -204,6 +216,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue; // skip
 			}
 			
+			if (pathEntities.contains(authority)) {
+				// OpenID Federation 1.0, section 10.1: if a loop is detected, the
+				// authority hint that led to it must not be used
+				collectedExceptions.add(new ResolveException(
+						"Loop detected in authority_hints at " + authority));
+				continue;
+			}
+
 			if (partialChain.size() >= limits.getMaxPathLength()) {
 				collectedExceptions.add(new ResolveException("Reached max number of intermediates in chain at " + subject));
 				continue;
@@ -301,12 +321,18 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 			
+			// Extend the path with the next subject (the just appended
+			// intermediate) so loops are detected one level up
+			Set<EntityID> nextPathEntities = new HashSet<>(pathEntities);
+			nextPathEntities.add(last.getClaimsSet().getIssuerEntityID());
+
 			// Recursion
 			anchoredChains.addAll(fetchStatementsFromAuthorities(
 				last.getClaimsSet().getIssuerEntityID(),
 				nextAuthorities,
 				trustAnchors,
-				chain));
+					chain,
+					nextPathEntities));
 		}
 		
 		return anchoredChains;
