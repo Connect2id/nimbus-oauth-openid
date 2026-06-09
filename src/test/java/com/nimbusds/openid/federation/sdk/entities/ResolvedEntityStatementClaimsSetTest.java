@@ -192,9 +192,46 @@ public class ResolvedEntityStatementClaimsSetTest {
                                 claimsSet.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
                 assertEquals(2, claimsSet.getTrustMarks().size());
 
+                assertEquals(2, claimsSet.getTrustMarkTypes().size());
+                assertTrue(claimsSet.getTrustMarkTypes().contains(new TrustMarkType("tm-1")));
+                assertTrue(claimsSet.getTrustMarkTypes().contains(new TrustMarkType("tm-2")));
+                assertEquals(tm_1.getSignedJWT().serialize(),
+                                claimsSet.getTrustMarkByType(new TrustMarkType("tm-1")).getSignedJWT().serialize());
+                assertNull(claimsSet.getTrustMarkByType(new TrustMarkType("tm-unknown")));
+
                 // clear trust_marks
                 claimsSet.setTrustMarks(null);
                 assertNull(claimsSet.getTrustMarks());
+        }
+
+        @Test
+        public void testEntityIDConstructorAndFederationEntityMetadata() throws ParseException {
+
+                FederationEntityMetadata fedMetadata = new FederationEntityMetadata();
+                fedMetadata.setFetchEndpointURI(URI.create("https://fed.example.com/fetch"));
+
+                Map<EntityType, JSONObject> metadata = new HashMap<>();
+                metadata.put(EntityType.FEDERATION_ENTITY, fedMetadata.toJSONObject());
+
+                ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(
+                                new EntityID("https://fed.example.com"),
+                                new EntityID("https://op.example.com"),
+                                IAT,
+                                EXP,
+                                metadata,
+                                TRUST_CHAIN);
+
+                assertEquals("https://fed.example.com", claimsSet.getIssuer().getValue());
+                assertEquals("https://op.example.com", claimsSet.getSubject().getValue());
+
+                assertEquals(URI.create("https://fed.example.com/fetch"),
+                                claimsSet.getFederationEntityMetadata().getFetchEndpointURI());
+
+                // absent federation entity metadata
+                ResolvedEntityStatementClaimsSet noFedMetadata = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT,
+                                EXP,
+                                METADATA, TRUST_CHAIN);
+                assertNull(noFedMetadata.getFederationEntityMetadata());
         }
 
         @Test

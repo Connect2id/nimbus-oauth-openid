@@ -113,7 +113,7 @@ public class TrustMarkRequestTest {
 
 
         @Test
-        public void testLifeCycle_withPrivateKeyJWT() throws Exception {
+        public void testConstructor_withPrivateKeyJWT() throws Exception {
 
                 TrustMarkRequest request = new TrustMarkRequest(ENDPOINT, PRIVATE_KEY_JWT, TRUST_MARK_TYPE, SUBJECT);
                 assertEquals(ENDPOINT, request.getEndpointURI());

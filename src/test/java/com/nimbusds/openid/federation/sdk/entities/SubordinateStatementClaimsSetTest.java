@@ -512,7 +512,11 @@ public class SubordinateStatementClaimsSetTest {
         MetadataPolicy policy = new MetadataPolicy(Collections.singleton(paramPolicy));
 
         SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
+        assertTrue(claimsSet.getMetadataPolicyEntityTypes().isEmpty());
         claimsSet.setMetadataPolicy(EntityType.OPENID_PROVIDER, policy);
+
+        assertEquals(Collections.singleton(EntityType.OPENID_PROVIDER),
+                claimsSet.getMetadataPolicyEntityTypes());
 
         assertEquals(policy.toJSONObject(),
                 claimsSet.getMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
