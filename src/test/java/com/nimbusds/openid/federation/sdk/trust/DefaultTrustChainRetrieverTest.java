@@ -854,4 +854,119 @@ public class DefaultTrustChainRetrieverTest {
 			assertEquals(anchorEC, chain.getTrustAnchorConfiguration());
 		}
 	}
+
+
+	// ------------------------------------------------------------------
+	// initWithTrustAnchorEntityConfigurations (EC-init mode).
+	// ------------------------------------------------------------------
+
+	@Test
+	public void testRetrieve_ecInit_leafToAnchor_oneChain() {
+
+		// leaf -> anchor, trust anchor provided as an entity configuration.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+
+		TrustChain chain = trustChains.getShortest();
+		assertEquals(leafEC, chain.getSubjectEntityConfiguration());
+		assertEquals(1, chain.getSubordinateStatements().size());
+		assertEquals(anchorEC, chain.getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testRetrieve_ecInit_anchorECNotFetchable_usesProvidedEC() {
+
+		// The provided trust anchor EC must be used without fetching it; only
+		// the anchor's fetch endpoint (subordinate statement) is reachable.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID)); // note: no putEC(anchorEC)
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testRetrieve_ecInit_parityWithIdInit() {
+
+		// Same topology, anchor fetchable: EC-init and ID-init must produce
+		// the same chain.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		DefaultTrustChainRetriever ecRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		ecRetriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC), TrustChainResolveSettings.DEFAULT);
+		TrustChainSet ecChains = ecRetriever.retrieve(leafEC);
+
+		DefaultTrustChainRetriever idRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		idRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+		TrustChainSet idChains = idRetriever.retrieve(leafEC);
+
+		assertEquals(1, idChains.size());
+		assertEquals(idChains.size(), ecChains.size());
+
+		TrustChain ecChain = ecChains.getShortest();
+		TrustChain idChain = idChains.getShortest();
+
+		assertEquals(idChain.getSubjectEntityConfiguration(), ecChain.getSubjectEntityConfiguration());
+		assertEquals(idChain.getSubordinateStatements(), ecChain.getSubordinateStatements());
+		assertEquals(idChain.getTrustAnchorConfiguration(), ecChain.getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testRetrieve_ecInit_thenReInitWithIDs_clearsProvidedECs() {
+
+		// Anchor EC is provided but NOT fetchable.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID)); // anchor EC not fetchable
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+
+		// EC-init: resolves via the provided anchor EC
+		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC), TrustChainResolveSettings.DEFAULT);
+		assertEquals(1, retriever.retrieve(leafEC).size());
+
+		// Re-init with entity IDs must drop the provided ECs, so the now
+		// unfetchable anchor can no longer be resolved.
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertTrue(trustChains.isEmpty());
+		assertFalse(retriever.getCollectedExceptions().isEmpty());
+		assertEquals(
+			"Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: " + ANCHOR_ID,
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
 }

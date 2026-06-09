@@ -63,6 +63,17 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 
 	/**
+	 * The trust anchor entity configurations provided at initialisation via
+	 * {@link #initWithTrustAnchorEntityConfigurations}, keyed by trust
+	 * anchor entity ID. Empty if the retriever was initialised with trust
+	 * anchor entity IDs. Used to re-seed {@link #trustAnchorECs} at the
+	 * start of each retrieval and as the source for provided trust anchors
+	 * during the walk (so they don't need to be fetched).
+	 */
+	private final Map<EntityID, EntityConfiguration> providedTrustAnchorECs = new HashMap<>();
+
+
+	/**
 	 * Collected exceptions during the retrieval.
 	 */
 	private final List<Throwable> collectedExceptions = new LinkedList<>();
@@ -87,6 +98,8 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		this.limits = Objects.requireNonNull(limits);
 		this.trustAnchorIDs.clear();
 		this.trustAnchorIDs.addAll(trustAnchors);
+		this.providedTrustAnchorECs.clear();
+		this.trustAnchorECs.clear();
 	}
 
 
@@ -95,9 +108,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		if (CollectionUtils.isEmpty(trustAnchorECs)) {
 			throw new IllegalArgumentException("The trust anchor entity configurations must not be empty");
 		}
+		this.trustAnchorIDs.clear();
+		this.providedTrustAnchorECs.clear();
 		this.trustAnchorECs.clear();
 		for (EntityConfiguration ec: trustAnchorECs) {
-			this.trustAnchorECs.put(ec.getClaimsSet().getSubjectEntityID(), ec);
+			EntityID anchorID = ec.getClaimsSet().getSubjectEntityID();
+			this.trustAnchorIDs.add(anchorID);
+			this.providedTrustAnchorECs.put(anchorID, ec);
+			this.trustAnchorECs.put(anchorID, ec);
 		}
 		this.limits = Objects.requireNonNull(settings);
 	}
@@ -133,7 +151,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	public TrustChainSet retrieve(final EntityConfiguration entityConfiguration) {
 		
 		collectedExceptions.clear();
-		trustAnchorECs.clear();
+		resetTrustAnchorECs();
 		
 		List<EntityID> authorityHints = entityConfiguration.getClaimsSet().getAuthorityHints();
 		
@@ -169,6 +187,18 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		}
 		
 		return trustChains;
+	}
+
+
+	/**
+	 * Re-seeds the working trust anchor entity configurations map with the
+	 * configurations provided at initialisation (if any), discarding any
+	 * entity configurations fetched during a previous retrieval. Provided
+	 * trust anchor ECs are thus preserved across retrievals.
+	 */
+	private void resetTrustAnchorECs() {
+		trustAnchorECs.clear();
+		trustAnchorECs.putAll(providedTrustAnchorECs);
 	}
 	
 	
@@ -229,12 +259,16 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 
-			EntityConfiguration superiorEC;
-			try {
-				superiorEC = retriever.fetchEntityConfiguration(authority);
-			} catch (ResolveException e) {
-				collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
-				continue;
+			// Use a provided trust anchor entity configuration if available,
+			// otherwise fetch it
+			EntityConfiguration superiorEC = providedTrustAnchorECs.get(authority);
+			if (superiorEC == null) {
+				try {
+					superiorEC = retriever.fetchEntityConfiguration(authority);
+				} catch (ResolveException e) {
+					collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
+					continue;
+				}
 			}
 
 			if (superiorEC.getClaimsSet().isExpired(now)) {
