@@ -153,6 +153,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		collectedExceptions.clear();
 		resetTrustAnchorECs();
 		
+		if (prunesByTrustAnchorHints(entityConfiguration)) {
+			// Soft config: the target's trust_anchor_hints don't include any
+			// configured trust anchor, so no chain to one can be built
+			collectedExceptions.add(new ResolveException("Entity " + entityConfiguration.getClaimsSet().getSubjectEntityID() + " trust_anchor_hints don't include a configured trust anchor"));
+			return new TrustChainSet();
+		}
+		
 		List<EntityID> authorityHints = entityConfiguration.getClaimsSet().getAuthorityHints();
 		
 		if (CollectionUtils.isEmpty(authorityHints)) {
@@ -200,6 +207,39 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		trustAnchorECs.clear();
 		trustAnchorECs.putAll(providedTrustAnchorECs);
 	}
+
+
+	/**
+	 * Returns {@code true} if early stopping on a {@code trust_anchor_hints}
+	 * mismatch is enabled (see
+	 * {@link TrustChainResolveSettings#isFollowTrustAnchorHints}) and
+	 * the given entity declares {@code trust_anchor_hints} (OpenID Federation
+	 * 1.0, section 3.1.2) none of which is a configured trust anchor. In that
+	 * case a trust chain continuing through the entity cannot reach a
+	 * configured trust anchor and the branch may be pruned.
+	 *
+	 * <p>The {@code trust_anchor_hints} claim is optional; if it is absent no
+	 * conclusion can be drawn and {@code false} is returned.
+	 *
+	 * @param ec The entity configuration to check. Must not be {@code null}.
+	 *
+	 * @return {@code true} to stop traversing the chain through the entity.
+	 */
+	private boolean prunesByTrustAnchorHints(final EntityConfiguration ec) {
+		
+		if (! limits.isFollowTrustAnchorHints()) {
+			return false;
+		}
+		
+		List<EntityID> trustAnchorHints = ec.getClaimsSet().getTrustAnchorHints();
+		if (CollectionUtils.isEmpty(trustAnchorHints)) {
+			// trust_anchor_hints is optional - absent means no conclusion
+			return false;
+		}
+		
+		// Prune only if none of the declared hints is a configured trust anchor
+		return Collections.disjoint(trustAnchorHints, trustAnchorIDs);
+	}
 	
 	
 	/**
@@ -227,8 +267,8 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	private Set<AnchoredSubordinateStatementChain> fetchStatementsFromAuthorities(final EntityID subject,
 									              final List<EntityID> authorities,
 									              final Set<EntityID> trustAnchors,
-			final List<SubordinateStatement> partialChain,
-			final Set<EntityID> pathEntities) {
+									              final List<SubordinateStatement> partialChain,
+									              final Set<EntityID> pathEntities) {
 		
 		// Number of updated chains equals number of authority_hints
 		Set<List<SubordinateStatement>> updatedChains = new HashSet<>();
@@ -287,6 +327,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			if (trustAnchors.contains(superiorEC.getClaimsSet().getSubjectEntityID())) {
 				// Reached superior that is a trust anchor, store its EC and JWK set
 				trustAnchorECs.put(superiorEC.getClaimsSet().getSubjectEntityID(), superiorEC);
+			} else if (prunesByTrustAnchorHints(superiorEC)) {
+				// Soft config: the superior (an intermediate) declares
+				// trust_anchor_hints none of which is a configured trust
+				// anchor, so a chain continuing up through it cannot reach one -
+				// prune this branch before fetching its subordinate statement
+				collectedExceptions.add(new ResolveException("Aborting chain at " + authority + ": its trust_anchor_hints don't include a configured trust anchor"));
+				continue;
 			}
 			
 			JSONObject metadataJSONObject = superiorEC.getClaimsSet().getMetadata(EntityType.FEDERATION_ENTITY);

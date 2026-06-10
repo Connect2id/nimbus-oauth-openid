@@ -623,6 +623,15 @@ public class DefaultTrustChainRetrieverTest {
 						  final List<EntityID> authorityHints,
 						  final boolean withFetchEndpoint) {
 
+		return mockEC(entityID, authorityHints, null, withFetchEndpoint);
+	}
+
+
+	private static EntityConfiguration mockEC(final EntityID entityID,
+						  final List<EntityID> authorityHints,
+						  final List<EntityID> trustAnchorHints,
+						  final boolean withFetchEndpoint) {
+
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
 		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
 			entityID,
@@ -639,6 +648,10 @@ public class DefaultTrustChainRetrieverTest {
 
 		if (authorityHints != null) {
 			claims.setAuthorityHints(authorityHints);
+		}
+
+		if (trustAnchorHints != null) {
+			claims.setTrustAnchorHints(trustAnchorHints);
 		}
 
 		try {
@@ -715,6 +728,13 @@ public class DefaultTrustChainRetrieverTest {
 	private static final EntityID A_ID = new EntityID("https://a.example.com");
 	private static final EntityID B_ID = new EntityID("https://b.example.com");
 	private static final EntityID ANCHOR_ID = new EntityID("https://anchor.example.com");
+	private static final EntityID OTHER_ANCHOR_ID = new EntityID("https://other-anchor.example.com");
+
+	private static final TrustChainResolveSettings FOLLOW_TA_HINTS =
+		new TrustChainResolveSettings(
+			TrustChainResolveSettings.DEFAULT_MAX_PATH_LENGTH,
+			TrustChainResolveSettings.DEFAULT_MAX_AUTHORITY_HINTS,
+			true);
 
 
 	@Test
@@ -968,5 +988,184 @@ public class DefaultTrustChainRetrieverTest {
 			"Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: " + ANCHOR_ID,
 			retriever.getCollectedExceptions().get(0).getMessage()
 		);
+	}
+
+
+	// ------------------------------------------------------------------
+	// trust_anchor_hints early abort (OpenID Federation 1.0, section
+	// 3.1.2) - soft config, off by default.
+	// ------------------------------------------------------------------
+
+	@Test
+	public void testRetrieve_trustAnchorHints_disabledByDefault_mismatchIgnored() {
+
+		// leaf declares trust_anchor_hints that exclude the configured anchor,
+		// but the early-abort config is off (DEFAULT) so the chain resolves.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), Collections.singletonList(OTHER_ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testRetrieve_trustAnchorHints_enabled_targetHintsExcludeAnchor_abortsEarly() {
+
+		// leaf's trust_anchor_hints exclude the configured anchor and the
+		// config is on, so retrieval aborts at the target before any walk.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), Collections.singletonList(OTHER_ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertTrue(trustChains.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(
+			"Entity " + LEAF_ID + " trust_anchor_hints don't include a configured trust anchor",
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
+
+
+	@Test
+	public void testRetrieve_trustAnchorHints_enabled_targetHintsIncludeAnchor_resolves() {
+
+		// leaf's trust_anchor_hints include the configured anchor; resolves.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), Collections.singletonList(ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testRetrieve_trustAnchorHints_enabled_targetNoHints_resolves() {
+
+		// leaf has no trust_anchor_hints (optional claim absent); enabling the
+		// config must not prune it.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+	}
+
+
+	@Test
+	public void testRetrieve_trustAnchorHints_enabled_intermediateHintsExcludeAnchor_prunesBranch() {
+
+		// leaf -> A -> anchor, but intermediate A's trust_anchor_hints exclude
+		// the configured anchor, so the branch is pruned at A.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration aEC = mockEC(A_ID, Collections.singletonList(ANCHOR_ID), Collections.singletonList(OTHER_ANCHOR_ID), true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(A_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(aEC)
+			.putEC(anchorEC)
+			.putSS(A_ID, mockSS(A_ID, LEAF_ID))
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertTrue(trustChains.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(
+			"Aborting chain at " + A_ID + ": its trust_anchor_hints don't include a configured trust anchor",
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
+
+
+	@Test
+	public void testRetrieve_trustAnchorHints_enabled_intermediateHintsIncludeAnchor_resolves() {
+
+		// leaf -> A -> anchor, intermediate A's trust_anchor_hints include the
+		// configured anchor, so the chain resolves.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true);
+		EntityConfiguration aEC = mockEC(A_ID, Collections.singletonList(ANCHOR_ID), Collections.singletonList(ANCHOR_ID), true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(A_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(aEC)
+			.putEC(anchorEC)
+			.putSS(A_ID, mockSS(A_ID, LEAF_ID))
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+
+		TrustChain chain = trustChains.getShortest();
+		assertEquals(2, chain.getSubordinateStatements().size());
+		assertEquals(anchorEC, chain.getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testRetrieve_trustAnchorHints_enabled_configuredAnchorWithHints_notPruned() {
+
+		// Contrived: the configured anchor itself carries trust_anchor_hints
+		// that exclude itself. As a configured anchor it must never be pruned.
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, Collections.singletonList(OTHER_ANCHOR_ID), true);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+
+		TrustChainSet trustChains = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChains.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
 	}
 }
