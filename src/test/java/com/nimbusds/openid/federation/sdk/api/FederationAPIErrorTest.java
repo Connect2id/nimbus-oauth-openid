@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.api;
 
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import net.minidev.json.JSONObject;
@@ -25,13 +24,11 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-
 public class FederationAPIErrorTest {
 
+	@Test
+	public void testMinimalConstructor() {
 
-        @Test
-        public void testMinimalConstructor() {
-		
 		String code = "invalid_request";
 		String description = "Missing required iss (issuer) parameter";
 		FederationAPIError error = new FederationAPIError(code, description);
@@ -39,22 +36,22 @@ public class FederationAPIErrorTest {
 		assertEquals(description, error.getDescription());
 		assertNull(error.getURI());
 		assertEquals(0, error.getHTTPStatusCode());
-		
+
 		JSONObject jsonObject = error.toJSONObject();
 		assertEquals(code, jsonObject.get("error"));
 		assertEquals(description, jsonObject.get("error_description"));
 		assertEquals(2, jsonObject.size());
-		
+
 		error = FederationAPIError.parse(jsonObject);
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
 		assertNull(error.getURI());
 		assertEquals(0, error.getHTTPStatusCode());
-		
+
 		HTTPResponse httpResponse = error.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
-		
+
 		error = FederationAPIError.parse(httpResponse);
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
@@ -62,10 +59,9 @@ public class FederationAPIErrorTest {
 		assertEquals(400, error.getHTTPStatusCode());
 	}
 
+	@Test
+	public void testFullConstructor() {
 
-        @Test
-        public void testFullConstructor() {
-		
 		String code = "invalid_request";
 		String description = "Missing required iss (issuer) parameter";
 		FederationAPIError error = new FederationAPIError(code, description, 400);
@@ -73,22 +69,22 @@ public class FederationAPIErrorTest {
 		assertEquals(description, error.getDescription());
 		assertNull(error.getURI());
 		assertEquals(400, error.getHTTPStatusCode());
-		
+
 		JSONObject jsonObject = error.toJSONObject();
 		assertEquals(code, jsonObject.get("error"));
 		assertEquals(description, jsonObject.get("error_description"));
 		assertEquals(2, jsonObject.size());
-		
+
 		error = FederationAPIError.parse(jsonObject);
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
 		assertNull(error.getURI());
 		assertEquals(0, error.getHTTPStatusCode());
-		
+
 		HTTPResponse httpResponse = error.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
-		
+
 		error = FederationAPIError.parse(httpResponse);
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
@@ -96,52 +92,50 @@ public class FederationAPIErrorTest {
 		assertEquals(400, error.getHTTPStatusCode());
 	}
 
+	@Test
+	public void testWithNullParams() {
 
-        @Test
-        public void testWithNullParams() {
-		
 		FederationAPIError error = new FederationAPIError(null, null);
 		assertNull(error.getCode());
 		assertNull(error.getDescription());
 		assertEquals(0, error.getHTTPStatusCode());
-		
+
 		JSONObject jsonObject = error.toJSONObject();
 		assertTrue(jsonObject.isEmpty());
-		
+
 		error = FederationAPIError.parse(jsonObject);
 		assertNull(error.getCode());
 		assertNull(error.getDescription());
 		assertEquals(0, error.getHTTPStatusCode());
-		
+
 		HTTPResponse httpResponse = error.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertNull(httpResponse.getEntityContentType());
 		assertNull(httpResponse.getContent());
-		
+
 		error = FederationAPIError.parse(httpResponse);
 		assertNull(error.getCode());
 		assertNull(error.getDescription());
 		assertEquals(400, error.getHTTPStatusCode());
 	}
 
+	@Test
+	public void testWithHTTPStatusCode() {
 
-        @Test
-        public void testWithHTTPStatusCode() {
-		
 		FederationAPIError error = new FederationAPIError("invalid_request", "Missing iss");
 		assertEquals("invalid_request", error.getCode());
 		assertEquals("Missing iss", error.getDescription());
 		assertEquals(0, error.getHTTPStatusCode());
-		
+
 		error = error.withStatusCode(400);
 		assertEquals("invalid_request", error.getCode());
 		assertEquals("Missing iss", error.getDescription());
 		assertEquals(400, error.getHTTPStatusCode());
-		
+
 		HTTPResponse httpResponse = error.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
-		
+
 		error = FederationAPIError.parse(httpResponse);
 		assertEquals("invalid_request", error.getCode());
 		assertEquals("Missing iss", error.getDescription());
@@ -149,17 +143,15 @@ public class FederationAPIErrorTest {
 		assertEquals(400, error.getHTTPStatusCode());
 	}
 
+	@Test
+	public void testParseHTTPResponseNoContent() {
 
-        @Test
-        public void testParseHTTPResponseNoContent() {
-		
 		HTTPResponse httpResponse = new HTTPResponse(400);
 		FederationAPIError error = FederationAPIError.parse(httpResponse);
 		assertNull(error.getCode());
 		assertNull(error.getDescription());
 		assertEquals(400, error.getHTTPStatusCode());
 	}
-
 
 	@Test
 	public void testWithEmptyStrings() {
@@ -180,7 +172,6 @@ public class FederationAPIErrorTest {
 		assertEquals(0, error.getHTTPStatusCode());
 	}
 
-
 	@Test
 	public void testCustomStatusCode() {
 
@@ -199,7 +190,6 @@ public class FederationAPIErrorTest {
 		assertEquals(500, error.getHTTPStatusCode());
 	}
 
-
 	@Test
 	public void testParseJSONWithExtraFields() {
 
@@ -214,7 +204,6 @@ public class FederationAPIErrorTest {
 		assertEquals("Missing parameter", error.getDescription());
 		assertEquals(0, error.getHTTPStatusCode());
 	}
-
 
 	@Test
 	public void testWithOnlyCode() {
@@ -238,7 +227,6 @@ public class FederationAPIErrorTest {
 		assertNull(error.getDescription());
 		assertEquals(400, error.getHTTPStatusCode());
 	}
-
 
 	@Test
 	public void testWithOnlyDescription() {

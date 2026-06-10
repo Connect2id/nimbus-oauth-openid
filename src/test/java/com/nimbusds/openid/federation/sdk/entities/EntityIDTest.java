@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -29,23 +28,20 @@ import java.net.URISyntaxException;
 
 import static org.junit.Assert.*;
 
-
 public class EntityIDTest {
 
+	@Test
+	public void testURIConstructor() {
 
-        @Test
-        public void testURIConstructor() {
-		
 		URI uri = URI.create("https://c2id.com");
 		EntityID entityID = new EntityID(uri);
 		assertEquals(uri.toString(), entityID.getValue());
 		assertEquals(uri, entityID.toURI());
 	}
 
+	@Test
+	public void testIssuerConstructor() {
 
-        @Test
-        public void testIssuerConstructor() {
-		
 		URI uri = URI.create("https://c2id.com");
 		Issuer issuer = new Issuer(uri);
 		EntityID entityID = new EntityID(issuer);
@@ -54,10 +50,9 @@ public class EntityIDTest {
 		assertEquals(issuer, entityID.toIssuer());
 	}
 
+	@Test
+	public void testSubjectConstructor() {
 
-        @Test
-        public void testSubjectConstructor() {
-		
 		URI uri = URI.create("https://c2id.com");
 		Subject subject = new Subject(uri.toString());
 		EntityID entityID = new EntityID(subject);
@@ -66,34 +61,31 @@ public class EntityIDTest {
 		assertEquals(subject, entityID.toSubject());
 	}
 
+	@Test
+	public void testClientIDConstructor() {
 
-        @Test
-        public void testClientIDConstructor() {
-		
 		ClientID clientID = new ClientID("https://c2id.com");
 		EntityID entityID = new EntityID(clientID);
 		assertEquals(clientID, entityID.toClientID());
 	}
 
+	@Test
+	public void testStringConstructor() {
 
-        @Test
-        public void testStringConstructor() {
-		
 		String value = "https://c2id.com";
-		
+
 		EntityID id = new EntityID(value);
 		assertEquals(value, id.getValue());
 		assertEquals(value, id.toURI().toString());
-		
+
 		assertEquals(id, new EntityID(value));
 		assertEquals(id.hashCode(), new EntityID(value).hashCode());
-		
+
 		assertNotSame(id, new EntityID("https://op.example.com"));
 	}
 
-
-        @Test
-        public void testStringConstructor_trimSpaces() {
+	@Test
+	public void testStringConstructor_trimSpaces() {
 
 		String value = " https://c2id.com ";
 
@@ -107,10 +99,21 @@ public class EntityIDTest {
 		assertNotSame(id, new EntityID("https://op.example.com"));
 	}
 
+	@Test
+	public void testEquals() {
 
-        @Test
-        public void testNotURI() {
-		
+		EntityID id = new EntityID("https://c2id.com");
+
+		assertTrue(id.equals(new EntityID("https://c2id.com")));
+		assertFalse(id.equals(new EntityID("https://op.example.com")));
+		assertFalse(id.equals(null));
+		assertFalse(id.equals("https://c2id.com"));
+		assertTrue(id.equals(id));
+	}
+
+	@Test
+	public void testNotURI() {
+
 		try {
 			new EntityID("a b c");
 			fail();
@@ -120,10 +123,9 @@ public class EntityIDTest {
 		}
 	}
 
+	@Test
+	public void testURISchemeNotHTTPS_HTTP() {
 
-        @Test
-        public void testURISchemeNotHTTPS_HTTP() {
-		
 		try {
 			new EntityID("ftp://example.com");
 			fail();
@@ -132,10 +134,9 @@ public class EntityIDTest {
 		}
 	}
 
+	@Test
+	public void testURISchemeMissingAuthority() {
 
-        @Test
-        public void testURISchemeMissingAuthority() {
-		
 		try {
 			new EntityID("https:///");
 			fail();
@@ -144,10 +145,9 @@ public class EntityIDTest {
 		}
 	}
 
+	@Test
+	public void testParseFromStringNotURI() {
 
-        @Test
-        public void testParseFromStringNotURI() {
-		
 		try {
 			EntityID.parse("a b c");
 			fail();
@@ -156,13 +156,13 @@ public class EntityIDTest {
 			assertTrue(e.getCause() instanceof IllegalArgumentException);
 			assertEquals("The entity ID must be a URI", e.getCause().getMessage());
 			assertTrue(e.getCause().getCause() instanceof URISyntaxException);
-			assertEquals("Illegal character in path at index 1: a b c", e.getCause().getCause().getMessage());
+			assertEquals("Illegal character in path at index 1: a b c",
+					e.getCause().getCause().getMessage());
 		}
 	}
 
-
-        @Test
-        public void testParseFromNullString() {
+	@Test
+	public void testParseFromNullString() {
 
 		try {
 			EntityType.parse((String) null);
@@ -172,9 +172,8 @@ public class EntityIDTest {
 		}
 	}
 
-
-        @Test
-        public void testParseFromBlankString() {
+	@Test
+	public void testParseFromBlankString() {
 
 		try {
 			EntityType.parse(" ");
@@ -184,39 +183,35 @@ public class EntityIDTest {
 		}
 	}
 
+	@Test
+	public void testParseFromString() throws ParseException {
 
-        @Test
-        public void testParseFromString() throws ParseException {
-		
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(value).getValue());
 	}
 
+	@Test
+	public void testParseFromIssuer() throws ParseException {
 
-        @Test
-        public void testParseFromIssuer() throws ParseException {
-		
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(new Issuer(value)).getValue());
 	}
 
+	@Test
+	public void testParseFromSubject() throws ParseException {
 
-        @Test
-        public void testParseFromSubject() throws ParseException {
-		
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(new Subject(value)).getValue());
 	}
 
+	@Test
+	public void testParseFromClientID() throws ParseException {
 
-        @Test
-        public void testParseFromClientID() throws ParseException {
-		
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(new ClientID(value)).getValue());
 	}
 }
