@@ -20,6 +20,8 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 import net.jcip.annotations.Immutable;
 
+import java.util.Objects;
+
 
 /**
  * Trust chain resolve settings.
@@ -47,7 +49,13 @@ public final class TrustChainResolveSettings {
          * branch when an entity declares {@code trust_anchor_hints} that don't
          * include any of the configured trust anchors.
          */
-        public static final boolean DEFAULT_FOLLOW_TRUST_ANCHOR_HINTS = false;
+        public static final boolean DEFAULT_STOP_ON_NO_MATCHING_TRUST_ANCHOR_HINTS = false;
+
+
+        /**
+         * The default trust chain resolve settings.
+         */
+        public static final TrustChainResolveSettings DEFAULT = new Builder().build();
 
 
         /**
@@ -69,60 +77,27 @@ public final class TrustChainResolveSettings {
          * declares {@code trust_anchor_hints} (OpenID Federation 1.0, section
          * 3.1.2) none of which is a configured trust anchor.
          */
-        private final boolean followTrustAnchorHints;
-
-
-        /**
-         * The default trust chain resolve settings.
-         */
-        public static final TrustChainResolveSettings DEFAULT = new TrustChainResolveSettings();
-
-
-        /**
-         * Creates a new trust chain resolve settings instance with the default
-         * maximum allowed path length and authority hints.
-         */
-        private TrustChainResolveSettings() {
-                this(DEFAULT_MAX_PATH_LENGTH, DEFAULT_MAX_AUTHORITY_HINTS, DEFAULT_FOLLOW_TRUST_ANCHOR_HINTS);
-        }
-
-
-        /**
-         * Creates a new trust chain resolve settings instance with the default
-         * {@code trust_anchor_hints} policy (no early stop).
-         *
-         * @param maxPathLength     The maximum allowed path length between the
-         *                          trust anchor and the trust chain subject.
-         *                          Must be non-negative.
-         * @param maxAuthorityHints The maximum allowed number of entity IDs in
-         *                          {@code authority_hints} of Entity
-         *                          Configurations. Must be positive.
-         */
-        public TrustChainResolveSettings(final int maxPathLength, final int maxAuthorityHints) {
-                this(maxPathLength, maxAuthorityHints, DEFAULT_FOLLOW_TRUST_ANCHOR_HINTS);
-        }
+        private final boolean stopOnNoMatchingTrustAnchorHints;
 
 
         /**
          * Creates a new trust chain resolve settings instance.
          *
-         * @param maxPathLength                  The maximum allowed path length
-         *                                       between the trust anchor and the
-         *                                       trust chain subject. Must be
-         *                                       non-negative.
-         * @param maxAuthorityHints              The maximum allowed number of
-         *                                       entity IDs in
-         *                                       {@code authority_hints} of Entity
-         *                                       Configurations. Must be positive.
-         * @param followTrustAnchorHints
-         *                          {@code true} to stop traversing a trust
-         *                          chain branch when an entity declares
-         *                          {@code trust_anchor_hints} none of which is
-         *                          a configured trust anchor.
+         * @param maxPathLength         The maximum allowed path length between
+         *                              the trust anchor and the trust chain
+         *                              subject. Must be non-negative.
+         * @param maxAuthorityHints     The maximum allowed number of entity IDs
+         *                              in {@code authority_hints} of Entity
+         *                              Configurations. Must be positive.
+         * @param stopOnNoMatchingTrustAnchorHints
+         *                              {@code true} to stop traversing a trust
+         *                              chain branch when an entity declares
+         *                              {@code trust_anchor_hints} none of which is
+         *                              a configured trust anchor.
          */
-        public TrustChainResolveSettings(final int maxPathLength,
-                                         final int maxAuthorityHints,
-                                         final boolean followTrustAnchorHints) {
+        private TrustChainResolveSettings(final int maxPathLength,
+                                          final int maxAuthorityHints,
+                                          final boolean stopOnNoMatchingTrustAnchorHints) {
                 if (maxPathLength < 0) {
                         throw new IllegalArgumentException("The max path length must be non-negative");
                 }
@@ -131,7 +106,7 @@ public final class TrustChainResolveSettings {
                         throw new IllegalArgumentException("The max authority hints must be positive");
                 }
                 this.maxAuthorityHints = maxAuthorityHints;
-                this.followTrustAnchorHints = followTrustAnchorHints;
+                this.stopOnNoMatchingTrustAnchorHints = stopOnNoMatchingTrustAnchorHints;
         }
 
 
@@ -172,7 +147,121 @@ public final class TrustChainResolveSettings {
          *         {@code trust_anchor_hints} exclude all configured trust
          *         anchors, {@code false} to always traverse the full chain.
          */
-        public boolean isFollowTrustAnchorHints() {
-                return followTrustAnchorHints;
+        public boolean isStopOnNoMatchingTrustAnchorHints() {
+                return stopOnNoMatchingTrustAnchorHints;
+        }
+
+
+        /**
+         * Builder for constructing trust chain resolve settings.
+         */
+        public static class Builder {
+
+
+                /**
+                 * The maximum allowed path length between the trust anchor and
+                 * the trust chain subject.
+                 */
+                private int maxPathLength = DEFAULT_MAX_PATH_LENGTH;
+
+
+                /**
+                 * The maximum allowed number of entity IDs in the
+                 * {@code authority_hints} of Entity Configurations.
+                 */
+                private int maxAuthorityHints = DEFAULT_MAX_AUTHORITY_HINTS;
+
+
+                /**
+                 * {@code true} to stop traversing a trust chain branch when an
+                 * entity declares {@code trust_anchor_hints} none of which is a
+                 * configured trust anchor.
+                 */
+                private boolean stopOnNoMatchingTrustAnchorHints = DEFAULT_STOP_ON_NO_MATCHING_TRUST_ANCHOR_HINTS;
+
+
+                /**
+                 * Creates a new trust chain resolve settings builder with
+                 * default values.
+                 */
+                public Builder() {
+                }
+
+
+                /**
+                 * Creates a new trust chain resolve settings builder from the
+                 * specified settings.
+                 *
+                 * @param settings The trust chain resolve settings. Must not be
+                 *                 {@code null}.
+                 */
+                public Builder(final TrustChainResolveSettings settings) {
+                        Objects.requireNonNull(settings);
+                        this.maxPathLength = settings.getMaxPathLength();
+                        this.maxAuthorityHints = settings.getMaxAuthorityHints();
+                        this.stopOnNoMatchingTrustAnchorHints = settings.isStopOnNoMatchingTrustAnchorHints();
+                }
+
+
+                /**
+                 * Sets the maximum allowed path length between the trust anchor
+                 * and the trust chain subject.
+                 *
+                 * @param maxPathLength The maximum allowed path length. Must be
+                 *                      non-negative.
+                 *
+                 * @return This builder.
+                 */
+                public Builder maxPathLength(final int maxPathLength) {
+                        this.maxPathLength = maxPathLength;
+                        return this;
+                }
+
+
+                /**
+                 * Sets the maximum allowed number of entity IDs in the
+                 * {@code authority_hints} of Entity Configurations.
+                 *
+                 * @param maxAuthorityHints The maximum allowed authority hints.
+                 *                          Must be positive.
+                 *
+                 * @return This builder.
+                 */
+                public Builder maxAuthorityHints(final int maxAuthorityHints) {
+                        this.maxAuthorityHints = maxAuthorityHints;
+                        return this;
+                }
+
+
+                /**
+                 * Sets the policy for stopping the traversal of a trust chain
+                 * branch when an entity declares {@code trust_anchor_hints} none
+                 * of which is a configured trust anchor.
+                 *
+                 * @param stopOnNoMatchingTrustAnchorHints {@code true} to stop traversing
+                 *                               a branch on excluded trust
+                 *                               anchors, {@code false} to always
+                 *                               traverse the full chain.
+                 *
+                 * @return This builder.
+                 */
+                public Builder stopOnNoMatchingTrustAnchorHints(final boolean stopOnNoMatchingTrustAnchorHints) {
+                        this.stopOnNoMatchingTrustAnchorHints = stopOnNoMatchingTrustAnchorHints;
+                        return this;
+                }
+
+
+                /**
+                 * Builds a new trust chain resolve settings instance.
+                 *
+                 * @return The trust chain resolve settings.
+                 */
+                public TrustChainResolveSettings build() {
+                        try {
+                                return new TrustChainResolveSettings(maxPathLength, maxAuthorityHints, stopOnNoMatchingTrustAnchorHints);
+                        } catch (IllegalArgumentException e) {
+                                throw new IllegalStateException(e.getMessage(), e);
+                        }
+                }
         }
 }

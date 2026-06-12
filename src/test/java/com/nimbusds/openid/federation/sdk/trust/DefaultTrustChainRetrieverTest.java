@@ -25,16 +25,11 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 
 import java.net.URI;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -42,7 +37,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static net.jadler.Jadler.*;
 import static org.junit.Assert.*;
 
 
@@ -84,540 +78,18 @@ public class DefaultTrustChainRetrieverTest {
                 }
         }
 
-        public static EntityConfiguration createAnchorEC(final int port) {
+	private static final EntityID LEAF_ID = new EntityID("https://leaf.example.com");
+	private static final EntityID INT_ID = new EntityID("https://int.example.com");
+	private static final EntityID A_ID = new EntityID("https://a.example.com");
+	private static final EntityID B_ID = new EntityID("https://b.example.com");
+	private static final EntityID ANCHOR_ID = new EntityID("https://anchor.example.com");
+	private static final EntityID OTHER_ANCHOR_ID = new EntityID("https://other-anchor.example.com");
+
+	private static final TrustChainResolveSettings STOP_ON_NO_MATCHING_TA_HINTS =
+		new TrustChainResolveSettings.Builder()
+			.stopOnNoMatchingTrustAnchorHints(true)
+			.build();
 
-                Date now = new Date();
-                long nowTS = DateUtils.toSecondsSinceEpoch(now);
-                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-
-                EntityID entityID = new EntityID("http://localhost:" + port + "/ta");
-
-                EntityConfigurationClaimsSet ecClaimsSet = new EntityConfigurationClaimsSet(
-                        entityID,
-                        iat,
-                        exp,
-                        TA_JWK_SET.toPublicJWKSet()
-                );
-
-                FederationEntityMetadata taMetadata = new FederationEntityMetadata();
-                taMetadata.setFetchEndpointURI(URI.create(entityID + "/api/fetch"));
-                ecClaimsSet.setMetadata(EntityType.FEDERATION_ENTITY, taMetadata.toJSONObject());
-
-                try {
-                        return EntityConfiguration.sign(ecClaimsSet, TA_JWK);
-                } catch (JOSEException e) {
-                        throw new RuntimeException(e);
-                }
-        }
-
-
-        public static EntityConfiguration createIntermediateEC(final int port) {
-
-                Date now = new Date();
-                long nowTS = DateUtils.toSecondsSinceEpoch(now);
-                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-
-                EntityID entityID = new EntityID("http://localhost:" + port + "/int");
-
-                EntityConfigurationClaimsSet ecClaimsSet = new EntityConfigurationClaimsSet(
-                        entityID,
-                        iat,
-                        exp,
-                        INT_JWK_SET.toPublicJWKSet()
-                );
-
-                FederationEntityMetadata taMetadata = new FederationEntityMetadata();
-                taMetadata.setFetchEndpointURI(URI.create(entityID + "/api/fetch"));
-                ecClaimsSet.setMetadata(EntityType.FEDERATION_ENTITY, taMetadata.toJSONObject());
-
-                ecClaimsSet.setAuthorityHints(Collections.singletonList(new EntityID("http://localhost:" + port + "/ta")));
-
-                try {
-                        return EntityConfiguration.sign(ecClaimsSet, INT_JWK);
-                } catch (JOSEException e) {
-                        throw new RuntimeException(e);
-                }
-        }
-
-
-        public static EntityConfiguration createLeafEC(final int port, final String superior) {
-
-                Date now = new Date();
-                long nowTS = DateUtils.toSecondsSinceEpoch(now);
-                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-
-                EntityID entityID = new EntityID("http://localhost:" + port + "/leaf");
-
-                EntityConfigurationClaimsSet ecClaimsSet = new EntityConfigurationClaimsSet(
-                        entityID,
-                        iat,
-                        exp,
-                        LEAF_JWK_SET.toPublicJWKSet()
-                );
-
-                ecClaimsSet.setAuthorityHints(Collections.singletonList(new EntityID("http://localhost:" + port + "/" + superior)));
-
-                JSONObject aiAgentMetadata = new JSONObject();
-                aiAgentMetadata.put("llm", "frontier-1.0");
-                ecClaimsSet.setMetadata(AI_AGENT_TYPE, aiAgentMetadata);
-
-                try {
-                        return EntityConfiguration.sign(ecClaimsSet, LEAF_JWK);
-                } catch (JOSEException e) {
-                        throw new RuntimeException(e);
-                }
-        }
-
-
-        public static SubordinateStatement createSSForIntermediate(final int port) {
-
-                Date now = new Date();
-                long nowTS = DateUtils.toSecondsSinceEpoch(now);
-                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-
-                Issuer iss = new Issuer("http://localhost:" + port + "/ta");
-                Subject sub = new Subject("http://localhost:" + port + "/int");
-
-
-                SubordinateStatementClaimsSet ssClaimsSet = new SubordinateStatementClaimsSet(
-                        iss,
-                        sub,
-                        iat,
-                        exp,
-                        INT_JWK_SET.toPublicJWKSet()
-                );
-
-                try {
-                        return SubordinateStatement.sign(ssClaimsSet, TA_JWK);
-                } catch (JOSEException e) {
-                        throw new RuntimeException(e);
-                }
-        }
-
-
-        public static SubordinateStatement createSSForLeaf(final int port, final String superior, final RSAKey signingJWK) {
-
-                Date now = new Date();
-                long nowTS = DateUtils.toSecondsSinceEpoch(now);
-                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
-                Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-
-                Issuer iss = new Issuer("http://localhost:" + port + "/" + superior);
-                Subject sub = new Subject("http://localhost:" + port + "/leaf");
-
-
-                SubordinateStatementClaimsSet ssClaimsSet = new SubordinateStatementClaimsSet(
-                        iss,
-                        sub,
-                        iat,
-                        exp,
-                        LEAF_JWK_SET.toPublicJWKSet()
-                );
-
-                try {
-                        return SubordinateStatement.sign(ssClaimsSet, signingJWK);
-                } catch (JOSEException e) {
-                        throw new RuntimeException(e);
-                }
-        }
-
-
-        @Before
-        public void setUp() {
-                initJadler();
-        }
-
-
-        @After
-        public void tearDown() {
-                closeJadler();
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_retrieveByEntityID()
-                throws Exception {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                EntityID taEntityID = new EntityID("http://localhost:" + port() + "/ta");
-                EntityID leafEntityID = new EntityID("http://localhost:" + port() + "/leaf");
-
-                EntityConfiguration leafEC = createLeafEC(port(), "ta");
-                EntityConfiguration taEC = createAnchorEC(port());
-                SubordinateStatement taAboutLeafSS = createSSForLeaf(port(), "ta", TA_JWK);
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/leaf" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(leafEC.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(taEC.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta/api/fetch")
-                        .havingQueryStringEqualTo("sub=" + URLEncoder.encode(leafEntityID.toString(), StandardCharsets.UTF_8.toString()))
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(taAboutLeafSS.getSignedJWT().serialize());
-
-                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
-
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
-                System.out.println(retriever.getCollectedExceptions());
-                assertEquals(1, trustChainSet.size());
-
-                assertTrue(retriever.getCollectedExceptions().isEmpty());
-
-                TrustChain trustChain = trustChainSet.getShortest();
-
-                EntityConfiguration trustChainSubjectEC = trustChain.getSubjectEntityConfiguration();
-                assertEquals(trustChainSubjectEC.getSignedJWT().serialize(), leafEC.getSignedJWT().serialize());
-
-                assertEquals(1, trustChain.getSubordinateStatements().size());
-                assertEquals(taAboutLeafSS.getSignedJWT().serialize(), trustChain.getSubordinateStatements().get(0).getSignedJWT().serialize());
-
-                EntityConfiguration trustChainAnchorEC = trustChain.getTrustAnchorConfiguration();
-                assertEquals(trustChainAnchorEC.getSignedJWT().serialize(), taEC.getSignedJWT().serialize());
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_retrieveByEntityID_oneIntermediate()
-                throws Exception {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                EntityID taEntityID = new EntityID("http://localhost:" + port() + "/ta");
-                EntityID intEntityID = new EntityID("http://localhost:" + port() + "/int");
-                EntityID leafEntityID = new EntityID("http://localhost:" + port() + "/leaf");
-
-                EntityConfiguration leafEC = createLeafEC(port(), "int");
-                EntityConfiguration intEC = createIntermediateEC(port());
-                SubordinateStatement intAboutLeafSS = createSSForLeaf(port(), "int", INT_JWK);
-                EntityConfiguration taEC = createAnchorEC(port());
-                SubordinateStatement taAboutIntermediateSS = createSSForIntermediate(port());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/leaf" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(leafEC.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/int" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(intEC.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/int/api/fetch")
-                        .havingQueryStringEqualTo("sub=" + URLEncoder.encode(leafEntityID.toString(), StandardCharsets.UTF_8.toString()))
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(intAboutLeafSS.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(taEC.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta/api/fetch")
-                        .havingQueryStringEqualTo("sub=" + URLEncoder.encode(intEntityID.toString(), StandardCharsets.UTF_8.toString()))
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(taAboutIntermediateSS.getSignedJWT().serialize());
-
-
-                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
-
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
-
-                assertEquals(1, trustChainSet.size());
-
-                assertTrue(retriever.getCollectedExceptions().isEmpty());
-
-                TrustChain trustChain = trustChainSet.getShortest();
-
-                EntityConfiguration trustChainSubjectEC = trustChain.getSubjectEntityConfiguration();
-                assertEquals(trustChainSubjectEC.getSignedJWT().serialize(), leafEC.getSignedJWT().serialize());
-
-                assertEquals(2, trustChain.getSubordinateStatements().size());
-                assertEquals(intAboutLeafSS.getSignedJWT().serialize(), trustChain.getSubordinateStatements().get(0).getSignedJWT().serialize());
-                assertEquals(taAboutIntermediateSS.getSignedJWT().serialize(), trustChain.getSubordinateStatements().get(1).getSignedJWT().serialize());
-
-                EntityConfiguration trustChainAnchorEC = trustChain.getTrustAnchorConfiguration();
-                assertEquals(trustChainAnchorEC.getSignedJWT().serialize(), taEC.getSignedJWT().serialize());
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_retrieveByEntityConfiguration()
-                throws Exception {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                EntityID taEntityID = new EntityID("http://localhost:" + port() + "/ta");
-
-                EntityConfiguration leafEC = createLeafEC(port(), "ta");
-                EntityConfiguration taEC = createAnchorEC(port());
-                SubordinateStatement taAboutLeafSS = createSSForLeaf(port(), "ta", TA_JWK);
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(taEC.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta/api/fetch")
-                        .havingQueryStringEqualTo("sub=" + URLEncoder.encode(leafEC.getClaimsSet().getSubjectEntityID().toString(), StandardCharsets.UTF_8.toString()))
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(taAboutLeafSS.getSignedJWT().serialize());
-
-
-                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
-
-                TrustChainSet trustChainSet = retriever.retrieve(leafEC);
-                assertEquals(1, trustChainSet.size());
-
-                assertTrue(retriever.getCollectedExceptions().isEmpty());
-
-                TrustChain trustChain = trustChainSet.getShortest();
-
-                EntityConfiguration trustChainSubjectEC = trustChain.getSubjectEntityConfiguration();
-                assertEquals(trustChainSubjectEC.getSignedJWT().serialize(), leafEC.getSignedJWT().serialize());
-
-                assertEquals(1, trustChain.getSubordinateStatements().size());
-                SubordinateStatement trustChainSS_1 = trustChain.getSubordinateStatements().get(0);
-                assertEquals(trustChainSS_1.getSignedJWT().serialize(), taAboutLeafSS.getSignedJWT().serialize());
-
-                EntityConfiguration trustChainAnchorEC = trustChain.getTrustAnchorConfiguration();
-                assertEquals(trustChainAnchorEC.getSignedJWT().serialize(), taEC.getSignedJWT().serialize());
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_RetrieveByEntityID_leafECNotReachable()
-                throws Exception {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                int invalidPort = port() - 1;
-                EntityID taEntityID = new EntityID("http://localhost:" + invalidPort + "/ta");
-                EntityID leafEntityID = new EntityID("http://localhost:" + invalidPort + "/leaf");
-
-                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
-
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
-                assertTrue(trustChainSet.isEmpty());
-
-                List<Throwable> exceptions = retriever.getCollectedExceptions();
-                assertEquals(1, exceptions.size());
-
-                assertEquals(
-                        "Couldn't fetch entity configuration for " + leafEntityID + "/.well-known/openid-federation: Connection refused",
-                        exceptions.get(0).getMessage()
-                );
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_retrieveByEntityID_leafECReturns404()
-                throws Exception {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                EntityID taEntityID = new EntityID("http://localhost:" + port() + "/ta");
-                EntityID leafEntityID = new EntityID("http://localhost:" + port() + "/leaf");
-
-                EntityConfiguration leafEC = createLeafEC(port(), "ta");
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(leafEC.getSignedJWT().serialize());
-
-                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
-
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
-                assertTrue(trustChainSet.isEmpty());
-
-                List<Throwable> exceptions = retriever.getCollectedExceptions();
-                assertEquals(1, exceptions.size());
-
-                assertEquals(
-                        "Entity configuration error response from http://localhost:" + port() + "/leaf/.well-known/openid-federation: 404",
-                        exceptions.get(0).getMessage()
-                );
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_retrieveByEntityID_taECReturns404()
-                throws Exception {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                EntityID taEntityID = new EntityID("http://localhost:" + port() + "/ta");
-                EntityID leafEntityID = new EntityID("http://localhost:" + port() + "/leaf");
-
-                EntityConfiguration leafEC = createLeafEC(port(), "ta");
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/leaf" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(leafEC.getSignedJWT().serialize());
-
-                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
-
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
-                assertTrue(trustChainSet.isEmpty());
-
-                List<Throwable> exceptions = retriever.getCollectedExceptions();
-                assertEquals(1, exceptions.size());
-
-                assertEquals(
-                        "Couldn't fetch entity configuration from " + taEntityID + ": Entity configuration error response from " + taEntityID + "/.well-known/openid-federation: 404",
-                        exceptions.get(0).getMessage()
-                );
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_retrieveByEntityID_taFetchEndpointReturns404()
-                throws Exception {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                EntityID taEntityID = new EntityID("http://localhost:" + port() + "/ta");
-                EntityID leafEntityID = new EntityID("http://localhost:" + port() + "/leaf");
-
-                EntityConfiguration leafEC = createLeafEC(port(), "ta");
-                EntityConfiguration taEC = createAnchorEC(port());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/leaf" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(leafEC.getSignedJWT().serialize());
-
-                onRequest()
-                        .havingMethodEqualTo("GET")
-                        .havingPathEqualTo("/ta" + EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
-                        .respond()
-                        .withStatus(200)
-                        .withContentType(EntityStatement.CONTENT_TYPE.toString())
-                        .withBody(taEC.getSignedJWT().serialize());
-
-                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(taEntityID), TrustChainResolveSettings.DEFAULT);
-
-                TrustChainSet trustChainSet = retriever.retrieve(leafEntityID, AI_AGENT_TYPE);
-                assertTrue(trustChainSet.isEmpty());
-
-                assertEquals(1, retriever.getCollectedExceptions().size());
-
-                assertEquals(
-                        "Couldn't fetch subordinate statement from http://localhost:" + port() + "/ta/api/fetch: Subordinate statement error response from http://localhost:" + port() + "/ta/api/fetch: 404",
-                        retriever.getCollectedExceptions().get(0).getMessage()
-                );
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchor_illegalTrustAnchorsSet() {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-                try {
-                        retriever.initWithTrustAnchorEntityIDs(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
-                        fail();
-                } catch (IllegalArgumentException e) {
-                        assertEquals("The trust anchors must not be empty", e.getMessage());
-                }
-        }
-
-
-        @Test
-        public void testInitWithTrustAnchorEC_retrieveByEntityConfiguration_illegalTrustAnchorsSet() {
-
-                DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
-                        new DefaultEntityStatementRetriever()
-                );
-
-		try {
-			retriever.initWithTrustAnchorEntityConfigurations(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
-		}
-	}
-
-
-	// ------------------------------------------------------------------
-	// authority_hints loop detection (OpenID Federation 1.0, section 10.1)
-	// and multiple / branching chains.
-	//
-	// These use an in-memory EntityStatementRetriever (same style as the
-	// TrustChainResolver_* tests) since it's far easier to build cyclic
-	// and branching graphs than with the Jadler HTTP stub.
-	// ------------------------------------------------------------------
 
 	private static EntityConfiguration mockEC(final EntityID entityID,
 						  final List<EntityID> authorityHints,
@@ -632,12 +104,35 @@ public class DefaultTrustChainRetrieverTest {
 						  final List<EntityID> trustAnchorHints,
 						  final boolean withFetchEndpoint) {
 
+		return mockEC(entityID, authorityHints, trustAnchorHints, withFetchEndpoint, null, LEAF_JWK, LEAF_JWK_SET);
+	}
+
+
+	private static EntityConfiguration mockEC(final EntityID entityID,
+						  final List<EntityID> authorityHints,
+						  final boolean withFetchEndpoint,
+						  final EntityType entityTypeMetadata,
+						  final RSAKey signingJWK,
+						  final JWKSet jwks) {
+
+		return mockEC(entityID, authorityHints, null, withFetchEndpoint, entityTypeMetadata, signingJWK, jwks);
+	}
+
+
+	private static EntityConfiguration mockEC(final EntityID entityID,
+						  final List<EntityID> authorityHints,
+						  final List<EntityID> trustAnchorHints,
+						  final boolean withFetchEndpoint,
+						  final EntityType entityTypeMetadata,
+						  final RSAKey signingJWK,
+						  final JWKSet jwks) {
+
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
 		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
 			entityID,
 			DateUtils.fromSecondsSinceEpoch(nowTS),
 			DateUtils.fromSecondsSinceEpoch(nowTS + 60),
-			LEAF_JWK_SET.toPublicJWKSet()
+			jwks.toPublicJWKSet()
 		);
 
 		if (withFetchEndpoint) {
@@ -654,8 +149,14 @@ public class DefaultTrustChainRetrieverTest {
 			claims.setTrustAnchorHints(trustAnchorHints);
 		}
 
+		if (entityTypeMetadata != null) {
+			JSONObject metadata = new JSONObject();
+			metadata.put("llm", "frontier-1.0");
+			claims.setMetadata(entityTypeMetadata, metadata);
+		}
+
 		try {
-			return EntityConfiguration.sign(claims, LEAF_JWK);
+			return EntityConfiguration.sign(claims, signingJWK);
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
@@ -664,20 +165,27 @@ public class DefaultTrustChainRetrieverTest {
 
 	private static SubordinateStatement mockSS(final EntityID issuer, final EntityID subject) {
 
+		return mockSS(issuer, subject, LEAF_JWK, TA_JWK_SET);
+	}
+
+
+	private static SubordinateStatement mockSS(final EntityID issuer,
+						 final EntityID subject,
+						 final RSAKey signingJWK,
+						 final JWKSet subjectJwks) {
+
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-		// The signer key (LEAF_JWK) must not be present in the statement
-		// jwks, so use a different key set for the subordinate's keys; the
-		// retriever does not verify signatures here.
+		// The signing JWK must not be present in the statement jwks
 		SubordinateStatementClaimsSet claims = new SubordinateStatementClaimsSet(
 			new Issuer(issuer.getValue()),
 			new Subject(subject.getValue()),
 			DateUtils.fromSecondsSinceEpoch(nowTS),
 			DateUtils.fromSecondsSinceEpoch(nowTS + 60),
-			TA_JWK_SET.toPublicJWKSet()
+			subjectJwks.toPublicJWKSet()
 		);
 
 		try {
-			return SubordinateStatement.sign(claims, LEAF_JWK);
+			return SubordinateStatement.sign(claims, signingJWK);
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
@@ -724,17 +232,212 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 
-	private static final EntityID LEAF_ID = new EntityID("https://leaf.example.com");
-	private static final EntityID A_ID = new EntityID("https://a.example.com");
-	private static final EntityID B_ID = new EntityID("https://b.example.com");
-	private static final EntityID ANCHOR_ID = new EntityID("https://anchor.example.com");
-	private static final EntityID OTHER_ANCHOR_ID = new EntityID("https://other-anchor.example.com");
+	@Test
+	public void testInitWithTrustAnchor_retrieveByEntityID()
+		throws Exception {
 
-	private static final TrustChainResolveSettings FOLLOW_TA_HINTS =
-		new TrustChainResolveSettings(
-			TrustChainResolveSettings.DEFAULT_MAX_PATH_LENGTH,
-			TrustChainResolveSettings.DEFAULT_MAX_AUTHORITY_HINTS,
-			true);
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putEC(leafEC)
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		assertEquals(1, trustChainSet.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+
+		TrustChain trustChain = trustChainSet.getShortest();
+		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
+		assertEquals(1, trustChain.getSubordinateStatements().size());
+		assertEquals(anchorAboutLeaf, trustChain.getSubordinateStatements().get(0));
+		assertEquals(anchorEC, trustChain.getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchor_retrieveByEntityID_oneIntermediate()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration intEC = mockEC(INT_ID, Collections.singletonList(ANCHOR_ID), true, null, INT_JWK, INT_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(INT_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement intAboutLeaf = mockSS(INT_ID, LEAF_ID, INT_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutInt = mockSS(ANCHOR_ID, INT_ID, TA_JWK, INT_JWK_SET);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putEC(intEC)
+			.putEC(leafEC)
+			.putSS(INT_ID, intAboutLeaf)
+			.putSS(ANCHOR_ID, anchorAboutInt);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		assertEquals(1, trustChainSet.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+
+		TrustChain trustChain = trustChainSet.getShortest();
+		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
+		assertEquals(2, trustChain.getSubordinateStatements().size());
+		assertEquals(intAboutLeaf, trustChain.getSubordinateStatements().get(0));
+		assertEquals(anchorAboutInt, trustChain.getSubordinateStatements().get(1));
+		assertEquals(anchorEC, trustChain.getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchor_retrieveByEntityConfiguration() {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(leafEC);
+
+		assertEquals(1, trustChainSet.size());
+		assertTrue(retriever.getCollectedExceptions().isEmpty());
+
+		TrustChain trustChain = trustChainSet.getShortest();
+		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
+		assertEquals(1, trustChain.getSubordinateStatements().size());
+		assertEquals(anchorAboutLeaf, trustChain.getSubordinateStatements().get(0));
+		assertEquals(anchorEC, trustChain.getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchor_RetrieveByEntityID_leafECNotReachable()
+		throws Exception {
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(new MapStatementRetriever());
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		assertTrue(trustChainSet.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(
+			"Unknown entity: " + LEAF_ID,
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchor_retrieveByEntityID_leafECReturns404()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		assertTrue(trustChainSet.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(
+			"Unknown entity: " + LEAF_ID,
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchor_retrieveByEntityID_taECReturns404()
+		throws Exception {
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(leafEC);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		assertTrue(trustChainSet.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(
+			"Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: " + ANCHOR_ID,
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchor_retrieveByEntityID_taFetchEndpointReturns404()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putEC(leafEC);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		assertTrue(trustChainSet.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(
+			"Couldn't fetch subordinate statement from " + ANCHOR_ID.getValue() + "/fetch: No subordinate statement at " + ANCHOR_ID.getValue() + "/fetch about " + LEAF_ID,
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchor_illegalTrustAnchorsSet() {
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(new MapStatementRetriever());
+
+		try {
+			retriever.initWithTrustAnchorEntityIDs(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The trust anchors must not be empty", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testInitWithTrustAnchorEC_retrieveByEntityConfiguration_illegalTrustAnchorsSet() {
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(new MapStatementRetriever());
+
+		try {
+			retriever.initWithTrustAnchorEntityConfigurations(Collections.emptySet(), TrustChainResolveSettings.DEFAULT);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
+		}
+	}
+
 
 
 	@Test
@@ -843,7 +546,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
 	@Test
-	public void testRetrieve_diamond_twoChains() {
+	public void testRetrieve_diamondTopology_twoChains() {
 
 		// leaf -> A,B ; A -> anchor ; B -> anchor : two distinct chains.
 		EntityConfiguration leafEC = mockEC(LEAF_ID, Arrays.asList(A_ID, B_ID), false);
@@ -1032,7 +735,7 @@ public class DefaultTrustChainRetrieverTest {
 			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
@@ -1057,7 +760,7 @@ public class DefaultTrustChainRetrieverTest {
 			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
@@ -1080,7 +783,7 @@ public class DefaultTrustChainRetrieverTest {
 			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
@@ -1105,7 +808,7 @@ public class DefaultTrustChainRetrieverTest {
 			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID));
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
@@ -1134,7 +837,7 @@ public class DefaultTrustChainRetrieverTest {
 			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID));
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
@@ -1160,7 +863,7 @@ public class DefaultTrustChainRetrieverTest {
 			.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID));
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), FOLLOW_TA_HINTS);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 

@@ -32,6 +32,7 @@ public class TrustChainResolveSettingsTest {
 
                 assertEquals(TrustChainResolveSettings.DEFAULT_MAX_PATH_LENGTH, TrustChainResolveSettings.DEFAULT.getMaxPathLength());
                 assertEquals(TrustChainResolveSettings.DEFAULT_MAX_AUTHORITY_HINTS, TrustChainResolveSettings.DEFAULT.getMaxAuthorityHints());
+                assertFalse(TrustChainResolveSettings.DEFAULT.isStopOnNoMatchingTrustAnchorHints());
         }
 
 
@@ -41,9 +42,50 @@ public class TrustChainResolveSettingsTest {
                 int maxPathLength = 5;
                 int maxAuthorityHints = 3;
 
-                TrustChainResolveSettings limits = new TrustChainResolveSettings(maxPathLength, maxAuthorityHints);
+                TrustChainResolveSettings limits = new TrustChainResolveSettings.Builder()
+                        .maxPathLength(maxPathLength)
+                        .maxAuthorityHints(maxAuthorityHints)
+                        .build();
                 assertEquals(maxPathLength, limits.getMaxPathLength());
                 assertEquals(maxAuthorityHints, limits.getMaxAuthorityHints());
+                assertFalse(limits.isStopOnNoMatchingTrustAnchorHints());
+        }
+
+
+        @Test
+        public void testStopOnNoMatchingTrustAnchorHints() {
+
+                assertEquals(
+                        TrustChainResolveSettings.DEFAULT_STOP_ON_NO_MATCHING_TRUST_ANCHOR_HINTS,
+                        TrustChainResolveSettings.DEFAULT.isStopOnNoMatchingTrustAnchorHints()
+                );
+
+                TrustChainResolveSettings enabled = new TrustChainResolveSettings.Builder()
+                        .stopOnNoMatchingTrustAnchorHints(true)
+                        .build();
+                assertTrue(enabled.isStopOnNoMatchingTrustAnchorHints());
+
+                TrustChainResolveSettings disabled = new TrustChainResolveSettings.Builder()
+                        .stopOnNoMatchingTrustAnchorHints(false)
+                        .build();
+                assertFalse(disabled.isStopOnNoMatchingTrustAnchorHints());
+        }
+
+
+        @Test
+        public void testBuilder_fromExistingSettings() {
+
+                TrustChainResolveSettings custom = new TrustChainResolveSettings.Builder()
+                        .maxPathLength(5)
+                        .maxAuthorityHints(3)
+                        .stopOnNoMatchingTrustAnchorHints(true)
+                        .build();
+
+                TrustChainResolveSettings copy = new TrustChainResolveSettings.Builder(custom).build();
+
+                assertEquals(custom.getMaxPathLength(), copy.getMaxPathLength());
+                assertEquals(custom.getMaxAuthorityHints(), copy.getMaxAuthorityHints());
+                assertEquals(custom.isStopOnNoMatchingTrustAnchorHints(), copy.isStopOnNoMatchingTrustAnchorHints());
         }
 
 
@@ -51,9 +93,11 @@ public class TrustChainResolveSettingsTest {
         public void testIllegalMaxPathLength() {
 
                 try {
-                        new TrustChainResolveSettings(-1, TrustChainResolveSettings.DEFAULT_MAX_AUTHORITY_HINTS);
+                        new TrustChainResolveSettings.Builder()
+                                .maxPathLength(-1)
+                                .build();
                         fail();
-                } catch (IllegalArgumentException e) {
+                } catch (IllegalStateException e) {
                         assertEquals("The max path length must be non-negative", e.getMessage());
                 }
         }
@@ -63,9 +107,11 @@ public class TrustChainResolveSettingsTest {
         public void testIllegalMaxAuthorityHints() {
 
                 try {
-                        new TrustChainResolveSettings(TrustChainResolveSettings.DEFAULT_MAX_PATH_LENGTH, 0);
+                        new TrustChainResolveSettings.Builder()
+                                .maxAuthorityHints(0)
+                                .build();
                         fail();
-                } catch (IllegalArgumentException e) {
+                } catch (IllegalStateException e) {
                         assertEquals("The max authority hints must be positive", e.getMessage());
                 }
         }
