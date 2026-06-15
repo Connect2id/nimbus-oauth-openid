@@ -48,8 +48,8 @@ public class SubordinateStatementClaimsSetTest {
     private static final String ISS_VALUE = "https://int.example.com";
     private static final String SUB_VALUE = "https://rp.example.com";
 
-    private static RSAKey RSA_JWK;
-    private static JWKSet JWK_SET;
+    private static final RSAKey RSA_JWK;
+    private static final JWKSet JWK_SET;
 
     static {
         try {
@@ -57,6 +57,7 @@ public class SubordinateStatementClaimsSetTest {
                     .keyIDFromThumbprint(true)
                     .keyUse(KeyUse.SIGNATURE)
                     .generate();
+            JWK_SET = new JWKSet(RSA_JWK);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -137,7 +138,7 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test
     public void testConstructor_rejectsJwksWithPrivateKeys() {
-        JWK_SET = new JWKSet(RSA_JWK);
+
         try {
             new SubordinateStatementClaimsSet(
                     new EntityID(ISS_VALUE),
@@ -153,7 +154,6 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test(expected = NullPointerException.class)
     public void testConstructor_rejectNullIssuer_asEntityID() {
-        JWK_SET = new JWKSet(RSA_JWK);
         new SubordinateStatementClaimsSet(
                 (EntityID) null,
                 new EntityID(SUB_VALUE),
@@ -164,7 +164,6 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test(expected = NullPointerException.class)
     public void testConstructor_rejectNullSubject_asEntityID() {
-        JWK_SET = new JWKSet(RSA_JWK);
         new SubordinateStatementClaimsSet(
                 new EntityID(ISS_VALUE),
                 (EntityID) null,
@@ -175,7 +174,6 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test(expected = NullPointerException.class)
     public void testConstructor_rejectNullIatTime() {
-        JWK_SET = new JWKSet(RSA_JWK);
         new SubordinateStatementClaimsSet(
                 new EntityID(ISS_VALUE),
                 new EntityID(SUB_VALUE),
@@ -186,7 +184,6 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test(expected = NullPointerException.class)
     public void testConstructor_rejectNullExpTime() {
-        JWK_SET = new JWKSet(RSA_JWK);
         new SubordinateStatementClaimsSet(
                 new EntityID(ISS_VALUE),
                 new EntityID(SUB_VALUE),
@@ -207,7 +204,6 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test
     public void testConstructor_rejectSameIssAndSub() {
-        JWK_SET = new JWKSet(RSA_JWK);
         try {
             new SubordinateStatementClaimsSet(
                     new EntityID(ISS_VALUE),
@@ -223,7 +219,6 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test
     public void testMinimal() {
-        JWK_SET = new JWKSet(RSA_JWK);
         Date issDate = DateUtils.nowWithSecondsPrecision();
         Date expDate = DateUtils.fromSecondsSinceEpoch(issDate.getTime() / 1000 + 60 * 60 * 1000);
 
@@ -243,8 +238,6 @@ public class SubordinateStatementClaimsSetTest {
 
     @Test
     public void testIsWithinValidityWindow() {
-
-        JWK_SET = new JWKSet(RSA_JWK);
 
         Date now = DateUtils.nowWithSecondsPrecision();
         Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
