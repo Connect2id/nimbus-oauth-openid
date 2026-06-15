@@ -534,7 +534,7 @@ public class TrustChainTest {
         @Test
         public void testMinimal_resolveExpirationTime() throws Exception {
 		
-		Date now = new Date();
+		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date nearestExp = DateUtils.fromSecondsSinceEpoch(nowTS + 10);
 		
@@ -552,13 +552,16 @@ public class TrustChainTest {
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(nearestExp, trustChain.resolveExpirationTime());
+
+		assertTrue(trustChain.isExpired(DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(nearestExp) + 1000)));
+		assertFalse(trustChain.isExpired(DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(nearestExp) - 1000)));
 	}
 
 
         @Test
         public void testWithIntermediate_resolveExpirationTime() throws Exception {
-		
-		Date now = new Date();
+
+		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date nearestExp = DateUtils.fromSecondsSinceEpoch(nowTS + 10);
 		
@@ -579,6 +582,9 @@ public class TrustChainTest {
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		assertEquals(nearestExp, trustChain.resolveExpirationTime());
+
+		assertTrue(trustChain.isExpired(DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(nearestExp) + 1000)));
+		assertFalse(trustChain.isExpired(DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(nearestExp) - 1000)));
 	}
 
 

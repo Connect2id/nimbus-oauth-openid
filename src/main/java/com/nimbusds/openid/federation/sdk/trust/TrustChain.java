@@ -65,8 +65,7 @@ public final class TrustChain {
 	
 	
 	/**
-	 * The entity configuration of the trust chain subject (typically a
-	 * leaf).
+	 * The entity configuration of the trust chain subject.
 	 */
 	private final EntityConfiguration subjectEC;
 	
@@ -79,7 +78,8 @@ public final class TrustChain {
 	
 	
 	/**
-	 * The optional entity configuration of the trust anchor.
+	 * The entity configuration of the trust anchor, {@code null} if not
+	 * specified.
 	 */
 	private final EntityConfiguration trustAnchorEC;
 	
@@ -94,14 +94,13 @@ public final class TrustChain {
 	 * Creates a new trust chain. Validates the subject - issuer chain, the
 	 * signatures are not verified.
 	 *
-	 * @param subjectEC The entity configuration of the trust chain subject
-	 *                  (typically a leaf). Must not be {@code null}.
+	 * @param subjectEC The entity configuration of the trust chain
+	 *                  subject. Must not be {@code null}.
 	 * @param sss       The subordinate statements, starting from the
 	 *                  statement about the trust chain subject. Must
 	 *                  contain at least one subordinate statement.
 	 *
-	 * @throws IllegalArgumentException If the subject - issuer chain is
-	 *                                  broken.
+	 * @throws IllegalArgumentException If the trust chain is illegal.
 	 */
 	public TrustChain(final EntityConfiguration subjectEC,
 			  final List<SubordinateStatement> sss) {
@@ -114,13 +113,12 @@ public final class TrustChain {
 	 * signatures are not verified.
 	 *
 	 * @param subjectEC     The entity configuration of the trust chain
-	 *                      subject (typically a leaf). Must not be
-	 *                      {@code null}.
+	 *                      subject. Must not be {@code null}.
 	 * @param sss           The subordinate statements, starting from the
 	 *                      statement about the trust chain subject. Must
 	 *                      contain at least one subordinate statement.
-	 * @param trustAnchorEC The optional entity configuration of the trust
-	 *                      anchor, {@code null} if not specified.
+	 * @param trustAnchorEC The entity configuration of the trust anchor,
+	 *                      {@code null} if not specified.
 	 *
 	 * @throws IllegalArgumentException If the trust chain is illegal.
 	 */
@@ -136,6 +134,7 @@ public final class TrustChain {
 		}
 		this.sss = sss;
 
+		// the TA EC may be omitted in trust chain representations
 		this.trustAnchorEC = trustAnchorEC;
 		
 		if (! hasValidIssuerSubjectChain(subjectEC, sss, trustAnchorEC)) {
@@ -203,7 +202,7 @@ public final class TrustChain {
 		}
 		
 		if (trustAnchorEC == null) {
-			// No optional trust anchor config
+			// TA EC not specified
 			return true;
 		}
 		
@@ -214,8 +213,7 @@ public final class TrustChain {
 	
 	
 	/**
-	 * Returns the entity configuration of the trust chain subject
-	 * (typically a leaf).
+	 * Returns the entity configuration of the trust chain subject.
 	 *
 	 * @return The entity configuration of the trust chain subject.
 	 */
@@ -237,10 +235,10 @@ public final class TrustChain {
 	
 	
 	/**
-	 * Returns the optional entity configuration of the trust anchor.
+	 * Returns the entity configuration of the trust anchor.
 	 *
 	 * @return The entity configuration of the trust anchor, {@code null}
-	 *         if not available.
+	 *         if not specified.
 	 */
 	public EntityConfiguration getTrustAnchorConfiguration() {
 		return trustAnchorEC;
@@ -512,6 +510,20 @@ public final class TrustChain {
 		exp = nearestExp;
 		return exp;
 	}
+
+
+	/**
+	 * Returns {@code true} if this trust chain is expired.
+	 *
+	 * @param now The current time. Must not be {@code null}.
+	 *
+	 * @return {@code true} if this trust chain is expired, else
+	 *         {@code false}.
+	 */
+	public boolean isExpired(final Date now) {
+
+		return resolveExpirationTime().before(now);
+	}
 	
 	
 	/**
@@ -520,9 +532,7 @@ public final class TrustChain {
 	 * @param trustAnchorJWKSet The trust anchor JWK set. Must not be
 	 *                          {@code null}.
 	 *
-	 * @throws BadJOSEException If a signature is invalid, or an entity
-	 *                          statement is expired or before the issue
-	 *                          time.
+	 * @throws BadJOSEException If a signature is invalid.
 	 * @throws JOSEException    On an internal JOSE exception.
 	 */
 	public void verifySignatures(final JWKSet trustAnchorJWKSet)
@@ -530,7 +540,7 @@ public final class TrustChain {
 		
 		Base64URL signingJWKThumbprint;
 		try {
-			signingJWKThumbprint = subjectEC.verifySignature(); // TODO assumes present jwks!
+			signingJWKThumbprint = subjectEC.verifySignature();
 		} catch (BadJOSEException e) {
 			throw new BadJOSEException("Invalid subject entity configuration: " + e.getMessage(), e);
 		}
