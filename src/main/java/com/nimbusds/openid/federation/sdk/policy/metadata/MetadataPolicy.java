@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -84,7 +84,7 @@ public final class MetadataPolicy implements JSONAware {
 	 *                                  empty collection or {@code null} if
 	 *                                  none.
 	 *
-	 * @throws IllegalArgumentException If there is more than metadata
+	 * @throws IllegalArgumentException If there is more than one metadata
 	 *                                  parameter policy for a given
 	 *                                  metadata parameter name.
 	 */
@@ -305,9 +305,9 @@ public final class MetadataPolicy implements JSONAware {
 	
 	
 	/**
-	 * Parses a metadata policy for a federation entity. To parse and
-	 * support non-standard operators pass a custom {@link OperatorSchema
-	 * policy operator schema}.
+	 * Parses a metadata policy for a federation entity. To support
+	 * non-standard operators pass a custom {@link OperatorSchema policy
+	 * operator schema}.
 	 *
 	 * @param policyObject   The metadata policy JSON object. Must not be
 	 *                       {@code null}.
@@ -370,9 +370,9 @@ public final class MetadataPolicy implements JSONAware {
 
 
 	/**
-	 * Parses a metadata policy for a federation entity. To parse and
-	 * support non-standard operators pass a custom {@link OperatorSchema
-	 * policy operator schema}.
+	 * Parses a metadata policy for a federation entity. Tosupport
+	 * non-standard operators pass a custom {@link OperatorSchema policy
+	 * operator schema}.
 	 *
 	 * @param policyObjectString The metadata policy JSON object string.
 	 *                           Must not be {@code null}.
