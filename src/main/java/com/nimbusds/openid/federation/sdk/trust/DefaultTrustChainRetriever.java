@@ -49,9 +49,9 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 
 	/**
-	 * The trust chain resolve limits. Make sure it is always defined.
+	 * The trust chain resolve settings. Make sure it is always defined.
 	 */
-	private TrustChainResolveSettings limits = TrustChainResolveSettings.DEFAULT;
+	private TrustChainResolveSettings settings = TrustChainResolveSettings.DEFAULT;
 
 
 	/**
@@ -60,6 +60,17 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 * retrieval.
 	 */
 	private final ConcurrentMap<EntityID, EntityConfiguration> trustAnchorECs = new ConcurrentHashMap<>();
+
+
+	/**
+	 * The trust anchor entity configurations provided at initialisation via
+	 * {@link #initWithTrustAnchorEntityConfigurations}, keyed by trust
+	 * anchor entity ID. Empty if the retriever was initialised with trust
+	 * anchor entity IDs. Used to re-seed {@link #trustAnchorECs} at the
+	 * start of each retrieval and as the source for provided trust anchors
+	 * during the walk (so they don't need to be fetched).
+	 */
+	private final Map<EntityID, EntityConfiguration> providedTrustAnchorECs = new HashMap<>();
 
 
 	/**
@@ -80,13 +91,15 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 
 	@Override
-	public void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors, final TrustChainResolveSettings limits) {
+	public void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors, final TrustChainResolveSettings settings) {
 		if (CollectionUtils.isEmpty(trustAnchors)) {
 			throw new IllegalArgumentException("The trust anchors must not be empty");
 		}
-		this.limits = Objects.requireNonNull(limits);
+		this.settings = Objects.requireNonNull(settings);
 		this.trustAnchorIDs.clear();
 		this.trustAnchorIDs.addAll(trustAnchors);
+		this.providedTrustAnchorECs.clear();
+		this.trustAnchorECs.clear();
 	}
 
 
@@ -95,11 +108,16 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		if (CollectionUtils.isEmpty(trustAnchorECs)) {
 			throw new IllegalArgumentException("The trust anchor entity configurations must not be empty");
 		}
+		this.trustAnchorIDs.clear();
+		this.providedTrustAnchorECs.clear();
 		this.trustAnchorECs.clear();
 		for (EntityConfiguration ec: trustAnchorECs) {
-			this.trustAnchorECs.put(ec.getClaimsSet().getSubjectEntityID(), ec);
+			EntityID anchorID = ec.getClaimsSet().getSubjectEntityID();
+			this.trustAnchorIDs.add(anchorID);
+			this.providedTrustAnchorECs.put(anchorID, ec);
+			this.trustAnchorECs.put(anchorID, ec);
 		}
-		this.limits = Objects.requireNonNull(settings);
+		this.settings = Objects.requireNonNull(settings);
 	}
 	
 	
@@ -133,7 +151,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	public TrustChainSet retrieve(final EntityConfiguration entityConfiguration) {
 		
 		collectedExceptions.clear();
-		trustAnchorECs.clear();
+		resetTrustAnchorECs();
+		
+		if (prunesByTrustAnchorHints(entityConfiguration)) {
+			// Soft config: the target's trust_anchor_hints don't include any
+			// configured trust anchor, so no chain to one can be built
+			collectedExceptions.add(new ResolveException("Entity " + entityConfiguration.getClaimsSet().getSubjectEntityID() + " trust_anchor_hints don't include a configured trust anchor"));
+			return new TrustChainSet();
+		}
 		
 		List<EntityID> authorityHints = entityConfiguration.getClaimsSet().getAuthorityHints();
 		
@@ -141,7 +166,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			// Dead end
 			collectedExceptions.add(new ResolveException("Entity " + entityConfiguration.getClaimsSet().getSubjectEntityID() + " has no authority_hints"));
 			return new TrustChainSet();
-		} else if (authorityHints.size() > limits.getMaxAuthorityHints()) {
+		} else if (authorityHints.size() > settings.getMaxAuthorityHints()) {
 			// Too many URLs to follow in authority_hints
 			collectedExceptions.add(new ResolveException("Too many authority_hints for " + entityConfiguration.getClaimsSet().getSubjectEntityID() + ": " + authorityHints.size()));
 			return new TrustChainSet();
@@ -155,7 +180,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			return new TrustChainSet();
 		}
 		
-		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject, authorityHints, trustAnchorIDs, Collections.emptyList());
+		// Track the entities already on the path (starting with the trust
+		// chain subject) to detect and break authority_hints loops
+		Set<EntityID> pathEntities = new HashSet<>();
+		pathEntities.add(subject);
+
+		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject,
+				authorityHints, trustAnchorIDs, pathEntities, Collections.emptyList());
 		
 		TrustChainSet trustChains = new TrustChainSet();
 		for (AnchoredSubordinateStatementChain chain: anchoredChains) {
@@ -163,6 +194,51 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		}
 		
 		return trustChains;
+	}
+
+
+	/**
+	 * Re-seeds the working trust anchor entity configurations map with the
+	 * configurations provided at initialisation (if any), discarding any
+	 * entity configurations fetched during a previous retrieval. Provided
+	 * trust anchor ECs are thus preserved across retrievals.
+	 */
+	private void resetTrustAnchorECs() {
+		trustAnchorECs.clear();
+		trustAnchorECs.putAll(providedTrustAnchorECs);
+	}
+
+
+	/**
+	 * Returns {@code true} if early stopping on a {@code trust_anchor_hints}
+	 * mismatch is enabled (see
+	 * {@link TrustChainResolveSettings#isStopOnNoMatchingTrustAnchorHints}) and
+	 * the given entity declares {@code trust_anchor_hints} (OpenID Federation
+	 * 1.0, section 3.1.2) none of which is a configured trust anchor. In that
+	 * case a trust chain continuing through the entity cannot reach a
+	 * configured trust anchor and the branch may be pruned.
+	 *
+	 * <p>The {@code trust_anchor_hints} claim is optional; if it is absent no
+	 * conclusion can be drawn and {@code false} is returned.
+	 *
+	 * @param ec The entity configuration to check. Must not be {@code null}.
+	 *
+	 * @return {@code true} to stop traversing the chain through the entity.
+	 */
+	private boolean prunesByTrustAnchorHints(final EntityConfiguration ec) {
+		
+		if (! settings.isStopOnNoMatchingTrustAnchorHints()) {
+			return false;
+		}
+		
+		List<EntityID> trustAnchorHints = ec.getClaimsSet().getTrustAnchorHints();
+		if (CollectionUtils.isEmpty(trustAnchorHints)) {
+			// trust_anchor_hints is optional - absent means no conclusion
+			return false;
+		}
+		
+		// Prune only if none of the declared hints is a configured trust anchor
+		return Collections.disjoint(trustAnchorHints, trustAnchorIDs);
 	}
 	
 	
@@ -176,6 +252,11 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 *                     least one.
 	 * @param trustAnchors The configured trust anchors. Immutable. Must
 	 *                     contain at least one.
+	 * @param pathEntities The entity IDs already on the current path, from
+	 *                     the trust chain subject up to (and including) the
+	 *                     subject of this call. Used to detect and break
+	 *                     {@code authority_hints} loops. Must not be
+	 *                     {@code null}.
 	 * @param partialChain The current partial (non-anchored) subordinate
 	 *                     statement chains where newly fetched matching
 	 *                     subordinate statements can be appended. Empty on
@@ -186,6 +267,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	private Set<AnchoredSubordinateStatementChain> fetchStatementsFromAuthorities(final EntityID subject,
 									              final List<EntityID> authorities,
 									              final Set<EntityID> trustAnchors,
+									              final Set<EntityID> pathEntities,
 									              final List<SubordinateStatement> partialChain) {
 		
 		// Number of updated chains equals number of authority_hints
@@ -204,17 +286,29 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue; // skip
 			}
 			
-			if (partialChain.size() >= limits.getMaxPathLength()) {
+			if (pathEntities.contains(authority)) {
+				// OpenID Federation 1.0, section 10.1: if a loop is detected, the
+				// authority hint that led to it must not be used
+				collectedExceptions.add(new ResolveException(
+						"Loop detected in authority_hints at " + authority));
+				continue;
+			}
+
+			if (partialChain.size() >= settings.getMaxPathLength()) {
 				collectedExceptions.add(new ResolveException("Reached max number of intermediates in chain at " + subject));
 				continue;
 			}
 
-			EntityConfiguration superiorEC;
-			try {
-				superiorEC = retriever.fetchEntityConfiguration(authority);
-			} catch (ResolveException e) {
-				collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
-				continue;
+			// Use a provided trust anchor entity configuration if available,
+			// otherwise fetch it
+			EntityConfiguration superiorEC = providedTrustAnchorECs.get(authority);
+			if (superiorEC == null) {
+				try {
+					superiorEC = retriever.fetchEntityConfiguration(authority);
+				} catch (ResolveException e) {
+					collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
+					continue;
+				}
 			}
 
 			if (superiorEC.getClaimsSet().isExpired(now)) {
@@ -223,7 +317,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			}
 
 			List<EntityID> authorityHints = superiorEC.getClaimsSet().getAuthorityHints();
-			if (CollectionUtils.isNotEmpty(authorityHints) && authorityHints.size() > limits.getMaxAuthorityHints()) {
+			if (CollectionUtils.isNotEmpty(authorityHints) && authorityHints.size() > settings.getMaxAuthorityHints()) {
 				// Too many URLs to follow in authority_hints
 				collectedExceptions.add(new ResolveException("Too many authority_hints for " + authority + ": " + authorityHints.size()));
 				continue;
@@ -233,6 +327,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			if (trustAnchors.contains(superiorEC.getClaimsSet().getSubjectEntityID())) {
 				// Reached superior that is a trust anchor, store its EC and JWK set
 				trustAnchorECs.put(superiorEC.getClaimsSet().getSubjectEntityID(), superiorEC);
+			} else if (prunesByTrustAnchorHints(superiorEC)) {
+				// Soft config: the superior (an intermediate) declares
+				// trust_anchor_hints none of which is a configured trust
+				// anchor, so a chain continuing up through it cannot reach one -
+				// prune this branch before fetching its subordinate statement
+				collectedExceptions.add(new ResolveException("Aborting chain at " + authority + ": its trust_anchor_hints don't include a configured trust anchor"));
+				continue;
 			}
 			
 			JSONObject metadataJSONObject = superiorEC.getClaimsSet().getMetadata(EntityType.FEDERATION_ENTITY);
@@ -301,11 +402,17 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 			
+			// Extend the path with the next subject (the just appended
+			// intermediate) so loops are detected one level up
+			Set<EntityID> nextPathEntities = new HashSet<>(pathEntities);
+			nextPathEntities.add(last.getClaimsSet().getIssuerEntityID());
+
 			// Recursion
 			anchoredChains.addAll(fetchStatementsFromAuthorities(
 				last.getClaimsSet().getIssuerEntityID(),
 				nextAuthorities,
 				trustAnchors,
+				nextPathEntities,
 				chain));
 		}
 		
