@@ -241,6 +241,41 @@ public class SubordinateStatementClaimsSetTest {
         assertEquals(JWK_SET.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
     }
 
+    @Test
+    public void testIsWithinValidityWindow() {
+
+        JWK_SET = new JWKSet(RSA_JWK);
+
+        Date now = DateUtils.nowWithSecondsPrecision();
+        Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
+        Date exp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) + 3600);
+
+        SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                new EntityID(ISS_VALUE),
+                new EntityID(SUB_VALUE),
+                iat,
+                exp,
+                JWK_SET.toPublicJWKSet());
+
+        // At iat is outside the validity window
+        assertFalse(claimsSet.isWithinValidityWindow(iat));
+
+        // 1 second after iat
+        Date oneSecondAfterIat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(iat) + 1);
+        assertTrue(claimsSet.isWithinValidityWindow(oneSecondAfterIat));
+
+        // 1 second before exp
+        Date oneSecondBeforeExp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(exp) - 1);
+        assertTrue(claimsSet.isWithinValidityWindow(oneSecondBeforeExp));
+
+        // At exp is within the validity window
+        assertTrue(claimsSet.isWithinValidityWindow(exp));
+
+        // 1 second after exp
+        Date oneSecondAfterExp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(exp) + 1);
+        assertFalse(claimsSet.isWithinValidityWindow(oneSecondAfterExp));
+    }
+
     /**
      * Returns a JWT claims set builder pre-populated with the minimum
      * required claims for a valid subordinate statement: iss != sub, iat,

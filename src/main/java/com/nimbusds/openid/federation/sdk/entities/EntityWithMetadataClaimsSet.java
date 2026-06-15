@@ -93,7 +93,8 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
 
 
         /**
-         * Returns {@code true} if the claims set is expired.
+         * Returns {@code true} if the claims set is expired according to the
+         * {@code exp} (expiration time) claim.
          *
          * @param now The current time. Must not be {@code null}.
          *
@@ -104,6 +105,23 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
 
                 Date exp = getExpirationTime();
                 return exp == null || now.after(exp);
+        }
+
+
+        /**
+         * Returns {@code true} if the claims set is within the validity
+         * window as bounded by the {@code iat} (issued-at time) and
+         * {@code exp} (expiration time) claims.
+         *
+         * @param now The current time. Must not be {@code null}.
+         *
+         * @return {@code true} if the claims set is within the validity
+         *         window, else {@code false}.
+         */
+        public boolean isWithinValidityWindow(final Date now) {
+
+                Date iat = getIssueTime();
+                return iat != null && now.after(iat) && ! isExpired(now);
         }
 
 

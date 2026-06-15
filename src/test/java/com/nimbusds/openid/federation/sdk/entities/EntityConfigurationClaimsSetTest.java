@@ -194,25 +194,65 @@ public class EntityConfigurationClaimsSetTest {
         @Test
         public void testMinimal() {
 
-                Date issDate = DateUtils.nowWithSecondsPrecision();
-                Date expDate = DateUtils.fromSecondsSinceEpoch(issDate.getTime() / 1000 + 60 * 60 * 1000);
+                Date now = DateUtils.nowWithSecondsPrecision();
+                Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
+                Date exp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) + 3600);
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
                                 new EntityID("https://rp.example.com"),
-                                issDate,
-                                expDate,
+                                iat,
+                                exp,
                                 JWK_SET.toPublicJWKSet());
 
                 assertEquals(new EntityID("https://rp.example.com").getValue(), claimsSet.getIssuer().getValue());
                 assertEquals(new EntityID("https://rp.example.com").getValue(), claimsSet.getSubject().getValue());
-                assertEquals(issDate, claimsSet.getIssueTime());
-                assertEquals(expDate, claimsSet.getExpirationTime());
+                assertEquals(iat, claimsSet.getIssueTime());
+                assertEquals(exp, claimsSet.getExpirationTime());
                 assertEquals(JWK_SET.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
 
-                // Test isExpired
-                assertFalse(claimsSet.isExpired(new Date()));
-                assertTrue(claimsSet.isExpired(new Date(expDate.getTime() + 1000)));
+                assertFalse(claimsSet.isExpired(now));
+                assertTrue(claimsSet.isWithinValidityWindow(now));
         }
+
+
+        @Test
+        public void testIsWithinValidityWindow() {
+
+                Date now = DateUtils.nowWithSecondsPrecision();
+                Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
+                Date exp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) + 3600);
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
+                                new EntityID("https://rp.example.com"),
+                                iat,
+                                exp,
+                                JWK_SET.toPublicJWKSet());
+
+                assertEquals(new EntityID("https://rp.example.com").getValue(), claimsSet.getIssuer().getValue());
+                assertEquals(new EntityID("https://rp.example.com").getValue(), claimsSet.getSubject().getValue());
+                assertEquals(iat, claimsSet.getIssueTime());
+                assertEquals(exp, claimsSet.getExpirationTime());
+                assertEquals(JWK_SET.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
+
+                // At iat is outside the validity window
+                assertFalse(claimsSet.isWithinValidityWindow(iat));
+
+                // 1 second after iat
+                Date oneSecondAfterIat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(iat) + 1);
+                assertTrue(claimsSet.isWithinValidityWindow(oneSecondAfterIat));
+
+                // 1 second before exp
+                Date oneSecondBeforeExp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(exp) - 1);
+                assertTrue(claimsSet.isWithinValidityWindow(oneSecondBeforeExp));
+
+                // At exp is within the validity window
+                assertTrue(claimsSet.isWithinValidityWindow(exp));
+
+                // 1 second after exp
+                Date oneSecondAfterExp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(exp) + 1);
+                assertFalse(claimsSet.isWithinValidityWindow(oneSecondAfterExp));
+        }
+
 
         /**
          * Returns a JWT claims set builder pre-populated with the minimum
@@ -234,8 +274,9 @@ public class EntityConfigurationClaimsSetTest {
         @Test
         public void testValidate_happyPath() throws ParseException {
                 JWKSet publicJWKSet = new JWKSet(RSA_JWK).toPublicJWKSet();
-                Date iat = DateUtils.nowWithSecondsPrecision();
-                Date exp = new Date(iat.getTime() + 60 * 60 * 1000);
+                Date now = DateUtils.nowWithSecondsPrecision();
+                Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 30);
+                Date exp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) + 3600);
 
                 JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                                 .issuer("https://rp.example.com")
@@ -255,7 +296,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertEquals(exp, claimsSet.getExpirationTime());
                 assertEquals(publicJWKSet.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
 
-                assertFalse(claimsSet.isExpired(new Date()));
+                assertFalse(claimsSet.isExpired(now));
+                assertTrue(claimsSet.isWithinValidityWindow(now));
         }
 
         @Test
