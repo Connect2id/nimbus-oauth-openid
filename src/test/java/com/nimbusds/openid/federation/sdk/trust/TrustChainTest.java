@@ -38,7 +38,10 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
-import com.nimbusds.openid.federation.sdk.policy.constraints.*;
+import com.nimbusds.openid.federation.sdk.policy.constraints.AllowedEntityTypes;
+import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
+import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
+import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
@@ -46,9 +49,7 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.Add
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.DefaultOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.OneOfOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SubsetOfOperator;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-import org.junit.Assert;
 import org.junit.Test;
 
 import java.net.URI;
@@ -1078,27 +1079,17 @@ public class TrustChainTest {
 	}
 
 
-        @Test
+        @Test(expected = NullPointerException.class)
         public void testParseJWTs_null() throws ParseException {
-		
-		try {
-			TrustChain.parse(null);
-			fail();
-		} catch (NullPointerException e) {
-			// ok
-		}
+
+		TrustChain.parse(null);
 	}
 
 
-        @Test
+        @Test(expected = NullPointerException.class)
         public void testParseSerializedJWTs_null() throws ParseException {
-		
-		try {
-			TrustChain.parseSerialized(null);
-			fail();
-		} catch (NullPointerException e) {
-			// ok
-		}
+
+		TrustChain.parseSerialized(null);
 	}
 
 
