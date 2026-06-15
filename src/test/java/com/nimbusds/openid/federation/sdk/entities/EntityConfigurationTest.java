@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -50,15 +50,15 @@ import static org.junit.Assert.*;
 
 public class EntityConfigurationTest {
 
-        private static EntityID SUPERIOR_ID = new EntityID("https://int.example.com");
-        private static Issuer ISS = new Issuer("https://rp.example.com");
-        private static Subject SUB = new Subject(ISS.getValue());
-        private static Date IAT = DateUtils.nowWithSecondsPrecision();
-        private static Date EXP = new Date(IAT.getTime() + 60*60*1000);
-        private static RSAKey RSA_JWK;
-        private static RSAKey RSA_JWK_OLD;
-        private static JWKSet RP_JWK_SET;
-        private static OIDCClientInformation RP_INFO;
+        private static final EntityID SUPERIOR_ID = new EntityID("https://int.example.com");
+        private static final Issuer ISS = new Issuer("https://rp.example.com");
+        private static final Subject SUB = new Subject(ISS.getValue());
+        private static final Date IAT = DateUtils.nowWithSecondsPrecision();
+        private static final Date EXP = new Date(IAT.getTime() + 60*60*1000);
+        private static final RSAKey RSA_JWK;
+        private static final RSAKey RSA_JWK_OLD;
+        private static final JWKSet RP_JWK_SET;
+        private static final OIDCClientInformation RP_INFO;
 
         static {
                 try {
