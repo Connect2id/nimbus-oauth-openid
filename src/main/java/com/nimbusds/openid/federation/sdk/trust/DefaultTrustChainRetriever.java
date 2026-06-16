@@ -366,11 +366,6 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 
-			if (subordinateStatement.getClaimsSet().isExpired(now)) {
-				collectedExceptions.add(new ResolveException("Subordinate statement is expired: " + authority));
-				continue;
-			}
-
 			if (!subordinateStatement.getClaimsSet().isWithinValidityWindow(now)) {
 				collectedExceptions.add(new ResolveException("Subordinate statement is not within its validity window: " + authority));
 				continue;

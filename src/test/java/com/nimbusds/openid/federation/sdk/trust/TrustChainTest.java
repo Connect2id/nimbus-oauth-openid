@@ -1535,13 +1535,65 @@ public class TrustChainTest {
 
 
 	@Test
+	public void testResolveMetadata_withImmediateSuperiorMetadata_overwritesECMetadata() throws Exception {
+
+		// Leaf entity configuration:
+		//  "metadata": {
+		//    "openid_provider": {
+		//      "op_policy_uri": "https://idp.example.com/some/other/policy.html"
+		//    }
+		//  },
+		// Anchor subordinate statement about leaf:
+		//  "metadata": {
+		//    "openid_provider": {
+		//      "op_policy_uri": "https://idp.example.com/policy.html"
+		//    }
+		//  },
+		// resolveMetadata() merges both; the immediate superior SS value takes precedence
+
+		JSONObject ecOpMetadata = new JSONObject();
+		ecOpMetadata.putAll(OP_METADATA.toJSONObject());
+		ecOpMetadata.put("op_policy_uri", "https://idp.example.com/some/other/policy.html");
+
+		JSONObject ssOpMetadata = new JSONObject();
+		ssOpMetadata.putAll(OP_METADATA.toJSONObject());
+		ssOpMetadata.put("op_policy_uri", "https://idp.example.com/policy.html");
+
+		EntityConfigurationClaimsSet leafClaims = createClaimsSetForOP();
+		leafClaims.setMetadata(EntityType.OPENID_PROVIDER, ecOpMetadata);
+		EntityConfiguration leafEC = EntityConfiguration.sign(leafClaims, OP_RSA_JWK);
+
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> claims.setMetadata(EntityType.OPENID_PROVIDER, ssOpMetadata))
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
+		Iterator<EntityStatement> it = trustChain.iteratorFromSubject();
+		assertEquals(leafEC, it.next());
+		assertEquals(anchorStmtAboutLeaf, it.next());
+		assertNull(it.next());
+
+		JSONObject expected = new JSONObject();
+		expected.putAll(ecOpMetadata);
+		expected.putAll(ssOpMetadata);
+
+		assertEquals(expected, trustChain.resolveMetadata(EntityType.OPENID_PROVIDER));
+	}
+
+
+	@Test
 	public void testGetCriticalMetadataPolicyExtensions() throws JOSEException {
 
-		Set<OperatorName> critOperators = new HashSet<>(Collections.singletonList(SubsetOfOperator.NAME));
+		Set<OperatorName> critOperators = new HashSet<>(Collections.singletonList(new OperatorName("x_custom")));
 
 		// Anchor subordinate statement about leaf:
 		//  "metadata_policy_crit": [
-		//    "subset_of"
+		//    "x_custom"
 		//  ],
 
 		EntityConfiguration leafEC = mockLeafEC();
