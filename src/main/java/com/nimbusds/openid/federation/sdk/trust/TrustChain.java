@@ -406,7 +406,6 @@ public final class TrustChain {
 		}
 
 		MetadataPolicy metadataPolicy = resolveMetadataPolicy(entityType, operatorSchema);
-		// TODO add comment about why we only merge the immediate superior
 		EntityStatement immediateSuperiorSS = sss.get(0);
 
 		JSONObject immediateSuperiorMetadata = immediateSuperiorSS.getClaimsSet().getMetadata(entityType);
