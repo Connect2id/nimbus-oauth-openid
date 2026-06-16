@@ -406,8 +406,7 @@ public final class TrustChain {
 		}
 
 		MetadataPolicy metadataPolicy = resolveMetadataPolicy(entityType, operatorSchema);
-
-		EntityStatement immediateSuperiorSS = iteratorFromSubject().next();
+		EntityStatement immediateSuperiorSS = sss.get(0);
 
 		JSONObject immediateSuperiorMetadata = immediateSuperiorSS.getClaimsSet().getMetadata(entityType);
 
@@ -524,8 +523,29 @@ public final class TrustChain {
 
 		return resolveExpirationTime().before(now);
 	}
-	
-	
+
+	/**
+	 * Returns {@code true} if all entity statements in this trust chain are within
+	 * their validity window.
+	 *
+	 * @param now The current time. Must not be {@code null}.
+	 *
+	 * @return {@code true} if all entity statements are within their validity
+	 *         window, else {@code false}.
+	 */
+	public boolean isWithinValidityWindow(final Date now) {
+
+		Iterator<EntityStatement> it = iteratorFromSubject();
+
+		while (it.hasNext()) {
+			if (!it.next().getClaimsSet().isWithinValidityWindow(now)) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	/**
 	 * Verifies the signatures in this trust chain.
 	 *
