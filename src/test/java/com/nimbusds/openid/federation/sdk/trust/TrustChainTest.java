@@ -41,10 +41,12 @@ import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.AllowedEntityTypes;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
+import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.AddOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.DefaultOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.OneOfOperator;
@@ -54,6 +56,7 @@ import org.junit.Test;
 
 import java.net.URI;
 import java.util.*;
+import java.util.function.Consumer;
 
 import static org.junit.Assert.*;
 
@@ -222,14 +225,228 @@ public class TrustChainTest {
 
 	public static TrustChain createSampleTrustChain() {
 
+		EntityConfiguration leafEC = mockLeafEC();
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
+		return new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+	}
+
+
+	private static EntityConfiguration mockLeafEC() {
+
 		try {
-			EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
-			SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-			SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
-			List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
-			return new TrustChain(leafEC, subordinateStatements);
-		} catch (Exception e) {
+			return EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		} catch (JOSEException e) {
 			throw new RuntimeException(e);
+		}
+	}
+
+
+	private static EntityConfiguration mockLeafEC(final boolean withOpenIDProviderMetadata) {
+
+		if (withOpenIDProviderMetadata) {
+			return mockLeafEC();
+		}
+
+		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		return mockLeafEC(
+			DateUtils.fromSecondsSinceEpoch(nowTS),
+			DateUtils.fromSecondsSinceEpoch(nowTS + 60),
+			false);
+	}
+
+
+	private static EntityConfiguration mockLeafEC(final Date iat,
+						    final Date exp,
+						    final boolean withOpenIDProviderMetadata) {
+
+		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+			OP_ID,
+			iat,
+			exp,
+			OP_JWK_SET
+		);
+
+		if (withOpenIDProviderMetadata) {
+			claims.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
+		}
+
+		try {
+			return EntityConfiguration.sign(claims, OP_RSA_JWK);
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+
+	private static EntityConfiguration mockAnchorEC() {
+
+		try {
+			return EntityConfiguration.sign(createClaimsSetForAnchor(), ANCHOR_RSA_JWK);
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+
+	private static SubordinateStatement mockAnchorAboutLeaf() {
+
+		return mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.build();
+	}
+
+
+	private static SubordinateStatement mockIntAboutLeaf() {
+
+		return mockSS()
+			.issuer(INTERMEDIATE_ID)
+			.subject(OP_ID)
+			.signingJWK(INTERMEDIATE_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.build();
+	}
+
+
+	private static SubordinateStatement mockAnchorAboutInt() {
+
+		return mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(INTERMEDIATE_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(INTERMEDIATE_JWK_SET)
+			.build();
+	}
+
+
+	private static SubordinateStatementClaimsSet mockAnchorAboutLeafClaims() {
+
+		return (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+	}
+
+
+	private static SubordinateStatementClaimsSet mockIntAboutLeafClaims() {
+
+		return (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+	}
+
+
+	private static SubordinateStatementClaimsSet mockAnchorAboutIntClaims() {
+
+		return (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+	}
+
+
+	private static MockSSBuilder mockSS() {
+
+		return new MockSSBuilder();
+	}
+
+
+	private static final class MockSSBuilder {
+
+		private SubordinateStatementClaimsSet claimsSet;
+		private EntityID issuer;
+		private EntityID subject;
+		private RSAKey signingJWK;
+		private JWKSet subjectJwks;
+		private Date iat;
+		private Date exp;
+		private Consumer<SubordinateStatementClaimsSet> customizer;
+
+
+		MockSSBuilder claimsSet(final SubordinateStatementClaimsSet claimsSet) {
+
+			this.claimsSet = claimsSet;
+			return this;
+		}
+
+
+		MockSSBuilder issuer(final EntityID issuer) {
+
+			this.issuer = issuer;
+			return this;
+		}
+
+
+		MockSSBuilder subject(final EntityID subject) {
+
+			this.subject = subject;
+			return this;
+		}
+
+
+		MockSSBuilder signingJWK(final RSAKey signingJWK) {
+
+			this.signingJWK = signingJWK;
+			return this;
+		}
+
+
+		MockSSBuilder subjectJwks(final JWKSet subjectJwks) {
+
+			this.subjectJwks = subjectJwks;
+			return this;
+		}
+
+
+		MockSSBuilder iat(final Date iat) {
+
+			this.iat = iat;
+			return this;
+		}
+
+
+		MockSSBuilder exp(final Date exp) {
+
+			this.exp = exp;
+			return this;
+		}
+
+
+		MockSSBuilder customize(final Consumer<SubordinateStatementClaimsSet> customizer) {
+
+			this.customizer = customizer;
+			return this;
+		}
+
+
+		SubordinateStatement build() {
+
+			final SubordinateStatementClaimsSet claims;
+
+			if (claimsSet != null) {
+				claims = claimsSet;
+			} else {
+				if (issuer == null || subject == null || signingJWK == null || subjectJwks == null) {
+					throw new IllegalStateException("issuer, subject, signingJWK and subjectJwks are required");
+				}
+				long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+				Date effectiveIat = iat != null ? iat : DateUtils.fromSecondsSinceEpoch(nowTS);
+				Date effectiveExp = exp != null ? exp : DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+				claims = new SubordinateStatementClaimsSet(
+					new Issuer(issuer.getValue()),
+					new Subject(subject.getValue()),
+					effectiveIat,
+					effectiveExp,
+					subjectJwks.toPublicJWKSet()
+				);
+				if (customizer != null) {
+					customizer.accept(claims);
+				}
+			}
+
+			if (signingJWK == null) {
+				throw new IllegalStateException("signingJWK is required");
+			}
+
+			try {
+				return SubordinateStatement.sign(claims, signingJWK);
+			} catch (JOSEException e) {
+				throw new RuntimeException(e);
+			}
 		}
 	}
 
@@ -245,10 +462,9 @@ public class TrustChainTest {
         @Test
         public void testMinimal() throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -283,7 +499,7 @@ public class TrustChainTest {
 		assertEquals(2, serializedJWTs.size());
 		trustChain = TrustChain.parseSerialized(serializedJWTs);
 		assertEquals(leafEC.getClaimsSet(), trustChain.getSubjectEntityConfiguration().getClaimsSet());
-		assertEquals(anchorClaimsAboutLeaf, trustChain.getSubordinateStatements().get(0).getClaimsSet());
+		assertEquals(anchorStmtAboutLeaf.getClaimsSet(), trustChain.getSubordinateStatements().get(0).getClaimsSet());
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
@@ -294,13 +510,11 @@ public class TrustChainTest {
         @Test
         public void testWithIntermediate() throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
 		
 		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -340,8 +554,8 @@ public class TrustChainTest {
 		assertEquals(3, serializedJWTs.size());
 		trustChain = TrustChain.parseSerialized(serializedJWTs);
 		assertEquals(leafEC.getClaimsSet(), trustChain.getSubjectEntityConfiguration().getClaimsSet());
-		assertEquals(intClaimsAboutLeaf, trustChain.getSubordinateStatements().get(0).getClaimsSet());
-		assertEquals(anchorClaimsAboutInt, trustChain.getSubordinateStatements().get(1).getClaimsSet());
+		assertEquals(intStmtAboutLeaf.getClaimsSet(), trustChain.getSubordinateStatements().get(0).getClaimsSet());
+		assertEquals(anchorStmtAboutInt.getClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet());
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
@@ -352,12 +566,11 @@ public class TrustChainTest {
         @Test
         public void testWithIntermediate_withConstraints() throws Exception {
 
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = mockAnchorAboutIntClaims();
 		NamingConstraints namingConstraints = new NamingConstraints(
 			Arrays.asList(new EntityIDExactMatch(INTERMEDIATE_ID), new EntityIDExactMatch(OP_ID)),
 			Collections.singletonList(new EntityIDExactMatch(new EntityID("https://notallowed.com")))
@@ -365,7 +578,7 @@ public class TrustChainTest {
 		AllowedEntityTypes entityTypeConstraint = new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_PROVIDER));
 		Constraints constraints = new Constraints(1, namingConstraints, entityTypeConstraint);
 		anchorClaimsAboutInt.setConstraints(constraints);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockSS().claimsSet(anchorClaimsAboutInt).signingJWK(ANCHOR_RSA_JWK).build();
 
 		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -405,8 +618,8 @@ public class TrustChainTest {
 		assertEquals(3, serializedJWTs.size());
 		trustChain = TrustChain.parseSerialized(serializedJWTs);
 		assertEquals(leafEC.getClaimsSet(), trustChain.getSubjectEntityConfiguration().getClaimsSet());
-		assertEquals(intClaimsAboutLeaf, trustChain.getSubordinateStatements().get(0).getClaimsSet());
-		assertEquals(anchorClaimsAboutInt.toJWTClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet().toJWTClaimsSet());
+		assertEquals(intStmtAboutLeaf.getClaimsSet(), trustChain.getSubordinateStatements().get(0).getClaimsSet());
+		assertEquals(anchorStmtAboutInt.getClaimsSet().toJWTClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet().toJWTClaimsSet());
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
@@ -417,13 +630,11 @@ public class TrustChainTest {
         @Test
         public void testMinimal_withAnchorEC() throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
-		EntityConfigurationClaimsSet anchorClaims = createClaimsSetForAnchor();
-		EntityConfiguration anchorEC = EntityConfiguration.sign(anchorClaims, ANCHOR_RSA_JWK);
+		EntityConfiguration anchorEC = mockAnchorEC();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
@@ -461,8 +672,8 @@ public class TrustChainTest {
 		assertEquals(3, serializedJWTs.size());
 		trustChain = TrustChain.parseSerialized(serializedJWTs);
 		assertEquals(leafEC.getClaimsSet(), trustChain.getSubjectEntityConfiguration().getClaimsSet());
-		assertEquals(anchorClaimsAboutLeaf, trustChain.getSubordinateStatements().get(0).getClaimsSet());
-		assertEquals(anchorClaims, trustChain.getTrustAnchorConfiguration().getClaimsSet());
+		assertEquals(anchorStmtAboutLeaf.getClaimsSet(), trustChain.getSubordinateStatements().get(0).getClaimsSet());
+		assertEquals(anchorEC.getClaimsSet(), trustChain.getTrustAnchorConfiguration().getClaimsSet());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
 	}
@@ -472,16 +683,13 @@ public class TrustChainTest {
         @Test
         public void testWithIntermediate_withAnchorEC() throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
 		
-		EntityConfigurationClaimsSet anchorClaims = createClaimsSetForAnchor();
-		EntityConfiguration anchorEC = EntityConfiguration.sign(anchorClaims, ANCHOR_RSA_JWK);
+		EntityConfiguration anchorEC = mockAnchorEC();
 		
 		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
@@ -524,9 +732,9 @@ public class TrustChainTest {
 		assertEquals(4, serializedJWTs.size());
 		trustChain = TrustChain.parseSerialized(serializedJWTs);
 		assertEquals(leafEC.getClaimsSet(), trustChain.getSubjectEntityConfiguration().getClaimsSet());
-		assertEquals(intClaimsAboutLeaf, trustChain.getSubordinateStatements().get(0).getClaimsSet());
-		assertEquals(anchorClaimsAboutInt, trustChain.getSubordinateStatements().get(1).getClaimsSet());
-		assertEquals(anchorClaims, trustChain.getTrustAnchorConfiguration().getClaimsSet());
+		assertEquals(intStmtAboutLeaf.getClaimsSet(), trustChain.getSubordinateStatements().get(0).getClaimsSet());
+		assertEquals(anchorStmtAboutInt.getClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet());
+		assertEquals(anchorEC.getClaimsSet(), trustChain.getTrustAnchorConfiguration().getClaimsSet());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
 	}
@@ -539,15 +747,15 @@ public class TrustChainTest {
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date nearestExp = DateUtils.fromSecondsSinceEpoch(nowTS + 10);
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
 		// Override exp
 		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(
 			new JWTClaimsSet.Builder(anchorClaimsAboutLeaf.toJWTClaimsSet())
 				.expirationTime(nearestExp)
 				.build());
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockSS().claimsSet(anchorClaimsAboutLeaf).signingJWK(ANCHOR_RSA_JWK).build();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -566,18 +774,17 @@ public class TrustChainTest {
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date nearestExp = DateUtils.fromSecondsSinceEpoch(nowTS + 10);
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = mockIntAboutLeafClaims();
 		// Override exp
 		intClaimsAboutLeaf = new SubordinateStatementClaimsSet(
 			new JWTClaimsSet.Builder(intClaimsAboutLeaf.toJWTClaimsSet())
 				.expirationTime(nearestExp)
 				.build());
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockSS().claimsSet(intClaimsAboutLeaf).signingJWK(INTERMEDIATE_RSA_JWK).build();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
 		
 		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -592,8 +799,7 @@ public class TrustChainTest {
         @Test(expected = NullPointerException.class)
         public void testConstructor_nullLeaf() throws JOSEException {
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 
@@ -605,7 +811,7 @@ public class TrustChainTest {
         @Test
         public void testConstructor_nullSuperiors() throws JOSEException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
 		try {
 			new TrustChain(leafEC, null);
@@ -619,7 +825,7 @@ public class TrustChainTest {
         @Test
         public void testConstructor_emptySuperiors() throws JOSEException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
 		try {
 			new TrustChain(leafEC, Collections.<SubordinateStatement>emptyList());
@@ -633,9 +839,9 @@ public class TrustChainTest {
         @Test
         public void testConstructor_brokenSubIssChain() throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
 		
 		// Replace sub with another
 		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(
@@ -643,7 +849,7 @@ public class TrustChainTest {
 				.subject("https://invalid-subject.example.com")
 				.build());
 		
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockSS().claimsSet(anchorClaimsAboutLeaf).signingJWK(ANCHOR_RSA_JWK).build();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		
@@ -659,10 +865,9 @@ public class TrustChainTest {
         @Test
         public void testConstructor_illegalTrustAnchorConfig() throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		
@@ -678,15 +883,14 @@ public class TrustChainTest {
         @Test
         public void testConstructor_withIntermediate_violatedMaxPathLength() throws Exception {
 
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = mockAnchorAboutIntClaims();
 		Constraints constraints = new Constraints(0);
 		anchorClaimsAboutInt.setConstraints(constraints);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockSS().claimsSet(anchorClaimsAboutInt).signingJWK(ANCHOR_RSA_JWK).build();
 
 		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 
@@ -702,16 +906,15 @@ public class TrustChainTest {
         @Test
         public void testConstructor_withIntermediate_violatedEntityTypeConstraint() throws Exception {
 
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = mockAnchorAboutIntClaims();
 		AllowedEntityTypes entityTypeConstraint = new AllowedEntityTypes(Collections.singleton(EntityType.OAUTH_RESOURCE));
 		Constraints constraints = new Constraints(-1, null, entityTypeConstraint);
 		anchorClaimsAboutInt.setConstraints(constraints);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockSS().claimsSet(anchorClaimsAboutInt).signingJWK(ANCHOR_RSA_JWK).build();
 
 		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 
@@ -742,8 +945,7 @@ public class TrustChainTest {
 		
 		EntityConfiguration leafEC = EntityConfiguration.parse(leafJWT);
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -761,9 +963,9 @@ public class TrustChainTest {
         public void testVerifySignature_invalidAnchorSignature()
 		throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
 		
 		RSAKey invalidKey = new RSAKeyGenerator(2048).keyID(ANCHOR_RSA_JWK.getKeyID()).generate();
 		
@@ -793,10 +995,9 @@ public class TrustChainTest {
         public void testVerifySignature_invalidAnchorConfigSignature()
 		throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
 		EntityStatementClaimsSet anchorClaims = createClaimsSetForAnchor();
 		RSAKey invalidKey = new RSAKeyGenerator(2048).keyID(ANCHOR_RSA_JWK.getKeyID()).generate();
@@ -826,10 +1027,9 @@ public class TrustChainTest {
         public void testVerifySignature_anchorKeyNotFoundInItsConfig()
 		throws Exception {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
 		RSAKey newAnchorKey = new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate();
 		EntityConfigurationClaimsSet anchorClaims = createClaimsSetForAnchor();
@@ -859,9 +1059,9 @@ public class TrustChainTest {
         @Test
         public void testMinimal_signingJWKNotRegisteredWithAnchor() throws JOSEException, ParseException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
 		// Replace the signing JWK with some other key
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder(anchorClaimsAboutLeaf.toJWTClaimsSet())
 			.claim(EntityStatementClaimsSet.JWKS_CLAIM_NAME, new JWKSet(new RSAKeyGenerator(2048)
@@ -871,7 +1071,7 @@ public class TrustChainTest {
 			.build();
 		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(jwtClaimsSet);
 		
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockSS().claimsSet(anchorClaimsAboutLeaf).signingJWK(ANCHOR_RSA_JWK).build();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -894,10 +1094,10 @@ public class TrustChainTest {
         public void testResolveMetadataPolicy_simple() throws JOSEException, BadJOSEException, PolicyViolationException {
 		
 		// Leaf OP self
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
 		// Anchor about OP
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
 		
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("ES256"));
@@ -943,7 +1143,7 @@ public class TrustChainTest {
 		//  },
 		
 		anchorClaimsAboutLeaf.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutLeaf = mockSS().claimsSet(anchorClaimsAboutLeaf).signingJWK(ANCHOR_RSA_JWK).build();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -968,10 +1168,10 @@ public class TrustChainTest {
         public void testResolveMetadataPolicy_withIntermediate() throws JOSEException, BadJOSEException, PolicyViolationException, ParseException {
 		
 		// Leaf OP about self
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
 		// Intermediate about OP
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatementClaimsSet intClaimsAboutLeaf = mockIntAboutLeafClaims();
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("ES256"));
@@ -1019,9 +1219,9 @@ public class TrustChainTest {
 		
 		intClaimsAboutLeaf.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
 		
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockSS().claimsSet(intClaimsAboutLeaf).signingJWK(INTERMEDIATE_RSA_JWK).build();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatementClaimsSet anchorClaimsAboutInt = mockAnchorAboutIntClaims();
 		
 		AddOperator add = new AddOperator();
 		add.configure(Collections.singletonList("support@federation.example.com"));
@@ -1041,7 +1241,7 @@ public class TrustChainTest {
 		
 		anchorClaimsAboutInt.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
 		
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockSS().claimsSet(anchorClaimsAboutInt).signingJWK(ANCHOR_RSA_JWK).build();
 		
 		List<SubordinateStatement> subordinateStatements = Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt);
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
@@ -1107,7 +1307,7 @@ public class TrustChainTest {
         @Test
         public void testParseJWTs_entityConfigOnly() throws JOSEException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
 		try {
 			TrustChain.parse(Collections.singletonList(leafEC.getSignedJWT()));
@@ -1133,13 +1333,11 @@ public class TrustChainTest {
         @Test
         public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() throws JOSEException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList(
@@ -1156,13 +1354,12 @@ public class TrustChainTest {
         @Test
         public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() throws JOSEException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 		
 		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(INTERMEDIATE_ID), new Subject("https://xxx.exmaple.com"), false);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockSS().claimsSet(anchorClaimsAboutInt).signingJWK(ANCHOR_RSA_JWK).build();
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList(
@@ -1179,13 +1376,11 @@ public class TrustChainTest {
         @Test
         public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() throws JOSEException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList(
@@ -1204,13 +1399,11 @@ public class TrustChainTest {
         @Test
         public void testParseJWTs_ignoreNullsInList() throws JOSEException, ParseException, BadJOSEException {
 		
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+		EntityConfiguration leafEC = mockLeafEC();
 		
-		SubordinateStatementClaimsSet intClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intStmtAboutLeaf = SubordinateStatement.sign(intClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 		
-		SubordinateStatementClaimsSet anchorClaimsAboutInt = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutInt = SubordinateStatement.sign(anchorClaimsAboutInt, ANCHOR_RSA_JWK);
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
 		
 		TrustChain trustChain = TrustChain.parseSerialized(Arrays.asList(
 			leafEC.getSignedJWT().serialize(),
@@ -1223,5 +1416,356 @@ public class TrustChainTest {
 		assertEquals(2, trustChain.length());
 		
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
+	}
+
+
+	@Test
+	public void testIsWithinValidityWindow() throws Exception {
+
+		Date now = DateUtils.nowWithSecondsPrecision();
+		long nowTS = DateUtils.toSecondsSinceEpoch(now);
+		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
+		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+
+		// Anchor -> Intermediate -> OP; each statement:
+		//  "iat": <now>,
+		//  "exp": <now + 60>,
+
+		EntityConfiguration leafEC = mockLeafEC(iat, exp, false);
+		SubordinateStatement intStmtAboutLeaf = mockSS()
+			.issuer(INTERMEDIATE_ID)
+			.subject(OP_ID)
+			.signingJWK(INTERMEDIATE_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.iat(iat)
+			.exp(exp)
+			.build();
+		SubordinateStatement anchorStmtAboutInt = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(INTERMEDIATE_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(INTERMEDIATE_JWK_SET)
+			.iat(iat)
+			.exp(exp)
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
+
+		Date withinWindow = DateUtils.fromSecondsSinceEpoch(nowTS + 30);
+		Date beforeIat = DateUtils.fromSecondsSinceEpoch(nowTS - 1);
+		Date afterExp = DateUtils.fromSecondsSinceEpoch(nowTS + 61);
+
+		assertTrue(trustChain.isWithinValidityWindow(withinWindow));
+		assertFalse(trustChain.isWithinValidityWindow(beforeIat));
+		assertFalse(trustChain.isWithinValidityWindow(afterExp));
+
+		// Intermediate statement expires sooner than leaf and anchor
+		Date intExp = DateUtils.fromSecondsSinceEpoch(nowTS + 20);
+		intStmtAboutLeaf = mockSS()
+			.issuer(INTERMEDIATE_ID)
+			.subject(OP_ID)
+			.signingJWK(INTERMEDIATE_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.iat(iat)
+			.exp(intExp)
+			.build();
+		trustChain = new TrustChain(leafEC, Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
+
+		assertTrue(trustChain.isWithinValidityWindow(DateUtils.fromSecondsSinceEpoch(nowTS + 15)));
+		assertFalse(trustChain.isWithinValidityWindow(DateUtils.fromSecondsSinceEpoch(nowTS + 25)));
+	}
+
+
+	@Test
+	public void testResolveMetadata() throws Exception {
+
+		// Leaf entity configuration:
+		//  "metadata": {
+		//    "openid_provider": { ... }
+		//  },
+
+		EntityConfiguration leafEC = mockLeafEC(true);
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
+		JSONObject expected = new JSONObject();
+		expected.putAll(leafEC.getClaimsSet().getMetadata(EntityType.OPENID_PROVIDER));
+
+		assertEquals(expected, trustChain.resolveMetadata(EntityType.OPENID_PROVIDER));
+		assertNull(trustChain.resolveMetadata(EntityType.OAUTH_CLIENT));
+	}
+
+
+	@Test
+	public void testResolveMetadata_withImmediateSuperiorMetadata() throws Exception {
+
+		// Leaf entity configuration:
+		//  "metadata": {
+		//    "openid_provider": { ... }
+		//  },
+		// Anchor subordinate statement about leaf:
+		//  "metadata": {
+		//    "openid_provider": { ... }
+		//  },
+		// resolveMetadata() merges both into one JSONObject
+
+		EntityConfiguration leafEC = mockLeafEC(true);
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> claims.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject()))
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
+		JSONObject expected = new JSONObject();
+		expected.putAll(leafEC.getClaimsSet().getMetadata(EntityType.OPENID_PROVIDER));
+		expected.putAll(anchorStmtAboutLeaf.getClaimsSet().getMetadata(EntityType.OPENID_PROVIDER));
+
+		assertEquals(expected, trustChain.resolveMetadata(EntityType.OPENID_PROVIDER));
+	}
+
+
+	@Test
+	public void testResolveMetadata_withImmediateSuperiorMetadata_overwritesECMetadata() throws Exception {
+
+		// Leaf entity configuration:
+		//  "metadata": {
+		//    "openid_provider": {
+		//      "op_policy_uri": "https://idp.example.com/some/other/policy.html"
+		//    }
+		//  },
+		// Anchor subordinate statement about leaf:
+		//  "metadata": {
+		//    "openid_provider": {
+		//      "op_policy_uri": "https://idp.example.com/policy.html"
+		//    }
+		//  },
+		// resolveMetadata() merges both; the immediate superior SS value takes precedence
+
+		JSONObject ecOpMetadata = new JSONObject();
+		ecOpMetadata.putAll(OP_METADATA.toJSONObject());
+		ecOpMetadata.put("op_policy_uri", "https://idp.example.com/some/other/policy.html");
+
+		JSONObject ssOpMetadata = new JSONObject();
+		ssOpMetadata.putAll(OP_METADATA.toJSONObject());
+		ssOpMetadata.put("op_policy_uri", "https://idp.example.com/policy.html");
+
+		EntityConfigurationClaimsSet leafClaims = createClaimsSetForOP();
+		leafClaims.setMetadata(EntityType.OPENID_PROVIDER, ecOpMetadata);
+		EntityConfiguration leafEC = EntityConfiguration.sign(leafClaims, OP_RSA_JWK);
+
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> claims.setMetadata(EntityType.OPENID_PROVIDER, ssOpMetadata))
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
+		Iterator<EntityStatement> it = trustChain.iteratorFromSubject();
+		assertEquals(leafEC, it.next());
+		assertEquals(anchorStmtAboutLeaf, it.next());
+		assertNull(it.next());
+
+		JSONObject expected = new JSONObject();
+		expected.putAll(ecOpMetadata);
+		expected.putAll(ssOpMetadata);
+
+		assertEquals(expected, trustChain.resolveMetadata(EntityType.OPENID_PROVIDER));
+	}
+
+
+	@Test
+	public void testGetCriticalMetadataPolicyExtensions() throws JOSEException {
+
+		Set<OperatorName> critOperators = new HashSet<>(Collections.singletonList(new OperatorName("x_custom")));
+
+		// Anchor subordinate statement about leaf:
+		//  "metadata_policy_crit": [
+		//    "x_custom"
+		//  ],
+
+		EntityConfiguration leafEC = mockLeafEC();
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> claims.setCriticalMetadataPolicyExtensions(critOperators))
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
+		assertEquals(critOperators, trustChain.getCriticalMetadataPolicyExtensions());
+	}
+
+
+	@Test
+	public void testResolveMetadataPolicy_unsupportedCriticalOperator() throws JOSEException, PolicyViolationException {
+
+		DefaultOperator defaultOp = new DefaultOperator();
+		defaultOp.configure(Collections.singletonList("ES256"));
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		subsetOf.configure(Arrays.asList("ES256", "ES384", "ES512"));
+		MetadataParameterPolicy idTokenJWSAlgSupportPolicy = new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, subsetOf));
+		MetadataPolicy opMetadataPolicy = new MetadataPolicy(Collections.singleton(idTokenJWSAlgSupportPolicy));
+
+		JSONObject metadataPolicyJSONObject = new JSONObject();
+		metadataPolicyJSONObject.put("openid_provider", opMetadataPolicy.toJSONObject());
+
+		//   "metadata_policy": {
+		//    "openid_provider": {
+		//      "id_token_signing_alg_values_supported": {
+		//        "default": [
+		//          "ES256"
+		//        ],
+		//        "subset_of": [
+		//          "ES256",
+		//          "ES384",
+		//          "ES512"
+		//        ]
+		//      }
+		//    }
+		//  },
+		//  "metadata_policy_crit": [
+		//    "subset_of"
+		//  ],
+
+		EntityConfiguration leafEC = mockLeafEC();
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> {
+				claims.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
+				claims.setCriticalMetadataPolicyExtensions(new HashSet<>(Collections.singletonList(SubsetOfOperator.NAME)));
+			})
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
+		try {
+			trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Metadata policy with unsupported metadata_policy_crit operator", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testConstructor_violatedNamingConstraints() throws Exception {
+
+		NamingConstraints namingConstraints = new NamingConstraints(
+			Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(INTERMEDIATE_ID)),
+			null
+		);
+
+		// Intermediate subordinate statement about leaf:
+		//  "constraints": {
+		//    "naming_constraints": {
+		//      "permitted": [
+		//        "https://some-org.example.com"
+		//      ]
+		//    }
+		//  },
+		// Leaf OP (https://op.c2id.com) is not in permitted list -> constructor rejects chain
+
+		EntityConfiguration leafEC = mockLeafEC();
+		SubordinateStatement intStmtAboutLeaf = mockSS()
+			.issuer(INTERMEDIATE_ID)
+			.subject(OP_ID)
+			.signingJWK(INTERMEDIATE_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> claims.setConstraints(new Constraints(-1, namingConstraints, null)))
+			.build();
+		SubordinateStatement anchorStmtAboutInt = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(INTERMEDIATE_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(INTERMEDIATE_JWK_SET)
+			.build();
+
+		try {
+			new TrustChain(leafEC, Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("Violated naming_constraints constraint", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testIteratorFromSubject_removeUnsupported() throws Exception {
+
+		EntityConfiguration leafEC = mockLeafEC();
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.build();
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+		Iterator<EntityStatement> it = trustChain.iteratorFromSubject();
+
+		try {
+			it.remove();
+			fail();
+		} catch (UnsupportedOperationException e) {
+			assertNull(e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testResolveExpirationTime_cached() throws Exception {
+
+		Date now = DateUtils.nowWithSecondsPrecision();
+		long nowTS = DateUtils.toSecondsSinceEpoch(now);
+		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
+		Date leafExp = DateUtils.fromSecondsSinceEpoch(nowTS + 30);
+		Date nearestExp = DateUtils.fromSecondsSinceEpoch(nowTS + 10);
+		Date anchorExp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+
+		// Anchor -> Intermediate -> OP:
+		//  Leaf:     "iat": <now>, "exp": <now + 30>,
+		//  Int->OP:  "iat": <now>, "exp": <now + 10>,  // nearest
+		//  Anchor:   "iat": <now>, "exp": <now + 60>,
+		// resolveExpirationTime() returns the nearest exp and caches the result
+
+		EntityConfiguration leafEC = mockLeafEC(iat, leafExp, false);
+		SubordinateStatement intStmtAboutLeaf = mockSS()
+			.issuer(INTERMEDIATE_ID)
+			.subject(OP_ID)
+			.signingJWK(INTERMEDIATE_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.iat(iat)
+			.exp(nearestExp)
+			.build();
+		SubordinateStatement anchorStmtAboutInt = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(INTERMEDIATE_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(INTERMEDIATE_JWK_SET)
+			.iat(iat)
+			.exp(anchorExp)
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
+
+		assertEquals(nearestExp, trustChain.resolveExpirationTime());
+		assertEquals(nearestExp, trustChain.resolveExpirationTime());
 	}
 }

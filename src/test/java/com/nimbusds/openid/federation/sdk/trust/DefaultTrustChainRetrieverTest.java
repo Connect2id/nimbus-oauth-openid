@@ -175,12 +175,29 @@ public class DefaultTrustChainRetrieverTest {
 						 final JWKSet subjectJwks) {
 
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		return mockSS(
+			issuer,
+			subject,
+			signingJWK,
+			subjectJwks,
+			DateUtils.fromSecondsSinceEpoch(nowTS),
+			DateUtils.fromSecondsSinceEpoch(nowTS + 60));
+	}
+
+
+	private static SubordinateStatement mockSS(final EntityID issuer,
+						 final EntityID subject,
+						 final RSAKey signingJWK,
+						 final JWKSet subjectJwks,
+						 final Date iat,
+						 final Date exp) {
+
 		// The signing JWK must not be present in the statement jwks
 		SubordinateStatementClaimsSet claims = new SubordinateStatementClaimsSet(
 			new Issuer(issuer.getValue()),
 			new Subject(subject.getValue()),
-			DateUtils.fromSecondsSinceEpoch(nowTS),
-			DateUtils.fromSecondsSinceEpoch(nowTS + 60),
+			iat,
+			exp,
 			subjectJwks.toPublicJWKSet()
 		);
 
@@ -381,6 +398,38 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals(
 			"Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: " + ANCHOR_ID,
+			retriever.getCollectedExceptions().get(0).getMessage()
+		);
+	}
+
+
+	@Test
+	public void testRetrieve_subordinateStatementNotWithinValidityWindow()
+		throws Exception {
+
+		Date now = DateUtils.nowWithSecondsPrecision();
+		long nowTS = DateUtils.toSecondsSinceEpoch(now);
+		Date futureIat = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+		Date futureExp = DateUtils.fromSecondsSinceEpoch(nowTS + 120);
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET, futureIat, futureExp);
+
+		MapStatementRetriever statementRetriever = new MapStatementRetriever()
+			.putEC(anchorEC)
+			.putEC(leafEC)
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		assertTrue(trustChainSet.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(
+			"Subordinate statement is not within its validity window: " + ANCHOR_ID,
 			retriever.getCollectedExceptions().get(0).getMessage()
 		);
 	}
