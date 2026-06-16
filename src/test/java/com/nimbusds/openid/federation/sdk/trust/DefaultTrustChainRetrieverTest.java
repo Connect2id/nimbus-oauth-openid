@@ -25,6 +25,8 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.oauth2.sdk.util.Pair;
+import com.nimbusds.oauth2.sdk.util.cache.Cache;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
 import org.junit.Test;
@@ -229,6 +231,114 @@ public class DefaultTrustChainRetrieverTest {
 			}
 			return ss;
 		}
+	}
+
+
+	private static final class CountingMapStatementRetriever implements EntityStatementRetriever {
+
+		private final MapStatementRetriever delegate = new MapStatementRetriever();
+
+		private int entityConfigurationFetchCount;
+
+		private int subordinateStatementFetchCount;
+
+
+		CountingMapStatementRetriever putEC(final EntityConfiguration ec) {
+			delegate.putEC(ec);
+			return this;
+		}
+
+
+		CountingMapStatementRetriever putSS(final EntityID authority, final SubordinateStatement ss) {
+			delegate.putSS(authority, ss);
+			return this;
+		}
+
+
+		int getEntityConfigurationFetchCount() {
+			return entityConfigurationFetchCount;
+		}
+
+
+		int getSubordinateStatementFetchCount() {
+			return subordinateStatementFetchCount;
+		}
+
+
+		@Override
+		public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
+			entityConfigurationFetchCount++;
+			return delegate.fetchEntityConfiguration(target);
+		}
+
+
+		@Override
+		public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
+			throws ResolveException {
+
+			subordinateStatementFetchCount++;
+			return delegate.fetchSubordinateStatement(fetchEndpoint, subject);
+		}
+	}
+
+
+	private static final class TestCache<K, V> implements Cache<K, V> {
+
+		private static final class Entry<V> {
+
+			private final V value;
+
+			private final Date instantExp;
+
+
+			private Entry(final V value, final Date instantExp) {
+				this.value = value;
+				this.instantExp = instantExp;
+			}
+		}
+
+
+		private final Map<K, Entry<V>> entries = new HashMap<>();
+
+
+		@Override
+		public V get(final K key) {
+			Entry<V> entry = entries.get(key);
+			if (entry == null) {
+				return null;
+			}
+			if (new Date().after(entry.instantExp)) {
+				return null;
+			}
+			return entry.value;
+		}
+
+
+		@Override
+		public void put(final K key, final V value, final Date instantExp) {
+			entries.put(key, new Entry<>(value, instantExp));
+		}
+	}
+
+
+	private static Date validInstantExp() {
+
+		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		return DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+	}
+
+
+	private static Date expiredInstantExp() {
+
+		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		return DateUtils.fromSecondsSinceEpoch(nowTS - 60);
+	}
+
+
+	private static Pair<Issuer, Subject> subordinateStatementCacheKey(final EntityID issuer,
+									  final EntityID subject) {
+
+		return new Pair<>(new Issuer(issuer.getValue()), new Subject(subject.getValue()));
 	}
 
 
@@ -870,5 +980,150 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
+	}
+
+
+	@Test
+	public void testRetrieve_withCaches_reusesOnSecondRetrieval()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET);
+
+		CountingMapStatementRetriever statementRetriever = new CountingMapStatementRetriever()
+			.putEC(anchorEC)
+			.putEC(leafEC)
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		TestCache<EntityID, EntityConfiguration> ecCache = new TestCache<>();
+		TestCache<Pair<Issuer, Subject>, SubordinateStatement> ssCache = new TestCache<>();
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
+			statementRetriever,
+			ecCache,
+			ssCache);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+
+		int ecFetchesAfterFirst = statementRetriever.getEntityConfigurationFetchCount();
+		int ssFetchesAfterFirst = statementRetriever.getSubordinateStatementFetchCount();
+		assertEquals(2, ecFetchesAfterFirst);
+		assertEquals(1, ssFetchesAfterFirst);
+
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(ecFetchesAfterFirst, statementRetriever.getEntityConfigurationFetchCount());
+		assertEquals(ssFetchesAfterFirst, statementRetriever.getSubordinateStatementFetchCount());
+	}
+
+
+	@Test
+	public void testRetrieve_withCaches_entityConfigurationCacheHit()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET);
+
+		TestCache<EntityID, EntityConfiguration> ecCache = new TestCache<>();
+		ecCache.put(LEAF_ID, leafEC, validInstantExp());
+		ecCache.put(ANCHOR_ID, anchorEC, validInstantExp());
+
+		CountingMapStatementRetriever statementRetriever = new CountingMapStatementRetriever()
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
+			statementRetriever,
+			ecCache,
+			null);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(0, statementRetriever.getEntityConfigurationFetchCount());
+		assertEquals(1, statementRetriever.getSubordinateStatementFetchCount());
+	}
+
+
+	@Test
+	public void testRetrieve_withCaches_subordinateStatementCacheHit()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET);
+
+		TestCache<Pair<Issuer, Subject>, SubordinateStatement> ssCache = new TestCache<>();
+		ssCache.put(subordinateStatementCacheKey(ANCHOR_ID, LEAF_ID), anchorAboutLeaf, validInstantExp());
+
+		CountingMapStatementRetriever statementRetriever = new CountingMapStatementRetriever()
+			.putEC(anchorEC)
+			.putEC(leafEC);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
+			statementRetriever,
+			null,
+			ssCache);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(2, statementRetriever.getEntityConfigurationFetchCount());
+		assertEquals(0, statementRetriever.getSubordinateStatementFetchCount());
+	}
+
+
+	@Test
+	public void testRetrieve_withCaches_expiredEntityConfigurationCacheEntry_refetches()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET);
+
+		TestCache<EntityID, EntityConfiguration> ecCache = new TestCache<>();
+		ecCache.put(LEAF_ID, leafEC, expiredInstantExp());
+		ecCache.put(ANCHOR_ID, anchorEC, validInstantExp());
+
+		CountingMapStatementRetriever statementRetriever = new CountingMapStatementRetriever()
+			.putEC(leafEC)
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
+			statementRetriever,
+			ecCache,
+			null);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, statementRetriever.getEntityConfigurationFetchCount());
+		assertEquals(1, statementRetriever.getSubordinateStatementFetchCount());
+	}
+
+
+	@Test
+	public void testRetrieve_withCaches_expiredSubordinateStatementCacheEntry_refetches()
+		throws Exception {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID, null, true, null, TA_JWK, TA_JWK_SET);
+		EntityConfiguration leafEC = mockEC(LEAF_ID, Collections.singletonList(ANCHOR_ID), false, AI_AGENT_TYPE, LEAF_JWK, LEAF_JWK_SET);
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID, TA_JWK, LEAF_JWK_SET);
+
+		TestCache<Pair<Issuer, Subject>, SubordinateStatement> ssCache = new TestCache<>();
+		ssCache.put(subordinateStatementCacheKey(ANCHOR_ID, LEAF_ID), anchorAboutLeaf, expiredInstantExp());
+
+		CountingMapStatementRetriever statementRetriever = new CountingMapStatementRetriever()
+			.putEC(anchorEC)
+			.putEC(leafEC)
+			.putSS(ANCHOR_ID, anchorAboutLeaf);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
+			statementRetriever,
+			null,
+			ssCache);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), TrustChainResolveSettings.DEFAULT);
+
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(2, statementRetriever.getEntityConfigurationFetchCount());
+		assertEquals(1, statementRetriever.getSubordinateStatementFetchCount());
 	}
 }

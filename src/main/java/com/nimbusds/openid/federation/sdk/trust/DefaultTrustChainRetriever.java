@@ -19,7 +19,11 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import com.nimbusds.oauth2.sdk.util.Pair;
+import com.nimbusds.oauth2.sdk.util.cache.Cache;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
 
@@ -39,6 +43,20 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 * The entity statement retriever.
 	 */
 	private final EntityStatementRetriever retriever;
+
+
+	/**
+	 * Optional cache for entity configurations, {@code null} if caching is
+	 * disabled.
+	 */
+	private final Cache<EntityID, EntityConfiguration> entityConfigurationCache;
+
+
+	/**
+	 * Optional cache for subordinate statements, {@code null} if caching is
+	 * disabled.
+	 */
+	private final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache;
 
 
 	/**
@@ -80,13 +98,34 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 	
 	/**
-	 * Creates a new trust chain retriever.
+	 * Creates a new trust chain retriever without caching.
 	 *
 	 * @param retriever The entity statement retriever. Must not be
 	 *                  {@code null}.
 	 */
 	DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
+		this(retriever, null, null);
+	}
+
+
+	/**
+	 * Creates a new trust chain retriever.
+	 *
+	 * @param retriever                  The entity statement retriever. Must
+	 *                                   not be {@code null}.
+	 * @param entityConfigurationCache   Optional cache for entity
+	 *                                   configurations, {@code null} to
+	 *                                   disable caching.
+	 * @param subordinateStatementCache  Optional cache for subordinate
+	 *                                   statements, {@code null} to disable
+	 *                                   caching.
+	 */
+	DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
+				   final Cache<EntityID, EntityConfiguration> entityConfigurationCache,
+				   final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache) {
 		this.retriever = Objects.requireNonNull(retriever);
+		this.entityConfigurationCache = entityConfigurationCache;
+		this.subordinateStatementCache = subordinateStatementCache;
 	}
 
 
@@ -130,7 +169,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		
 		EntityConfiguration targetEC;
 		try {
-			targetEC = retriever.fetchEntityConfiguration(target);
+			targetEC = fetchEntityConfiguration(target);
 		} catch (ResolveException e) {
 			collectedExceptions.add(e);
 			return new TrustChainSet();
@@ -304,7 +343,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			EntityConfiguration superiorEC = providedTrustAnchorECs.get(authority);
 			if (superiorEC == null) {
 				try {
-					superiorEC = retriever.fetchEntityConfiguration(authority);
+					superiorEC = fetchEntityConfiguration(authority);
 				} catch (ResolveException e) {
 					collectedExceptions.add(new ResolveException("Couldn't fetch entity configuration from " + authority + ": " + e.getMessage(), e));
 					continue;
@@ -358,9 +397,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			
 			SubordinateStatement subordinateStatement;
 			try {
-				subordinateStatement = retriever.fetchSubordinateStatement(
-					fetchEndpointURI,
-					subject);
+				subordinateStatement = fetchSubordinateStatement(authority, subject, fetchEndpointURI);
 			} catch (ResolveException e) {
 				collectedExceptions.add(new ResolveException("Couldn't fetch subordinate statement from " + fetchEndpointURI + ": " + e.getMessage(), e));
 				continue;
@@ -417,6 +454,86 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		}
 		
 		return anchoredChains;
+	}
+
+
+	/**
+	 * Fetches an entity configuration, using the optional cache if
+	 * configured.
+	 *
+	 * @param target The entity ID. Must not be {@code null}.
+	 *
+	 * @return The entity configuration.
+	 *
+	 * @throws ResolveException If fetching failed.
+	 */
+	private EntityConfiguration fetchEntityConfiguration(final EntityID target)
+		throws ResolveException {
+
+		if (entityConfigurationCache != null) {
+			EntityConfiguration cached = entityConfigurationCache.get(target);
+			if (cached != null) {
+				return cached;
+			}
+		}
+
+		EntityConfiguration entityConfiguration = retriever.fetchEntityConfiguration(target);
+
+		if (entityConfigurationCache != null) {
+			entityConfigurationCache.put(
+				target,
+				entityConfiguration,
+				entityConfiguration.getClaimsSet().getExpirationTime());
+		}
+
+		return entityConfiguration;
+	}
+
+
+	/**
+	 * Fetches a subordinate statement, using the optional cache if
+	 * configured.
+	 *
+	 * @param issuer        The issuing entity ID. Must not be {@code null}.
+	 * @param subject       The statement subject. Must not be {@code null}.
+	 * @param fetchEndpoint The federation fetch endpoint. Must not be
+	 *                      {@code null}.
+	 *
+	 * @return The subordinate statement.
+	 *
+	 * @throws ResolveException If fetching failed.
+	 */
+	private SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
+								 final EntityID subject,
+								 final URI fetchEndpoint)
+		throws ResolveException {
+
+		Pair<Issuer, Subject> cacheKey = subordinateStatementCacheKey(issuer, subject);
+
+		if (subordinateStatementCache != null) {
+			SubordinateStatement cached = subordinateStatementCache.get(cacheKey);
+			if (cached != null) {
+				return cached;
+			}
+		}
+
+		SubordinateStatement subordinateStatement = retriever.fetchSubordinateStatement(fetchEndpoint, subject);
+
+		if (subordinateStatementCache != null) {
+			subordinateStatementCache.put(
+				cacheKey,
+				subordinateStatement,
+				subordinateStatement.getClaimsSet().getExpirationTime());
+		}
+
+		return subordinateStatement;
+	}
+
+
+	private static Pair<Issuer, Subject> subordinateStatementCacheKey(final EntityID issuer,
+									final EntityID subject) {
+
+		return new Pair<>(new Issuer(issuer.getValue()), new Subject(subject.getValue()));
 	}
 	
 	
