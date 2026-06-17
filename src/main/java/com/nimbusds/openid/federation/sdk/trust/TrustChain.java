@@ -207,7 +207,7 @@ public final class TrustChain {
 			return true;
 		}
 		
-		// The last issuer in the chain is the trust anchor
+		// The last issuer in the SS chain is the trust anchor
 		SubordinateStatement lastSS = sss.get(sss.size() - 1);
 		return lastSS.getClaimsSet().getIssuer().equals(trustAnchorEC.getClaimsSet().getIssuer());
 	}
