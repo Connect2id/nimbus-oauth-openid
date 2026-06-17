@@ -1913,4 +1913,23 @@ public class TrustChainTest {
 		assertEquals(nearestExp, trustChain.resolveExpirationTime());
 		assertEquals(nearestExp, trustChain.resolveExpirationTime());
 	}
+
+
+	@Test
+	public void testImmutableGetSubordinateStatements() {
+
+		EntityConfiguration leafEC = mockLeafEC();
+
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
+
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
+
+		try {
+			trustChain.getSubordinateStatements().clear();
+			fail();
+		} catch (UnsupportedOperationException e) {
+			assertNull(e.getMessage());
+		}
+	}
 }
