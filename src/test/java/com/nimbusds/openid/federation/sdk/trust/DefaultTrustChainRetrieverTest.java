@@ -388,15 +388,18 @@ public class DefaultTrustChainRetrieverTest {
 	public void testInitWithTrustAnchor_retrieveByEntityID()
 			throws Exception {
 
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
-				.signingJWK(TA_JWK).jwks(TA_JWK_SET)
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
 
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(ANCHOR_ID)
 				.entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
 				.build();
 
 		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
@@ -414,8 +417,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
 
+		// Then
 		assertEquals(1, trustChainSet.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
@@ -430,6 +435,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testInitWithTrustAnchor_retrieveByEntityID_oneIntermediate()
 			throws Exception {
 
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
 				.signingJWK(TA_JWK)
@@ -472,8 +478,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
 
+		// Then
 		assertEquals(1, trustChainSet.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
@@ -488,6 +496,7 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testInitWithTrustAnchor_retrieveByEntityConfiguration() {
 
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
 				.signingJWK(TA_JWK)
@@ -515,8 +524,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChainSet.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
@@ -531,14 +542,17 @@ public class DefaultTrustChainRetrieverTest {
 	public void testInitWithTrustAnchor_RetrieveByEntityID_leafECNotReachable()
 			throws Exception {
 
+		// Given
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				new EntityStatementRetrieverMock().create());
 
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
 
+		// Then
 		assertTrue(trustChainSet.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Unknown entity: " + LEAF_ID,
@@ -549,6 +563,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testInitWithTrustAnchor_retrieveByEntityID_leafECReturns404()
 			throws Exception {
 
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
 				.signingJWK(TA_JWK)
@@ -563,8 +578,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
 
+		// Then
 		assertTrue(trustChainSet.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Unknown entity: "
@@ -576,6 +593,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testInitWithTrustAnchor_retrieveByEntityID_taECReturns404()
 			throws Exception {
 
+		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(ANCHOR_ID)
 				.entityType(AI_AGENT_TYPE)
@@ -591,8 +609,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
 
+		// Then
 		assertTrue(trustChainSet.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: "
@@ -604,6 +624,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_subordinateStatementNotWithinValidityWindow()
 			throws Exception {
 
+		// Given
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date futureIat = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
@@ -638,8 +659,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
 
+		// Then
 		assertTrue(trustChainSet.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Subordinate statement is not within its validity window: "
@@ -651,10 +674,12 @@ public class DefaultTrustChainRetrieverTest {
 	public void testInitWithTrustAnchor_retrieveByEntityID_taFetchEndpointReturns404()
 			throws Exception {
 
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
 				.signingJWK(TA_JWK)
-				.jwks(TA_JWK_SET).build();
+				.jwks(TA_JWK_SET)
+				.build();
 
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(ANCHOR_ID)
@@ -673,8 +698,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
 
+		// Then
 		assertTrue(trustChainSet.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Couldn't fetch subordinate statement from " + ANCHOR_ID.getValue()
@@ -686,13 +713,16 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testInitWithTrustAnchor_illegalTrustAnchorsSet() {
 
+		// Given
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				new EntityStatementRetrieverMock().create());
 
+		// When
 		try {
 			retriever.initWithTrustAnchorEntityIDs(Collections.emptySet(),
 					TrustChainResolveSettings.DEFAULT);
 			fail();
+			// Then
 		} catch (IllegalArgumentException e) {
 			assertEquals("The trust anchors must not be empty", e.getMessage());
 		}
@@ -701,13 +731,16 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testInitWithTrustAnchorEC_retrieveByEntityConfiguration_illegalTrustAnchorsSet() {
 
+		// Given
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				new EntityStatementRetrieverMock().create());
 
+		// When
 		try {
 			retriever.initWithTrustAnchorEntityConfigurations(Collections.emptySet(),
 					TrustChainResolveSettings.DEFAULT);
 			fail();
+			// Then
 		} catch (IllegalArgumentException e) {
 			assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
 		}
@@ -717,6 +750,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_loop_selfReference() {
 
 		// leaf -> leaf
+		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(LEAF_ID)
 				.signingJWK(LEAF_JWK)
@@ -728,8 +762,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertTrue(trustChains.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Loop detected in authority_hints at "
@@ -741,13 +777,17 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_loop_directCycle_noAnchor() {
 
 		// leaf -> A -> leaf (no anchor reachable)
+		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(A_ID)
 				.signingJWK(LEAF_JWK)
 				.jwks(LEAF_JWK_SET)
 				.build();
 
-		EntityConfiguration aEC = mockEC(A_ID).authorityHints(LEAF_ID).fetchEndpoint().build();
+		EntityConfiguration aEC = mockEC(A_ID)
+				.authorityHints(LEAF_ID)
+				.fetchEndpoint()
+				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(aEC)
@@ -758,8 +798,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertTrue(trustChains.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Loop detected in authority_hints at "
@@ -771,6 +813,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_loop_intermediateCycle_noAnchor() {
 
 		// leaf -> A -> B -> A (no anchor reachable)
+		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(A_ID)
 				.signingJWK(LEAF_JWK)
@@ -798,8 +841,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertTrue(trustChains.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Loop detected in authority_hints at " + A_ID,
@@ -811,6 +856,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		// leaf -> A, A -> B + anchor, B -> A (loop), anchor terminates.
 		// The looping B branch is dropped; the anchor branch yields one chain.
+		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(A_ID)
 				.signingJWK(LEAF_JWK)
@@ -839,14 +885,17 @@ public class DefaultTrustChainRetrieverTest {
 				.putEC(anchorEC)
 				.putSS(A_ID, mockSS(A_ID, LEAF_ID).build())
 				.putSS(B_ID, mockSS(B_ID, A_ID).build())
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 
 		TrustChain chain = trustChains.getShortest();
@@ -868,6 +917,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_diamondTopology_twoChains() {
 
 		// leaf -> A,B ; A -> anchor ; B -> anchor : two distinct chains.
+		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(A_ID, B_ID)
 				.build();
@@ -895,14 +945,17 @@ public class DefaultTrustChainRetrieverTest {
 				.putSS(A_ID, mockSS(A_ID, LEAF_ID).build())
 				.putSS(B_ID, mockSS(B_ID, LEAF_ID).build())
 				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID).build())
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, B_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, B_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(2, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
@@ -921,6 +974,7 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_ecInit_leafToAnchor_oneChain() {
 
 		// leaf -> anchor, trust anchor provided as an entity configuration.
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
 				.signingJWK(TA_JWK)
@@ -942,8 +996,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
@@ -958,6 +1014,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		// The provided trust anchor EC must be used without fetching it; only
 		// the anchor's fetch endpoint (subordinate statement) is reachable.
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
 				.signingJWK(TA_JWK)
@@ -972,14 +1029,17 @@ public class DefaultTrustChainRetrieverTest {
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build())
-				.create(); // note: no putEC(anchorEC)
+				.create();
+		// note: no putEC(anchorEC)
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
@@ -990,6 +1050,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		// Same topology, anchor fetchable: EC-init and ID-init must produce
 		// the same chain.
+		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
 				.signingJWK(TA_JWK)
@@ -1001,15 +1062,19 @@ public class DefaultTrustChainRetrieverTest {
 				.signingJWK(LEAF_JWK)
 				.jwks(LEAF_JWK_SET)
 				.build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
 		DefaultTrustChainRetriever ecRetriever = new DefaultTrustChainRetriever(statementRetriever);
 		ecRetriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
 				TrustChainResolveSettings.DEFAULT);
+		// When
 		TrustChainSet ecChains = ecRetriever.retrieve(leafEC);
 
 		DefaultTrustChainRetriever idRetriever = new DefaultTrustChainRetriever(statementRetriever);
@@ -1017,6 +1082,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 		TrustChainSet idChains = idRetriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, idChains.size());
 		assertEquals(idChains.size(), ecChains.size());
 
@@ -1031,29 +1097,44 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_ecInit_thenReInitWithIDs_clearsProvidedECs() {
 
+		// Given
 		// Anchor EC is provided but NOT fetchable.
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build()).create(); // anchor EC not
-												// fetchable
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build())
+				.create();
+		// anchor EC not
+		// fetchable
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 
 		// EC-init: resolves via the provided anchor EC
+		// When
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
 				TrustChainResolveSettings.DEFAULT);
+		// Then
 		assertEquals(1, retriever.retrieve(leafEC).size());
 
+		// Givev
 		// Re-init with entity IDs must drop the provided ECs, so the now
 		// unfetchable anchor can no longer be resolved.
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertTrue(trustChains.isEmpty());
 		assertFalse(retriever.getCollectedExceptions().isEmpty());
 		assertEquals("Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: "
@@ -1069,26 +1150,35 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_trustAnchorHints_disabledByDefault_mismatchIgnored() {
 
+		// Given
 		// leaf declares trust_anchor_hints that exclude the configured anchor,
 		// but the early-abort config is off (DEFAULT) so the chain resolves.
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
+
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(ANCHOR_ID)
 				.trustAnchorHints(OTHER_ANCHOR_ID)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
 				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
@@ -1097,25 +1187,34 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_trustAnchorHints_enabled_targetHintsExcludeAnchor_abortsEarly() {
 
+		// Given
 		// leaf's trust_anchor_hints exclude the configured anchor and the
 		// config is on, so retrieval aborts at the target before any walk.
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
+
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(ANCHOR_ID)
 				.trustAnchorHints(OTHER_ANCHOR_ID)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
 				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertTrue(trustChains.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Entity "
@@ -1127,24 +1226,33 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_trustAnchorHints_enabled_targetHintsIncludeAnchor_resolves() {
 
+		// Given
 		// leaf's trust_anchor_hints include the configured anchor; resolves.
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
+
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.authorityHints(ANCHOR_ID)
 				.trustAnchorHints(ANCHOR_ID)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
 				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
@@ -1153,22 +1261,33 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_trustAnchorHints_enabled_targetNoHints_resolves() {
 
+		// Given
 		// leaf has no trust_anchor_hints (optional claim absent); enabling the
 		// config must not prune it.
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 	}
@@ -1176,16 +1295,24 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_trustAnchorHints_enabled_intermediateHintsExcludeAnchor_prunesBranch() {
 
+		// Given
 		// leaf -> A -> anchor, but intermediate A's trust_anchor_hints exclude
 		// the configured anchor, so the branch is pruned at A.
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
+
 		EntityConfiguration aEC = mockEC(A_ID)
 				.authorityHints(ANCHOR_ID)
 				.fetchEndpoint()
 				.trustAnchorHints(OTHER_ANCHOR_ID)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(A_ID).signingJWK(LEAF_JWK)
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(A_ID)
+				.signingJWK(LEAF_JWK)
 				.jwks(LEAF_JWK_SET)
 				.build();
 
@@ -1193,13 +1320,16 @@ public class DefaultTrustChainRetrieverTest {
 				.putEC(aEC)
 				.putEC(anchorEC)
 				.putSS(A_ID, mockSS(A_ID, LEAF_ID).build())
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertTrue(trustChains.isEmpty());
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Aborting chain at " + A_ID
@@ -1210,16 +1340,24 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_trustAnchorHints_enabled_intermediateHintsIncludeAnchor_resolves() {
 
+		// Given
 		// leaf -> A -> anchor, intermediate A's trust_anchor_hints include the
 		// configured anchor, so the chain resolves.
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
+
 		EntityConfiguration aEC = mockEC(A_ID)
 				.authorityHints(ANCHOR_ID)
 				.fetchEndpoint()
 				.trustAnchorHints(ANCHOR_ID)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(A_ID).signingJWK(LEAF_JWK)
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(A_ID)
+				.signingJWK(LEAF_JWK)
 				.jwks(LEAF_JWK_SET)
 				.build();
 
@@ -1227,13 +1365,16 @@ public class DefaultTrustChainRetrieverTest {
 				.putEC(aEC)
 				.putEC(anchorEC)
 				.putSS(A_ID, mockSS(A_ID, LEAF_ID).build())
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, A_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
@@ -1245,25 +1386,34 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_trustAnchorHints_enabled_configuredAnchorWithHints_notPruned() {
 
+		// Given
 		// Contrived: the configured anchor itself carries trust_anchor_hints
 		// that exclude itself. As a configured anchor it must never be pruned.
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.fetchEndpoint()
-				.signingJWK(TA_JWK).jwks(TA_JWK_SET)
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.trustAnchorHints(OTHER_ANCHOR_ID)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
-				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build()).create();
+				.putSS(ANCHOR_ID, mockSS(ANCHOR_ID, LEAF_ID).build())
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
+		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC);
 
+		// Then
 		assertEquals(1, trustChains.size());
 		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
@@ -1273,12 +1423,24 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_withCaches_entityConfigurationFetch()
 			throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
 
 		TestCache<EntityID, EntityConfiguration> ecCache = new TestCache<>();
 		ecCache.put(LEAF_ID, leafEC, validInstantExp());
@@ -1287,15 +1449,19 @@ public class DefaultTrustChainRetrieverTest {
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				statementRetriever,
 				ecCache,
 				null);
+
+		// When
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 		verify(statementRetriever, never()).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, never()).fetchEntityConfiguration(ANCHOR_ID);
@@ -1305,21 +1471,37 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_withoutCaches_entityConfigurationFetch() throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
 
-		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock().putEC(anchorEC)
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.putEC(anchorEC)
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
+		// When
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
@@ -1330,26 +1512,43 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_withCaches_subordinateStatementFetch()
 			throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
 
 		TestCache<Pair<Issuer, Subject>, SubordinateStatement> ssCache = new TestCache<>();
 		ssCache.put(subordinateStatementCacheKey(ANCHOR_ID, LEAF_ID), anchorAboutLeaf, validInstantExp());
 
-		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock().putEC(anchorEC)
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.putEC(anchorEC)
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
+		// When
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				statementRetriever,
 				null, ssCache);
+
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
@@ -1359,21 +1558,37 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_withoutCaches_subordinateStatementFetch() throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
 
-		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock().putEC(anchorEC)
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.putEC(anchorEC)
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
+		// When
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
@@ -1384,33 +1599,52 @@ public class DefaultTrustChainRetrieverTest {
 	public void testRetrieve_withCaches_onSecondRetrieval()
 			throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
 
-		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock().putEC(anchorEC)
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.putEC(anchorEC)
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
 		TestCache<EntityID, EntityConfiguration> ecCache = new TestCache<>();
 		TestCache<Pair<Issuer, Subject>, SubordinateStatement> ssCache = new TestCache<>();
 
+		// When
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever, ecCache,
 				ssCache);
+
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 
+		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 
+		// Then
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
@@ -1419,44 +1653,74 @@ public class DefaultTrustChainRetrieverTest {
 	@Test
 	public void testRetrieve_withoutCaches_onSecondRetrieval() throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
 
-		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock().putEC(anchorEC)
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.putEC(anchorEC)
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 
+		// Then
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 
+		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
 
+		// Then
 		verify(statementRetriever, times(2)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(2)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(2)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 	}
 
 	@Test
-	public void testRetrieve_withCaches_entityConfigurationOnSecondRetrieval()
+	public void testRetrieve_withCaches_checkExpiredEntityConfiguration()
 			throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given - leaf EC cache entry expired; anchor EC cache entry still valid
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
 
 		TestCache<EntityID, EntityConfiguration> ecCache = new TestCache<>();
 		ecCache.put(LEAF_ID, leafEC, expiredInstantExp());
@@ -1464,7 +1728,8 @@ public class DefaultTrustChainRetrieverTest {
 
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				statementRetriever,
@@ -1473,48 +1738,38 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+
+		// Then - expired leaf ignored and refetched; valid anchor still from cache
+		// (no SS cache)
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, never()).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 	}
 
 	@Test
-	public void testRetrieve_withoutCaches_entityConfigurationOnSecondRetrieval() throws Exception {
-
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
-				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
-
-		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock().putEC(anchorEC)
-				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
-
-		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
-
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
-
-		verify(statementRetriever, times(2)).fetchEntityConfiguration(LEAF_ID);
-		verify(statementRetriever, times(2)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(2)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
-	}
-
-	@Test
-	public void testRetrieve_withCaches_subordinateStatementOnSecondRetrieval()
+	public void testRetrieve_withCaches_checkExpiredSubordinateStatement()
 			throws Exception {
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
+		// Given
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
 				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
 
 		TestCache<Pair<Issuer, Subject>, SubordinateStatement> ssCache = new TestCache<>();
 		ssCache.put(subordinateStatementCacheKey(ANCHOR_ID, LEAF_ID), anchorAboutLeaf, expiredInstantExp());
@@ -1522,7 +1777,8 @@ public class DefaultTrustChainRetrieverTest {
 		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
 				.putEC(anchorEC)
 				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				statementRetriever,
@@ -1531,35 +1787,12 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 
+		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+
+		// Then - expired SS ignored and refetched; ECs fetched (no EC cache)
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
-	}
-
-	@Test
-	public void testRetrieve_withoutCaches_subordinateStatementOnSecondRetrieval() throws Exception {
-
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID).fetchEndpoint().signingJWK(TA_JWK).jwks(TA_JWK_SET)
-				.build();
-		EntityConfiguration leafEC = mockEC(LEAF_ID).authorityHints(ANCHOR_ID).entityType(AI_AGENT_TYPE)
-				.signingJWK(LEAF_JWK).jwks(LEAF_JWK_SET).build();
-		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID).signedBy(TA_JWK)
-				.subjectJwks(LEAF_JWK_SET).build();
-
-		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock().putEC(anchorEC)
-				.putEC(leafEC)
-				.putSS(ANCHOR_ID, anchorAboutLeaf).create();
-
-		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
-
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
-
-		verify(statementRetriever, times(2)).fetchEntityConfiguration(LEAF_ID);
-		verify(statementRetriever, times(2)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(2)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 	}
 }

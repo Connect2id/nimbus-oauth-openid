@@ -406,7 +406,7 @@ public final class TrustChain {
 		}
 
 		MetadataPolicy metadataPolicy = resolveMetadataPolicy(entityType, operatorSchema);
-		EntityStatement immediateSuperiorSS = sss.get(0);
+		SubordinateStatement immediateSuperiorSS = sss.get(0);
 
 		JSONObject immediateSuperiorMetadata = immediateSuperiorSS.getClaimsSet().getMetadata(entityType);
 
