@@ -132,6 +132,7 @@ public final class TrustChain {
 		if (CollectionUtils.isEmpty(sss)) {
 			throw new IllegalArgumentException("There must be at least one subordinate statement");
 		}
+		CollectionUtils.ensureNonNullItems(sss);
 		this.sss = Collections.unmodifiableList(sss);
 
 		// the TA EC may be omitted in trust chain representations

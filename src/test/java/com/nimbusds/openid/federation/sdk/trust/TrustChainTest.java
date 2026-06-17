@@ -1950,4 +1950,21 @@ public class TrustChainTest {
 
 		assertEquals(exp, trustChain.resolveExpirationTime());
 	}
+
+
+	@Test
+	public void testRejectNullItemsInSubordinateStatementsList() {
+
+		EntityConfiguration leafEC = mockLeafEC();
+
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
+
+		try {
+			new TrustChain(leafEC, Arrays.asList(anchorStmtAboutLeaf, null));
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The collection must not contain null items", e.getMessage());
+		}
+
+	}
 }
