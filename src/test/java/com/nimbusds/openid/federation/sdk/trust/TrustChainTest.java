@@ -1932,4 +1932,22 @@ public class TrustChainTest {
 			assertNull(e.getMessage());
 		}
 	}
+
+
+	@Test
+	public void testPreventMutationOfResolvedExpDate() {
+
+		EntityConfiguration leafEC = mockLeafEC();
+
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
+
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
+
+		Date exp = trustChain.resolveExpirationTime();
+
+		trustChain.resolveExpirationTime().setTime(0);
+
+		assertEquals(exp, trustChain.resolveExpirationTime());
+	}
 }

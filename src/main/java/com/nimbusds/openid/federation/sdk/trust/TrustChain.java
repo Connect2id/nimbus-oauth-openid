@@ -493,7 +493,8 @@ public final class TrustChain {
 	public Date resolveExpirationTime() {
 		
 		if (exp != null) {
-			return exp;
+			// Date is mutable, return a copy
+			return new Date(exp.getTime());
 		}
 		
 		Iterator<EntityStatement> it = iteratorFromSubject();
@@ -512,7 +513,12 @@ public final class TrustChain {
 		}
 		
 		exp = nearestExp;
-		return exp;
+		// Date is mutable, return a copy
+		if (exp == null) {
+			// Should never happen
+			return new Date(0);
+		}
+		return new Date(exp.getTime());
 	}
 
 
