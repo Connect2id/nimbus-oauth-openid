@@ -324,9 +324,14 @@ public final class TrustChain {
 			return new MetadataPolicy();
 		}
 
+		// Check for unsupported operators marked as critical
 		Set<OperatorName> collectedCriticalOperators = getCriticalMetadataPolicyExtensions();
+		Set<OperatorName> supportedOperators = new HashSet<>(operatorSchema.processingOrder());
+		Set<OperatorName> unsupportedCriticalOperators = new HashSet<>(collectedCriticalOperators);
+		unsupportedCriticalOperators.removeAll(supportedOperators);
+
 		for (MetadataPolicy current: orderedSuperiorFirst) {
-			if (current.containsAny(collectedCriticalOperators)) {
+			if (current.containsAny(unsupportedCriticalOperators)) {
 				throw new PolicyViolationException("Metadata policy with unsupported metadata_policy_crit operator");
 			}
 		}

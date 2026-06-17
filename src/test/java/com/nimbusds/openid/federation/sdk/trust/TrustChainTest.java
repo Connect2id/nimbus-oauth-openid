@@ -34,6 +34,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
@@ -45,16 +46,18 @@ import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ConditionalCombination;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.AddOperator;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.DefaultOperator;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.OneOfOperator;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SubsetOfOperator;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSchema;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.GTEOperator;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
 import net.minidev.json.JSONObject;
 import org.junit.Test;
 
 import java.net.URI;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -460,7 +463,8 @@ public class TrustChainTest {
 
 	// Anchor -> OP
         @Test
-        public void testMinimal() throws Exception {
+        public void testMinimal()
+		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -508,7 +512,8 @@ public class TrustChainTest {
 	
 	// Anchor -> Intermediate -> OP
         @Test
-        public void testWithIntermediate() throws Exception {
+        public void testWithIntermediate()
+		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -564,7 +569,8 @@ public class TrustChainTest {
 	
 	// Anchor -> Intermediate -> OP
         @Test
-        public void testWithIntermediate_withConstraints() throws Exception {
+        public void testWithIntermediate_withConstraints()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -628,7 +634,8 @@ public class TrustChainTest {
 
 	// Anchor -> OP
         @Test
-        public void testMinimal_withAnchorEC() throws Exception {
+        public void testMinimal_withAnchorEC()
+		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -681,7 +688,8 @@ public class TrustChainTest {
 	
 	// Anchor -> Intermediate -> OP
         @Test
-        public void testWithIntermediate_withAnchorEC() throws Exception {
+        public void testWithIntermediate_withAnchorEC()
+		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -741,7 +749,8 @@ public class TrustChainTest {
 
 
         @Test
-        public void testMinimal_resolveExpirationTime() throws Exception {
+        public void testMinimal_resolveExpirationTime()
+		throws Exception {
 		
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -768,7 +777,8 @@ public class TrustChainTest {
 
 
         @Test
-        public void testWithIntermediate_resolveExpirationTime() throws Exception {
+        public void testWithIntermediate_resolveExpirationTime()
+		throws Exception {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -797,7 +807,7 @@ public class TrustChainTest {
 
 
         @Test(expected = NullPointerException.class)
-        public void testConstructor_nullLeaf() throws JOSEException {
+        public void testConstructor_nullLeaf() {
 		
 		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
@@ -809,7 +819,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testConstructor_nullSuperiors() throws JOSEException {
+        public void testConstructor_nullSuperiors() {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -823,7 +833,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testConstructor_emptySuperiors() throws JOSEException {
+        public void testConstructor_emptySuperiors() {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -837,7 +847,8 @@ public class TrustChainTest {
 
 
         @Test
-        public void testConstructor_brokenSubIssChain() throws Exception {
+        public void testConstructor_brokenSubIssChain()
+		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -863,7 +874,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testConstructor_illegalTrustAnchorConfig() throws Exception {
+        public void testConstructor_illegalTrustAnchorConfig() {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -881,7 +892,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testConstructor_withIntermediate_violatedMaxPathLength() throws Exception {
+        public void testConstructor_withIntermediate_violatedMaxPathLength() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -904,7 +915,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testConstructor_withIntermediate_violatedEntityTypeConstraint() throws Exception {
+        public void testConstructor_withIntermediate_violatedEntityTypeConstraint() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1057,7 +1068,8 @@ public class TrustChainTest {
 	
 	// Anchor -> OP
         @Test
-        public void testMinimal_signingJWKNotRegisteredWithAnchor() throws JOSEException, ParseException {
+        public void testMinimal_signingJWKNotRegisteredWithAnchor()
+		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1091,7 +1103,8 @@ public class TrustChainTest {
 
 
         @Test
-        public void testResolveMetadataPolicy_simple() throws JOSEException, BadJOSEException, PolicyViolationException {
+        public void testResolveMetadataPolicy_simple()
+		throws Exception {
 		
 		// Leaf OP self
 		EntityConfiguration leafEC = mockLeafEC();
@@ -1165,7 +1178,8 @@ public class TrustChainTest {
 
 
         @Test
-        public void testResolveMetadataPolicy_withIntermediate() throws JOSEException, BadJOSEException, PolicyViolationException, ParseException {
+        public void testResolveMetadataPolicy_withIntermediate()
+		throws Exception {
 		
 		// Leaf OP about self
 		EntityConfiguration leafEC = mockLeafEC();
@@ -1280,14 +1294,16 @@ public class TrustChainTest {
 
 
         @Test(expected = NullPointerException.class)
-        public void testParseJWTs_null() throws ParseException {
+        public void testParseJWTs_null()
+		throws ParseException {
 
 		TrustChain.parse(null);
 	}
 
 
         @Test(expected = NullPointerException.class)
-        public void testParseSerializedJWTs_null() throws ParseException {
+        public void testParseSerializedJWTs_null()
+		throws ParseException {
 
 		TrustChain.parseSerialized(null);
 	}
@@ -1296,7 +1312,7 @@ public class TrustChainTest {
         @Test
         public void testParseJWTs_empty() {
 		try {
-			TrustChain.parse(Collections.<SignedJWT>emptyList());
+			TrustChain.parse(Collections.emptyList());
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Illegal trust chain: There must be at least 2 statement JWTs", e.getMessage());
@@ -1305,7 +1321,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_entityConfigOnly() throws JOSEException {
+        public void testParseJWTs_entityConfigOnly() {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1331,7 +1347,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() throws JOSEException {
+        public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1352,7 +1368,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() throws JOSEException {
+        public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1374,7 +1390,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() throws JOSEException {
+        public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1397,7 +1413,8 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_ignoreNullsInList() throws JOSEException, ParseException, BadJOSEException {
+        public void testParseJWTs_ignoreNullsInList()
+		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1420,7 +1437,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testIsWithinValidityWindow() throws Exception {
+	public void testIsWithinValidityWindow() {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -1477,7 +1494,8 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testResolveMetadata() throws Exception {
+	public void testResolveMetadata()
+		throws Exception {
 
 		// Leaf entity configuration:
 		//  "metadata": {
@@ -1503,7 +1521,8 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testResolveMetadata_withImmediateSuperiorMetadata() throws Exception {
+	public void testResolveMetadata_withImmediateSuperiorMetadata()
+		throws Exception {
 
 		// Leaf entity configuration:
 		//  "metadata": {
@@ -1535,7 +1554,8 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testResolveMetadata_withImmediateSuperiorMetadata_overwritesECMetadata() throws Exception {
+	public void testResolveMetadata_withImmediateSuperiorMetadata_overwritesECMetadata()
+		throws Exception {
 
 		// Leaf entity configuration:
 		//  "metadata": {
@@ -1587,7 +1607,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testGetCriticalMetadataPolicyExtensions() throws JOSEException {
+	public void testGetCriticalMetadataPolicyExtensions() {
 
 		Set<OperatorName> critOperators = new HashSet<>(Collections.singletonList(new OperatorName("x_custom")));
 
@@ -1612,7 +1632,8 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testResolveMetadataPolicy_unsupportedCriticalOperator() throws JOSEException, PolicyViolationException {
+	public void testResolveMetadataPolicy_supportedOperatorMarkedAsCritical()
+		throws Exception {
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("ES256"));
@@ -1656,8 +1677,132 @@ public class TrustChainTest {
 
 		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
 
+		assertEquals(opMetadataPolicy.toJSONObject(), trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
+	}
+
+
+	@Test
+	public void testResolveMetadataPolicy_unsupportedOperatorMarkedAsCritical()
+		throws Exception {
+
+		DefaultOperator defaultOp = new DefaultOperator();
+		defaultOp.configure(Collections.singletonList("ES256"));
+		SubsetOfOperator subsetOf = new SubsetOfOperator();
+		subsetOf.configure(Arrays.asList("ES256", "ES384", "ES512"));
+		MetadataParameterPolicy idTokenJWSAlgSupportPolicy = new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, subsetOf));
+
+		GTEOperator gte = new GTEOperator();
+		gte.configure(Instant.now().minus(30, ChronoUnit.DAYS).getEpochSecond());
+		MetadataParameterPolicy iatPolicy = new MetadataParameterPolicy("iat", gte);
+
+		MetadataPolicy opMetadataPolicy = new MetadataPolicy(Arrays.asList(idTokenJWSAlgSupportPolicy, iatPolicy));
+
+		JSONObject metadataPolicyJSONObject = new JSONObject();
+		metadataPolicyJSONObject.put("openid_provider", opMetadataPolicy.toJSONObject());
+
+		//   "metadata_policy": {
+		//    "openid_provider": {
+		//      "id_token_signing_alg_values_supported": {
+		//        "default": [
+		//          "ES256"
+		//        ],
+		//        "subset_of": [
+		//          "ES256",
+		//          "ES384",
+		//          "ES512"
+		//        ]
+		//      },
+		//      "iat: {
+		//          "gte": 1781710
+		//      }
+		//    }
+		//  },
+		//  "metadata_policy_crit": [
+		//    "gte"
+		//  ],
+
+		EntityConfiguration leafEC = mockLeafEC();
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> {
+				claims.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
+				claims.setCriticalMetadataPolicyExtensions(new HashSet<>(Collections.singletonList(GTEOperator.NAME)));
+			})
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
 		try {
 			trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Unsupported critical policy operator: gte", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testResolveMetadataPolicy_unsupportedOperatorMarkedAsCritical_edgeCase_schemaParsesOperatorButDoesNotAdvertiseIt()
+		throws Exception {
+
+		final OperatorSchema schemaThatParsesGTEButDoesNotAdvertiseIt = new OperatorSchema() {
+			@Override
+			public List<OperatorName> processingOrder() {
+				return StandardOperators.INSTANCE.processingOrder();
+			}
+
+
+			@Override
+			public Operator createForName(final OperatorName name) {
+
+				if (GTEOperator.NAME.equals(name)) {
+					return new GTEOperator();
+				}
+
+				return StandardOperators.INSTANCE.createForName(name);
+			}
+
+
+			@Override
+			public Set<Pair<OperatorName, OperatorName>> unconditionalCombinations() {
+				return StandardOperators.INSTANCE.unconditionalCombinations();
+			}
+
+
+			@Override
+			public Set<ConditionalCombination> conditionalCombinations() {
+				return StandardOperators.INSTANCE.conditionalCombinations();
+			}
+		};
+
+		JSONObject iatPolicyJSONObject = new JSONObject();
+		iatPolicyJSONObject.put("gte", DateUtils.toSecondsSinceEpoch(new Date()) - 60);
+
+		JSONObject opPolicyJSONObject = new JSONObject();
+		opPolicyJSONObject.put("iat", iatPolicyJSONObject);
+
+		JSONObject metadataPolicyJSONObject = new JSONObject();
+		metadataPolicyJSONObject.put("openid_provider", opPolicyJSONObject);
+
+		EntityConfiguration leafEC = mockLeafEC();
+		SubordinateStatement anchorStmtAboutLeaf = mockSS()
+			.issuer(ANCHOR_ID)
+			.subject(OP_ID)
+			.signingJWK(ANCHOR_RSA_JWK)
+			.subjectJwks(OP_JWK_SET)
+			.customize(claims -> {
+                                claims.setClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, metadataPolicyJSONObject);
+                                claims.setCriticalMetadataPolicyExtensions(Collections.singleton(GTEOperator.NAME));
+                        })
+			.build();
+
+		TrustChain trustChain = new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+
+		try {
+			trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER, schemaThatParsesGTEButDoesNotAdvertiseIt);
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("Metadata policy with unsupported metadata_policy_crit operator", e.getMessage());
@@ -1666,7 +1811,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testConstructor_violatedNamingConstraints() throws Exception {
+	public void testConstructor_violatedNamingConstraints() {
 
 		NamingConstraints namingConstraints = new NamingConstraints(
 			Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(INTERMEDIATE_ID)),
@@ -1708,7 +1853,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testIteratorFromSubject_removeUnsupported() throws Exception {
+	public void testIteratorFromSubject_removeUnsupported() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 		SubordinateStatement anchorStmtAboutLeaf = mockSS()
@@ -1730,7 +1875,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testResolveExpirationTime_cached() throws Exception {
+	public void testResolveExpirationTime_cached() {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
