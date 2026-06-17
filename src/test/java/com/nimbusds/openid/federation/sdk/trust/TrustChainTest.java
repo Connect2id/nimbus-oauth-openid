@@ -1467,7 +1467,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_ignoreNullsInList()
+        public void testParseSerializedJWTs_ignoreNullsInList()
 		throws Exception {
 		
 		EntityConfiguration leafEC = mockLeafEC();
@@ -1486,6 +1486,30 @@ public class TrustChainTest {
 		
 		assertEquals(2, trustChain.length());
 		
+		trustChain.verifySignatures(ANCHOR_JWK_SET);
+	}
+
+
+        @Test
+        public void testParseJWTs_ignoreNullsInList()
+		throws Exception {
+
+		EntityConfiguration leafEC = mockLeafEC();
+
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
+
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
+
+		TrustChain trustChain = TrustChain.parse(Arrays.asList(
+			leafEC.getSignedJWT(),
+			null,
+			intStmtAboutLeaf.getSignedJWT(),
+			null,
+			anchorStmtAboutInt.getSignedJWT()
+		));
+
+		assertEquals(2, trustChain.length());
+
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
 	}
 
