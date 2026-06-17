@@ -847,25 +847,79 @@ public class TrustChainTest {
 
 
         @Test
-        public void testConstructor_brokenSubIssChain()
+        public void testConstructor_brokenSubIssChain_inSubjectEC()
 		throws Exception {
 		
-		EntityConfiguration leafEC = mockLeafEC();
+		// Replace sub + iss with another
+		EntityConfigurationClaimsSet leafECClaims = new EntityConfigurationClaimsSet(
+			new JWTClaimsSet.Builder(mockLeafEC().getClaimsSet().toJWTClaimsSet())
+				.issuer("https://invalid-leaf.example.com")
+				.subject("https://invalid-leaf.example.com")
+				.build());
+		EntityConfiguration leafEC = EntityConfiguration.sign(leafECClaims, OP_RSA_JWK);
 		
 		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
-		
-		// Replace sub with another
-		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(
-			new JWTClaimsSet.Builder(anchorClaimsAboutLeaf.toJWTClaimsSet())
-				.subject("https://invalid-subject.example.com")
-				.build());
-		
 		SubordinateStatement anchorStmtAboutLeaf = mockSS().claimsSet(anchorClaimsAboutLeaf).signingJWK(ANCHOR_RSA_JWK).build();
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		
 		try {
 			new TrustChain(leafEC, subordinateStatements);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("Broken subject - issuer chain", e.getMessage());
+		}
+	}
+
+
+        @Test
+        public void testConstructor_brokenSubIssChain_inSubordinateStatements()
+		throws Exception {
+
+		EntityConfiguration leafEC = mockLeafEC();
+
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
+
+		// Replace sub with another
+		anchorClaimsAboutLeaf = new SubordinateStatementClaimsSet(
+			new JWTClaimsSet.Builder(anchorClaimsAboutLeaf.toJWTClaimsSet())
+				.subject("https://invalid-subject.example.com")
+				.build());
+
+		SubordinateStatement anchorStmtAboutLeaf = mockSS().claimsSet(anchorClaimsAboutLeaf).signingJWK(ANCHOR_RSA_JWK).build();
+
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+
+		try {
+			new TrustChain(leafEC, subordinateStatements);
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("Broken subject - issuer chain", e.getMessage());
+		}
+	}
+
+
+        @Test
+        public void testConstructor_brokenSubIssChain_inTrustAnchorEC()
+		throws Exception {
+
+		EntityConfiguration leafEC = mockLeafEC();
+
+		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = mockAnchorAboutLeafClaims();
+		SubordinateStatement anchorStmtAboutLeaf = mockSS().claimsSet(anchorClaimsAboutLeaf).signingJWK(ANCHOR_RSA_JWK).build();
+
+		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+
+		// Replace sub + iss with another
+		EntityConfigurationClaimsSet anchorECClaims = new EntityConfigurationClaimsSet(
+			new JWTClaimsSet.Builder(mockAnchorEC().getClaimsSet().toJWTClaimsSet())
+				.issuer("https://invalid-ta.example.com")
+				.subject("https://invalid-ta.example.com")
+				.build());
+		EntityConfiguration anchorEC = EntityConfiguration.sign(anchorECClaims, ANCHOR_RSA_JWK);
+
+		try {
+			new TrustChain(leafEC, subordinateStatements, anchorEC);
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("Broken subject - issuer chain", e.getMessage());
