@@ -997,7 +997,7 @@ public class TrustChainTest {
 			trustChain.verifySignatures(ANCHOR_JWK_SET);
 			fail();
 		} catch (BadJOSEException e) {
-			assertEquals("Invalid entity statement from https://federation.example.com: JWT rejected: Invalid signature", e.getMessage());
+			assertEquals("Invalid subordinate statement from https://federation.example.com: JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
 

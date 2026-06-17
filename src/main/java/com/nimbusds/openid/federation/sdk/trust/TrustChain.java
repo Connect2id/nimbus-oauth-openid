@@ -579,7 +579,7 @@ public final class TrustChain {
 		
 		for (int i = 0; i < sss.size(); i++) {
 			
-			EntityStatement stmt = sss.get(i);
+			SubordinateStatement stmt = sss.get(i);
 			
 			JWKSet verificationJWKSet;
 			if (i+1 == sss.size()) {
@@ -596,7 +596,7 @@ public final class TrustChain {
 			try {
 				signingJWKThumbprint = stmt.verifySignature(verificationJWKSet);
 			} catch (BadJOSEException e) {
-				throw new BadJOSEException("Invalid entity statement from " + stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
+				throw new BadJOSEException("Invalid subordinate statement from " + stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
 			}
 		}
 		
