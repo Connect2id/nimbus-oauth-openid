@@ -306,6 +306,10 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 		if (! getMetadataParameterName().equals(other.getMetadataParameterName())) {
 			throw new PolicyViolationException("The metadata parameter name of the subordinate policy does not match: " + other.getMetadataParameterName());
 		}
+
+		if (getOperatorSchema() != other.getOperatorSchema()) {
+			throw new PolicyViolationException("The subordinate policy operator schema does not match");
+		}
 		
 		List<Operator> combined = new LinkedList<>();
 		
@@ -332,7 +336,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			}
 		}
 		
-		return new MetadataParameterPolicy(getMetadataParameterName(), combined);
+		return new MetadataParameterPolicy(getMetadataParameterName(), combined, getOperatorSchema());
 	}
 	
 	

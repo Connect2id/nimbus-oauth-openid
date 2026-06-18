@@ -25,16 +25,16 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolic
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSchema;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.AdditionalOperators;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.GTEOperator;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.LTEOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static org.junit.Assert.*;
 
@@ -835,6 +835,90 @@ public class MetadataParameterPolicyTest {
 			fail();
 		} catch (PolicyViolationException e) {
 			assertEquals("The metadata parameter name of the subordinate policy does not match: contacts", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testCombineSubordinate_preservesCustomOperatorSchema()
+		throws Exception {
+
+		JSONObject federationSpec = JSONObjectUtils.parse(
+			"{" +
+			"  \"lte\": 3600" +
+			"}");
+
+		JSONObject subordinateSpec = JSONObjectUtils.parse(
+			"{" +
+			"  \"lte\": 1800" +
+			"}");
+
+		Set<OperatorName> critical = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
+
+		MetadataParameterPolicy federationPolicy = MetadataParameterPolicy.parse(
+			"default_max_age",
+			federationSpec,
+			critical,
+			AdditionalOperators.INSTANCE);
+
+		MetadataParameterPolicy subordinatePolicy = MetadataParameterPolicy.parse(
+			"default_max_age",
+			subordinateSpec,
+			critical,
+			AdditionalOperators.INSTANCE);
+
+		MetadataParameterPolicy combined = federationPolicy.combineSubordinate(subordinatePolicy);
+
+		assertSame(AdditionalOperators.INSTANCE, federationPolicy.getOperatorSchema());
+		assertSame(AdditionalOperators.INSTANCE, subordinatePolicy.getOperatorSchema());
+		assertSame(AdditionalOperators.INSTANCE, combined.getOperatorSchema());
+
+		assertEquals(1800, combined.apply(1800));
+
+		try {
+			combined.apply(1801);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testCombineSubordinate_operatorSchemaMismatch()
+		throws Exception {
+
+		JSONObject additionalOperatorsSpec = JSONObjectUtils.parse(
+			"{" +
+			"  \"lte\": 3600" +
+			"}");
+
+		JSONObject standardOperatorsSpec = JSONObjectUtils.parse(
+			"{" +
+			"  \"default\": 1800" +
+			"}");
+
+		Set<OperatorName> critical = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
+
+		MetadataParameterPolicy federationPolicy = MetadataParameterPolicy.parse(
+			"default_max_age",
+			additionalOperatorsSpec,
+			critical,
+			AdditionalOperators.INSTANCE);
+
+		MetadataParameterPolicy subordinatePolicy = MetadataParameterPolicy.parse(
+			"default_max_age",
+			standardOperatorsSpec,
+			null);
+
+		assertSame(AdditionalOperators.INSTANCE, federationPolicy.getOperatorSchema());
+		assertSame(StandardOperators.INSTANCE, subordinatePolicy.getOperatorSchema());
+
+		try {
+			federationPolicy.combineSubordinate(subordinatePolicy);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("The subordinate policy operator schema does not match", e.getMessage());
 		}
 	}
 
