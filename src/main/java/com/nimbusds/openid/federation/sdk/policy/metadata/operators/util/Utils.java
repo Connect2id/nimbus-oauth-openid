@@ -44,24 +44,6 @@ public class Utils {
 			throw new IllegalStateException("The operator must be configured");
 		}
 	}
-
-
-	/**
-	 * Throws a {@link PolicyViolationException} if the metadata parameter
-	 * value is {@code null}.
-	 *
-	 * @param paramValue The metadata parameter value.
-	 *
-	 * @throws PolicyViolationException If the metadata parameter value is
-	 *                                  {@code null}.
-	 */
-	public static void ensureNonNullMetadataParameter(final Object paramValue)
-		throws PolicyViolationException {
-
-		if (paramValue == null) {
-			throw new PolicyViolationException("The metadata parameter value must not be null");
-		}
-	}
 	
 	
 	/**
