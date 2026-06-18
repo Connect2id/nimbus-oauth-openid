@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk 
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -28,17 +28,22 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSche
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.Assert;
+import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.Assert.*;
 
-public class MetadataParameterPolicyTest extends TestCase {
-	
-	
-	public void testConstructor_1() throws PolicyViolationException {
+
+public class MetadataParameterPolicyTest {
+
+
+        @Test
+        public void testConstructor_1() throws PolicyViolationException {
 		
 		String name = "scope";
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "eduperson", "phone"));
@@ -61,7 +66,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testConstructor_2() throws PolicyViolationException {
+        @Test
+        public void testConstructor_2() throws PolicyViolationException {
 
 		String name = "scope";
 		EssentialOperator essential = EssentialOperator.create(true);
@@ -84,9 +90,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		List<String> parameter = Arrays.asList("openid", "email");
 		assertEquals(Arrays.asList("openid", "email"), policy.apply(parameter));
 	}
-	
-	
-	public void testConstructor_nullOperators() throws PolicyViolationException {
+
+
+        @Test
+        public void testConstructor_nullOperators() throws PolicyViolationException {
 		
 		MetadataParameterPolicy policy = new MetadataParameterPolicy("scope", (List<Operator>)null);
 		assertEquals(StandardOperators.INSTANCE, policy.getOperatorSchema());
@@ -101,7 +108,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testConstructor_operatorFactoryArgument() throws PolicyViolationException {
+        @Test
+        public void testConstructor_operatorFactoryArgument() throws PolicyViolationException {
 
 		OperatorSchema overriddenFactory = new StandardOperators() {};
 
@@ -111,7 +119,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testConstructor_illegalCombination() {
+        @Test
+        public void testConstructor_illegalCombination() {
 
 		OneOfOperator oneOf = OneOfOperator.create(Arrays.asList("RS256", "ES256"));
 		SupersetOfOperator supersetOf = SupersetOfOperator.create(Collections.singletonList("openid"));
@@ -126,7 +135,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testEmulateEqualityCheck() throws ParseException, PolicyViolationException {
+        @Test
+        public void testEmulateEqualityCheck() throws ParseException, PolicyViolationException {
 
 		String json =
 			"{" +
@@ -154,7 +164,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testValueOperator() throws ParseException, PolicyViolationException {
+        @Test
+        public void testValueOperator() throws ParseException, PolicyViolationException {
 
 		String json =
 			"{" +
@@ -171,7 +182,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testValueOperator_combinations()
+        @Test
+        public void testValueOperator_combinations()
 		throws PolicyViolationException {
 
 		ValueOperator value = ValueOperator.create("PS256");
@@ -198,7 +210,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testDefaultOperator_stringConfig_combinations()
+        @Test
+        public void testDefaultOperator_stringConfig_combinations()
 		throws PolicyViolationException {
 
 		DefaultOperator defaultOp = DefaultOperator.create("RS256");
@@ -238,7 +251,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testDefaultOperator_stringArrayConfig_combinations()
+        @Test
+        public void testDefaultOperator_stringArrayConfig_combinations()
 		throws PolicyViolationException {
 
 		DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("RS256", "ES256"));
@@ -286,7 +300,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testSubsetOfOperator_combinations()
+        @Test
+        public void testSubsetOfOperator_combinations()
 		throws PolicyViolationException {
 
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("RS256", "ES256"));
@@ -350,7 +365,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testSupersetOfOperator_combinations()
+        @Test
+        public void testSupersetOfOperator_combinations()
 		throws PolicyViolationException {
 
 		SupersetOfOperator supersetOf = SupersetOfOperator.create(Arrays.asList("RS256", "ES256"));
@@ -426,7 +442,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testParse_illegalCombination() throws ParseException {
+        @Test
+        public void testParse_illegalCombination() throws ParseException {
 
 		String json =
 			"{" +
@@ -445,7 +462,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testEssentialOperator_voluntary_ignoreOpsWhenMetadataParameterIsMissing()
+        @Test
+        public void testEssentialOperator_voluntary_ignoreOpsWhenMetadataParameterIsMissing()
 		throws PolicyViolationException {
 
 		// explicit voluntary
@@ -477,7 +495,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testVoluntary_ignoreOpsWhenMetadataParameterIsMissing()
+        @Test
+        public void testVoluntary_ignoreOpsWhenMetadataParameterIsMissing()
 		throws PolicyViolationException {
 
 		// one_of
@@ -506,7 +525,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testCombination_default_essential() throws PolicyViolationException {
+        @Test
+        public void testCombination_default_essential() throws PolicyViolationException {
 
 		DefaultOperator defaultOp = DefaultOperator.create("a");
 
@@ -523,7 +543,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testPolicyViolationException_essential_subsetOfRemovingParameter() throws PolicyViolationException {
+        @Test
+        public void testPolicyViolationException_essential_subsetOfRemovingParameter() throws PolicyViolationException {
 
 		// essential
 		EssentialOperator essential = EssentialOperator.create(true);
@@ -546,7 +567,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	
 
 	// https://openid.bitbucket.io/connect/openid-federation-1_0.html#name-policy-combination-example
-	public void testCombinationExample_grantTypes() throws ParseException, PolicyViolationException {
+        @Test
+        public void testCombinationExample_grantTypes() throws ParseException, PolicyViolationException {
 		
 		String federationPolicyJSON =
 			"{" +
@@ -620,7 +642,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/connect/openid-federation-1_0.html#section-6.1.5
-	public void testCombinationExample_tokenEndpointAuthMethod()
+        @Test
+        public void testCombinationExample_tokenEndpointAuthMethod()
 		throws ParseException, PolicyViolationException {
 
 		String federationPolicyJSON =
@@ -683,9 +706,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		}
 		assertEquals(2, combined.getOperators().size());
 	}
-	
 
-	public void testCombinationExample_scope() throws ParseException, PolicyViolationException {
+
+        @Test
+        public void testCombinationExample_scope() throws ParseException, PolicyViolationException {
 		
 		MetadataParameterPolicy federationPolicy = MetadataParameterPolicy.parse(
 			"scopes",
@@ -725,9 +749,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		
 		assertEquals(3, combined.getOperators().size());
 	}
-	
-	
-	public void testCombinationExample_idTokenJWSAlg() throws ParseException, PolicyViolationException {
+
+
+        @Test
+        public void testCombinationExample_idTokenJWSAlg() throws ParseException, PolicyViolationException {
 		
 		MetadataParameterPolicy federationPolicy = MetadataParameterPolicy.parse(
 			"id_token_signed_response_alg",
@@ -762,9 +787,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		
 		assertEquals(2, combined.getOperators().size());
 	}
-	
 
-	public void testCombinationExample_contacts() throws ParseException, PolicyViolationException {
+
+        @Test
+        public void testCombinationExample_contacts() throws ParseException, PolicyViolationException {
 		
 		MetadataParameterPolicy federationPolicy = MetadataParameterPolicy.parse(
 			"contacts",
@@ -795,9 +821,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 		
 		assertEquals(1, combined.getOperators().size());
 	}
-	
-	
-	public void testCombineSubordinate_paramNamesMismatch() {
+
+
+        @Test
+        public void testCombineSubordinate_paramNamesMismatch() {
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("openid"));
@@ -810,9 +837,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 			assertEquals("The metadata parameter name of the subordinate policy does not match: contacts", e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_policySpecMustNotBeNull()
+
+
+        @Test
+        public void testParse_policySpecMustNotBeNull()
 		throws ParseException, PolicyViolationException {
 		
 		try {
@@ -822,9 +850,10 @@ public class MetadataParameterPolicyTest extends TestCase {
 			assertNotNull(e.getMessage());
 		}
 	}
-	
-	
-	public void testParse_ignoreUnsupportedOperator()
+
+
+        @Test
+        public void testParse_ignoreUnsupportedOperator()
 		throws ParseException, PolicyViolationException {
 		
 		JSONObject spec = new JSONObject();
@@ -837,7 +866,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testParse_criticalUnsupportedOperator()
+        @Test
+        public void testParse_criticalUnsupportedOperator()
 		throws ParseException {
 
 		JSONObject spec = new JSONObject();
@@ -852,7 +882,8 @@ public class MetadataParameterPolicyTest extends TestCase {
 	}
 
 
-	public void testEmulateSetEquals()
+        @Test
+        public void testEmulateSetEquals()
 		throws PolicyViolationException {
 
 		MetadataParameterPolicy grantTypesPolicy = new MetadataParameterPolicy(
@@ -863,15 +894,9 @@ public class MetadataParameterPolicyTest extends TestCase {
 			)
 		);
 
-		assertEquals(
-			Arrays.asList("authorization_code", "refresh_token"),
-			grantTypesPolicy.apply(Arrays.asList("authorization_code", "refresh_token"))
-		);
+		assertEquals(Arrays.asList("authorization_code", "refresh_token"), grantTypesPolicy.apply(Arrays.asList("authorization_code", "refresh_token")));
 
-		assertEquals(
-			Arrays.asList("authorization_code", "refresh_token"),
-			grantTypesPolicy.apply(Arrays.asList("authorization_code", "refresh_token", "implicit"))
-		);
+		assertEquals(Arrays.asList("authorization_code", "refresh_token"), grantTypesPolicy.apply(Arrays.asList("authorization_code", "refresh_token", "implicit")));
 
 		try {
 			grantTypesPolicy.apply(Collections.singletonList("authorization_code"));
