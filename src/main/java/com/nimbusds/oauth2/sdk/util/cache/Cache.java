@@ -22,28 +22,7 @@ import java.util.Date;
 
 
 /**
- * Simple key-value cache.
- *
- * <p>Intended for caching federation entity statements during trust chain
- * resolution and related retrieval. Typical type arguments are:
- *
- * <ul>
- *   <li>{@code Cache<EntityID, EntityConfiguration>} &mdash; entity
- *       configurations keyed by the entity identifier ({@code iss} /
- *       {@code sub} of the configuration). {@code get} returns an
- *       {@link com.nimbusds.openid.federation.sdk.entities.EntityConfiguration
- *       EntityConfiguration}. See
- *       {@link com.nimbusds.openid.federation.sdk.entities.EntityID
- *       EntityID}.
- *   <li>{@code Cache<Pair<Issuer, Subject>, SubordinateStatement>} &mdash;
- *       subordinate statements keyed by the issuing federation member
- *       ({@link com.nimbusds.oauth2.sdk.id.Issuer Issuer}) and the
- *       statement subject ({@link com.nimbusds.oauth2.sdk.id.Subject Subject}).
- *       {@code get} returns a
- *       {@link com.nimbusds.openid.federation.sdk.entities.SubordinateStatement
- *       SubordinateStatement}. See
- *       {@link com.nimbusds.oauth2.sdk.util.Pair Pair}.
- * </ul>
+ * Simple key-value cache with per-entry expiration.
  *
  * @param <K> The cache key type.
  * @param <V> The cache value type.
@@ -71,15 +50,6 @@ public interface Cache<K, V> {
 
 	/**
 	 * Puts a value into the cache.
-	 *
-	 * <p>For {@link com.nimbusds.openid.federation.sdk.entities.EntityConfiguration
-	 * EntityConfiguration} and
-	 * {@link com.nimbusds.openid.federation.sdk.entities.SubordinateStatement
-	 * SubordinateStatement} values, {@code instantExp} should be set to the
-	 * statement's {@code exp} claim (see
-	 * {@link com.nimbusds.openid.federation.sdk.entities.EntityStatementClaimsSet#getExpirationTime()
-	 * getExpirationTime()}), in the same way {@code iat} and {@code exp} bound
-	 * the validity of an entity statement.
 	 *
 	 * @param key        The key. Must not be {@code null}.
 	 * @param value      The value. Must not be {@code null}.
