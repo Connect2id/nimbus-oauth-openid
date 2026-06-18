@@ -98,7 +98,7 @@ public final class MetadataPolicy implements JSONAware {
 		Map<String, MetadataParameterPolicy> map = new LinkedHashMap<>();
 
 		for (MetadataParameterPolicy parameterPolicy: metadataParameterPolicies) {
-			if (map.get(parameterPolicy.getMetadataParameterName()) != null) {
+			if (map.containsKey(parameterPolicy.getMetadataParameterName())) {
 				throw new IllegalArgumentException("Found more than one policy for a metadata parameter");
 			}
 			map.put(parameterPolicy.getMetadataParameterName(), parameterPolicy);
@@ -306,7 +306,7 @@ public final class MetadataPolicy implements JSONAware {
 	
 	/**
 	 * Parses a metadata policy for a federation entity. To support
-	 * non-standard operators pass a custom {@link OperatorSchema policy
+	 * non-standard operators, pass a custom {@link OperatorSchema policy
 	 * operator schema}.
 	 *
 	 * @param policyObject   The metadata policy JSON object. Must not be
