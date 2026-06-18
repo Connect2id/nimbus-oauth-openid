@@ -132,7 +132,8 @@ public final class TrustChain {
 		if (CollectionUtils.isEmpty(sss)) {
 			throw new IllegalArgumentException("There must be at least one subordinate statement");
 		}
-		this.sss = sss;
+		CollectionUtils.ensureNonNullItems(sss);
+		this.sss = Collections.unmodifiableList(sss);
 
 		// the TA EC may be omitted in trust chain representations
 		this.trustAnchorEC = trustAnchorEC;
@@ -206,7 +207,7 @@ public final class TrustChain {
 			return true;
 		}
 		
-		// The last issuer in the chain is the trust anchor
+		// The last issuer in the SS chain is the trust anchor
 		SubordinateStatement lastSS = sss.get(sss.size() - 1);
 		return lastSS.getClaimsSet().getIssuer().equals(trustAnchorEC.getClaimsSet().getIssuer());
 	}
@@ -324,9 +325,14 @@ public final class TrustChain {
 			return new MetadataPolicy();
 		}
 
+		// Check for unsupported operators marked as critical
 		Set<OperatorName> collectedCriticalOperators = getCriticalMetadataPolicyExtensions();
+		Set<OperatorName> supportedOperators = new HashSet<>(operatorSchema.processingOrder());
+		Set<OperatorName> unsupportedCriticalOperators = new HashSet<>(collectedCriticalOperators);
+		unsupportedCriticalOperators.removeAll(supportedOperators);
+
 		for (MetadataPolicy current: orderedSuperiorFirst) {
-			if (current.containsAny(collectedCriticalOperators)) {
+			if (current.containsAny(unsupportedCriticalOperators)) {
 				throw new PolicyViolationException("Metadata policy with unsupported metadata_policy_crit operator");
 			}
 		}
@@ -488,7 +494,8 @@ public final class TrustChain {
 	public Date resolveExpirationTime() {
 		
 		if (exp != null) {
-			return exp;
+			// Date is mutable, return a copy
+			return new Date(exp.getTime());
 		}
 		
 		Iterator<EntityStatement> it = iteratorFromSubject();
@@ -507,7 +514,12 @@ public final class TrustChain {
 		}
 		
 		exp = nearestExp;
-		return exp;
+		// Date is mutable, return a copy
+		if (exp == null) {
+			// Should never happen
+			return new Date(0);
+		}
+		return new Date(exp.getTime());
 	}
 
 
@@ -567,7 +579,7 @@ public final class TrustChain {
 		
 		for (int i = 0; i < sss.size(); i++) {
 			
-			EntityStatement stmt = sss.get(i);
+			SubordinateStatement stmt = sss.get(i);
 			
 			JWKSet verificationJWKSet;
 			if (i+1 == sss.size()) {
@@ -584,7 +596,7 @@ public final class TrustChain {
 			try {
 				signingJWKThumbprint = stmt.verifySignature(verificationJWKSet);
 			} catch (BadJOSEException e) {
-				throw new BadJOSEException("Invalid entity statement from " + stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
+				throw new BadJOSEException("Invalid subordinate statement from " + stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
 			}
 		}
 		
