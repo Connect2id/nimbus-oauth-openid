@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -19,11 +19,13 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.util;
 
 
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import com.nimbusds.oauth2.sdk.util.ListUtils;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -59,11 +61,12 @@ public class Utils {
 	 */
 	public static <T extends Operator> T castForMerge(final Operator op, final Class<T> clazz)
 		throws PolicyViolationException {
-		try {
-			return (T) op;
-		} catch (ClassCastException e) {
+
+		if (! clazz.isInstance(Objects.requireNonNull(op))) {
 			throw new PolicyViolationException("The policy must be " + clazz.getName());
 		}
+
+		return clazz.cast(op);
 	}
 	
 	
@@ -82,9 +85,9 @@ public class Utils {
 			return null;
 		}
 		
-		for (Operator op: opList) {
+		for (Operator op: ListUtils.removeNullItems(opList)) {
 			if (clazz.isAssignableFrom(op.getClass())) {
-				return (T)op;
+				return clazz.cast(op);
 			}
 		}
 		
@@ -107,10 +110,10 @@ public class Utils {
 	public static <T extends Operator> T getOperatorByType(final Operator o1, final Operator o2, final Class<T> clazz)
 		throws PolicyViolationException {
 
-		if (clazz.isAssignableFrom(o1.getClass())) {
-			return (T) o1;
-		} else if (clazz.isAssignableFrom(o2.getClass())) {
-			return (T) o2;
+		if (clazz.isInstance(o1)) {
+			return clazz.cast(o1);
+		} else if (clazz.isInstance(o2)) {
+			return clazz.cast(o2);
 		} else {
 			throw new PolicyViolationException("Unexpected operators");
 		}
@@ -148,7 +151,7 @@ public class Utils {
 	 * @return {@code true} if the first collection is a subset of the
 	 *         second.
 	 */
-	public static boolean isSubset(final Collection c1, Collection c2) {
+	public static boolean isSubset(final Collection<?> c1, Collection<?> c2) {
 
 		return c2.containsAll(c1);
 	}
@@ -164,7 +167,7 @@ public class Utils {
 	 * @return {@code true} if the first collection is a superset of the
 	 *         second.
 	 */
-	public static boolean isSuperset(final Collection c1, final Collection c2) {
+	public static boolean isSuperset(final Collection<?> c1, final Collection<?> c2) {
 
 		return c1.containsAll(c2);
 	}
