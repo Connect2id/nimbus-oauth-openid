@@ -23,6 +23,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.oauth2.sdk.util.cache.Cache;
+import com.nimbusds.oauth2.sdk.util.store.Store;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
 
@@ -52,6 +53,12 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 * disabled.
 	 */
 	private final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache;
+
+	/**
+	 * Optional store of federation fetch endpoint URIs, keyed by issuing
+	 * authority entity ID. {@code null} if storing is disabled.
+	 */
+	private final Store<EntityID, URI> fetchEndpointStore;
 
 	/**
 	 * The configured trust anchors, empty if trust anchor entity configurations are
@@ -91,7 +98,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 * @param retriever The entity statement retriever. Must not be {@code null}.
 	 */
 	DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
-		this(retriever, null, null);
+		this(retriever, null, null, null);
 	}
 
 	/**
@@ -107,9 +114,30 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
 			final Cache<EntityID, EntityConfiguration> entityConfigurationCache,
 			final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache) {
+		this(retriever, entityConfigurationCache, subordinateStatementCache, null);
+	}
+
+	/**
+	 * Creates a new trust chain retriever.
+	 *
+	 * @param retriever                 The entity statement retriever. Must not be
+	 *                                  {@code null}.
+	 * @param entityConfigurationCache  Optional cache for entity configurations,
+	 *                                  {@code null} to disable caching.
+	 * @param subordinateStatementCache Optional cache for subordinate statements,
+	 *                                  {@code null} to disable caching.
+	 * @param fetchEndpointStore        Optional store of federation fetch endpoint
+	 *                                  URIs keyed by issuing authority entity ID,
+	 *                                  {@code null} to disable storing.
+	 */
+	DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
+			final Cache<EntityID, EntityConfiguration> entityConfigurationCache,
+			final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache,
+			final Store<EntityID, URI> fetchEndpointStore) {
 		this.retriever = Objects.requireNonNull(retriever);
 		this.entityConfigurationCache = entityConfigurationCache;
 		this.subordinateStatementCache = subordinateStatementCache;
+		this.fetchEndpointStore = fetchEndpointStore;
 	}
 
 	@Override
@@ -328,12 +356,49 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 
-			// Use a provided trust anchor entity configuration if available,
-			// otherwise fetch it
-			EntityConfiguration superiorEC = providedTrustAnchorECs.get(authority);
-			if (superiorEC == null) {
+			EntityConfiguration superiorEC = resolveKnownSuperiorEntityConfiguration(authority);
+
+			SubordinateStatement subordinateStatement = fetchSubordinateStatementFromStore(authority, subject);
+
+			if (subordinateStatement == null) {
+
 				try {
-					superiorEC = fetchEntityConfiguration(authority);
+					superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
+				} catch (ResolveException e) {
+					collectedExceptions.add(
+							new ResolveException("Couldn't fetch entity configuration from "
+									+ authority + ": " + e.getMessage(), e));
+					continue;
+				}
+
+				if (superiorEC.getClaimsSet().isExpired(now)) {
+					collectedExceptions.add(
+							new ResolveException("Entity configuration is expired: " + authority));
+					continue;
+				}
+
+				URI fetchEndpointURI;
+				try {
+					fetchEndpointURI = resolveFetchEndpointURI(authority, superiorEC);
+				} catch (ResolveException e) {
+					collectedExceptions.add(e);
+					continue;
+				}
+
+				try {
+					subordinateStatement = fetchSubordinateStatementAtEndpoint(authority, subject,
+							fetchEndpointURI);
+				} catch (ResolveException e) {
+					collectedExceptions
+							.add(new ResolveException("Couldn't fetch subordinate statement from "
+									+ fetchEndpointURI + ": " + e.getMessage(), e));
+					continue;
+				}
+
+			} else {
+
+				try {
+					superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
 				} catch (ResolveException e) {
 					collectedExceptions.add(
 							new ResolveException("Couldn't fetch entity configuration from "
@@ -368,40 +433,6 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				// prune this branch before fetching its subordinate statement
 				collectedExceptions.add(new ResolveException("Aborting chain at " + authority
 						+ ": its trust_anchor_hints don't include a configured trust anchor"));
-				continue;
-			}
-
-			JSONObject metadataJSONObject = superiorEC.getClaimsSet()
-					.getMetadata(EntityType.FEDERATION_ENTITY);
-			if (metadataJSONObject == null) {
-				collectedExceptions.add(
-						new ResolveException("No federation entity metadata for " + authority));
-				continue;
-			}
-
-			ReadOnlyFederationEntityMetadata authorityMetadata;
-			try {
-				authorityMetadata = FederationEntityMetadata.parse(metadataJSONObject);
-			} catch (ParseException e) {
-				collectedExceptions.add(new ResolveException("Invalid federation entity metadata for "
-						+ authority + ": " + e.getMessage(), e));
-				continue;
-			}
-
-			URI fetchEndpointURI = authorityMetadata.getFetchEndpointURI();
-			if (fetchEndpointURI == null) {
-				collectedExceptions.add(new ResolveException(
-						"No federation_fetch_endpoint in metadata for " + authority));
-				continue;
-			}
-
-			SubordinateStatement subordinateStatement;
-			try {
-				subordinateStatement = fetchSubordinateStatement(authority, subject, fetchEndpointURI);
-			} catch (ResolveException e) {
-				collectedExceptions
-						.add(new ResolveException("Couldn't fetch subordinate statement from "
-								+ fetchEndpointURI + ": " + e.getMessage(), e));
 				continue;
 			}
 
@@ -493,21 +524,94 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 		return entityConfiguration;
 	}
 
+	private EntityConfiguration getCachedEntityConfiguration(final EntityID target) {
+
+		if (entityConfigurationCache == null) {
+			return null;
+		}
+		return entityConfigurationCache.get(target);
+	}
+
 	/**
-	 * Fetches a subordinate statement, using the optional cache if configured.
-	 *
-	 * @param issuer        The issuing entity ID. Must not be {@code null}.
-	 * @param subject       The statement subject. Must not be {@code null}.
-	 * @param fetchEndpoint The federation fetch endpoint. Must not be {@code null}.
-	 *
-	 * @return The subordinate statement.
-	 *
-	 * @throws ResolveException If fetching failed.
+	 * Returns a provided or cached superior entity configuration, without
+	 * fetching.
 	 */
-	private SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
-			final EntityID subject,
-			final URI fetchEndpoint)
+	private EntityConfiguration resolveKnownSuperiorEntityConfiguration(final EntityID authority) {
+
+		EntityConfiguration superiorEC = providedTrustAnchorECs.get(authority);
+		if (superiorEC == null) {
+			superiorEC = getCachedEntityConfiguration(authority);
+		}
+		return superiorEC;
+	}
+
+	/**
+	 * Returns the superior entity configuration, fetching it if not already
+	 * known.
+	 */
+	private EntityConfiguration ensureSuperiorEntityConfiguration(final EntityID authority,
+			final EntityConfiguration knownSuperiorEC)
 			throws ResolveException {
+
+		if (knownSuperiorEC != null) {
+			return knownSuperiorEC;
+		}
+		return fetchEntityConfiguration(authority);
+	}
+
+	private URI getStoredFetchEndpoint(final EntityID authority) {
+
+		if (fetchEndpointStore == null) {
+			return null;
+		}
+		return fetchEndpointStore.get(authority);
+	}
+
+	private void storeFetchEndpoint(final EntityID authority, final URI fetchEndpoint) {
+
+		if (fetchEndpointStore != null && fetchEndpoint != null) {
+			fetchEndpointStore.put(authority, fetchEndpoint);
+		}
+	}
+
+	/**
+	 * Resolves the federation fetch endpoint URI from the superior entity
+	 * configuration metadata.
+	 *
+	 * @throws ResolveException If the fetch endpoint could not be resolved.
+	 */
+	private URI resolveFetchEndpointURI(final EntityID authority, final EntityConfiguration superiorEC)
+			throws ResolveException {
+
+		JSONObject metadataJSONObject = superiorEC.getClaimsSet()
+				.getMetadata(EntityType.FEDERATION_ENTITY);
+		if (metadataJSONObject == null) {
+			throw new ResolveException("No federation entity metadata for " + authority);
+		}
+
+		ReadOnlyFederationEntityMetadata authorityMetadata;
+		try {
+			authorityMetadata = FederationEntityMetadata.parse(metadataJSONObject);
+		} catch (ParseException e) {
+			throw new ResolveException("Invalid federation entity metadata for "
+					+ authority + ": " + e.getMessage(), e);
+		}
+
+		URI fetchEndpointURI = authorityMetadata.getFetchEndpointURI();
+		if (fetchEndpointURI == null) {
+			throw new ResolveException("No federation_fetch_endpoint in metadata for " + authority);
+		}
+
+		return fetchEndpointURI;
+	}
+
+	/**
+	 * Returns a cached subordinate statement or fetches one using a stored fetch
+	 * endpoint. Returns {@code null} if the subordinate statement cache missed and
+	 * no stored endpoint is available or the fetch from it failed.
+	 */
+	private SubordinateStatement fetchSubordinateStatementFromStore(final EntityID issuer,
+			final EntityID subject) {
 
 		Pair<Issuer, Subject> cacheKey = subordinateStatementCacheKey(issuer, subject);
 
@@ -518,7 +622,41 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			}
 		}
 
+		URI storedFetchEndpoint = getStoredFetchEndpoint(issuer);
+		if (storedFetchEndpoint == null) {
+			return null;
+		}
+
+		try {
+			return fetchSubordinateStatementAtEndpoint(issuer, subject, storedFetchEndpoint);
+		} catch (ResolveException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Fetches a subordinate statement from the specified federation fetch
+	 * endpoint and updates the optional fetch endpoint store and subordinate
+	 * statement cache.
+	 *
+	 * @param issuer        The issuing entity ID. Must not be {@code null}.
+	 * @param subject       The statement subject. Must not be {@code null}.
+	 * @param fetchEndpoint The federation fetch endpoint. Must not be {@code null}.
+	 *
+	 * @return The subordinate statement.
+	 *
+	 * @throws ResolveException If fetching failed.
+	 */
+	private SubordinateStatement fetchSubordinateStatementAtEndpoint(final EntityID issuer,
+			final EntityID subject,
+			final URI fetchEndpoint)
+			throws ResolveException {
+
+		Pair<Issuer, Subject> cacheKey = subordinateStatementCacheKey(issuer, subject);
+
 		SubordinateStatement subordinateStatement = retriever.fetchSubordinateStatement(fetchEndpoint, subject);
+
+		storeFetchEndpoint(issuer, fetchEndpoint);
 
 		if (subordinateStatementCache != null) {
 			subordinateStatementCache.put(
