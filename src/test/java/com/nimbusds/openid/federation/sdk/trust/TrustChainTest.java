@@ -234,6 +234,17 @@ public class TrustChainTest {
 	}
 
 
+	@Test
+	public void testEqualsAndHashCode() throws ParseException {
+
+		TrustChain chain1 = createSampleTrustChain();
+		TrustChain chain2 = TrustChain.parseSerialized(chain1.toSerializedJWTs());
+
+		assertEquals(chain1, chain2);
+		assertEquals(chain1.hashCode(), chain2.hashCode());
+	}
+
+
 	private static EntityConfiguration mockLeafEC() {
 
 		try {
