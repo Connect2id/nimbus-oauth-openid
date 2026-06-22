@@ -935,6 +935,56 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
+	public void testMergeSubordinate_preservesCustomOperatorSchema()
+		throws Exception {
+
+		String federationPolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 3600" +
+			"  }" +
+			"}";
+
+		String subordinatePolicyJSON =
+			"{" +
+			"  \"default_max_age\": {" +
+			"    \"lte\": 1800" +
+			"  }" +
+			"}";
+
+		Set<OperatorName> crit = new LinkedHashSet<>(Arrays.asList(GTEOperator.NAME, LTEOperator.NAME));
+
+		MetadataPolicy federationPolicy = MetadataPolicy.parse(
+			federationPolicyJSON,
+			crit,
+			AdditionalOperators.INSTANCE);
+
+		MetadataPolicy subordinatePolicy = MetadataPolicy.parse(
+			subordinatePolicyJSON,
+			crit,
+			AdditionalOperators.INSTANCE);
+
+		MetadataPolicy mergedPolicy = federationPolicy.mergeSubordinate(subordinatePolicy);
+
+		MetadataParameterPolicy mergedParameterPolicy =
+			mergedPolicy.getMetadataParameterPolicy("default_max_age");
+
+		assertEquals(AdditionalOperators.INSTANCE, mergedParameterPolicy.getOperatorSchema());
+
+		JSONObject metadata = new JSONObject();
+		metadata.put("default_max_age", 1800);
+		assertEquals(metadata, mergedPolicy.applyTo(metadata));
+
+		metadata.put("default_max_age", 1801);
+		try {
+			mergedPolicy.applyTo(metadata);
+			fail();
+		} catch (PolicyViolationException e) {
+			assertEquals("Invalid default_max_age: Failed lte check", e.getMessage());
+		}
+	}
+
+
 	public void testContainsAny_NPE() {
 
 		try {

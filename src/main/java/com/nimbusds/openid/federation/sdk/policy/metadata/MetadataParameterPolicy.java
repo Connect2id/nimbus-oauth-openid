@@ -20,6 +20,7 @@ package com.nimbusds.openid.federation.sdk.policy.metadata;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import com.nimbusds.oauth2.sdk.util.ListUtils;
 import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
@@ -28,7 +29,6 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.StandardOperators;
-import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
 
 import java.util.*;
@@ -45,7 +45,6 @@ import java.util.*;
  *     <li>OpenID Federation 1.0, section 6.1.
  * </ul>
  */
-@Immutable
 public final class MetadataParameterPolicy implements Map.Entry<String, List<Operator>> {
 	
 	
@@ -77,15 +76,14 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 	 *                              be {@code null}.
 	 * @param operator              The policy operator. Must not be
 	 *                              {@code null}.
+	 *
+	 * @throws PolicyViolationException Should not occur, declared to align
+	 *                                  with the other constructors.
 	 */
-	public MetadataParameterPolicy(final String metadataParameterName, final Operator operator) {
+	public MetadataParameterPolicy(final String metadataParameterName, final Operator operator)
+		throws PolicyViolationException {
 
-		ensureMetadataParameterName(metadataParameterName);
-		parameterName = metadataParameterName;
-
-		operators = Collections.singletonList(operator);
-
-		this.operatorSchema = StandardOperators.INSTANCE;
+		this(metadataParameterName, Collections.singletonList(Objects.requireNonNull(operator)));
 	}
 	
 	
@@ -133,7 +131,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 		parameterName = metadataParameterName;
 
 		if (operators != null) {
-			this.operators = Collections.unmodifiableList(operators);
+			this.operators = Collections.unmodifiableList(new ArrayList<>(ListUtils.removeNullItems(operators)));
 		} else {
 			this.operators = Collections.emptyList();
 		}
@@ -273,7 +271,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			}
 		}
 		
-		return map;
+		return Collections.unmodifiableMap(map);
 	}
 
 
@@ -306,6 +304,10 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 		if (! getMetadataParameterName().equals(other.getMetadataParameterName())) {
 			throw new PolicyViolationException("The metadata parameter name of the subordinate policy does not match: " + other.getMetadataParameterName());
 		}
+
+		if (! getOperatorSchema().equals(other.getOperatorSchema())) {
+			throw new PolicyViolationException("The subordinate policy operator schema does not match");
+		}
 		
 		List<Operator> combined = new LinkedList<>();
 		
@@ -332,7 +334,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			}
 		}
 		
-		return new MetadataParameterPolicy(getMetadataParameterName(), combined);
+		return new MetadataParameterPolicy(getMetadataParameterName(), combined, getOperatorSchema());
 	}
 	
 	
