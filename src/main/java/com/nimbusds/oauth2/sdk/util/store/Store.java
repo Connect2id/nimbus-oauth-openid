@@ -17,26 +17,23 @@
 
 package com.nimbusds.oauth2.sdk.util.store;
 
-
 /**
- * Simple key-value store without entry expiration.
+ * Simple key-value store.
  *
  * @param <K> The store key type.
  * @param <V> The store value type.
  */
 public interface Store<K, V> {
 
-
 	/**
-	 * Returns the stored value for the specified key, or {@code null} if no
-	 * entry exists.
+	 * Returns the stored value for the specified key, or {@code null} if no entry
+	 * exists.
 	 *
 	 * @param key The key. Must not be {@code null}.
 	 *
 	 * @return The stored value, or {@code null} if not found.
 	 */
 	V get(K key);
-
 
 	/**
 	 * Puts a value into the store.
