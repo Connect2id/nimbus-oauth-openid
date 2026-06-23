@@ -171,4 +171,39 @@ public class EntityStatementTest {
                                         e.getMessage());
                 }
         }
+
+        @Test
+        public void testEntityConfiguration_equalsAndHashCode_basedOnSerializedJWT() throws Exception {
+
+                EntityID entity = new EntityID("https://op.example.com");
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
+                                entity, IAT, EXP, JWK_SET.toPublicJWKSet());
+
+                EntityConfiguration ec1 = EntityConfiguration.sign(claimsSet, RSA_JWK);
+                EntityConfiguration ec2 = EntityConfiguration.parse(ec1.getSignedJWT().serialize());
+
+                assertEquals(ec1, ec2);
+                assertEquals(ec1.hashCode(), ec2.hashCode());
+                assertNotEquals(ec1, SubordinateStatement.sign(
+                                new SubordinateStatementClaimsSet(
+                                                new Issuer("https://ta.example.com"),
+                                                new Subject("https://rp.example.com"),
+                                                IAT, EXP, JWK_SET.toPublicJWKSet()),
+                                SUPERIOR_RSA_JWK));
+        }
+
+        @Test
+        public void testSubordinateStatement_equalsAndHashCode_basedOnSerializedJWT() throws Exception {
+
+                Issuer iss = new Issuer("https://int.example.com");
+                Subject sub = new Subject("https://rp.example.com");
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                                iss, sub, IAT, EXP, JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss1 = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+                SubordinateStatement ss2 = SubordinateStatement.parse(ss1.getSignedJWT().serialize());
+
+                assertEquals(ss1, ss2);
+                assertEquals(ss1.hashCode(), ss2.hashCode());
+        }
 }
