@@ -194,6 +194,12 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			}
 		}
 
+		final Date now = new Date();
+		if (!isWithinValidityWindow(targetEC, now)) {
+			collectedExceptions.add(ecNotWithinValidityWindowException(target));
+			return new TrustChainSet();
+		}
+
 		return retrieve(targetEC);
 	}
 
@@ -202,6 +208,13 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 		collectedExceptions.clear();
 		resetTrustAnchorECs();
+
+		final Date now = new Date();
+		EntityID subjectEntityID = entityConfiguration.getClaimsSet().getSubjectEntityID();
+		if (!isWithinValidityWindow(entityConfiguration, now)) {
+			collectedExceptions.add(ecNotWithinValidityWindowException(subjectEntityID));
+			return new TrustChainSet();
+		}
 
 		if (prunesByTrustAnchorHints(entityConfiguration)) {
 			// Soft config: the target's trust_anchor_hints don't include any
@@ -360,22 +373,21 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 			SubordinateStatement subordinateStatement = fetchSubordinateStatementFromStore(authority, subject);
 
+			try {
+				superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
+			} catch (ResolveException e) {
+				collectedExceptions.add(
+						new ResolveException("Couldn't fetch entity configuration from "
+								+ authority + ": " + e.getMessage(), e));
+				continue;
+			}
+
+			if (!isWithinValidityWindow(superiorEC, now)) {
+				collectedExceptions.add(ecNotWithinValidityWindowException(authority));
+				continue;
+			}
+
 			if (subordinateStatement == null) {
-
-				try {
-					superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
-				} catch (ResolveException e) {
-					collectedExceptions.add(
-							new ResolveException("Couldn't fetch entity configuration from "
-									+ authority + ": " + e.getMessage(), e));
-					continue;
-				}
-
-				if (superiorEC.getClaimsSet().isExpired(now)) {
-					collectedExceptions.add(
-							new ResolveException("Entity configuration is expired: " + authority));
-					continue;
-				}
 
 				URI fetchEndpointURI;
 				try {
@@ -394,23 +406,6 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 									+ fetchEndpointURI + ": " + e.getMessage(), e));
 					continue;
 				}
-
-			} else {
-
-				try {
-					superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
-				} catch (ResolveException e) {
-					collectedExceptions.add(
-							new ResolveException("Couldn't fetch entity configuration from "
-									+ authority + ": " + e.getMessage(), e));
-					continue;
-				}
-			}
-
-			if (superiorEC.getClaimsSet().isExpired(now)) {
-				collectedExceptions.add(
-						new ResolveException("Entity configuration is expired: " + authority));
-				continue;
 			}
 
 			List<EntityID> authorityHints = superiorEC.getClaimsSet().getAuthorityHints();
@@ -557,6 +552,18 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			return knownSuperiorEC;
 		}
 		return fetchEntityConfiguration(authority);
+	}
+
+	private static boolean isWithinValidityWindow(final EntityConfiguration entityConfiguration,
+			final Date now) {
+
+		return entityConfiguration.getClaimsSet().isWithinValidityWindow(now);
+	}
+
+	private static ResolveException ecNotWithinValidityWindowException(final EntityID entityID) {
+
+		return new ResolveException(
+				"Entity configuration is not within its validity window: " + entityID);
 	}
 
 	private URI getStoredFetchEndpoint(final EntityID authority) {
