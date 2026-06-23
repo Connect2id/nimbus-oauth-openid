@@ -43,6 +43,7 @@ import java.security.ProviderException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
+
 /**
  * Trust chain.
  *
@@ -635,6 +636,29 @@ public final class TrustChain {
 		return out;
 	}
 
+	@Override
+	public boolean equals(final Object obj) {
+
+		if (this == obj) {
+			return true;
+		}
+
+		if (obj == null || getClass() != obj.getClass()) {
+			return false;
+		}
+
+		TrustChain that = (TrustChain) obj;
+		return Objects.equals(subjectEC, that.subjectEC)
+			&& Objects.equals(sss, that.sss)
+			&& Objects.equals(trustAnchorEC, that.trustAnchorEC);
+	}
+
+	@Override
+	public int hashCode() {
+
+		return Objects.hash(subjectEC, sss, trustAnchorEC);
+	}
+
 	/**
 	 * Parses a trust chain from the specified JWT list.
 	 *
@@ -706,28 +730,5 @@ public final class TrustChain {
 		}
 
 		return parse(jwtList);
-	}
-
-	@Override
-	public boolean equals(final Object obj) {
-
-		if (this == obj) {
-			return true;
-		}
-
-		if (obj == null || getClass() != obj.getClass()) {
-			return false;
-		}
-
-		TrustChain that = (TrustChain) obj;
-		return Objects.equals(subjectEC, that.subjectEC)
-				&& Objects.equals(sss, that.sss)
-				&& Objects.equals(trustAnchorEC, that.trustAnchorEC);
-	}
-
-	@Override
-	public int hashCode() {
-
-		return Objects.hash(subjectEC, sss, trustAnchorEC);
 	}
 }

@@ -300,4 +300,92 @@ public class EntityConfigurationTest {
                 assertEquals(EXP, retrievedClaimsSet.getExpirationTime());
                 assertEquals(RP_JWK_SET.toPublicJWKSet().toJSONObject(), retrievedClaimsSet.getJWKSet().toJSONObject());
         }
+
+
+        @Test
+        public void testEquals_sameInstance() throws JOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
+
+                assertEquals(ec, ec);
+                assertEquals(ec.hashCode(), ec.hashCode());
+        }
+
+
+        @Test
+        public void testEquals_null() throws JOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
+
+                assertFalse(ec.equals(null));
+        }
+
+
+        @Test
+        public void testEquals_sameSerializedJWT() throws JOSEException, ParseException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
+                EntityConfiguration parsedEC = EntityConfiguration.parse(ec.getSignedJWT().serialize());
+
+                assertEquals(ec, parsedEC);
+                assertEquals(parsedEC, ec);
+                assertEquals(ec.hashCode(), parsedEC.hashCode());
+        }
+
+
+        @Test
+        public void testEquals_differentObjectType() throws JOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
+
+                assertFalse(ec.equals(ec.getSignedJWT().serialize()));
+        }
+
+
+        @Test
+        public void testEquals_differentSerializedJWT() throws JOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec1 = EntityConfiguration.sign(claimsSet, RSA_JWK);
+
+                EntityConfigurationClaimsSet otherClaimsSet = new EntityConfigurationClaimsSet(
+                        SUB,
+                        new Date(IAT.getTime() + 1000L),
+                        EXP,
+                        RP_JWK_SET.toPublicJWKSet());
+                otherClaimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec2 = EntityConfiguration.sign(otherClaimsSet, RSA_JWK);
+
+                assertFalse(ec1.equals(ec2));
+                assertFalse(ec2.equals(ec1));
+        }
+
+
+        @Test
+        public void testEquals_sameClaimsSignedTwice() throws JOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                EntityConfiguration ec1 = EntityConfiguration.sign(claimsSet, RSA_JWK);
+                EntityConfiguration ec2 = EntityConfiguration.sign(claimsSet, RSA_JWK);
+
+                assertEquals(ec1, ec2);
+                assertEquals(ec1.hashCode(), ec2.hashCode());
+        }
 }

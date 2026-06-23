@@ -248,8 +248,10 @@ public class TrustChainTest {
 	@Test
 	public void testNotEqualsAndHashCode() {
 
+		// Trust chain with 1 subordinate statement
 		TrustChain chain1 = createSampleTrustChain();
 
+		// Trust chain with 2 subordinate statements
 		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
 		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
 		TrustChain chain2 = new TrustChain(
@@ -286,8 +288,8 @@ public class TrustChainTest {
 
 
 	private static EntityConfiguration mockLeafEC(final Date iat,
-						    final Date exp,
-						    final boolean withOpenIDProviderMetadata) {
+						      final Date exp,
+						      final boolean withOpenIDProviderMetadata) {
 
 		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
 			OP_ID,
@@ -534,6 +536,10 @@ public class TrustChainTest {
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
+
+		// Parsed trust chain must equals original
+		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
+		assertEquals(trustChain.hashCode(), TrustChain.parseSerialized(serializedJWTs).hashCode());
 	}
 	
 	
@@ -591,6 +597,10 @@ public class TrustChainTest {
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
+
+		// Parsed trust chain must equals original
+		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
+		assertEquals(trustChain.hashCode(), TrustChain.parseSerialized(serializedJWTs).hashCode());
 	}
 	
 	
@@ -656,6 +666,10 @@ public class TrustChainTest {
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
+
+		// Parsed trust chain must equals original
+		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
+		assertEquals(trustChain.hashCode(), TrustChain.parseSerialized(serializedJWTs).hashCode());
 	}
 
 
@@ -710,6 +724,10 @@ public class TrustChainTest {
 		assertEquals(anchorEC.getClaimsSet(), trustChain.getTrustAnchorConfiguration().getClaimsSet());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
+
+		// Parsed trust chain must equals original
+		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
+		assertEquals(trustChain.hashCode(), TrustChain.parseSerialized(serializedJWTs).hashCode());
 	}
 	
 	
@@ -772,6 +790,10 @@ public class TrustChainTest {
 		assertEquals(anchorEC.getClaimsSet(), trustChain.getTrustAnchorConfiguration().getClaimsSet());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		trustChain.verifySignatures(ANCHOR_JWK_SET);
+
+		// Parsed trust chain must equals original
+		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
+		assertEquals(trustChain.hashCode(), TrustChain.parseSerialized(serializedJWTs).hashCode());
 	}
 
 

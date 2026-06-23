@@ -2716,10 +2716,11 @@ version 11.37.1 (2026-05-06)
 version 11.37.2 (2026-05-19)
     * Updates to JSON Smart 2.6.0.
 
-version 12.0 (2026-05-xx)
+version 12.0 (2026-06-xx)
     * Bumps compile source and target from Java 7 to Java 8.
     * Breaking change: Rewrites the OpenID Federation 1.0 implementation for
       versions 1.0 and 1.1 of the standard.
+    * Overrides equals and hashCode in EntityStatetement and TrustChain.
     * Adds static Identifier.parse(String) method that throws a ParseException
       if the string is null or blank.
     * Adds static Identifier.parseOptional(String) method that returns null if

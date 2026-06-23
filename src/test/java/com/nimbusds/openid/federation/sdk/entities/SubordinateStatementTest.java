@@ -280,4 +280,116 @@ public class SubordinateStatementTest {
                                         e.getMessage());
                 }
         }
+
+
+        @Test
+        public void testEquals_sameInstance() throws JOSEException {
+
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                        ISS,
+                        SUB,
+                        IAT,
+                        EXP,
+                        JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+
+                assertEquals(ss, ss);
+                assertEquals(ss.hashCode(), ss.hashCode());
+        }
+
+
+        @Test
+        public void testEquals_null() throws JOSEException {
+
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                        ISS,
+                        SUB,
+                        IAT,
+                        EXP,
+                        JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+
+                assertFalse(ss.equals(null));
+        }
+
+
+        @Test
+        public void testEquals_sameSerializedJWT() throws JOSEException, ParseException {
+
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                        ISS,
+                        SUB,
+                        IAT,
+                        EXP,
+                        JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+                SubordinateStatement parsedSS = SubordinateStatement.parse(ss.getSignedJWT().serialize());
+
+                assertEquals(ss, parsedSS);
+                assertEquals(parsedSS, ss);
+                assertEquals(ss.hashCode(), parsedSS.hashCode());
+        }
+
+
+        @Test
+        public void testEquals_differentObjectType() throws JOSEException {
+
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                        ISS,
+                        SUB,
+                        IAT,
+                        EXP,
+                        JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+
+                assertFalse(ss.equals(ss.getSignedJWT().serialize()));
+        }
+
+
+        @Test
+        public void testEquals_differentSerializedJWT() throws JOSEException {
+
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                        ISS,
+                        SUB,
+                        IAT,
+                        EXP,
+                        JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss1 = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+
+                SubordinateStatementClaimsSet otherClaimsSet = new SubordinateStatementClaimsSet(
+                        ISS,
+                        SUB,
+                        new Date(IAT.getTime() + 1000L),
+                        EXP,
+                        JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss2 = SubordinateStatement.sign(otherClaimsSet, SUPERIOR_RSA_JWK);
+
+                assertFalse(ss1.equals(ss2));
+                assertFalse(ss2.equals(ss1));
+        }
+
+
+        @Test
+        public void testEquals_sameClaimsSignedTwice() throws JOSEException {
+
+                SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
+                        ISS,
+                        SUB,
+                        IAT,
+                        EXP,
+                        JWK_SET.toPublicJWKSet());
+
+                SubordinateStatement ss1 = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+                SubordinateStatement ss2 = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
+
+                assertEquals(ss1, ss2);
+                assertEquals(ss1.hashCode(), ss2.hashCode());
+        }
 }
