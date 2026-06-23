@@ -245,6 +245,22 @@ public class TrustChainTest {
 	}
 
 
+	@Test
+	public void testNotEqualsAndHashCode() {
+
+		TrustChain chain1 = createSampleTrustChain();
+
+		SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
+		SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
+		TrustChain chain2 = new TrustChain(
+			chain1.getSubjectEntityConfiguration(),
+			Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
+
+		assertNotEquals(chain1, chain2);
+		assertNotEquals(chain1.hashCode(), chain2.hashCode());
+	}
+
+
 	private static EntityConfiguration mockLeafEC() {
 
 		try {
