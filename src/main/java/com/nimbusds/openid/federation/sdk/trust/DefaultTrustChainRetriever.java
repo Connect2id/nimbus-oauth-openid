@@ -194,12 +194,6 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			}
 		}
 
-		final Date now = new Date();
-		if (!isWithinValidityWindow(targetEC, now)) {
-			collectedExceptions.add(ecNotWithinValidityWindowException(target));
-			return new TrustChainSet();
-		}
-
 		return retrieve(targetEC);
 	}
 
@@ -371,8 +365,6 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 			EntityConfiguration superiorEC = resolveKnownSuperiorEntityConfiguration(authority);
 
-			SubordinateStatement subordinateStatement = fetchSubordinateStatementFromStore(authority, subject);
-
 			try {
 				superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
 			} catch (ResolveException e) {
@@ -385,27 +377,6 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			if (!isWithinValidityWindow(superiorEC, now)) {
 				collectedExceptions.add(ecNotWithinValidityWindowException(authority));
 				continue;
-			}
-
-			if (subordinateStatement == null) {
-
-				URI fetchEndpointURI;
-				try {
-					fetchEndpointURI = resolveFetchEndpointURI(authority, superiorEC);
-				} catch (ResolveException e) {
-					collectedExceptions.add(e);
-					continue;
-				}
-
-				try {
-					subordinateStatement = fetchSubordinateStatementAtEndpoint(authority, subject,
-							fetchEndpointURI);
-				} catch (ResolveException e) {
-					collectedExceptions
-							.add(new ResolveException("Couldn't fetch subordinate statement from "
-									+ fetchEndpointURI + ": " + e.getMessage(), e));
-					continue;
-				}
 			}
 
 			List<EntityID> authorityHints = superiorEC.getClaimsSet().getAuthorityHints();
@@ -429,6 +400,29 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 				collectedExceptions.add(new ResolveException("Aborting chain at " + authority
 						+ ": its trust_anchor_hints don't include a configured trust anchor"));
 				continue;
+			}
+
+			SubordinateStatement subordinateStatement = fetchSubordinateStatementFromStore(authority, subject);
+
+			if (subordinateStatement == null) {
+
+				URI fetchEndpointURI;
+				try {
+					fetchEndpointURI = resolveFetchEndpointURI(authority, superiorEC);
+				} catch (ResolveException e) {
+					collectedExceptions.add(e);
+					continue;
+				}
+
+				try {
+					subordinateStatement = fetchSubordinateStatementAtEndpoint(authority, subject,
+							fetchEndpointURI);
+				} catch (ResolveException e) {
+					collectedExceptions
+							.add(new ResolveException("Couldn't fetch subordinate statement from "
+									+ fetchEndpointURI + ": " + e.getMessage(), e));
+					continue;
+				}
 			}
 
 			if (!subordinateStatement.getClaimsSet().isWithinValidityWindow(now)) {
