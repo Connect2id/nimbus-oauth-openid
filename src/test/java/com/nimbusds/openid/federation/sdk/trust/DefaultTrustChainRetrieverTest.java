@@ -27,6 +27,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.oauth2.sdk.util.cache.Cache;
+import com.nimbusds.oauth2.sdk.util.store.Store;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
 import org.junit.Test;
@@ -43,6 +44,7 @@ import static org.junit.Assert.*;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -363,6 +365,21 @@ public class DefaultTrustChainRetrieverTest {
 		@Override
 		public void put(final K key, final V value, final Date instantExp) {
 			entries.put(key, new Entry<>(value, instantExp));
+		}
+	}
+
+	private static final class TestStore<K, V> implements Store<K, V> {
+
+		private final Map<K, V> entries = new HashMap<>();
+
+		@Override
+		public V get(final K key) {
+			return entries.get(key);
+		}
+
+		@Override
+		public void put(final K key, final V value) {
+			entries.put(key, value);
 		}
 	}
 
@@ -1794,5 +1811,119 @@ public class DefaultTrustChainRetrieverTest {
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+	}
+
+	@Test
+	public void testRetrieve_withFetchEndpointStore_refresh_skipsEntityConfigurationFetch()
+			throws Exception {
+
+		// Given - first retrieval records fetch endpoint; second uses store to refresh SS
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
+				.build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		TestCache<EntityID, EntityConfiguration> ecCache = new TestCache<>();
+		ecCache.put(LEAF_ID, leafEC, validInstantExp());
+		ecCache.put(ANCHOR_ID, anchorEC, validInstantExp());
+
+		TestCache<Pair<Issuer, Subject>, SubordinateStatement> ssCache = new TestCache<>();
+		TestStore<EntityID, URI> fetchEndpointStore = new TestStore<>();
+
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.putEC(anchorEC)
+				.putEC(leafEC)
+				.putSS(ANCHOR_ID, anchorAboutLeaf)
+				.create();
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
+				statementRetriever,
+				ecCache,
+				ssCache,
+				fetchEndpointStore);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
+				TrustChainResolveSettings.DEFAULT);
+
+		// When - first retrieval (via federation_fetch_endpoint; records endpoint in store)
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+
+		ssCache.put(subordinateStatementCacheKey(ANCHOR_ID, LEAF_ID), anchorAboutLeaf, expiredInstantExp());
+
+		// When - second retrieval (expired SS cache; refresh via stored fetch endpoint)
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+
+		// Then - second retrieval skipped anchor EC network fetch
+		verify(statementRetriever, never()).fetchEntityConfiguration(LEAF_ID);
+		verify(statementRetriever, never()).fetchEntityConfiguration(ANCHOR_ID);
+		verify(statementRetriever, times(2)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		assertEquals(fetchEndpointURI(ANCHOR_ID), fetchEndpointStore.get(ANCHOR_ID));
+	}
+
+	@Test
+	public void testRetrieve_withFetchEndpointStore_staleEndpoint_fallsBackToEntityConfiguration()
+			throws Exception {
+
+		// Given - stored fetch endpoint returns 404; fall back to authority EC
+		URI staleFetchEndpoint = URI.create(ANCHOR_ID.getValue() + "/stale");
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
+				.build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+				.signedBy(TA_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		TestStore<EntityID, URI> fetchEndpointStore = new TestStore<>();
+		fetchEndpointStore.put(ANCHOR_ID, staleFetchEndpoint);
+
+		EntityStatementRetriever statementRetriever = mock(EntityStatementRetriever.class);
+		doReturn(leafEC).when(statementRetriever).fetchEntityConfiguration(LEAF_ID);
+		doReturn(anchorEC).when(statementRetriever).fetchEntityConfiguration(ANCHOR_ID);
+		doThrow(new ResolveException("Not found"))
+				.when(statementRetriever)
+				.fetchSubordinateStatement(staleFetchEndpoint, LEAF_ID);
+		doReturn(anchorAboutLeaf).when(statementRetriever)
+				.fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
+				statementRetriever,
+				null,
+				null,
+				fetchEndpointStore);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
+				TrustChainResolveSettings.DEFAULT);
+
+		// When
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+
+		// Then
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(staleFetchEndpoint, LEAF_ID);
+		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		assertEquals(fetchEndpointURI(ANCHOR_ID), fetchEndpointStore.get(ANCHOR_ID));
 	}
 }
