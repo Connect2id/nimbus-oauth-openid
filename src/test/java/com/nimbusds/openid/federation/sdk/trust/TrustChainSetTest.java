@@ -33,14 +33,24 @@ import java.util.Collections;
 import java.util.List;
 
 import static com.nimbusds.openid.federation.sdk.trust.TrustChainTest.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 
 public class TrustChainSetTest {
 
 
-        @Test
+	@Test
+	public void testEmpty() {
+
+		TrustChainSet set = new TrustChainSet();
+
+		assertNull(set.getShortest());
+
+		assertTrue(set.filter(new Constraints()).isEmpty());
+	}
+
+
+	@Test
         public void testWithTwoTrustChains() throws JOSEException {
 		
 		// trust chain with leaf and anchor
@@ -84,7 +94,7 @@ public class TrustChainSetTest {
 		// max_path_length=1 (one intermediate)
 		assertEquals(set, set.filter(new Constraints(1)));
 
-		// max_path_length=2 (two intermediate2)
+		// max_path_length=2 (two intermediates)
 		assertEquals(set, set.filter(new Constraints(2)));
 
 		// naming_constraints
