@@ -130,4 +130,42 @@ public class TrustChainSetTest {
 			)
 		).isEmpty());
 	}
+
+
+	@Test
+        public void testOneLongTrustChain() throws JOSEException {
+
+		// trust chain with leaf, intermediate and anchor
+		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+
+		SubordinateStatementClaimsSet intermediateClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+		SubordinateStatement intermediateStmtAboutLeaf = SubordinateStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+
+		SubordinateStatementClaimsSet anchorClaimsAboutIntermediate = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+		SubordinateStatement anchorStmtAboutIntermediate = SubordinateStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
+
+		List<SubordinateStatement> subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
+		TrustChain chain = new TrustChain(leafEC, subordinateStatements);
+		assertEquals(2, chain.length());
+
+		TrustChainSet set = new TrustChainSet();
+		set.add(chain);
+
+		assertEquals(1, set.size());
+
+		// get the shortest trust chain
+		assertEquals(chain, set.getShortest());
+
+		// default (no) constraints
+		assertEquals(set, set.filter(new Constraints()));
+
+		// max_path_length=0 (zero intermediates)
+		assertTrue(set.filter(new Constraints(0)).isEmpty());
+
+		// max_path_length=1 (one intermediate)
+		assertEquals(set, set.filter(new Constraints(1)));
+
+		// max_path_length=2 (two intermediates)
+		assertEquals(set, set.filter(new Constraints(2)));
+	}
 }
