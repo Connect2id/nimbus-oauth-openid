@@ -22,27 +22,28 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
-import junit.framework.TestCase;
+import com.nimbusds.openid.federation.sdk.policy.constraints.*;
+import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static com.nimbusds.openid.federation.sdk.trust.TrustChainTest.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 
-public class TrustChainSetTest extends TestCase {
-	
-	
-	public void testWithTwo() throws JOSEException {
+public class TrustChainSetTest {
+
+
+        @Test
+        public void testWithTwoTrustChains() throws JOSEException {
 		
-		// chain with leaf and anchor
+		// trust chain with leaf and anchor
 		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
 		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
@@ -50,8 +51,9 @@ public class TrustChainSetTest extends TestCase {
 		
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain minimalChain = new TrustChain(leafEC, subordinateStatements);
+		assertEquals(1, minimalChain.length());
 		
-		// chain with leaf, intermediate and anchor
+		// trust chain with leaf, intermediate and anchor
 		leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		
 		SubordinateStatementClaimsSet intermediateClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
@@ -62,28 +64,59 @@ public class TrustChainSetTest extends TestCase {
 		
 		subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
 		TrustChain longerChain = new TrustChain(leafEC, subordinateStatements);
+		assertEquals(2, longerChain.length());
 		
 		TrustChainSet set = new TrustChainSet();
 		set.add(minimalChain);
 		set.add(longerChain);
 		
 		assertEquals(2, set.size());
-		
+
+		// get the shortest trust chain
 		assertEquals(minimalChain, set.getShortest());
-		
+
+		// default (no) constraints
 		assertEquals(set, set.filter(new Constraints()));
-		
-		assertEquals(set, set.filter(new Constraints(1)));
+
+		// max_path_length=0 (zero intermediates)
 		assertEquals(Collections.singleton(minimalChain), set.filter(new Constraints(0)));
-		
+
+		// max_path_length=1 (one intermediate)
+		assertEquals(set, set.filter(new Constraints(1)));
+
+		// max_path_length=2 (two intermediate2)
+		assertEquals(set, set.filter(new Constraints(2)));
+
+		// naming_constraints
 		assertTrue(set.filter(
 			new Constraints(
 				-1,
 				new NamingConstraints(
 					null,
-					Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(ANCHOR_ID))
+					Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(OP_ID))
+				),
+				null
+			)
+		).isEmpty());
+
+		// allowed_entity_types
+		assertEquals(
+			set,
+			set.filter(
+				new Constraints(
+					-1,
+					NamingConstraints.NONE,
+					new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_PROVIDER))
 				)
-				, null
+			)
+		);
+
+		// allowed_entity_types
+		assertTrue(set.filter(
+			new Constraints(
+				-1,
+				NamingConstraints.NONE,
+				new AllowedEntityTypes(Collections.singleton(EntityType.OAUTH_RESOURCE))
 			)
 		).isEmpty());
 	}
