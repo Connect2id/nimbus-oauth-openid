@@ -49,6 +49,7 @@ import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
 import static org.mockito.Matchers.isNull;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -89,6 +90,7 @@ public class TrustChainResolver_basicTest {
 	}
 
 	private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
+	private static final EntityID OTHER_ANCHOR_ID = new EntityID("https://federation2.com");
 	private static final EntityID LEAF_ID = new EntityID("https://c2id.com");
 
 	private static final EntityType LEAF_ENTITY_TYPE = EntityType.OPENID_PROVIDER;
@@ -111,9 +113,9 @@ public class TrustChainResolver_basicTest {
 
 		private boolean withFetchEndpoint;
 
-		private RSAKey signingJWK = LEAF_JWK;
+		private RSAKey signingJWK;
 
-		private JWKSet jwks = LEAF_JWK_SET;
+		private JWKSet jwks;
 
 		private EntityConfigurationBuilder(final EntityID entityID) {
 
@@ -146,6 +148,10 @@ public class TrustChainResolver_basicTest {
 
 		EntityConfiguration build() {
 
+			if (signingJWK == null || jwks == null) {
+				throw new IllegalStateException("signingJWK and jwks must be set");
+			}
+
 			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
 			EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
 					entityID,
@@ -177,9 +183,9 @@ public class TrustChainResolver_basicTest {
 
 		private final EntityID subject;
 
-		private RSAKey signingJWK = LEAF_JWK;
+		private RSAKey signingJWK;
 
-		private JWKSet subjectJwks = LEAF_JWK_SET;
+		private JWKSet subjectJwks;
 
 		private Date iat;
 
@@ -211,6 +217,10 @@ public class TrustChainResolver_basicTest {
 		}
 
 		SubordinateStatement build() {
+
+			if (signingJWK == null || subjectJwks == null) {
+				throw new IllegalStateException("signedBy and subjectJwks must be set");
+			}
 
 			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
 			Date statementIat = iat != null ? iat : DateUtils.fromSecondsSinceEpoch(nowTS);
@@ -247,6 +257,18 @@ public class TrustChainResolver_basicTest {
 
 			try {
 				doReturn(chains).when(retriever).retrieve(target, targetEntityType);
+			} catch (UnsupportedEntityTypeException e) {
+				throw new RuntimeException(e);
+			}
+			return this;
+		}
+
+		TrustChainRetrieverMock retrieveThrows(final EntityID target,
+				final EntityType targetEntityType,
+				final UnsupportedEntityTypeException exception) {
+
+			try {
+				doThrow(exception).when(retriever).retrieve(target, targetEntityType);
 			} catch (UnsupportedEntityTypeException e) {
 				throw new RuntimeException(e);
 			}
@@ -394,6 +416,30 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
+	public void testResolve_unsupportedEntityType()
+			throws Exception {
+
+		// Given
+		UnsupportedEntityTypeException unsupportedEntityType = new UnsupportedEntityTypeException(
+				"Entity " + LEAF_ID + " is not " + LEAF_ENTITY_TYPE.getValue());
+		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+				.retrieveThrows(LEAF_ID, LEAF_ENTITY_TYPE, unsupportedEntityType)
+				.create();
+
+		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
+
+		// When / Then
+		try {
+			resolverUnderTest.resolveTrustChains(LEAF_ID, LEAF_ENTITY_TYPE);
+			fail();
+		} catch (UnsupportedEntityTypeException e) {
+			assertEquals(unsupportedEntityType.getMessage(), e.getMessage());
+		}
+
+		verify(chainRetriever).retrieve(LEAF_ID, LEAF_ENTITY_TYPE);
+	}
+
+	@Test
 	public void testResolve_targetIsTrustAnchor()
 			throws Exception {
 
@@ -511,7 +557,8 @@ public class TrustChainResolver_basicTest {
 				.build();
 
 		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
-				.retrieveReturns(LEAF_ID, null, singleChainSet(leafEC, expiredAnchorAboutLeaf, anchorEC))
+				.retrieveReturns(LEAF_ID, null,
+						singleChainSet(leafEC, expiredAnchorAboutLeaf, anchorEC))
 				.create();
 
 		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
@@ -532,16 +579,30 @@ public class TrustChainResolver_basicTest {
 	public void testResolve_noTrustAnchorJWK()
 			throws Exception {
 
-		// Given
-		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
+		// Given — resolver configured with ANCHOR_ID only; chain ends at OTHER_ANCHOR_ID
+		EntityConfiguration otherAnchorEC = mockEC(OTHER_ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(WRONG_ANCHOR_JWK)
+				.jwks(WRONG_ANCHOR_JWK_SET)
+				.build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(OTHER_ANCHOR_ID)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement otherAnchorAboutLeaf = mockSS(OTHER_ANCHOR_ID, LEAF_ID)
+				.signedBy(WRONG_ANCHOR_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
 		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
-				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+				.retrieveReturns(LEAF_ID, null,
+						singleChainSet(leafEC, otherAnchorAboutLeaf, otherAnchorEC))
 				.create();
 
-		TrustChainResolver resolverUnderTest = new TrustChainResolver(
-				Collections.singletonMap(ANCHOR_ID, (JWKSet) null),
-				TrustChainResolveSettings.DEFAULT,
-				chainRetriever);
+		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
 
 		// When / Then
 		try {
@@ -549,7 +610,8 @@ public class TrustChainResolver_basicTest {
 			fail();
 		} catch (ResolveException e) {
 			assertEquals(
-					"Couldn't resolve trust chain: No trust anchor JWK set available for " + ANCHOR_ID,
+					"Couldn't resolve trust chain: No trust anchor JWK set available for "
+							+ OTHER_ANCHOR_ID,
 					e.getMessage());
 			assertEquals(1, e.getCauses().size());
 		}
@@ -559,7 +621,8 @@ public class TrustChainResolver_basicTest {
 	public void testResolve_signatureVerificationFailed()
 			throws Exception {
 
-		// Given — chain signed with ANCHOR_JWK; resolver configured with a different anchor key
+		// Given — chain signed with ANCHOR_JWK; resolver configured with a different
+		// anchor key
 		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
 		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
 				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
@@ -576,7 +639,8 @@ public class TrustChainResolver_basicTest {
 			fail();
 		} catch (ResolveException e) {
 			assertTrue(e.getMessage().startsWith(
-					"Couldn't resolve trust chain: Invalid subordinate statement from " + ANCHOR_ID));
+					"Couldn't resolve trust chain: Invalid subordinate statement from "
+							+ ANCHOR_ID));
 			assertEquals(1, e.getCauses().size());
 		}
 	}

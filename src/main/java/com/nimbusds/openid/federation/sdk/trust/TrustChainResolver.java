@@ -66,7 +66,7 @@ public class TrustChainResolver {
 	 * Creates a resolver with the specified trust anchors and a default retriever.
 	 *
 	 * @param trustAnchors The trust anchors with their public JWK sets. Must not be
-	 *                     empty.
+	 *                     empty. Values must not be {@code null}.
 	 */
 	public TrustChainResolver(final Map<EntityID, JWKSet> trustAnchors) {
 		this(
@@ -96,7 +96,7 @@ public class TrustChainResolver {
 	 * retriever.
 	 *
 	 * @param trustAnchors The trust anchors with their public JWK sets. Must not be
-	 *                     empty.
+	 *                     empty. Values must not be {@code null}.
 	 * @param settings     The resolve settings. Must not be {@code null}.
 	 * @param retriever    The trust chain retriever. Must not be {@code null}.
 	 */
@@ -138,6 +138,10 @@ public class TrustChainResolver {
 					"Trust anchors and trust anchor entity configurations are mutually exclusive");
 		}
 
+		if (MapUtils.isNotEmpty(trustAnchors)) {
+			ensureNonNullTrustAnchorJWKSets(trustAnchors);
+		}
+
 		this.trustAnchors = trustAnchors;
 		this.trustAnchorEntityConfigurations = trustAnchorEntityConfigurations;
 		this.trustChainRetriever = Objects.requireNonNull(trustChainRetriever);
@@ -163,6 +167,16 @@ public class TrustChainResolver {
 		return map;
 	}
 
+	private static void ensureNonNullTrustAnchorJWKSets(final Map<EntityID, JWKSet> trustAnchors) {
+
+		for (Map.Entry<EntityID, JWKSet> en : trustAnchors.entrySet()) {
+			if (en.getValue() == null) {
+				throw new IllegalArgumentException(
+						"The trust anchors map must not contain null JWK sets");
+			}
+		}
+	}
+
 	/**
 	 * Resolves the trust chains for the specified target entity ID.
 	 *
@@ -172,22 +186,18 @@ public class TrustChainResolver {
 	 *
 	 * @return The resolved trust chains.
 	 *
-	 * @throws ResolveException If no trust chain could be resolved.
+	 * @throws ResolveException               If no trust chain could be resolved.
+	 * @throws UnsupportedEntityTypeException If the target entity configuration
+	 *                                        does not support the specified entity
+	 *                                        type.
 	 */
 	public TrustChainSet resolveTrustChains(final EntityID target,
 			final EntityType targetEntityType)
-			throws ResolveException {
+			throws ResolveException, UnsupportedEntityTypeException {
 
 		Objects.requireNonNull(target);
 		initRetriever(target);
-		Set<TrustChain> fetchedTrustChains;
-
-		try {
-			fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType);
-		} catch (UnsupportedEntityTypeException e) {
-			throw new IllegalStateException("Unexpected exception: " + e.getMessage(), e);
-		}
-
+		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType);
 		return verifyTrustChains(fetchedTrustChains, trustChainRetriever.getCollectedExceptions());
 	}
 
