@@ -121,38 +121,18 @@ public final class TrustMarkUtils {
         }
 
         /**
-         * Gets the trust mark types from the specified claims set. The types are
-         * obtained from the {@code trust_marks} claim. Illegal trust marks are silently
-         * skipped.
+         * Gets the trust mark with the specified type from the specified claims set.
+         * The trust mark is obtained from the {@code trust_marks} claim.
          *
          * @param claimsSet The claims set. Must not be {@code null}.
          * @param type      The trust mark type. Must not be {@code null}.
          *
-         * @return The trust mark types, empty list if none found.
+         * @return The first matching trust mark, {@code null} if not found.
          */
         public static TrustMark getTrustMarkByType(final ClaimsSet claimsSet, final TrustMarkType type) {
 
-                List<JSONObject> jsonObjects = getTrustMarkJSONObjects(claimsSet);
-
-                if (jsonObjects == null) {
-                        return null;
-                }
-
-                for (JSONObject o : jsonObjects) {
-                        if (o != null && type.getValue().equals(o.get(TrustMarkClaimsSet.TRUST_MARK_TYPE_CLAIM_NAME))) {
-                                TrustMarkEntry entry;
-                                try {
-                                        entry = TrustMarkEntry.parse(o);
-                                } catch (ParseException e) {
-                                        return null;
-                                }
-                                if (!type.equals(entry.getType())) {
-                                        return null; // types don't match
-                                }
-                                return entry.getTrustMark();
-                        }
-                }
-                return null;
+                List<TrustMark> trustMarks = getTrustMarksByType(claimsSet, type);
+                return trustMarks.isEmpty() ? null : trustMarks.get(0);
         }
 
         /**
