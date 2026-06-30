@@ -17,400 +17,493 @@
 
 package com.nimbusds.openid.federation.sdk.trust;
 
-
+import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
+import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
-import com.nimbusds.openid.federation.sdk.entities.*;
-import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
-import junit.framework.TestCase;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
+import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.entities.EntityType;
+import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
+import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
+import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
+import org.junit.Test;
 
 import java.net.URI;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
-public class TrustChainResolver_withIntermediateTest extends TestCase {
-	
-	// Anchor
-	private static final Issuer ANCHOR_ISSUER = new Issuer("https://federation.com");
-	
-	private static final URI ANCHOR_FEDERATION_API_URI = URI.create(ANCHOR_ISSUER + "/api");
-	
+public class TrustChainResolver_withIntermediateTest {
+
+	private static final RSAKey ANCHOR_JWK;
 	private static final JWKSet ANCHOR_JWK_SET;
-	
-	private static final EntityConfigurationClaimsSet ANCHOR_EC_CLAIMS;
-	
-	private static final EntityConfiguration ANCHOR_EC;
-	
-	// Intermediate
-	private static final Issuer INTERMEDIATE_ISSUER = new Issuer("https://intermediate.com");
-	
-	private static final URI INTERMEDIATE_FEDERATION_API_URI = URI.create(INTERMEDIATE_ISSUER + "/api");
-	
+
+	private static final RSAKey WRONG_ANCHOR_JWK;
+
+	private static final RSAKey INTERMEDIATE_JWK;
 	private static final JWKSet INTERMEDIATE_JWK_SET;
-	
-	private static final EntityConfigurationClaimsSet INTERMEDIATE_EC_CLAIMS;
-	
-	private static final EntityConfiguration INTERMEDIATE_EC;
-	
-	private static final SubordinateStatementClaimsSet ANCHOR_SS_ABOUT_INTERMEDIATE_CLAIMS;
-	
-	private static final SubordinateStatement ANCHOR_SS_ABOUT_INTERMEDIATE;
-	
-	// Leaf
-	private static final Issuer OP_ISSUER = new Issuer("https://c2id.com");
-	
-	private static final JWKSet OP_JWK_SET;
-	
-	private static final OIDCProviderMetadata OP_METADATA;
-	
-	private static final EntityConfigurationClaimsSet OP_EC_CLAIMS;
-	
-	private static final EntityConfiguration OP_EC;
-	
-	private static final SubordinateStatementClaimsSet INTERMEDIATE_SS_ABOUT_OP_CLAIMS;
-	
-	private static final SubordinateStatement INTERMEDIATE_SS_ABOUT_OP;
-	
-	
+
+	private static final RSAKey INTERMEDIATE2_JWK;
+	private static final JWKSet INTERMEDIATE2_JWK_SET;
+
+	private static final RSAKey LEAF_JWK;
+	private static final JWKSet LEAF_JWK_SET;
+
 	static {
 		try {
-			long nowTs = DateUtils.toSecondsSinceEpoch(new Date());
-			
-			ANCHOR_JWK_SET = new JWKSet(
-				new RSAKeyGenerator(2048)
+			ANCHOR_JWK = new RSAKeyGenerator(2048)
 					.keyUse(KeyUse.SIGNATURE)
 					.keyID("a1")
-					.generate()
-			);
-			
-			INTERMEDIATE_JWK_SET = new JWKSet(
-				new RSAKeyGenerator(2048)
+					.generate();
+			ANCHOR_JWK_SET = new JWKSet(ANCHOR_JWK.toPublicJWK());
+
+			WRONG_ANCHOR_JWK = new RSAKeyGenerator(2048)
+					.keyUse(KeyUse.SIGNATURE)
+					.keyID("a2")
+					.generate();
+
+			INTERMEDIATE_JWK = new RSAKeyGenerator(2048)
 					.keyUse(KeyUse.SIGNATURE)
 					.keyID("i1")
-					.generate()
-			);
-			
-			OP_JWK_SET = new JWKSet(
-				new RSAKeyGenerator(2048)
+					.generate();
+			INTERMEDIATE_JWK_SET = new JWKSet(INTERMEDIATE_JWK.toPublicJWK());
+
+			INTERMEDIATE2_JWK = new RSAKeyGenerator(2048)
+					.keyUse(KeyUse.SIGNATURE)
+					.keyID("i2")
+					.generate();
+			INTERMEDIATE2_JWK_SET = new JWKSet(INTERMEDIATE2_JWK.toPublicJWK());
+
+			LEAF_JWK = new RSAKeyGenerator(2048)
 					.keyUse(KeyUse.SIGNATURE)
 					.keyID("op1")
-					.generate()
-			);
-			
-			OP_METADATA = new OIDCProviderMetadata(OP_ISSUER, Collections.singletonList(SubjectType.PAIRWISE), URI.create(OP_ISSUER + "/jwks.json"));
-			OP_METADATA.applyDefaults();
-			
-			OP_EC_CLAIMS = new EntityConfigurationClaimsSet(
-				new EntityID(OP_ISSUER),
-				DateUtils.fromSecondsSinceEpoch(nowTs),
-				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
-				OP_JWK_SET.toPublicJWKSet());
-			OP_EC_CLAIMS.setMetadata(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
-			OP_EC_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(INTERMEDIATE_ISSUER.getValue())));
-			
-			OP_EC = EntityConfiguration.sign(OP_EC_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
-			
-			INTERMEDIATE_EC_CLAIMS = new EntityConfigurationClaimsSet(
-				new EntityID(INTERMEDIATE_ISSUER),
-				DateUtils.fromSecondsSinceEpoch(nowTs),
-				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
-				INTERMEDIATE_JWK_SET.toPublicJWKSet());
-			FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata();
-			federationEntityMetadata.setFetchEndpointURI(INTERMEDIATE_FEDERATION_API_URI);
-			INTERMEDIATE_EC_CLAIMS.setMetadata(EntityType.FEDERATION_ENTITY, federationEntityMetadata.toJSONObject());
-			INTERMEDIATE_EC_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
-			
-			INTERMEDIATE_EC = EntityConfiguration.sign(INTERMEDIATE_EC_CLAIMS, INTERMEDIATE_JWK_SET.getKeyByKeyId("i1"));
-			
-			INTERMEDIATE_SS_ABOUT_OP_CLAIMS = new SubordinateStatementClaimsSet(
-				INTERMEDIATE_ISSUER,
-				new Subject(OP_ISSUER.getValue()),
-				DateUtils.fromSecondsSinceEpoch(nowTs),
-				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
-				OP_JWK_SET.toPublicJWKSet());
-			
-			INTERMEDIATE_SS_ABOUT_OP = SubordinateStatement.sign(INTERMEDIATE_SS_ABOUT_OP_CLAIMS, INTERMEDIATE_JWK_SET.getKeyByKeyId("i1"));
-			
-			ANCHOR_EC_CLAIMS = new EntityConfigurationClaimsSet(
-				new EntityID(ANCHOR_ISSUER),
-				DateUtils.fromSecondsSinceEpoch(nowTs),
-				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
-				ANCHOR_JWK_SET.toPublicJWKSet());
-			federationEntityMetadata = new FederationEntityMetadata();
-			federationEntityMetadata.setFetchEndpointURI(ANCHOR_FEDERATION_API_URI);
-			ANCHOR_EC_CLAIMS.setMetadata(EntityType.FEDERATION_ENTITY, federationEntityMetadata.toJSONObject());
-			
-			ANCHOR_EC = EntityConfiguration.sign(ANCHOR_EC_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
-			
-			ANCHOR_SS_ABOUT_INTERMEDIATE_CLAIMS = new SubordinateStatementClaimsSet(
-				ANCHOR_ISSUER,
-				new Subject(INTERMEDIATE_ISSUER.getValue()),
-				DateUtils.fromSecondsSinceEpoch(nowTs),
-				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
-				INTERMEDIATE_JWK_SET.toPublicJWKSet());
-
-			ANCHOR_SS_ABOUT_INTERMEDIATE = SubordinateStatement.sign(ANCHOR_SS_ABOUT_INTERMEDIATE_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
-			
-		} catch (Exception e) {
+					.generate();
+			LEAF_JWK_SET = new JWKSet(LEAF_JWK.toPublicJWK());
+		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
-	public void testResolve_fetchLeafStatement()
-		throws Exception {
-		
-		EntityStatementRetriever retriever = new EntityStatementRetriever() {
-			@Override
-			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
-				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_EC;
-				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_EC;
-				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_EC;
-				} else {
-					throw new ResolveException("Invalid target");
-				}
+
+	private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
+	private static final EntityID INTERMEDIATE_ID = new EntityID("https://intermediate.com");
+	private static final EntityID INTERMEDIATE2_ID = new EntityID("https://intermediate2.com");
+	private static final EntityID LEAF_ID = new EntityID("https://c2id.com");
+
+	private static EntityConfigurationBuilder mockEC(final EntityID entityID) {
+		return new EntityConfigurationBuilder(entityID);
+	}
+
+	private static SubordinateStatementBuilder mockSS(final EntityID issuer, final EntityID subject) {
+		return new SubordinateStatementBuilder(issuer, subject);
+	}
+
+	private static final class EntityConfigurationBuilder {
+
+		private final EntityID entityID;
+
+		private List<EntityID> authorityHints;
+
+		private boolean withFetchEndpoint;
+
+		private RSAKey signingJWK;
+
+		private JWKSet jwks;
+
+		private EntityConfigurationBuilder(final EntityID entityID) {
+			this.entityID = entityID;
+		}
+
+		EntityConfigurationBuilder authorityHints(final EntityID... hints) {
+			this.authorityHints = Arrays.asList(hints);
+			return this;
+		}
+
+		EntityConfigurationBuilder fetchEndpoint() {
+			this.withFetchEndpoint = true;
+			return this;
+		}
+
+		EntityConfigurationBuilder signingJWK(final RSAKey signingJWK) {
+			this.signingJWK = signingJWK;
+			return this;
+		}
+
+		EntityConfigurationBuilder jwks(final JWKSet jwks) {
+			this.jwks = jwks;
+			return this;
+		}
+
+		EntityConfiguration build() {
+
+			if (signingJWK == null || jwks == null) {
+				throw new IllegalStateException("signingJWK and jwks must be set");
 			}
-			
-			
-			@Override
-			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_SS_ABOUT_INTERMEDIATE;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_SS_ABOUT_OP;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else {
-					throw new ResolveException("Exception");
-				}
+
+			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+			EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+					entityID,
+					DateUtils.fromSecondsSinceEpoch(nowTS),
+					DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+					jwks.toPublicJWKSet());
+
+			if (withFetchEndpoint) {
+				FederationEntityMetadata metadata = new FederationEntityMetadata();
+				metadata.setFetchEndpointURI(URI.create(entityID.getValue() + "/api"));
+				claims.setMetadata(EntityType.FEDERATION_ENTITY, metadata.toJSONObject());
 			}
-		};
-		
-		// Test the chain retriever
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
-		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
-		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
-		
-		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
-		
-		assertEquals(1, trustChains.size());
-		
-		TrustChain chain = trustChains.iterator().next();
-		
-		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
-		assertEquals(2, chain.getSubordinateStatements().size());
-		
-		// Test the chain resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, retriever);
-		
-		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
-		
+
+			if (authorityHints != null) {
+				claims.setAuthorityHints(authorityHints);
+			}
+
+			try {
+				return EntityConfiguration.sign(claims, signingJWK);
+			} catch (JOSEException e) {
+				throw new RuntimeException(e);
+			}
+		}
+	}
+
+	private static final class SubordinateStatementBuilder {
+
+		private final EntityID issuer;
+
+		private final EntityID subject;
+
+		private RSAKey signingJWK;
+
+		private JWKSet subjectJwks;
+
+		private SubordinateStatementBuilder(final EntityID issuer, final EntityID subject) {
+			this.issuer = issuer;
+			this.subject = subject;
+		}
+
+		SubordinateStatementBuilder signedBy(final RSAKey signingJWK) {
+			this.signingJWK = signingJWK;
+			return this;
+		}
+
+		SubordinateStatementBuilder subjectJwks(final JWKSet subjectJwks) {
+			this.subjectJwks = subjectJwks;
+			return this;
+		}
+
+		SubordinateStatement build() {
+
+			if (signingJWK == null || subjectJwks == null) {
+				throw new IllegalStateException("signedBy and subjectJwks must be set");
+			}
+
+			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+
+			SubordinateStatementClaimsSet claims = new SubordinateStatementClaimsSet(
+					new Issuer(issuer.getValue()),
+					new Subject(subject.getValue()),
+					DateUtils.fromSecondsSinceEpoch(nowTS),
+					DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+					subjectJwks.toPublicJWKSet());
+
+			try {
+				return SubordinateStatement.sign(claims, signingJWK);
+			} catch (JOSEException e) {
+				throw new RuntimeException(e);
+			}
+		}
+	}
+
+	private static final class TrustChainRetrieverMock {
+
+		private final TrustChainRetriever retriever;
+
+		TrustChainRetrieverMock() {
+
+			retriever = mock(TrustChainRetriever.class);
+			collectedExceptions(Collections.<Throwable>emptyList());
+		}
+
+		TrustChainRetrieverMock retrieveReturns(final EntityID target,
+				final EntityType targetEntityType,
+				final TrustChainSet chains) {
+
+			try {
+				doReturn(chains).when(retriever).retrieve(target, targetEntityType);
+			} catch (UnsupportedEntityTypeException e) {
+				throw new RuntimeException(e);
+			}
+			return this;
+		}
+
+		TrustChainRetrieverMock retrieveReturns(final EntityConfiguration target,
+				final TrustChainSet chains) {
+
+			doReturn(chains).when(retriever).retrieve(target);
+			return this;
+		}
+
+		TrustChainRetrieverMock collectedExceptions(final List<Throwable> exceptions) {
+
+			doReturn(exceptions).when(retriever).getCollectedExceptions();
+			return this;
+		}
+
+		TrustChainRetriever create() {
+			return retriever;
+		}
+	}
+
+	private static TrustChainSet createValidTwoStepTrustChainSet() {
+
+		return createValidTwoStepTrustChainSet(
+				INTERMEDIATE_ID,
+				INTERMEDIATE_JWK,
+				INTERMEDIATE_JWK_SET);
+	}
+
+	private static TrustChainSet createValidTwoStepTrustChainSet(final EntityID intermediateID,
+			final RSAKey intermediateSigningJWK,
+			final JWKSet intermediateJwks) {
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(ANCHOR_JWK)
+				.jwks(ANCHOR_JWK_SET)
+				.build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(intermediateID)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement intermediateAboutLeaf = mockSS(intermediateID, LEAF_ID)
+				.signedBy(intermediateSigningJWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		SubordinateStatement anchorAboutIntermediate = mockSS(ANCHOR_ID, intermediateID)
+				.signedBy(ANCHOR_JWK)
+				.subjectJwks(intermediateJwks)
+				.build();
+
+		return twoStepChainSet(leafEC, intermediateAboutLeaf, anchorAboutIntermediate, anchorEC);
+	}
+
+	private static TrustChainSet twoStepChainSet(final EntityConfiguration leafEC,
+			final SubordinateStatement intermediateAboutLeaf,
+			final SubordinateStatement anchorAboutIntermediate,
+			final EntityConfiguration anchorEC) {
+
+		TrustChainSet chains = new TrustChainSet();
+		chains.add(new TrustChain(
+				leafEC,
+				Arrays.asList(intermediateAboutLeaf, anchorAboutIntermediate),
+				anchorEC));
+		return chains;
+	}
+
+	private static TrustChainResolver createTestResolver(final TrustChainRetriever chainRetriever) {
+
+		return new TrustChainResolver(
+				Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
+				TrustChainResolveSettings.DEFAULT,
+				chainRetriever);
+	}
+
+	@Test
+	public void testResolve_byEntityID_twoSteps()
+			throws Exception {
+
+		// Given
+		TrustChainSet chainsFromRetriever = createValidTwoStepTrustChainSet();
+		TrustChain expectedChain = chainsFromRetriever.getShortest();
+		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+				.create();
+
+		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
+
+		// When
+		TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+
+		// Then
+		verify(chainRetriever).initWithTrustAnchorEntityIDs(
+				eq(Collections.singleton(ANCHOR_ID)),
+				eq(TrustChainResolveSettings.DEFAULT));
+		verify(chainRetriever).retrieve(LEAF_ID, null);
+
 		assertEquals(1, resolvedChains.size());
-		
-		chain = resolvedChains.iterator().next();
-		
-		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+
+		TrustChain chain = resolvedChains.getShortest();
+		assertEquals(expectedChain.getSubjectEntityConfiguration(), chain.getSubjectEntityConfiguration());
+		assertEquals(expectedChain.getSubordinateStatements().get(0), chain.getSubordinateStatements().get(0));
+		assertEquals(expectedChain.getSubordinateStatements().get(1), chain.getSubordinateStatements().get(1));
 		assertEquals(2, chain.getSubordinateStatements().size());
 	}
-	
-	
-	public void testResolve_suppliedLeafStatement() throws ResolveException {
-		
-		EntityStatementRetriever retriever = new EntityStatementRetriever() {
-			@Override
-			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
-				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					fail();
-					return null;
-				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_EC;
-				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_EC;
-				} else {
-					throw new ResolveException("Invalid target");
-				}
-			}
-			
-			
-			@Override
-			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_SS_ABOUT_INTERMEDIATE;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_SS_ABOUT_OP;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else {
-					throw new ResolveException("Exception");
-				}
-			}
-		};
-		
-		// Test the chain retriever
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
-		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
-		
-		TrustChainSet trustChains = chainRetriever.retrieve(OP_EC);
-		
-		assertTrue(chainRetriever.getCollectedExceptions().isEmpty());
-		
-		assertEquals(1, trustChains.size());
-		
-		TrustChain chain = trustChains.iterator().next();
-		
-		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
-		assertEquals(2, chain.getSubordinateStatements().size());
-		
-		// Test the chain resolver
-		TrustChainResolver resolver = new TrustChainResolver(Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET), Constraints.NONE, retriever);
-		
-		TrustChainSet resolvedChains = resolver.resolveTrustChains(OP_EC);
-		
+
+	@Test
+	public void testResolve_byEntityConfiguration_twoSteps()
+			throws Exception {
+
+		// Given
+		TrustChainSet chainsFromRetriever = createValidTwoStepTrustChainSet();
+		EntityConfiguration leafEC = chainsFromRetriever.getShortest().getSubjectEntityConfiguration();
+		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+				.retrieveReturns(leafEC, chainsFromRetriever)
+				.create();
+
+		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
+
+		// When
+		TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(leafEC);
+
+		// Then
+		verify(chainRetriever).initWithTrustAnchorEntityIDs(
+				eq(Collections.singleton(ANCHOR_ID)),
+				eq(TrustChainResolveSettings.DEFAULT));
+		verify(chainRetriever).retrieve(leafEC);
+
 		assertEquals(1, resolvedChains.size());
-		
-		chain = resolvedChains.iterator().next();
-		
-		assertEquals(OP_EC, chain.getSubjectEntityConfiguration());
-		assertEquals(INTERMEDIATE_SS_ABOUT_OP, chain.getSubordinateStatements().get(0));
-		assertEquals(ANCHOR_SS_ABOUT_INTERMEDIATE, chain.getSubordinateStatements().get(1));
+
+		TrustChain chain = resolvedChains.getShortest();
+		assertEquals(leafEC, chain.getSubjectEntityConfiguration());
+		assertEquals(
+				chainsFromRetriever.getShortest().getSubordinateStatements().get(0),
+				chain.getSubordinateStatements().get(0));
+		assertEquals(
+				chainsFromRetriever.getShortest().getSubordinateStatements().get(1),
+				chain.getSubordinateStatements().get(1));
 		assertEquals(2, chain.getSubordinateStatements().size());
 	}
-	
-	
-	public void testResolve_withMaxPathLengthConstraint()
-		throws Exception {
-		
-		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
-			@Override
-			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
-				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_EC;
-				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_EC;
-				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_EC;
-				} else {
-					throw new ResolveException("Invalid target");
-				}
-			}
-			
-			
-			@Override
-			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_SS_ABOUT_INTERMEDIATE;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_SS_ABOUT_OP;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else {
-					throw new ResolveException("Exception");
-				}
-			}
-		};
-		
-		// Test the chain retriever
-		Constraints constraints = new Constraints(0);
-		assertEquals(0, constraints.getMaxPathLength());
-		
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
-		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
-		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
-		assertTrue(trustChains.isEmpty());
-		
-		ResolveException resolveException = (ResolveException)chainRetriever.getCollectedExceptions().get(0);
-		assertEquals("Reached max number of intermediates in chain at " + INTERMEDIATE_ISSUER, resolveException.getMessage());
-		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+
+	@Test
+	public void testResolve_twoVerifiedChains()
+			throws Exception {
+
+		// Given
+		TrustChainSet chainsFromRetriever = new TrustChainSet();
+		chainsFromRetriever.add(createValidTwoStepTrustChainSet().getShortest());
+		chainsFromRetriever.add(createValidTwoStepTrustChainSet(
+				INTERMEDIATE2_ID,
+				INTERMEDIATE2_JWK,
+				INTERMEDIATE2_JWK_SET).getShortest());
+
+		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+				.create();
+
+		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
+
+		// When
+		TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+
+		// Then
+		assertEquals(2, resolvedChains.size());
 	}
-	
-	
-	public void testResolve_withExcludedConstraint()
-		throws Exception {
-		
-		EntityStatementRetriever retriever = new EntityStatementRetriever() {
-			@Override
-			public EntityConfiguration fetchEntityConfiguration(final EntityID target) throws ResolveException {
-				if (OP_ISSUER.getValue().equals(target.getValue())) {
-					return OP_EC;
-				} else if (INTERMEDIATE_ISSUER.getValue().equals(target.getValue())) {
-					return INTERMEDIATE_EC;
-				} else if (ANCHOR_ISSUER.getValue().equals(target.getValue())) {
-					return ANCHOR_EC;
-				} else {
-					throw new ResolveException("Invalid target");
-				}
-			}
-			
-			
-			@Override
-			public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject) throws ResolveException {
-				if (ANCHOR_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (INTERMEDIATE_ISSUER.getValue().equals(subject.getValue())) {
-						return ANCHOR_SS_ABOUT_INTERMEDIATE;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else if (INTERMEDIATE_FEDERATION_API_URI.equals(fetchEndpoint)) {
-					if (OP_ISSUER.getValue().equals(subject.getValue())) {
-						return INTERMEDIATE_SS_ABOUT_OP;
-					}
-					throw new ResolveException("Unknown subject: " + subject);
-				} else {
-					throw new ResolveException("Exception");
-				}
-			}
-		};
-		
-		// Test the chain retriever
-		List<EntityIDMatch> excluded = Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(new EntityID(INTERMEDIATE_ISSUER.getValue())));
-		NamingConstraints namingConstraints = new NamingConstraints(null, excluded);
-		Constraints constraints = new Constraints(-1, namingConstraints, null);
-		
-		assertEquals(-1, constraints.getMaxPathLength());
-		assertNull(constraints.getNamingConstraints().getPermittedEntityIDs());
-		assertEquals(excluded, constraints.getNamingConstraints().getExcludedEntityIDs());
-		
-		DefaultTrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(retriever);
-		chainRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(new EntityID(ANCHOR_ISSUER)), TrustChainResolveSettings.DEFAULT);
-		
-		TrustChainSet trustChains = chainRetriever.retrieve(new EntityID(OP_ISSUER), EntityType.OPENID_PROVIDER);
-		assertTrue(trustChains.isEmpty());
-		
-		ResolveException resolveException = (ResolveException)chainRetriever.getCollectedExceptions().get(0);
-		assertEquals("Reached authority which isn't permitted according to constraints: " + INTERMEDIATE_ISSUER, resolveException.getMessage());
-		assertEquals(1, chainRetriever.getCollectedExceptions().size());
+
+	@Test
+	public void testResolve_twoChains_oneFailsVerification()
+			throws Exception {
+
+		// Given — second chain: anchor SS signed with wrong key
+		TrustChainSet validChain = createValidTwoStepTrustChainSet();
+		EntityConfiguration leafEC = validChain.getShortest().getSubjectEntityConfiguration();
+		EntityConfiguration anchorEC = validChain.getShortest().getTrustAnchorConfiguration();
+
+		SubordinateStatement badAnchorAboutIntermediate = mockSS(ANCHOR_ID, INTERMEDIATE2_ID)
+				.signedBy(WRONG_ANCHOR_JWK)
+				.subjectJwks(INTERMEDIATE2_JWK_SET)
+				.build();
+
+		SubordinateStatement intermediate2AboutLeaf = mockSS(INTERMEDIATE2_ID, LEAF_ID)
+				.signedBy(INTERMEDIATE2_JWK)
+				.subjectJwks(LEAF_JWK_SET)
+				.build();
+
+		TrustChainSet chainsFromRetriever = new TrustChainSet();
+		chainsFromRetriever.add(validChain.getShortest());
+		chainsFromRetriever.add(twoStepChainSet(
+				leafEC,
+				intermediate2AboutLeaf,
+				badAnchorAboutIntermediate,
+				anchorEC).getShortest());
+
+		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+				.create();
+
+		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
+
+		// When
+		TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+
+		// Then
+		assertEquals(1, resolvedChains.size());
+	}
+
+	@Test
+	public void testResolve_twoChains_allFailVerification()
+			throws Exception {
+
+		// Given — both chains: anchor SS signed with wrong key
+		TrustChainSet validChain = createValidTwoStepTrustChainSet();
+		EntityConfiguration leafEC = validChain.getShortest().getSubjectEntityConfiguration();
+		EntityConfiguration anchorEC = validChain.getShortest().getTrustAnchorConfiguration();
+
+		SubordinateStatement badAnchorAboutIntermediate1 = mockSS(ANCHOR_ID, INTERMEDIATE_ID)
+				.signedBy(WRONG_ANCHOR_JWK)
+				.subjectJwks(INTERMEDIATE_JWK_SET)
+				.build();
+
+		SubordinateStatement badAnchorAboutIntermediate2 = mockSS(ANCHOR_ID, INTERMEDIATE2_ID)
+				.signedBy(WRONG_ANCHOR_JWK)
+				.subjectJwks(INTERMEDIATE2_JWK_SET)
+				.build();
+
+		TrustChainSet chainsFromRetriever = new TrustChainSet();
+
+		chainsFromRetriever.add(twoStepChainSet(
+				leafEC,
+				validChain.getShortest().getSubordinateStatements().get(0),
+				badAnchorAboutIntermediate1,
+				anchorEC).getShortest());
+
+		chainsFromRetriever.add(twoStepChainSet(
+				leafEC,
+				mockSS(INTERMEDIATE2_ID, LEAF_ID)
+						.signedBy(INTERMEDIATE2_JWK)
+						.subjectJwks(LEAF_JWK_SET)
+						.build(),
+				badAnchorAboutIntermediate2,
+				anchorEC).getShortest());
+
+		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+				.create();
+
+		TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
+
+		// When / Then
+		try {
+			resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+			fail();
+		} catch (ResolveException e) {
+			assertEquals("Couldn't resolve a trust chain due to multiple causes", e.getMessage());
+		}
 	}
 }
