@@ -127,6 +127,10 @@ public class DefaultTrustChainRetrieverTest {
 
 		private JWKSet jwks = LEAF_JWK_SET;
 
+		private Date iat;
+
+		private Date exp;
+
 		private EntityConfigurationBuilder(final EntityID entityID) {
 
 			this.entityID = entityID;
@@ -168,13 +172,22 @@ public class DefaultTrustChainRetrieverTest {
 			return this;
 		}
 
+		EntityConfigurationBuilder validity(final Date iat, final Date exp) {
+
+			this.iat = iat;
+			this.exp = exp;
+			return this;
+		}
+
 		EntityConfiguration build() {
 
 			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+			Date ecIat = iat != null ? iat : DateUtils.fromSecondsSinceEpoch(nowTS);
+			Date ecExp = exp != null ? exp : DateUtils.fromSecondsSinceEpoch(nowTS + 60);
 			EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
 					entityID,
-					DateUtils.fromSecondsSinceEpoch(nowTS),
-					DateUtils.fromSecondsSinceEpoch(nowTS + 60),
+					ecIat,
+					ecExp,
 					jwks.toPublicJWKSet());
 
 			if (withFetchEndpoint) {
@@ -684,6 +697,84 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, retriever.getCollectedExceptions().size());
 		assertEquals("Subordinate statement is not within its validity window: "
 				+ ANCHOR_ID,
+				retriever.getCollectedExceptions().get(0).getMessage());
+	}
+
+	@Test
+	public void testRetrieve_entityConfigurationNotWithinValidityWindow_futureIat()
+			throws Exception {
+
+		// Given
+		Date now = DateUtils.nowWithSecondsPrecision();
+		long nowTS = DateUtils.toSecondsSinceEpoch(now);
+		Date futureIat = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+		Date futureExp = DateUtils.fromSecondsSinceEpoch(nowTS + 120);
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.fetchEndpoint()
+				.signingJWK(TA_JWK)
+				.jwks(TA_JWK_SET)
+				.validity(futureIat, futureExp)
+				.build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.build();
+
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.putEC(anchorEC)
+				.putEC(leafEC)
+				.create();
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
+				TrustChainResolveSettings.DEFAULT);
+
+		// When
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+
+		// Then
+		assertTrue(trustChainSet.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals("Entity configuration is not within its validity window: " + ANCHOR_ID,
+				retriever.getCollectedExceptions().get(0).getMessage());
+	}
+
+	@Test
+	public void testRetrieve_suppliedTargetEntityConfigurationNotWithinValidityWindow()
+			throws Exception {
+
+		// Given
+		Date now = DateUtils.nowWithSecondsPrecision();
+		long nowTS = DateUtils.toSecondsSinceEpoch(now);
+		Date futureIat = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
+		Date futureExp = DateUtils.fromSecondsSinceEpoch(nowTS + 120);
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.authorityHints(ANCHOR_ID)
+				.entityType(AI_AGENT_TYPE)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.validity(futureIat, futureExp)
+				.build();
+
+		EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+				.create();
+
+		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
+		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
+				TrustChainResolveSettings.DEFAULT);
+
+		// When
+		TrustChainSet trustChainSet = retriever.retrieve(leafEC);
+
+		// Then
+		assertTrue(trustChainSet.isEmpty());
+		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals("Entity configuration is not within its validity window: " + LEAF_ID,
 				retriever.getCollectedExceptions().get(0).getMessage());
 	}
 

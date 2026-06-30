@@ -18,44 +18,8 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
-import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
-
-import java.net.URI;
-
-
 /**
- * Entity statement retriever for resolving trust chains.
+ * Entity statement retriever.
  */
-public interface EntityStatementRetriever {
-	
-	
-	/**
-	 * Fetches an entity configuration.
-	 *
-	 * @param target The entity ID. Must not be {@code null}.
-	 *
-	 * @return The entity configuration.
-	 *
-	 * @throws ResolveException If fetching failed.
-	 */
-	EntityConfiguration fetchEntityConfiguration(final EntityID target)
-		throws ResolveException;
-	
-	
-	/**
-	 * Fetches a subordinate statement.
-	 *
-	 * @param fetchEndpoint The federation fetch endpoint. Must not be
-	 *                      {@code null}.
-	 * @param subject       The subordinate statement subject. Must not be
-	 *                      {@code null}.
-	 *
-	 * @return The subordinate statement.
-	 *
-	 * @throws ResolveException If fetching failed.
-	 */
-	SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
-		throws ResolveException;
+public interface EntityStatementRetriever extends EntityConfigurationRetriever, SubordinateStatementRetriever {
 }
