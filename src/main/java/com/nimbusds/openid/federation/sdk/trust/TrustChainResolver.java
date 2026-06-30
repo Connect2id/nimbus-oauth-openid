@@ -26,6 +26,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
+import net.jcip.annotations.NotThreadSafe;
 
 import java.util.*;
 
@@ -33,13 +34,23 @@ import java.util.*;
  * Trust chain resolver.
  *
  * <p>
- * Retrieves trust chains via a {@link TrustChainRetriever} and verifies their
- * signatures.
+ * Retrieves and verifies the trust chains for a federation entity.
+ *
+ * <p>
+ * Related specifications:
+ *
+ * <ul>
+ * <li>OpenID Federation 1.0, section 4.
+ * </ul>
  *
  * <p>
  * Provide either a map of trust anchor JWK sets or a set of trust anchor entity
  * configurations.
+ *
+ * <p>
+ * This class is not considered thread-safe.
  */
+@NotThreadSafe
 public class TrustChainResolver {
 
 	/**
