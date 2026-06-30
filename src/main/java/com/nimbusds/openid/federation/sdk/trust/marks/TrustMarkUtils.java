@@ -31,10 +31,12 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
+
 /**
  * Trust mark utilities.
  */
 public final class TrustMarkUtils {
+
 
         /**
          * Gets the trust marks as JSON objects from the specified claims set. The trust
@@ -59,6 +61,7 @@ public final class TrustMarkUtils {
                         return null;
                 }
         }
+
 
         /**
          * Gets the trust marks as entries from the specified claims set. The trust
@@ -91,6 +94,7 @@ public final class TrustMarkUtils {
                 return trustMarkEntries;
         }
 
+
         /**
          * Gets the trust mark types from the specified claims set. The types are
          * obtained from the {@code trust_marks} claim. Illegal trust marks are silently
@@ -120,8 +124,9 @@ public final class TrustMarkUtils {
                 return Collections.unmodifiableList(types);
         }
 
+
         /**
-         * Gets the trust mark with the specified type from the specified claims set.
+         * Gets the first trust mark with the specified type from the specified claims set.
          * The trust mark is obtained from the {@code trust_marks} claim.
          *
          * @param claimsSet The claims set. Must not be {@code null}.
@@ -134,6 +139,7 @@ public final class TrustMarkUtils {
                 List<TrustMark> trustMarks = getTrustMarksByType(claimsSet, type);
                 return trustMarks.isEmpty() ? null : trustMarks.get(0);
         }
+
 
         /**
          * Gets the trust marks with the specified type from the specified claims set.
