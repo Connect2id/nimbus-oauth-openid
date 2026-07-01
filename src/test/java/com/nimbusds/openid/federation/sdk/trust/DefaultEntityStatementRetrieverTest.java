@@ -39,8 +39,12 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.io.IOException;
 import java.net.URI;
-import java.util.*;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static net.jadler.Jadler.*;
@@ -268,9 +272,8 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals("Entity configuration error response from " + issuer + "/.well-known/openid-federation: 404", e.getMessage());
-			assertEquals(404, e.getErrorObject().getHTTPStatusCode());
 		}
 		
 		assertEquals("One HTTP GET with no path, postfix / infix strategy doesn't matter", 1, numInvocations.get());
@@ -328,9 +331,8 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals("Entity configuration error response from http://localhost:" + port() + "/rp/.well-known/openid-federation: 404", e.getMessage());
-			assertEquals(404, e.getErrorObject().getHTTPStatusCode());
 		}
 		
 		assertEquals(1, numPostfixInvocations.get());
@@ -366,7 +368,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals(
 				"Invalid entity configuration response from " + issuer + "/.well-known/openid-federation: " +
 					"The HTTP Content-Type header must be application/entity-statement+jwt, received text/plain",
@@ -394,7 +396,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals(
 				"Invalid entity configuration response from " + issuer + "/.well-known/openid-federation: Invalid unsecured/JWS/JWE header: Invalid JSON object",
 				e.getMessage()
@@ -414,7 +416,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals(
 				"Couldn't fetch entity configuration for " + issuer + "/.well-known/openid-federation: Connection refused",
 				e.getMessage()
@@ -497,11 +499,8 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals("Subordinate statement error response from " + issuer + "/federation: 400 invalid_subject", e.getMessage());
-			assertEquals("invalid_subject", e.getErrorObject().getCode());
-			assertEquals("Invalid subject", e.getErrorObject().getDescription());
-			assertEquals(400, e.getErrorObject().getHTTPStatusCode());
 		}
 	}
 
@@ -540,7 +539,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals(
 				"Invalid subordinate statement response from " + issuer + "/federation: The HTTP Content-Type header must be application/entity-statement+jwt, received text/plain",
 				e.getMessage()
@@ -579,7 +578,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals(
 				"Invalid subordinate statement response from " + issuer + "/federation: Invalid unsecured/JWS/JWE header: Invalid JSON object",
 				e.getMessage()
@@ -600,7 +599,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
 			fail();
-		} catch (ResolveException e) {
+		} catch (IOException e) {
 			assertEquals(
 				"Couldn't fetch subordinate statement from " + issuer + "/federation: Connection refused",
 				e.getMessage()

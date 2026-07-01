@@ -154,7 +154,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	
 	@Override
 	public EntityConfiguration fetchEntityConfiguration(final EntityID target)
-		throws ResolveException {
+		throws IOException {
 		
 		EntityConfigurationRequest request = new EntityConfigurationRequest(target);
 		HTTPRequest httpRequest = request.toHTTPRequest();
@@ -170,22 +170,21 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				httpResponse = httpRequest.send();
 			}
 		} catch (IOException e) {
-			throw new ResolveException("Couldn't fetch entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
+			throw new IOException("Couldn't fetch entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
 		
 		EntityConfigurationResponse response;
 		try {
 			response = EntityConfigurationResponse.parse(httpResponse);
 		} catch (ParseException e) {
-			throw new ResolveException("Invalid entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
+			throw new IOException("Invalid entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
 		
 		if (! response.indicatesSuccess()) {
 			ErrorObject errorObject = response.toErrorResponse().getErrorObject();
-			throw new ResolveException("Entity configuration error response from " + httpRequest.getURL() + ": " +
+			throw new IOException("Entity configuration error response from " + httpRequest.getURL() + ": " +
 				errorObject.getHTTPStatusCode() +
-				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""),
-				errorObject);
+				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""));
 		}
 		
 		return response.toSuccessResponse().getStatement();
@@ -194,7 +193,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	
 	@Override
 	public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
-		throws ResolveException {
+		throws IOException {
 		
 		SubordinateStatementRequest request = new SubordinateStatementRequest(fetchEndpoint, subject);
 		HTTPRequest httpRequest = request.toHTTPRequest();
@@ -206,22 +205,21 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		try {
 			httpResponse = httpRequest.send();
 		} catch (IOException e) {
-			throw new ResolveException("Couldn't fetch subordinate statement from " + fetchEndpoint + ": " + e.getMessage(), e);
+			throw new IOException("Couldn't fetch subordinate statement from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}
 		
 		SubordinateStatementResponse response;
 		try {
 			response = SubordinateStatementResponse.parse(httpResponse);
 		} catch (ParseException e) {
-			throw new ResolveException("Invalid subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
+			throw new IOException("Invalid subordinate statement response from " + fetchEndpoint + ": " + e.getMessage(), e);
 		}
 		
 		if (! response.indicatesSuccess()) {
 			ErrorObject errorObject = response.toErrorResponse().getErrorObject();
-			throw new ResolveException("Subordinate statement error response from " + fetchEndpoint + ": " +
+			throw new IOException("Subordinate statement error response from " + fetchEndpoint + ": " +
 				errorObject.getHTTPStatusCode() +
-				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""),
-				errorObject);
+				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""));
 		}
 		
 		return response.toSuccessResponse().getStatement();

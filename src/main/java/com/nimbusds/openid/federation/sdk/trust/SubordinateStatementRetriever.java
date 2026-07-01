@@ -21,6 +21,7 @@ package com.nimbusds.openid.federation.sdk.trust;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 
+import java.io.IOException;
 import java.net.URI;
 
 
@@ -40,8 +41,8 @@ public interface SubordinateStatementRetriever {
 	 *
 	 * @return The subordinate statement.
 	 *
-	 * @throws ResolveException If fetching failed.
+	 * @throws IOException If fetching failed.
 	 */
 	SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
-		throws ResolveException;
+		throws IOException;
 }

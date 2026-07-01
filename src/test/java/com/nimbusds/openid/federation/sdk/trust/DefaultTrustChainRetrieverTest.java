@@ -31,26 +31,15 @@ import com.nimbusds.oauth2.sdk.util.store.Store;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
 import org.junit.Test;
+import org.mockito.invocation.InvocationOnMock;
 
+import java.io.IOException;
 import java.net.URI;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static org.junit.Assert.*;
 import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-
-import org.mockito.invocation.InvocationOnMock;
+import static org.mockito.Mockito.*;
 
 public class DefaultTrustChainRetrieverTest {
 
@@ -298,7 +287,7 @@ public class DefaultTrustChainRetrieverTest {
 				doAnswer(EntityStatementRetrieverMock::unknownSubordinateStatement)
 						.when(retriever)
 						.fetchSubordinateStatement(any(URI.class), any(EntityID.class));
-			} catch (ResolveException e) {
+			} catch (IOException e) {
 				throw new RuntimeException(e);
 			}
 		}
@@ -308,7 +297,7 @@ public class DefaultTrustChainRetrieverTest {
 			EntityID entityID = ec.getClaimsSet().getSubjectEntityID();
 			try {
 				doReturn(ec).when(retriever).fetchEntityConfiguration(entityID);
-			} catch (ResolveException e) {
+			} catch (IOException e) {
 				throw new RuntimeException(e);
 			}
 			return this;
@@ -320,7 +309,7 @@ public class DefaultTrustChainRetrieverTest {
 			try {
 				doReturn(ss).when(retriever)
 						.fetchSubordinateStatement(fetchEndpointURI(authority), subject);
-			} catch (ResolveException e) {
+			} catch (IOException e) {
 				throw new RuntimeException(e);
 			}
 			return this;
@@ -1994,7 +1983,7 @@ public class DefaultTrustChainRetrieverTest {
 		EntityStatementRetriever statementRetriever = mock(EntityStatementRetriever.class);
 		doReturn(leafEC).when(statementRetriever).fetchEntityConfiguration(LEAF_ID);
 		doReturn(anchorEC).when(statementRetriever).fetchEntityConfiguration(ANCHOR_ID);
-		doThrow(new ResolveException("Not found"))
+		doThrow(new IOException("Not found"))
 				.when(statementRetriever)
 				.fetchSubordinateStatement(staleFetchEndpoint, LEAF_ID);
 		doReturn(anchorAboutLeaf).when(statementRetriever)

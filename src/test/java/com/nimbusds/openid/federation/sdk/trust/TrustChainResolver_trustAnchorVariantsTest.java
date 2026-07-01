@@ -25,34 +25,18 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
+import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
 import java.net.URI;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
 import static org.mockito.Matchers.isNull;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 public class TrustChainResolver_trustAnchorVariantsTest {
 
@@ -344,9 +328,9 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 			throws Exception {
 
 		// Given — chain ends at ANCHOR2_ID; both anchors configured in JWK map
-		Map<EntityID, JWKSet> anchors = Map.of(
-				ANCHOR_ID, ANCHOR_JWK_SET,
-				ANCHOR2_ID, ANCHOR2_JWK_SET);
+		Map<EntityID, JWKSet> anchors = new HashMap<>();
+		anchors.put(ANCHOR_ID, ANCHOR_JWK_SET);
+		anchors.put(ANCHOR2_ID, ANCHOR2_JWK_SET);
 
 		Set<EntityID> expectedAnchorIDs = new HashSet<>(anchors.keySet());
 

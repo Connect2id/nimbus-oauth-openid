@@ -21,6 +21,8 @@ package com.nimbusds.openid.federation.sdk.trust;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 
+import java.io.IOException;
+
 
 /**
  * Entity configuration retriever.
@@ -35,8 +37,8 @@ public interface EntityConfigurationRetriever {
 	 *
 	 * @return The entity configuration.
 	 *
-	 * @throws ResolveException If fetching failed.
+	 * @throws IOException If fetching failed.
 	 */
 	EntityConfiguration fetchEntityConfiguration(final EntityID target)
-		throws ResolveException;
+		throws IOException;
 }

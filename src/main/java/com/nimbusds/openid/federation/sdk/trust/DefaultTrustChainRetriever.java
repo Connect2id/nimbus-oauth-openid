@@ -27,6 +27,7 @@ import com.nimbusds.oauth2.sdk.util.store.Store;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
 
+import java.io.IOException;
 import java.net.URI;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -501,9 +502,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 			}
 		}
 
-		EntityConfiguration entityConfiguration = retriever.fetchEntityConfiguration(target);
+                EntityConfiguration entityConfiguration;
+                try {
+                        entityConfiguration = retriever.fetchEntityConfiguration(target);
+                } catch (IOException e) {
+                        throw new ResolveException(e.getMessage(), e);
+                }
 
-		if (entityConfigurationCache != null) {
+                if (entityConfigurationCache != null) {
 			entityConfigurationCache.put(
 					target,
 					entityConfiguration,
@@ -655,9 +661,14 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 		Pair<Issuer, Subject> cacheKey = subordinateStatementCacheKey(issuer, subject);
 
-		SubordinateStatement subordinateStatement = retriever.fetchSubordinateStatement(fetchEndpoint, subject);
+                SubordinateStatement subordinateStatement;
+                try {
+                        subordinateStatement = retriever.fetchSubordinateStatement(fetchEndpoint, subject);
+                } catch (IOException e) {
+                        throw new ResolveException(e.getMessage(), e);
+                }
 
-		storeFetchEndpoint(issuer, fetchEndpoint);
+                storeFetchEndpoint(issuer, fetchEndpoint);
 
 		if (subordinateStatementCache != null) {
 			subordinateStatementCache.put(
