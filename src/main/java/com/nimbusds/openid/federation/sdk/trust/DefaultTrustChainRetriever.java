@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentMap;
 /**
  * The default trust chain retriever.
  */
-class DefaultTrustChainRetriever implements TrustChainRetriever {
+public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 	/**
 	 * The entity statement retriever.
@@ -98,7 +98,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 *
 	 * @param retriever The entity statement retriever. Must not be {@code null}.
 	 */
-	DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
+	public DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
 		this(retriever, null, null, null);
 	}
 
@@ -112,7 +112,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 * @param subordinateStatementCache Optional cache for subordinate statements,
 	 *                                  {@code null} to disable caching.
 	 */
-	DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
+	public DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
 			final Cache<EntityID, EntityConfiguration> entityConfigurationCache,
 			final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache) {
 		this(retriever, entityConfigurationCache, subordinateStatementCache, null);
@@ -131,7 +131,7 @@ class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 *                                  URIs keyed by issuing authority entity ID,
 	 *                                  {@code null} to disable storing.
 	 */
-	DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
+	public DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
 			final Cache<EntityID, EntityConfiguration> entityConfigurationCache,
 			final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache,
 			final Store<EntityID, URI> fetchEndpointStore) {

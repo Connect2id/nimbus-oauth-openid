@@ -51,7 +51,7 @@ import java.util.Set;
  * <p>Implementations are not considered thread-safe.
  */
 @NotThreadSafe
-interface TrustChainRetriever {
+public interface TrustChainRetriever {
 
 
 	/**
