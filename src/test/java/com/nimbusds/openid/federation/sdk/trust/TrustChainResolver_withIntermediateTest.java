@@ -25,14 +25,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
+import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
 import java.net.URI;
@@ -43,10 +36,10 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 public class TrustChainResolver_withIntermediateTest {
 
@@ -234,7 +227,6 @@ public class TrustChainResolver_withIntermediateTest {
 		TrustChainRetrieverMock() {
 
 			retriever = mock(TrustChainRetriever.class);
-			collectedExceptions(Collections.<Throwable>emptyList());
 		}
 
 		TrustChainRetrieverMock retrieveReturns(final EntityID target,
@@ -242,7 +234,7 @@ public class TrustChainResolver_withIntermediateTest {
 				final TrustChainSet chains) {
 
 			try {
-				doReturn(chains).when(retriever).retrieve(target, targetEntityType);
+				doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
 			} catch (UnsupportedEntityTypeException e) {
 				throw new RuntimeException(e);
 			}
@@ -252,13 +244,7 @@ public class TrustChainResolver_withIntermediateTest {
 		TrustChainRetrieverMock retrieveReturns(final EntityConfiguration target,
 				final TrustChainSet chains) {
 
-			doReturn(chains).when(retriever).retrieve(target);
-			return this;
-		}
-
-		TrustChainRetrieverMock collectedExceptions(final List<Throwable> exceptions) {
-
-			doReturn(exceptions).when(retriever).getCollectedExceptions();
+			doReturn(chains).when(retriever).retrieve(eq(target), notNull());
 			return this;
 		}
 
@@ -345,7 +331,7 @@ public class TrustChainResolver_withIntermediateTest {
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(Collections.singleton(ANCHOR_ID)),
 				eq(TrustChainResolveSettings.DEFAULT));
-		verify(chainRetriever).retrieve(LEAF_ID, null);
+		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
 		assertEquals(1, resolvedChains.size());
 
@@ -376,7 +362,7 @@ public class TrustChainResolver_withIntermediateTest {
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(Collections.singleton(ANCHOR_ID)),
 				eq(TrustChainResolveSettings.DEFAULT));
-		verify(chainRetriever).retrieve(leafEC);
+		verify(chainRetriever).retrieve(eq(leafEC), notNull());
 
 		assertEquals(1, resolvedChains.size());
 

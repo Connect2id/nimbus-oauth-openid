@@ -36,6 +36,7 @@ import org.mockito.invocation.InvocationOnMock;
 import java.io.IOException;
 import java.net.URI;
 import java.util.*;
+import java.util.function.Consumer;
 
 import static org.junit.Assert.*;
 import static org.mockito.Matchers.any;
@@ -437,11 +438,10 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, throwable -> fail());
 
 		// Then
 		assertEquals(1, trustChainSet.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
 		TrustChain trustChain = trustChainSet.getShortest();
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -498,11 +498,10 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, throwable -> fail());
 
 		// Then
 		assertEquals(1, trustChainSet.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
 		TrustChain trustChain = trustChainSet.getShortest();
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -544,11 +543,10 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(leafEC);
+		TrustChainSet trustChainSet = retriever.retrieve(leafEC, throwable -> fail());
 
 		// Then
 		assertEquals(1, trustChainSet.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
 		TrustChain trustChain = trustChainSet.getShortest();
 		assertEquals(leafEC, trustChain.getSubjectEntityConfiguration());
@@ -569,13 +567,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChainSet.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Unknown entity: " + LEAF_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Unknown entity: " + LEAF_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -598,14 +596,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChainSet.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Unknown entity: "
-				+ LEAF_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Unknown entity: " + LEAF_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -629,14 +626,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChainSet.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: "
-				+ ANCHOR_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: " + ANCHOR_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -679,14 +675,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChainSet.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Subordinate statement is not within its validity window: "
-				+ ANCHOR_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Subordinate statement is not within its validity window: " + ANCHOR_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -723,13 +718,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChainSet.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Entity configuration is not within its validity window: " + ANCHOR_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Entity configuration is not within its validity window: " + ANCHOR_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -758,13 +753,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChainSet = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChainSet.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Entity configuration is not within its validity window: " + LEAF_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Entity configuration is not within its validity window: " + LEAF_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -796,15 +791,16 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChainSet.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
+		assertEquals(1, accumulatedExceptions.size());
 		assertEquals("Couldn't fetch subordinate statement from " + ANCHOR_ID.getValue()
 				+ "/fetch: No subordinate statement at " + ANCHOR_ID.getValue()
 				+ "/fetch about " + LEAF_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+				accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -860,14 +856,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChains = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChains.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Loop detected in authority_hints at "
-				+ LEAF_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Loop detected in authority_hints at " + LEAF_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -896,14 +891,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChains = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChains.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Loop detected in authority_hints at "
-				+ LEAF_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Loop detected in authority_hints at " + LEAF_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -939,13 +933,13 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChains = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChains.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Loop detected in authority_hints at " + A_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Loop detected in authority_hints at " + A_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -990,7 +984,8 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChains = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertEquals(1, trustChains.size());
@@ -1002,7 +997,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		// The looping branch must still have been reported
 		boolean loopReported = false;
-		for (Throwable t : retriever.getCollectedExceptions()) {
+		for (Throwable t : accumulatedExceptions) {
 			if (("Loop detected in authority_hints at " + A_ID).equals(t.getMessage())) {
 				loopReported = true;
 			}
@@ -1050,11 +1045,10 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, throwable -> fail());
 
 		// Then
 		assertEquals(2, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
 		for (TrustChain chain : trustChains) {
 			assertEquals(leafEC, chain.getSubjectEntityConfiguration());
@@ -1094,11 +1088,10 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, throwable -> fail());
 
 		// Then
 		assertEquals(1, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
 		TrustChain chain = trustChains.getShortest();
 		assertEquals(leafEC, chain.getSubjectEntityConfiguration());
@@ -1134,11 +1127,10 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, t -> fail());
 
 		// Then
 		assertEquals(1, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
 	}
 
@@ -1172,12 +1164,12 @@ public class DefaultTrustChainRetrieverTest {
 		ecRetriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
 				TrustChainResolveSettings.DEFAULT);
 		// When
-		TrustChainSet ecChains = ecRetriever.retrieve(leafEC);
+		TrustChainSet ecChains = ecRetriever.retrieve(leafEC, null);
 
 		DefaultTrustChainRetriever idRetriever = new DefaultTrustChainRetriever(statementRetriever);
 		idRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
-		TrustChainSet idChains = idRetriever.retrieve(leafEC);
+		TrustChainSet idChains = idRetriever.retrieve(leafEC, null);
 
 		// Then
 		assertEquals(1, idChains.size());
@@ -1221,7 +1213,7 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
 				TrustChainResolveSettings.DEFAULT);
 		// Then
-		assertEquals(1, retriever.retrieve(leafEC).size());
+		assertEquals(1, retriever.retrieve(leafEC, null).size());
 
 		// Givev
 		// Re-init with entity IDs must drop the provided ECs, so the now
@@ -1229,14 +1221,13 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
 				TrustChainResolveSettings.DEFAULT);
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChains = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChains.isEmpty());
-		assertFalse(retriever.getCollectedExceptions().isEmpty());
-		assertEquals("Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: "
-				+ ANCHOR_ID,
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Couldn't fetch entity configuration from " + ANCHOR_ID + ": Unknown entity: " + ANCHOR_ID, accumulatedExceptions.get(0).getMessage());
 	}
 
 	// ------------------------------------------------------------------
@@ -1273,11 +1264,10 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, throwable -> fail());
 
 		// Then
 		assertEquals(1, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
 	}
 
@@ -1309,15 +1299,13 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChains = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChains.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Entity "
-				+ LEAF_ID
-				+ " trust_anchor_hints don't include a configured trust anchor",
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Entity " + LEAF_ID + " trust_anchor_hints don't include a configured trust anchor", accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -1347,11 +1335,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, t -> fail());
 
 		// Then
 		assertEquals(1, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
 	}
 
@@ -1382,11 +1369,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, t -> fail());
 
 		// Then
 		assertEquals(1, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 	}
 
 	@Test
@@ -1424,14 +1410,13 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		List<Throwable> accumulatedExceptions = new ArrayList<>();
+		TrustChainSet trustChains = retriever.retrieve(leafEC, accumulatedExceptions::add);
 
 		// Then
 		assertTrue(trustChains.isEmpty());
-		assertEquals(1, retriever.getCollectedExceptions().size());
-		assertEquals("Aborting chain at " + A_ID
-				+ ": its trust_anchor_hints don't include a configured trust anchor",
-				retriever.getCollectedExceptions().get(0).getMessage());
+		assertEquals(1, accumulatedExceptions.size());
+		assertEquals("Aborting chain at " + A_ID + ": its trust_anchor_hints don't include a configured trust anchor", accumulatedExceptions.get(0).getMessage());
 	}
 
 	@Test
@@ -1469,11 +1454,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, t -> fail());
 
 		// Then
 		assertEquals(1, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 
 		TrustChain chain = trustChains.getShortest();
 		assertEquals(2, chain.getSubordinateStatements().size());
@@ -1508,11 +1492,10 @@ public class DefaultTrustChainRetrieverTest {
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID), STOP_ON_NO_MATCHING_TA_HINTS);
 
 		// When
-		TrustChainSet trustChains = retriever.retrieve(leafEC);
+		TrustChainSet trustChains = retriever.retrieve(leafEC, t -> fail());
 
 		// Then
 		assertEquals(1, trustChains.size());
-		assertTrue(retriever.getCollectedExceptions().isEmpty());
 		assertEquals(anchorEC, trustChains.getShortest().getTrustAnchorConfiguration());
 	}
 
@@ -1559,7 +1542,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// Then
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, never()).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, never()).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
@@ -1599,7 +1582,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// Then
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
@@ -1646,7 +1629,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// Then
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, never()).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
@@ -1686,7 +1669,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// Then
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
@@ -1732,14 +1715,14 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// Then
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 
 		// When
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
@@ -1780,7 +1763,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
@@ -1788,7 +1771,7 @@ public class DefaultTrustChainRetrieverTest {
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 
 		// When
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then
 		verify(statementRetriever, times(2)).fetchEntityConfiguration(LEAF_ID);
@@ -1836,7 +1819,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then - expired leaf ignored and refetched; valid anchor still from cache
 		// (no SS cache)
@@ -1885,7 +1868,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then - expired SS ignored and refetched; ECs fetched (no EC cache)
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
@@ -1938,12 +1921,12 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When - first retrieval (via federation_fetch_endpoint; records endpoint in store)
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		ssCache.put(subordinateStatementCacheKey(ANCHOR_ID, LEAF_ID), anchorAboutLeaf, expiredInstantExp());
 
 		// When - second retrieval (expired SS cache; refresh via stored fetch endpoint)
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then - second retrieval skipped anchor EC network fetch
 		verify(statementRetriever, never()).fetchEntityConfiguration(LEAF_ID);
@@ -1998,7 +1981,7 @@ public class DefaultTrustChainRetrieverTest {
 				TrustChainResolveSettings.DEFAULT);
 
 		// When
-		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE).size());
+		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then
 		verify(statementRetriever, times(1)).fetchSubordinateStatement(staleFetchEndpoint, LEAF_ID);

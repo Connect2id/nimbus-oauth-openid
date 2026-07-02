@@ -208,8 +208,9 @@ public class TrustChainResolver {
 
 		Objects.requireNonNull(target);
 		initRetriever(target);
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType);
-		return verifyTrustChains(fetchedTrustChains, trustChainRetriever.getCollectedExceptions());
+		List<Throwable> accumulatedExceptions = new LinkedList<>();
+		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType, accumulatedExceptions::add);
+		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
 	}
 
 	/**
@@ -228,8 +229,9 @@ public class TrustChainResolver {
 		Objects.requireNonNull(targetEntityConfiguration);
 		EntityID target = targetEntityConfiguration.getClaimsSet().getSubjectEntityID();
 		initRetriever(target);
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration);
-		return verifyTrustChains(fetchedTrustChains, trustChainRetriever.getCollectedExceptions());
+		List<Throwable> accumulatedExceptions = new LinkedList<>();
+		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration, accumulatedExceptions::add);
+		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
 	}
 
 	private void initRetriever(final EntityID target) throws ResolveException {

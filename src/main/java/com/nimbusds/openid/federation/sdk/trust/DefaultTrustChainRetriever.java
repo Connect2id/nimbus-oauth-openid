@@ -32,6 +32,8 @@ import java.net.URI;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.function.Consumer;
+
 
 /**
  * The default trust chain retriever.
@@ -87,11 +89,6 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 	 * need to be fetched).
 	 */
 	private final Map<EntityID, EntityConfiguration> providedTrustAnchorECs = new HashMap<>();
-
-	/**
-	 * Collected exceptions during the retrieval.
-	 */
-	private final List<Throwable> collectedExceptions = new LinkedList<>();
 
 	/**
 	 * Creates a new trust chain retriever without caching.
@@ -174,16 +171,17 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 	@Override
 	public TrustChainSet retrieve(final EntityID target,
-			final EntityType targetEntityType)
+	                              final EntityType targetEntityType,
+				      final Consumer<Throwable> exceptionAccumulator)
 			throws UnsupportedEntityTypeException {
-
-		collectedExceptions.clear();
 
 		EntityConfiguration targetEC;
 		try {
 			targetEC = fetchEntityConfiguration(target);
 		} catch (ResolveException e) {
-			collectedExceptions.add(e);
+			if (exceptionAccumulator != null) {
+				exceptionAccumulator.accept(e);
+			}
 			return new TrustChainSet();
 		}
 
@@ -195,28 +193,32 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 			}
 		}
 
-		return retrieve(targetEC);
+		return retrieve(targetEC, exceptionAccumulator);
 	}
 
 	@Override
-	public TrustChainSet retrieve(final EntityConfiguration entityConfiguration) {
+	public TrustChainSet retrieve(final EntityConfiguration entityConfiguration,
+				      final Consumer<Throwable> exceptionAccumulator) {
 
-		collectedExceptions.clear();
 		resetTrustAnchorECs();
 
 		final Date now = new Date();
 		EntityID subjectEntityID = entityConfiguration.getClaimsSet().getSubjectEntityID();
 		if (!isWithinValidityWindow(entityConfiguration, now)) {
-			collectedExceptions.add(ecNotWithinValidityWindowException(subjectEntityID));
+			if (exceptionAccumulator != null) {
+				exceptionAccumulator.accept(ecNotWithinValidityWindowException(subjectEntityID));
+			}
 			return new TrustChainSet();
 		}
 
 		if (prunesByTrustAnchorHints(entityConfiguration)) {
 			// Soft config: the target's trust_anchor_hints don't include any
 			// configured trust anchor, so no chain to one can be built
-			collectedExceptions.add(new ResolveException("Entity "
-					+ entityConfiguration.getClaimsSet().getSubjectEntityID()
-					+ " trust_anchor_hints don't include a configured trust anchor"));
+			if (exceptionAccumulator != null) {
+				exceptionAccumulator.accept(new ResolveException("Entity "
+						+ entityConfiguration.getClaimsSet().getSubjectEntityID()
+						+ " trust_anchor_hints don't include a configured trust anchor"));
+			}
 			return new TrustChainSet();
 		}
 
@@ -224,15 +226,19 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 		if (CollectionUtils.isEmpty(authorityHints)) {
 			// Dead end
-			collectedExceptions.add(new ResolveException(
+			if (exceptionAccumulator != null) {
+				exceptionAccumulator.accept(new ResolveException(
 					"Entity " + entityConfiguration.getClaimsSet().getSubjectEntityID()
-							+ " has no authority_hints"));
+					+ " has no authority_hints"));
+			}
 			return new TrustChainSet();
 		} else if (authorityHints.size() > settings.getMaxAuthorityHints()) {
 			// Too many URLs to follow in authority_hints
-			collectedExceptions.add(new ResolveException("Too many authority_hints for "
+			if (exceptionAccumulator != null) {
+				exceptionAccumulator.accept(new ResolveException("Too many authority_hints for "
 					+ entityConfiguration.getClaimsSet().getSubjectEntityID() + ": "
 					+ authorityHints.size()));
+			}
 			return new TrustChainSet();
 		}
 
@@ -240,10 +246,12 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 		try {
 			subject = EntityID.parse(entityConfiguration.getClaimsSet().getSubject());
 		} catch (ParseException e) {
-			collectedExceptions.add(new ResolveException(
+			if (exceptionAccumulator != null) {
+				exceptionAccumulator.accept(new ResolveException(
 					"Entity " + entityConfiguration.getClaimsSet().getSubjectEntityID()
-							+ " subject is illegal: " + e.getMessage(),
+					+ " subject is illegal: " + e.getMessage(),
 					e));
+			}
 			return new TrustChainSet();
 		}
 
@@ -253,7 +261,7 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 		pathEntities.add(subject);
 
 		Set<AnchoredSubordinateStatementChain> anchoredChains = fetchStatementsFromAuthorities(subject,
-				authorityHints, trustAnchorIDs, pathEntities, Collections.emptyList());
+				authorityHints, trustAnchorIDs, pathEntities, Collections.emptyList(), exceptionAccumulator);
 
 		TrustChainSet trustChains = new TrustChainSet();
 		for (AnchoredSubordinateStatementChain chain : anchoredChains) {
@@ -332,7 +340,8 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 			final List<EntityID> authorities,
 			final Set<EntityID> trustAnchors,
 			final Set<EntityID> pathEntities,
-			final List<SubordinateStatement> partialChain) {
+			final List<SubordinateStatement> partialChain,
+			final Consumer<Throwable> exceptionCollector) {
 
 		// Number of updated chains equals number of authority_hints
 		Set<List<SubordinateStatement>> updatedChains = new HashSet<>();
@@ -353,14 +362,18 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 			if (pathEntities.contains(authority)) {
 				// OpenID Federation 1.0, section 10.1: if a loop is detected, the
 				// authority hint that led to it must not be used
-				collectedExceptions.add(new ResolveException(
+				if (exceptionCollector != null) {
+					exceptionCollector.accept(new ResolveException(
 						"Loop detected in authority_hints at " + authority));
+				}
 				continue;
 			}
 
 			if (partialChain.size() >= settings.getMaxPathLength()) {
-				collectedExceptions.add(new ResolveException(
+				if (exceptionCollector != null) {
+					exceptionCollector.accept(new ResolveException(
 						"Reached max number of intermediates in chain at " + subject));
+				}
 				continue;
 			}
 
@@ -369,23 +382,28 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 			try {
 				superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
 			} catch (ResolveException e) {
-				collectedExceptions.add(
-						new ResolveException("Couldn't fetch entity configuration from "
-								+ authority + ": " + e.getMessage(), e));
+				if (exceptionCollector != null) {
+					exceptionCollector.accept(new ResolveException(
+						"Couldn't fetch entity configuration from "
+						+ authority + ": " + e.getMessage(), e));
+				}
 				continue;
 			}
 
 			if (!isWithinValidityWindow(superiorEC, now)) {
-				collectedExceptions.add(ecNotWithinValidityWindowException(authority));
+				if (exceptionCollector != null) {
+					exceptionCollector.accept(ecNotWithinValidityWindowException(authority));
+				}
 				continue;
 			}
 
 			List<EntityID> authorityHints = superiorEC.getClaimsSet().getAuthorityHints();
-			if (CollectionUtils.isNotEmpty(authorityHints)
-					&& authorityHints.size() > settings.getMaxAuthorityHints()) {
+			if (CollectionUtils.isNotEmpty(authorityHints) && authorityHints.size() > settings.getMaxAuthorityHints()) {
 				// Too many URLs to follow in authority_hints
-				collectedExceptions.add(new ResolveException("Too many authority_hints for " + authority
+				if (exceptionCollector != null) {
+					exceptionCollector.accept(new ResolveException("Too many authority_hints for " + authority
 						+ ": " + authorityHints.size()));
+				}
 				continue;
 			}
 			authorityHintsOfSuperiors.put(authority, authorityHints);
@@ -398,8 +416,10 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 				// trust_anchor_hints none of which is a configured trust
 				// anchor, so a chain continuing up through it cannot reach one -
 				// prune this branch before fetching its subordinate statement
-				collectedExceptions.add(new ResolveException("Aborting chain at " + authority
+				if (exceptionCollector != null) {
+					exceptionCollector.accept(new ResolveException("Aborting chain at " + authority
 						+ ": its trust_anchor_hints don't include a configured trust anchor"));
+				}
 				continue;
 			}
 
@@ -411,7 +431,9 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 				try {
 					fetchEndpointURI = resolveFetchEndpointURI(authority, superiorEC);
 				} catch (ResolveException e) {
-					collectedExceptions.add(e);
+					if (exceptionCollector != null) {
+						exceptionCollector.accept(e);
+					}
 					continue;
 				}
 
@@ -419,17 +441,20 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 					subordinateStatement = fetchSubordinateStatementAtEndpoint(authority, subject,
 							fetchEndpointURI);
 				} catch (ResolveException e) {
-					collectedExceptions
-							.add(new ResolveException("Couldn't fetch subordinate statement from "
-									+ fetchEndpointURI + ": " + e.getMessage(), e));
+					if (exceptionCollector != null) {
+						exceptionCollector.accept(new ResolveException("Couldn't fetch subordinate statement from "
+						+ fetchEndpointURI + ": " + e.getMessage(), e));
+					}
 					continue;
 				}
 			}
 
 			if (!subordinateStatement.getClaimsSet().isWithinValidityWindow(now)) {
-				collectedExceptions.add(new ResolveException(
+				if (exceptionCollector != null) {
+					exceptionCollector.accept(new ResolveException(
 						"Subordinate statement is not within its validity window: "
-								+ authority));
+						+ authority));
+				}
 				continue;
 			}
 
@@ -477,7 +502,8 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 					nextAuthorities,
 					trustAnchors,
 					nextPathEntities,
-					chain));
+					chain,
+					exceptionCollector));
 		}
 
 		return anchoredChains;
@@ -562,8 +588,7 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 	private static ResolveException ecNotWithinValidityWindowException(final EntityID entityID) {
 
-		return new ResolveException(
-				"Entity configuration is not within its validity window: " + entityID);
+		return new ResolveException("Entity configuration is not within its validity window: " + entityID);
 	}
 
 	private URI getStoredFetchEndpoint(final EntityID authority) {
@@ -684,10 +709,5 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 			final EntityID subject) {
 
 		return new Pair<>(new Issuer(issuer.getValue()), new Subject(subject.getValue()));
-	}
-
-	@Override
-	public List<Throwable> getCollectedExceptions() {
-		return collectedExceptions;
 	}
 }
