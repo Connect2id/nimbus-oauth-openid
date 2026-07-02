@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 /**
  * Trust chain retriever.
  *
- * <p>The retriever must be initialised before use:
+ * <p>The retriever must be initialised once before use:
  *
  * <ul>
  *     <li>With a set of one or more trust anchor entity configurations,
@@ -56,12 +56,16 @@ public interface TrustChainRetriever {
 
 	/**
 	 * Initialises the trust chain retriever with the specified provided
-	 * trust anchor entity configurations.
+	 * trust anchor entity configurations. Must be called exactly once
+	 * before retrieval.
 	 *
 	 * @param trustAnchorECs The trust anchor entity configurations. Must
 	 *                       contain at least one entity configuration.
 	 * @param settings       The trust chain resolve settings. Must not be
 	 *                       {@code null}.
+	 *
+	 * @throws IllegalStateException If this retriever has already been
+	 *                               initialised.
 	 */
 	void initWithTrustAnchorEntityConfigurations(final Set<EntityConfiguration> trustAnchorECs,
 	                                             final TrustChainResolveSettings settings);
@@ -69,12 +73,15 @@ public interface TrustChainRetriever {
 
 	/**
 	 * Initialises the trust chain retriever with the specified trust
-	 * anchors.
+	 * anchors. Must be called exactly once before retrieval.
 	 *
 	 * @param trustAnchors The trust anchors. Must contain at least one
 	 *                     trust anchor.
 	 * @param settings     The trust chain resolve settings. Must not be
 	 *                     {@code null}.
+	 *
+	 * @throws IllegalStateException If this retriever has already been
+	 *                               initialised.
 	 */
 	void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors,
 	                                  final TrustChainResolveSettings settings);
