@@ -418,6 +418,21 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
+         * Gets the trust marks with the specified type. The trust marks are
+         * searched in the {@code trust_marks} claim.
+         *
+         * @param type The trust mark type. Must not be {@code null}.
+         *
+         * @return The trust marks with the specified type, empty list if none
+         *         found.
+         */
+        public List<TrustMark> getTrustMarksByType(final TrustMarkType type) {
+
+                return TrustMarkUtils.getTrustMarksByType(this, type);
+        }
+
+
+        /**
          * Sets the trust marks. Corresponds to the {@code trust_marks} claim.
          *
          * @param trustMarks The trust marks, {@code null} if not specified.
