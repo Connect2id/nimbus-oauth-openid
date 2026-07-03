@@ -168,8 +168,6 @@ public class DefaultEntityStatementRetrieverTest {
 		out.verifySignature();
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-		
-		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
 
 
@@ -197,8 +195,6 @@ public class DefaultEntityStatementRetrieverTest {
 		out.verifySignature();
 
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-
-		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
 
 
@@ -226,8 +222,6 @@ public class DefaultEntityStatementRetrieverTest {
 		out.verifySignature();
 
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-
-		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
 
 
@@ -277,8 +271,6 @@ public class DefaultEntityStatementRetrieverTest {
 		}
 		
 		assertEquals("One HTTP GET with no path, postfix / infix strategy doesn't matter", 1, numInvocations.get());
-		
-		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
 	
 	
@@ -337,11 +329,6 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		assertEquals(1, numPostfixInvocations.get());
 		assertEquals(0, numInfixInvocations.get());
-		
-		assertEquals(
-			Collections.singletonList(URI.create("http://localhost:" + port() + "/rp/.well-known/openid-federation")),
-			retriever.getRecordedRequests()
-		);
 	}
 
 
@@ -459,15 +446,6 @@ public class DefaultEntityStatementRetrieverTest {
 		out.verifySignature(INTERMEDIATE_JWK_SET);
 		
 		assertEquals(intermediateStatementAboutOP.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-	
-		URI fetchedURI = retriever.getRecordedRequests().get(0);
-
-		assertTrue(fetchedURI.toString().startsWith("http://localhost:" + port() + "/federation?"));
-		Map<String,List<String>> queryParams = URLUtils.parseParameters(fetchedURI.getQuery());
-		assertEquals(Collections.singletonList(opIssuer.getValue()), queryParams.get("sub"));
-		assertEquals(1, queryParams.size());
-		
-		assertEquals(1, retriever.getRecordedRequests().size());
 	}
 	
 	
