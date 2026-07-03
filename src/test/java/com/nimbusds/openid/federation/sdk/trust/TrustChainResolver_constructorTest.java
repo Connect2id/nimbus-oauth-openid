@@ -29,17 +29,9 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import org.junit.Test;
 
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.fail;
-import static org.mockito.Mockito.doReturn;
+import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
 
 public class TrustChainResolver_constructorTest {
@@ -123,12 +115,6 @@ public class TrustChainResolver_constructorTest {
 
 		TrustChainRetrieverMock() {
 			retriever = mock(TrustChainRetriever.class);
-			collectedExceptions(Collections.<Throwable>emptyList());
-		}
-
-		TrustChainRetrieverMock collectedExceptions(final List<Throwable> exceptions) {
-			doReturn(exceptions).when(retriever).getCollectedExceptions();
-			return this;
 		}
 
 		TrustChainRetriever create() {

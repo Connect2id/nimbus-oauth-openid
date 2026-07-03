@@ -157,6 +157,7 @@ public class TrustChainResolver {
 		this.trustAnchorEntityConfigurations = trustAnchorEntityConfigurations;
 		this.trustChainRetriever = Objects.requireNonNull(trustChainRetriever);
 		this.resolveSettings = Objects.requireNonNull(resolveSettings);
+		initRetriever();
 	}
 
 	private static Map<EntityID, EntityConfiguration> toTrustAnchorECMap(
@@ -207,9 +208,11 @@ public class TrustChainResolver {
 			throws ResolveException, UnsupportedEntityTypeException {
 
 		Objects.requireNonNull(target);
-		initRetriever(target);
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType);
-		return verifyTrustChains(fetchedTrustChains, trustChainRetriever.getCollectedExceptions());
+		ensureTargetIsNotTrustAnchor(target);
+		List<Throwable> accumulatedExceptions = new LinkedList<>();
+		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType,
+				accumulatedExceptions::add);
+		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
 	}
 
 	/**
@@ -227,25 +230,29 @@ public class TrustChainResolver {
 
 		Objects.requireNonNull(targetEntityConfiguration);
 		EntityID target = targetEntityConfiguration.getClaimsSet().getSubjectEntityID();
-		initRetriever(target);
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration);
-		return verifyTrustChains(fetchedTrustChains, trustChainRetriever.getCollectedExceptions());
+		ensureTargetIsNotTrustAnchor(target);
+		List<Throwable> accumulatedExceptions = new LinkedList<>();
+		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration,
+				accumulatedExceptions::add);
+		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
 	}
 
-	private void initRetriever(final EntityID target) throws ResolveException {
+	private void initRetriever() {
 
 		if (trustAnchors != null) {
-			if (trustAnchors.containsKey(target)) {
-				throw new ResolveException("Target is trust anchor");
-			}
 			trustChainRetriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), resolveSettings);
 		} else {
-			if (trustAnchorEntityConfigurations.containsKey(target)) {
-				throw new ResolveException("Target is trust anchor");
-			}
 			trustChainRetriever.initWithTrustAnchorEntityConfigurations(
 					new HashSet<>(trustAnchorEntityConfigurations.values()),
 					resolveSettings);
+		}
+	}
+
+	private void ensureTargetIsNotTrustAnchor(final EntityID target) throws ResolveException {
+
+		if ((trustAnchors != null && trustAnchors.containsKey(target))
+				|| (trustAnchors == null && trustAnchorEntityConfigurations.containsKey(target))) {
+			throw new ResolveException("Target is trust anchor");
 		}
 	}
 

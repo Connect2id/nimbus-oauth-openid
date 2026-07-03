@@ -22,16 +22,16 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
-import net.jcip.annotations.NotThreadSafe;
+import net.jcip.annotations.ThreadSafe;
 
-import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 
 /**
- * Single use trust chain retriever.
+ * Trust chain retriever.
  *
- * <p>The retriever must be initialised before use:
+ * <p>The retriever must be initialised once before use:
  *
  * <ul>
  *     <li>With a set of one or more trust anchor entity configurations,
@@ -48,20 +48,24 @@ import java.util.Set;
  *     <li>With an entity configuration, {@see #retrieve(EntityConfiguration)}.
  * </ul>
  *
- * <p>Implementations are not considered thread-safe.
+ * <p>Implementations of the {@link #retrieve} methods must be thread-safe.
  */
-@NotThreadSafe
+@ThreadSafe
 public interface TrustChainRetriever {
 
 
 	/**
 	 * Initialises the trust chain retriever with the specified provided
-	 * trust anchor entity configurations.
+	 * trust anchor entity configurations. Must be called exactly once
+	 * before retrieval.
 	 *
 	 * @param trustAnchorECs The trust anchor entity configurations. Must
 	 *                       contain at least one entity configuration.
 	 * @param settings       The trust chain resolve settings. Must not be
 	 *                       {@code null}.
+	 *
+	 * @throws IllegalStateException If this retriever has already been
+	 *                               initialised.
 	 */
 	void initWithTrustAnchorEntityConfigurations(final Set<EntityConfiguration> trustAnchorECs,
 	                                             final TrustChainResolveSettings settings);
@@ -69,12 +73,15 @@ public interface TrustChainRetriever {
 
 	/**
 	 * Initialises the trust chain retriever with the specified trust
-	 * anchors.
+	 * anchors. Must be called exactly once before retrieval.
 	 *
 	 * @param trustAnchors The trust anchors. Must contain at least one
 	 *                     trust anchor.
 	 * @param settings     The trust chain resolve settings. Must not be
 	 *                     {@code null}.
+	 *
+	 * @throws IllegalStateException If this retriever has already been
+	 *                               initialised.
 	 */
 	void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors,
 	                                  final TrustChainResolveSettings settings);
@@ -83,15 +90,13 @@ public interface TrustChainRetriever {
 	/**
 	 * Fetches the trust chains for the specified target entity.
 	 *
-	 * @param target           The target entity ID. Must not be
-	 *                         {@code null}.
-	 * @param targetEntityType The expected type of the target entity,
-	 *                         {@code null} if not specified. If the
-	 *                         retrieved entity configuration of the
-	 *                         target entity does support the specified
-	 *                         entity type, an exception will be recorded
-	 *                         and an empty trust chain set will be
-	 *                         returned.
+	 * @param target               The target entity ID. Must not be
+	 *                             {@code null}.
+	 * @param targetEntityType     The expected type of the target entity,
+	 *                             {@code null} if not specified.
+	 * @param exceptionAccumulator Accumulates exceptions encountered
+	 *                             during trust chain retrieval. May be
+	 *                             {@code null}.
 	 *
 	 * @return The fetched trust chains, empty set if none could be
 	 *         retrieved.
@@ -102,27 +107,23 @@ public interface TrustChainRetriever {
 	 *                                        specified entity type.
 	 */
 	TrustChainSet retrieve(final EntityID target,
-			       final EntityType targetEntityType)
+	                       final EntityType targetEntityType,
+			       final Consumer<Throwable> exceptionAccumulator)
 		throws UnsupportedEntityTypeException;
 	
 	
 	/**
 	 * Fetches the trust chains for the specified target entity.
 	 *
-	 * @param entityConfiguration The configuration of the target entity.
-	 *                            Must not be {@code null}.
+	 * @param entityConfiguration  The configuration of the target entity.
+	 *                             Must not be {@code null}.
+	 * @param exceptionAccumulator Accumulates exceptions encountered
+	 *                             during trust chain retrieval. May be
+	 *                             {@code null}.
 	 *
 	 * @return The fetched trust chains, empty set if none could be
 	 *         retrieved.
 	 */
-	TrustChainSet retrieve(final EntityConfiguration entityConfiguration);
-	
-	
-	/**
-	 * Returns the collected exceptions during the last retrieval. The map
-	 * is cleared at the start of each new retrieval.
-	 *
-	 * @return The collected exceptions, empty list if none.
-	 */
-	List<Throwable> getCollectedExceptions();
+	TrustChainSet retrieve(final EntityConfiguration entityConfiguration,
+			       final Consumer<Throwable> exceptionAccumulator);
 }

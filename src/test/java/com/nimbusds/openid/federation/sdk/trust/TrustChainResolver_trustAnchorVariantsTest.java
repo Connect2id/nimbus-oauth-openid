@@ -37,6 +37,7 @@ import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
 import static org.mockito.Matchers.isNull;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.notNull;
 
 public class TrustChainResolver_trustAnchorVariantsTest {
 
@@ -216,7 +217,6 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 		TrustChainRetrieverMock() {
 
 			retriever = mock(TrustChainRetriever.class);
-			collectedExceptions(Collections.<Throwable>emptyList());
 		}
 
 		TrustChainRetrieverMock retrieveReturns(final EntityID target,
@@ -224,16 +224,10 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 				final TrustChainSet chains) {
 
 			try {
-				doReturn(chains).when(retriever).retrieve(target, targetEntityType);
+				doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
 			} catch (UnsupportedEntityTypeException e) {
 				throw new RuntimeException(e);
 			}
-			return this;
-		}
-
-		TrustChainRetrieverMock collectedExceptions(final List<Throwable> exceptions) {
-
-			doReturn(exceptions).when(retriever).getCollectedExceptions();
 			return this;
 		}
 
@@ -317,7 +311,7 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 		verify(chainRetriever).initWithTrustAnchorEntityConfigurations(
 				eq(new HashSet<>(anchorECs)),
 				eq(TrustChainResolveSettings.DEFAULT));
-		verify(chainRetriever).retrieve(LEAF_ID, null);
+		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
 		assertEquals(1, resolvedChains.size());
 		assertEquals(ANCHOR_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
@@ -352,7 +346,7 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(expectedAnchorIDs),
 				eq(TrustChainResolveSettings.DEFAULT));
-		verify(chainRetriever).retrieve(LEAF_ID, null);
+		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
 		assertEquals(1, resolvedChains.size());
 		assertEquals(ANCHOR2_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
@@ -380,7 +374,7 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 			assertEquals("Target is trust anchor", e.getMessage());
 		}
 
-		verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(EntityType.class));
+		verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(EntityType.class), isNull());
 	}
 
 	@Test
