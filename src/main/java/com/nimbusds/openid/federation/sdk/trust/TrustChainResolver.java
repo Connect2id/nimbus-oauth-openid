@@ -210,7 +210,8 @@ public class TrustChainResolver {
 		Objects.requireNonNull(target);
 		ensureTargetIsNotTrustAnchor(target);
 		List<Throwable> accumulatedExceptions = new LinkedList<>();
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType, accumulatedExceptions::add);
+		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType,
+				accumulatedExceptions::add);
 		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
 	}
 
@@ -231,7 +232,8 @@ public class TrustChainResolver {
 		EntityID target = targetEntityConfiguration.getClaimsSet().getSubjectEntityID();
 		ensureTargetIsNotTrustAnchor(target);
 		List<Throwable> accumulatedExceptions = new LinkedList<>();
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration, accumulatedExceptions::add);
+		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration,
+				accumulatedExceptions::add);
 		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
 	}
 
@@ -248,11 +250,8 @@ public class TrustChainResolver {
 
 	private void ensureTargetIsNotTrustAnchor(final EntityID target) throws ResolveException {
 
-		if (trustAnchors != null) {
-			if (trustAnchors.containsKey(target)) {
-				throw new ResolveException("Target is trust anchor");
-			}
-		} else if (trustAnchorEntityConfigurations.containsKey(target)) {
+		if ((trustAnchors != null && trustAnchors.containsKey(target))
+				|| (trustAnchors == null && trustAnchorEntityConfigurations.containsKey(target))) {
 			throw new ResolveException("Target is trust anchor");
 		}
 	}
