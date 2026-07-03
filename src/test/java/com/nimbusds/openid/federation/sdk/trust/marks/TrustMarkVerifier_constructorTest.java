@@ -27,7 +27,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 
@@ -68,23 +67,17 @@ public class TrustMarkVerifier_constructorTest {
 	}
 
 	@Test
-	public void testDefaultConstructor() {
-
-		assertNotNull(new TrustMarkVerifier());
-	}
-
-	@Test
 	public void testFullConstructor_withoutCache() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-		assertNotNull(new TrustMarkVerifier(retriever, null));
+		new TrustMarkVerifier(retriever, null);
 	}
 
 	@Test
 	public void testFullConstructor_withCache() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-		assertNotNull(new TrustMarkVerifier(retriever, new TestCache()));
+		new TrustMarkVerifier(retriever, new TestCache());
 	}
 
 	@Test

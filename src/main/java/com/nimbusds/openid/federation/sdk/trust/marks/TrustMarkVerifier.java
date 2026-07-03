@@ -30,7 +30,7 @@ import com.nimbusds.openid.federation.sdk.trust.DefaultEntityStatementRetriever;
 import com.nimbusds.openid.federation.sdk.trust.EntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
-import net.jcip.annotations.NotThreadSafe;
+import net.jcip.annotations.ThreadSafe;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -45,14 +45,11 @@ import java.util.Objects;
  * Trust mark verifier.
  *
  * <p>
- * Validates trust mark instances, including delegation validation when
- * configured in the trust anchor {@code trust_mark_owners} claim Trust mark
- * issuer policy is enforced via the trust anchor {@code trust_mark_issuers}
- * claim.
+ * Verifies trust mark instances, including optional trust mark delegation.
  *
  * <p>
- * The caller is expected to have established a verified trust chain (section
- * 10) before invoking this verifier.
+ * The caller is expected to have established a verified trust chain before
+ * invoking this verifier.
  *
  * <p>
  * Related specifications:
@@ -62,10 +59,11 @@ import java.util.Objects;
  * </ul>
  *
  * <p>
- * This class is not considered thread-safe if the entity configuration cache is
- * not.
+ * Thread-safe, provided that the configured
+ * {@link EntityConfigurationRetriever} and {@link Cache} implementations are
+ * thread-safe.
  */
-@NotThreadSafe
+@ThreadSafe
 public class TrustMarkVerifier {
 
 	/**
@@ -105,26 +103,30 @@ public class TrustMarkVerifier {
 	/**
 	 * Verifies the trust marks of the specified type for the given trust chain.
 	 *
-	 * @param trustChain The trust chain. Must not be {@code null}.
+	 * @param trustChain The trust chain, which must include the trust anchor entity
+	 *                   configuration. Must not be {@code null}.
 	 * @param type       The trust mark type. Must not be {@code null}.
 	 *
 	 * @return The verified trust marks, empty if no trust marks of the specified
 	 *         type are found.
 	 *
-	 * @throws ResolveException If verification failed.
+	 * @throws IllegalArgumentException If the trust chain does not include the
+	 *                                  trust anchor entity configuration.
+	 * @throws ResolveException         If verification failed.
 	 */
 	public List<TrustMark> verify(final TrustChain trustChain, final TrustMarkType type)
 			throws ResolveException {
 
 		Objects.requireNonNull(trustChain);
 		Objects.requireNonNull(type);
-		EntityConfiguration leafEC = trustChain.getSubjectEntityConfiguration();
 		EntityConfiguration anchorEC = trustChain.getTrustAnchorConfiguration();
 
 		if (anchorEC == null) {
-			throw new ResolveException("Trust anchor entity configuration is not available");
+			throw new IllegalArgumentException(
+					"The trust chain must include the trust anchor entity configuration");
 		}
 
+		EntityConfiguration leafEC = trustChain.getSubjectEntityConfiguration();
 		List<TrustMark> trustMarks = leafEC.getClaimsSet().getTrustMarksByType(type);
 
 		if (CollectionUtils.isEmpty(trustMarks)) {

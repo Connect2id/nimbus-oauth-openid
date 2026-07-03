@@ -500,8 +500,10 @@ public class TrustMarkVerifier_verifyTest {
 		try {
 			verifier(retriever).verify(chain, TM_TYPE);
 			fail();
-		} catch (ResolveException e) {
-			assertEquals("Trust anchor entity configuration is not available", e.getMessage());
+		} catch (IllegalArgumentException e) {
+			assertEquals(
+					"The trust chain must include the trust anchor entity configuration",
+					e.getMessage());
 		}
 
 		verifyRetrieverNeverFetched(retriever);
