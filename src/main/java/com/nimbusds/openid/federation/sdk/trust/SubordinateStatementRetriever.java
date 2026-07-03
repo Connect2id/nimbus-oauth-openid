@@ -34,15 +34,19 @@ public interface SubordinateStatementRetriever {
 	/**
 	 * Fetches a subordinate statement.
 	 *
-	 * @param fetchEndpoint The federation fetch endpoint. Must not be
-	 *                      {@code null}.
-	 * @param subject       The subordinate statement subject. Must not be
-	 *                      {@code null}.
+	 * @param issuer          The expected issuer of the subordinate
+	 *                        statement. Must not be {@code null}.
+	 * @param fetchEndpoint   The federation fetch endpoint. Must not be
+	 *                        {@code null}.
+	 * @param subject         The expected subordinate statement subject.
+	 *                        Must not be {@code null}.
 	 *
 	 * @return The subordinate statement.
 	 *
 	 * @throws IOException If fetching failed.
 	 */
-	SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
+	SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
+						       final URI fetchEndpoint,
+						       final EntityID subject)
 		throws IOException;
 }

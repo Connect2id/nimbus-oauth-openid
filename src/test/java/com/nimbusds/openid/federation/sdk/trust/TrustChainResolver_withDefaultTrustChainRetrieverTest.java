@@ -224,7 +224,7 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
 
                 doReturn(anchorAboutLeaf)
                                 .when(entityStatementRetriever)
-                                .fetchSubordinateStatement(fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+                                .fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
 
                 return entityStatementRetriever;
         }

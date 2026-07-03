@@ -177,12 +177,25 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""));
 		}
 		
-		return response.toSuccessResponse().getStatement();
+		EntityConfiguration entityConfiguration = response.toSuccessResponse().getStatement();
+		
+		if (! entityConfiguration.getClaimsSet().getIssuerEntityID()
+				.equals(entityConfiguration.getClaimsSet().getSubjectEntityID())) {
+			throw new IOException("Entity configuration issuer must be equal to subject");
+		}
+		
+		if (! target.equals(entityConfiguration.getClaimsSet().getSubjectEntityID())) {
+			throw new IOException("Entity configuration subject does not match expected target");
+		}
+		
+		return entityConfiguration;
 	}
 	
 	
 	@Override
-	public SubordinateStatement fetchSubordinateStatement(final URI fetchEndpoint, final EntityID subject)
+	public SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
+							      final URI fetchEndpoint,
+							      final EntityID subject)
 		throws IOException {
 		
 		SubordinateStatementRequest request = new SubordinateStatementRequest(fetchEndpoint, subject);
@@ -210,6 +223,16 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""));
 		}
 		
-		return response.toSuccessResponse().getStatement();
+		SubordinateStatement subordinateStatement = response.toSuccessResponse().getStatement();
+		
+		if (! issuer.equals(subordinateStatement.getClaimsSet().getIssuerEntityID())) {
+			throw new IOException("Subordinate statement issuer does not match expected issuer");
+		}
+		
+		if (! subject.equals(subordinateStatement.getClaimsSet().getSubjectEntityID())) {
+			throw new IOException("Subordinate statement subject does not match expected subject");
+		}
+		
+		return subordinateStatement;
 	}
 }
