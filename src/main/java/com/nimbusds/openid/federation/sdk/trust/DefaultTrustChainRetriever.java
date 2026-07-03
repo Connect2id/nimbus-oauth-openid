@@ -732,7 +732,7 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
                 SubordinateStatement subordinateStatement;
                 try {
-                        subordinateStatement = retriever.fetchSubordinateStatement(fetchEndpoint, subject);
+                        subordinateStatement = retriever.fetchSubordinateStatement(issuer, fetchEndpoint, subject);
                 } catch (IOException e) {
                         throw new ResolveException(e.getMessage(), e);
                 }

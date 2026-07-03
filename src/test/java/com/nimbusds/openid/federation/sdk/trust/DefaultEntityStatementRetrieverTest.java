@@ -333,6 +333,36 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
+	public void testFetchEntityConfiguration_error_subjectMismatch()
+		throws Exception {
+
+		Issuer issuer = new Issuer("http://localhost:" + port());
+		Issuer otherIssuer = new Issuer("https://other.example.com");
+
+		EntityConfigurationClaimsSet claimsSet = (EntityConfigurationClaimsSet) createOPStatementClaimsSet(
+			otherIssuer, otherIssuer);
+		EntityConfiguration entityStatement = EntityConfiguration.sign(claimsSet, OP_JWK);
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo(EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
+			.respond()
+			.withStatus(200)
+			.withContentType(EntityStatement.CONTENT_TYPE.toString())
+			.withBody(entityStatement.getSignedJWT().serialize());
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
+			fail();
+		} catch (IOException e) {
+			assertEquals("Entity configuration subject does not match expected target", e.getMessage());
+		}
+	}
+
+
+	@Test
 	public void testFetchEntityConfiguration_error_invalidContentType()
 		throws JOSEException {
 
@@ -441,7 +471,10 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
-		SubordinateStatement out = retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+		SubordinateStatement out = retriever.fetchSubordinateStatement(
+			new EntityID(issuer.getValue()),
+			URI.create(issuer + "/federation"),
+			new EntityID(opIssuer.getValue()));
 		
 		out.verifySignature(INTERMEDIATE_JWK_SET);
 		
@@ -449,6 +482,92 @@ public class DefaultEntityStatementRetrieverTest {
 	}
 	
 	
+	@Test
+	public void testFetchSubordinateStatement_error_issuerMismatch()
+		throws Exception {
+
+		final Issuer issuer = new Issuer("http://localhost:" + port());
+		final Issuer wrongIssuer = new Issuer("https://wrong.example.com");
+		final Issuer opIssuer = new Issuer("https://op.c2id.com");
+
+		SubordinateStatementClaimsSet claimsSet = (SubordinateStatementClaimsSet) createOPStatementClaimsSet(
+			issuer, opIssuer);
+		SubordinateStatement intermediateStatementAboutOP = SubordinateStatement.sign(claimsSet, INTERMEDIATE_JWK);
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo("/federation")
+			.havingQueryString(new BaseMatcher<String>() {
+				@Override
+				public boolean matches(Object o) {
+					Map<String,List<String>> params = URLUtils.parseParameters(o.toString());
+					return params.get("sub").equals(Collections.singletonList(opIssuer.getValue()));
+				}
+				@Override
+				public void describeTo(Description description) {}
+			})
+			.respond()
+			.withStatus(200)
+			.withContentType(EntityStatement.CONTENT_TYPE.toString())
+			.withBody(intermediateStatementAboutOP.getSignedJWT().serialize());
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchSubordinateStatement(
+				new EntityID(wrongIssuer.getValue()),
+				URI.create(issuer + "/federation"),
+				new EntityID(opIssuer.getValue()));
+			fail();
+		} catch (IOException e) {
+			assertEquals("Subordinate statement issuer does not match expected issuer", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testFetchSubordinateStatement_error_subjectMismatch()
+		throws Exception {
+
+		final Issuer issuer = new Issuer("http://localhost:" + port());
+		final Issuer opIssuer = new Issuer("https://op.c2id.com");
+		final Issuer wrongSubject = new Issuer("https://wrong-subject.example.com");
+
+		SubordinateStatementClaimsSet claimsSet = (SubordinateStatementClaimsSet) createOPStatementClaimsSet(
+			issuer, opIssuer);
+		SubordinateStatement intermediateStatementAboutOP = SubordinateStatement.sign(claimsSet, INTERMEDIATE_JWK);
+
+		onRequest()
+			.havingMethodEqualTo("GET")
+			.havingPathEqualTo("/federation")
+			.havingQueryString(new BaseMatcher<String>() {
+				@Override
+				public boolean matches(Object o) {
+					Map<String,List<String>> params = URLUtils.parseParameters(o.toString());
+					return params.get("sub").equals(Collections.singletonList(wrongSubject.getValue()));
+				}
+				@Override
+				public void describeTo(Description description) {}
+			})
+			.respond()
+			.withStatus(200)
+			.withContentType(EntityStatement.CONTENT_TYPE.toString())
+			.withBody(intermediateStatementAboutOP.getSignedJWT().serialize());
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchSubordinateStatement(
+				new EntityID(issuer.getValue()),
+				URI.create(issuer + "/federation"),
+				new EntityID(wrongSubject.getValue()));
+			fail();
+		} catch (IOException e) {
+			assertEquals("Subordinate statement subject does not match expected subject", e.getMessage());
+		}
+	}
+
+
 	@Test
 	public void testFetchSubordinateStatement_error_invalidSubject() {
 		
@@ -475,7 +594,10 @@ public class DefaultEntityStatementRetrieverTest {
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		
 		try {
-			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+			retriever.fetchSubordinateStatement(
+				new EntityID(issuer.getValue()),
+				URI.create(issuer + "/federation"),
+				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
 			assertEquals("Subordinate statement error response from " + issuer + "/federation: 400 invalid_subject", e.getMessage());
@@ -515,7 +637,10 @@ public class DefaultEntityStatementRetrieverTest {
 
 			DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 
-			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+			retriever.fetchSubordinateStatement(
+				new EntityID(issuer.getValue()),
+				URI.create(issuer + "/federation"),
+				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
 			assertEquals(
@@ -554,7 +679,10 @@ public class DefaultEntityStatementRetrieverTest {
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 
 		try {
-			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+			retriever.fetchSubordinateStatement(
+				new EntityID(issuer.getValue()),
+				URI.create(issuer + "/federation"),
+				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
 			assertEquals(
@@ -575,7 +703,10 @@ public class DefaultEntityStatementRetrieverTest {
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 
 		try {
-			retriever.fetchSubordinateStatement(URI.create(issuer + "/federation"), new EntityID(opIssuer.getValue()));
+			retriever.fetchSubordinateStatement(
+				new EntityID(issuer.getValue()),
+				URI.create(issuer + "/federation"),
+				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
 			assertEquals(
