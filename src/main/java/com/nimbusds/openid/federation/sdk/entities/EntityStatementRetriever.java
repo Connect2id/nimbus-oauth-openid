@@ -15,7 +15,7 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.federation.sdk.trust;
+package com.nimbusds.openid.federation.sdk.entities;
 
 
 /**

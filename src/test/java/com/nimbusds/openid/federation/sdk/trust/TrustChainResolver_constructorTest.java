@@ -24,6 +24,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.http.ApacheHTTPClient;
+import com.nimbusds.openid.federation.sdk.entities.DefaultEntityStatementRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;

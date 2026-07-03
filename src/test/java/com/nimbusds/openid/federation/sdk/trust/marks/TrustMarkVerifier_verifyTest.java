@@ -33,7 +33,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
-import com.nimbusds.openid.federation.sdk.trust.EntityConfigurationRetriever;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;

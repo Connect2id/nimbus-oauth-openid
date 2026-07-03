@@ -22,10 +22,7 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
+import com.nimbusds.openid.federation.sdk.entities.*;
 import net.jcip.annotations.NotThreadSafe;
 
 import java.util.*;

@@ -25,13 +25,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import com.nimbusds.openid.federation.sdk.entities.FederationEntityMetadata;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
+import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
 import java.net.URI;

@@ -15,11 +15,8 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.federation.sdk.trust;
+package com.nimbusds.openid.federation.sdk.entities;
 
-
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 
 import java.io.IOException;
 import java.net.URI;
@@ -34,12 +31,12 @@ public interface SubordinateStatementRetriever {
 	/**
 	 * Fetches a subordinate statement.
 	 *
-	 * @param issuer          The expected issuer of the subordinate
-	 *                        statement. Must not be {@code null}.
-	 * @param fetchEndpoint   The federation fetch endpoint. Must not be
-	 *                        {@code null}.
-	 * @param subject         The expected subordinate statement subject.
-	 *                        Must not be {@code null}.
+	 * @param issuer         The issuer of the subordinate statement. Must
+	 *                       not be {@code null}.
+	 * @param fetchEndpoint  The federation fetch endpoint. Must not be
+	 *                       {@code null}.
+	 * @param subject        The subordinate statement subject. Must not be
+	 *                       {@code null}.
 	 *
 	 * @return The subordinate statement.
 	 *

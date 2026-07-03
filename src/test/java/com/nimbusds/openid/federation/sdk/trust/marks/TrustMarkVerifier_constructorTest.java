@@ -20,7 +20,7 @@ package com.nimbusds.openid.federation.sdk.trust.marks;
 import com.nimbusds.oauth2.sdk.util.cache.Cache;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.trust.EntityConfigurationRetriever;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
 import org.junit.Test;
 
 import java.util.Date;
