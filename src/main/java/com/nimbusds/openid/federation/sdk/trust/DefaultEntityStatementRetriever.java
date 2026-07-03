@@ -34,8 +34,6 @@ import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.LinkedList;
-import java.util.List;
 
 
 /**
@@ -72,12 +70,6 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	
 	
 	private final HTTPRequestSender httpRequestSender;
-	
-	
-	/**
-	 * Running list of the recorded HTTP requests.
-	 */
-	private final List<URI> recordedRequests = new LinkedList<>();
 	
 	
 	/**
@@ -160,8 +152,6 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);
 		
-		record(httpRequest);
-		
 		HTTPResponse httpResponse;
 		try {
 			if (httpRequestSender != null) {
@@ -199,8 +189,6 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);
 		
-		record(httpRequest);
-		
 		HTTPResponse httpResponse;
 		try {
 			httpResponse = httpRequest.send();
@@ -223,22 +211,5 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		}
 		
 		return response.toSuccessResponse().getStatement();
-	}
-	
-	
-	private void record(final HTTPRequest httpRequest) {
-		
-		recordedRequests.add(httpRequest.getURI());
-	}
-	
-	
-	/**
-	 * Returns the running list of the recorded HTTP requests.
-	 *
-	 * @return The HTTP request URIs (with query parameters), empty if
-	 *         none.
-	 */
-	public List<URI> getRecordedRequests() {
-		return recordedRequests;
 	}
 }
