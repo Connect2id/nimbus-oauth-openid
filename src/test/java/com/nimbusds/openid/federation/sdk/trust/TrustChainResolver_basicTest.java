@@ -322,8 +322,12 @@ public class TrustChainResolver_basicTest {
 			final EntityConfiguration anchorEC) {
 
 		TrustChainSet chains = new TrustChainSet();
-		chains.add(new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf), anchorEC));
-		return chains;
+                try {
+                        chains.add(new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf), anchorEC));
+                } catch (InvalidTrustChainException e) {
+                        throw new RuntimeException(e);
+                }
+                return chains;
 	}
 
 	private static TrustChainResolver createTestResolver(final TrustChainRetriever chainRetriever) {
@@ -636,9 +640,7 @@ public class TrustChainResolver_basicTest {
 			resolverUnderTest.resolveTrustChains(LEAF_ID, null);
 			fail();
 		} catch (ResolveException e) {
-			assertTrue(e.getMessage().startsWith(
-					"Couldn't resolve trust chain: Invalid subordinate statement from "
-							+ ANCHOR_ID));
+			assertEquals("Couldn't resolve trust chain: Illegal trust chain: Invalid subordinate statement from https://federation.com: JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
 			assertEquals(1, e.getCauses().size());
 		}
 	}

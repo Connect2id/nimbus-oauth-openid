@@ -31,6 +31,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
+import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import org.junit.Test;
@@ -267,8 +268,12 @@ public class TrustMarkVerifier_delegationTest {
 				.subjectJwks(LEAF_JWK_SET)
 				.build();
 
-		return new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf), anchorEC);
-	}
+                try {
+                        return new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf), anchorEC);
+                } catch (InvalidTrustChainException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 	private static TrustMarkDelegation signedDelegation(final EntityID ownerID,
 			final EntityID issuerID,

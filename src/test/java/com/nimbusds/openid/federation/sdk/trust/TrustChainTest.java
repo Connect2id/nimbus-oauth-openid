@@ -26,7 +26,6 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
-import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
@@ -39,11 +38,7 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
-import com.nimbusds.openid.federation.sdk.policy.constraints.AllowedEntityTypes;
-import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
+import com.nimbusds.openid.federation.sdk.policy.constraints.*;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ConditionalCombination;
@@ -230,12 +225,16 @@ public class TrustChainTest {
 
 		EntityConfiguration leafEC = mockLeafEC();
 		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
-		return new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
-	}
+                try {
+                        return new TrustChain(leafEC, Collections.singletonList(anchorStmtAboutLeaf));
+                } catch (InvalidTrustChainException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
 	@Test
-	public void testEqualsAndHashCode() throws ParseException {
+	public void testEqualsAndHashCode() throws ParseException, InvalidTrustChainException {
 
 		TrustChain chain1 = createSampleTrustChain();
 		TrustChain chain2 = TrustChain.parseSerialized(chain1.toSerializedJWTs());
@@ -246,7 +245,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testNotEqualsAndHashCode() {
+	public void testNotEqualsAndHashCode() throws InvalidTrustChainException {
 
 		// Trust chain with 1 subordinate statement
 		TrustChain chain1 = createSampleTrustChain();
@@ -856,7 +855,7 @@ public class TrustChainTest {
 
 
         @Test(expected = NullPointerException.class)
-        public void testConstructor_nullLeaf() {
+        public void testConstructor_nullLeaf() throws InvalidTrustChainException {
 		
 		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
 		
@@ -875,8 +874,8 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, null);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("There must be at least one subordinate statement", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: There must be at least one subordinate statement", e.getMessage());
 		}
 	}
 
@@ -889,15 +888,14 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, Collections.<SubordinateStatement>emptyList());
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("There must be at least one subordinate statement", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: There must be at least one subordinate statement", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testConstructor_brokenSubIssChain_inSubjectEC()
-		throws Exception {
+        public void testConstructor_brokenSubIssChain_inSubjectEC() throws ParseException, JOSEException {
 		
 		// Replace sub + iss with another
 		EntityConfigurationClaimsSet leafECClaims = new EntityConfigurationClaimsSet(
@@ -915,15 +913,14 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, subordinateStatements);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Broken subject - issuer chain", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testConstructor_brokenSubIssChain_inSubordinateStatements()
-		throws Exception {
+        public void testConstructor_brokenSubIssChain_inSubordinateStatements() throws ParseException, JOSEException {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -942,15 +939,14 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, subordinateStatements);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Broken subject - issuer chain", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testConstructor_brokenSubIssChain_inTrustAnchorEC()
-		throws Exception {
+        public void testConstructor_brokenSubIssChain_inTrustAnchorEC() throws ParseException, JOSEException {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -970,8 +966,8 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, subordinateStatements, anchorEC);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Broken subject - issuer chain", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
 
@@ -988,8 +984,8 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, subordinateStatements, leafEC); // leaf instead of anchor
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Broken subject - issuer chain", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
 
@@ -1011,8 +1007,8 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, subordinateStatements);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Violated max_path_length constraint", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Violated max_path_length constraint", e.getMessage());
 		}
 	}
 
@@ -1035,15 +1031,14 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, subordinateStatements);
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Violated allowed_entity_types constraint", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Violated allowed_entity_types constraint", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testVerifySignature_invalidLeafSignature()
-		throws Exception {
+        public void testVerifySignature_invalidLeafSignature() throws JOSEException, ParseException, InvalidTrustChainException {
 		
 		EntityStatementClaimsSet leafClaims = createClaimsSetForOP();
 		
@@ -1067,15 +1062,14 @@ public class TrustChainTest {
 		try {
 			trustChain.verifySignatures(ANCHOR_JWK_SET);
 			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("Invalid subject entity configuration: JWT rejected: Invalid signature", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Invalid subject entity configuration: JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testVerifySignature_invalidAnchorSignature()
-		throws Exception {
+        public void testVerifySignature_invalidAnchorSignature() throws JOSEException, ParseException, InvalidTrustChainException {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1099,8 +1093,8 @@ public class TrustChainTest {
 		try {
 			trustChain.verifySignatures(ANCHOR_JWK_SET);
 			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("Invalid subordinate statement from https://federation.example.com: JWT rejected: Invalid signature", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Invalid subordinate statement from https://federation.example.com: JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
 
@@ -1131,8 +1125,8 @@ public class TrustChainTest {
 		try {
 			trustChain.verifySignatures(ANCHOR_JWK_SET);
 			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("Invalid trust anchor entity configuration: JWT rejected: Invalid signature", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Invalid trust anchor entity configuration: JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
 
@@ -1163,8 +1157,8 @@ public class TrustChainTest {
 		try {
 			trustChain.verifySignatures(ANCHOR_JWK_SET);
 			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("Signing JWK with thumbprint " + ANCHOR_RSA_JWK.computeThumbprint() + " not found in trust anchor entity configuration", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Signing JWK with thumbprint " + ANCHOR_RSA_JWK.computeThumbprint() + " not found in trust anchor entity configuration", e.getMessage());
 		}
 	}
 	
@@ -1199,15 +1193,14 @@ public class TrustChainTest {
 		try {
 			trustChain.verifySignatures(ANCHOR_JWK_SET);
 			fail();
-		} catch (BadJOSEException e) {
-			assertEquals("Signing JWK with thumbprint " + OP_RSA_JWK.computeThumbprint() + " not found in subordinate statement issued by https://federation.example.com", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Signing JWK with thumbprint " + OP_RSA_JWK.computeThumbprint() + " not found in subordinate statement issued by https://federation.example.com", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testResolveMetadataPolicy_simple()
-		throws Exception {
+        public void testResolveMetadataPolicy_simple() throws PolicyViolationException, InvalidTrustChainException, JOSEException {
 		
 		// Leaf OP self
 		EntityConfiguration leafEC = mockLeafEC();
@@ -1281,8 +1274,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testResolveMetadataPolicy_withIntermediate()
-		throws Exception {
+        public void testResolveMetadataPolicy_withIntermediate() throws PolicyViolationException, InvalidTrustChainException, JOSEException, ParseException {
 		
 		// Leaf OP about self
 		EntityConfiguration leafEC = mockLeafEC();
@@ -1398,7 +1390,7 @@ public class TrustChainTest {
 
         @Test(expected = NullPointerException.class)
         public void testParseJWTs_null()
-		throws ParseException {
+                throws ParseException, InvalidTrustChainException {
 
 		TrustChain.parse(null);
 	}
@@ -1406,14 +1398,14 @@ public class TrustChainTest {
 
         @Test(expected = NullPointerException.class)
         public void testParseSerializedJWTs_null()
-		throws ParseException {
+                throws ParseException, InvalidTrustChainException {
 
 		TrustChain.parseSerialized(null);
 	}
 
 
         @Test
-        public void testParseJWTs_empty() {
+        public void testParseJWTs_empty() throws InvalidTrustChainException {
 		try {
 			TrustChain.parse(Collections.emptyList());
 			fail();
@@ -1424,7 +1416,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_entityConfigOnly() {
+        public void testParseJWTs_entityConfigOnly() throws InvalidTrustChainException {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1438,7 +1430,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseSerializedJWTs_illegalJWTs() {
+        public void testParseSerializedJWTs_illegalJWTs() throws InvalidTrustChainException {
 		
 		try {
 			TrustChain.parseSerialized(Arrays.asList("abc.def.ghi", "111.222.333"));
@@ -1450,7 +1442,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() {
+        public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() throws InvalidTrustChainException {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1471,7 +1463,7 @@ public class TrustChainTest {
 
 
         @Test
-        public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() {
+        public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() throws ParseException {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1486,14 +1478,14 @@ public class TrustChainTest {
 				anchorStmtAboutInt.getSignedJWT().serialize(),
 				intStmtAboutLeaf.getSignedJWT().serialize()));
 			fail();
-		} catch (ParseException e) {
+		} catch (InvalidTrustChainException e) {
 			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
 
 
         @Test
-        public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() {
+        public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() throws ParseException {
 		
 		EntityConfiguration leafEC = mockLeafEC();
 		
@@ -1509,7 +1501,7 @@ public class TrustChainTest {
 				intStmtAboutLeaf.getSignedJWT().serialize() // repeat
 				));
 			fail();
-		} catch (ParseException e) {
+		} catch (InvalidTrustChainException e) {
 			assertEquals("Illegal trust chain: Broken subject - issuer chain", e.getMessage());
 		}
 	}
@@ -1564,7 +1556,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testIsWithinValidityWindow() {
+	public void testIsWithinValidityWindow() throws InvalidTrustChainException {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -1734,7 +1726,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testGetCriticalMetadataPolicyExtensions() {
+	public void testGetCriticalMetadataPolicyExtensions() throws InvalidTrustChainException {
 
 		Set<OperatorName> critOperators = new HashSet<>(Collections.singletonList(new OperatorName("x_custom")));
 
@@ -1973,14 +1965,14 @@ public class TrustChainTest {
 		try {
 			new TrustChain(leafEC, Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
 			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Violated naming_constraints constraint", e.getMessage());
+		} catch (InvalidTrustChainException e) {
+			assertEquals("Illegal trust chain: Violated naming_constraints constraint", e.getMessage());
 		}
 	}
 
 
 	@Test
-	public void testIteratorFromSubject_removeUnsupported() {
+	public void testIteratorFromSubject_removeUnsupported() throws InvalidTrustChainException {
 
 		EntityConfiguration leafEC = mockLeafEC();
 		SubordinateStatement anchorStmtAboutLeaf = mockSS()
@@ -2002,7 +1994,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testResolveExpirationTime_cached() {
+	public void testResolveExpirationTime_cached() throws InvalidTrustChainException {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -2043,7 +2035,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testImmutableGetSubordinateStatements() {
+	public void testImmutableGetSubordinateStatements() throws InvalidTrustChainException {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -2062,7 +2054,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testPreventMutationOfResolvedExpDate() {
+	public void testPreventMutationOfResolvedExpDate() throws InvalidTrustChainException {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -2080,7 +2072,7 @@ public class TrustChainTest {
 
 
 	@Test
-	public void testRejectNullItemsInSubordinateStatementsList() {
+	public void testRejectNullItemsInSubordinateStatementsList() throws InvalidTrustChainException {
 
 		EntityConfiguration leafEC = mockLeafEC();
 

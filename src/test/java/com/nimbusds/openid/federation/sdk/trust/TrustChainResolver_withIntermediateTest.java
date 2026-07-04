@@ -296,11 +296,15 @@ public class TrustChainResolver_withIntermediateTest {
 			final EntityConfiguration anchorEC) {
 
 		TrustChainSet chains = new TrustChainSet();
-		chains.add(new TrustChain(
-				leafEC,
-				Arrays.asList(intermediateAboutLeaf, anchorAboutIntermediate),
-				anchorEC));
-		return chains;
+                try {
+                        chains.add(new TrustChain(
+                                        leafEC,
+                                        Arrays.asList(intermediateAboutLeaf, anchorAboutIntermediate),
+                                        anchorEC));
+                } catch (InvalidTrustChainException e) {
+                        throw new RuntimeException(e);
+                }
+                return chains;
 	}
 
 	private static TrustChainResolver createTestResolver(final TrustChainRetriever chainRetriever) {

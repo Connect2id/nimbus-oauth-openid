@@ -23,6 +23,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkEntry;
@@ -238,7 +239,7 @@ public class ResolvedEntityStatementClaimsSet extends EntityWithMetadataClaimsSe
 		
 		try {
 			return TrustChain.parseSerialized(chainJWTs);
-		} catch (ParseException e) {
+		} catch (ParseException | InvalidTrustChainException e) {
 			return null;
 		}
 	}

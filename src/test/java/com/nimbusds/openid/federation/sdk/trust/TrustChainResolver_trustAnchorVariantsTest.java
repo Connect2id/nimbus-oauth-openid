@@ -259,8 +259,12 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 				.build();
 
 		TrustChainSet chains = new TrustChainSet();
-		chains.add(new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf), anchorEC));
-		return chains;
+                try {
+                        chains.add(new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf), anchorEC));
+                } catch (InvalidTrustChainException e) {
+                        throw new RuntimeException(e);
+                }
+                return chains;
 	}
 
 	private static TrustChainResolver createTestResolver(final Map<EntityID, JWKSet> anchors,

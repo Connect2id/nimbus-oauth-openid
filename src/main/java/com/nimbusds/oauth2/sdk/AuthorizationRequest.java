@@ -36,6 +36,7 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.util.*;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 import com.nimbusds.openid.connect.sdk.Prompt;
+import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONArray;
@@ -1871,8 +1872,12 @@ public class AuthorizationRequest extends AbstractRequest {
 		v = MultivaluedMapUtils.getFirstValue(params, "trust_chain");
 		if (StringUtils.isNotBlank(v)) {
 			JSONArray jsonArray = JSONArrayUtils.parse(v);
-			trustChain = TrustChain.parseSerialized(JSONArrayUtils.toStringList(jsonArray));
-		}
+                        try {
+                                trustChain = TrustChain.parseSerialized(JSONArrayUtils.toStringList(jsonArray));
+                        } catch (InvalidTrustChainException e) {
+                                throw new ParseException(e.getMessage(), e);
+                        }
+                }
 		
 		// Parse custom parameters
 		Map<String,List<String>> customParams = null;

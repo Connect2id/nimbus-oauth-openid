@@ -31,6 +31,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
+import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import org.junit.Test;
 
@@ -170,7 +171,7 @@ public class ExplicitClientRegistrationStatementRequestTest {
 
         @Test
         public void testParse_methodNotPOST()
-		throws MalformedURLException {
+                throws MalformedURLException, InvalidTrustChainException {
 		
 		try {
 			ExplicitClientRegistrationRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, URI.create("https://c2id.com/federation/clients").toURL()));

@@ -19,7 +19,6 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.federation.sdk.entities.*;
@@ -310,7 +309,7 @@ public class TrustChainResolver {
 
 			try {
 				chain.verifySignatures(anchorJWKSet);
-			} catch (BadJOSEException | JOSEException e) {
+			} catch (InvalidTrustChainException | JOSEException e) {
 				verificationExceptions.add(e);
 				continue;
 			}

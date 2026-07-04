@@ -47,11 +47,10 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * Trust chain.
  *
- * <p>
- * Related specifications:
+ * <p>Related specifications:
  *
  * <ul>
- * <li>OpenID Federation 1.0, section 4.
+ * 	<li>OpenID Federation 1.0, section 4.
  * </ul>
  */
 @Immutable
@@ -84,8 +83,9 @@ public final class TrustChain {
 	private Date exp;
 
 	/**
-	 * Creates a new trust chain. Validates the subject - issuer chain, the
-	 * signatures are not verified.
+	 * Creates a new trust chain without the entity configuration of the
+	 * trust anchor. Validates the subject - issuer chain and applies any
+	 * constraints specified by intermediates. Signatures are not verified.
 	 *
 	 * @param subjectEC The entity configuration of the trust chain subject. Must
 	 *                  not be {@code null}.
@@ -93,16 +93,18 @@ public final class TrustChain {
 	 *                  about the trust chain subject. Must contain at least one
 	 *                  subordinate statement.
 	 *
-	 * @throws IllegalArgumentException If the trust chain is illegal.
+	 * @throws InvalidTrustChainException If the trust chain is illegal.
 	 */
 	public TrustChain(final EntityConfiguration subjectEC,
-			final List<SubordinateStatement> sss) {
+			final List<SubordinateStatement> sss)
+		throws InvalidTrustChainException {
 		this(subjectEC, sss, null);
 	}
 
 	/**
-	 * Creates a new trust chain. Validates the subject - issuer chain, the
-	 * signatures are not verified.
+	 * Creates a new trust chain. Validates the subject - issuer chain and
+	 * applies any constraints specified by the trust anchor and
+	 * intermediates. Signatures are not verified.
 	 *
 	 * @param subjectEC     The entity configuration of the trust chain subject.
 	 *                      Must not be {@code null}.
@@ -112,17 +114,18 @@ public final class TrustChain {
 	 * @param trustAnchorEC The entity configuration of the trust anchor,
 	 *                      {@code null} if not specified.
 	 *
-	 * @throws IllegalArgumentException If the trust chain is illegal.
+	 * @throws InvalidTrustChainException If the trust chain is illegal.
 	 */
 	public TrustChain(final EntityConfiguration subjectEC,
 			final List<SubordinateStatement> sss,
-			final EntityConfiguration trustAnchorEC) {
+			final EntityConfiguration trustAnchorEC)
+		throws InvalidTrustChainException {
 
 		this.subjectEC = Objects.requireNonNull(subjectEC);
 
 		// subordinate statements check
 		if (CollectionUtils.isEmpty(sss)) {
-			throw new IllegalArgumentException("There must be at least one subordinate statement");
+			throw invalidTrustChainException("There must be at least one subordinate statement");
 		}
 		CollectionUtils.ensureNonNullItems(sss);
 		this.sss = Collections.unmodifiableList(sss);
@@ -131,7 +134,7 @@ public final class TrustChain {
 		this.trustAnchorEC = trustAnchorEC;
 
 		if (!hasValidIssuerSubjectChain(subjectEC, sss, trustAnchorEC)) {
-			throw new IllegalArgumentException("Broken subject - issuer chain");
+			throw invalidTrustChainException("Broken subject - issuer chain");
 		}
 
 		// Check the constraints
@@ -144,7 +147,7 @@ public final class TrustChain {
 				continue;
 			}
 			if (!constraints.isPermitted(currentLength)) {
-				throw new IllegalArgumentException("Violated max_path_length constraint");
+				throw invalidTrustChainException("Violated max_path_length constraint");
 			}
 			currentLength--;
 		}
@@ -162,7 +165,7 @@ public final class TrustChain {
 			// Make sure the current collected subordinate entity ID names are permitted
 			for (EntityID entityID : subjectEntityIDs) {
 				if (!namingConstraints.isPermitted(entityID)) {
-					throw new IllegalArgumentException("Violated naming_constraints constraint");
+					throw invalidTrustChainException("Violated naming_constraints constraint");
 				}
 			}
 		}
@@ -175,9 +178,17 @@ public final class TrustChain {
 				continue;
 			}
 			if (!constraints.getAllowedEntityTypes().areAllowed(subjectEntityTypes)) {
-				throw new IllegalArgumentException("Violated allowed_entity_types constraint");
+				throw invalidTrustChainException("Violated allowed_entity_types constraint");
 			}
 		}
+	}
+
+	private static InvalidTrustChainException invalidTrustChainException(final String message) {
+		return invalidTrustChainException(message, null);
+	}
+
+	private static InvalidTrustChainException invalidTrustChainException(final String message, final Throwable cause) {
+		return new InvalidTrustChainException("Illegal trust chain: " + message, cause);
 	}
 
 	private static boolean hasValidIssuerSubjectChain(final EntityConfiguration subjectEC,
@@ -530,17 +541,17 @@ public final class TrustChain {
 	 *
 	 * @param trustAnchorJWKSet The trust anchor JWK set. Must not be {@code null}.
 	 *
-	 * @throws BadJOSEException If a signature is invalid.
-	 * @throws JOSEException    On an internal JOSE exception.
+	 * @throws InvalidTrustChainException If a signature is invalid.
+	 * @throws JOSEException              On an internal JOSE exception.
 	 */
 	public void verifySignatures(final JWKSet trustAnchorJWKSet)
-			throws BadJOSEException, JOSEException {
+			throws InvalidTrustChainException, JOSEException {
 
 		Base64URL signingJWKThumbprint;
 		try {
 			signingJWKThumbprint = subjectEC.verifySignature();
 		} catch (BadJOSEException e) {
-			throw new BadJOSEException("Invalid subject entity configuration: " + e.getMessage(), e);
+			throw invalidTrustChainException("Invalid subject entity configuration: " + e.getMessage(), e);
 		}
 
 		for (int i = 0; i < sss.size(); i++) {
@@ -556,7 +567,7 @@ public final class TrustChain {
 
 			// Check that the signing JWK is registered with the superior
 			if (!hasJWKWithThumbprint(stmt.getClaimsSet().getJWKSet(), signingJWKThumbprint)) {
-				throw new BadJOSEException("Signing JWK with thumbprint " + signingJWKThumbprint
+				throw invalidTrustChainException("Signing JWK with thumbprint " + signingJWKThumbprint
 						+ " not found in subordinate statement issued by "
 						+ stmt.getClaimsSet().getIssuerEntityID());
 			}
@@ -564,7 +575,7 @@ public final class TrustChain {
 			try {
 				signingJWKThumbprint = stmt.verifySignature(verificationJWKSet);
 			} catch (BadJOSEException e) {
-				throw new BadJOSEException("Invalid subordinate statement from "
+				throw invalidTrustChainException("Invalid subordinate statement from "
 						+ stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
 			}
 		}
@@ -572,14 +583,14 @@ public final class TrustChain {
 		if (trustAnchorEC != null) {
 
 			if (!hasJWKWithThumbprint(trustAnchorEC.getClaimsSet().getJWKSet(), signingJWKThumbprint)) {
-				throw new BadJOSEException("Signing JWK with thumbprint " + signingJWKThumbprint
+				throw invalidTrustChainException("Signing JWK with thumbprint " + signingJWKThumbprint
 						+ " not found in trust anchor entity configuration");
 			}
 
 			try {
 				trustAnchorEC.verifySignature();
 			} catch (BadJOSEException e) {
-				throw new BadJOSEException(
+				throw invalidTrustChainException(
 						"Invalid trust anchor entity configuration: " + e.getMessage(), e);
 			}
 		}
@@ -666,10 +677,11 @@ public final class TrustChain {
 	 *
 	 * @return The trust chain.
 	 *
-	 * @throws ParseException If parsing failed.
+	 * @throws ParseException             If parsing failed.
+	 * @throws InvalidTrustChainException If the trust chain is illegal.
 	 */
 	public static TrustChain parse(final List<SignedJWT> statementJWTs)
-			throws ParseException {
+                throws ParseException, InvalidTrustChainException {
 
 		List<SignedJWT> jwts = ListUtils.removeNullItems(statementJWTs);
 
@@ -700,11 +712,7 @@ public final class TrustChain {
 			throw new ParseException("Illegal trust chain: " + e.getMessage(), e);
 		}
 
-		try {
-			return new TrustChain(subEC, ss, trustAnchorEC);
-		} catch (Exception e) {
-			throw new ParseException("Illegal trust chain: " + e.getMessage(), e);
-		}
+		return new TrustChain(subEC, ss, trustAnchorEC);
 	}
 
 	/**
@@ -714,10 +722,11 @@ public final class TrustChain {
 	 *
 	 * @return The trust chain.
 	 *
-	 * @throws ParseException If parsing failed.
+	 * @throws ParseException             If parsing failed.
+	 * @throws InvalidTrustChainException If the trust chain is illegal.
 	 */
 	public static TrustChain parseSerialized(final List<String> statementJWTs)
-			throws ParseException {
+                throws ParseException, InvalidTrustChainException {
 
 		List<SignedJWT> jwtList = new LinkedList<>();
 

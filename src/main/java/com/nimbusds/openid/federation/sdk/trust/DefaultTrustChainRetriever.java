@@ -303,11 +303,19 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 		TrustChainSet trustChains = new TrustChainSet();
 		for (AnchoredSubordinateStatementChain chain : anchoredChains) {
-			trustChains.add(
-				new TrustChain(
-					entityConfiguration,
-					chain.getSubordinateStatements(),
-					chain.getTrustAnchorEntityConfiguration()));
+			TrustChain trustChain;
+                        try {
+                                trustChain = new TrustChain(
+                                        entityConfiguration,
+                                        chain.getSubordinateStatements(),
+                                        chain.getTrustAnchorEntityConfiguration());
+                        } catch (InvalidTrustChainException e) {
+				if (exceptionAccumulator != null) {
+					exceptionAccumulator.accept(e);
+				}
+                                continue;
+                        }
+                        trustChains.add(trustChain);
 		}
 
 		return trustChains;

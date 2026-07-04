@@ -25,6 +25,7 @@ import com.nimbusds.oauth2.sdk.SerializeException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONArray;
@@ -149,11 +150,13 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 	 *
 	 * @return The explicit client registration request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to an
-	 *                        explicit client registration request.
+	 * @throws ParseException             If the HTTP request couldn't be
+	 *                                    parsed to an explicit client
+	 *                                    registration request.
+	 * @throws InvalidTrustChainException If the trust chain is illegal.
 	 */
 	public static ExplicitClientRegistrationRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+                throws ParseException, InvalidTrustChainException {
 		
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);

@@ -51,7 +51,7 @@ public class TrustChainSetTest {
 
 
 	@Test
-        public void testWithTwoTrustChains() throws JOSEException {
+        public void testWithTwoTrustChains() throws JOSEException, InvalidTrustChainException {
 		
 		// trust chain with leaf and anchor
 		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
@@ -133,7 +133,7 @@ public class TrustChainSetTest {
 
 
 	@Test
-        public void testOneLongTrustChain() throws JOSEException {
+        public void testOneLongTrustChain() throws JOSEException, InvalidTrustChainException {
 
 		// trust chain with leaf, intermediate and anchor
 		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
