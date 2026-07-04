@@ -31,6 +31,8 @@ import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkEntry;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkOwner;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
+
+import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -487,6 +489,28 @@ public class EntityConfigurationClaimsSetTest {
                 // clear
                 claimsSet.setMetadata(EntityType.OPENID_RELYING_PARTY, null);
                 assertNull(claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
+                assertFalse(claimsSet.hasMetadata());
+        }
+
+        @Test
+        public void testFederationEntityMetadata_setGetAndRoundtrip() throws ParseException {
+                FederationEntityMetadata fedMetadata = new FederationEntityMetadata();
+                fedMetadata.setFetchEndpointURI(URI.create("https://ta.example.com/fetch"));
+
+                EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
+                assertFalse(claimsSet.hasMetadata());
+                claimsSet.setMetadata(EntityType.FEDERATION_ENTITY, fedMetadata.toJSONObject());
+                assertTrue(claimsSet.hasMetadata());
+
+                assertEquals(fedMetadata.toJSONObject(), claimsSet.getFederationEntityMetadata().toJSONObject());
+
+                EntityConfigurationClaimsSet roundtripped = new EntityConfigurationClaimsSet(
+                                claimsSet.toJWTClaimsSet());
+                assertEquals(fedMetadata.toJSONObject(), roundtripped.getFederationEntityMetadata().toJSONObject());
+
+                // clear
+                claimsSet.setMetadata(EntityType.FEDERATION_ENTITY, null);
+                assertNull(claimsSet.getFederationEntityMetadata());
                 assertFalse(claimsSet.hasMetadata());
         }
 

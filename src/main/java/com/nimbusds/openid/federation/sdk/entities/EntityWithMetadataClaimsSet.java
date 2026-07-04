@@ -22,7 +22,6 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.federation.sdk.common.EntityIdentifiedClaimsSet;
 import net.minidev.json.JSONObject;
 
@@ -170,6 +169,27 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
 
                 try {
                         return JSONObjectUtils.getJSONObject(o, type.getValue(), null);
+                } catch (ParseException e) {
+                        return null;
+                }
+        }
+
+
+        /**
+         * Gets the federation entity metadata.
+         *
+         * @return The federation entity metadata, {@code null} if not
+         *         specified or if parsing failed.
+         */
+        public ReadOnlyFederationEntityMetadata getFederationEntityMetadata() {
+
+                JSONObject jsonObject = getMetadata(EntityType.FEDERATION_ENTITY);
+                if (jsonObject == null) {
+                        return null;
+                }
+
+                try {
+                        return FederationEntityMetadata.parse(jsonObject);
                 } catch (ParseException e) {
                         return null;
                 }

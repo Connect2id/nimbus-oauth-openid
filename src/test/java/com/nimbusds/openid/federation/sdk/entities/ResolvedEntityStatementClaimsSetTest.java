@@ -205,7 +205,7 @@ public class ResolvedEntityStatementClaimsSetTest {
         }
 
         @Test
-        public void testEntityIDConstructorAndFederationEntityMetadata() throws ParseException {
+        public void testEntityIDConstructorAndFederationEntityMetadata() {
 
                 FederationEntityMetadata fedMetadata = new FederationEntityMetadata();
                 fedMetadata.setFetchEndpointURI(URI.create("https://fed.example.com/fetch"));

@@ -203,27 +203,6 @@ public class ResolvedEntityStatementClaimsSet extends EntityWithMetadataClaimsSe
 
 
 	/**
-	 * Gets the federation entity metadata.
-	 *
-	 * @return The federation entity metadata, {@code null} if not
-	 *         specified or if parsing failed.
-	 */
-	public ReadOnlyFederationEntityMetadata getFederationEntityMetadata() {
-
-		JSONObject jsonObject = getMetadata(EntityType.FEDERATION_ENTITY);
-		if (jsonObject == null) {
-			return null;
-		}
-
-                try {
-                        return FederationEntityMetadata.parse(jsonObject);
-                } catch (ParseException e) {
-                        return null;
-                }
-        }
-
-
-	/**
 	 * Gets the trust chain. Corresponds to the {@code trust_chain} claim.
 	 *
 	 * @return The trust chain, {@code null} if not specified or parsing
