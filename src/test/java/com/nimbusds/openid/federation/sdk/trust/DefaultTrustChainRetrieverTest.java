@@ -36,6 +36,7 @@ import org.mockito.invocation.InvocationOnMock;
 import java.io.IOException;
 import java.net.URI;
 import java.util.*;
+import java.util.function.Supplier;
 
 import static org.junit.Assert.*;
 import static org.mockito.Matchers.any;
@@ -286,7 +287,7 @@ public class DefaultTrustChainRetrieverTest {
 						.fetchEntityConfiguration(any(EntityID.class));
 				doAnswer(EntityStatementRetrieverMock::unknownSubordinateStatement)
 						.when(retriever)
-						.fetchSubordinateStatement(any(EntityID.class), any(URI.class), any(EntityID.class));
+						.fetchSubordinateStatement(any(EntityID.class), any(Supplier.class), any(EntityID.class));
 			} catch (IOException e) {
 				throw new RuntimeException(e);
 			}
@@ -308,7 +309,7 @@ public class DefaultTrustChainRetrieverTest {
 			EntityID subject = new EntityID(ss.getClaimsSet().getSubject().getValue());
 			try {
 				doReturn(ss).when(retriever)
-						.fetchSubordinateStatement(authority, fetchEndpointURI(authority), subject);
+						.fetchSubordinateStatement(eq(authority), any(Supplier.class), eq(subject));
 			} catch (IOException e) {
 				throw new RuntimeException(e);
 			}
@@ -323,15 +324,17 @@ public class DefaultTrustChainRetrieverTest {
 		private static EntityConfiguration unknownEntityConfiguration(final InvocationOnMock invocation)
 				throws Throwable {
 
-			throw new ResolveException("Unknown entity: " + invocation.getArgument(0));
+			throw new IOException("Unknown entity: " + invocation.getArgument(0));
 		}
 
 		private static SubordinateStatement unknownSubordinateStatement(final InvocationOnMock invocation)
 				throws Throwable {
 
-			URI fetchEndpoint = invocation.getArgument(1);
+			@SuppressWarnings("unchecked")
+			Supplier<URI> fetchEndpointResolver = invocation.getArgument(1);
+			URI fetchEndpoint = fetchEndpointResolver.get();
 			EntityID subject = invocation.getArgument(2);
-			throw new ResolveException(
+			throw new IOException(
 					"No subordinate statement at " + fetchEndpoint + " about " + subject);
 		}
 	}
@@ -1048,8 +1051,7 @@ public class DefaultTrustChainRetrieverTest {
 		// Then
 		assertTrue(trustChainSet.isEmpty());
 		assertEquals(1, accumulatedExceptions.size());
-		assertEquals("Couldn't fetch subordinate statement from " + ANCHOR_ID.getValue()
-				+ "/fetch: No subordinate statement at " + ANCHOR_ID.getValue()
+		assertEquals("No subordinate statement at " + ANCHOR_ID.getValue()
 				+ "/fetch about " + LEAF_ID,
 				accumulatedExceptions.get(0).getMessage());
 	}
@@ -1749,7 +1751,7 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, never()).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, never()).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -1789,7 +1791,7 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -1836,7 +1838,7 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, never()).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, never()).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -1876,7 +1878,7 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -1923,7 +1925,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 
 		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -1931,7 +1933,7 @@ public class DefaultTrustChainRetrieverTest {
 		// Then
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -1972,7 +1974,7 @@ public class DefaultTrustChainRetrieverTest {
 		// Then
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 
 		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -1980,7 +1982,7 @@ public class DefaultTrustChainRetrieverTest {
 		// Then
 		verify(statementRetriever, times(2)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(2)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(2)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(2)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -2029,7 +2031,7 @@ public class DefaultTrustChainRetrieverTest {
 		// (no SS cache)
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, never()).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -2077,7 +2079,7 @@ public class DefaultTrustChainRetrieverTest {
 		// Then - expired SS ignored and refetched; ECs fetched (no EC cache)
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(LEAF_ID));
 	}
 
 	@Test
@@ -2135,7 +2137,7 @@ public class DefaultTrustChainRetrieverTest {
 		// Then - second retrieval skipped anchor EC network fetch
 		verify(statementRetriever, never()).fetchEntityConfiguration(LEAF_ID);
 		verify(statementRetriever, never()).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(2)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(2)).fetchSubordinateStatement(eq(ANCHOR_ID), argThat((Supplier<URI> s) -> fetchEndpointURI(ANCHOR_ID).equals(s.get())), eq(LEAF_ID));
 		assertEquals(fetchEndpointURI(ANCHOR_ID), fetchEndpointStore.get(ANCHOR_ID));
 	}
 
@@ -2172,9 +2174,9 @@ public class DefaultTrustChainRetrieverTest {
 		doReturn(anchorEC).when(statementRetriever).fetchEntityConfiguration(ANCHOR_ID);
 		doThrow(new IOException("Not found"))
 				.when(statementRetriever)
-				.fetchSubordinateStatement(ANCHOR_ID, staleFetchEndpoint, LEAF_ID);
+				.fetchSubordinateStatement(eq(ANCHOR_ID), argThat((Supplier<URI> s) -> staleFetchEndpoint.equals(s.get())), eq(LEAF_ID));
 		doReturn(anchorAboutLeaf).when(statementRetriever)
-				.fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+				.fetchSubordinateStatement(eq(ANCHOR_ID), argThat((Supplier<URI> s) -> fetchEndpointURI(ANCHOR_ID).equals(s.get())), eq(LEAF_ID));
 
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(
 				statementRetriever,
@@ -2188,9 +2190,9 @@ public class DefaultTrustChainRetrieverTest {
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
 
 		// Then
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, staleFetchEndpoint, LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), argThat((Supplier<URI> s) -> staleFetchEndpoint.equals(s.get())), eq(LEAF_ID));
 		verify(statementRetriever, times(1)).fetchEntityConfiguration(ANCHOR_ID);
-		verify(statementRetriever, times(1)).fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+		verify(statementRetriever, times(1)).fetchSubordinateStatement(eq(ANCHOR_ID), argThat((Supplier<URI> s) -> fetchEndpointURI(ANCHOR_ID).equals(s.get())), eq(LEAF_ID));
 		assertEquals(fetchEndpointURI(ANCHOR_ID), fetchEndpointStore.get(ANCHOR_ID));
 	}
 }

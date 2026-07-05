@@ -31,6 +31,7 @@ import com.nimbusds.openid.federation.sdk.api.SubordinateStatementResponse;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.function.Supplier;
 
 
 /**
@@ -191,10 +192,15 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	
 	@Override
 	public SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
-							      final URI fetchEndpoint,
-							      final EntityID subject)
+	                                                      final Supplier<URI> fetchEndpointResolver,
+	                                                      final EntityID subject)
 		throws IOException {
-		
+
+		URI fetchEndpoint = fetchEndpointResolver.get();
+		if (fetchEndpoint == null) {
+			throw new IOException("Couldn't resolve fetch endpoint");
+		}
+
 		SubordinateStatementRequest request = new SubordinateStatementRequest(fetchEndpoint, subject);
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);

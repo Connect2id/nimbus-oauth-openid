@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 
 
 /**
- * Caching subordinate statement retriever.
+ * Subordinate statement retriever decorated with caching.
  */
 public class CachingSubordinateStatementRetriever implements SubordinateStatementRetriever {
 
@@ -59,8 +59,8 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
         /**
          * Creates a new caching subordinate statement retriever.
          *
-         * @param retriever          The subordinate statement retriever. Must
-         *                           not be {@code null}.
+         * @param retriever          The underlying subordinate statement
+         *                           retriever. Must not be {@code null}.
          * @param cache              Optional cache for subordinate statements,
          *                           {@code null} if caching is disabled.
          * @param fetchEndpointStore Optional store of federation fetch
@@ -78,36 +78,6 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
 
         @Override
         public SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
-                                                              final URI fetchEndpoint,
-                                                              final EntityID subject)
-                throws IOException {
-
-                if (cache != null) {
-                        SubordinateStatement cached = cache.get(cacheKey(issuer, subject));
-                        if (cached != null) {
-                                return cached;
-                        }
-                }
-
-                return fetchAtEndpoint(issuer, fetchEndpoint, subject);
-        }
-
-
-        /**
-         * Fetches a subordinate statement.
-         *
-         * @param issuer                The issuer of the subordinate
-         *                              statement. Must not be {@code null}.
-         * @param fetchEndpointResolver Resolves the federation fetch endpoint.
-         *                              Must not be {@code null}.
-         * @param subject               The subordinate statement subject. Must
-         *                              not be {@code null}.
-         *
-         * @return The subordinate statement.
-         *
-         * @throws IOException If fetching failed.
-         */
-        public SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
                                                               final Supplier<URI> fetchEndpointResolver,
                                                               final EntityID subject)
                 throws IOException {
@@ -119,7 +89,7 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
 
                 URI fetchEndpoint = fetchEndpointResolver.get();
                 if (fetchEndpoint == null) {
-                        throw new IOException("Failed to resolve fetch endpoint");
+                        throw new IOException("Couldn't resolve fetch endpoint");
                 }
 
                 return fetchAtEndpoint(issuer, fetchEndpoint, subject);
@@ -138,11 +108,8 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
          *                {@code null}.
          *
          * @return The subordinate statement.
-         *
-         * @throws IOException If fetching failed.
          */
-        private SubordinateStatement fetchFromStore(final EntityID issuer, final EntityID subject)
-                throws IOException {
+        private SubordinateStatement fetchFromStore(final EntityID issuer, final EntityID subject) {
 
                 if (cache != null) {
                         SubordinateStatement cached = cache.get(cacheKey(issuer, subject));
@@ -156,7 +123,13 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
                         return null;
                 }
 
-                return fetchAtEndpoint(issuer, storedFetchEndpoint, subject);
+                try {
+                        return fetchAtEndpoint(issuer, storedFetchEndpoint, subject);
+                } catch (IOException e) {
+                        // TODO at present this exception is swallowed and thus
+                        // cannot be accumulated by the TrustChainResolver
+                        return null;
+                }
         }
 
 
@@ -181,7 +154,7 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
                                                      final EntityID subject)
                 throws IOException {
 
-                SubordinateStatement ss = retriever.fetchSubordinateStatement(issuer, fetchEndpoint, subject);
+                SubordinateStatement ss = retriever.fetchSubordinateStatement(issuer, ()->fetchEndpoint, subject);
 
                 if (! issuer.equals(ss.getClaimsSet().getIssuerEntityID())) {
                         throw new IOException("Unexpected subordinate statement issuer");
