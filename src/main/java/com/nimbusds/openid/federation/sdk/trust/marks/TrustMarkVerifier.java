@@ -22,7 +22,6 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
-import com.nimbusds.oauth2.sdk.util.cache.Cache;
 import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
@@ -60,8 +59,7 @@ import java.util.Objects;
  *
  * <p>
  * Thread-safe, provided that the configured
- * {@link EntityConfigurationRetriever} and {@link Cache} implementations are
- * thread-safe.
+ * {@link EntityConfigurationRetriever} implementation is thread-safe.
  */
 @ThreadSafe
 public class TrustMarkVerifier {
@@ -71,33 +69,25 @@ public class TrustMarkVerifier {
 	 */
 	private final EntityConfigurationRetriever entityConfigurationRetriever;
 
-	/**
-	 * Optional cache for entity configurations, {@code null} if caching is
-	 * disabled.
-	 */
-	private final Cache<EntityID, EntityConfiguration> entityConfigurationCache;
 
 	/**
 	 * Creates a new trust mark verifier with a default entity configuration
-	 * retriever and no caching.
+	 * retriever.
 	 */
 	public TrustMarkVerifier() {
-		this(new DefaultEntityStatementRetriever(), null);
+		this(new DefaultEntityStatementRetriever());
 	}
+
 
 	/**
 	 * Creates a new trust mark verifier.
 	 *
 	 * @param entityConfigurationRetriever The entity configuration retriever. Must
 	 *                                     not be {@code null}.
-	 * @param entityConfigurationCache     Optional cache for entity configurations,
-	 *                                     {@code null} to disable caching.
 	 */
-	public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever,
-			final Cache<EntityID, EntityConfiguration> entityConfigurationCache) {
+	public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever) {
 
 		this.entityConfigurationRetriever = Objects.requireNonNull(entityConfigurationRetriever);
-		this.entityConfigurationCache = entityConfigurationCache;
 	}
 
 	/**
@@ -285,28 +275,11 @@ public class TrustMarkVerifier {
 	private EntityConfiguration fetchEntityConfiguration(final EntityID target)
 			throws ResolveException {
 
-		if (entityConfigurationCache != null) {
-			EntityConfiguration cached = entityConfigurationCache.get(target);
-			if (cached != null) {
-				return cached;
-			}
-		}
-
-		EntityConfiguration entityConfiguration;
 		try {
-			entityConfiguration = entityConfigurationRetriever.fetchEntityConfiguration(target);
+			return entityConfigurationRetriever.fetchEntityConfiguration(target);
 		} catch (IOException e) {
 			throw new ResolveException(e.getMessage(), e);
 		}
-
-		if (entityConfigurationCache != null) {
-			entityConfigurationCache.put(
-					target,
-					entityConfiguration,
-					entityConfiguration.getClaimsSet().getExpirationTime());
-		}
-
-		return entityConfiguration;
 	}
 
 	private static void ensureWithinValidityWindow(final CommonTrustMarkClaimsSet claims,

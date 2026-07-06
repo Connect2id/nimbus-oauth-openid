@@ -79,7 +79,7 @@ public class TrustChainResolver {
 		this(
 				trustAnchors,
 				null,
-				new DefaultTrustChainRetriever(new DefaultEntityStatementRetriever()),
+				new DefaultTrustChainRetriever(),
 				TrustChainResolveSettings.DEFAULT);
 	}
 
@@ -94,7 +94,7 @@ public class TrustChainResolver {
 		this(
 				null,
 				toTrustAnchorECMap(trustAnchorEntityConfigurations),
-				new DefaultTrustChainRetriever(new DefaultEntityStatementRetriever()),
+				new DefaultTrustChainRetriever(),
 				TrustChainResolveSettings.DEFAULT);
 	}
 

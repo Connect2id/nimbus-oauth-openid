@@ -33,8 +33,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
@@ -122,7 +125,7 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                 EntityConfiguration build() {
 
                         if (signingJWK == null || jwks == null) {
-                                throw new IllegalStateException("signingJWK and jwks must be set");
+                                throw new IllegalStateException("signing JWK and jwks must be set");
                         }
 
                         long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
@@ -172,9 +175,9 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                         return this;
                 }
 
-                SubordinateStatementBuilder subjectJwks(final JWKSet subjectJwks) {
+                SubordinateStatementBuilder subjectJwks(final JWKSet jwkSet) {
 
-                        this.subjectJwks = subjectJwks;
+                        this.subjectJwks = jwkSet;
                         return this;
                 }
 
@@ -218,7 +221,7 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
 
                 doReturn(anchorAboutLeaf)
                                 .when(entityStatementRetriever)
-                                .fetchSubordinateStatement(ANCHOR_ID, fetchEndpointURI(ANCHOR_ID), LEAF_ID);
+                                .fetchSubordinateStatement(eq(ANCHOR_ID), argThat((Supplier<URI> s) -> fetchEndpointURI(ANCHOR_ID).equals(s.get())), eq(LEAF_ID));
 
                 return entityStatementRetriever;
         }
@@ -258,7 +261,7 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                 TrustChainResolver resolverUnderTest = new TrustChainResolver(
                                 Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
                                 TrustChainResolveSettings.DEFAULT,
-                                new DefaultTrustChainRetriever(entityStatementRetriever));
+                                new DefaultTrustChainRetriever(entityStatementRetriever, entityStatementRetriever));
 
                 // When
                 TrustChainSet firstResolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
@@ -303,7 +306,7 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                 TrustChainResolver resolverUnderTest = new TrustChainResolver(
                                 Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
                                 TrustChainResolveSettings.DEFAULT,
-                                new DefaultTrustChainRetriever(entityStatementRetriever));
+                                new DefaultTrustChainRetriever(entityStatementRetriever, entityStatementRetriever));
 
                 // When
                 TrustChainSet firstResolvedChains = resolverUnderTest.resolveTrustChains(leafEC);

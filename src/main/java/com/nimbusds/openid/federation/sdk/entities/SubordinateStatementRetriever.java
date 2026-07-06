@@ -20,6 +20,7 @@ package com.nimbusds.openid.federation.sdk.entities;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.function.Supplier;
 
 
 /**
@@ -31,19 +32,21 @@ public interface SubordinateStatementRetriever {
 	/**
 	 * Fetches a subordinate statement.
 	 *
-	 * @param issuer         The issuer of the subordinate statement. Must
-	 *                       not be {@code null}.
-	 * @param fetchEndpoint  The federation fetch endpoint. Must not be
-	 *                       {@code null}.
-	 * @param subject        The subordinate statement subject. Must not be
-	 *                       {@code null}.
+	 * @param issuer                The issuer of the subordinate
+	 *                              statement. Must not be {@code null}.
+	 * @param fetchEndpointResolver Resolves the federation fetch endpoint.
+	 *                              Returns {@code null} if the endpoint
+	 *                              cannot be resolved. Must not be
+	 *                              {@code null}.
+	 * @param subject               The subordinate statement subject. Must
+	 *                              not be {@code null}.
 	 *
 	 * @return The subordinate statement.
 	 *
 	 * @throws IOException If fetching failed.
 	 */
 	SubordinateStatement fetchSubordinateStatement(final EntityID issuer,
-						       final URI fetchEndpoint,
-						       final EntityID subject)
+	                                               final Supplier<URI> fetchEndpointResolver,
+	                                               final EntityID subject)
 		throws IOException;
 }

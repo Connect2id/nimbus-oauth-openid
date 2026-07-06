@@ -47,7 +47,8 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 
 public class DefaultEntityStatementRetrieverTest {
@@ -467,7 +468,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		SubordinateStatement out = retriever.fetchSubordinateStatement(
 			new EntityID(issuer.getValue()),
-			URI.create(issuer + "/federation"),
+			()->URI.create(issuer + "/federation"),
 			new EntityID(opIssuer.getValue()));
 		
 		out.verifySignature(INTERMEDIATE_JWK_SET);
@@ -510,11 +511,32 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(
 				new EntityID(wrongIssuer.getValue()),
-				URI.create(issuer + "/federation"),
+				()->URI.create(issuer + "/federation"),
 				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
 			assertEquals("Subordinate statement issuer does not match expected issuer", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testFetchSubordinateStatement_error_fetchEndpointNotResolved()
+		throws Exception {
+
+		final Issuer issuer = new Issuer("http://localhost:" + port());
+		final Issuer opIssuer = new Issuer("https://op.c2id.com");
+
+		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
+
+		try {
+			retriever.fetchSubordinateStatement(
+				new EntityID(issuer.getValue()),
+				()->null, // endpoint not resolved
+				new EntityID(opIssuer.getValue()));
+			fail();
+		} catch (IOException e) {
+			assertEquals("Couldn't resolve fetch endpoint", e.getMessage());
 		}
 	}
 
@@ -553,7 +575,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(
 				new EntityID(issuer.getValue()),
-				URI.create(issuer + "/federation"),
+				()->URI.create(issuer + "/federation"),
 				new EntityID(wrongSubject.getValue()));
 			fail();
 		} catch (IOException e) {
@@ -590,7 +612,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(
 				new EntityID(issuer.getValue()),
-				URI.create(issuer + "/federation"),
+				()->URI.create(issuer + "/federation"),
 				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
@@ -633,7 +655,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 			retriever.fetchSubordinateStatement(
 				new EntityID(issuer.getValue()),
-				URI.create(issuer + "/federation"),
+				()->URI.create(issuer + "/federation"),
 				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
@@ -675,7 +697,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(
 				new EntityID(issuer.getValue()),
-				URI.create(issuer + "/federation"),
+				()->URI.create(issuer + "/federation"),
 				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
@@ -699,7 +721,7 @@ public class DefaultEntityStatementRetrieverTest {
 		try {
 			retriever.fetchSubordinateStatement(
 				new EntityID(issuer.getValue()),
-				URI.create(issuer + "/federation"),
+				()->URI.create(issuer + "/federation"),
 				new EntityID(opIssuer.getValue()));
 			fail();
 		} catch (IOException e) {
