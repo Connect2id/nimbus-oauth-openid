@@ -414,17 +414,17 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 			EntityConfiguration superiorEC = trustAnchorECs.get(authority);
 
-			try {
-				if (superiorEC == null) {
+			if (superiorEC == null) {
+				try {
 					superiorEC = ecRetriever.fetchEntityConfiguration(authority);
+				} catch (IOException e) {
+					if (exceptionAccumulator != null) {
+						exceptionAccumulator.accept(new ResolveException(
+							"Couldn't fetch entity configuration from "
+							+ authority + ": " + e.getMessage(), e));
+					}
+					continue;
 				}
-			} catch (IOException e) {
-				if (exceptionAccumulator != null) {
-					exceptionAccumulator.accept(new ResolveException(
-						"Couldn't fetch entity configuration from "
-						+ authority + ": " + e.getMessage(), e));
-				}
-				continue;
 			}
 
 			if (!isWithinValidityWindow(superiorEC, now)) {
