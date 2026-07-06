@@ -406,7 +406,6 @@ public class MetadataPolicyTest extends TestCase {
 	}
 	
 
-	// TODO example needs fixing - contacts - add MUST be an array!
 	// https://openid.net/specs/openid-federation-1_0.html#section-6.1.5
 	public void testCombine_example() throws ParseException, PolicyViolationException {
 		
