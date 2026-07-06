@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.trust.marks;
 
 import com.nimbusds.oauth2.sdk.util.cache.Cache;
+import com.nimbusds.openid.federation.sdk.entities.CachingEntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
@@ -67,24 +68,24 @@ public class TrustMarkVerifier_constructorTest {
 	}
 
 	@Test
-	public void testFullConstructor_withoutCache() {
+	public void testConstructor_withoutCache() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-		new TrustMarkVerifier(retriever, null);
+		new TrustMarkVerifier(retriever);
 	}
 
 	@Test
-	public void testFullConstructor_withCache() {
+	public void testConstructor_withCache() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-		new TrustMarkVerifier(retriever, new TestCache());
+		new TrustMarkVerifier(new CachingEntityConfigurationRetriever(retriever, new TestCache()));
 	}
 
 	@Test
 	public void testNullRetriever_rejected() {
 
 		try {
-			new TrustMarkVerifier(null, null);
+			new TrustMarkVerifier(null);
 			fail();
 		} catch (NullPointerException e) {
 			// Objects.requireNonNull — no application message to assert

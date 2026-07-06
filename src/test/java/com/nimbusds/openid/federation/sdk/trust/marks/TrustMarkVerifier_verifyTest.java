@@ -27,6 +27,7 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.cache.Cache;
+import com.nimbusds.openid.federation.sdk.entities.CachingEntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
@@ -370,13 +371,13 @@ public class TrustMarkVerifier_verifyTest {
 
 	private static TrustMarkVerifier verifier(final EntityConfigurationRetriever retriever) {
 
-		return new TrustMarkVerifier(retriever, null);
+		return new TrustMarkVerifier(retriever);
 	}
 
 	private static TrustMarkVerifier verifierWithCache(final EntityConfigurationRetriever retriever,
 			final Cache<EntityID, EntityConfiguration> cache) {
 
-		return new TrustMarkVerifier(retriever, cache);
+		return new TrustMarkVerifier(new CachingEntityConfigurationRetriever(retriever, cache));
 	}
 
 	private static void verifyRetrieverNeverFetched(final EntityConfigurationRetriever retriever)

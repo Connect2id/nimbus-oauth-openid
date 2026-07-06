@@ -358,7 +358,7 @@ public class TrustMarkVerifier_delegationTest {
 
 	private static TrustMarkVerifier verifier(final EntityConfigurationRetriever retriever) {
 
-		return new TrustMarkVerifier(retriever, null);
+		return new TrustMarkVerifier(retriever);
 	}
 
 	private static void verifyRetrieverFetchedOnce(final EntityConfigurationRetriever retriever,
