@@ -161,7 +161,7 @@ public class TrustChainResolver_constructorTest {
 
 		DefaultEntityStatementRetriever statementRetriever = new DefaultEntityStatementRetriever(
 				new ApacheHTTPClient());
-		TrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever);
+		TrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever, statementRetriever);
 		Map<EntityID, JWKSet> anchors = anchorJWKMap();
 
 		assertNotNull(new TrustChainResolver(

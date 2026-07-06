@@ -261,7 +261,7 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                 TrustChainResolver resolverUnderTest = new TrustChainResolver(
                                 Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
                                 TrustChainResolveSettings.DEFAULT,
-                                new DefaultTrustChainRetriever(entityStatementRetriever));
+                                new DefaultTrustChainRetriever(entityStatementRetriever, entityStatementRetriever));
 
                 // When
                 TrustChainSet firstResolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
@@ -306,7 +306,7 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                 TrustChainResolver resolverUnderTest = new TrustChainResolver(
                                 Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
                                 TrustChainResolveSettings.DEFAULT,
-                                new DefaultTrustChainRetriever(entityStatementRetriever));
+                                new DefaultTrustChainRetriever(entityStatementRetriever, entityStatementRetriever));
 
                 // When
                 TrustChainSet firstResolvedChains = resolverUnderTest.resolveTrustChains(leafEC);

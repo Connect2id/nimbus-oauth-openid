@@ -18,12 +18,7 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.id.Issuer;
-import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
-import com.nimbusds.oauth2.sdk.util.Pair;
-import com.nimbusds.oauth2.sdk.util.cache.Cache;
-import com.nimbusds.oauth2.sdk.util.store.Store;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.jcip.annotations.ThreadSafe;
 
@@ -37,8 +32,8 @@ import java.util.function.Consumer;
 /**
  * The default trust chain retriever.
  *
- * <p>Thread-safe, provided that the configured {@link EntityStatementRetriever},
- * {@link Cache} and {@link Store} implementations are thread-safe.
+ * <p>Thread-safe, provided that the configured {@link EntityConfigurationRetriever}
+ * and {@link SubordinateStatementRetriever} implementations are thread-safe.
  */
 @ThreadSafe
 public class DefaultTrustChainRetriever implements TrustChainRetriever {
@@ -46,12 +41,12 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 	/**
 	 * The entity configuration retriever.
 	 */
-	private final CachingEntityConfigurationRetriever ecRetriever;
+	private final EntityConfigurationRetriever ecRetriever;
 
 	/**
 	 * The subordinate statement retriever.
 	 */
-	private final CachingSubordinateStatementRetriever ssRetriever;
+	private final SubordinateStatementRetriever ssRetriever;
 
 	/**
 	 * Encapsulates the initialised configuration.
@@ -91,49 +86,25 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 	private final AtomicReference<Config> configRef = new AtomicReference<>();
 
 	/**
-	 * Creates a new trust chain retriever without caching.
-	 *
-	 * @param retriever The entity statement retriever. Must not be {@code null}.
+	 * Creates a new trust chain retriever with default entity configuration and
+	 * subordinate statement retrievers.
 	 */
-	public DefaultTrustChainRetriever(final EntityStatementRetriever retriever) {
-		this(retriever, null, null, null);
+	public DefaultTrustChainRetriever() {
+		this(new DefaultEntityStatementRetriever(), new DefaultEntityStatementRetriever());
 	}
 
 	/**
 	 * Creates a new trust chain retriever.
 	 *
-	 * @param retriever                 The entity statement retriever. Must not be
-	 *                                  {@code null}.
-	 * @param entityConfigurationCache  Optional cache for entity configurations,
-	 *                                  {@code null} to disable caching.
-	 * @param subordinateStatementCache Optional cache for subordinate statements,
-	 *                                  {@code null} to disable caching.
+	 * @param ecRetriever The entity configuration retriever. Must not be
+	 *                    {@code null}.
+	 * @param ssRetriever The subordinate statement retriever. Must not be
+	 *                    {@code null}.
 	 */
-	public DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
-			final Cache<EntityID, EntityConfiguration> entityConfigurationCache,
-			final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache) {
-		this(retriever, entityConfigurationCache, subordinateStatementCache, null);
-	}
-
-	/**
-	 * Creates a new trust chain retriever.
-	 *
-	 * @param retriever                 The entity statement retriever. Must not be
-	 *                                  {@code null}.
-	 * @param entityConfigurationCache  Optional cache for entity configurations,
-	 *                                  {@code null} to disable caching.
-	 * @param subordinateStatementCache Optional cache for subordinate statements,
-	 *                                  {@code null} to disable caching.
-	 * @param fetchEndpointStore        Optional store of federation fetch endpoint
-	 *                                  URIs keyed by issuing authority entity ID,
-	 *                                  {@code null} to disable storing.
-	 */
-	public DefaultTrustChainRetriever(final EntityStatementRetriever retriever,
-			final Cache<EntityID, EntityConfiguration> entityConfigurationCache,
-			final Cache<Pair<Issuer, Subject>, SubordinateStatement> subordinateStatementCache,
-			final Store<EntityID, URI> fetchEndpointStore) {
-		ecRetriever = new CachingEntityConfigurationRetriever(retriever, entityConfigurationCache);
-		ssRetriever = new CachingSubordinateStatementRetriever(retriever, subordinateStatementCache, fetchEndpointStore);
+	public DefaultTrustChainRetriever(final EntityConfigurationRetriever ecRetriever,
+					    final SubordinateStatementRetriever ssRetriever) {
+		this.ecRetriever = Objects.requireNonNull(ecRetriever);
+		this.ssRetriever = Objects.requireNonNull(ssRetriever);
 	}
 
 	@Override
