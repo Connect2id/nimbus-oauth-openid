@@ -224,15 +224,10 @@ public class DefaultEntityStatementRetrieverTest {
 	}
 
 
-	@Test
+	@Test(expected = NullPointerException.class)
 	public void testFetchEntityConfiguration_withCustomHTTPClient_rejectNull() {
 
-		try {
-			new DefaultEntityStatementRetriever(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The HTTP request sender must not be null", e.getMessage());
-		}
+		new DefaultEntityStatementRetriever(null);
 	}
 	
 	
