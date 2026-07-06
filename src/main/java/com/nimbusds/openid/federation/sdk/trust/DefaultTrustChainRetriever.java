@@ -412,17 +412,18 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 				continue;
 			}
 
-			EntityConfiguration superiorEC = resolveKnownSuperiorEntityConfiguration(authority, trustAnchorECs);
-
-			try {
-				superiorEC = ensureSuperiorEntityConfiguration(authority, superiorEC);
-			} catch (IOException e) {
-				if (exceptionAccumulator != null) {
-					exceptionAccumulator.accept(new ResolveException(
-						"Couldn't fetch entity configuration from "
-						+ authority + ": " + e.getMessage(), e));
+			EntityConfiguration superiorEC = trustAnchorECs.get(authority);
+			if (superiorEC == null) {
+				try {
+					superiorEC = ecRetriever.fetchEntityConfiguration(authority);
+				} catch (IOException e) {
+					if (exceptionAccumulator != null) {
+						exceptionAccumulator.accept(new ResolveException(
+							"Couldn't fetch entity configuration from "
+							+ authority + ": " + e.getMessage(), e));
+					}
+					continue;
 				}
-				continue;
 			}
 
 			if (!isWithinValidityWindow(superiorEC, now)) {
@@ -538,35 +539,6 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 		}
 
 		return anchoredChains;
-	}
-
-	/**
-	 * Returns a provided or cached superior entity configuration without
-	 * fetching.
-	 */
-	private EntityConfiguration resolveKnownSuperiorEntityConfiguration(
-			final EntityID authority,
-			final Map<EntityID, EntityConfiguration> trustAnchorECs) {
-
-		EntityConfiguration superiorEC = trustAnchorECs.get(authority);
-		if (superiorEC == null) {
-			superiorEC = ecRetriever.getCachedEntityConfiguration(authority);
-		}
-		return superiorEC;
-	}
-
-	/**
-	 * Returns the superior entity configuration, fetching it if not already
-	 * known.
-	 */
-	private EntityConfiguration ensureSuperiorEntityConfiguration(final EntityID authority,
-			final EntityConfiguration knownSuperiorEC)
-			throws IOException {
-
-		if (knownSuperiorEC != null) {
-			return knownSuperiorEC;
-		}
-		return ecRetriever.fetchEntityConfiguration(authority);
 	}
 
 	private static boolean isWithinValidityWindow(final EntityConfiguration entityConfiguration,

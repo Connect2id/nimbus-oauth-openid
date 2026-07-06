@@ -81,17 +81,4 @@ public class CachingEntityConfigurationRetriever implements EntityConfigurationR
 
                 return ec;
         }
-
-
-        /**
-         * Gets the cached entity configuration, if available.
-         *
-         * @param target The entity ID. Must not be {@code null}.
-         *
-         * @return The cached entity configuration, or {@code null} if not
-         *         available.
-         */
-        public EntityConfiguration getCachedEntityConfiguration(final EntityID target) {
-                return cache != null ? cache.get(target) : null;
-        }
 }
