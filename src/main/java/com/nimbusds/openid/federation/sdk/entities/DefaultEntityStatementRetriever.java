@@ -31,6 +31,7 @@ import com.nimbusds.openid.federation.sdk.api.SubordinateStatementResponse;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 
@@ -104,11 +105,7 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	 *                          {@code null}.
 	 */
 	public DefaultEntityStatementRetriever(final HTTPRequestSender httpRequestSender) {
-
-		if (httpRequestSender == null) {
-			throw new IllegalArgumentException("The HTTP request sender must not be null");
-		}
-		this.httpRequestSender = httpRequestSender;
+		this.httpRequestSender = Objects.requireNonNull(httpRequestSender);
 		httpConnectTimeoutMs = 0;
 		httpReadTimeoutMs = 0;
 	}
