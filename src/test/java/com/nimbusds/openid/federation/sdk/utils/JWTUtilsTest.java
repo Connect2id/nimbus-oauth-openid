@@ -22,20 +22,25 @@ import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jose.crypto.bc.BouncyCastleProviderSingleton;
+import com.nimbusds.jose.jca.JCAContext;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.OctetKeyPairGenerator;
 import com.nimbusds.jose.jwk.gen.OctetSequenceKeyGenerator;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.proc.BadJOSEException;
+import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import org.junit.Test;
 
 import java.text.ParseException;
+import java.util.Collections;
 import java.util.Date;
+import java.util.Set;
 
 import static org.junit.Assert.*;
 
@@ -152,7 +157,45 @@ public class JWTUtilsTest {
 	}
 
 
-        @Test
+	@Test
+	public void testVerifySignature_unsupportedAlg() throws JOSEException {
+
+		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
+
+		JWSAlgorithm jwsAlg = new JWSAlgorithm("unsupported-jws-alg");
+		JWSHeader jwsHeader = new JWSHeader.Builder(jwsAlg)
+			.type(EntityConfiguration.JOSE_OBJECT_TYPE)
+			.keyID("1")
+			.build();
+		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
+
+		SignedJWT jwt = new SignedJWT(jwsHeader, claimsSet);
+		jwt.sign(new JWSSigner() {
+			@Override
+			public Base64URL sign(JWSHeader header, byte[] signingInput) {
+				return new Base64URL("unsupported+signature+xyz");
+			}
+
+			@Override
+			public Set<JWSAlgorithm> supportedJWSAlgorithms() {
+				return Collections.singleton(jwsAlg);
+			}
+
+			@Override
+			public JCAContext getJCAContext() {
+				return null;
+			}
+		});
+
+                try {
+                        JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()));
+			fail();
+                } catch (BadJOSEException e) {
+                        assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
+                }
+        }
+
+	@Test
         public void testParseSignedJWTClaimsSet_notSigned()
 		throws com.nimbusds.oauth2.sdk.ParseException {
 		
