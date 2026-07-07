@@ -92,6 +92,45 @@ public abstract class EntityIdentifiedClaimsSet extends OpenIDFederationClaimsSe
 	}
 
 
+	/**
+	 * Returns {@code true} if the claims set is expired according to the
+	 * {@code exp} (expiration time) claim.
+	 *
+	 * @param now The current time. Must not be {@code null}.
+	 *
+	 * @return {@code true} if the claims set is expired, else
+	 *         {@code false}.
+	 */
+	public boolean isExpired(final Date now) {
+
+		Date exp = getExpirationTime();
+		return exp != null && now.after(exp);
+	}
+
+
+	/**
+	 * Returns {@code true} if the claims set is within the validity
+	 * window as bounded by the {@code iat} (issued-at time) and
+	 * {@code exp} (expiration time) claims.
+	 *
+	 * <p>The current time must be after {@code iat}. If {@code exp} is
+	 * not specified the expiration check is skipped.
+	 *
+	 * @param now The current time. Must not be {@code null}.
+	 *
+	 * @return {@code true} if the claims set is within the validity
+	 *         window, else {@code false}.
+	 */
+	public boolean isWithinValidityWindow(final Date now) {
+
+		Date iat = getIssueTime();
+		if (iat == null || !now.after(iat)) {
+			return false;
+		}
+		return !isExpired(now);
+	}
+
+
 	@Override
 	protected void validate() throws ParseException {
 
