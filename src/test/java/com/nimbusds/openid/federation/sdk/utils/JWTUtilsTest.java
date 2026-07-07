@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2024, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -22,26 +22,34 @@ import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jose.crypto.bc.BouncyCastleProviderSingleton;
+import com.nimbusds.jose.jca.JCAContext;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.OctetKeyPairGenerator;
 import com.nimbusds.jose.jwk.gen.OctetSequenceKeyGenerator;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.proc.BadJOSEException;
+import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
-import junit.framework.TestCase;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import org.junit.Test;
 
 import java.text.ParseException;
+import java.util.Collections;
 import java.util.Date;
+import java.util.Set;
+
+import static org.junit.Assert.*;
 
 
-public class JWTUtilsTest extends TestCase {
-	
-	
-	public void testResolveSigningAlgorithm() throws JOSEException {
+public class JWTUtilsTest {
+
+
+        @Test
+        public void testResolveSigningAlgorithm() throws JOSEException {
 		
 		// RSA
 		assertEquals(JWSAlgorithm.RS256, JWTUtils.resolveSigningAlgorithm(new RSAKeyGenerator(2048).generate()));
@@ -63,9 +71,10 @@ public class JWTUtilsTest extends TestCase {
 			assertEquals("Unsupported JWK type: " + KeyType.OCT, e.getMessage());
 		}
 	}
-	
-	
-	public void testSignAndVerify()
+
+
+        @Test
+        public void testSignAndVerify()
 		throws Exception {
 		
 		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
@@ -89,7 +98,8 @@ public class JWTUtilsTest extends TestCase {
 	}
 
 
-	public void testSign_missingKeyID() throws JOSEException {
+        @Test
+        public void testSign_missingKeyID() throws JOSEException {
 
 		JWK jwk = new RSAKeyGenerator(2048).generate();
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
@@ -104,9 +114,10 @@ public class JWTUtilsTest extends TestCase {
 		}
 
 	}
-	
-	
-	public void testVerifySignature() throws JOSEException, BadJOSEException, ParseException {
+
+
+        @Test
+        public void testVerifySignature() throws JOSEException, BadJOSEException, ParseException {
 		
 		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
@@ -115,13 +126,10 @@ public class JWTUtilsTest extends TestCase {
 		
 		SignedJWT jwt = JWTUtils.sign(jwk, alg, type, claimsSet);
 		
-		assertEquals(
-			ThumbprintUtils.compute(jwk),
-			JWTUtils.verifySignature(
-				jwt,
-				new JWKSet(jwk)
-			)
-		);
+		assertEquals(ThumbprintUtils.compute(jwk), JWTUtils.verifySignature(
+			jwt,
+			new JWKSet(jwk)
+		));
 		
 		// No key match
 		try {
@@ -147,9 +155,48 @@ public class JWTUtilsTest extends TestCase {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseSignedJWTClaimsSet_notSigned()
+
+
+	@Test
+	public void testVerifySignature_unsupportedAlg() throws JOSEException {
+
+		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
+
+		JWSAlgorithm jwsAlg = new JWSAlgorithm("unsupported-jws-alg");
+		JWSHeader jwsHeader = new JWSHeader.Builder(jwsAlg)
+			.type(EntityConfiguration.JOSE_OBJECT_TYPE)
+			.keyID("1")
+			.build();
+		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
+
+		SignedJWT jwt = new SignedJWT(jwsHeader, claimsSet);
+		jwt.sign(new JWSSigner() {
+			@Override
+			public Base64URL sign(JWSHeader header, byte[] signingInput) {
+				return new Base64URL("unsupported+signature+xyz");
+			}
+
+			@Override
+			public Set<JWSAlgorithm> supportedJWSAlgorithms() {
+				return Collections.singleton(jwsAlg);
+			}
+
+			@Override
+			public JCAContext getJCAContext() {
+				return null;
+			}
+		});
+
+                try {
+                        JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()));
+			fail();
+                } catch (BadJOSEException e) {
+                        assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
+                }
+        }
+
+	@Test
+        public void testParseSignedJWTClaimsSet_notSigned()
 		throws com.nimbusds.oauth2.sdk.ParseException {
 		
 		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), new JWTClaimsSet.Builder().subject("alice").build());
@@ -161,9 +208,10 @@ public class JWTUtilsTest extends TestCase {
 			assertEquals("The JWT must be signed", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseSignedJWTClaimsSet_parseExceptionDueToIllegalClaimsFormat() throws JOSEException, ParseException {
+
+
+        @Test
+        public void testParseSignedJWTClaimsSet_parseExceptionDueToIllegalClaimsFormat() throws JOSEException, ParseException {
 		
 		RSAKey key = new RSAKeyGenerator(2048).generate();
 		
@@ -181,7 +229,8 @@ public class JWTUtilsTest extends TestCase {
 	}
 
 
-	public void testRequireSigned() throws JOSEException, ParseException {
+        @Test
+        public void testRequireSigned() throws JOSEException, ParseException {
 
 		SignedJWT jwt = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).build(),
@@ -218,7 +267,8 @@ public class JWTUtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureIssueTimeIsBeforeCurrentTime() throws BadJWTException {
+        @Test
+        public void testEnsureIssueTimeIsBeforeCurrentTime() throws BadJWTException {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.build();

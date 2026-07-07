@@ -126,8 +126,11 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
                 try {
                         return fetchAtEndpoint(issuer, storedFetchEndpoint, subject);
                 } catch (IOException e) {
-                        // TODO at present this exception is swallowed and thus
-                        // cannot be accumulated by the TrustChainResolver
+                        // The I/O exception is swallowed and thus cannot be
+                        // accumulated by the TrustChainResolver. This is deemed
+                        // correct as the fetch is against a previously stored
+                        // fetch endpoint. If this fetch fails, the retriever will
+                        // attempt to fetch from the newly resolved endpoint.
                         return null;
                 }
         }

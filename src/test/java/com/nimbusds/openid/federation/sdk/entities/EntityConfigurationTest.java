@@ -17,11 +17,9 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
-import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jca.JCAContext;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
@@ -45,6 +43,7 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Set;
 
 import static org.junit.Assert.*;
 
@@ -282,6 +281,48 @@ public class EntityConfigurationTest {
                 assertEquals(RSA_JWK.computeThumbprint(), jwkThumbprint);
         }
 
+
+        @Test
+        public void testUnsupportedJWSAlgorithm() throws ParseException, JOSEException {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
+                claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
+
+                JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+
+                JWSAlgorithm jwsAlg = new JWSAlgorithm("unsupported-jws-alg");
+                JWSHeader jwsHeader = new JWSHeader.Builder(jwsAlg)
+                        .type(EntityConfiguration.JOSE_OBJECT_TYPE)
+                        .keyID("1")
+                        .build();
+
+                SignedJWT ecJWT = new SignedJWT(jwsHeader, jwtClaimsSet);
+                ecJWT.sign(new JWSSigner() {
+                        @Override
+                        public Base64URL sign(JWSHeader header, byte[] signingInput) {
+                                return new Base64URL("unsupported+signature+xyz");
+                        }
+
+                        @Override
+                        public Set<JWSAlgorithm> supportedJWSAlgorithms() {
+                                return Collections.singleton(jwsAlg);
+                        }
+
+                        @Override
+                        public JCAContext getJCAContext() {
+                                return null;
+                        }
+                });
+
+                EntityConfiguration parsedEC = EntityConfiguration.parse(ecJWT.serialize());
+                try {
+                        parsedEC.verifySignature(RP_JWK_SET);
+                        fail();
+                } catch (BadJOSEException e) {
+                        // TODO insert correct message when test passes
+                        assertEquals("", e.getMessage());
+                }
+        }
 
         @Test
         public void testGetClaimsSet() throws JOSEException {

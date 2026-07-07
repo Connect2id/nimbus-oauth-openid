@@ -596,19 +596,16 @@ public final class TrustChain {
 		}
 	}
 
-	private static boolean hasJWKWithThumbprint(final JWKSet jwkSet, final Base64URL thumbprint) {
+	private static boolean hasJWKWithThumbprint(final JWKSet jwkSet, final Base64URL thumbprint)
+		throws JOSEException {
 
 		if (jwkSet == null) {
 			return false;
 		}
 
 		for (JWK jwk : jwkSet.getKeys()) {
-			try {
-				if (thumbprint.equals(jwk.computeThumbprint())) {
-					return true;
-				}
-			} catch (JOSEException e) {
-				throw new ProviderException(e.getMessage(), e);
+			if (thumbprint.equals(jwk.computeThumbprint())) {
+				return true;
 			}
 		}
 

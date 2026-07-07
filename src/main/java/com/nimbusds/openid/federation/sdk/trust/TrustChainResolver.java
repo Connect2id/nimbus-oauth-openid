@@ -21,7 +21,10 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
-import com.nimbusds.openid.federation.sdk.entities.*;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.entities.EntityType;
+import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
 import net.jcip.annotations.NotThreadSafe;
 
 import java.util.*;
@@ -198,10 +201,11 @@ public class TrustChainResolver {
 	 * @throws UnsupportedEntityTypeException If the target entity configuration
 	 *                                        does not support the specified entity
 	 *                                        type.
+	 * @throws JOSEException                  On an internal JOSE exception.
 	 */
 	public TrustChainSet resolveTrustChains(final EntityID target,
 			final EntityType targetEntityType)
-			throws ResolveException, UnsupportedEntityTypeException {
+			throws ResolveException, UnsupportedEntityTypeException, JOSEException {
 
 		Objects.requireNonNull(target);
 		ensureTargetIsNotTrustAnchor(target);
@@ -220,9 +224,10 @@ public class TrustChainResolver {
 	 * @return The resolved trust chains.
 	 *
 	 * @throws ResolveException If no trust chain could be resolved.
+	 * @throws JOSEException    On an internal JOSE exception.
 	 */
 	public TrustChainSet resolveTrustChains(final EntityConfiguration targetEntityConfiguration)
-			throws ResolveException {
+			throws ResolveException, JOSEException {
 
 		Objects.requireNonNull(targetEntityConfiguration);
 		EntityID target = targetEntityConfiguration.getClaimsSet().getSubjectEntityID();
@@ -271,8 +276,8 @@ public class TrustChainResolver {
 	}
 
 	private TrustChainSet verifyTrustChains(final Set<TrustChain> fetchedTrustChains,
-			final List<Throwable> accumulatedExceptions)
-			throws ResolveException {
+						final List<Throwable> accumulatedExceptions)
+                throws ResolveException, JOSEException {
 
 		if (fetchedTrustChains.isEmpty()) {
 			if (accumulatedExceptions.isEmpty()) {
@@ -309,7 +314,7 @@ public class TrustChainResolver {
 
 			try {
 				chain.verifySignatures(anchorJWKSet);
-			} catch (InvalidTrustChainException | JOSEException e) {
+			} catch (InvalidTrustChainException e) {
 				verificationExceptions.add(e);
 				continue;
 			}
