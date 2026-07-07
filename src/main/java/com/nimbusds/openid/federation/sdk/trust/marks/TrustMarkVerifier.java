@@ -102,10 +102,13 @@ public class TrustMarkVerifier {
 	 *
 	 * @throws IllegalArgumentException If the trust chain does not include the
 	 *                                  trust anchor entity configuration.
-	 * @throws ResolveException         If verification failed.
+	 * @throws ResolveException         If one or more trust marks of the
+	 *                                  specified type were found, but failed
+	 *                                  to validate.
+	 * @throws JOSEException            On an internal JOSE exception.
 	 */
 	public List<TrustMark> verify(final TrustChain trustChain, final TrustMarkType type)
-			throws ResolveException {
+			throws ResolveException, JOSEException {
 
 		Objects.requireNonNull(trustChain);
 		Objects.requireNonNull(type);
@@ -163,7 +166,7 @@ public class TrustMarkVerifier {
 			final List<EntityID> trustedIssuers,
 			final Date now,
 			final Map<EntityID, JWKSet> issuerJWKSets)
-			throws ResolveException {
+			throws ResolveException, JOSEException {
 
 		TrustMarkClaimsSet trustMarkClaims = trustMark.getClaimsSet();
 
@@ -205,7 +208,7 @@ public class TrustMarkVerifier {
 			final JWKSet anchorJWKSet,
 			final Date now,
 			final Map<EntityID, JWKSet> issuerJWKSets)
-			throws ResolveException {
+			throws ResolveException, JOSEException {
 
 		JWKSet issuerJWKSet = issuerJWKSets.get(issuerID);
 
@@ -234,7 +237,7 @@ public class TrustMarkVerifier {
 			final TrustMark trustMark,
 			final TrustMarkOwner trustMarkOwner,
 			final Date now)
-			throws ResolveException {
+                throws ResolveException, JOSEException {
 
 		TrustMarkDelegationClaimsSet delegationClaims = delegation.getClaimsSet();
 		TrustMarkClaimsSet trustMarkClaims = trustMark.getClaimsSet();
@@ -263,11 +266,11 @@ public class TrustMarkVerifier {
 	private static void verifySignature(final OpenIDFederationJWT jwt,
 			final JWKSet jwkSet,
 			final String failureMessage)
-			throws ResolveException {
+                throws ResolveException, JOSEException {
 
 		try {
 			jwt.verifySignature(jwkSet);
-		} catch (BadJOSEException | JOSEException e) {
+		} catch (BadJOSEException e) {
 			throw new ResolveException(failureMessage + ": " + e.getMessage(), e);
 		}
 	}
