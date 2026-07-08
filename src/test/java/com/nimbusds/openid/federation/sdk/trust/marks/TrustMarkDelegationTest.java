@@ -132,6 +132,20 @@ public class TrustMarkDelegationTest extends TestCase {
         }
 
 
+        public void testParse_wrongJOSEType() throws Exception {
+
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
+                TrustMark trustMark = TrustMark.sign(claimsSet, RSA_JWK);
+
+                try {
+                        TrustMarkDelegation.parse(trustMark.getSignedJWT());
+                        fail();
+                } catch (ParseException e) {
+                        assertTrue(e.getMessage().startsWith("Invalid trust mark delegation:"));
+                }
+        }
+
+
         public void testVerify_invalidSignature() throws Exception {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);

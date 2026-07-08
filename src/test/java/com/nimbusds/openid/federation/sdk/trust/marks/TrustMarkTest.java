@@ -165,6 +165,21 @@ public class TrustMarkTest extends TestCase {
         }
 
 
+        public void testParse_wrongJOSEType() throws Exception {
+
+                TrustMarkDelegationClaimsSet delegationClaimsSet = new TrustMarkDelegationClaimsSet(
+                        ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
+                TrustMarkDelegation delegation = TrustMarkDelegation.sign(delegationClaimsSet, RSA_JWK);
+
+                try {
+                        TrustMark.parse(delegation.getSignedJWT());
+                        fail();
+                } catch (ParseException e) {
+                        assertTrue(e.getMessage().startsWith("Invalid trust mark:"));
+                }
+        }
+
+
         public void testVerify_invalidSignature() throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);

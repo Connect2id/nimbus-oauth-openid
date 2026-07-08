@@ -327,6 +327,48 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
+	@Test
+	public void testParse_invalidLogoURI() throws Exception {
+
+		String json =
+			"{" +
+			"  \"iss\": \"https://swamid.se\"," +
+			"  \"sub\": \"https://umu.se/op\"," +
+			"  \"iat\": 1577833200," +
+			"  \"trust_mark_type\": \"https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf\"," +
+			"  \"logo_uri\": 123" +
+			"}";
+
+		try {
+			new TrustMarkClaimsSet(JWTClaimsSet.parse(json));
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid logo_uri", e.getMessage());
+		}
+	}
+
+
+	@Test
+	public void testParse_invalidDelegation() throws Exception {
+
+		String json =
+			"{" +
+			"  \"iss\": \"https://swamid.se\"," +
+			"  \"sub\": \"https://umu.se/op\"," +
+			"  \"iat\": 1577833200," +
+			"  \"trust_mark_type\": \"https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf\"," +
+			"  \"delegation\": \"not-a-jwt\"" +
+			"}";
+
+		try {
+			new TrustMarkClaimsSet(JWTClaimsSet.parse(json));
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Invalid delegation", e.getMessage());
+		}
+	}
+
+
         @Test
         public void testGetType_returnNullOnParseException() {
 
