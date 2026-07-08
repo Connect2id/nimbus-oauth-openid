@@ -175,7 +175,7 @@ public final class TrustMarkStatusStatement extends OpenIDFederationJWT {
 		try {
 			return parse(SignedJWT.parse(jwtString));
 		} catch (java.text.ParseException e) {
-			throw new ParseException("Invalid trust mark: " + e.getMessage(), e);
+			throw new ParseException("Invalid trust mark status statement: " + e.getMessage(), e);
 		}
 	}
 }
