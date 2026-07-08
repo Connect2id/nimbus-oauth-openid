@@ -86,6 +86,10 @@ public abstract class EntityIdentifiedClaimsSet extends OpenIDFederationClaimsSe
 	 * Returns {@code true} if the claims set is expired according to the
 	 * {@code exp} (expiration time) claim.
 	 *
+	 * <p>
+	 * If {@code exp} is not specified the expiration check is skipped and
+	 * {@code false} is returned.
+	 *
 	 * @param now The current time. Must not be {@code null}.
 	 *
 	 * @return {@code true} if the claims set is expired, else {@code false}.
@@ -103,7 +107,8 @@ public abstract class EntityIdentifiedClaimsSet extends OpenIDFederationClaimsSe
 	 *
 	 * <p>
 	 * If {@code iat} is not specified the issued-at check is skipped. If
-	 * {@code exp} is not specified the expiration check is skipped.
+	 * {@code exp} is not specified the expiration check is skipped. If
+	 * checks are skipped {@code true} is returned.
 	 *
 	 * @param now The current time. Must not be {@code null}.
 	 *
