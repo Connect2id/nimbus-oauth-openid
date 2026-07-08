@@ -216,12 +216,17 @@ public class TrustMarkStatusClaimsSet extends OpenIDFederationClaimsSet {
 	 */
 	public TrustMark getTrustMark() {
 
-                try {
-                        return TrustMark.parse(getStringClaim(TRUST_MARK_CLAIM_NAME));
-                } catch (ParseException e) {
-                        return null;
-                }
-        }
+		String jwtString = getStringClaim(TRUST_MARK_CLAIM_NAME);
+		if (jwtString == null) {
+			return null;
+		}
+
+		try {
+			return TrustMark.parse(jwtString);
+		} catch (ParseException e) {
+			return null;
+		}
+	}
 
 
 	/**
