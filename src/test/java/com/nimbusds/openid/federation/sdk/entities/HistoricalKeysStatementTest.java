@@ -30,6 +30,10 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import org.junit.Test;
 
 import java.util.Collections;
@@ -138,6 +142,26 @@ public class HistoricalKeysStatementTest {
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Invalid historical keys statement: Invalid JWS header: Invalid JSON object", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testParse_wrongJOSEType() throws Exception {
+
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
+                        new Issuer("https://tm.example.com"),
+                        new Subject("https://rp.example.com"),
+                        new TrustMarkType("https://tm.example.com/badge"),
+                        IAT,
+                        null);
+                TrustMark trustMark = TrustMark.sign(claimsSet, RSA_JWK);
+
+                try {
+                        HistoricalKeysStatement.parse(trustMark.getSignedJWT());
+                        fail();
+                } catch (ParseException e) {
+                        assertTrue(e.getMessage().startsWith("Invalid historical keys statement:"));
                 }
         }
 

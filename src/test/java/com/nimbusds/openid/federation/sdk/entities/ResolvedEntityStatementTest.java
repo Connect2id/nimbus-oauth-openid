@@ -36,6 +36,9 @@ import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
+import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import net.minidev.json.JSONObject;
 import org.junit.Test;
 
@@ -46,6 +49,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 
@@ -197,6 +201,26 @@ public class ResolvedEntityStatementTest {
 			fail();
 		} catch (com.nimbusds.oauth2.sdk.ParseException e) {
 			assertEquals("Invalid resolved entity statement: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
+		}
+	}
+
+
+        @Test
+        public void testParse_wrongJOSEType() throws Exception {
+
+		TrustMarkClaimsSet tmClaims = new TrustMarkClaimsSet(
+				ISS,
+				SUB,
+				new TrustMarkType("https://tm.example.com/badge"),
+				IAT,
+				EXP);
+		TrustMark trustMark = TrustMark.sign(tmClaims, RSA_JWK);
+
+		try {
+			ResolvedEntityStatement.parse(trustMark.getSignedJWT());
+			fail();
+		} catch (com.nimbusds.oauth2.sdk.ParseException e) {
+			assertTrue(e.getMessage().startsWith("Invalid resolve statement:"));
 		}
 	}
 }
