@@ -319,8 +319,7 @@ public class EntityConfigurationTest {
                         parsedEC.verifySignature(RP_JWK_SET);
                         fail();
                 } catch (BadJOSEException e) {
-                        // TODO insert correct message when test passes
-                        assertEquals("", e.getMessage());
+                        assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
                 }
         }
 

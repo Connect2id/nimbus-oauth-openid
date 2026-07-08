@@ -144,8 +144,13 @@ public final class JWTUtils {
 	public static Base64URL verifySignature(final SignedJWT jwt,
                                                 final JWKSet jwkSet)
 		throws BadJOSEException, JOSEException {
-		
-		List<JWK> jwkMatches = new JWKSelector(JWKMatcher.forJWSHeader(jwt.getHeader())).select(jwkSet);
+
+		JWKMatcher jwkMatcher = JWKMatcher.forJWSHeader(jwt.getHeader());
+		if (jwkMatcher == null) {
+			throw new BadJOSEException("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found");
+		}
+
+		List<JWK> jwkMatches = new JWKSelector(jwkMatcher).select(jwkSet);
 		
 		if (jwkMatches.isEmpty()) {
 			throw new BadJOSEException("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found");
