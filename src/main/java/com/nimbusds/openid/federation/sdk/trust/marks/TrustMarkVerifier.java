@@ -175,7 +175,9 @@ public class TrustMarkVerifier {
 					"Trust mark subject does not match entity configuration subject");
 		}
 
-		ensureWithinValidityWindow(trustMarkClaims, now, "Trust mark");
+		if (!trustMarkClaims.isWithinValidityWindow(now)) {
+			throw new ResolveException("Trust mark is not within its validity window");
+		}
 		EntityID issuerID = trustMarkClaims.getIssuerEntityID();
 
 		if (CollectionUtils.isNotEmpty(trustedIssuers) && !trustedIssuers.contains(issuerID)) {
@@ -257,7 +259,9 @@ public class TrustMarkVerifier {
 					"Trust mark type does not match delegation trust_mark_type");
 		}
 
-		ensureWithinValidityWindow(delegationClaims, now, "Trust mark delegation");
+		if (!delegationClaims.isWithinValidityWindow(now)) {
+			throw new ResolveException("Trust mark delegation is not within its validity window");
+		}
 
 		verifySignature(delegation, trustMarkOwner.getJWKSet(),
 				"Trust mark delegation signature verification failed");
@@ -285,16 +289,4 @@ public class TrustMarkVerifier {
 		}
 	}
 
-	private static void ensureWithinValidityWindow(final CommonTrustMarkClaimsSet claims,
-			final Date now,
-			final String label)
-			throws ResolveException {
-
-		Date iat = claims.getIssueTime();
-		Date exp = claims.getExpirationTime();
-
-		if (iat == null || !now.after(iat) || (exp != null && !now.before(exp))) {
-			throw new ResolveException(label + " is not within its validity window");
-		}
-	}
 }

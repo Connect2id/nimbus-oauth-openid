@@ -47,7 +47,6 @@ import net.minidev.json.JSONObject;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-
 public class EntityConfigurationClaimsSetTest {
 
         private static final RSAKey RSA_JWK;
@@ -216,7 +215,6 @@ public class EntityConfigurationClaimsSetTest {
                 assertTrue(claimsSet.isWithinValidityWindow(now));
         }
 
-
         @Test
         public void testIsWithinValidityWindow() {
 
@@ -256,10 +254,35 @@ public class EntityConfigurationClaimsSetTest {
         }
 
 
+        @Test
+        public void testIsWithinValidityWindow_optionalIatAndExp() {
+
+                Date now = DateUtils.nowWithSecondsPrecision();
+                Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
+                Date exp = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) + 3600);
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
+                                new EntityID("https://rp.example.com"),
+                                iat,
+                                exp,
+                                JWK_SET.toPublicJWKSet());
+
+                claimsSet.setIssueTime(null);
+                assertTrue(claimsSet.isWithinValidityWindow(now));
+
+                claimsSet.setIssueTime(iat);
+                claimsSet.setDateClaim(EntityConfigurationClaimsSet.EXP_CLAIM_NAME, null);
+                assertTrue(claimsSet.isWithinValidityWindow(now));
+
+                claimsSet.setIssueTime(null);
+                assertTrue(claimsSet.isWithinValidityWindow(now));
+        }
+
+
         /**
-         * Returns a JWT claims set builder pre-populated with the minimum
-         * required claims for a valid entity configuration: iss == sub, iat,
-         * exp and a public jwks.
+         * Returns a JWT claims set builder pre-populated with the minimum required
+         * claims for a valid entity configuration: iss == sub, iat, exp and a public
+         * jwks.
          */
         private static JWTClaimsSet.Builder validClaimsBuilder() {
                 JWKSet publicJWKSet = new JWKSet(RSA_JWK).toPublicJWKSet();
@@ -454,8 +477,8 @@ public class EntityConfigurationClaimsSetTest {
         // -- set/get + JSON serialisation/parsing roundtrip --
 
         /**
-         * Returns a fresh, minimally-valid {@link EntityConfigurationClaimsSet}
-         * that can be mutated via setters and then roundtripped through
+         * Returns a fresh, minimally-valid {@link EntityConfigurationClaimsSet} that
+         * can be mutated via setters and then roundtripped through
          * {@link EntityConfigurationClaimsSet#toJWTClaimsSet()} +
          * {@code new EntityConfigurationClaimsSet(JWTClaimsSet)}.
          */
