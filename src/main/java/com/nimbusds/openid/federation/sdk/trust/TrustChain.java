@@ -19,6 +19,7 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
@@ -547,7 +548,7 @@ public final class TrustChain {
 	public void verifySignatures(final JWKSet trustAnchorJWKSet)
 			throws InvalidTrustChainException, JOSEException {
 
-		verifySignatures(trustAnchorJWKSet, FederationJWTVerifySettings.DEFAULT);
+		verifySignatures(trustAnchorJWKSet, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 	}
 
 
@@ -555,18 +556,18 @@ public final class TrustChain {
 	 * Verifies the signatures in this trust chain.
 	 *
 	 * @param trustAnchorJWKSet The trust anchor JWK set. Must not be {@code null}.
-	 * @param verifySettings    The federation JWT verify settings. Must not be
-	 *                          {@code null}.
+	 * @param permittedJWSAlgs  The permitted JWS algorithms. Must not be
+	 *                            {@code null}.
 	 *
 	 * @throws InvalidTrustChainException If a signature is invalid.
 	 * @throws JOSEException              On an internal JOSE exception.
 	 */
 	public void verifySignatures(final JWKSet trustAnchorJWKSet,
-	                             final FederationJWTVerifySettings verifySettings)
+	                             final List<JWSAlgorithm> permittedJWSAlgs)
 			throws InvalidTrustChainException, JOSEException {
 
 		Objects.requireNonNull(trustAnchorJWKSet);
-		Objects.requireNonNull(verifySettings);
+		Objects.requireNonNull(permittedJWSAlgs);
 
 		JWKSet subjectJWKSet = subjectEC.getClaimsSet().getJWKSet();
 		if (subjectJWKSet == null) {
@@ -578,7 +579,7 @@ public final class TrustChain {
 		Base64URL signingJWKThumbprint;
 		try {
 			signingJWKThumbprint = FederationJWTVerifier.verifySignature(
-					subjectEC, subjectJWKSet, verifySettings);
+					subjectEC, subjectJWKSet, permittedJWSAlgs);
 		} catch (BadJOSEException e) {
 			throw invalidTrustChainException("Invalid subject entity configuration: " + e.getMessage(), e);
 		}
@@ -603,7 +604,7 @@ public final class TrustChain {
 
 			try {
 				signingJWKThumbprint = FederationJWTVerifier.verifySignature(
-						stmt, verificationJWKSet, verifySettings);
+						stmt, verificationJWKSet, permittedJWSAlgs);
 			} catch (BadJOSEException e) {
 				throw invalidTrustChainException("Invalid subordinate statement from "
 						+ stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
@@ -626,7 +627,7 @@ public final class TrustChain {
 
 			try {
 				FederationJWTVerifier.verifySignature(
-						trustAnchorEC, trustAnchorECJWKSet, verifySettings);
+						trustAnchorEC, trustAnchorECJWKSet, permittedJWSAlgs);
 			} catch (BadJOSEException e) {
 				throw invalidTrustChainException(
 						"Invalid trust anchor entity configuration: " + e.getMessage(), e);

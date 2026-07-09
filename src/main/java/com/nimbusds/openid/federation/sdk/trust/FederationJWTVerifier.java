@@ -23,10 +23,10 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
-import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 
+import java.util.List;
 import java.util.Objects;
 
 
@@ -41,13 +41,13 @@ public final class FederationJWTVerifier {
 
 	/**
 	 * Verifies the signature of the specified federation JWT, enforcing the
-	 * permitted JWS algorithms from the specified settings.
+	 * permitted JWS algorithms.
 	 *
-	 * @param jwt            The federation JWT. Must not be {@code null}.
-	 * @param jwkSet         The JWK set for the signature verification. Must
-	 *                       not be {@code null}.
-	 * @param verifySettings The federation JWT verify settings. Must not be
-	 *                       {@code null}.
+	 * @param jwt              The federation JWT. Must not be {@code null}.
+	 * @param jwkSet           The JWK set for the signature verification. Must
+	 *                         not be {@code null}.
+	 * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
+	 *                         {@code null}.
 	 *
 	 * @return The SHA-256 thumbprint of the key used to successfully verify
 	 *         the signature.
@@ -58,29 +58,19 @@ public final class FederationJWTVerifier {
 	 */
 	public static Base64URL verifySignature(final OpenIDFederationJWT jwt,
 	                                          final JWKSet jwkSet,
-	                                          final FederationJWTVerifySettings verifySettings)
-		throws BadJOSEException, JOSEException {
-
-		Objects.requireNonNull(jwt);
-		return verifySignature(jwt.getSignedJWT(), jwkSet, verifySettings);
-	}
-
-
-	private static Base64URL verifySignature(final SignedJWT jwt,
-	                                         final JWKSet jwkSet,
-	                                         final FederationJWTVerifySettings verifySettings)
+	                                          final List<JWSAlgorithm> permittedJWSAlgs)
 		throws BadJOSEException, JOSEException {
 
 		Objects.requireNonNull(jwt);
 		Objects.requireNonNull(jwkSet);
-		Objects.requireNonNull(verifySettings);
+		Objects.requireNonNull(permittedJWSAlgs);
 
-		JWSAlgorithm headerAlg = jwt.getHeader().getAlgorithm();
-		if (!verifySettings.isJWSAlgorithmPermitted(headerAlg)) {
+		JWSAlgorithm headerAlg = jwt.getSignedJWT().getHeader().getAlgorithm();
+		if (!permittedJWSAlgs.contains(headerAlg)) {
 			throw new BadJOSEException("JWT rejected: JWS algorithm not permitted: " + headerAlg);
 		}
 
-		return JWTUtils.verifySignature(jwt, jwkSet);
+		return JWTUtils.verifySignature(jwt.getSignedJWT(), jwkSet);
 	}
 
 

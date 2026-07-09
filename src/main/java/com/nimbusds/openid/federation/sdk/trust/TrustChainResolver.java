@@ -19,8 +19,6 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.oauth2.sdk.util.CollectionUtils;
-import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
@@ -43,14 +41,15 @@ import java.util.*;
  * </ul>
  *
  * <p>
- * Provide either a map of trust anchor JWK sets or a set of trust anchor entity
- * configurations.
- *
- * <p>
  * This class is not considered thread-safe.
  */
 @NotThreadSafe
 public class TrustChainResolver {
+
+	/**
+	 * The federation settings.
+	 */
+	private final FederationSettings settings;
 
 	/**
 	 * The configured trust anchors with their public JWK sets.
@@ -68,125 +67,31 @@ public class TrustChainResolver {
 	private final TrustChainRetriever trustChainRetriever;
 
 	/**
-	 * The trust chain resolver settings.
-	 */
-	private final TrustChainResolverSettings settings;
-
-	/**
-	 * Creates a resolver with the specified trust anchors and a default retriever.
-	 *
-	 * @param trustAnchors The trust anchors with their public JWK sets. Must not be
-	 *                     empty. Values must not be {@code null}.
-	 */
-	public TrustChainResolver(final Map<EntityID, JWKSet> trustAnchors) {
-		this(
-				trustAnchors,
-				null,
-				new DefaultTrustChainRetriever(),
-				TrustChainResolverSettings.DEFAULT);
-	}
-
-	/**
-	 * Creates a resolver with the specified trust anchor entity configurations and
-	 * a default retriever.
-	 *
-	 * @param trustAnchorEntityConfigurations The trust anchor entity
-	 *                                        configurations. Must not be empty.
-	 */
-	public TrustChainResolver(final Set<EntityConfiguration> trustAnchorEntityConfigurations) {
-		this(
-				null,
-				toTrustAnchorECMap(trustAnchorEntityConfigurations),
-				new DefaultTrustChainRetriever(),
-				TrustChainResolverSettings.DEFAULT);
-	}
-
-	/**
-	 * Creates a resolver with the specified trust anchors, settings, and
+	 * Creates a resolver with the specified federation settings and a default
 	 * retriever.
 	 *
-	 * @param trustAnchors The trust anchors with their public JWK sets. Must not
-	 *                     be empty. Values must not be {@code null}.
-	 * @param settings     The trust chain resolver settings. Must not be
-	 *                     {@code null}.
-	 * @param retriever    The trust chain retriever. Must not be {@code null}.
+	 * @param settings The federation settings. Must not be {@code null}. Must
+	 *                 configure either trust anchors with JWK sets or trust
+	 *                 anchor entity configurations.
 	 */
-	public TrustChainResolver(final Map<EntityID, JWKSet> trustAnchors,
-			final TrustChainResolverSettings settings,
-			final TrustChainRetriever retriever) {
-		this(trustAnchors, null, retriever, settings);
+	public TrustChainResolver(final FederationSettings settings) {
+		this(settings, new DefaultTrustChainRetriever());
 	}
 
 	/**
-	 * Creates a resolver with the specified trust anchor entity configurations,
-	 * settings, and retriever.
+	 * Creates a resolver with the specified federation settings and retriever.
 	 *
-	 * @param trustAnchorEntityConfigurations The trust anchor entity
-	 *                                        configurations. Must not be empty.
-	 * @param settings                        The trust chain resolver settings.
-	 *                                        Must not be {@code null}.
-	 * @param retriever                       The trust chain retriever. Must not be
-	 *                                        {@code null}.
+	 * @param settings  The federation settings. Must not be {@code null}.
+	 * @param retriever The trust chain retriever. Must not be {@code null}.
 	 */
-	public TrustChainResolver(final Set<EntityConfiguration> trustAnchorEntityConfigurations,
-			final TrustChainResolverSettings settings,
-			final TrustChainRetriever retriever) {
-		this(null, toTrustAnchorECMap(trustAnchorEntityConfigurations), retriever, settings);
-	}
+	public TrustChainResolver(final FederationSettings settings,
+	                          final TrustChainRetriever retriever) {
 
-	private TrustChainResolver(final Map<EntityID, JWKSet> trustAnchors,
-			final Map<EntityID, EntityConfiguration> trustAnchorEntityConfigurations,
-			final TrustChainRetriever trustChainRetriever,
-			final TrustChainResolverSettings settings) {
-
-		if (MapUtils.isEmpty(trustAnchors) && MapUtils.isEmpty(trustAnchorEntityConfigurations)) {
-			throw new IllegalArgumentException(
-					"Either trust anchors or trust anchor entity configurations must be provided");
-		}
-
-		if (!MapUtils.isEmpty(trustAnchors) && !MapUtils.isEmpty(trustAnchorEntityConfigurations)) {
-			throw new IllegalArgumentException(
-					"Trust anchors and trust anchor entity configurations are mutually exclusive");
-		}
-
-		if (MapUtils.isNotEmpty(trustAnchors)) {
-			ensureNonNullTrustAnchorJWKSets(trustAnchors);
-		}
-
-		this.trustAnchors = trustAnchors;
-		this.trustAnchorEntityConfigurations = trustAnchorEntityConfigurations;
-		this.trustChainRetriever = Objects.requireNonNull(trustChainRetriever);
 		this.settings = Objects.requireNonNull(settings);
+		this.trustAnchors = settings.getTrustAnchors();
+		this.trustAnchorEntityConfigurations = settings.getTrustAnchorEntityConfigurations();
+		this.trustChainRetriever = Objects.requireNonNull(retriever);
 		initRetriever();
-	}
-
-	private static Map<EntityID, EntityConfiguration> toTrustAnchorECMap(
-			final Set<EntityConfiguration> trustAnchorEntityConfigurations) {
-
-		if (CollectionUtils.isEmpty(trustAnchorEntityConfigurations)) {
-			throw new IllegalArgumentException("The trust anchor entity configurations must not be empty");
-		}
-
-		Map<EntityID, EntityConfiguration> map = new HashMap<>();
-
-		for (EntityConfiguration ec : trustAnchorEntityConfigurations) {
-			EntityID anchorID = ec.getClaimsSet().getSubjectEntityID();
-			if (map.put(anchorID, ec) != null) {
-				throw new IllegalArgumentException("Duplicate trust anchor entity ID: " + anchorID);
-			}
-		}
-
-		return map;
-	}
-
-	private static void ensureNonNullTrustAnchorJWKSets(final Map<EntityID, JWKSet> trustAnchors) {
-
-		for (Map.Entry<EntityID, JWKSet> en : trustAnchors.entrySet()) {
-			if (en.getValue() == null) {
-				throw new IllegalArgumentException(
-						"The trust anchors map must not contain null JWK sets");
-			}
-		}
 	}
 
 	/**
@@ -241,7 +146,7 @@ public class TrustChainResolver {
 
 	private void initRetriever() {
 
-		TrustChainRetrieverSettings retrieverSettings = settings.getRetrieverSettings();
+		TrustChainRetrieverSettings retrieverSettings = settings.getTrustChainRetrieverSettings();
 
 		if (trustAnchors != null) {
 			trustChainRetriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), retrieverSettings);
@@ -316,7 +221,7 @@ public class TrustChainResolver {
 			}
 
 			try {
-				chain.verifySignatures(anchorJWKSet, settings.getVerifySettings());
+				chain.verifySignatures(anchorJWKSet, settings.getPermittedJWSAlgs());
 			} catch (InvalidTrustChainException e) {
 				verificationExceptions.add(e);
 				continue;

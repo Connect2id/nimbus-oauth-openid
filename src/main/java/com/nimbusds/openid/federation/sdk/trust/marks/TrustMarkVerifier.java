@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.trust.marks;
 
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
@@ -28,7 +29,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.DefaultEntityStatementRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.trust.FederationJWTVerifier;
-import com.nimbusds.openid.federation.sdk.trust.FederationJWTVerifySettings;
+import com.nimbusds.openid.federation.sdk.trust.FederationSettings;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import net.jcip.annotations.ThreadSafe;
@@ -73,9 +74,9 @@ public class TrustMarkVerifier {
 
 
 	/**
-	 * The federation JWT verify settings.
+	 * The permitted JWS algorithms.
 	 */
-	private final FederationJWTVerifySettings verifySettings;
+	private final List<JWSAlgorithm> permittedJWSAlgs;
 
 
 	/**
@@ -95,7 +96,7 @@ public class TrustMarkVerifier {
 	 */
 	public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever) {
 
-		this(entityConfigurationRetriever, FederationJWTVerifySettings.DEFAULT);
+		this(entityConfigurationRetriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 	}
 
 
@@ -104,14 +105,14 @@ public class TrustMarkVerifier {
 	 *
 	 * @param entityConfigurationRetriever The entity configuration retriever. Must
 	 *                                     not be {@code null}.
-	 * @param verifySettings             The federation JWT verify settings. Must
-	 *                                     not be {@code null}.
+	 * @param permittedJWSAlgs           The permitted JWS algorithms. Must not be
+	 *                                     {@code null}.
 	 */
 	public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever,
-	                         final FederationJWTVerifySettings verifySettings) {
+	                         final List<JWSAlgorithm> permittedJWSAlgs) {
 
 		this.entityConfigurationRetriever = Objects.requireNonNull(entityConfigurationRetriever);
-		this.verifySettings = Objects.requireNonNull(verifySettings);
+		this.permittedJWSAlgs = Objects.requireNonNull(permittedJWSAlgs);
 	}
 
 	/**
@@ -209,7 +210,7 @@ public class TrustMarkVerifier {
 		}
 
 		JWKSet issuerJWKSet = resolveIssuerJWKSet(issuerID, anchorID, anchorJWKSet, now, issuerJWKSets);
-		verifySignature(trustMark, issuerJWKSet, verifySettings,
+		verifySignature(trustMark, issuerJWKSet, permittedJWSAlgs,
 				"Trust mark signature verification failed");
 
 		TrustMarkDelegation delegation = trustMarkClaims.getDelegation();
@@ -219,7 +220,7 @@ public class TrustMarkVerifier {
 				throw new ResolveException("Trust mark must contain a delegation claim");
 			}
 
-			verifyDelegation(delegation, trustMark, trustMarkOwner, now, verifySettings);
+			verifyDelegation(delegation, trustMark, trustMarkOwner, now, permittedJWSAlgs);
 		} else if (delegation != null) {
 			throw new ResolveException(
 					"Trust mark delegation is not configured in trust anchor trust_mark_owners");
@@ -249,7 +250,7 @@ public class TrustMarkVerifier {
 				throw new ResolveException(
 						"Trust mark issuer entity configuration is not within its validity window");
 			}
-			verifySignature(issuerEC, issuerEC.getClaimsSet().getJWKSet(), verifySettings,
+			verifySignature(issuerEC, issuerEC.getClaimsSet().getJWKSet(), permittedJWSAlgs,
 					"Trust mark issuer entity configuration signature verification failed");
 			issuerJWKSet = issuerEC.getClaimsSet().getJWKSet();
 		}
@@ -262,7 +263,7 @@ public class TrustMarkVerifier {
 			final TrustMark trustMark,
 			final TrustMarkOwner trustMarkOwner,
 			final Date now,
-			final FederationJWTVerifySettings verifySettings)
+			final List<JWSAlgorithm> permittedJWSAlgs)
                 throws ResolveException, JOSEException {
 
 		TrustMarkDelegationClaimsSet delegationClaims = delegation.getClaimsSet();
@@ -285,18 +286,18 @@ public class TrustMarkVerifier {
 
 		ensureWithinValidityWindow(delegationClaims, now, "Trust mark delegation");
 
-		verifySignature(delegation, trustMarkOwner.getJWKSet(), verifySettings,
+		verifySignature(delegation, trustMarkOwner.getJWKSet(), permittedJWSAlgs,
 				"Trust mark delegation signature verification failed");
 	}
 
 	private static void verifySignature(final OpenIDFederationJWT jwt,
 			final JWKSet jwkSet,
-			final FederationJWTVerifySettings verifySettings,
+			final List<JWSAlgorithm> permittedJWSAlgs,
 			final String failureMessage)
                 throws ResolveException, JOSEException {
 
 		try {
-			FederationJWTVerifier.verifySignature(jwt, jwkSet, verifySettings);
+			FederationJWTVerifier.verifySignature(jwt, jwkSet, permittedJWSAlgs);
 		} catch (BadJOSEException e) {
 			throw new ResolveException(failureMessage + ": " + e.getMessage(), e);
 		}
