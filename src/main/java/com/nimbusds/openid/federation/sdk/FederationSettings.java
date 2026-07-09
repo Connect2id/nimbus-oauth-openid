@@ -15,7 +15,7 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.nimbusds.openid.federation.sdk.trust;
+package com.nimbusds.openid.federation.sdk;
 
 
 import com.nimbusds.jose.JWSAlgorithm;
@@ -25,6 +25,8 @@ import com.nimbusds.oauth2.sdk.util.JOSEUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.trust.TrustChainRetrieverSettings;
+import com.nimbusds.openid.federation.sdk.trust.TrustChainResolver;
 import net.jcip.annotations.Immutable;
 
 import java.util.ArrayList;
