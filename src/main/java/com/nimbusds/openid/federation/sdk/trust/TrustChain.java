@@ -547,9 +547,38 @@ public final class TrustChain {
 	public void verifySignatures(final JWKSet trustAnchorJWKSet)
 			throws InvalidTrustChainException, JOSEException {
 
+		verifySignatures(trustAnchorJWKSet, FederationJWTVerifySettings.DEFAULT);
+	}
+
+
+	/**
+	 * Verifies the signatures in this trust chain.
+	 *
+	 * @param trustAnchorJWKSet The trust anchor JWK set. Must not be {@code null}.
+	 * @param verifySettings    The federation JWT verify settings. Must not be
+	 *                          {@code null}.
+	 *
+	 * @throws InvalidTrustChainException If a signature is invalid.
+	 * @throws JOSEException              On an internal JOSE exception.
+	 */
+	public void verifySignatures(final JWKSet trustAnchorJWKSet,
+	                             final FederationJWTVerifySettings verifySettings)
+			throws InvalidTrustChainException, JOSEException {
+
+		Objects.requireNonNull(trustAnchorJWKSet);
+		Objects.requireNonNull(verifySettings);
+
+		JWKSet subjectJWKSet = subjectEC.getClaimsSet().getJWKSet();
+		if (subjectJWKSet == null) {
+			throw invalidTrustChainException(
+					"Invalid subject entity configuration: Entity configuration claims set does not contain a JWK set",
+					null);
+		}
+
 		Base64URL signingJWKThumbprint;
 		try {
-			signingJWKThumbprint = subjectEC.verifySignature();
+			signingJWKThumbprint = FederationJWTVerifier.verifySignature(
+					subjectEC, subjectJWKSet, verifySettings);
 		} catch (BadJOSEException e) {
 			throw invalidTrustChainException("Invalid subject entity configuration: " + e.getMessage(), e);
 		}
@@ -573,7 +602,8 @@ public final class TrustChain {
 			}
 
 			try {
-				signingJWKThumbprint = stmt.verifySignature(verificationJWKSet);
+				signingJWKThumbprint = FederationJWTVerifier.verifySignature(
+						stmt, verificationJWKSet, verifySettings);
 			} catch (BadJOSEException e) {
 				throw invalidTrustChainException("Invalid subordinate statement from "
 						+ stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
@@ -587,8 +617,16 @@ public final class TrustChain {
 						+ " not found in trust anchor entity configuration");
 			}
 
+			JWKSet trustAnchorECJWKSet = trustAnchorEC.getClaimsSet().getJWKSet();
+			if (trustAnchorECJWKSet == null) {
+				throw invalidTrustChainException(
+						"Invalid trust anchor entity configuration: Entity configuration claims set does not contain a JWK set",
+						null);
+			}
+
 			try {
-				trustAnchorEC.verifySignature();
+				FederationJWTVerifier.verifySignature(
+						trustAnchorEC, trustAnchorECJWKSet, verifySettings);
 			} catch (BadJOSEException e) {
 				throw invalidTrustChainException(
 						"Invalid trust anchor entity configuration: " + e.getMessage(), e);

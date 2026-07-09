@@ -68,9 +68,9 @@ public class TrustChainResolver {
 	private final TrustChainRetriever trustChainRetriever;
 
 	/**
-	 * The trust chain resolve settings.
+	 * The trust chain resolver settings.
 	 */
-	private final TrustChainResolveSettings resolveSettings;
+	private final TrustChainResolverSettings settings;
 
 	/**
 	 * Creates a resolver with the specified trust anchors and a default retriever.
@@ -83,7 +83,7 @@ public class TrustChainResolver {
 				trustAnchors,
 				null,
 				new DefaultTrustChainRetriever(),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainResolverSettings.DEFAULT);
 	}
 
 	/**
@@ -98,37 +98,38 @@ public class TrustChainResolver {
 				null,
 				toTrustAnchorECMap(trustAnchorEntityConfigurations),
 				new DefaultTrustChainRetriever(),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainResolverSettings.DEFAULT);
 	}
 
 	/**
-	 * Creates a resolver with the specified trust anchors, resolve settings, and
+	 * Creates a resolver with the specified trust anchors, settings, and
 	 * retriever.
 	 *
-	 * @param trustAnchors The trust anchors with their public JWK sets. Must not be
-	 *                     empty. Values must not be {@code null}.
-	 * @param settings     The resolve settings. Must not be {@code null}.
+	 * @param trustAnchors The trust anchors with their public JWK sets. Must not
+	 *                     be empty. Values must not be {@code null}.
+	 * @param settings     The trust chain resolver settings. Must not be
+	 *                     {@code null}.
 	 * @param retriever    The trust chain retriever. Must not be {@code null}.
 	 */
 	public TrustChainResolver(final Map<EntityID, JWKSet> trustAnchors,
-			final TrustChainResolveSettings settings,
+			final TrustChainResolverSettings settings,
 			final TrustChainRetriever retriever) {
 		this(trustAnchors, null, retriever, settings);
 	}
 
 	/**
 	 * Creates a resolver with the specified trust anchor entity configurations,
-	 * resolve settings, and retriever.
+	 * settings, and retriever.
 	 *
 	 * @param trustAnchorEntityConfigurations The trust anchor entity
 	 *                                        configurations. Must not be empty.
-	 * @param settings                        The resolve settings. Must not be
-	 *                                        {@code null}.
+	 * @param settings                        The trust chain resolver settings.
+	 *                                        Must not be {@code null}.
 	 * @param retriever                       The trust chain retriever. Must not be
 	 *                                        {@code null}.
 	 */
 	public TrustChainResolver(final Set<EntityConfiguration> trustAnchorEntityConfigurations,
-			final TrustChainResolveSettings settings,
+			final TrustChainResolverSettings settings,
 			final TrustChainRetriever retriever) {
 		this(null, toTrustAnchorECMap(trustAnchorEntityConfigurations), retriever, settings);
 	}
@@ -136,7 +137,7 @@ public class TrustChainResolver {
 	private TrustChainResolver(final Map<EntityID, JWKSet> trustAnchors,
 			final Map<EntityID, EntityConfiguration> trustAnchorEntityConfigurations,
 			final TrustChainRetriever trustChainRetriever,
-			final TrustChainResolveSettings resolveSettings) {
+			final TrustChainResolverSettings settings) {
 
 		if (MapUtils.isEmpty(trustAnchors) && MapUtils.isEmpty(trustAnchorEntityConfigurations)) {
 			throw new IllegalArgumentException(
@@ -155,7 +156,7 @@ public class TrustChainResolver {
 		this.trustAnchors = trustAnchors;
 		this.trustAnchorEntityConfigurations = trustAnchorEntityConfigurations;
 		this.trustChainRetriever = Objects.requireNonNull(trustChainRetriever);
-		this.resolveSettings = Objects.requireNonNull(resolveSettings);
+		this.settings = Objects.requireNonNull(settings);
 		initRetriever();
 	}
 
@@ -240,12 +241,14 @@ public class TrustChainResolver {
 
 	private void initRetriever() {
 
+		TrustChainRetrieverSettings retrieverSettings = settings.getRetrieverSettings();
+
 		if (trustAnchors != null) {
-			trustChainRetriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), resolveSettings);
+			trustChainRetriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), retrieverSettings);
 		} else {
 			trustChainRetriever.initWithTrustAnchorEntityConfigurations(
 					new HashSet<>(trustAnchorEntityConfigurations.values()),
-					resolveSettings);
+					retrieverSettings);
 		}
 	}
 
@@ -313,7 +316,7 @@ public class TrustChainResolver {
 			}
 
 			try {
-				chain.verifySignatures(anchorJWKSet);
+				chain.verifySignatures(anchorJWKSet, settings.getVerifySettings());
 			} catch (InvalidTrustChainException e) {
 				verificationExceptions.add(e);
 				continue;

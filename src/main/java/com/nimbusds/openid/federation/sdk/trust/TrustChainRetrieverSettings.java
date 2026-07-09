@@ -24,10 +24,13 @@ import java.util.Objects;
 
 
 /**
- * Trust chain resolve settings.
+ * Trust chain retriever settings.
+ *
+ * <p>Controls how {@link TrustChainRetriever} traverses the federation graph
+ * when fetching trust chains (path length, authority hints, early abort).
  */
 @Immutable
-public final class TrustChainResolveSettings {
+public final class TrustChainRetrieverSettings {
 
 
         /**
@@ -53,9 +56,9 @@ public final class TrustChainResolveSettings {
 
 
         /**
-         * The default trust chain resolve settings.
+         * The default trust chain retriever settings.
          */
-        public static final TrustChainResolveSettings DEFAULT = new Builder().build();
+        public static final TrustChainRetrieverSettings DEFAULT = new Builder().build();
 
 
         /**
@@ -81,7 +84,7 @@ public final class TrustChainResolveSettings {
 
 
         /**
-         * Creates a new trust chain resolve settings instance.
+         * Creates a new trust chain retriever settings instance.
          *
          * @param maxPathLength         The maximum allowed path length between
          *                              the trust anchor and the trust chain
@@ -95,7 +98,7 @@ public final class TrustChainResolveSettings {
          *                              {@code trust_anchor_hints} none of which is
          *                              a configured trust anchor.
          */
-        private TrustChainResolveSettings(final int maxPathLength,
+        private TrustChainRetrieverSettings(final int maxPathLength,
                                           final int maxAuthorityHints,
                                           final boolean stopOnNoMatchingTrustAnchorHints) {
                 if (maxPathLength < 0) {
@@ -153,7 +156,7 @@ public final class TrustChainResolveSettings {
 
 
         /**
-         * Builder for constructing trust chain resolve settings.
+         * Builder for constructing trust chain retriever settings.
          */
         public static class Builder {
 
@@ -181,7 +184,7 @@ public final class TrustChainResolveSettings {
 
 
                 /**
-                 * Creates a new trust chain resolve settings builder with
+                 * Creates a new trust chain retriever settings builder with
                  * default values.
                  */
                 public Builder() {
@@ -189,13 +192,13 @@ public final class TrustChainResolveSettings {
 
 
                 /**
-                 * Creates a new trust chain resolve settings builder from the
+                 * Creates a new trust chain retriever settings builder from the
                  * specified settings.
                  *
-                 * @param settings The trust chain resolve settings. Must not be
+                 * @param settings The trust chain retriever settings. Must not be
                  *                 {@code null}.
                  */
-                public Builder(final TrustChainResolveSettings settings) {
+                public Builder(final TrustChainRetrieverSettings settings) {
                         Objects.requireNonNull(settings);
                         this.maxPathLength = settings.getMaxPathLength();
                         this.maxAuthorityHints = settings.getMaxAuthorityHints();
@@ -252,13 +255,13 @@ public final class TrustChainResolveSettings {
 
 
                 /**
-                 * Builds a new trust chain resolve settings instance.
+                 * Builds a new trust chain retriever settings instance.
                  *
-                 * @return The trust chain resolve settings.
+                 * @return The trust chain retriever settings.
                  */
-                public TrustChainResolveSettings build() {
+                public TrustChainRetrieverSettings build() {
                         try {
-                                return new TrustChainResolveSettings(maxPathLength, maxAuthorityHints, stopOnNoMatchingTrustAnchorHints);
+                                return new TrustChainRetrieverSettings(maxPathLength, maxAuthorityHints, stopOnNoMatchingTrustAnchorHints);
                         } catch (IllegalArgumentException e) {
                                 throw new IllegalStateException(e.getMessage(), e);
                         }
