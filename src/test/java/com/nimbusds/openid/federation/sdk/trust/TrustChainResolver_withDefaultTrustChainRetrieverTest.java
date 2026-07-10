@@ -25,6 +25,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
@@ -259,8 +260,8 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                                 anchorAboutLeaf);
 
                 TrustChainResolver resolverUnderTest = new TrustChainResolver(
-                                Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
-                                TrustChainResolveSettings.DEFAULT,
+                                new FederationSettings.Builder(
+                                                Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET)).build(),
                                 new DefaultTrustChainRetriever(entityStatementRetriever, entityStatementRetriever));
 
                 // When
@@ -304,8 +305,8 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                                 anchorAboutLeaf);
 
                 TrustChainResolver resolverUnderTest = new TrustChainResolver(
-                                Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
-                                TrustChainResolveSettings.DEFAULT,
+                                new FederationSettings.Builder(
+                                                Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET)).build(),
                                 new DefaultTrustChainRetriever(entityStatementRetriever, entityStatementRetriever));
 
                 // When

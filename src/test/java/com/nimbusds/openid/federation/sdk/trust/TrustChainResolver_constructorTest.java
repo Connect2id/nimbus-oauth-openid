@@ -24,6 +24,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.http.ApacheHTTPClient;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.DefaultEntityStatementRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
@@ -110,184 +111,66 @@ public class TrustChainResolver_constructorTest {
 		}
 	}
 
-	private static final class TrustChainRetrieverMock {
-
-		private final TrustChainRetriever retriever;
-
-		TrustChainRetrieverMock() {
-			retriever = mock(TrustChainRetriever.class);
-		}
-
-		TrustChainRetriever create() {
-			return retriever;
-		}
-	}
-
 	private static Map<EntityID, JWKSet> anchorJWKMap() {
 		return Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET);
 	}
 
-	private static TrustChainResolver createTestResolver(final TrustChainRetriever chainRetriever) {
-
-		return new TrustChainResolver(
-				anchorJWKMap(),
-				TrustChainResolveSettings.DEFAULT,
-				chainRetriever);
+	private static FederationSettings defaultSettings() {
+		return new FederationSettings.Builder(anchorJWKMap()).build();
 	}
 
 	@Test
-	public void testNullTrustAnchorJWKSet_rejected() {
+	public void testJWKMapSettings() {
 
-		try {
-			new TrustChainResolver(Collections.singletonMap(ANCHOR_ID, (JWKSet) null));
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchors map must not contain null JWK sets", e.getMessage());
-		}
+		assertNotNull(new TrustChainResolver(defaultSettings()));
 	}
 
 	@Test
-	public void testJWKMapConstructors() {
+	public void testCustomTrustChainRetriever() {
 
-		Map<EntityID, JWKSet> anchors = anchorJWKMap();
-		assertNotNull(new TrustChainResolver(anchors));
+		TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
 
-		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock().create();
-		assertNotNull(createTestResolver(chainRetriever));
+		assertNotNull(new TrustChainResolver(defaultSettings(), chainRetriever));
 	}
 
 	@Test
-	public void testFullJWKMapConstructor_withApacheHTTPClient() {
+	public void testCustomTrustChainRetriever_withApacheHTTPClient() {
 
 		DefaultEntityStatementRetriever statementRetriever = new DefaultEntityStatementRetriever(
 				new ApacheHTTPClient());
 		TrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever, statementRetriever);
-		Map<EntityID, JWKSet> anchors = anchorJWKMap();
 
-		assertNotNull(new TrustChainResolver(
-				anchors,
-				TrustChainResolveSettings.DEFAULT,
-				chainRetriever));
+		assertNotNull(new TrustChainResolver(defaultSettings(), chainRetriever));
 	}
 
 	@Test
-	public void testMinimalEntityConfigurationSetConstructor() {
+	public void testEntityConfigurationSetSettings() {
 
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.signingJWK(ANCHOR_JWK)
 				.jwks(ANCHOR_JWK_SET)
 				.build();
 
-		assertNotNull(new TrustChainResolver(Collections.singleton(anchorEC)));
-	}
+		FederationSettings settings = new FederationSettings.Builder(
+				Collections.singleton(anchorEC)).build();
 
-	@Test
-	public void testFullEntityConfigurationSetConstructor() {
-
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
-		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock().create();
-
-		assertNotNull(new TrustChainResolver(
-				Collections.singleton(anchorEC),
-				TrustChainResolveSettings.DEFAULT,
-				chainRetriever));
-	}
-
-	@Test
-	public void testEmptyTrustAnchorsMap_rejected() {
-
-		try {
-			new TrustChainResolver(Collections.<EntityID, JWKSet>emptyMap());
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals(
-					"Either trust anchors or trust anchor entity configurations must be provided",
-					e.getMessage());
-		}
-
-		try {
-			new TrustChainResolver((Map<EntityID, JWKSet>) null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals(
-					"Either trust anchors or trust anchor entity configurations must be provided",
-					e.getMessage());
-		}
-	}
-
-	@Test
-	public void testEmptyTrustAnchorEntityConfigurations_rejected() {
-
-		try {
-			new TrustChainResolver(Collections.<EntityConfiguration>emptySet());
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
-		}
-
-		try {
-			TrustChainRetriever chainRetriever = new TrustChainRetrieverMock().create();
-			new TrustChainResolver(
-					Collections.<EntityConfiguration>emptySet(),
-					TrustChainResolveSettings.DEFAULT,
-					chainRetriever);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
-		}
-	}
-
-	@Test
-	public void testDuplicateTrustAnchorEntityID_rejected() {
-
-		Set<EntityConfiguration> trustAnchorECs = new HashSet<>();
-
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
-		EntityConfiguration anchorECSameSubject = mockEC(ANCHOR_ID)
-				.issuedAtOffsetSeconds(1)
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
-
-		trustAnchorECs.add(anchorEC);
-		trustAnchorECs.add(anchorECSameSubject);
-
-		try {
-			new TrustChainResolver(trustAnchorECs);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Duplicate trust anchor entity ID: " + ANCHOR_ID, e.getMessage());
-		}
+		assertNotNull(new TrustChainResolver(settings));
 	}
 
 	@Test
 	public void testNullSettings_rejected() {
 
-		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock().create();
-
 		try {
-			new TrustChainResolver(anchorJWKMap(), null, chainRetriever);
+			new TrustChainResolver(null);
 			fail();
 		} catch (NullPointerException e) {
 			// Objects.requireNonNull — no application message to assert
 		}
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
+		TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
 
 		try {
-			new TrustChainResolver(
-					Collections.singleton(anchorEC),
-					null,
-					chainRetriever);
+			new TrustChainResolver(null, chainRetriever);
 			fail();
 		} catch (NullPointerException e) {
 			// Objects.requireNonNull — no application message to assert
@@ -298,22 +181,7 @@ public class TrustChainResolver_constructorTest {
 	public void testNullRetriever_rejected() {
 
 		try {
-			new TrustChainResolver(anchorJWKMap(), TrustChainResolveSettings.DEFAULT, null);
-			fail();
-		} catch (NullPointerException e) {
-			// Objects.requireNonNull — no application message to assert
-		}
-
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
-
-		try {
-			new TrustChainResolver(
-					Collections.singleton(anchorEC),
-					TrustChainResolveSettings.DEFAULT,
-					null);
+			new TrustChainResolver(defaultSettings(), null);
 			fail();
 		} catch (NullPointerException e) {
 			// Objects.requireNonNull — no application message to assert

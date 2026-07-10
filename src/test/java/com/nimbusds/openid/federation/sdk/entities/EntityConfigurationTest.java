@@ -37,6 +37,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import org.junit.Test;
 
 import java.net.URI;
@@ -120,7 +121,7 @@ public class EntityConfigurationTest {
                 EntityConfiguration parsedEC = EntityConfiguration.parse(jwtString);
 
                 // Verify signature of self-signed EC
-                Base64URL jwkThumbprint = parsedEC.verifySignature();
+                Base64URL jwkThumbprint = parsedEC.verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                 assertEquals(RSA_JWK.computeThumbprint(), jwkThumbprint);
 
                 EntityConfigurationClaimsSet receivedClaimsSet = parsedEC.getClaimsSet();
@@ -185,7 +186,7 @@ public class EntityConfigurationTest {
                 EntityConfiguration parsedEC = EntityConfiguration.parse(jwtString);
 
                 try {
-                        parsedEC.verifySignature();
+                        parsedEC.verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Invalid signature", e.getMessage());
@@ -257,7 +258,7 @@ public class EntityConfigurationTest {
                 EntityConfiguration ec = EntityConfiguration.parse(jwt);
 
                 try {
-                        ec.verifySignature();
+                        ec.verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("Entity configuration claims set does not contain a JWK set", e.getMessage());
@@ -277,7 +278,7 @@ public class EntityConfigurationTest {
                 assertEquals(JWSAlgorithm.RS256, ec.getSignedJWT().getHeader().getAlgorithm());
 
                 // Verify signature
-                Base64URL jwkThumbprint = ec.verifySignature();
+                Base64URL jwkThumbprint = ec.verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                 assertEquals(RSA_JWK.computeThumbprint(), jwkThumbprint);
         }
 
@@ -316,10 +317,10 @@ public class EntityConfigurationTest {
 
                 EntityConfiguration parsedEC = EntityConfiguration.parse(ecJWT.serialize());
                 try {
-                        parsedEC.verifySignature(RP_JWK_SET);
+                        parsedEC.verifySignature(RP_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
-                        assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
+                        assertEquals("JWT rejected: JWS algorithm not permitted: unsupported-jws-alg", e.getMessage());
                 }
         }
 
