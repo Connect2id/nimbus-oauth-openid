@@ -167,6 +167,29 @@ public class FederationSettingsTest {
 	}
 
 	@Test
+	public void testNullTrustAnchorEntityConfigurationJWKSet_rejected() {
+
+		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+				ANCHOR_ID,
+				DateUtils.fromSecondsSinceEpoch(nowTS),
+				DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+				null);
+
+		try {
+			EntityConfiguration ec = EntityConfiguration.sign(claims, ANCHOR_JWK);
+			new FederationSettings.Builder(Collections.singleton(ec));
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals(
+					"The trust anchor entity configuration must contain a JWK set: " + ANCHOR_ID,
+					e.getMessage());
+		} catch (JOSEException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Test
 	public void testEmptyTrustAnchorsMap_rejected() {
 
 		try {

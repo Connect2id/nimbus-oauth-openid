@@ -272,6 +272,13 @@ public final class FederationSettings {
 
 			for (EntityConfiguration ec : trustAnchorEntityConfigurations) {
 				EntityID anchorID = ec.getClaimsSet().getSubjectEntityID();
+
+				if (ec.getClaimsSet().getJWKSet() == null) {
+					throw new IllegalArgumentException(
+							"The trust anchor entity configuration must contain a JWK set: "
+									+ anchorID);
+				}
+
 				if (map.put(anchorID, ec) != null) {
 					throw new IllegalArgumentException(
 							"Duplicate trust anchor entity ID: " + anchorID);

@@ -134,6 +134,11 @@ public final class TrustChain {
 		// the TA EC may be omitted in trust chain representations
 		this.trustAnchorEC = trustAnchorEC;
 
+		if (trustAnchorEC != null && trustAnchorEC.getClaimsSet().getJWKSet() == null) {
+			throw invalidTrustChainException(
+					"Invalid trust anchor entity configuration: Entity configuration claims set does not contain a JWK set");
+		}
+
 		if (!hasValidIssuerSubjectChain(subjectEC, sss, trustAnchorEC)) {
 			throw invalidTrustChainException("Broken subject - issuer chain");
 		}
@@ -602,15 +607,8 @@ public final class TrustChain {
 						+ " not found in trust anchor entity configuration");
 			}
 
-			JWKSet trustAnchorECJWKSet = trustAnchorEC.getClaimsSet().getJWKSet();
-			if (trustAnchorECJWKSet == null) {
-				throw invalidTrustChainException(
-						"Invalid trust anchor entity configuration: Entity configuration claims set does not contain a JWK set",
-						null);
-			}
-
 			try {
-				trustAnchorEC.verifySignature(trustAnchorECJWKSet, permittedJWSAlgs);
+				trustAnchorEC.verifySignature(trustAnchorEC.getClaimsSet().getJWKSet(), permittedJWSAlgs);
 			} catch (BadJOSEException e) {
 				throw invalidTrustChainException(
 						"Invalid trust anchor entity configuration: " + e.getMessage(), e);
