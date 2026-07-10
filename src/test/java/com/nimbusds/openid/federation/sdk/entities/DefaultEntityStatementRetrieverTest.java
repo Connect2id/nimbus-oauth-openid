@@ -31,6 +31,7 @@ import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
@@ -165,7 +166,7 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 		
-		out.verifySignature();
+		out.verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 	}
@@ -192,7 +193,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 
-		out.verifySignature();
+		out.verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 	}
@@ -219,7 +220,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 		EntityConfiguration out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
 
-		out.verifySignature();
+		out.verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 	}
@@ -471,7 +472,7 @@ public class DefaultEntityStatementRetrieverTest {
 			()->URI.create(issuer + "/federation"),
 			new EntityID(opIssuer.getValue()));
 		
-		out.verifySignature(INTERMEDIATE_JWK_SET);
+		out.verifySignature(INTERMEDIATE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		assertEquals(intermediateStatementAboutOP.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 	}

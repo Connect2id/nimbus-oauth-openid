@@ -87,7 +87,7 @@ public class DefaultTrustChainRetrieverTest {
 	private static final EntityID ANCHOR_ID = new EntityID("https://anchor.example.com");
 	private static final EntityID OTHER_ANCHOR_ID = new EntityID("https://other-anchor.example.com");
 
-	private static final TrustChainResolveSettings STOP_ON_NO_MATCHING_TA_HINTS = new TrustChainResolveSettings.Builder()
+	private static final TrustChainRetrieverSettings STOP_ON_NO_MATCHING_TA_HINTS = new TrustChainRetrieverSettings.Builder()
 			.stopOnNoMatchingTrustAnchorHints(true)
 			.build();
 
@@ -462,7 +462,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, throwable -> fail());
@@ -522,7 +522,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, throwable -> fail());
@@ -567,7 +567,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		TrustChainSet trustChainSet = retriever.retrieve(leafEC, throwable -> fail());
@@ -591,7 +591,7 @@ public class DefaultTrustChainRetrieverTest {
 				new EntityStatementRetrieverMock().create());
 
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -620,7 +620,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -650,7 +650,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -671,11 +671,11 @@ public class DefaultTrustChainRetrieverTest {
 
 		// When
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-			TrustChainResolveSettings.DEFAULT);
+			TrustChainRetrieverSettings.DEFAULT);
 
 		try {
 			retriever.initWithTrustAnchorEntityIDs(Collections.singleton(OTHER_ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 			fail();
 			// Then
 		} catch (IllegalStateException e) {
@@ -704,11 +704,11 @@ public class DefaultTrustChainRetrieverTest {
 
 		// When
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
-			TrustChainResolveSettings.DEFAULT);
+			TrustChainRetrieverSettings.DEFAULT);
 
 		try {
 			retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(otherAnchorEC),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 			fail();
 			// Then
 		} catch (IllegalStateException e) {
@@ -731,11 +731,11 @@ public class DefaultTrustChainRetrieverTest {
 
 		// When
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-			TrustChainResolveSettings.DEFAULT);
+			TrustChainRetrieverSettings.DEFAULT);
 
 		try {
 			retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 			fail();
 			// Then
 		} catch (IllegalStateException e) {
@@ -758,11 +758,11 @@ public class DefaultTrustChainRetrieverTest {
 
 		// When
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
-			TrustChainResolveSettings.DEFAULT);
+			TrustChainRetrieverSettings.DEFAULT);
 
 		try {
 			retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 			fail();
 			// Then
 		} catch (IllegalStateException e) {
@@ -890,7 +890,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-			TrustChainResolveSettings.DEFAULT);
+			TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		try {
@@ -914,7 +914,7 @@ public class DefaultTrustChainRetrieverTest {
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
 			new EntityStatementRetrieverMock().create());
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-			TrustChainResolveSettings.DEFAULT);
+			TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -963,7 +963,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1006,7 +1006,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1041,7 +1041,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1079,7 +1079,7 @@ public class DefaultTrustChainRetrieverTest {
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1103,7 +1103,7 @@ public class DefaultTrustChainRetrieverTest {
 		// When
 		try {
 			retriever.initWithTrustAnchorEntityIDs(Collections.emptySet(),
-					TrustChainResolveSettings.DEFAULT);
+					TrustChainRetrieverSettings.DEFAULT);
 			fail();
 			// Then
 		} catch (IllegalArgumentException e) {
@@ -1121,7 +1121,7 @@ public class DefaultTrustChainRetrieverTest {
 		// When
 		try {
 			retriever.initWithTrustAnchorEntityConfigurations(Collections.emptySet(),
-					TrustChainResolveSettings.DEFAULT);
+					TrustChainRetrieverSettings.DEFAULT);
 			fail();
 			// Then
 		} catch (IllegalArgumentException e) {
@@ -1143,7 +1143,7 @@ public class DefaultTrustChainRetrieverTest {
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
 				new EntityStatementRetrieverMock().create());
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1178,7 +1178,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1220,7 +1220,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1271,7 +1271,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		List<Throwable> accumulatedExceptions = new ArrayList<>();
@@ -1332,7 +1332,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC, throwable -> fail());
@@ -1375,7 +1375,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC, throwable -> fail());
@@ -1414,7 +1414,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC, t -> fail());
@@ -1452,13 +1452,13 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever ecRetriever = newTrustChainRetriever(statementRetriever);
 		ecRetriever.initWithTrustAnchorEntityConfigurations(Collections.singleton(anchorEC),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 		// When
 		TrustChainSet ecChains = ecRetriever.retrieve(leafEC, null);
 
 		DefaultTrustChainRetriever idRetriever = newTrustChainRetriever(statementRetriever);
 		idRetriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 		TrustChainSet idChains = idRetriever.retrieve(leafEC, null);
 
 		// Then
@@ -1504,7 +1504,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		TrustChainSet trustChains = retriever.retrieve(leafEC, throwable -> fail());
@@ -1782,7 +1782,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		// When
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -1822,7 +1822,7 @@ public class DefaultTrustChainRetrieverTest {
 		// When
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -1869,7 +1869,7 @@ public class DefaultTrustChainRetrieverTest {
 				null, ssCache);
 
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -1909,7 +1909,7 @@ public class DefaultTrustChainRetrieverTest {
 		// When
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -1955,7 +1955,7 @@ public class DefaultTrustChainRetrieverTest {
 				ssCache);
 
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// Then
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -2003,7 +2003,7 @@ public class DefaultTrustChainRetrieverTest {
 
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -2059,7 +2059,7 @@ public class DefaultTrustChainRetrieverTest {
 				ecCache,
 				null);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -2108,7 +2108,7 @@ public class DefaultTrustChainRetrieverTest {
 				null,
 				ssCache);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -2161,7 +2161,7 @@ public class DefaultTrustChainRetrieverTest {
 				ssCache,
 				fetchEndpointStore);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When - first retrieval (via federation_fetch_endpoint; records endpoint in store)
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());
@@ -2221,7 +2221,7 @@ public class DefaultTrustChainRetrieverTest {
 				null,
 				fetchEndpointStore);
 		retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
-				TrustChainResolveSettings.DEFAULT);
+				TrustChainRetrieverSettings.DEFAULT);
 
 		// When
 		assertEquals(1, retriever.retrieve(LEAF_ID, AI_AGENT_TYPE, null).size());

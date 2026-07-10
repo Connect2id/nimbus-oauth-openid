@@ -36,6 +36,7 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.*;
@@ -507,7 +508,7 @@ public class TrustChainTest {
 		
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		// Iterator from leaf
 		Iterator<EntityStatement> it = trustChain.iteratorFromSubject();
@@ -534,11 +535,32 @@ public class TrustChainTest {
 		assertEquals(anchorStmtAboutLeaf.getClaimsSet(), trustChain.getSubordinateStatements().get(0).getClaimsSet());
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		// Parsed trust chain must equals original
 		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
 		assertEquals(trustChain.hashCode(), TrustChain.parseSerialized(serializedJWTs).hashCode());
+	}
+
+
+	@Test
+	public void testVerifySignature_disallowedJWSAlgorithm()
+		throws Exception {
+
+		EntityConfiguration leafEC = mockLeafEC();
+
+		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
+
+		TrustChain trustChain = new TrustChain(
+			leafEC,
+			Collections.singletonList(anchorStmtAboutLeaf));
+
+		try {
+			trustChain.verifySignatures(ANCHOR_JWK_SET, Collections.singletonList(JWSAlgorithm.ES256));
+			fail();
+		} catch (InvalidTrustChainException e) {
+			assertTrue(e.getMessage().contains("JWS algorithm not permitted"));
+		}
 	}
 	
 	
@@ -562,7 +584,7 @@ public class TrustChainTest {
 		
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		assertNotNull(trustChain.resolveExpirationTime());
 		
@@ -595,7 +617,7 @@ public class TrustChainTest {
 		assertEquals(anchorStmtAboutInt.getClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet());
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		// Parsed trust chain must equals original
 		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
@@ -631,7 +653,7 @@ public class TrustChainTest {
 
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		assertNotNull(trustChain.resolveExpirationTime());
 
@@ -664,7 +686,7 @@ public class TrustChainTest {
 		assertEquals(anchorStmtAboutInt.getClaimsSet().toJWTClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet().toJWTClaimsSet());
 		assertNull(trustChain.getTrustAnchorConfiguration());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		// Parsed trust chain must equals original
 		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
@@ -692,7 +714,7 @@ public class TrustChainTest {
 		
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		// Iterator from leaf
 		Iterator<EntityStatement> it = trustChain.iteratorFromSubject();
@@ -722,7 +744,7 @@ public class TrustChainTest {
 		assertEquals(anchorStmtAboutLeaf.getClaimsSet(), trustChain.getSubordinateStatements().get(0).getClaimsSet());
 		assertEquals(anchorEC.getClaimsSet(), trustChain.getTrustAnchorConfiguration().getClaimsSet());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		// Parsed trust chain must equals original
 		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
@@ -752,7 +774,7 @@ public class TrustChainTest {
 		
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		assertNotNull(trustChain.resolveExpirationTime());
 		
@@ -788,7 +810,7 @@ public class TrustChainTest {
 		assertEquals(anchorStmtAboutInt.getClaimsSet(), trustChain.getSubordinateStatements().get(1).getClaimsSet());
 		assertEquals(anchorEC.getClaimsSet(), trustChain.getTrustAnchorConfiguration().getClaimsSet());
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
 		// Parsed trust chain must equals original
 		assertEquals(trustChain, TrustChain.parseSerialized(serializedJWTs));
@@ -1060,7 +1082,7 @@ public class TrustChainTest {
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		try {
-			trustChain.verifySignatures(ANCHOR_JWK_SET);
+			trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (InvalidTrustChainException e) {
 			assertEquals("Illegal trust chain: Invalid subject entity configuration: JWT rejected: Invalid signature", e.getMessage());
@@ -1091,7 +1113,7 @@ public class TrustChainTest {
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements);
 		
 		try {
-			trustChain.verifySignatures(ANCHOR_JWK_SET);
+			trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (InvalidTrustChainException e) {
 			assertEquals("Illegal trust chain: Invalid subordinate statement from https://federation.example.com: JWT rejected: Invalid signature", e.getMessage());
@@ -1123,7 +1145,7 @@ public class TrustChainTest {
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
 		
 		try {
-			trustChain.verifySignatures(ANCHOR_JWK_SET);
+			trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (InvalidTrustChainException e) {
 			assertEquals("Illegal trust chain: Invalid trust anchor entity configuration: JWT rejected: Invalid signature", e.getMessage());
@@ -1155,7 +1177,7 @@ public class TrustChainTest {
 		TrustChain trustChain = new TrustChain(leafEC, subordinateStatements, anchorEC);
 		
 		try {
-			trustChain.verifySignatures(ANCHOR_JWK_SET);
+			trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (InvalidTrustChainException e) {
 			assertEquals("Illegal trust chain: Signing JWK with thumbprint " + ANCHOR_RSA_JWK.computeThumbprint() + " not found in trust anchor entity configuration", e.getMessage());
@@ -1191,7 +1213,7 @@ public class TrustChainTest {
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		
 		try {
-			trustChain.verifySignatures(ANCHOR_JWK_SET);
+			trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (InvalidTrustChainException e) {
 			assertEquals("Illegal trust chain: Signing JWK with thumbprint " + OP_RSA_JWK.computeThumbprint() + " not found in subordinate statement issued by https://federation.example.com", e.getMessage());
@@ -1262,7 +1284,7 @@ public class TrustChainTest {
 		
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		assertEquals(opMetadataPolicy.toJSONObject(), trustChain.resolveMetadataPolicy(EntityType.OPENID_PROVIDER).toJSONObject());
 		assertEquals(rpMetadataPolicy.toJSONObject(), trustChain.resolveMetadataPolicy(EntityType.OPENID_RELYING_PARTY).toJSONObject());
@@ -1360,7 +1382,7 @@ public class TrustChainTest {
 		
 		assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
 		
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 		
 		String expectedCombinedOPMetadataPolicyJSON =
 			"{" +
@@ -1527,7 +1549,7 @@ public class TrustChainTest {
 		
 		assertEquals(2, trustChain.length());
 		
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 	}
 
 
@@ -1551,7 +1573,7 @@ public class TrustChainTest {
 
 		assertEquals(2, trustChain.length());
 
-		trustChain.verifySignatures(ANCHOR_JWK_SET);
+		trustChain.verifySignatures(ANCHOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 	}
 
 

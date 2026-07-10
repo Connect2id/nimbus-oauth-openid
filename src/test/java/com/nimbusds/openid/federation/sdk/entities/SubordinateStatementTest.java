@@ -34,6 +34,7 @@ import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
@@ -83,7 +84,7 @@ public class SubordinateStatementTest {
                 SubordinateStatement parsedStatement = SubordinateStatement.parse(jwtString);
 
                 // Verify signature of SS using the superior's JWK set
-                Base64URL jwkThumbprint = parsedStatement.verifySignature(SUPERIOR_JWK_SET);
+                Base64URL jwkThumbprint = parsedStatement.verifySignature(SUPERIOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                 assertEquals(SUPERIOR_RSA_JWK.computeThumbprint(), jwkThumbprint);
 
                 SubordinateStatementClaimsSet receivedClaimsSet = parsedStatement.getClaimsSet();
@@ -194,7 +195,7 @@ public class SubordinateStatementTest {
 
                 SubordinateStatement parsedStatement = SubordinateStatement.parse(jwtString);
                 try {
-                        parsedStatement.verifySignature(SUPERIOR_JWK_SET);
+                        parsedStatement.verifySignature(SUPERIOR_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Invalid signature", e.getMessage());

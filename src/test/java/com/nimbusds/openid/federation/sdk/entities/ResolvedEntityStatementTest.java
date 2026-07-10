@@ -34,6 +34,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
@@ -115,13 +116,13 @@ public class ResolvedEntityStatementTest {
 		
 		assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 		
-		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
+		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
 		
 		resolveStatement = ResolvedEntityStatement.parse(jwt.serialize());
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
-		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
+		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
 	}
 
 
@@ -145,13 +146,13 @@ public class ResolvedEntityStatementTest {
 		
 		assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
 		
-		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
+		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, Collections.singletonList(alg)));
 		
 		resolveStatement = ResolvedEntityStatement.parse(jwt.serialize());
 		
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
 		
-		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
+		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, Collections.singletonList(alg)));
 	}
 
 
@@ -185,7 +186,7 @@ public class ResolvedEntityStatementTest {
 		ResolvedEntityStatement resolveStatement = ResolvedEntityStatement.sign(claimsSet, rsaJWK); // sign with non-registered key
 		
 		try {
-			ResolvedEntityStatement.parse(resolveStatement.getSignedJWT().serialize()).verifySignature(SIMPLE_JWK_SET);
+			ResolvedEntityStatement.parse(resolveStatement.getSignedJWT().serialize()).verifySignature(SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());

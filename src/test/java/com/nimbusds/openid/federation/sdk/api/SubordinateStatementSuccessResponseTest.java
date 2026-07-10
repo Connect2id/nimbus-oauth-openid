@@ -30,6 +30,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
@@ -41,10 +42,10 @@ import static org.junit.Assert.*;
 
 
 public class SubordinateStatementSuccessResponseTest {
-	
+
 	static final RSAKey SUPERIOR_RSA_JWK;
 	static final RSAKey LEAF_RSA_JWK;
-	
+
 	static {
 		try {
 			SUPERIOR_RSA_JWK = new RSAKeyGenerator(2048)
@@ -62,15 +63,15 @@ public class SubordinateStatementSuccessResponseTest {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	static final JWKSet LEAF_JWK_SET = new JWKSet(LEAF_RSA_JWK.toPublicJWK());
-	
-	
+
+
 	static SubordinateStatementClaimsSet createSampleSubordinateStatementClaimsSet() {
-		
+
 		long nowTs = DateUtils.toSecondsSinceEpoch(new Date());
-		
+
 		return new SubordinateStatementClaimsSet(
 			new Issuer("https://ta.example.com"),
 			new Subject("https://op.example.com"),
@@ -78,10 +79,10 @@ public class SubordinateStatementSuccessResponseTest {
 			DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 			LEAF_JWK_SET);
 	}
-	
-	
+
+
 	static SubordinateStatement createSignedSubordinateStatement() {
-		
+
 		try {
 			SubordinateStatementClaimsSet claimsSet = createSampleSubordinateStatementClaimsSet();
 			return SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
@@ -91,31 +92,33 @@ public class SubordinateStatementSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testLifeCycle() throws Exception {
-		
+	@Test
+	public void testLifeCycle() throws Exception {
+
 		SubordinateStatement ss = createSignedSubordinateStatement();
-		
+
 		SubordinateStatementSuccessResponse response = new SubordinateStatementSuccessResponse(ss);
 		assertEquals(ss, response.getStatement());
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
 		assertEquals(ss.getSignedJWT().serialize(), httpResponse.getBody());
-		
+
 		response = SubordinateStatementSuccessResponse.parse(httpResponse);
 		assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().getParsedString());
 		assertTrue(response.indicatesSuccess());
-		
-		response.getStatement().verifySignature(new JWKSet(SUPERIOR_RSA_JWK.toPublicJWK()));
+
+		response.getStatement().verifySignature(
+				new JWKSet(SUPERIOR_RSA_JWK.toPublicJWK()),
+				FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 	}
 
 
-        @Test
-        public void testParseHTTPResponse_not200() {
-		
+	@Test
+	public void testParseHTTPResponse_not200() {
+
 		try {
 			SubordinateStatementSuccessResponse.parse(new HTTPResponse(404));
 			fail();
@@ -125,13 +128,13 @@ public class SubordinateStatementSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testParseHTTPResponse_invalidContentType() {
-		
+	@Test
+	public void testParseHTTPResponse_invalidContentType() {
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpResponse.setBody(createSignedSubordinateStatement().getSignedJWT().serialize());
-		
+
 		try {
 			SubordinateStatementSuccessResponse.parse(httpResponse);
 			fail();
@@ -141,13 +144,13 @@ public class SubordinateStatementSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testParseHTTPResponse_contentNotSignedJWT() {
-		
+	@Test
+	public void testParseHTTPResponse_contentNotSignedJWT() {
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
 		httpResponse.setBody("invalid-signed-jwt");
-		
+
 		try {
 			SubordinateStatementSuccessResponse.parse(httpResponse);
 			fail();
