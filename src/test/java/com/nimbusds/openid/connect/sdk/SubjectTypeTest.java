@@ -18,54 +18,44 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import junit.framework.TestCase;
-
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 
-/**
- * Tests the SubjectType class.
- */
-public class SubjectTypeTest extends TestCase {
+public class SubjectTypeTest {
 
 
-	public void testToString() {
+        @Test
+        public void testToString() {
 
 		assertEquals("pairwise", SubjectType.PAIRWISE.toString());
 		assertEquals("public", SubjectType.PUBLIC.toString());
+		assertEquals("ephemeral", SubjectType.EPHEMERAL.toString());
 	}
-	
-	
-	public void testParse()
-		throws Exception {
+
+
+        @Test
+        public void testParse()
+		throws ParseException {
 		
 		assertEquals(SubjectType.PAIRWISE, SubjectType.parse("pairwise"));
 		assertEquals(SubjectType.PUBLIC, SubjectType.parse("public"));
+		assertEquals(SubjectType.EPHEMERAL, SubjectType.parse("ephemeral"));
 	}
-	
-	
-	public void testParseExceptionNull() {
-		
-		try {
-			SubjectType.parse(null);
-			
-			fail("Failed to raise parse exception");
-			
-		} catch (ParseException e) {
-			// ok
-		}
+
+
+        @Test(expected = ParseException.class)
+        public void testParseExceptionNull()
+		throws ParseException {
+		SubjectType.parse(null);
 	}
-	
-	
-	public void testParseInvalidConstant() {
-		
-		try {
-			SubjectType.parse("abc");
-			
-			fail("Failed to raise exception");
-			
-		} catch (ParseException e) {
-			// ok
-		}
+
+
+        @Test(expected = ParseException.class)
+        public void testParseInvalidConstant()
+		throws ParseException {
+		SubjectType.parse("abc");
 	}
 }
