@@ -132,7 +132,7 @@ This SDK version implements the following standards and drafts:
 
 * OpenID Connect for Identity Assurance 1.0 - draft 12
 
-* OpenID Connect Ephermeral Subject Identifier 1.0 - draft 02
+* OpenID Connect Ephemeral Subject Identifier 1.0 - draft 03
 
 * OpenID Federation 1.0 - draft 29
 
