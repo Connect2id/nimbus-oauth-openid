@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -24,18 +24,21 @@ import java.util.Arrays;
 import java.util.Random;
 import javax.crypto.spec.SecretKeySpec;
 
-import static org.junit.Assert.assertArrayEquals;
-
 import junit.framework.TestCase;
 
 import com.nimbusds.jose.util.ByteUtils;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import org.junit.Assert;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 
-public class SIVAESBasedPairwiseSubjectCodecTest extends TestCase {
-	
-	
-	public void testWithoutPadding()
+public class SIVAESBasedPairwiseSubjectCodecTest {
+
+
+        @Test
+        public void testWithoutPadding()
 		throws Exception {
 		
 		for (int keyBitSize: Arrays.asList(256, 384, 512)) {
@@ -63,9 +66,10 @@ public class SIVAESBasedPairwiseSubjectCodecTest extends TestCase {
 			assertEquals(subject, codec.decode(pairwiseSubject).getValue());
 		}
 	}
-	
-	
-	public void testWithPadding()
+
+
+        @Test
+        public void testWithPadding()
 		throws Exception {
 		
 		for (int keyBitSize: Arrays.asList(256, 384, 512)) {
@@ -127,9 +131,10 @@ public class SIVAESBasedPairwiseSubjectCodecTest extends TestCase {
 			}
 		}
 	}
-	
-	
-	public void testUnsupportedKeyLength() {
+
+
+        @Test
+        public void testUnsupportedKeyLength() {
 		
 		byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
 		new SecureRandom().nextBytes(keyBytes);
@@ -141,9 +146,10 @@ public class SIVAESBasedPairwiseSubjectCodecTest extends TestCase {
 			assertEquals("The SIV AES secret key length must be 256, 384 or 512 bits", e.getMessage());
 		}
 	}
-	
-	
-	public void testWithEscapedSeparatorChars()
+
+
+        @Test
+        public void testWithEscapedSeparatorChars()
 		throws Exception {
 		
 		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
@@ -159,9 +165,10 @@ public class SIVAESBasedPairwiseSubjectCodecTest extends TestCase {
 		assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
 		assertEquals(subject, codec.decode(pairwiseSubject).getValue());
 	}
-	
-	
-	public void testRandomLocalSubjectLength() throws InvalidPairwiseSubjectException {
+
+
+        @Test
+        public void testRandomLocalSubjectLength() throws InvalidPairwiseSubjectException {
 		
 		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
 		new SecureRandom().nextBytes(keyBytes);
@@ -178,9 +185,10 @@ public class SIVAESBasedPairwiseSubjectCodecTest extends TestCase {
 			assertEquals(localSubject, codec.decode(pairWiseSubject).getValue());
 		}
 	}
-	
-	
-	public void testDecryptFail() {
+
+
+        @Test
+        public void testDecryptFail() {
 		
 		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
 		new SecureRandom().nextBytes(keyBytes);
@@ -192,5 +200,59 @@ public class SIVAESBasedPairwiseSubjectCodecTest extends TestCase {
 		} catch (InvalidPairwiseSubjectException e) {
 			assertEquals("Decryption failed: authentication in SIV decryption failed", e.getMessage());
 		}
+	}
+
+
+        @Test
+        public void testNullSecretKey() {
+		try {
+			new SIVAESBasedPairwiseSubjectCodec(null);
+			fail();
+		} catch (NullPointerException e) {
+			// ok
+		}
+	}
+
+
+        @Test
+        public void testNullSecretKeyWithPadding() {
+		try {
+			new SIVAESBasedPairwiseSubjectCodec(null, 10);
+			fail();
+		} catch (NullPointerException e) {
+			// ok
+		}
+	}
+
+
+        @Test
+        public void testUnsupportedKeyLengthUpdatedErrorMessage() {
+		byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
+		new SecureRandom().nextBytes(keyBytes);
+		
+		try {
+			new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+			fail();
+		} catch (IllegalArgumentException e) {
+			assertEquals("The SIV AES secret key length must be 256, 384 or 512 bits", e.getMessage());
+		}
+	}
+
+
+        @Test
+        public void testPadSubjectToLengthZero() throws Exception {
+		// padSubjectToLength = 0 should be valid (equivalent to -1)
+		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
+		new SecureRandom().nextBytes(keyBytes);
+		
+		SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"), 0);
+		assertEquals(0, codec.getPadSubjectToLength());
+		
+		SectorID sectorID = new SectorID(URI.create("https://example.com"));
+		Subject subject = new Subject("alice");
+		
+		Subject pairwiseSubject = codec.encode(sectorID, subject);
+		assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
+		assertEquals(subject, codec.decode(pairwiseSubject).getValue());
 	}
 }

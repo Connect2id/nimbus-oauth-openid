@@ -2719,3 +2719,8 @@ version 11.37.2 (2026-05-19)
 version 11.38 (2026-07-10)
     * Adds support for OpenID Connect Ephermeral Subject Identifier 1.0 (draft
       02) to the SubjectType enum.
+
+version 11.38.1 (2026-07-10)
+    * Fixes SIVAESBasedPairwiseSubjectCodec to property validate decoded parts
+      and throw InvalidPairwiseSubjectException instead of
+      ArrayIndexOutOfBoundsException when the format is invalid (iss #562).

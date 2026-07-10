@@ -117,6 +117,7 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 					       final int padSubjectToLength) {
 		super(null);
 
+		// SIV-AES does not use a salt
 		byte[] keyBytes = secretKey.getEncoded();
 		
 		switch (keyBytes.length) {
@@ -230,6 +231,15 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 		if (parts.length > 3) {
 			throw new InvalidPairwiseSubjectException("Invalid format: Unexpected number of tokens: " + parts.length);
 		}
+
+		if (parts.length < 2) {
+			throw new InvalidPairwiseSubjectException("Invalid format: Expected at least 2 parts, got " + parts.length);
+		}
+
+		if (parts[0].isEmpty()) {
+			throw new InvalidPairwiseSubjectException("Invalid format: Sector ID is empty");
+		}
+		
 		
 		return new AbstractMap.SimpleImmutableEntry<>(new SectorID(parts[0]), new Subject(parts[1]));
 	}
