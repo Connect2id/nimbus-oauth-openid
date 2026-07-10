@@ -18,12 +18,14 @@
 package com.nimbusds.openid.federation.sdk.common;
 
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 
+import java.util.List;
 import java.util.Objects;
 
 
@@ -81,18 +83,25 @@ public abstract class OpenIDFederationJWT {
         /**
          * Verifies the JWT signature.
          *
-         * @param jwkSet The JWK set for the signature verification. Must not
-         *               be {@code null}.
+         * @param jwkSet           The JWK set for the signature verification.
+         *                         Must not be {@code null}.
+         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
+         *                         {@code null}.
          *
          * @return The SHA-256 thumbprint of the key used to successfully
          *         verify the signature.
          *
-         * @throws BadJOSEException If the signature is invalid.
+         * @throws BadJOSEException If the signature is invalid or the JWS
+         *                          algorithm is not permitted.
          * @throws JOSEException    If an internal JOSE exception occurred.
          */
-        public Base64URL verifySignature(final JWKSet jwkSet)
+        public Base64URL verifySignature(final JWKSet jwkSet,
+                                         final List<JWSAlgorithm> permittedJWSAlgs)
                 throws BadJOSEException, JOSEException {
 
-                return JWTUtils.verifySignature(getSignedJWT(), jwkSet);
+                Objects.requireNonNull(jwkSet);
+                Objects.requireNonNull(permittedJWSAlgs);
+
+                return JWTUtils.verifySignature(getSignedJWT(), jwkSet, permittedJWSAlgs);
         }
 }

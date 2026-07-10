@@ -131,19 +131,32 @@ public final class JWTUtils {
 	/**
          * Verifies the signature of the specified JWT.
          *
-         * @param jwt    The signed JWT. Must not be {@code null}.
-         * @param jwkSet The JWK set for the signature verification. Must not
-         *               be {@code null}.
+         * @param jwt              The signed JWT. Must not be {@code null}.
+         * @param jwkSet           The JWK set for the signature verification.
+         *                         Must not be {@code null}.
+         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
+         *                         {@code null}.
 	 *
          * @return The thumbprint of the JWK used to successfully verify the
          *         signature.
 	 *
-         * @throws BadJOSEException If the signature is invalid.
+         * @throws BadJOSEException If the signature is invalid or the JWS
+         *                          algorithm is not permitted.
          * @throws JOSEException    If an internal JOSE exception occurred.
          */
 	public static Base64URL verifySignature(final SignedJWT jwt,
-                                                final JWKSet jwkSet)
+                                                final JWKSet jwkSet,
+                                                final List<JWSAlgorithm> permittedJWSAlgs)
 		throws BadJOSEException, JOSEException {
+
+		Objects.requireNonNull(jwt);
+		Objects.requireNonNull(jwkSet);
+		Objects.requireNonNull(permittedJWSAlgs);
+
+		JWSAlgorithm headerAlg = jwt.getHeader().getAlgorithm();
+		if (!permittedJWSAlgs.contains(headerAlg)) {
+			throw new BadJOSEException("JWT rejected: JWS algorithm not permitted: " + headerAlg);
+		}
 		
 		List<JWK> jwkMatches = new JWKSelector(JWKMatcher.forJWSHeader(jwt.getHeader())).select(jwkSet);
 		

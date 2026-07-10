@@ -579,8 +579,7 @@ public final class TrustChain {
 
 		Base64URL signingJWKThumbprint;
 		try {
-			signingJWKThumbprint = FederationJWTVerifier.verifySignature(
-					subjectEC, subjectJWKSet, permittedJWSAlgs);
+			signingJWKThumbprint = subjectEC.verifySignature(subjectJWKSet, permittedJWSAlgs);
 		} catch (BadJOSEException e) {
 			throw invalidTrustChainException("Invalid subject entity configuration: " + e.getMessage(), e);
 		}
@@ -604,8 +603,7 @@ public final class TrustChain {
 			}
 
 			try {
-				signingJWKThumbprint = FederationJWTVerifier.verifySignature(
-						stmt, verificationJWKSet, permittedJWSAlgs);
+				signingJWKThumbprint = stmt.verifySignature(verificationJWKSet, permittedJWSAlgs);
 			} catch (BadJOSEException e) {
 				throw invalidTrustChainException("Invalid subordinate statement from "
 						+ stmt.getClaimsSet().getIssuer() + ": " + e.getMessage(), e);
@@ -627,8 +625,7 @@ public final class TrustChain {
 			}
 
 			try {
-				FederationJWTVerifier.verifySignature(
-						trustAnchorEC, trustAnchorECJWKSet, permittedJWSAlgs);
+				trustAnchorEC.verifySignature(trustAnchorECJWKSet, permittedJWSAlgs);
 			} catch (BadJOSEException e) {
 				throw invalidTrustChainException(
 						"Invalid trust anchor entity configuration: " + e.getMessage(), e);

@@ -28,7 +28,6 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.DefaultEntityStatementRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
-import com.nimbusds.openid.federation.sdk.trust.FederationJWTVerifier;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
@@ -297,7 +296,7 @@ public class TrustMarkVerifier {
                 throws ResolveException, JOSEException {
 
 		try {
-			FederationJWTVerifier.verifySignature(jwt, jwkSet, permittedJWSAlgs);
+			jwt.verifySignature(jwkSet, permittedJWSAlgs);
 		} catch (BadJOSEException e) {
 			throw new ResolveException(failureMessage + ": " + e.getMessage(), e);
 		}

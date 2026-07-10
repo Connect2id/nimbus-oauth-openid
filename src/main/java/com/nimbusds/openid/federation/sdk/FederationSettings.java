@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk;
 
-
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
@@ -38,79 +37,69 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-
 /**
  * Federation settings.
  *
- * <p>Configures trust anchors, permitted JWS algorithms for federation JWT
+ * <p>
+ * Configures trust anchors, permitted JWS algorithms for federation JWT
  * signature verification, and trust chain retrieval limits for use with
  * {@link TrustChainResolver} and related federation trust components.
  */
 @Immutable
 public final class FederationSettings {
 
-
 	/**
-	 * The default JWS algorithm (OpenID Federation 1.0).
+	 * The default JWS algorithm.
 	 */
 	public static final JWSAlgorithm DEFAULT_JWS_ALG = JWSAlgorithm.RS256;
-
 
 	/**
 	 * The default permitted JWS algorithms (RS256 only).
 	 */
-	public static final List<JWSAlgorithm> DEFAULT_PERMITTED_JWS_ALGS =
-		Collections.unmodifiableList(Collections.singletonList(DEFAULT_JWS_ALG));
-
+	public static final List<JWSAlgorithm> DEFAULT_PERMITTED_JWS_ALGS = Collections
+			.unmodifiableList(Collections.singletonList(DEFAULT_JWS_ALG));
 
 	/**
-	 * The trust anchors with their public JWK sets, {@code null} if trust
-	 * anchor entity configurations are configured instead.
+	 * The trust anchors with their public JWK sets, {@code null} if trust anchor
+	 * entity configurations are configured instead.
 	 */
 	private final Map<EntityID, JWKSet> trustAnchors;
 
-
 	/**
-	 * The trust anchor entity configurations, {@code null} if trust anchors
-	 * with JWK sets are configured instead.
+	 * The trust anchor entity configurations, {@code null} if trust anchors with
+	 * JWK sets are configured instead.
 	 */
 	private final Map<EntityID, EntityConfiguration> trustAnchorEntityConfigurations;
-
 
 	/**
 	 * The permitted JWS algorithms.
 	 */
 	private final List<JWSAlgorithm> permittedJWSAlgs;
 
-
 	/**
 	 * The trust chain retriever settings.
 	 */
 	private final TrustChainRetrieverSettings trustChainRetrieverSettings;
 
-
 	/**
 	 * Creates new federation settings.
 	 *
-	 * @param trustAnchors                      The trust anchors with their
-	 *                                          public JWK sets, {@code null}
-	 *                                          if trust anchor entity
-	 *                                          configurations are configured.
-	 * @param trustAnchorEntityConfigurations   The trust anchor entity
-	 *                                          configurations, {@code null} if
-	 *                                          trust anchors with JWK sets are
-	 *                                          configured.
-	 * @param permittedJWSAlgs                  The permitted JWS algorithms.
-	 *                                          Must not be empty or contain
-	 *                                          {@code null} items.
-	 * @param trustChainRetrieverSettings       The trust chain retriever
-	 *                                          settings. Must not be
-	 *                                          {@code null}.
+	 * @param trustAnchors                    The trust anchors with their public
+	 *                                        JWK sets, {@code null} if trust anchor
+	 *                                        entity configurations are configured.
+	 * @param trustAnchorEntityConfigurations The trust anchor entity
+	 *                                        configurations, {@code null} if trust
+	 *                                        anchors with JWK sets are configured.
+	 * @param permittedJWSAlgs                The permitted JWS algorithms. Must not
+	 *                                        be empty or contain {@code null}
+	 *                                        items.
+	 * @param trustChainRetrieverSettings     The trust chain retriever settings.
+	 *                                        Must not be {@code null}.
 	 */
 	private FederationSettings(final Map<EntityID, JWKSet> trustAnchors,
-	                           final Map<EntityID, EntityConfiguration> trustAnchorEntityConfigurations,
-	                           final List<JWSAlgorithm> permittedJWSAlgs,
-	                           final TrustChainRetrieverSettings trustChainRetrieverSettings) {
+			final Map<EntityID, EntityConfiguration> trustAnchorEntityConfigurations,
+			final List<JWSAlgorithm> permittedJWSAlgs,
+			final TrustChainRetrieverSettings trustChainRetrieverSettings) {
 
 		this.trustAnchors = trustAnchors;
 		this.trustAnchorEntityConfigurations = trustAnchorEntityConfigurations;
@@ -118,30 +107,27 @@ public final class FederationSettings {
 		this.trustChainRetrieverSettings = Objects.requireNonNull(trustChainRetrieverSettings);
 	}
 
-
 	/**
 	 * Returns the trust anchors with their public JWK sets.
 	 *
-	 * @return The trust anchors, {@code null} if trust anchor entity
-	 *         configurations are configured instead.
+	 * @return The trust anchors, {@code null} if trust anchor entity configurations
+	 *         are configured instead.
 	 */
 	public Map<EntityID, JWKSet> getTrustAnchors() {
 
 		return trustAnchors;
 	}
 
-
 	/**
 	 * Returns the trust anchor entity configurations.
 	 *
-	 * @return The trust anchor entity configurations, {@code null} if trust
-	 *         anchors with JWK sets are configured instead.
+	 * @return The trust anchor entity configurations, {@code null} if trust anchors
+	 *         with JWK sets are configured instead.
 	 */
 	public Map<EntityID, EntityConfiguration> getTrustAnchorEntityConfigurations() {
 
 		return trustAnchorEntityConfigurations;
 	}
-
 
 	/**
 	 * Returns the permitted JWS algorithms.
@@ -153,7 +139,6 @@ public final class FederationSettings {
 		return permittedJWSAlgs;
 	}
 
-
 	/**
 	 * Returns the trust chain retriever settings.
 	 *
@@ -163,7 +148,6 @@ public final class FederationSettings {
 
 		return trustChainRetrieverSettings;
 	}
-
 
 	private static List<JWSAlgorithm> validatePermittedJWSAlgs(final List<JWSAlgorithm> permittedJWSAlgs) {
 
@@ -184,12 +168,10 @@ public final class FederationSettings {
 		return Collections.unmodifiableList(new ArrayList<>(permittedJWSAlgs));
 	}
 
-
 	/**
 	 * Builder for constructing federation settings.
 	 */
 	public static class Builder {
-
 
 		private Map<EntityID, JWKSet> trustAnchors;
 
@@ -197,17 +179,13 @@ public final class FederationSettings {
 
 		private List<JWSAlgorithm> permittedJWSAlgs;
 
-		private TrustChainRetrieverSettings trustChainRetrieverSettings =
-			TrustChainRetrieverSettings.DEFAULT;
-
+		private TrustChainRetrieverSettings trustChainRetrieverSettings = TrustChainRetrieverSettings.DEFAULT;
 
 		/**
-		 * Creates a new federation settings builder for the specified trust
-		 * anchors.
+		 * Creates a new federation settings builder for the specified trust anchors.
 		 *
-		 * @param trustAnchors The trust anchors with their public JWK sets.
-		 *                     Must not be empty. Values must not be
-		 *                     {@code null}.
+		 * @param trustAnchors The trust anchors with their public JWK sets. Must not be
+		 *                     empty. Values must not be {@code null}.
 		 */
 		public Builder(final Map<EntityID, JWKSet> trustAnchors) {
 
@@ -219,26 +197,23 @@ public final class FederationSettings {
 			this.trustAnchors = new HashMap<>(trustAnchors);
 		}
 
-
 		/**
-		 * Creates a new federation settings builder for the specified trust
-		 * anchor entity configurations.
+		 * Creates a new federation settings builder for the specified trust anchor
+		 * entity configurations.
 		 *
 		 * @param trustAnchorEntityConfigurations The trust anchor entity
-		 *                                        configurations. Must not be
-		 *                                        empty.
+		 *                                        configurations. Must not be empty.
 		 */
 		public Builder(final Set<EntityConfiguration> trustAnchorEntityConfigurations) {
 
 			this.trustAnchorEntityConfigurations = toTrustAnchorECMap(trustAnchorEntityConfigurations);
 		}
 
-
 		/**
 		 * Sets the permitted JWS algorithms.
 		 *
-		 * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
-		 *                         empty or contain {@code null} items.
+		 * @param permittedJWSAlgs The permitted JWS algorithms. Must not be empty or
+		 *                         contain {@code null} items.
 		 *
 		 * @return This builder.
 		 */
@@ -252,22 +227,20 @@ public final class FederationSettings {
 			return this;
 		}
 
-
 		/**
 		 * Sets the trust chain retriever settings.
 		 *
-		 * @param trustChainRetrieverSettings The trust chain retriever settings.
-		 *                                    Must not be {@code null}.
+		 * @param trustChainRetrieverSettings The trust chain retriever settings. Must
+		 *                                    not be {@code null}.
 		 *
 		 * @return This builder.
 		 */
 		public Builder trustChainRetrieverSettings(
-			final TrustChainRetrieverSettings trustChainRetrieverSettings) {
+				final TrustChainRetrieverSettings trustChainRetrieverSettings) {
 
 			this.trustChainRetrieverSettings = Objects.requireNonNull(trustChainRetrieverSettings);
 			return this;
 		}
-
 
 		/**
 		 * Builds new federation settings.
@@ -278,31 +251,31 @@ public final class FederationSettings {
 
 			if (MapUtils.isEmpty(trustAnchors) && MapUtils.isEmpty(trustAnchorEntityConfigurations)) {
 				throw new IllegalArgumentException(
-					"Either trust anchors or trust anchor entity configurations must be provided");
+						"Either trust anchors or trust anchor entity configurations must be provided");
 			}
 
 			if (MapUtils.isNotEmpty(trustAnchors) && MapUtils.isNotEmpty(trustAnchorEntityConfigurations)) {
 				throw new IllegalArgumentException(
-					"Trust anchors and trust anchor entity configurations are mutually exclusive");
+						"Trust anchors and trust anchor entity configurations are mutually exclusive");
 			}
 
 			List<JWSAlgorithm> algs = CollectionUtils.isEmpty(permittedJWSAlgs)
-				? DEFAULT_PERMITTED_JWS_ALGS
-				: permittedJWSAlgs;
+					? DEFAULT_PERMITTED_JWS_ALGS
+					: permittedJWSAlgs;
 
 			return new FederationSettings(
-				trustAnchors,
-				trustAnchorEntityConfigurations,
-				algs,
-				trustChainRetrieverSettings);
+					trustAnchors,
+					trustAnchorEntityConfigurations,
+					algs,
+					trustChainRetrieverSettings);
 		}
 
-
 		private static Map<EntityID, EntityConfiguration> toTrustAnchorECMap(
-			final Set<EntityConfiguration> trustAnchorEntityConfigurations) {
+				final Set<EntityConfiguration> trustAnchorEntityConfigurations) {
 
 			if (CollectionUtils.isEmpty(trustAnchorEntityConfigurations)) {
-				throw new IllegalArgumentException("The trust anchor entity configurations must not be empty");
+				throw new IllegalArgumentException(
+						"The trust anchor entity configurations must not be empty");
 			}
 
 			Map<EntityID, EntityConfiguration> map = new HashMap<>();
@@ -310,20 +283,20 @@ public final class FederationSettings {
 			for (EntityConfiguration ec : trustAnchorEntityConfigurations) {
 				EntityID anchorID = ec.getClaimsSet().getSubjectEntityID();
 				if (map.put(anchorID, ec) != null) {
-					throw new IllegalArgumentException("Duplicate trust anchor entity ID: " + anchorID);
+					throw new IllegalArgumentException(
+							"Duplicate trust anchor entity ID: " + anchorID);
 				}
 			}
 
 			return map;
 		}
 
-
 		private static void ensureNonNullTrustAnchorJWKSets(final Map<EntityID, JWKSet> trustAnchors) {
 
 			for (Map.Entry<EntityID, JWKSet> en : trustAnchors.entrySet()) {
 				if (en.getValue() == null) {
 					throw new IllegalArgumentException(
-						"The trust anchors map must not contain null JWK sets");
+							"The trust anchors map must not contain null JWK sets");
 				}
 			}
 		}
