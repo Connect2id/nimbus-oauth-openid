@@ -29,7 +29,6 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.ListUtils;
-import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
@@ -45,14 +44,14 @@ import java.security.ProviderException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
-
 /**
  * Trust chain.
  *
- * <p>Related specifications:
+ * <p>
+ * Related specifications:
  *
  * <ul>
- * 	<li>OpenID Federation 1.0, section 4.
+ * <li>OpenID Federation 1.0, section 4.
  * </ul>
  */
 @Immutable
@@ -85,9 +84,9 @@ public final class TrustChain {
 	private Date exp;
 
 	/**
-	 * Creates a new trust chain without the entity configuration of the
-	 * trust anchor. Validates the subject - issuer chain and applies any
-	 * constraints specified by intermediates. Signatures are not verified.
+	 * Creates a new trust chain without the entity configuration of the trust
+	 * anchor. Validates the subject - issuer chain and applies any constraints
+	 * specified by intermediates. Signatures are not verified.
 	 *
 	 * @param subjectEC The entity configuration of the trust chain subject. Must
 	 *                  not be {@code null}.
@@ -99,14 +98,14 @@ public final class TrustChain {
 	 */
 	public TrustChain(final EntityConfiguration subjectEC,
 			final List<SubordinateStatement> sss)
-		throws InvalidTrustChainException {
+			throws InvalidTrustChainException {
 		this(subjectEC, sss, null);
 	}
 
 	/**
-	 * Creates a new trust chain. Validates the subject - issuer chain and
-	 * applies any constraints specified by the trust anchor and
-	 * intermediates. Signatures are not verified.
+	 * Creates a new trust chain. Validates the subject - issuer chain and applies
+	 * any constraints specified by the trust anchor and intermediates. Signatures
+	 * are not verified.
 	 *
 	 * @param subjectEC     The entity configuration of the trust chain subject.
 	 *                      Must not be {@code null}.
@@ -121,7 +120,7 @@ public final class TrustChain {
 	public TrustChain(final EntityConfiguration subjectEC,
 			final List<SubordinateStatement> sss,
 			final EntityConfiguration trustAnchorEC)
-		throws InvalidTrustChainException {
+			throws InvalidTrustChainException {
 
 		this.subjectEC = Objects.requireNonNull(subjectEC);
 
@@ -189,7 +188,8 @@ public final class TrustChain {
 		return invalidTrustChainException(message, null);
 	}
 
-	private static InvalidTrustChainException invalidTrustChainException(final String message, final Throwable cause) {
+	private static InvalidTrustChainException invalidTrustChainException(final String message,
+			final Throwable cause) {
 		return new InvalidTrustChainException("Illegal trust chain: " + message, cause);
 	}
 
@@ -542,29 +542,14 @@ public final class TrustChain {
 	 * Verifies the signatures in this trust chain.
 	 *
 	 * @param trustAnchorJWKSet The trust anchor JWK set. Must not be {@code null}.
-	 *
-	 * @throws InvalidTrustChainException If a signature is invalid.
-	 * @throws JOSEException              On an internal JOSE exception.
-	 */
-	public void verifySignatures(final JWKSet trustAnchorJWKSet)
-			throws InvalidTrustChainException, JOSEException {
-
-		verifySignatures(trustAnchorJWKSet, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
-	}
-
-
-	/**
-	 * Verifies the signatures in this trust chain.
-	 *
-	 * @param trustAnchorJWKSet The trust anchor JWK set. Must not be {@code null}.
 	 * @param permittedJWSAlgs  The permitted JWS algorithms. Must not be
-	 *                            {@code null}.
+	 *                          {@code null}.
 	 *
 	 * @throws InvalidTrustChainException If a signature is invalid.
 	 * @throws JOSEException              On an internal JOSE exception.
 	 */
 	public void verifySignatures(final JWKSet trustAnchorJWKSet,
-	                             final List<JWSAlgorithm> permittedJWSAlgs)
+			final List<JWSAlgorithm> permittedJWSAlgs)
 			throws InvalidTrustChainException, JOSEException {
 
 		Objects.requireNonNull(trustAnchorJWKSet);
@@ -634,7 +619,7 @@ public final class TrustChain {
 	}
 
 	private static boolean hasJWKWithThumbprint(final JWKSet jwkSet, final Base64URL thumbprint)
-		throws JOSEException {
+			throws JOSEException {
 
 		if (jwkSet == null) {
 			return false;
@@ -694,8 +679,8 @@ public final class TrustChain {
 
 		TrustChain that = (TrustChain) obj;
 		return Objects.equals(subjectEC, that.subjectEC)
-			&& Objects.equals(sss, that.sss)
-			&& Objects.equals(trustAnchorEC, that.trustAnchorEC);
+				&& Objects.equals(sss, that.sss)
+				&& Objects.equals(trustAnchorEC, that.trustAnchorEC);
 	}
 
 	@Override
@@ -715,7 +700,7 @@ public final class TrustChain {
 	 * @throws InvalidTrustChainException If the trust chain is illegal.
 	 */
 	public static TrustChain parse(final List<SignedJWT> statementJWTs)
-                throws ParseException, InvalidTrustChainException {
+			throws ParseException, InvalidTrustChainException {
 
 		List<SignedJWT> jwts = ListUtils.removeNullItems(statementJWTs);
 
@@ -760,7 +745,7 @@ public final class TrustChain {
 	 * @throws InvalidTrustChainException If the trust chain is illegal.
 	 */
 	public static TrustChain parseSerialized(final List<String> statementJWTs)
-                throws ParseException, InvalidTrustChainException {
+			throws ParseException, InvalidTrustChainException {
 
 		List<SignedJWT> jwtList = new LinkedList<>();
 

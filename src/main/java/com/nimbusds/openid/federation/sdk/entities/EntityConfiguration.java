@@ -25,10 +25,10 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -127,22 +127,28 @@ public final class EntityConfiguration extends EntityStatement {
          * Verifies the signature of this entity configuration using the JWK set
          * contained in the entity configuration claims set.
          *
+         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
+         *                         {@code null}.
+         *
          * @return The SHA-256 thumbprint of the key used to successfully verify the
          *         signature.
          *
-         * @throws BadJOSEException If the signature is invalid, or the entity
-         *                          configuration claims set does not contain a JWK set.
+         * @throws BadJOSEException If the signature is invalid, the JWS algorithm is
+         *                          not permitted, or the entity configuration claims
+         *                          set does not contain a JWK set.
          * @throws JOSEException    If an internal JOSE exception occurred.
          */
-        public Base64URL verifySignature()
+        public Base64URL verifySignature(final List<JWSAlgorithm> permittedJWSAlgs)
                         throws BadJOSEException, JOSEException {
+
+                Objects.requireNonNull(permittedJWSAlgs);
 
                 JWKSet jwkSet = getClaimsSet().getJWKSet();
                 if (jwkSet == null) {
                         throw new BadJOSEException("Entity configuration claims set does not contain a JWK set");
                 }
 
-                return verifySignature(jwkSet, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+                return verifySignature(jwkSet, permittedJWSAlgs);
         }
 
         /**

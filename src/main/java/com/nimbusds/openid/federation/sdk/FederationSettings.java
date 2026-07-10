@@ -249,16 +249,6 @@ public final class FederationSettings {
 		 */
 		public FederationSettings build() {
 
-			if (MapUtils.isEmpty(trustAnchors) && MapUtils.isEmpty(trustAnchorEntityConfigurations)) {
-				throw new IllegalArgumentException(
-						"Either trust anchors or trust anchor entity configurations must be provided");
-			}
-
-			if (MapUtils.isNotEmpty(trustAnchors) && MapUtils.isNotEmpty(trustAnchorEntityConfigurations)) {
-				throw new IllegalArgumentException(
-						"Trust anchors and trust anchor entity configurations are mutually exclusive");
-			}
-
 			List<JWSAlgorithm> algs = CollectionUtils.isEmpty(permittedJWSAlgs)
 					? DEFAULT_PERMITTED_JWS_ALGS
 					: permittedJWSAlgs;
