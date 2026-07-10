@@ -27,12 +27,9 @@ import com.nimbusds.jose.proc.JWSVerifierFactory;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 import java.security.PublicKey;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -247,26 +244,6 @@ public final class JWTUtils {
 			throw new IllegalArgumentException("The JWT must be signed");
 		}
 		return jwt;
-	}
-
-
-	/**
-	 * Ensures the {@code iat} (issued-at) claim of the specified JWT
-	 * claims is before the current time.
-	 *
-	 * @param claimsSet    The JWT claims set. Must not be {@code null}.
-	 * @param maxClockSkew The maximum clock skew, in seconds.
-	 *
-	 * @throws BadJWTException If the {@code iat} claim check failed.
-	 */
-	public static void ensureIssueTimeIsBeforeCurrentTime(final JWTClaimsSet claimsSet,
-							      final int maxClockSkew)
-		throws BadJWTException {
-
-		Date now = new Date();
-		if (! DateUtils.isBefore(claimsSet.getIssueTime(), now, maxClockSkew)) {
-			throw new BadJWTException("JWT issue time must be before the current time");
-		}
 	}
 	
 	

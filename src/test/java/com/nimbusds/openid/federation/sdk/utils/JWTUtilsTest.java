@@ -32,15 +32,12 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import org.junit.Test;
 
 import java.text.ParseException;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Set;
 
 import static org.junit.Assert.*;
@@ -268,37 +265,5 @@ public class JWTUtilsTest {
 		assertEquals(JWSObject.State.VERIFIED, jwt.getState());
 
 		JWTUtils.requireSigned(jwt);
-	}
-
-
-        @Test
-        public void testEnsureIssueTimeIsBeforeCurrentTime() throws BadJWTException {
-
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.build();
-
-		try {
-			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
-			fail();
-		} catch (NullPointerException e) {
-			assertNotNull(e.getMessage());
-		}
-
-		Date now = DateUtils.nowWithSecondsPrecision();
-		claimsSet = new JWTClaimsSet.Builder().issueTime(now).build();
-
-		JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
-
-		Date oneSecondAhead = new Date(now.getTime() + 1000L);
-		claimsSet = new JWTClaimsSet.Builder().issueTime(oneSecondAhead).build();
-
-		try {
-			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("JWT issue time must be before the current time", e.getMessage());
-		}
-
-		JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 1);
 	}
 }
