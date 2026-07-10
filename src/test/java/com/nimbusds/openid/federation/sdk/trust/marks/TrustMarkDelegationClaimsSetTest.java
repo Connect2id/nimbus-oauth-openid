@@ -155,6 +155,42 @@ public class TrustMarkDelegationClaimsSetTest {
 
 
         @Test
+        public void testParse_invalidExp() throws Exception {
+
+                JWTClaimsSet jwtClaimsSet = new TrustMarkDelegationClaimsSet(
+                        ISS, SUB, TRUST_MARK_TYPE, IAT, EXP).toJWTClaimsSet();
+
+                JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(jwtClaimsSet);
+                builder.claim(TrustMarkDelegationClaimsSet.EXP_CLAIM_NAME, new JSONObject());
+
+                try {
+                        new TrustMarkDelegationClaimsSet(builder.build());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or invalid exp", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void testParse_invalidRef() throws Exception {
+
+                JWTClaimsSet jwtClaimsSet = new TrustMarkDelegationClaimsSet(
+                        ISS, SUB, TRUST_MARK_TYPE, IAT, EXP).toJWTClaimsSet();
+
+                JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(jwtClaimsSet);
+                builder.claim(TrustMarkDelegationClaimsSet.REF_CLAIM_NAME, 123);
+
+                try {
+                        new TrustMarkDelegationClaimsSet(builder.build());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid ref", e.getMessage());
+                }
+        }
+
+
+        @Test
         public void testGetType_returnNullOnParseException() {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
