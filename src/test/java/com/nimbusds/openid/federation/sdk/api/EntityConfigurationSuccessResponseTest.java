@@ -34,6 +34,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
@@ -96,7 +97,7 @@ public class EntityConfigurationSuccessResponseTest {
                 assertEquals(JWSAlgorithm.RS256, signedJWT.getHeader().getAlgorithm());
                 assertEquals(stmt.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
 
-                response.getStatement().verifySignature();
+                response.getStatement().verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                 assertEquals(stmt.toJWTClaimsSet().getClaims(),
                                 response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
 
@@ -109,7 +110,7 @@ public class EntityConfigurationSuccessResponseTest {
 
                 assertEquals(signedJWT.serialize(), response.getStatement().getSignedJWT().getParsedString());
 
-                response.getStatement().verifySignature();
+                response.getStatement().verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                 assertEquals(stmt.toJWTClaimsSet().getClaims(),
                                 response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
         }
@@ -148,7 +149,7 @@ public class EntityConfigurationSuccessResponseTest {
                 response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 
                 try {
-                        response.getStatement().verifySignature();
+                        response.getStatement().verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Invalid signature", e.getMessage());
@@ -218,7 +219,7 @@ public class EntityConfigurationSuccessResponseTest {
                 response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 
                 // Expiration ignored
-                response.getStatement().verifySignature();
+                response.getStatement().verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
         }
 
         @Test
@@ -244,7 +245,7 @@ public class EntityConfigurationSuccessResponseTest {
                 response = EntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
 
                 // Issue time in future ignored
-                response.getStatement().verifySignature();
+                response.getStatement().verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
         }
 
         @Test

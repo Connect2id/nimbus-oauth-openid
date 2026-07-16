@@ -18,6 +18,12 @@
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+
 /**
  * Action type.
  *
@@ -38,5 +44,13 @@ public enum ActionType {
         /**
          * Modify.
          */
-        MODIFY
+        MODIFY;
+
+
+        /**
+         * Immutable set of both {@link #CHECK} and {@link #MODIFY}.
+         */
+        public static final Set<ActionType> BOTH = Collections.unmodifiableSet(
+                new HashSet<>(Arrays.asList(CHECK, MODIFY))
+        );
 }

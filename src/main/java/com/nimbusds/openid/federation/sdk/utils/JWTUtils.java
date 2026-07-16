@@ -27,12 +27,9 @@ import com.nimbusds.jose.proc.JWSVerifierFactory;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 import java.security.PublicKey;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -131,19 +128,32 @@ public final class JWTUtils {
 	/**
          * Verifies the signature of the specified JWT.
          *
-         * @param jwt    The signed JWT. Must not be {@code null}.
-         * @param jwkSet The JWK set for the signature verification. Must not
-         *               be {@code null}.
+         * @param jwt              The signed JWT. Must not be {@code null}.
+         * @param jwkSet           The JWK set for the signature verification.
+         *                         Must not be {@code null}.
+         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
+         *                         {@code null}.
 	 *
          * @return The thumbprint of the JWK used to successfully verify the
          *         signature.
 	 *
-         * @throws BadJOSEException If the signature is invalid.
+         * @throws BadJOSEException If the signature is invalid or the JWS
+         *                          algorithm is not permitted.
          * @throws JOSEException    If an internal JOSE exception occurred.
          */
 	public static Base64URL verifySignature(final SignedJWT jwt,
-                                                final JWKSet jwkSet)
+                                                final JWKSet jwkSet,
+                                                final List<JWSAlgorithm> permittedJWSAlgs)
 		throws BadJOSEException, JOSEException {
+
+		Objects.requireNonNull(jwt);
+		Objects.requireNonNull(jwkSet);
+		Objects.requireNonNull(permittedJWSAlgs);
+
+		JWSAlgorithm headerAlg = jwt.getHeader().getAlgorithm();
+		if (!permittedJWSAlgs.contains(headerAlg)) {
+			throw new BadJOSEException("JWT rejected: JWS algorithm not permitted: " + headerAlg);
+		}
 
 		JWKMatcher jwkMatcher = JWKMatcher.forJWSHeader(jwt.getHeader());
 		if (jwkMatcher == null) {
@@ -234,26 +244,6 @@ public final class JWTUtils {
 			throw new IllegalArgumentException("The JWT must be signed");
 		}
 		return jwt;
-	}
-
-
-	/**
-	 * Ensures the {@code iat} (issued-at) claim of the specified JWT
-	 * claims is before the current time.
-	 *
-	 * @param claimsSet    The JWT claims set. Must not be {@code null}.
-	 * @param maxClockSkew The maximum clock skew, in seconds.
-	 *
-	 * @throws BadJWTException If the {@code iat} claim check failed.
-	 */
-	public static void ensureIssueTimeIsBeforeCurrentTime(final JWTClaimsSet claimsSet,
-							      final int maxClockSkew)
-		throws BadJWTException {
-
-		Date now = new Date();
-		if (! DateUtils.isBefore(claimsSet.getIssueTime(), now, maxClockSkew)) {
-			throw new BadJWTException("JWT issue time must be before the current time");
-		}
 	}
 	
 	

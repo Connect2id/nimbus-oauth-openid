@@ -30,9 +30,11 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import junit.framework.TestCase;
 
 import java.net.URI;
+import java.util.Collections;
 import java.util.Date;
 
 
@@ -90,7 +92,7 @@ public class TrustMarkDelegationTest extends TestCase {
                 assertEquals(claimsSet.toJWTClaimsSet(), delegation.getClaimsSet().toJWTClaimsSet());
                 assertEquals(jwt.serialize(), delegation.getSignedJWT().serialize());
 
-                delegation.verifySignature(JWK_SET);
+                delegation.verifySignature(JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
         }
 
 
@@ -117,7 +119,7 @@ public class TrustMarkDelegationTest extends TestCase {
                 assertEquals(claimsSet.toJWTClaimsSet(), delegation.getClaimsSet().toJWTClaimsSet());
                 assertEquals(jwt.serialize(), delegation.getSignedJWT().serialize());
 
-                delegation.verifySignature(JWK_SET);
+                delegation.verifySignature(JWK_SET, Collections.singletonList(JWSAlgorithm.PS256));
         }
 
 
@@ -163,7 +165,7 @@ public class TrustMarkDelegationTest extends TestCase {
                 delegation = TrustMarkDelegation.parse(jwt.serialize());
 
                 try {
-                        delegation.verifySignature(JWK_SET);
+                        delegation.verifySignature(JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());

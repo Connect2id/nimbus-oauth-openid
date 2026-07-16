@@ -41,10 +41,12 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import org.junit.Test;
 
 import java.net.URI;
+import java.util.Collections;
 import java.util.Date;
 
 import static org.junit.Assert.*;
@@ -140,7 +142,7 @@ public class ExplicitClientRegistrationStatementTest {
 		assertEquals(RP_SUBJECT.getValue(), statement.getClaimsSet().getSubjectEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), statement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
-		assertEquals(OP_RSA_JWK_THUMBPRINT, statement.verifySignature(OP_SIMPLE_JWK_SET));
+		assertEquals(OP_RSA_JWK_THUMBPRINT, statement.verifySignature(OP_SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
 	}
 
 
@@ -169,7 +171,7 @@ public class ExplicitClientRegistrationStatementTest {
 		assertEquals(RP_SUBJECT.getValue(), statement.getClaimsSet().getSubjectEntityID().getValue());
 		assertEquals(claimsSet.toJWTClaimsSet().getClaims(), statement.getClaimsSet().toJWTClaimsSet().getClaims());
 		
-		assertEquals(OP_RSA_JWK_THUMBPRINT, statement.verifySignature(OP_SIMPLE_JWK_SET));
+		assertEquals(OP_RSA_JWK_THUMBPRINT, statement.verifySignature(OP_SIMPLE_JWK_SET, Collections.singletonList(JWSAlgorithm.RS512)));
 	}
 
 
@@ -216,7 +218,7 @@ public class ExplicitClientRegistrationStatementTest {
 		
 		try {
 			ExplicitClientRegistrationStatement.parse(signedJWT.serialize())
-				.verifySignature(OP_SIMPLE_JWK_SET);
+				.verifySignature(OP_SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
@@ -244,7 +246,7 @@ public class ExplicitClientRegistrationStatementTest {
 		
 		try {
 			ExplicitClientRegistrationStatement.parse(signedJWT.serialize())
-				.verifySignature(OP_SIMPLE_JWK_SET);
+				.verifySignature(OP_SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
 		} catch (BadJOSEException e) {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());

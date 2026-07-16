@@ -20,9 +20,6 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional;
 import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.AdditionalOperators;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.GTEOperator;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.LTEOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
 import junit.framework.TestCase;
 

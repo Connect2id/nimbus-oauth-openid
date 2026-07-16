@@ -22,6 +22,8 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -35,6 +37,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
@@ -76,6 +79,9 @@ public class TrustMarkVerifier_verifyTest {
 	private static final RSAKey WRONG_EC_SIGNING_JWK;
 	private static final JWKSet WRONG_EC_JWK_SET;
 
+	private static final ECKey TM_ES256_JWK;
+	private static final JWKSet TM_ES256_JWK_SET;
+
 	private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
 	private static final EntityID LEAF_ID = new EntityID("https://leaf.example.com");
 	private static final EntityID EXTERNAL_ISSUER_ID = new EntityID("https://tm-issuer.example.com");
@@ -113,6 +119,12 @@ public class TrustMarkVerifier_verifyTest {
 					.keyID("w2")
 					.generate();
 			WRONG_EC_JWK_SET = new JWKSet(WRONG_EC_SIGNING_JWK.toPublicJWK());
+
+			TM_ES256_JWK = new ECKeyGenerator(com.nimbusds.jose.jwk.Curve.P_256)
+					.keyUse(KeyUse.SIGNATURE)
+					.keyID("es1")
+					.generate();
+			TM_ES256_JWK_SET = new JWKSet(TM_ES256_JWK.toPublicJWK());
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
@@ -374,6 +386,12 @@ public class TrustMarkVerifier_verifyTest {
 		return new TrustMarkVerifier(retriever);
 	}
 
+	private static TrustMarkVerifier verifier(final EntityConfigurationRetriever retriever,
+			final List<JWSAlgorithm> permittedJWSAlgs) {
+
+		return new TrustMarkVerifier(retriever, permittedJWSAlgs);
+	}
+
 	private static TrustMarkVerifier verifierWithCache(final EntityConfigurationRetriever retriever,
 			final Cache<EntityID, EntityConfiguration> cache) {
 
@@ -604,6 +622,51 @@ public class TrustMarkVerifier_verifyTest {
 
 		assertEquals(1, verified.size());
 		assertEquals(trustMark.getSignedJWT().serialize(), verified.get(0).getSignedJWT().serialize());
+		verifyRetrieverNeverFetched(retriever);
+	}
+
+	@Test
+	public void testVerify_disallowedJWSAlgorithm()
+			throws Exception {
+
+		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 10);
+		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 3600);
+
+		TrustMarkClaimsSet claims = new TrustMarkClaimsSet(
+				new Issuer(ANCHOR_ID.getValue()),
+				new Subject(LEAF_ID.getValue()),
+				TM_TYPE,
+				iat,
+				exp);
+
+		TrustMark trustMark = TrustMark.sign(claims, TM_ES256_JWK, JWSAlgorithm.ES256);
+
+		JWKSet anchorJwksWithEs256 = new JWKSet(
+				Arrays.asList(ANCHOR_JWK.toPublicJWK(), TM_ES256_JWK.toPublicJWK()));
+
+		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+				.signingJWK(ANCHOR_JWK)
+				.jwks(anchorJwksWithEs256)
+				.trustMarkIssuers(trustMarkIssuersClaim(ANCHOR_ID))
+				.build();
+
+		EntityConfiguration leafEC = mockEC(LEAF_ID)
+				.signingJWK(LEAF_JWK)
+				.jwks(LEAF_JWK_SET)
+				.trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
+				.build();
+
+		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+
+		try {
+			verifier(retriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS)
+					.verify(trustChain(leafEC, anchorEC), TM_TYPE);
+			fail();
+		} catch (ResolveException e) {
+			assertTrue(e.getMessage().contains("JWS algorithm not permitted"));
+		}
+
 		verifyRetrieverNeverFetched(retriever);
 	}
 

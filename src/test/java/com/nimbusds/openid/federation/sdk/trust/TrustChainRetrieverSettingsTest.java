@@ -21,18 +21,18 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-public class TrustChainResolveSettingsTest {
+public class TrustChainRetrieverSettingsTest {
 
 
         @Test
         public void testConstants() {
 
-                assertEquals(3, TrustChainResolveSettings.DEFAULT_MAX_PATH_LENGTH);
-                assertEquals(2, TrustChainResolveSettings.DEFAULT_MAX_AUTHORITY_HINTS);
+                assertEquals(3, TrustChainRetrieverSettings.DEFAULT_MAX_PATH_LENGTH);
+                assertEquals(2, TrustChainRetrieverSettings.DEFAULT_MAX_AUTHORITY_HINTS);
 
-                assertEquals(TrustChainResolveSettings.DEFAULT_MAX_PATH_LENGTH, TrustChainResolveSettings.DEFAULT.getMaxPathLength());
-                assertEquals(TrustChainResolveSettings.DEFAULT_MAX_AUTHORITY_HINTS, TrustChainResolveSettings.DEFAULT.getMaxAuthorityHints());
-                assertFalse(TrustChainResolveSettings.DEFAULT.isStopOnNoMatchingTrustAnchorHints());
+                assertEquals(TrustChainRetrieverSettings.DEFAULT_MAX_PATH_LENGTH, TrustChainRetrieverSettings.DEFAULT.getMaxPathLength());
+                assertEquals(TrustChainRetrieverSettings.DEFAULT_MAX_AUTHORITY_HINTS, TrustChainRetrieverSettings.DEFAULT.getMaxAuthorityHints());
+                assertFalse(TrustChainRetrieverSettings.DEFAULT.isStopOnNoMatchingTrustAnchorHints());
         }
 
 
@@ -42,7 +42,7 @@ public class TrustChainResolveSettingsTest {
                 int maxPathLength = 5;
                 int maxAuthorityHints = 3;
 
-                TrustChainResolveSettings limits = new TrustChainResolveSettings.Builder()
+                TrustChainRetrieverSettings limits = new TrustChainRetrieverSettings.Builder()
                         .maxPathLength(maxPathLength)
                         .maxAuthorityHints(maxAuthorityHints)
                         .build();
@@ -56,16 +56,16 @@ public class TrustChainResolveSettingsTest {
         public void testStopOnNoMatchingTrustAnchorHints() {
 
                 assertEquals(
-                        TrustChainResolveSettings.DEFAULT_STOP_ON_NO_MATCHING_TRUST_ANCHOR_HINTS,
-                        TrustChainResolveSettings.DEFAULT.isStopOnNoMatchingTrustAnchorHints()
+                        TrustChainRetrieverSettings.DEFAULT_STOP_ON_NO_MATCHING_TRUST_ANCHOR_HINTS,
+                        TrustChainRetrieverSettings.DEFAULT.isStopOnNoMatchingTrustAnchorHints()
                 );
 
-                TrustChainResolveSettings enabled = new TrustChainResolveSettings.Builder()
+                TrustChainRetrieverSettings enabled = new TrustChainRetrieverSettings.Builder()
                         .stopOnNoMatchingTrustAnchorHints(true)
                         .build();
                 assertTrue(enabled.isStopOnNoMatchingTrustAnchorHints());
 
-                TrustChainResolveSettings disabled = new TrustChainResolveSettings.Builder()
+                TrustChainRetrieverSettings disabled = new TrustChainRetrieverSettings.Builder()
                         .stopOnNoMatchingTrustAnchorHints(false)
                         .build();
                 assertFalse(disabled.isStopOnNoMatchingTrustAnchorHints());
@@ -75,13 +75,13 @@ public class TrustChainResolveSettingsTest {
         @Test
         public void testBuilder_fromExistingSettings() {
 
-                TrustChainResolveSettings custom = new TrustChainResolveSettings.Builder()
+                TrustChainRetrieverSettings custom = new TrustChainRetrieverSettings.Builder()
                         .maxPathLength(5)
                         .maxAuthorityHints(3)
                         .stopOnNoMatchingTrustAnchorHints(true)
                         .build();
 
-                TrustChainResolveSettings copy = new TrustChainResolveSettings.Builder(custom).build();
+                TrustChainRetrieverSettings copy = new TrustChainRetrieverSettings.Builder(custom).build();
 
                 assertEquals(custom.getMaxPathLength(), copy.getMaxPathLength());
                 assertEquals(custom.getMaxAuthorityHints(), copy.getMaxAuthorityHints());
@@ -93,7 +93,7 @@ public class TrustChainResolveSettingsTest {
         public void testIllegalMaxPathLength() {
 
                 try {
-                        new TrustChainResolveSettings.Builder()
+                        new TrustChainRetrieverSettings.Builder()
                                 .maxPathLength(-1)
                                 .build();
                         fail();
@@ -107,7 +107,7 @@ public class TrustChainResolveSettingsTest {
         public void testIllegalMaxAuthorityHints() {
 
                 try {
-                        new TrustChainResolveSettings.Builder()
+                        new TrustChainRetrieverSettings.Builder()
                                 .maxAuthorityHints(0)
                                 .build();
                         fail();

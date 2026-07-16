@@ -25,6 +25,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
@@ -271,8 +272,7 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 			final TrustChainRetriever chainRetriever) {
 
 		return new TrustChainResolver(
-				anchors,
-				TrustChainResolveSettings.DEFAULT,
+				new FederationSettings.Builder(anchors).build(),
 				chainRetriever);
 	}
 
@@ -280,8 +280,7 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 			final TrustChainRetriever chainRetriever) {
 
 		return new TrustChainResolver(
-				anchorECs,
-				TrustChainResolveSettings.DEFAULT,
+				new FederationSettings.Builder(anchorECs).build(),
 				chainRetriever);
 	}
 
@@ -314,7 +313,7 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 		// Then
 		verify(chainRetriever).initWithTrustAnchorEntityConfigurations(
 				eq(new HashSet<>(anchorECs)),
-				eq(TrustChainResolveSettings.DEFAULT));
+				eq(TrustChainRetrieverSettings.DEFAULT));
 		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
 		assertEquals(1, resolvedChains.size());
@@ -349,7 +348,7 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 		// Then
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(expectedAnchorIDs),
-				eq(TrustChainResolveSettings.DEFAULT));
+				eq(TrustChainRetrieverSettings.DEFAULT));
 		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
 		assertEquals(1, resolvedChains.size());
