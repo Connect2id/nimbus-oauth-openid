@@ -20,6 +20,7 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 
 public class ActionTypeTest {
@@ -30,5 +31,14 @@ public class ActionTypeTest {
                 assertEquals("CHECK", ActionType.CHECK.name());
                 assertEquals("MODIFY", ActionType.MODIFY.name());
                 assertEquals(2, ActionType.values().length);
+        }
+
+
+        @Test
+        public void testBothConstant() {
+
+                assertTrue(ActionType.BOTH.contains(ActionType.CHECK));
+                assertTrue(ActionType.BOTH.contains(ActionType.MODIFY));
+                assertEquals(2, ActionType.BOTH.size());
         }
 }
