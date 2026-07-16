@@ -30,9 +30,11 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import junit.framework.TestCase;
 
 import java.net.URI;
+import java.util.Collections;
 import java.util.Date;
 
 
@@ -96,7 +98,7 @@ public class TrustMarkTest extends TestCase {
                 assertEquals(claimsSet.toJWTClaimsSet(), trustMark.getClaimsSet().toJWTClaimsSet());
                 assertEquals(jwt.serialize(), trustMark.getSignedJWT().serialize());
 
-                trustMark.verifySignature(JWK_SET);
+                trustMark.verifySignature(JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
                 TrustMarkEntry entry = trustMark.toEntry();
                 assertEquals(TRUST_MARK_TYPE, entry.getType());
@@ -129,7 +131,7 @@ public class TrustMarkTest extends TestCase {
                 assertEquals(claimsSet.toJWTClaimsSet(), trustMark.getClaimsSet().toJWTClaimsSet());
                 assertEquals(jwt.serialize(), trustMark.getSignedJWT().serialize());
 
-                trustMark.verifySignature(JWK_SET);
+                trustMark.verifySignature(JWK_SET, Collections.singletonList(JWSAlgorithm.PS256));
 
                 TrustMarkEntry entry = trustMark.toEntry();
                 assertEquals(TRUST_MARK_TYPE, entry.getType());
@@ -197,7 +199,7 @@ public class TrustMarkTest extends TestCase {
                 trustMark = TrustMark.parse(jwt.serialize());
 
                 try {
-                        trustMark.verifySignature(JWK_SET);
+                        trustMark.verifySignature(JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());

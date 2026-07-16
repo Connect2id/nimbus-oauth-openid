@@ -25,6 +25,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
@@ -310,8 +311,8 @@ public class TrustChainResolver_withIntermediateTest {
 	private static TrustChainResolver createTestResolver(final TrustChainRetriever chainRetriever) {
 
 		return new TrustChainResolver(
-				Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
-				TrustChainResolveSettings.DEFAULT,
+				new FederationSettings.Builder(
+						Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET)).build(),
 				chainRetriever);
 	}
 
@@ -334,7 +335,7 @@ public class TrustChainResolver_withIntermediateTest {
 		// Then
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(Collections.singleton(ANCHOR_ID)),
-				eq(TrustChainResolveSettings.DEFAULT));
+				eq(TrustChainRetrieverSettings.DEFAULT));
 		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
 		assertEquals(1, resolvedChains.size());
@@ -365,7 +366,7 @@ public class TrustChainResolver_withIntermediateTest {
 		// Then
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(Collections.singleton(ANCHOR_ID)),
-				eq(TrustChainResolveSettings.DEFAULT));
+				eq(TrustChainRetrieverSettings.DEFAULT));
 		verify(chainRetriever).retrieve(eq(leafEC), notNull());
 
 		assertEquals(1, resolvedChains.size());

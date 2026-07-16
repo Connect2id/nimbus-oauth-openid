@@ -22,6 +22,7 @@ import com.nimbusds.openid.federation.sdk.entities.CachingEntityConfigurationRet
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import org.junit.Test;
 
 import java.util.Date;
@@ -79,6 +80,26 @@ public class TrustMarkVerifier_constructorTest {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
 		new TrustMarkVerifier(new CachingEntityConfigurationRetriever(retriever, new TestCache()));
+	}
+
+	@Test
+	public void testConstructor_withVerifySettings() {
+
+		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+		new TrustMarkVerifier(retriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+	}
+
+	@Test
+	public void testNullVerifySettings_rejected() {
+
+		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+
+		try {
+			new TrustMarkVerifier(retriever, null);
+			fail();
+		} catch (NullPointerException e) {
+			// Objects.requireNonNull — no application message to assert
+		}
 	}
 
 	@Test

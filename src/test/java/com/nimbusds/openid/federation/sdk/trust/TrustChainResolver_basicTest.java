@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
@@ -25,6 +26,7 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import org.junit.Test;
 
@@ -333,9 +335,34 @@ public class TrustChainResolver_basicTest {
 	private static TrustChainResolver createTestResolver(final TrustChainRetriever chainRetriever) {
 
 		return new TrustChainResolver(
-				Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET),
-				TrustChainResolveSettings.DEFAULT,
+				new FederationSettings.Builder(
+						Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET)).build(),
 				chainRetriever);
+	}
+
+	@Test
+	public void testResolve_disallowedJWSAlgorithm()
+			throws Exception {
+
+		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
+		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+				.create();
+
+		TrustChainResolver resolverUnderTest = new TrustChainResolver(
+				new FederationSettings.Builder(
+						Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET))
+						.permittedJWSAlgs(Collections.singletonList(JWSAlgorithm.ES256))
+						.build(),
+				chainRetriever);
+
+		try {
+			resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+			fail();
+		} catch (ResolveException e) {
+			assertTrue(e.getMessage().contains("JWS algorithm not permitted"));
+			assertEquals(1, e.getCauses().size());
+		}
 	}
 
 	@Test
@@ -357,7 +384,7 @@ public class TrustChainResolver_basicTest {
 		// Then
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(Collections.singleton(ANCHOR_ID)),
-				eq(TrustChainResolveSettings.DEFAULT));
+				eq(TrustChainRetrieverSettings.DEFAULT));
 		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
 		assertEquals(1, resolvedChains.size());
@@ -387,7 +414,7 @@ public class TrustChainResolver_basicTest {
 		// Then
 		verify(chainRetriever).initWithTrustAnchorEntityIDs(
 				eq(Collections.singleton(ANCHOR_ID)),
-				eq(TrustChainResolveSettings.DEFAULT));
+				eq(TrustChainRetrieverSettings.DEFAULT));
 		verify(chainRetriever).retrieve(eq(leafEC), notNull());
 
 		assertEquals(1, resolvedChains.size());
@@ -631,8 +658,8 @@ public class TrustChainResolver_basicTest {
 				.create();
 
 		TrustChainResolver resolverUnderTest = new TrustChainResolver(
-				Collections.singletonMap(ANCHOR_ID, WRONG_ANCHOR_JWK_SET),
-				TrustChainResolveSettings.DEFAULT,
+				new FederationSettings.Builder(
+						Collections.singletonMap(ANCHOR_ID, WRONG_ANCHOR_JWK_SET)).build(),
 				chainRetriever);
 
 		// When / Then

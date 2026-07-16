@@ -67,11 +67,11 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 		/**
 		 * The trust chain resolve settings.
 		 */
-		final TrustChainResolveSettings settings;
+		final TrustChainRetrieverSettings settings;
 
 		Config(final Set<EntityID> trustAnchorIDs,
 		       final Map<EntityID, EntityConfiguration> trustAnchorECs,
-		       final TrustChainResolveSettings settings) {
+		       final TrustChainRetrieverSettings settings) {
 
 			// Defensive copy, immutable
 			this.trustAnchorIDs = Collections.unmodifiableSet(new HashSet<>(trustAnchorIDs));
@@ -109,7 +109,7 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 	@Override
 	public void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors,
-			final TrustChainResolveSettings settings) {
+			final TrustChainRetrieverSettings settings) {
 
 		if (CollectionUtils.isEmpty(trustAnchors)) {
 			throw new IllegalArgumentException("The trust anchors must not be empty");
@@ -120,7 +120,7 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 	@Override
 	public void initWithTrustAnchorEntityConfigurations(final Set<EntityConfiguration> trustAnchorECs,
-			final TrustChainResolveSettings settings) {
+			final TrustChainRetrieverSettings settings) {
 
 		if (CollectionUtils.isEmpty(trustAnchorECs)) {
 			throw new IllegalArgumentException("The trust anchor entity configurations must not be empty");
@@ -279,7 +279,7 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 	/**
 	 * Returns {@code true} if early stopping on a {@code trust_anchor_hints}
 	 * mismatch is enabled (see
-	 * {@link TrustChainResolveSettings#isStopOnNoMatchingTrustAnchorHints}) and the
+	 * {@link TrustChainRetrieverSettings#isStopOnNoMatchingTrustAnchorHints}) and the
 	 * given entity declares {@code trust_anchor_hints} (OpenID Federation 1.0,
 	 * section 3.1.2) none of which is a configured trust anchor. In that case a
 	 * trust chain continuing through the entity cannot reach a configured trust

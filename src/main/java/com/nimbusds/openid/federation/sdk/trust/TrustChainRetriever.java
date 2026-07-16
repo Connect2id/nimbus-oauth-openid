@@ -61,14 +61,14 @@ public interface TrustChainRetriever {
 	 *
 	 * @param trustAnchorECs The trust anchor entity configurations. Must
 	 *                       contain at least one entity configuration.
-	 * @param settings       The trust chain resolve settings. Must not be
+	 * @param settings       The trust chain retriever settings. Must not be
 	 *                       {@code null}.
 	 *
 	 * @throws IllegalStateException If this retriever has already been
 	 *                               initialised.
 	 */
 	void initWithTrustAnchorEntityConfigurations(final Set<EntityConfiguration> trustAnchorECs,
-	                                             final TrustChainResolveSettings settings);
+	                                             final TrustChainRetrieverSettings settings);
 
 
 	/**
@@ -77,14 +77,14 @@ public interface TrustChainRetriever {
 	 *
 	 * @param trustAnchors The trust anchors. Must contain at least one
 	 *                     trust anchor.
-	 * @param settings     The trust chain resolve settings. Must not be
+	 * @param settings     The trust chain retriever settings. Must not be
 	 *                     {@code null}.
 	 *
 	 * @throws IllegalStateException If this retriever has already been
 	 *                               initialised.
 	 */
 	void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors,
-	                                  final TrustChainResolveSettings settings);
+	                                  final TrustChainRetrieverSettings settings);
 	
 	
 	/**

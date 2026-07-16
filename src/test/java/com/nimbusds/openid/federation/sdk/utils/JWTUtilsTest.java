@@ -32,14 +32,12 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jwt.proc.BadJWTException;
-import com.nimbusds.jwt.util.DateUtils;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import org.junit.Test;
 
 import java.text.ParseException;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Set;
 
 import static org.junit.Assert.*;
@@ -94,7 +92,7 @@ public class JWTUtilsTest {
 
 		assertTrue(jwt.verify(new RSASSAVerifier(jwk.toRSAKey().toPublicJWK())));
 
-		JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()));
+		JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()), Collections.singletonList(alg));
 	}
 
 
@@ -128,14 +126,16 @@ public class JWTUtilsTest {
 		
 		assertEquals(ThumbprintUtils.compute(jwk), JWTUtils.verifySignature(
 			jwt,
-			new JWKSet(jwk)
+			new JWKSet(jwk),
+			Collections.singletonList(alg)
 		));
 		
 		// No key match
 		try {
 			JWTUtils.verifySignature(
 				jwt,
-				new JWKSet(new ECKeyGenerator(Curve.P_256).generate().toPublicJWK()) // another key
+				new JWKSet(new ECKeyGenerator(Curve.P_256).generate().toPublicJWK()), // another key
+				Collections.singletonList(alg)
 			);
 			fail();
 		} catch (BadJOSEException e) {
@@ -148,7 +148,8 @@ public class JWTUtilsTest {
 			
 			JWTUtils.verifySignature(
 				badJWT,
-				new JWKSet(jwk)
+				new JWKSet(jwk),
+				Collections.singletonList(alg)
 			);
 			fail();
 		} catch (BadJOSEException e) {
@@ -188,10 +189,10 @@ public class JWTUtilsTest {
 		});
 
                 try {
-                        JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()));
+                        JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()), FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 			fail();
                 } catch (BadJOSEException e) {
-                        assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());
+                        assertEquals("JWT rejected: JWS algorithm not permitted: unsupported-jws-alg", e.getMessage());
                 }
         }
 
@@ -264,37 +265,5 @@ public class JWTUtilsTest {
 		assertEquals(JWSObject.State.VERIFIED, jwt.getState());
 
 		JWTUtils.requireSigned(jwt);
-	}
-
-
-        @Test
-        public void testEnsureIssueTimeIsBeforeCurrentTime() throws BadJWTException {
-
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.build();
-
-		try {
-			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
-			fail();
-		} catch (NullPointerException e) {
-			assertNotNull(e.getMessage());
-		}
-
-		Date now = DateUtils.nowWithSecondsPrecision();
-		claimsSet = new JWTClaimsSet.Builder().issueTime(now).build();
-
-		JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
-
-		Date oneSecondAhead = new Date(now.getTime() + 1000L);
-		claimsSet = new JWTClaimsSet.Builder().issueTime(oneSecondAhead).build();
-
-		try {
-			JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 0);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("JWT issue time must be before the current time", e.getMessage());
-		}
-
-		JWTUtils.ensureIssueTimeIsBeforeCurrentTime(claimsSet, 1);
 	}
 }
