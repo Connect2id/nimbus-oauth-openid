@@ -80,7 +80,7 @@ public class ExceptOperator extends AbstractSetBasedOperator {
 
         @Override
         public Set<ActionType> getActionTypes() {
-                return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(ActionType.CHECK, ActionType.MODIFY)));
+                return ActionType.BOTH;
         }
 
 
