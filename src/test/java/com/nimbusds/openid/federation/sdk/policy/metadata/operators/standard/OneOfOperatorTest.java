@@ -244,7 +244,7 @@ public class OneOfOperatorTest extends TestCase {
 			o1.mergeSubordinate(o2);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Subordinate one_of operator merge resulted in empty intersection", e.getMessage());
+			assertEquals("Subordinate one_of operator merge produces empty intersection", e.getMessage());
 		}
 	}
 }

@@ -125,7 +125,7 @@ public class AdditionalOperators extends StandardOperators {
                         try {
                                 defaultValue = JSONUtils.toNumber(defaultOp.getConfiguredValue());
                         } catch (ParseException e) {
-                                throw new PolicyViolationException("Unsupported default value");
+                                throw new PolicyViolationException("Unsupported default value", e);
                         }
                         GTEOperator gte = Utils.getOperatorByType(o1, o2, GTEOperator.class);
                         // The value of "default" must be greater than or equal than to value of "gte"
@@ -159,7 +159,7 @@ public class AdditionalOperators extends StandardOperators {
                         try {
                                 defaultValue = JSONUtils.toNumber(defaultOp.getConfiguredValue());
                         } catch (ParseException e) {
-                                throw new PolicyViolationException("Unsupported default value");
+                                throw new PolicyViolationException("Unsupported default value", e);
                         }
                         LTEOperator gte = Utils.getOperatorByType(o1, o2, LTEOperator.class);
                         // The value of "default" must be less than or equal than to value of "lte"
@@ -224,7 +224,7 @@ public class AdditionalOperators extends StandardOperators {
                                 try {
                                          oneOfNumber = JSONUtils.toNumber(item);
                                 } catch (ParseException e) {
-                                        throw new PolicyViolationException("The one_of values must be numbers");
+                                        throw new PolicyViolationException("The one_of values must be numbers", e);
                                 }
                                 if (AbstractNumberComparisonOperator.isGreaterThanOrEqual(oneOfNumber, gte.getConfiguredNumber())) {
                                         continue;
@@ -260,7 +260,7 @@ public class AdditionalOperators extends StandardOperators {
                                 try {
                                          oneOfNumber = JSONUtils.toNumber(item);
                                 } catch (ParseException e) {
-                                        throw new PolicyViolationException("The one_of values must be numbers");
+                                        throw new PolicyViolationException("The one_of values must be numbers", e);
                                 }
                                 if (AbstractNumberComparisonOperator.isLessThanOrEqual(oneOfNumber, lte.getConfiguredNumber())) {
                                         continue;

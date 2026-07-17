@@ -93,7 +93,7 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         federationPolicy.mergeSubordinate(orgPolicy);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
+                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge produces empty intersection", e.getMessage());
                 }
         }
 
@@ -141,7 +141,7 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         federationPolicy.mergeSubordinate(orgPolicy);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
+                        assertEquals("Illegal subordinate grant_types policy: Subordinate subset_of operator merge produces empty intersection", e.getMessage());
                 }
         }
 }

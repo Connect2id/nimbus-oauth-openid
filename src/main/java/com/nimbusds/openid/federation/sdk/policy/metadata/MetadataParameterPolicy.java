@@ -368,7 +368,7 @@ public final class MetadataParameterPolicy implements Map.Entry<String, List<Ope
 			try {
 				updatedValue = operator.apply(updatedValue);
 			} catch (PolicyViolationException e) {
-				throw new PolicyViolationException("Invalid " + getMetadataParameterName() + ": " + e.getMessage());
+				throw new PolicyViolationException("Invalid " + getMetadataParameterName() + ": " + e.getMessage(), e);
 			}
 		}
 

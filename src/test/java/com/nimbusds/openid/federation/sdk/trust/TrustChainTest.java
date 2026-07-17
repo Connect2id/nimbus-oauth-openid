@@ -1028,7 +1028,7 @@ public class TrustChainTest {
 		}
 	}
 					
-					st
+	@Test
 	public void testConstructor_withIntermediate_violatedMaxPathLength() {
 
 		EntityConfiguration leafEC = mockLeafEC();

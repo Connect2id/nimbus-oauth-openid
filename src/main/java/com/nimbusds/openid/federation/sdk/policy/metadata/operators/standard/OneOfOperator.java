@@ -98,7 +98,7 @@ public class OneOfOperator extends AbstractSetBasedOperator {
 		intersection.retainAll(otherTyped.getConfiguredJSONArray());
 
 		if (intersection.isEmpty()) {
-			throw new PolicyViolationException("Subordinate one_of operator merge resulted in empty intersection");
+			throw new PolicyViolationException("Subordinate one_of operator merge produces empty intersection");
 		}
 
 		return OneOfOperator.create(new LinkedList<>(intersection));

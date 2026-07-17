@@ -117,7 +117,7 @@ public class SupersetOfOperator extends AbstractSetBasedOperator implements JSON
 		try {
 			list = JSONUtils.toList(value);
 		} catch (ParseException e) {
-			throw new PolicyViolationException("Unsupported type");
+			throw new PolicyViolationException("Unsupported type", e);
 		}
 
 		List<Object> missingItems = new LinkedList<>();

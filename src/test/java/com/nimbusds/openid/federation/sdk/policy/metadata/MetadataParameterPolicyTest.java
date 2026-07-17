@@ -272,7 +272,7 @@ public class MetadataParameterPolicyTest {
 			new MetadataParameterPolicy("id_token_signed_response_alg", Arrays.asList((Operator) defaultOp, OneOfOperator.create(Arrays.asList("PS256", "PS384", "PS512"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal default / one_of operator combination: The value of default MUST be among the one_of values", e.getMessage());
+			assertEquals("Illegal default / one_of operator combination: The value of default must be among the one_of values", e.getMessage());
 		}
 
 		try {
@@ -321,21 +321,21 @@ public class MetadataParameterPolicyTest {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, OneOfOperator.create(Arrays.asList("RS256", "ES256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal default / one_of operator combination: The value of default MUST be among the one_of values", e.getMessage());
+			assertEquals("Illegal default / one_of operator combination: The value of default must be among the one_of values", e.getMessage());
 		}
 
 		try {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, SubsetOfOperator.create(Collections.singletonList("RS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal default / subset_of operator combination: The values of default MUST be subset of the values of subset_of", e.getMessage());
+			assertEquals("Illegal default / subset_of operator combination: The values of default must be subset of the values of subset_of", e.getMessage());
 		}
 
 		try {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) defaultOp, SupersetOfOperator.create(Collections.singletonList("PS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal default / superset_of operator combination: The values of default MUST be a superset of the values of superset_of", e.getMessage());
+			assertEquals("Illegal default / superset_of operator combination: The values of default must be a superset of the values of superset_of", e.getMessage());
 		}
 	}
 
@@ -379,7 +379,7 @@ public class MetadataParameterPolicyTest {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, DefaultOperator.create(Arrays.asList("RS256", "PS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal subset_of / default operator combination: The values of default MUST be subset of the values of subset_of", e.getMessage());
+			assertEquals("Illegal subset_of / default operator combination: The values of default must be subset of the values of subset_of", e.getMessage());
 		}
 
 		try {
@@ -393,14 +393,14 @@ public class MetadataParameterPolicyTest {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, SupersetOfOperator.create(Collections.singletonList("PS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal subset_of / superset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+			assertEquals("Illegal subset_of / superset_of operator combination: The values of subset_of must be a superset of the values of superset_of", e.getMessage());
 		}
 
 		try {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) subsetOf, SupersetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal subset_of / superset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+			assertEquals("Illegal subset_of / superset_of operator combination: The values of subset_of must be a superset of the values of superset_of", e.getMessage());
 		}
 	}
 
@@ -449,14 +449,14 @@ public class MetadataParameterPolicyTest {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Arrays.asList("RS256", "PS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal superset_of / default operator combination: The values of default MUST be a superset of the values of superset_of", e.getMessage());
+			assertEquals("Illegal superset_of / default operator combination: The values of default must be a superset of the values of superset_of", e.getMessage());
 		}
 
 		try {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, DefaultOperator.create(Collections.singletonList("RS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal superset_of / default operator combination: The values of default MUST be a superset of the values of superset_of", e.getMessage());
+			assertEquals("Illegal superset_of / default operator combination: The values of default must be a superset of the values of superset_of", e.getMessage());
 		}
 
 		try {
@@ -470,14 +470,14 @@ public class MetadataParameterPolicyTest {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Arrays.asList("RS256", "PS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal superset_of / subset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+			assertEquals("Illegal superset_of / subset_of operator combination: The values of subset_of must be a superset of the values of superset_of", e.getMessage());
 		}
 
 		try {
 			new MetadataParameterPolicy("id_token_signing_alg_values_supported", Arrays.asList((Operator) supersetOf, SubsetOfOperator.create(Collections.singletonList("RS256"))));
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal superset_of / subset_of operator combination: The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+			assertEquals("Illegal superset_of / subset_of operator combination: The values of subset_of must be a superset of the values of superset_of", e.getMessage());
 		}
 	}
 

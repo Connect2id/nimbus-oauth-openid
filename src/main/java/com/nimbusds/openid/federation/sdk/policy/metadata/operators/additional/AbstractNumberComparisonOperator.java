@@ -67,7 +67,7 @@ abstract class AbstractNumberComparisonOperator implements Operator, NumberConfi
         @Override
         public Map.Entry<String, Object> toJSONObjectEntry() {
                 Utils.ensureOperatorIsConfigured(config);
-                return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredNumber());
+                return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredNumber());
         }
 
 

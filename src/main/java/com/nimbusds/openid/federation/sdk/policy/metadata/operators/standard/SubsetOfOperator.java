@@ -100,7 +100,7 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		intersection.retainAll(otherTyped.getConfiguredJSONArray());
 
 		if (intersection.isEmpty()) {
-			throw new PolicyViolationException("Subordinate subset_of operator merge resulted in empty intersection");
+			throw new PolicyViolationException("Subordinate subset_of operator merge produces empty intersection");
 		}
 		
 		return SubsetOfOperator.create(new LinkedList<>(intersection));
@@ -121,7 +121,7 @@ public class SubsetOfOperator extends AbstractSetBasedOperator {
 		try {
 			list = JSONUtils.toList(value);
 		} catch (ParseException e) {
-			throw new PolicyViolationException("Unsupported type");
+			throw new PolicyViolationException("Unsupported type", e);
 		}
 
 		Set<Object> intersection = new LinkedHashSet<>(list);

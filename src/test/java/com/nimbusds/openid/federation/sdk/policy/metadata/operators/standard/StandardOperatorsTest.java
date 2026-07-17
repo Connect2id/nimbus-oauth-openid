@@ -202,13 +202,13 @@ public class StandardOperatorsTest extends TestCase {
                         StandardOperators.Combination_Default_OneOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, oneOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The value of default MUST be among the one_of values", e.getMessage());
+                        assertEquals("The value of default must be among the one_of values", e.getMessage());
                 }
                 try {
                         StandardOperators.Combination_Default_OneOf.INSTANCE.ensureCombinationIsAllowed(oneOf, defaultOp);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The value of default MUST be among the one_of values", e.getMessage());
+                        assertEquals("The value of default must be among the one_of values", e.getMessage());
                 }
 
                 // unsupported
@@ -246,13 +246,13 @@ public class StandardOperatorsTest extends TestCase {
                         StandardOperators.Combination_Default_SubsetOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, subsetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be subset of the values of subset_of", e.getMessage());
+                        assertEquals("The values of default must be subset of the values of subset_of", e.getMessage());
                 }
                 try {
                         StandardOperators.Combination_Default_SubsetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, defaultOp);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be subset of the values of subset_of", e.getMessage());
+                        assertEquals("The values of default must be subset of the values of subset_of", e.getMessage());
                 }
 
                 // unsupported
@@ -290,13 +290,13 @@ public class StandardOperatorsTest extends TestCase {
                         StandardOperators.Combination_Default_SupersetOf.INSTANCE.ensureCombinationIsAllowed(defaultOp, supersetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of default must be a superset of the values of superset_of", e.getMessage());
                 }
                 try {
                         StandardOperators.Combination_Default_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, defaultOp);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of default MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of default must be a superset of the values of superset_of", e.getMessage());
                 }
 
                 // unsupported
@@ -342,13 +342,13 @@ public class StandardOperatorsTest extends TestCase {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, supersetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
                 try {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, subsetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
 
                 supersetOf = SupersetOfOperator.create(Arrays.asList("RS256", "ES256", "PS256"));
@@ -356,13 +356,13 @@ public class StandardOperatorsTest extends TestCase {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(subsetOf, supersetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
                 try {
                         StandardOperators.Combination_SubsetOf_SupersetOf.INSTANCE.ensureCombinationIsAllowed(supersetOf, subsetOf);
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of subset_of MUST be a superset of the values of superset_of", e.getMessage());
+                        assertEquals("The values of subset_of must be a superset of the values of superset_of", e.getMessage());
                 }
 
                 // unsupported

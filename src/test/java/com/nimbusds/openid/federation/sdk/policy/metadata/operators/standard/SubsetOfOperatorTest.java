@@ -300,7 +300,7 @@ public class SubsetOfOperatorTest extends TestCase {
 			o1.mergeSubordinate(o2);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Subordinate subset_of operator merge resulted in empty intersection", e.getMessage());
+			assertEquals("Subordinate subset_of operator merge produces empty intersection", e.getMessage());
 		}
 	}
 }

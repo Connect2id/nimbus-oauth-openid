@@ -101,7 +101,7 @@ public class GTEOperator extends AbstractNumberComparisonOperator {
                 try {
                         paramValue = JSONUtils.toNumber(value);
                 } catch (ParseException e) {
-                        throw new PolicyViolationException("Unsupported type");
+                        throw new PolicyViolationException("Unsupported type", e);
                 }
 
                 if (isGreaterThanOrEqual(paramValue, getConfiguredNumber())) {

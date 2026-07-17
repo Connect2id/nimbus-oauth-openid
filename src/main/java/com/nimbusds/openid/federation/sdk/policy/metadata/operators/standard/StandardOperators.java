@@ -200,7 +200,7 @@ public class StandardOperators implements OperatorSchema {
 			if (oneOf.getConfiguredJSONArray().contains(defaultOp.getConfiguredValue())) {
 				return;
 			}
-			throw new PolicyViolationException("The value of default MUST be among the one_of values");
+			throw new PolicyViolationException("The value of default must be among the one_of values");
 		}
 	}
 
@@ -229,7 +229,7 @@ public class StandardOperators implements OperatorSchema {
 			if (Utils.isSubset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), subsetOf.getConfiguredJSONArray())) {
 				return;
 			}
-			throw new PolicyViolationException("The values of default MUST be subset of the values of subset_of");
+			throw new PolicyViolationException("The values of default must be subset of the values of subset_of");
 		}
 	}
 
@@ -258,7 +258,7 @@ public class StandardOperators implements OperatorSchema {
 			if (Utils.isSuperset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), supersetOf.getConfiguredJSONArray())) {
 				return;
 			}
-			throw new PolicyViolationException("The values of default MUST be a superset of the values of superset_of");
+			throw new PolicyViolationException("The values of default must be a superset of the values of superset_of");
 		}
 	}
 
@@ -287,7 +287,7 @@ public class StandardOperators implements OperatorSchema {
 			if (Utils.isSuperset(subsetOf.getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
 				return;
 			}
-			throw new PolicyViolationException("The values of subset_of MUST be a superset of the values of superset_of");
+			throw new PolicyViolationException("The values of subset_of must be a superset of the values of superset_of");
 		}
 	}
 

@@ -401,7 +401,7 @@ public class MetadataPolicyTest extends TestCase {
 			federationPolicy.mergeSubordinate(orgPolicy);
 			fail();
 		} catch (PolicyViolationException e) {
-			assertEquals("Illegal subordinate id_token_signed_response_alg policy: Subordinate one_of operator merge resulted in empty intersection", e.getMessage());
+			assertEquals("Illegal subordinate id_token_signed_response_alg policy: Subordinate one_of operator merge produces empty intersection", e.getMessage());
 		}
 	}
 	

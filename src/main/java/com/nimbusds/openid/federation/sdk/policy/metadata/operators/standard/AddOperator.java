@@ -153,7 +153,7 @@ public class AddOperator implements Operator, JSONArrayConfigurable {
 		try {
 			list = JSONUtils.toList(value);
 		} catch (ParseException e) {
-			throw new PolicyViolationException("Unsupported type");
+			throw new PolicyViolationException("Unsupported type", e);
 		}
 
 		List<Object> result = new LinkedList<>(list);
