@@ -30,7 +30,7 @@ import java.util.*;
 /**
  * Abstract set-based policy operation.
  */
-abstract class AbstractSetBasedOperator implements Operator, JSONArrayConfigurable {
+public abstract class AbstractSetBasedOperator implements Operator, JSONArrayConfigurable {
 	
 	
 	/**
