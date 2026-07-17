@@ -60,7 +60,7 @@ public abstract class AbstractSetBasedOperator implements Operator, JSONArrayCon
 	@Override
 	public Map.Entry<String, Object> toJSONObjectEntry() {
 		Utils.ensureOperatorIsConfigured(config);
-		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredJSONArray());
+		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredJSONArray());
 	}
 	
 	
