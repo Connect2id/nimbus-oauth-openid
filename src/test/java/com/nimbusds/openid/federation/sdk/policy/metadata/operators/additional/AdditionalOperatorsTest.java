@@ -103,10 +103,10 @@ public class AdditionalOperatorsTest extends TestCase {
                         AdditionalOperators.Combination_GTE_LTE.INSTANCE));
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
-                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE));
+                        AdditionalOperators.Combination_OneOf_GTE.INSTANCE));
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
-                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE));
+                        AdditionalOperators.Combination_OneOf_LTE.INSTANCE));
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
                         AdditionalOperators.Combination_Value_Except.INSTANCE));
@@ -301,29 +301,29 @@ public class AdditionalOperatorsTest extends TestCase {
 
                 assertEquals(
                         new Pair<>(GTEOperator.NAME, OneOfOperator.NAME),
-                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE.getPair()
+                        AdditionalOperators.Combination_OneOf_GTE.INSTANCE.getPair()
                 );
 
-                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_GTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 GTEOperator.create(600L),
                                 OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)));
-                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_GTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)),
                                 GTEOperator.create(600L));
 
-                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_GTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 GTEOperator.create(600L),
                                 OneOfOperator.create(Arrays.asList(600, 1800, 3600)));
-                AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_GTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 OneOfOperator.create(Arrays.asList(600, 1800, 3600)),
                                 GTEOperator.create(600L));
 
                 try {
-                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                        AdditionalOperators.Combination_OneOf_GTE.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         GTEOperator.create(600L),
                                         OneOfOperator.create(Arrays.asList(599, 1800, 3600)));
@@ -332,7 +332,7 @@ public class AdditionalOperatorsTest extends TestCase {
                         assertEquals("The one_of values must be greater than or equal to the gte value", e.getMessage());
                 }
                 try {
-                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                        AdditionalOperators.Combination_OneOf_GTE.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         OneOfOperator.create(Arrays.asList(599, 1800, 3600)),
                                         GTEOperator.create(600L));
@@ -342,7 +342,7 @@ public class AdditionalOperatorsTest extends TestCase {
                 }
 
                 try {
-                        AdditionalOperators.Combination_GTE_OneOf.INSTANCE
+                        AdditionalOperators.Combination_OneOf_GTE.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         GTEOperator.create(600L),
                                         DefaultOperator.create(600));
@@ -358,29 +358,29 @@ public class AdditionalOperatorsTest extends TestCase {
 
                 assertEquals(
                         new Pair<>(LTEOperator.NAME, OneOfOperator.NAME),
-                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE.getPair()
+                        AdditionalOperators.Combination_OneOf_LTE.INSTANCE.getPair()
                 );
 
-                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_LTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 LTEOperator.create(3600L),
                                 OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)));
-                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_LTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 OneOfOperator.create(Arrays.asList(600L, 1800L, 3600L)),
                                 LTEOperator.create(3600L));
 
-                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_LTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 LTEOperator.create(3600L),
                                 OneOfOperator.create(Arrays.asList(600, 1800, 3600)));
-                AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                AdditionalOperators.Combination_OneOf_LTE.INSTANCE
                         .ensureCombinationIsAllowed(
                                 OneOfOperator.create(Arrays.asList(600, 1800, 3600)),
                                 LTEOperator.create(3600L));
 
                 try {
-                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                        AdditionalOperators.Combination_OneOf_LTE.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         LTEOperator.create(3600L),
                                         OneOfOperator.create(Arrays.asList(600, 1800, 3601)));
@@ -389,7 +389,7 @@ public class AdditionalOperatorsTest extends TestCase {
                         assertEquals("The one_of values must be less than or equal to the lte value", e.getMessage());
                 }
                 try {
-                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                        AdditionalOperators.Combination_OneOf_LTE.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         OneOfOperator.create(Arrays.asList(599, 1800, 3601)),
                                         LTEOperator.create(600L));
@@ -399,7 +399,7 @@ public class AdditionalOperatorsTest extends TestCase {
                 }
 
                 try {
-                        AdditionalOperators.Combination_LTE_OneOf.INSTANCE
+                        AdditionalOperators.Combination_OneOf_LTE.INSTANCE
                                 .ensureCombinationIsAllowed(
                                         LTEOperator.create(600L),
                                         DefaultOperator.create(600));
@@ -482,7 +482,7 @@ public class AdditionalOperatorsTest extends TestCase {
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of add must not match an except", e.getMessage());
+                        assertEquals("The add values must not match an except", e.getMessage());
                 }
         }
 
@@ -517,7 +517,7 @@ public class AdditionalOperatorsTest extends TestCase {
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values superset_of must not match an except", e.getMessage());
+                        assertEquals("The superset_of values must not match an except", e.getMessage());
                 }
 
                 try {
@@ -527,7 +527,7 @@ public class AdditionalOperatorsTest extends TestCase {
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values superset_of must not match an except", e.getMessage());
+                        assertEquals("The superset_of values must not match an except", e.getMessage());
                 }
         }
 }

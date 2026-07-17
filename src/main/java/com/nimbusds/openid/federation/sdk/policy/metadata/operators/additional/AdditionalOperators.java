@@ -217,25 +217,25 @@ public class AdditionalOperators extends StandardOperators {
 
 
         /**
-         * Conditional {@code gte} / {@code one_of} operator combination.
+         * Conditional {@code one_of} / {@code gte} operator combination.
          */
-        static class Combination_GTE_OneOf extends ConditionalCombination {
+        static class Combination_OneOf_GTE extends ConditionalCombination {
 
 
-                public static final ConditionalCombination INSTANCE = new Combination_GTE_OneOf();
+                public static final ConditionalCombination INSTANCE = new Combination_OneOf_GTE();
 
 
 
-                private Combination_GTE_OneOf() {
-                        super(GTEOperator.NAME, OneOfOperator.NAME);
+                private Combination_OneOf_GTE() {
+                        super(OneOfOperator.NAME, GTEOperator.NAME);
                 }
 
 
                 @Override
                 public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
                         throws PolicyViolationException {
-                        GTEOperator gte = Utils.getOperatorByType(o1, o2, GTEOperator.class);
                         OneOfOperator oneOf = Utils.getOperatorByType(o1, o2, OneOfOperator.class);
+                        GTEOperator gte = Utils.getOperatorByType(o1, o2, GTEOperator.class);
                         for (Object item: oneOf.getConfiguredJSONArray()) {
                                 Number oneOfNumber;
                                 try {
@@ -253,24 +253,24 @@ public class AdditionalOperators extends StandardOperators {
 
 
         /**
-         * Conditional {@code lte} / {@code one_of} operator combination.
+         * Conditional {@code one_of} / {@code lte} operator combination.
          */
-        static class Combination_LTE_OneOf extends ConditionalCombination {
+        static class Combination_OneOf_LTE extends ConditionalCombination {
 
 
-                public static final ConditionalCombination INSTANCE = new Combination_LTE_OneOf();
+                public static final ConditionalCombination INSTANCE = new Combination_OneOf_LTE();
 
 
-                private Combination_LTE_OneOf() {
-                        super(LTEOperator.NAME, OneOfOperator.NAME);
+                private Combination_OneOf_LTE() {
+                        super(OneOfOperator.NAME, LTEOperator.NAME);
                 }
 
 
                 @Override
                 public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
                         throws PolicyViolationException {
-                        LTEOperator lte = Utils.getOperatorByType(o1, o2, LTEOperator.class);
                         OneOfOperator oneOf = Utils.getOperatorByType(o1, o2, OneOfOperator.class);
+                        LTEOperator lte = Utils.getOperatorByType(o1, o2, LTEOperator.class);
                         for (Object item: oneOf.getConfiguredJSONArray()) {
                                 Number oneOfNumber;
                                 try {
@@ -344,7 +344,7 @@ public class AdditionalOperators extends StandardOperators {
                         ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
                         for (Object addItem: add.getConfiguredJSONArray()) {
                                 if (except.getConfiguredJSONArray().contains(addItem)) {
-                                        throw new PolicyViolationException("The values of add must not match an except");
+                                        throw new PolicyViolationException("The add values must not match an except");
                                 }
                         }
                 }
@@ -372,7 +372,7 @@ public class AdditionalOperators extends StandardOperators {
                         ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
                         for (Object item: supersetOf.getConfiguredJSONArray()) {
                                 if (except.getConfiguredJSONArray().contains(item)) {
-                                        throw new PolicyViolationException("The values superset_of must not match an except");
+                                        throw new PolicyViolationException("The superset_of values must not match an except");
                                 }
                         }
                 }
@@ -385,8 +385,8 @@ public class AdditionalOperators extends StandardOperators {
                 combinations.add(Combination_Default_GTE.INSTANCE);
                 combinations.add(Combination_Default_LTE.INSTANCE);
                 combinations.add(Combination_GTE_LTE.INSTANCE);
-                combinations.add(Combination_GTE_OneOf.INSTANCE);
-                combinations.add(Combination_LTE_OneOf.INSTANCE);
+                combinations.add(Combination_OneOf_GTE.INSTANCE);
+                combinations.add(Combination_OneOf_LTE.INSTANCE);
                 combinations.add(Combination_Value_Except.INSTANCE);
                 combinations.add(Combination_Add_Except.INSTANCE);
                 combinations.add(Combination_SupersetOf_Except.INSTANCE);
