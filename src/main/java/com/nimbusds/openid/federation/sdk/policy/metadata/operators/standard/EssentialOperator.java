@@ -116,7 +116,7 @@ public class EssentialOperator implements Operator, BooleanConfigurable {
 	
 	@Override
 	public Map.Entry<String,Object> toJSONObjectEntry() {
-		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredBoolean());
+		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredBoolean());
 	}
 	
 	
