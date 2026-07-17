@@ -288,64 +288,63 @@ public class AdditionalOperators extends StandardOperators {
 
 
         /**
-         * Conditional {@code except} / {@code value} operator combination.
+         * Conditional {@code value} / {@code except} operator combination.
          */
-        static class Combination_Except_Value extends ConditionalCombination {
+        static class Combination_Value_Except extends ConditionalCombination {
 
 
-                public static final Combination_Except_Value INSTANCE = new Combination_Except_Value();
+                public static final Combination_Value_Except INSTANCE = new Combination_Value_Except();
 
 
-                private Combination_Except_Value() {
-                        super(ExceptOperator.NAME, ValueOperator.NAME);
+                private Combination_Value_Except() {
+                        super(ValueOperator.NAME, ExceptOperator.NAME);
                 }
 
 
                 @Override
                 public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
                         throws PolicyViolationException {
-                        ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
                         ValueOperator value = Utils.getOperatorByType(o1, o2, ValueOperator.class);
+                        ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
                         if (value.getConfiguredValue() instanceof List) {
                                 // value configured with JSON array
-                                List<?> valueJSONArray = Utils.configuredOperatorValueToList(value.getConfiguredValue());
-                                for (Object item: except.getConfiguredJSONArray()) {
-                                        if (valueJSONArray.contains(item)) {
-                                                throw new PolicyViolationException("The values of except must not match value operator items");
+                                for (Object valueItem: Utils.configuredOperatorValueToList(value.getConfiguredValue())) {
+                                        if (except.getConfiguredJSONArray().contains(valueItem)) {
+                                                throw new PolicyViolationException("The values of value must not match an except");
                                         }
                                 }
                         }
 
                         // value configured with another JSON type
                         if (except.getConfiguredJSONArray().contains(value.getConfiguredValue())) {
-                                throw new PolicyViolationException("The values of except must not match value operator");
+                                throw new PolicyViolationException("The value must not match an except");
                         }
                 }
         }
 
 
         /**
-         * Conditional {@code except} / {@code add} operator combination.
+         * Conditional {@code add} / {@code except} operator combination.
          */
-        static class Combination_Except_Add extends ConditionalCombination {
+        static class Combination_Add_Except extends ConditionalCombination {
 
 
-                public static final Combination_Except_Add INSTANCE = new Combination_Except_Add();
+                public static final Combination_Add_Except INSTANCE = new Combination_Add_Except();
 
 
-                private Combination_Except_Add() {
-                        super(ExceptOperator.NAME, AddOperator.NAME);
+                private Combination_Add_Except() {
+                        super(AddOperator.NAME, ExceptOperator.NAME);
                 }
 
 
                 @Override
                 public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
                         throws PolicyViolationException {
-                        ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
                         AddOperator add = Utils.getOperatorByType(o1, o2, AddOperator.class);
-                        for (Object item: except.getConfiguredJSONArray()) {
-                                if (add.getConfiguredJSONArray().contains(item)) {
-                                        throw new PolicyViolationException("The values of except must not match values of add");
+                        ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
+                        for (Object addItem: add.getConfiguredJSONArray()) {
+                                if (except.getConfiguredJSONArray().contains(addItem)) {
+                                        throw new PolicyViolationException("The values of add must not match an except");
                                 }
                         }
                 }
@@ -353,15 +352,15 @@ public class AdditionalOperators extends StandardOperators {
 
 
         /**
-         * Conditional {@code except} / {@code superset_of} operator combination.
+         * Conditional {@code superset_of} / {@code except} operator combination.
          */
-        static class Combination_Except_SupersetOf extends ConditionalCombination {
+        static class Combination_SupersetOf_Except extends ConditionalCombination {
 
 
-                public static final Combination_Except_SupersetOf INSTANCE = new Combination_Except_SupersetOf();
+                public static final Combination_SupersetOf_Except INSTANCE = new Combination_SupersetOf_Except();
 
 
-                private Combination_Except_SupersetOf() {
+                private Combination_SupersetOf_Except() {
                         super(ExceptOperator.NAME, SupersetOfOperator.NAME);
                 }
 
@@ -369,11 +368,11 @@ public class AdditionalOperators extends StandardOperators {
                 @Override
                 public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
                         throws PolicyViolationException {
-                        ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
                         SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
-                        for (Object item: except.getConfiguredJSONArray()) {
-                                if (supersetOf.getConfiguredJSONArray().contains(item)) {
-                                        throw new PolicyViolationException("The values of except must not match values of superset_of");
+                        ExceptOperator except = Utils.getOperatorByType(o1, o2, ExceptOperator.class);
+                        for (Object item: supersetOf.getConfiguredJSONArray()) {
+                                if (except.getConfiguredJSONArray().contains(item)) {
+                                        throw new PolicyViolationException("The values superset_of must not match an except");
                                 }
                         }
                 }
@@ -388,9 +387,9 @@ public class AdditionalOperators extends StandardOperators {
                 combinations.add(Combination_GTE_LTE.INSTANCE);
                 combinations.add(Combination_GTE_OneOf.INSTANCE);
                 combinations.add(Combination_LTE_OneOf.INSTANCE);
-                combinations.add(Combination_Except_Value.INSTANCE);
-                combinations.add(Combination_Except_Add.INSTANCE);
-                combinations.add(Combination_Except_SupersetOf.INSTANCE);
+                combinations.add(Combination_Value_Except.INSTANCE);
+                combinations.add(Combination_Add_Except.INSTANCE);
+                combinations.add(Combination_SupersetOf_Except.INSTANCE);
                 return Collections.unmodifiableSet(combinations);
         }
 }

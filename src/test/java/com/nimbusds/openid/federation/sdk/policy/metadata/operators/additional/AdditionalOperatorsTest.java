@@ -109,13 +109,13 @@ public class AdditionalOperatorsTest extends TestCase {
                         AdditionalOperators.Combination_LTE_OneOf.INSTANCE));
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
-                        AdditionalOperators.Combination_Except_Value.INSTANCE));
+                        AdditionalOperators.Combination_Value_Except.INSTANCE));
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
-                        AdditionalOperators.Combination_Except_Add.INSTANCE));
+                        AdditionalOperators.Combination_Add_Except.INSTANCE));
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
-                        AdditionalOperators.Combination_Except_SupersetOf.INSTANCE));
+                        AdditionalOperators.Combination_SupersetOf_Except.INSTANCE));
 
                 assertEquals(
                         5 + 3 + StandardOperators.INSTANCE.conditionalCombinations().size(),
@@ -415,39 +415,39 @@ public class AdditionalOperatorsTest extends TestCase {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, ValueOperator.NAME),
-                        AdditionalOperators.Combination_Except_Value.INSTANCE.getPair()
+                        AdditionalOperators.Combination_Value_Except.INSTANCE.getPair()
                 );
 
                 // value configured with string
-                AdditionalOperators.Combination_Except_Value.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_Value_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Collections.singletonList("RS256")),
                         ValueOperator.create("ES256")
                 );
 
                 try {
-                        AdditionalOperators.Combination_Except_Value.INSTANCE.ensureCombinationIsAllowed(
+                        AdditionalOperators.Combination_Value_Except.INSTANCE.ensureCombinationIsAllowed(
                                 ExceptOperator.create(Collections.singletonList("RS256")),
                                 ValueOperator.create("RS256")
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of except must not match value operator", e.getMessage());
+                        assertEquals("The value must not match an except", e.getMessage());
                 }
 
                 // value configured with JSON array
-                AdditionalOperators.Combination_Except_Value.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_Value_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Collections.singletonList("implicit")),
                         ValueOperator.create(Arrays.asList("authorization_code", "refresh_token"))
                 );
 
                 try {
-                        AdditionalOperators.Combination_Except_Value.INSTANCE.ensureCombinationIsAllowed(
+                        AdditionalOperators.Combination_Value_Except.INSTANCE.ensureCombinationIsAllowed(
                                 ExceptOperator.create(Collections.singletonList("implicit")),
                                 ValueOperator.create(Arrays.asList("authorization_code", "implicit"))
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of except must not match value operator items", e.getMessage());
+                        assertEquals("The values of value must not match an except", e.getMessage());
                 }
         }
 
@@ -457,32 +457,32 @@ public class AdditionalOperatorsTest extends TestCase {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, AddOperator.NAME),
-                        AdditionalOperators.Combination_Except_Add.INSTANCE.getPair()
+                        AdditionalOperators.Combination_Add_Except.INSTANCE.getPair()
                 );
 
-                AdditionalOperators.Combination_Except_Add.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_Add_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Collections.singletonList("implicit")),
                         AddOperator.create(Collections.singletonList("refresh_token"))
                 );
 
-                AdditionalOperators.Combination_Except_Add.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_Add_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Collections.singletonList("implicit")),
                         AddOperator.create(Arrays.asList("authorization_code", "refresh_token"))
                 );
 
-                AdditionalOperators.Combination_Except_Add.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_Add_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Arrays.asList("implicit", "client_credentials")),
                         AddOperator.create(Arrays.asList("authorization_code", "refresh_token"))
                 );
 
                 try {
-                        AdditionalOperators.Combination_Except_Add.INSTANCE.ensureCombinationIsAllowed(
+                        AdditionalOperators.Combination_Add_Except.INSTANCE.ensureCombinationIsAllowed(
                                 ExceptOperator.create(Collections.singletonList("refresh_token")),
                                 AddOperator.create(Collections.singletonList("refresh_token"))
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of except must not match values of add", e.getMessage());
+                        assertEquals("The values of add must not match an except", e.getMessage());
                 }
         }
 
@@ -492,42 +492,42 @@ public class AdditionalOperatorsTest extends TestCase {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, SupersetOfOperator.NAME),
-                        AdditionalOperators.Combination_Except_SupersetOf.INSTANCE.getPair()
+                        AdditionalOperators.Combination_SupersetOf_Except.INSTANCE.getPair()
                 );
 
-                AdditionalOperators.Combination_Except_SupersetOf.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_SupersetOf_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Collections.singletonList("implicit")),
                         SupersetOfOperator.create(Collections.singletonList("authorization_code"))
                 );
 
-                AdditionalOperators.Combination_Except_SupersetOf.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_SupersetOf_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Collections.singletonList("implicit")),
                         SupersetOfOperator.create(Arrays.asList("authorization_code", "refresh_token"))
                 );
 
-                AdditionalOperators.Combination_Except_SupersetOf.INSTANCE.ensureCombinationIsAllowed(
+                AdditionalOperators.Combination_SupersetOf_Except.INSTANCE.ensureCombinationIsAllowed(
                         ExceptOperator.create(Arrays.asList("implicit", "client_credentials")),
                         SupersetOfOperator.create(Arrays.asList("authorization_code", "refresh_token"))
                 );
 
                 try {
-                        AdditionalOperators.Combination_Except_SupersetOf.INSTANCE.ensureCombinationIsAllowed(
+                        AdditionalOperators.Combination_SupersetOf_Except.INSTANCE.ensureCombinationIsAllowed(
                                 ExceptOperator.create(Collections.singletonList("refresh_token")),
                                 SupersetOfOperator.create(Collections.singletonList("refresh_token"))
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of except must not match values of superset_of", e.getMessage());
+                        assertEquals("The values superset_of must not match an except", e.getMessage());
                 }
 
                 try {
-                        AdditionalOperators.Combination_Except_SupersetOf.INSTANCE.ensureCombinationIsAllowed(
+                        AdditionalOperators.Combination_SupersetOf_Except.INSTANCE.ensureCombinationIsAllowed(
                                 ExceptOperator.create(Arrays.asList("refresh_token", "client_credentials")),
                                 SupersetOfOperator.create(Arrays.asList("implicit", "refresh_token"))
                         );
                         fail();
                 } catch (PolicyViolationException e) {
-                        assertEquals("The values of except must not match values of superset_of", e.getMessage());
+                        assertEquals("The values superset_of must not match an except", e.getMessage());
                 }
         }
 }
