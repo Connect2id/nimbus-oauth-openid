@@ -27,8 +27,6 @@ import junit.framework.TestCase;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
-import javax.naming.NoPermissionException;
-
 
 public class PushedAuthorizationErrorResponseTest extends TestCase {
 

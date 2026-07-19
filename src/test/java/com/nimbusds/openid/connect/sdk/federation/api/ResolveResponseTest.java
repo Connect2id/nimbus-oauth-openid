@@ -19,11 +19,9 @@ package com.nimbusds.openid.connect.sdk.federation.api;
 
 
 import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
 public class ResolveResponseTest extends TestCase {

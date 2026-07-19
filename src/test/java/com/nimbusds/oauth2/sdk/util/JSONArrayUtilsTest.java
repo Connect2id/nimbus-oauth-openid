@@ -27,7 +27,6 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
-import org.opensaml.xmlsec.signature.J;
 
 
 public class JSONArrayUtilsTest extends TestCase {

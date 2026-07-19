@@ -24,7 +24,6 @@ import java.util.Date;
 
 import junit.framework.TestCase;
 
-import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;

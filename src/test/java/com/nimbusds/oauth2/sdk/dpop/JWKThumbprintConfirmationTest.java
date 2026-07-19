@@ -18,7 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop;
 
 
-import java.security.cert.X509Certificate;
 import java.util.Map;
 
 import junit.framework.TestCase;
@@ -28,10 +27,8 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.util.Base64URL;
-import com.nimbusds.jose.util.X509CertUtils;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.auth.X509CertificateConfirmation;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 

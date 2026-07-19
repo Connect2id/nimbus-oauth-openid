@@ -20,7 +20,6 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import java.util.Objects;
 
-import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
 
 import com.nimbusds.oauth2.sdk.ParseException;

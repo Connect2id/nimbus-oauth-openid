@@ -26,7 +26,6 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import junit.framework.TestCase;
-import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 
 import java.net.URL;

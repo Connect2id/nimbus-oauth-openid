@@ -36,7 +36,6 @@ import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
 import junit.framework.TestCase;
-import org.checkerframework.checker.units.qual.A;
 import org.mockito.ArgumentCaptor;
 
 import javax.net.ssl.SSLSocketFactory;

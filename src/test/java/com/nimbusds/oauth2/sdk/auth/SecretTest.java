@@ -20,7 +20,6 @@ package com.nimbusds.oauth2.sdk.auth;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
 import java.util.Date;
 
 import static org.junit.Assert.assertArrayEquals;

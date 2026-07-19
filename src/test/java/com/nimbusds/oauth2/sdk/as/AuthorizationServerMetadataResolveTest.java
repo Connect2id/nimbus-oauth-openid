@@ -24,8 +24,6 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
-import com.nimbusds.openid.connect.sdk.SubjectType;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -33,7 +31,6 @@ import org.junit.Test;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
-import java.util.Collections;
 
 import static net.jadler.Jadler.*;
 import static org.junit.Assert.assertEquals;

@@ -24,11 +24,8 @@ import java.util.Arrays;
 import java.util.Random;
 import javax.crypto.spec.SecretKeySpec;
 
-import junit.framework.TestCase;
-
 import com.nimbusds.jose.util.ByteUtils;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import org.junit.Assert;
 import org.junit.Test;
 
 import static org.junit.Assert.*;

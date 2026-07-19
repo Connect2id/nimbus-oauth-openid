@@ -18,8 +18,6 @@
 package com.nimbusds.openid.connect.sdk.federation.config;
 
 
-import java.nio.charset.StandardCharsets;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;

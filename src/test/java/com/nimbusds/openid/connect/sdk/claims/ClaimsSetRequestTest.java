@@ -22,7 +22,6 @@ import java.util.*;
 
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-import org.opensaml.xmlsec.signature.J;
 
 import com.nimbusds.langtag.LangTag;
 import com.nimbusds.langtag.LangTagException;

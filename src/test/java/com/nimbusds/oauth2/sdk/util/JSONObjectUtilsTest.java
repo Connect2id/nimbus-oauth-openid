@@ -20,8 +20,6 @@ package com.nimbusds.oauth2.sdk.util;
 
 import java.io.UnsupportedEncodingException;
 import java.net.*;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import junit.framework.TestCase;

@@ -21,7 +21,6 @@ package com.nimbusds.openid.connect.sdk;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import junit.framework.TestCase;
 
 import net.minidev.json.JSONObject;
