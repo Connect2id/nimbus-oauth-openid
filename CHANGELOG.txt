@@ -2724,3 +2724,10 @@ version 11.38.1 (2026-07-10)
     * Fixes SIVAESBasedPairwiseSubjectCodec to property validate decoded parts
       and throw InvalidPairwiseSubjectException instead of
       ArrayIndexOutOfBoundsException when the format is invalid (iss #562).
+
+version 11.38.2 (unreleased)
+    * Updates to com.nimbusds:nimbus-jose-jwt:10.9.1
+    * Updates to com.google.crypto.tink:tink:1.23.0
+    * Updates to BouncyCastle 1.85
+    * Updates to org.cryptomator:siv-mode:1.6.1
+    * Updates to commons-codec:commons-codec:1.22.0
