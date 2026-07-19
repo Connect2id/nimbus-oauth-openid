@@ -773,7 +773,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		}
 	}
 
-	
+
 	/**
 	 * Creates a new CIBA request.
 	 *
@@ -818,15 +818,15 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			   final Secret userCode,
 			   final Integer requestedExpiry,
 			   final Map<String, List<String>> customParams) {
-		
+
 		this(endpoint, clientAuth,
 			scope, clientNotificationToken, acrValues,
 			loginHintTokenString, idTokenHint, loginHint,
 			bindingMessage, userCode, requestedExpiry,
 			null, customParams);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new CIBA request.
 	 *
@@ -874,7 +874,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			   final Integer requestedExpiry,
 			   final OIDCClaimsRequest claims,
 			   final Map<String, List<String>> customParams) {
-		
+
 		this(endpoint, clientAuth,
 			scope, clientNotificationToken, acrValues,
 			loginHintTokenString, idTokenHint, loginHint,
@@ -883,8 +883,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			null,
 			customParams);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new CIBA request.
 	 *
@@ -1151,8 +1151,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 
 		signedRequest = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new CIBA signed request.
 	 *
@@ -1167,14 +1167,14 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	public CIBARequest(final URI endpoint,
 			   final ClientAuthentication clientAuth,
 			   final SignedJWT signedRequest) {
-		
+
 		super(endpoint, clientAuth);
 
 		if (JWSObject.State.UNSIGNED.equals(signedRequest.getState())) {
 			throw new IllegalArgumentException("The request JWT must be in a signed state");
 		}
 		this.signedRequest = signedRequest;
-		
+
 		scope = null;
 		clientNotificationToken = null;
 		acrValues = null;
@@ -1193,7 +1193,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		customParams = Collections.emptyMap();
 	}
 
-	
+
 	/**
 	 * Returns the registered (standard) CIBA request parameter names.
 	 *
@@ -1205,7 +1205,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		return REGISTERED_PARAMETER_NAMES;
 	}
 
-	
+
 	/**
 	 * Returns the scope. Corresponds to the optional {@code scope}
 	 * parameter.
@@ -1216,8 +1216,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 
 		return scope;
 	}
-	
-	
+
+
 	/**
 	 * Returns the client notification token, required for the CIBA ping
 	 * and push token delivery modes. Corresponds to the
@@ -1227,11 +1227,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 *         specified.
 	 */
 	public BearerAccessToken getClientNotificationToken() {
-		
+
 		return clientNotificationToken;
 	}
-	
-	
+
+
 	/**
 	 * Returns the requested Authentication Context Class Reference values.
 	 * Corresponds to the optional {@code acr_values} parameter.
@@ -1239,18 +1239,18 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The requested ACR values, {@code null} if not specified.
 	 */
 	public List<ACR> getACRValues() {
-		
+
 		return acrValues;
 	}
-	
-	
+
+
 	/**
 	 * Returns the hint type.
 	 *
 	 * @return The hint type.
 	 */
 	public CIBAHintType getHintType() {
-		
+
 		if (getLoginHintTokenString() != null) {
 			return CIBAHintType.LOGIN_HINT_TOKEN;
 		} else if (getIDTokenHint() != null) {
@@ -1259,8 +1259,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			return CIBAHintType.LOGIN_HINT;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the login hint token, containing information identifying the
 	 * end-user for whom authentication is being requested. Corresponds to
@@ -1269,7 +1269,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The login hint token, {@code null} if not specified.
 	 */
 	public LoginHintToken getLoginHintToken() {
-		
+
 		return loginHintToken;
 	}
 
@@ -1287,8 +1287,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 
 		return loginHintToken != null ? loginHintToken.getValue() : null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the ID Token hint, passed as a hint to identify the end-user
 	 * for whom authentication is being requested. Corresponds to the
@@ -1297,11 +1297,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The ID Token hint, {@code null} if not specified.
 	 */
 	public JWT getIDTokenHint() {
-		
+
 		return idTokenHint;
 	}
-	
-	
+
+
 	/**
 	 * Returns the login hint (email address, phone number, etc), about the
 	 * end-user for whom authentication is being requested. Corresponds to
@@ -1310,11 +1310,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The login hint, {@code null} if not specified.
 	 */
 	public String getLoginHint() {
-		
+
 		return loginHint;
 	}
-	
-	
+
+
 	/**
 	 * Returns the human-readable binding message for the display at the
 	 * consumption and authentication devices. Corresponds to the
@@ -1323,11 +1323,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The binding message, {@code null} if not specified.
 	 */
 	public String getBindingMessage() {
-		
+
 		return bindingMessage;
 	}
-	
-	
+
+
 	/**
 	 * Returns the user secret code (password, PIN, etc.) to authorise the
 	 * CIBA request with the authentication device. Corresponds to the
@@ -1336,11 +1336,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The user code, {@code null} if not specified.
 	 */
 	public Secret getUserCode() {
-		
+
 		return userCode;
 	}
-	
-	
+
+
 	/**
 	 * Returns the requested expiration for the {@code auth_req_id}.
 	 * Corresponds to the {@code requested_expiry} parameter.
@@ -1349,11 +1349,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 *         not specified.
 	 */
 	public Integer getRequestedExpiry() {
-		
+
 		return requestedExpiry;
 	}
-	
-	
+
+
 	/**
 	 * Returns the individual claims to be returned. Corresponds to the
 	 * optional {@code claims} parameter.
@@ -1362,11 +1362,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 *         specified.
 	 */
 	public OIDCClaimsRequest getOIDCClaims() {
-		
+
 		return claims;
 	}
-	
-	
+
+
 	/**
 	 * Returns the end-user's preferred languages and scripts for the
 	 * claims being returned, ordered by preference. Corresponds to the
@@ -1375,11 +1375,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The preferred claims locales, {@code null} if not specified.
 	 */
 	public List<LangTag> getClaimsLocales() {
-		
+
 		return claimsLocales;
 	}
-	
-	
+
+
 	/**
 	 * Returns the transaction specific purpose. Corresponds to the
 	 * optional {@code purpose} parameter.
@@ -1387,7 +1387,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The purpose, {@code null} if not specified.
 	 */
 	public String getPurpose() {
-		
+
 		return purpose;
 	}
 
@@ -1401,15 +1401,15 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 
 		return authorizationDetails;
 	}
-	
-	
+
+
 	/**
 	 * Returns the resource server URI.
 	 *
 	 * @return The resource URI(s), {@code null} if not specified.
 	 */
 	public List<URI> getResources() {
-		
+
 		return resources;
 	}
 
@@ -1431,11 +1431,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 *         empty map if none.
 	 */
 	public Map<String, List<String>> getCustomParameters() {
-		
+
 		return customParams;
 	}
-	
-	
+
+
 	/**
 	 * Returns the specified custom parameter.
 	 *
@@ -1444,11 +1444,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The parameter value(s), {@code null} if not specified.
 	 */
 	public List<String> getCustomParameter(final String name) {
-		
+
 		return customParams.get(name);
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if this request is signed.
 	 *
@@ -1456,22 +1456,22 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 *         request.
 	 */
 	public boolean isSigned() {
-		
+
 		return signedRequest != null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the JWT for a signed request.
 	 *
 	 * @return The request JWT.
 	 */
 	public SignedJWT getRequestJWT() {
-		
+
 		return signedRequest;
 	}
-	
-	
+
+
 	/**
 	 * Returns the for parameters for this CIBA request. Parameters which
 	 * are part of the client authentication are not included.
@@ -1479,10 +1479,10 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The parameters.
 	 */
 	public Map<String, List<String>> toParameters() {
-		
+
 		// Put custom params first, so they may be overwritten by std params
 		Map<String, List<String>> params = new LinkedHashMap<>(getCustomParameters());
-		
+
 		if (isSigned()) {
 			params.put("request", Collections.singletonList(signedRequest.serialize()));
 			return params;
@@ -1491,7 +1491,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		if (CollectionUtils.isNotEmpty(getScope())) {
 			params.put("scope", Collections.singletonList(getScope().toString()));
 		}
-		
+
 		if (getClientNotificationToken() != null) {
 			params.put("client_notification_token", Collections.singletonList(getClientNotificationToken().getValue()));
 		}
@@ -1534,11 +1534,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		if (CollectionUtils.isNotEmpty(getResources())) {
 			params.put("resource", URIUtils.toStringList(getResources(), true));
 		}
-		
+
 		return params;
 	}
-	
-	
+
+
 	/**
 	 * Returns the parameters for this CIBA request as a JSON Web Token
 	 * (JWT) claims set. Intended for creating a signed CIBA request.
@@ -1546,15 +1546,15 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * @return The parameters as JWT claim set.
 	 */
 	public JWTClaimsSet toJWTClaimsSet() {
-		
+
 		if (isSigned()) {
 			throw new IllegalStateException();
 		}
-		
+
 		return JWTClaimsSetUtils.toJWTClaimsSet(toParameters());
 	}
-	
-	
+
+
 	/**
 	 * Returns the matching HTTP request.
 	 *
@@ -1579,11 +1579,11 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		}
 		params.putAll(toParameters());
 		httpRequest.setBody(URLUtils.serializeParameters(params));
-		
+
 		return httpRequest;
 	}
 
-	
+
 	/**
 	 * Parses a CIBA request from the specified HTTP request.
 	 *
@@ -1599,42 +1599,42 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		ClientAuthentication clientAuth = ClientAuthentication.parse(httpRequest);
-		
+
 		if (clientAuth == null) {
 			throw new ParseException("Missing required client authentication");
 		}
-		
+
 		Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
-		
+
 		String v;
-		
+
 		if (params.containsKey("request")) {
 			// Signed request
 			v = MultivaluedMapUtils.getFirstValue(params, "request");
-			
+
 			if (StringUtils.isBlank(v)) {
 				throw new ParseException("Empty request parameter");
 			}
-			
+
 			SignedJWT signedRequest;
 			try {
 				signedRequest = SignedJWT.parse(v);
 			} catch (java.text.ParseException e) {
 				throw new ParseException("Invalid request JWT: " + e.getMessage(), e);
 			}
-			
+
 			try {
 				return new CIBARequest(uri, clientAuth, signedRequest);
 			} catch (IllegalArgumentException e) {
 				throw new ParseException(e.getMessage(), e);
 			}
 		}
-		
-		
+
+
 		// Plain request
-		
+
 		// Parse required scope
 		v = MultivaluedMapUtils.getFirstValue(params, "scope");
 		Scope scope = Scope.parse(v);
@@ -1644,7 +1644,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		if (StringUtils.isNotBlank(v)) {
 			clientNotificationToken = new BearerAccessToken(v);
 		}
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "acr_values");
 		List<ACR> acrValues = null;
 		if (StringUtils.isNotBlank(v)) {
@@ -1654,13 +1654,13 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 				acrValues.add(new ACR(st.nextToken()));
 			}
 		}
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "login_hint_token");
 		LoginHintToken loginHintToken = null;
 		if (StringUtils.isNotBlank(v)) {
 			loginHintToken = new LoginHintToken(v);
 		}
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "id_token_hint");
 		JWT idTokenHint = null;
 		if (StringUtils.isNotBlank(v)) {
@@ -1670,20 +1670,20 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 				throw new ParseException("Invalid id_token_hint parameter: " + e.getMessage());
 			}
 		}
-		
+
 		String loginHint = MultivaluedMapUtils.getFirstValue(params, "login_hint");
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "user_code");
-		
+
 		Secret userCode = null;
 		if (StringUtils.isNotBlank(v)) {
 			userCode = new Secret(v);
 		}
-		
+
 		String bindingMessage = MultivaluedMapUtils.getFirstValue(params, "binding_message");
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "requested_expiry");
-		
+
 		Integer requestedExpiry = null;
 		if (StringUtils.isNotBlank(v)) {
 			try {
@@ -1692,7 +1692,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 				throw new ParseException("The requested_expiry parameter must be an integer");
 			}
 		}
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "claims");
 		OIDCClaimsRequest claims = null;
 		if (StringUtils.isNotBlank(v)) {
@@ -1702,15 +1702,15 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 				throw new ParseException("Invalid claims parameter: " + e.getMessage(), e);
 			}
 		}
-		
-		
+
+
 		List<LangTag> claimsLocales;
 		try {
 			claimsLocales = LangTagUtils.parseLangTagList(MultivaluedMapUtils.getFirstValue(params, "claims_locales"));
 		} catch (LangTagException e) {
 			throw new ParseException("Invalid claims_locales parameter: " + e.getMessage(), e);
 		}
-		
+
 		String purpose = MultivaluedMapUtils.getFirstValue(params, "purpose");
 
 		List<AuthorizationDetail> authorizationDetails = null;
@@ -1718,7 +1718,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		if (StringUtils.isNotBlank(v)) {
 			authorizationDetails = AuthorizationDetail.parseList(v);
 		}
-		
+
 		List<URI> resources = ResourceUtils.parseResourceURIs(params.get("resource"));
 
 		JSONObject requestContext = null;
@@ -1730,12 +1730,12 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 				throw new ParseException("Invalid request_context parameter", e);
 			}
 		}
-		
+
 		// Parse additional custom parameters
 		Map<String,List<String>> customParams = null;
-		
+
 		for (Map.Entry<String,List<String>> p: params.entrySet()) {
-			
+
 			if (! REGISTERED_PARAMETER_NAMES.contains(p.getKey()) && ! clientAuth.getFormParameterNames().contains(p.getKey())) {
 				// We have a custom parameter
 				if (customParams == null) {

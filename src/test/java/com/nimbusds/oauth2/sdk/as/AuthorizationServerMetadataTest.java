@@ -786,36 +786,36 @@ public class AuthorizationServerMetadataTest extends TestCase {
 			assertEquals("Illegal op_tos_uri parameter: The URI scheme must be https or http", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseWithMTLSEndpointAliases()
 		throws URISyntaxException, ParseException {
-	
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		AuthorizationServerEndpointMetadata endpointMetadata = new AuthorizationServerEndpointMetadata();
 		URI tokenEndpoint = new URI("https://c2id.com/token");
 		endpointMetadata.setTokenEndpointURI(tokenEndpoint);
 		JSONObject endpointsJSONObject = endpointMetadata.toJSONObject();
 		assertEquals(tokenEndpoint.toString(), endpointsJSONObject.get("token_endpoint"));
 		assertEquals(1, endpointsJSONObject.size());
-		
+
 		metadata.setMtlsEndpointAliases(endpointMetadata);
-		
+
 		metadata.applyDefaults();
-		
+
 		AuthorizationServerMetadata parsed = AuthorizationServerMetadata.parse(metadata.toJSONObject().toJSONString());
-		
+
 		assertEquals(endpointMetadata.toJSONObject(), parsed.getMtlsEndpointAliases().toJSONObject());
 		assertEquals(metadata.toJSONObject(), parsed.toJSONObject());
 	}
-	
-	
+
+
 	// https://datatracker.ietf.org/doc/html/rfc8705#section-5
 	public void testParseWithMTLSEndpointAliasesExample()
 		throws ParseException, URISyntaxException {
-		
-		String json = 
+
+		String json =
 			"{" +
 			"  \"issuer\": \"https://server.example.com\"," +
 			"  \"authorization_endpoint\": \"https://server.example.com/authz\"," +
@@ -835,9 +835,9 @@ public class AuthorizationServerMetadataTest extends TestCase {
 			"    \"introspection_endpoint\": \"https://mtls.example.com/introspect\"" +
 			"  }" +
 			"}";
-	
+
 		AuthorizationServerMetadata metadata = AuthorizationServerMetadata.parse(json);
-		
+
 		assertEquals(new Issuer("https://server.example.com"), metadata.getIssuer());
 		assertEquals(new URI("https://server.example.com/authz"), metadata.getAuthorizationEndpointURI());
 		assertEquals(new URI("https://server.example.com/token"), metadata.getTokenEndpointURI());
@@ -849,48 +849,48 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertEquals(Arrays.asList(GrantType.AUTHORIZATION_CODE, GrantType.REFRESH_TOKEN), metadata.getGrantTypes());
 		assertEquals(Arrays.asList(ClientAuthenticationMethod.TLS_CLIENT_AUTH, ClientAuthenticationMethod.CLIENT_SECRET_BASIC, ClientAuthenticationMethod.NONE), metadata.getTokenEndpointAuthMethods());
 		assertTrue(metadata.supportsTLSClientCertificateBoundAccessTokens());
-		
+
 		// Aliases
 		assertEquals(new URI("https://mtls.example.com/token"), metadata.getMtlsEndpointAliases().getTokenEndpointURI());
 		assertEquals(new URI("https://mtls.example.com/revo"), metadata.getMtlsEndpointAliases().getRevocationEndpointURI());
 		assertEquals(new URI("https://mtls.example.com/introspect"), metadata.getMtlsEndpointAliases().getIntrospectionEndpointURI());
 		assertEquals(3, metadata.getMtlsEndpointAliases().toJSONObject().size());
-		
+
 		assertEquals(12, metadata.toJSONObject().size());
 	}
-	
-	
+
+
 	public void testPromptValuesSupported() throws ParseException {
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		metadata.applyDefaults();
-		
+
 		assertNull(metadata.getPromptTypes());
-		
+
 		List<Prompt.Type> promptTypes = Arrays.asList(Prompt.Type.LOGIN, Prompt.Type.CREATE);
-		
+
 		metadata.setPromptTypes(promptTypes);
-		
+
 		assertEquals(promptTypes, metadata.getPromptTypes());
-		
+
 		JSONObject jsonObject = metadata.toJSONObject();
-		
+
 		assertEquals(Arrays.asList("login", "create"), jsonObject.get("prompt_values_supported"));
-		
+
 		metadata = AuthorizationServerMetadata.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(promptTypes, metadata.getPromptTypes());
 	}
-	
-	
+
+
 	public void testPromptValuesSupport_parseIllegal() {
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		metadata.applyDefaults();
 		JSONObject jsonObject = metadata.toJSONObject();
-		
+
 		jsonObject.put("prompt_values_supported", Arrays.asList("login", "create", "xxx"));
-		
+
 		try {
 			AuthorizationServerMetadata.parse(jsonObject);
 			fail();
@@ -898,41 +898,41 @@ public class AuthorizationServerMetadataTest extends TestCase {
 			assertEquals("Unknown prompt type", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testFederation() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
-		
+
 		String orgName = "Connect2id";
 		metadata.setOrganizationName(orgName);
 		assertEquals(orgName, metadata.getOrganizationName());
-		
+
 		URI signedJWKSetURI = URI.create("https://c2id.com/jwks.jwt");
 		metadata.setSignedJWKSetURI(signedJWKSetURI);
 		assertEquals(signedJWKSetURI, metadata.getSignedJWKSetURI());
-		
+
 		List<ClientRegistrationType> registrationTypes = Arrays.asList(ClientRegistrationType.AUTOMATIC, ClientRegistrationType.EXPLICIT);
 		metadata.setClientRegistrationTypes(registrationTypes);
 		assertEquals(registrationTypes, metadata.getClientRegistrationTypes());
-		
+
 		Map<EndpointName, List<ClientAuthenticationMethod>> autoRegMethods = new HashMap<>();
 		autoRegMethods.put(EndpointName.AUTHORIZATION, Collections.singletonList(ClientAuthenticationMethod.REQUEST_OBJECT));
 		autoRegMethods.put(EndpointName.PAR, Arrays.asList(ClientAuthenticationMethod.REQUEST_OBJECT, ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH));
 		metadata.setClientRegistrationAuthnMethods(autoRegMethods);
 		assertEquals(autoRegMethods, metadata.getClientRegistrationAuthnMethods());
-		
+
 		metadata.setClientRegistrationAuthnJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
 		assertEquals(Collections.singletonList(JWSAlgorithm.RS256), metadata.getClientRegistrationAuthnJWSAlgs());
-		
+
 		URI fedRegEndpoint = URI.create("https://c2id.com/clients/federation");
 		metadata.setFederationRegistrationEndpointURI(fedRegEndpoint);
 		assertEquals(fedRegEndpoint, metadata.getFederationRegistrationEndpointURI());
-		
+
 		JSONObject o = metadata.toJSONObject();
-		
+
 		assertEquals(issuer.getValue(), JSONObjectUtils.getURI(o, "issuer").toString());
 		assertEquals(orgName, JSONObjectUtils.getString(o, "organization_name"));
 		assertEquals(signedJWKSetURI, JSONObjectUtils.getURI(o, "signed_jwks_uri"));
@@ -942,9 +942,9 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertEquals(Collections.singletonList(JWSAlgorithm.RS256.getName()), JSONObjectUtils.getStringList(o, "request_authentication_signing_alg_values_supported"));
 		assertEquals(fedRegEndpoint, JSONObjectUtils.getURI(o, "federation_registration_endpoint"));
 		assertEquals(7, o.size());
-		
+
 		metadata = AuthorizationServerMetadata.parse(o.toJSONString());
-		
+
 		assertEquals(orgName, metadata.getOrganizationName());
 		assertEquals(signedJWKSetURI, metadata.getSignedJWKSetURI());
 		assertEquals(registrationTypes, metadata.getClientRegistrationTypes());
@@ -952,21 +952,21 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		assertEquals(Collections.singletonList(JWSAlgorithm.RS256), metadata.getClientRegistrationAuthnJWSAlgs());
 		assertEquals(fedRegEndpoint, metadata.getFederationRegistrationEndpointURI());
 	}
-	
-	
+
+
 	public void testFederation_multipleJWKSets() throws JOSEException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
-		
+
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
-		
+
 		URI signedJWKSetURI = URI.create("https://c2id.com/jwks.jwt");
-		
+
 		JWKSet jwkSet = new JWKSet(
 			new RSAKeyGenerator(2048)
 				.keyID("1")
 				.generate());
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
 		metadata.setJWKSetURI(jwkSetURI);
 		metadata.setSignedJWKSetURI(signedJWKSetURI);

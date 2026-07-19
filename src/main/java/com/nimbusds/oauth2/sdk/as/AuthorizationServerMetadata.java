@@ -547,14 +547,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setResponseModes(final List<ResponseMode> rms) {
 		this.rms = rms;
 	}
-	
-	
+
+
 	@Override
 	public List<GrantType> getGrantTypes() {
 		return gts;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported OAuth 2.0 grant types. Corresponds to the
 	 * {@code grant_types_supported} metadata field.
@@ -564,14 +564,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setGrantTypes(final List<GrantType> gts) {
 		this.gts = gts;
 	}
-	
-	
+
+
 	@Override
 	public List<CodeChallengeMethod> getCodeChallengeMethods() {
 		return codeChallengeMethods;
 	}
-	
-	
+
+
 	/**
 	 * Gets the supported authorisation code challenge methods for PKCE.
 	 * Corresponds to the {@code code_challenge_methods_supported} metadata
@@ -583,14 +583,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setCodeChallengeMethods(final List<CodeChallengeMethod> codeChallengeMethods) {
 		this.codeChallengeMethods = codeChallengeMethods;
 	}
-	
-	
+
+
 	@Override
 	public List<ClientAuthenticationMethod> getTokenEndpointAuthMethods() {
 		return tokenEndpointAuthMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported token endpoint authentication methods.
 	 * Corresponds to the {@code token_endpoint_auth_methods_supported}
@@ -602,14 +602,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setTokenEndpointAuthMethods(final List<ClientAuthenticationMethod> authMethods) {
 		this.tokenEndpointAuthMethods = authMethods;
 	}
-	
-	
+
+
 	@Override
 	public List<JWSAlgorithm> getTokenEndpointJWSAlgs() {
 		return tokenEndpointJWSAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWS algorithms for the {@code private_key_jwt}
 	 * and {@code client_secret_jwt} token endpoint authentication methods.
@@ -624,17 +624,17 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setTokenEndpointJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
 		if (jwsAlgs != null && jwsAlgs.contains(Algorithm.NONE))
 			throw new IllegalArgumentException("The \"none\" algorithm is not accepted");
-		
+
 		this.tokenEndpointJWSAlgs = jwsAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<ClientAuthenticationMethod> getIntrospectionEndpointAuthMethods() {
 		return introspectionEndpointAuthMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported introspection endpoint authentication methods.
 	 * Corresponds to the
@@ -648,14 +648,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setIntrospectionEndpointAuthMethods(final List<ClientAuthenticationMethod> authMethods) {
 		this.introspectionEndpointAuthMethods = authMethods;
 	}
-	
-	
+
+
 	@Override
 	public List<JWSAlgorithm> getIntrospectionEndpointJWSAlgs() {
 		return introspectionEndpointJWSAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWS algorithms for the {@code private_key_jwt}
 	 * and {@code client_secret_jwt} introspection endpoint authentication
@@ -668,20 +668,20 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                algorithm.
 	 */
 	public void setIntrospectionEndpointJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
-		
+
 		if (jwsAlgs != null && jwsAlgs.contains(Algorithm.NONE))
 			throw new IllegalArgumentException("The \"none\" algorithm is not accepted");
-		
+
 		introspectionEndpointJWSAlgs = jwsAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<ClientAuthenticationMethod> getRevocationEndpointAuthMethods() {
 		return revocationEndpointAuthMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported revocation endpoint authentication methods.
 	 * Corresponds to the
@@ -693,14 +693,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setRevocationEndpointAuthMethods(final List<ClientAuthenticationMethod> authMethods) {
 		revocationEndpointAuthMethods = authMethods;
 	}
-	
-	
+
+
 	@Override
 	public List<JWSAlgorithm> getRevocationEndpointJWSAlgs() {
 		return revocationEndpointJWSAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWS algorithms for the {@code private_key_jwt}
 	 * and {@code client_secret_jwt} revocation endpoint authentication
@@ -713,20 +713,20 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *                algorithm.
 	 */
 	public void setRevocationEndpointJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
-		
+
 		if (jwsAlgs != null && jwsAlgs.contains(Algorithm.NONE))
 			throw new IllegalArgumentException("The \"none\" algorithm is not accepted");
-		
+
 		revocationEndpointJWSAlgs = jwsAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<JWSAlgorithm> getRequestObjectJWSAlgs() {
 		return requestObjectJWSAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWS algorithms for request objects. Corresponds
 	 * to the {@code request_object_signing_alg_values_supported} metadata
@@ -738,14 +738,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setRequestObjectJWSAlgs(final List<JWSAlgorithm> requestObjectJWSAlgs) {
 		this.requestObjectJWSAlgs = requestObjectJWSAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<JWEAlgorithm> getRequestObjectJWEAlgs() {
 		return requestObjectJWEAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWE algorithms for request objects. Corresponds
 	 * to the {@code request_object_encryption_alg_values_supported}
@@ -757,14 +757,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setRequestObjectJWEAlgs(final List<JWEAlgorithm> requestObjectJWEAlgs) {
 		this.requestObjectJWEAlgs = requestObjectJWEAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<EncryptionMethod> getRequestObjectJWEEncs() {
 		return requestObjectJWEEncs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported encryption methods for request objects.
 	 * Corresponds to the
@@ -777,14 +777,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setRequestObjectJWEEncs(final List<EncryptionMethod> requestObjectJWEEncs) {
 		this.requestObjectJWEEncs = requestObjectJWEEncs;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsRequestParam() {
 		return requestParamSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for the {@code request} authorisation request
 	 * parameter. Corresponds to the {@code request_parameter_supported}
@@ -797,14 +797,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setSupportsRequestParam(final boolean requestParamSupported) {
 		this.requestParamSupported = requestParamSupported;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsRequestURIParam() {
 		return requestURIParamSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for the {@code request_uri} authorisation request
 	 * parameter. Corresponds to the
@@ -817,8 +817,8 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setSupportsRequestURIParam(final boolean requestURIParamSupported) {
 		this.requestURIParamSupported = requestURIParamSupported;
 	}
-	
-	
+
+
 	@Override
 	public boolean requiresRequestURIRegistration() {
 		return requireRequestURIReg;
@@ -858,14 +858,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setRequiresSignedRequestObject(final boolean requireSignedRequestObject) {
 		this.requireSignedRequestObject = requireSignedRequestObject;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsAuthorizationResponseIssuerParam() {
 		return authzResponseIssParameterSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for the {@code iss} authorisation response
 	 * parameter. Corresponds to the
@@ -881,14 +881,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setSupportsAuthorizationResponseIssuerParam(final boolean authzResponseIssParameterSupported) {
 		this.authzResponseIssParameterSupported = authzResponseIssParameterSupported;
 	}
-	
-	
+
+
 	@Override
 	public List<LangTag> getUILocales() {
 		return uiLocales;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported UI locales. Corresponds to the
 	 * {@code ui_locales_supported} metadata field.
@@ -899,14 +899,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setUILocales(final List<LangTag> uiLocales) {
 		this.uiLocales = uiLocales;
 	}
-	
-	
+
+
 	@Override
 	public URI getServiceDocsURI() {
 		return serviceDocsURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the service documentation URI. Corresponds to the
 	 * {@code service_documentation} metadata field.
@@ -919,14 +919,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		URIUtils.ensureSchemeIsHTTPSorHTTP(serviceDocsURI);
 		this.serviceDocsURI = serviceDocsURI;
 	}
-	
-	
+
+
 	@Override
 	public URI getPolicyURI() {
 		return policyURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the provider's policy regarding relying party use of data.
 	 * Corresponds to the {@code op_policy_uri} metadata field.
@@ -938,14 +938,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		URIUtils.ensureSchemeIsHTTPSorHTTP(policyURI);
 		this.policyURI = policyURI;
 	}
-	
-	
+
+
 	@Override
 	public URI getTermsOfServiceURI() {
 		return tosURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the provider's terms of service. Corresponds to the
 	 * {@code op_tos_uri} metadata field.
@@ -957,14 +957,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		URIUtils.ensureSchemeIsHTTPSorHTTP(tosURI);
 		this.tosURI = tosURI;
 	}
-	
-	
+
+
 	@Override
 	public ReadOnlyAuthorizationServerEndpointMetadata getReadOnlyMtlsEndpointAliases() {
 		return getMtlsEndpointAliases();
 	}
-	
-	
+
+
 	/**
 	 * Gets the aliases for communication with mutual TLS. Corresponds to
 	 * the {@code mtls_endpoint_aliases} metadata field.
@@ -975,12 +975,12 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public AuthorizationServerEndpointMetadata getMtlsEndpointAliases() {
 		return mtlsEndpointAliases;
 	}
-	
-	
+
+
 	/**
 	 * Sets the aliases for communication with mutual TLS. Corresponds to the
 	 * {@code mtls_endpoint_aliases} metadata field.
-	 * 
+	 *
 	 * @param mtlsEndpointAliases The aliases for communication with mutual
 	 *                            TLS, or {@code null} when no aliases are
 	 *                            defined.
@@ -988,14 +988,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setMtlsEndpointAliases(AuthorizationServerEndpointMetadata mtlsEndpointAliases) {
 		this.mtlsEndpointAliases = mtlsEndpointAliases;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsTLSClientCertificateBoundAccessTokens() {
 		return tlsClientCertificateBoundAccessTokens;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -1008,15 +1008,15 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setSupportsTLSClientCertificateBoundAccessTokens(final boolean tlsClientCertBoundTokens) {
 		tlsClientCertificateBoundAccessTokens = tlsClientCertBoundTokens;
 	}
-	
-	
+
+
 	@Override
 	@Deprecated
 	public boolean supportsMutualTLSSenderConstrainedAccessTokens() {
 		return supportsTLSClientCertificateBoundAccessTokens();
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -1032,14 +1032,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setSupportsMutualTLSSenderConstrainedAccessTokens(final boolean mutualTLSSenderConstrainedAccessTokens) {
 		setSupportsTLSClientCertificateBoundAccessTokens(mutualTLSSenderConstrainedAccessTokens);
 	}
-	
-	
+
+
 	@Override
 	public List<JWSAlgorithm> getDPoPJWSAlgs() {
 		return dPoPJWSAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWS algorithms for Demonstrating
 	 * Proof-of-Possession at the Application Layer (DPoP). Corresponds to
@@ -1051,14 +1051,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setDPoPJWSAlgs(final List<JWSAlgorithm> dPoPJWSAlgs) {
 		this.dPoPJWSAlgs = dPoPJWSAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<JWSAlgorithm> getAuthorizationJWSAlgs() {
 		return authzJWSAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWS algorithms for JWT-encoded authorisation
 	 * responses. Corresponds to the
@@ -1070,14 +1070,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setAuthorizationJWSAlgs(final List<JWSAlgorithm> authzJWSAlgs) {
 		this.authzJWSAlgs = authzJWSAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<JWEAlgorithm> getAuthorizationJWEAlgs() {
 		return authzJWEAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWE algorithms for JWT-encoded authorisation
 	 * responses. Corresponds to the
@@ -1090,14 +1090,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setAuthorizationJWEAlgs(final List<JWEAlgorithm> authzJWEAlgs) {
 		this.authzJWEAlgs = authzJWEAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<EncryptionMethod> getAuthorizationJWEEncs() {
 		return authzJWEEncs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported encryption methods for JWT-encoded authorisation
 	 * responses. Corresponds to the
@@ -1110,14 +1110,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setAuthorizationJWEEncs(final List<EncryptionMethod> authzJWEEncs) {
 		this.authzJWEEncs = authzJWEEncs;
 	}
-	
-	
+
+
 	@Override
 	public boolean requiresPushedAuthorizationRequests() {
 		return requirePAR;
 	}
-	
-	
+
+
 	/**
 	 * Sets the requirement for pushed authorisation requests (PAR).
 	 * Corresponds to the {@code pushed_authorization_request_endpoint}
@@ -1154,8 +1154,8 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public List<ClientType> getIncrementalAuthorizationTypes() {
 		return incrementalAuthzTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported OAuth 2.0 client types for incremental
 	 * authorisation. Corresponds to the
@@ -1168,14 +1168,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setIncrementalAuthorizationTypes(final List<ClientType> incrementalAuthzTypes) {
 		this.incrementalAuthzTypes = incrementalAuthzTypes;
 	}
-	
-	
+
+
 	@Override
 	public List<BackChannelTokenDeliveryMode> getBackChannelTokenDeliveryModes() {
 		return backChannelTokenDeliveryModes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported CIBA token delivery modes. Corresponds to the
 	 * {@code backchannel_token_delivery_modes_supported} metadata field.
@@ -1186,12 +1186,12 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setBackChannelTokenDeliveryModes(final List<BackChannelTokenDeliveryMode> backChannelTokenDeliveryModes) {
 		this.backChannelTokenDeliveryModes = backChannelTokenDeliveryModes;
 	}
-	
+
 	@Override
 	public List<JWSAlgorithm> getBackChannelAuthenticationRequestJWSAlgs() {
 		return backChannelAuthRequestJWSAlgs;
 	}
-	
+
 	/**
 	 * Gets the supported JWS algorithms for CIBA requests. Corresponds to
 	 * the {@code backchannel_authentication_request_signing_alg_values_supported}
@@ -1203,14 +1203,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setBackChannelAuthenticationRequestJWSAlgs(final List<JWSAlgorithm> backChannelAuthRequestJWSAlgs) {
 		this.backChannelAuthRequestJWSAlgs = backChannelAuthRequestJWSAlgs;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsBackChannelUserCodeParam() {
 		return backChannelUserCodeSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for the {@code user_code} CIBA request parameter.
 	 * Corresponds to the {@code backchannel_user_code_parameter_supported}
@@ -1223,14 +1223,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setSupportsBackChannelUserCodeParam(final boolean backChannelUserCodeSupported) {
 		this.backChannelUserCodeSupported = backChannelUserCodeSupported;
 	}
-	
-	
+
+
 	@Override
 	public List<Prompt.Type> getPromptTypes() {
 		return promptTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported {@link Prompt.Type prompt types}. Corresponds to
 	 * the {@code prompt_values_supported} metadata field.
@@ -1241,14 +1241,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setPromptTypes(final List<Prompt.Type> promptTypes) {
 		this.promptTypes = promptTypes;
 	}
-	
-	
+
+
 	@Override
 	public String getOrganizationName() {
 		return organizationName;
 	}
-	
-	
+
+
 	/**
 	 * Sets the organisation name (in federation). Corresponds to the
 	 * {@code organization_name} metadata field.
@@ -1259,14 +1259,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setOrganizationName(final String organizationName) {
 		this.organizationName = organizationName;
 	}
-	
-	
+
+
 	@Override
 	public JWKSet getJWKSet() {
 		return jwkSet;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JWK set (OpenID Connect Federation 1.0). Corresponds to the
 	 * {@code jwks} metadata field.
@@ -1276,14 +1276,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setJWKSet(final JWKSet jwkSet) {
 		this.jwkSet = jwkSet;
 	}
-	
-	
+
+
 	@Override
 	public URI getSignedJWKSetURI() {
 		return signedJWKSetURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the signed JWK set URI (OpenID Connect Federation 1.0).
 	 * Corresponds to the {@code signed_jwks_uri} metadata field.
@@ -1294,14 +1294,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setSignedJWKSetURI(final URI signedJWKSetURI) {
 		this.signedJWKSetURI = signedJWKSetURI;
 	}
-	
-	
+
+
 	@Override
 	public List<ClientRegistrationType> getClientRegistrationTypes() {
 		return clientRegistrationTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported federation client registration types. Corresponds
 	 * to the {@code client_registration_types_supported} metadata field.
@@ -1312,14 +1312,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setClientRegistrationTypes(final List<ClientRegistrationType> clientRegistrationTypes) {
 		this.clientRegistrationTypes = clientRegistrationTypes;
 	}
-	
-	
+
+
 	@Override
 	public Map<EndpointName, List<ClientAuthenticationMethod>> getClientRegistrationAuthnMethods() {
 		return clientRegistrationAuthMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported request authentication methods for automatic
 	 * OpenID Connect Federation 1.0 client registration. Corresponds to
@@ -1332,14 +1332,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setClientRegistrationAuthnMethods(final Map<EndpointName,List<ClientAuthenticationMethod>> methods) {
 		clientRegistrationAuthMethods = methods;
 	}
-	
-	
+
+
 	@Override
 	public List<JWSAlgorithm> getClientRegistrationAuthnJWSAlgs() {
 		return clientRegistrationAuthJWSAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported JWS algorithms for authenticating automatic
 	 * OpenID Connect Federation 1.0 client registration requests.
@@ -1352,14 +1352,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setClientRegistrationAuthnJWSAlgs(final List<JWSAlgorithm> jwsAlgs) {
 		clientRegistrationAuthJWSAlgs = jwsAlgs;
 	}
-	
-	
+
+
 	@Override
 	public URI getFederationRegistrationEndpointURI() {
 		return federationRegistrationEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the federation registration endpoint URI. Corresponds to the
 	 * {@code federation_registration_endpoint} metadata field.
@@ -1371,26 +1371,26 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setFederationRegistrationEndpointURI(final URI federationRegistrationEndpoint) {
 		this.federationRegistrationEndpoint = federationRegistrationEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public Object getCustomParameter(final String name) {
-		
+
 		return customParameters.get(name);
 	}
-	
-	
+
+
 	@Override
 	public URI getCustomURIParameter(final String name) {
-		
+
 		try {
 			return JSONObjectUtils.getURI(customParameters, name, null);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets the specified custom (not registered) parameter.
 	 *
@@ -1398,22 +1398,22 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 * @param value The parameter value, {@code null} if not specified.
 	 */
 	public void setCustomParameter(final String name, final Object value) {
-		
+
 		if (REGISTERED_PARAMETER_NAMES.contains(name)) {
 			throw new IllegalArgumentException("The " + name + " parameter is registered");
 		}
-		
+
 		customParameters.put(name, value);
 	}
-	
-	
+
+
 	@Override
 	public JSONObject getCustomParameters() {
-		
+
 		return customParameters;
 	}
-	
-	
+
+
 	/**
 	 * Applies the OAuth 2.0 Authorisation Server metadata defaults where
 	 * no values have been specified.
@@ -1427,201 +1427,201 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 * </ul>
 	 */
 	public void applyDefaults() {
-		
+
 		if (rms == null) {
 			rms = new ArrayList<>(2);
 			rms.add(ResponseMode.QUERY);
 			rms.add(ResponseMode.FRAGMENT);
 		}
-		
+
 		if (gts == null) {
 			gts = new ArrayList<>(2);
 			gts.add(GrantType.AUTHORIZATION_CODE);
 			gts.add(GrantType.IMPLICIT);
 		}
-		
+
 		if (tokenEndpointAuthMethods == null) {
 			tokenEndpointAuthMethods = new ArrayList<>();
 			tokenEndpointAuthMethods.add(ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
 		}
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		JSONObject o = super.toJSONObject();
-		
+
 		// Mandatory fields
 		o.put("issuer", issuer.getValue());
-		
-		
+
+
 		// Optional fields
 		if (jwkSetURI != null)
 			o.put("jwks_uri", jwkSetURI.toString());
-		
+
 		if (scope != null)
 			o.put("scopes_supported", scope.toStringList());
-		
+
 		List<String> stringList;
-		
+
 		if (rts != null) {
-			
+
 			stringList = new ArrayList<>(rts.size());
-			
+
 			for (ResponseType rt: rts)
 				stringList.add(rt.toString());
-			
+
 			o.put("response_types_supported", stringList);
 		}
-		
+
 		if (rms != null) {
-			
+
 			stringList = new ArrayList<>(rms.size());
-			
+
 			for (ResponseMode rm: rms)
 				stringList.add(rm.getValue());
-			
+
 			o.put("response_modes_supported", stringList);
 		}
-		
+
 		if (gts != null) {
-			
+
 			stringList = new ArrayList<>(gts.size());
-			
+
 			for (GrantType gt: gts)
 				stringList.add(gt.toString());
-			
+
 			o.put("grant_types_supported", stringList);
 		}
-		
+
 		if (codeChallengeMethods != null) {
-			
+
 			stringList = new ArrayList<>(codeChallengeMethods.size());
-			
+
 			for (CodeChallengeMethod m: codeChallengeMethods)
 				stringList.add(m.getValue());
-			
+
 			o.put("code_challenge_methods_supported", stringList);
 		}
-		
-		
+
+
 		if (tokenEndpointAuthMethods != null) {
-			
+
 			stringList = new ArrayList<>(tokenEndpointAuthMethods.size());
-			
+
 			for (ClientAuthenticationMethod m: tokenEndpointAuthMethods)
 				stringList.add(m.getValue());
-			
+
 			o.put("token_endpoint_auth_methods_supported", stringList);
 		}
-		
+
 		if (tokenEndpointJWSAlgs != null) {
-			
+
 			stringList = new ArrayList<>(tokenEndpointJWSAlgs.size());
-			
+
 			for (JWSAlgorithm alg: tokenEndpointJWSAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("token_endpoint_auth_signing_alg_values_supported", stringList);
 		}
-		
+
 		if (introspectionEndpointAuthMethods != null) {
-			
+
 			stringList = new ArrayList<>(introspectionEndpointAuthMethods.size());
-			
+
 			for (ClientAuthenticationMethod m: introspectionEndpointAuthMethods)
 				stringList.add(m.getValue());
-			
+
 			o.put("introspection_endpoint_auth_methods_supported", stringList);
 		}
-		
+
 		if (introspectionEndpointJWSAlgs != null) {
-			
+
 			stringList = new ArrayList<>(introspectionEndpointJWSAlgs.size());
-			
+
 			for (JWSAlgorithm alg: introspectionEndpointJWSAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("introspection_endpoint_auth_signing_alg_values_supported", stringList);
 		}
-		
+
 		if (revocationEndpointAuthMethods != null) {
-			
+
 			stringList = new ArrayList<>(revocationEndpointAuthMethods.size());
-			
+
 			for (ClientAuthenticationMethod m: revocationEndpointAuthMethods)
 				stringList.add(m.getValue());
-			
+
 			o.put("revocation_endpoint_auth_methods_supported", stringList);
 		}
-		
+
 		if (revocationEndpointJWSAlgs != null) {
-			
+
 			stringList = new ArrayList<>(revocationEndpointJWSAlgs.size());
-			
+
 			for (JWSAlgorithm alg: revocationEndpointJWSAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("revocation_endpoint_auth_signing_alg_values_supported", stringList);
 		}
-		
+
 		if (requestObjectJWSAlgs != null) {
-			
+
 			stringList = new ArrayList<>(requestObjectJWSAlgs.size());
-			
+
 			for (JWSAlgorithm alg: requestObjectJWSAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("request_object_signing_alg_values_supported", stringList);
 		}
-		
+
 		if (requestObjectJWEAlgs != null) {
-			
+
 			stringList = new ArrayList<>(requestObjectJWEAlgs.size());
-			
+
 			for (JWEAlgorithm alg: requestObjectJWEAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("request_object_encryption_alg_values_supported", stringList);
 		}
-		
+
 		if (requestObjectJWEEncs != null) {
-			
+
 			stringList = new ArrayList<>(requestObjectJWEEncs.size());
-			
+
 			for (EncryptionMethod m: requestObjectJWEEncs)
 				stringList.add(m.getName());
-			
+
 			o.put("request_object_encryption_enc_values_supported", stringList);
 		}
-		
+
 		if (uiLocales != null) {
-			
+
 			stringList = new ArrayList<>(uiLocales.size());
-			
+
 			for (LangTag l: uiLocales)
 				stringList.add(l.toString());
-			
+
 			o.put("ui_locales_supported", stringList);
 		}
-		
+
 		if (serviceDocsURI != null)
 			o.put("service_documentation", serviceDocsURI.toString());
-		
+
 		if (policyURI != null)
 			o.put("op_policy_uri", policyURI.toString());
-		
+
 		if (tosURI != null)
 			o.put("op_tos_uri", tosURI.toString());
-		
+
 		if (requestParamSupported) {
 			o.put("request_parameter_supported", true);
 		}
-		
+
 		if (requestURIParamSupported) {
 			o.put("request_uri_parameter_supported", true);
 		}
-		
+
 		if (requireRequestURIReg) {
 			o.put("require_request_uri_registration", true);
 		}
@@ -1629,60 +1629,60 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		if (requireSignedRequestObject) {
 			o.put("require_signed_request_object", true);
 		}
-		
+
 		if (authzResponseIssParameterSupported) {
 			o.put("authorization_response_iss_parameter_supported", true);
 		}
-		
+
 		if (mtlsEndpointAliases != null)
 			o.put("mtls_endpoint_aliases", mtlsEndpointAliases.toJSONObject());
-		
+
 		if (tlsClientCertificateBoundAccessTokens) {
 			o.put("tls_client_certificate_bound_access_tokens", true);
 		}
-		
+
 		// DPoP
 		if (dPoPJWSAlgs != null) {
-			
+
 			stringList = new ArrayList<>(dPoPJWSAlgs.size());
-			
+
 			for (JWSAlgorithm alg: dPoPJWSAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("dpop_signing_alg_values_supported", stringList);
 		}
-		
+
 		// JARM
 		if (authzJWSAlgs != null) {
-			
+
 			stringList = new ArrayList<>(authzJWSAlgs.size());
-			
+
 			for (JWSAlgorithm alg: authzJWSAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("authorization_signing_alg_values_supported", stringList);
 		}
-		
+
 		if (authzJWEAlgs != null) {
-			
+
 			stringList = new ArrayList<>(authzJWEAlgs.size());
-			
+
 			for (JWEAlgorithm alg: authzJWEAlgs)
 				stringList.add(alg.getName());
-			
+
 			o.put("authorization_encryption_alg_values_supported", stringList);
 		}
-		
+
 		if (authzJWEEncs != null) {
-			
+
 			stringList = new ArrayList<>(authzJWEEncs.size());
-			
+
 			for (EncryptionMethod m: authzJWEEncs)
 				stringList.add(m.getName());
-			
+
 			o.put("authorization_encryption_enc_values_supported", stringList);
 		}
-		
+
 		// PAR
 		if (requirePAR) {
 			o.put("require_pushed_authorization_requests", true);
@@ -1692,7 +1692,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		if (authzTypes != null) {
 			o.put("authorization_details_types_supported", Identifier.toStringList(authzTypes));
 		}
-		
+
 		// Incremental authz
 		if (CollectionUtils.isNotEmpty(incrementalAuthzTypes)) {
 			stringList = new ArrayList<>(incrementalAuthzTypes.size());
@@ -1703,39 +1703,39 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			}
 			o.put("incremental_authz_types_supported", stringList);
 		}
-		
+
 		// CIBA
 		if (backChannelTokenDeliveryModes != null) {
-			
+
 			stringList = new ArrayList<>(backChannelTokenDeliveryModes.size());
-			
+
 			for (BackChannelTokenDeliveryMode mode: backChannelTokenDeliveryModes) {
 				if (mode != null) {
 					stringList.add(mode.getValue());
 				}
 			}
-			
+
 			o.put("backchannel_token_delivery_modes_supported", stringList);
 		}
-		
+
 		if (backChannelAuthRequestJWSAlgs != null) {
-			
+
 			stringList = new ArrayList<>(backChannelAuthRequestJWSAlgs.size());
-			
+
 			for (JWSAlgorithm alg : backChannelAuthRequestJWSAlgs) {
 				if (alg != null) {
 					stringList.add(alg.getName());
 				}
 			}
-			
+
 			o.put("backchannel_authentication_request_signing_alg_values_supported", stringList);
 		}
-		
+
 		if (backChannelUserCodeSupported) {
 			o.put("backchannel_user_code_parameter_supported", true);
 		}
-		
-		
+
+
 		// Prompt=create
 		if (promptTypes != null) {
 			stringList = new ArrayList<>(promptTypes.size());
@@ -1744,9 +1744,9 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 			}
 			o.put("prompt_values_supported", stringList);
 		}
-		
+
 		// OpenID Federation 1.0
-		
+
 		if (organizationName != null) {
 			o.put("organization_name", organizationName);
 		}
@@ -1758,11 +1758,11 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		if (jwkSet != null) {
 			o.put("jwks", JSONObjectUtils.toJSONObject(jwkSet.toPublicJWKSet())); // prevent private keys from leaking
 		}
-		
+
 		if (CollectionUtils.isNotEmpty(clientRegistrationTypes)) {
-			
+
 			o.put("client_registration_types_supported", Identifier.toStringList(clientRegistrationTypes));
-			
+
 			if (clientRegistrationTypes.contains(ClientRegistrationType.AUTOMATIC) && MapUtils.isNotEmpty(clientRegistrationAuthMethods)) {
 				JSONObject map = new JSONObject();
 				for (Map.Entry<EndpointName,List<ClientAuthenticationMethod>> en: getClientRegistrationAuthnMethods().entrySet()) {
@@ -1774,17 +1774,17 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				}
 				o.put("request_authentication_methods_supported", map);
 			}
-			
+
 			if (clientRegistrationTypes.contains(ClientRegistrationType.AUTOMATIC) && CollectionUtils.isNotEmpty(clientRegistrationAuthJWSAlgs)) {
-				
+
 				stringList = new ArrayList<>(clientRegistrationAuthJWSAlgs.size());
-				
+
 				for (JWSAlgorithm alg: clientRegistrationAuthJWSAlgs)
 					stringList.add(alg.getName());
-				
+
 				o.put("request_authentication_signing_alg_values_supported", stringList);
 			}
-			
+
 			if (clientRegistrationTypes.contains(ClientRegistrationType.EXPLICIT) && federationRegistrationEndpoint != null) {
 				o.put("federation_registration_endpoint", federationRegistrationEndpoint.toString());
 			} else {
@@ -1794,11 +1794,11 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 
 		// Append any custom (not registered) parameters
 		o.putAll(customParameters);
-		
+
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OAuth 2.0 Authorisation Server metadata from the specified
 	 * JSON object.
@@ -1813,21 +1813,21 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 */
 	public static AuthorizationServerMetadata parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		// Parse issuer and subject_types_supported first
-		
+
 		Issuer issuer = new Issuer(JSONObjectUtils.getURI(jsonObject, "issuer").toString());
 
 		AuthorizationServerEndpointMetadata asEndpoints = AuthorizationServerEndpointMetadata.parse(jsonObject);
-		
+
 		AuthorizationServerMetadata as;
-		
+
 		try {
 			as = new AuthorizationServerMetadata(issuer); // validates issuer syntax
 		} catch (IllegalArgumentException e) {
 			throw new ParseException(e.getMessage(), e);
 		}
-		
+
 		// Endpoints
 		as.setAuthorizationEndpointURI(asEndpoints.getAuthorizationEndpointURI());
 		as.setTokenEndpointURI(asEndpoints.getTokenEndpointURI());
@@ -1839,170 +1839,170 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		as.setDeviceAuthorizationEndpointURI(asEndpoints.getDeviceAuthorizationEndpointURI());
 		as.setBackChannelAuthenticationEndpointURI(asEndpoints.getBackChannelAuthenticationEndpointURI());
 		as.jwkSetURI = JSONObjectUtils.getURI(jsonObject, "jwks_uri", null);
-		
+
 		// AS capabilities
 		if (jsonObject.get("scopes_supported") != null) {
-			
+
 			as.scope = new Scope();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "scopes_supported")) {
-				
+
 				if (v != null)
 					as.scope.add(new Scope.Value(v));
 			}
 		}
-		
+
 		if (jsonObject.get("response_types_supported") != null) {
-			
+
 			as.rts = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "response_types_supported")) {
-				
+
 				if (v != null)
 					as.rts.add(ResponseType.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("response_modes_supported") != null) {
-			
+
 			as.rms = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "response_modes_supported")) {
-				
+
 				if (v != null)
 					as.rms.add(new ResponseMode(v));
 			}
 		}
-		
+
 		if (jsonObject.get("grant_types_supported") != null) {
-			
+
 			as.gts = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "grant_types_supported")) {
-				
+
 				if (v != null)
 					as.gts.add(GrantType.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("code_challenge_methods_supported") != null) {
-			
+
 			as.codeChallengeMethods = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "code_challenge_methods_supported")) {
-				
+
 				if (v != null)
 					as.codeChallengeMethods.add(CodeChallengeMethod.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("token_endpoint_auth_methods_supported") != null) {
-			
+
 			as.tokenEndpointAuthMethods = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "token_endpoint_auth_methods_supported")) {
-				
+
 				if (v != null)
 					as.tokenEndpointAuthMethods.add(ClientAuthenticationMethod.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("token_endpoint_auth_signing_alg_values_supported") != null) {
-			
+
 			as.tokenEndpointJWSAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "token_endpoint_auth_signing_alg_values_supported")) {
-				
+
 				if (v != null && v.equals(Algorithm.NONE.getName()))
 					throw new ParseException("The none algorithm is not accepted");
-				
+
 				if (v != null)
 					as.tokenEndpointJWSAlgs.add(JWSAlgorithm.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("introspection_endpoint_auth_methods_supported") != null) {
-			
+
 			as.introspectionEndpointAuthMethods = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "introspection_endpoint_auth_methods_supported")) {
-				
+
 				if (v != null)
 					as.introspectionEndpointAuthMethods.add(ClientAuthenticationMethod.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("introspection_endpoint_auth_signing_alg_values_supported") != null) {
-			
+
 			as.introspectionEndpointJWSAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "introspection_endpoint_auth_signing_alg_values_supported")) {
-				
+
 				if (v != null && v.equals(Algorithm.NONE.getName()))
 					throw new ParseException("The none algorithm is not accepted");
-				
+
 				if (v != null)
 					as.introspectionEndpointJWSAlgs.add(JWSAlgorithm.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("revocation_endpoint_auth_methods_supported") != null) {
-			
+
 			as.revocationEndpointAuthMethods = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "revocation_endpoint_auth_methods_supported")) {
-				
+
 				if (v != null)
 					as.revocationEndpointAuthMethods.add(ClientAuthenticationMethod.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("revocation_endpoint_auth_signing_alg_values_supported") != null) {
-			
+
 			as.revocationEndpointJWSAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "revocation_endpoint_auth_signing_alg_values_supported")) {
-				
+
 				if (v != null && v.equals(Algorithm.NONE.getName()))
 					throw new ParseException("The none algorithm is not accepted");
-				
+
 				if (v != null)
 					as.revocationEndpointJWSAlgs.add(JWSAlgorithm.parse(v));
 			}
 		}
-		
-		
+
+
 		// Request object
 		if (jsonObject.get("request_object_signing_alg_values_supported") != null) {
-			
+
 			as.requestObjectJWSAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "request_object_signing_alg_values_supported")) {
-				
+
 				if (v != null)
 					as.requestObjectJWSAlgs.add(JWSAlgorithm.parse(v));
 			}
 		}
-		
-		
+
+
 		if (jsonObject.get("request_object_encryption_alg_values_supported") != null) {
-			
+
 			as.requestObjectJWEAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "request_object_encryption_alg_values_supported")) {
-				
+
 				if (v != null)
 					as.requestObjectJWEAlgs.add(JWEAlgorithm.parse(v));
 			}
 		}
-		
-		
+
+
 		if (jsonObject.get("request_object_encryption_enc_values_supported") != null) {
-			
+
 			as.requestObjectJWEEncs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "request_object_encryption_enc_values_supported")) {
-				
+
 				if (v != null)
 					as.requestObjectJWEEncs.add(EncryptionMethod.parse(v));
 			}
@@ -2019,29 +2019,29 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 
 		if (jsonObject.get("require_signed_request_object") != null)
 			as.requireSignedRequestObject = JSONObjectUtils.getBoolean(jsonObject, "require_signed_request_object");
-		
-		
+
+
 		// Misc
-		
+
 		if (jsonObject.get("ui_locales_supported") != null) {
-			
+
 			as.uiLocales = new ArrayList<>();
-			
+
 			for (String v : JSONObjectUtils.getStringArray(jsonObject, "ui_locales_supported")) {
-				
+
 				if (v != null) {
-					
+
 					try {
 						as.uiLocales.add(LangTag.parse(v));
-						
+
 					} catch (LangTagException e) {
-						
+
 						throw new ParseException("Invalid ui_locales_supported field: " + e.getMessage(), e);
 					}
 				}
 			}
 		}
-		
+
 		if (jsonObject.get("service_documentation") != null) {
 			try {
 				as.setServiceDocsURI(JSONObjectUtils.getURI(jsonObject, "service_documentation"));
@@ -2049,7 +2049,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				throw new ParseException("Illegal service_documentation parameter: " + e.getMessage());
 			}
 		}
-		
+
 		if (jsonObject.get("op_policy_uri") != null) {
 			try {
 				as.setPolicyURI(JSONObjectUtils.getURI(jsonObject, "op_policy_uri"));
@@ -2057,7 +2057,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				throw new ParseException("Illegal op_policy_uri parameter: " + e.getMessage());
 			}
 		}
-		
+
 		if (jsonObject.get("op_tos_uri") != null) {
 			try {
 				as.setTermsOfServiceURI(JSONObjectUtils.getURI(jsonObject, "op_tos_uri"));
@@ -2065,64 +2065,64 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				throw new ParseException("Illegal op_tos_uri parameter: " + e.getMessage());
 			}
 		}
-		
+
 		if (jsonObject.get("authorization_response_iss_parameter_supported") != null)
 			as.authzResponseIssParameterSupported = JSONObjectUtils.getBoolean(jsonObject, "authorization_response_iss_parameter_supported");
-		
+
 		if (jsonObject.get("mtls_endpoint_aliases") != null)
 			as.mtlsEndpointAliases = AuthorizationServerEndpointMetadata.parse(JSONObjectUtils.getJSONObject(jsonObject, "mtls_endpoint_aliases"));
-		
+
 		if (jsonObject.get("tls_client_certificate_bound_access_tokens") != null)
 			as.tlsClientCertificateBoundAccessTokens = JSONObjectUtils.getBoolean(jsonObject, "tls_client_certificate_bound_access_tokens");
-		
+
 		// DPoP
 		if (jsonObject.get("dpop_signing_alg_values_supported") != null)  {
-			
+
 			as.dPoPJWSAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "dpop_signing_alg_values_supported")) {
-				
+
 				if (v != null)
 					as.dPoPJWSAlgs.add(JWSAlgorithm.parse(v));
 			}
 		}
-		
+
 		// JARM
 		if (jsonObject.get("authorization_signing_alg_values_supported") != null) {
-			
+
 			as.authzJWSAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "authorization_signing_alg_values_supported")) {
-				
+
 				if (v != null)
 					as.authzJWSAlgs.add(JWSAlgorithm.parse(v));
 			}
 		}
-		
-		
+
+
 		if (jsonObject.get("authorization_encryption_alg_values_supported") != null) {
-			
+
 			as.authzJWEAlgs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "authorization_encryption_alg_values_supported")) {
-				
+
 				if (v != null)
 					as.authzJWEAlgs.add(JWEAlgorithm.parse(v));
 			}
 		}
-		
-		
+
+
 		if (jsonObject.get("authorization_encryption_enc_values_supported") != null) {
-			
+
 			as.authzJWEEncs = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "authorization_encryption_enc_values_supported")) {
-				
+
 				if (v != null)
 					as.authzJWEEncs.add(EncryptionMethod.parse(v));
 			}
 		}
-		
+
 		// PAR
 		if (jsonObject.get("require_pushed_authorization_requests") != null) {
 			as.requiresPushedAuthorizationRequests(JSONObjectUtils.getBoolean(jsonObject, "require_pushed_authorization_requests"));
@@ -2140,14 +2140,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				}
 			}
 		}
-		
+
 		// Incremental authz
 		if (jsonObject.get("incremental_authz_types_supported") != null) {
-			
+
 			as.incrementalAuthzTypes = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "incremental_authz_types_supported")) {
-				
+
 				if (v != null) {
 					ClientType clientType;
 					try {
@@ -2159,10 +2159,10 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				}
 			}
 		}
-		
+
 		// CIBA
 		if (jsonObject.get("backchannel_token_delivery_modes_supported") != null) {
-			
+
 			as.backChannelTokenDeliveryModes = new ArrayList<>();
 
 			for (String v : JSONObjectUtils.getStringArray(jsonObject, "backchannel_token_delivery_modes_supported")) {
@@ -2173,7 +2173,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		}
 
 		if (jsonObject.get("backchannel_authentication_request_signing_alg_values_supported") != null) {
-			
+
 			as.backChannelAuthRequestJWSAlgs = new ArrayList<>();
 
 			for (String v : JSONObjectUtils.getStringArray(jsonObject, "backchannel_authentication_request_signing_alg_values_supported")) {
@@ -2182,22 +2182,22 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 					as.backChannelAuthRequestJWSAlgs.add(JWSAlgorithm.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("backchannel_user_code_parameter_supported") != null) {
 			as.backChannelUserCodeSupported = JSONObjectUtils.getBoolean(jsonObject, "backchannel_user_code_parameter_supported");
 		}
-		
+
 		// prompt=create
 		if (jsonObject.get("prompt_values_supported") != null) {
-			
+
 			as.promptTypes = new ArrayList<>();
 			for (String v: JSONObjectUtils.getStringList(jsonObject, "prompt_values_supported")) {
-				
+
 				if (v != null)
 					as.promptTypes.add(Prompt.Type.parse(v));
 			}
 		}
-		
+
 		// OIDC Federation 1.0
                 as.signedJWKSetURI = JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri", null);
 
@@ -2210,12 +2210,12 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
                 }
 
 		if (jsonObject.get("client_registration_types_supported") != null) {
-			
+
 			as.clientRegistrationTypes = new LinkedList<>();
 			for (String v : JSONObjectUtils.getStringList(jsonObject, "client_registration_types_supported")) {
 				as.clientRegistrationTypes.add(new ClientRegistrationType(v));
 			}
-			
+
 			if (jsonObject.get("request_authentication_methods_supported") != null) {
 				Map<EndpointName, List<ClientAuthenticationMethod>> requestAuthMethods = new HashMap<>();
 				JSONObject spec = JSONObjectUtils.getJSONObject(jsonObject, "request_authentication_methods_supported");
@@ -2230,33 +2230,33 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 				}
 				as.setClientRegistrationAuthnMethods(requestAuthMethods);
 			}
-			
+
 			if (jsonObject.get("request_authentication_signing_alg_values_supported") != null) {
 				as.clientRegistrationAuthJWSAlgs = new ArrayList<>();
-				
+
 				for (String v : JSONObjectUtils.getStringArray(jsonObject, "request_authentication_signing_alg_values_supported")) {
-					
+
 					if (v != null)
 						as.clientRegistrationAuthJWSAlgs.add(JWSAlgorithm.parse(v));
 				}
 			}
-			
+
 			as.federationRegistrationEndpoint = JSONObjectUtils.getURI(jsonObject, "federation_registration_endpoint", null);
 		}
-		
+
 		as.organizationName = JSONObjectUtils.getString(jsonObject, "organization_name", null);
-		
+
 		// Parse custom (not registered) parameters
 		JSONObject customParams = new JSONObject(jsonObject);
 		customParams.keySet().removeAll(REGISTERED_PARAMETER_NAMES);
 		for (Map.Entry<String,Object> customEntry: customParams.entrySet()) {
 			as.setCustomParameter(customEntry.getKey(), customEntry.getValue());
 		}
-		
+
 		return as;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OAuth 2.0 Authorisation Server metadata from the specified
 	 * JSON object string.
@@ -2271,11 +2271,11 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 */
 	public static AuthorizationServerMetadata parse(final String s)
 		throws ParseException {
-		
+
 		return parse(JSONObjectUtils.parse(s));
 	}
-	
-	
+
+
 	/**
 	 * Resolves the OAuth 2.0 authorisation server metadata URL for the
 	 * specified issuer.
@@ -2289,27 +2289,27 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 */
 	public static URL resolveURL(final Issuer issuer)
 		throws GeneralException {
-		
+
 		try {
 			URL issuerURL = new URL(issuer.getValue());
-			
+
 			// Validate but don't insist on HTTPS
 			if (issuerURL.getQuery() != null && ! issuerURL.getQuery().trim().isEmpty()) {
 				throw new GeneralException("The issuer must not contain a query component");
 			}
-			
+
 			if (issuerURL.getPath() != null && issuerURL.getPath().endsWith("/")) {
 				return new URL(issuerURL + ".well-known/oauth-authorization-server");
 			} else {
 				return new URL(issuerURL + "/.well-known/oauth-authorization-server");
 			}
-			
+
 		} catch (MalformedURLException e) {
 			throw new GeneralException("The issuer is not a valid URL", e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Resolves the OAuth 2.0 authorisation server metadata for the
 	 * specified issuer. The metadata is downloaded by HTTP GET from
@@ -2325,7 +2325,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 */
 	public static AuthorizationServerMetadata resolve(final Issuer issuer)
 		throws GeneralException, IOException {
-		
+
 		return resolve(issuer, null, 0, 0);
 	}
 

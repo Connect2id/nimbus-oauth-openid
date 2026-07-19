@@ -556,7 +556,7 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 */
 	Object getCustomParameter(String name);
 
-	
+
 	/**
 	 * Gets the specified custom (not registered) URI parameter.
 	 *
@@ -564,16 +564,16 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The parameter URI value, {@code null} if not specified.
 	 */
 	URI getCustomURIParameter(String name);
-	
-	
+
+
 	/**
 	 * Gets the custom (not registered) parameters.
 	 *
 	 * @return The custom parameters, empty JSON object if none.
 	 */
 	JSONObject getCustomParameters();
-	
-	
+
+
 	/**
 	 * Returns the JSON object representation of the metadata.
 	 *

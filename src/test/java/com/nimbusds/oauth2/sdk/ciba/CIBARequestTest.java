@@ -955,25 +955,25 @@ public class CIBARequestTest extends TestCase {
 		assertTrue(request.getCustomParameters().isEmpty());
 
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		Map<String,List<String>> formParams = httpRequest.getBodyAsFormParameters();
 		assertNotNull(formParams.get("client_assertion_type"));
 		assertNotNull(formParams.get("client_assertion"));
 		assertNotNull(formParams.get("scope"));
 		assertNotNull(formParams.get("login_hint"));
 		assertEquals(4, formParams.size());
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		assertEquals(new Scope("openid"), request.getScope());
 		assertEquals("alice", request.getLoginHint());
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
-	
-	
+
+
 	public void testWithNullScopeParameter()
 		throws ParseException {
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			(Scope) null)
@@ -981,30 +981,30 @@ public class CIBARequestTest extends TestCase {
 			.loginHint(LOGIN_HINT)
 			.claims(CLAIMS)
 			.build();
-		
+
 		assertNull(request.getScope());
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(CLAIMS.toJSONString()), params.get("claims"));
 		assertEquals(2, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		assertNull(request.getScope());
-		
+
 		params = request.toParameters();
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(CLAIMS.toJSONString()), params.get("claims"));
 		assertEquals(2, params.size());
 	}
-	
-	
+
+
 	public void testWithEmptyScopeParameter()
 		throws ParseException {
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			new Scope())
@@ -1012,32 +1012,32 @@ public class CIBARequestTest extends TestCase {
 			.loginHint(LOGIN_HINT)
 			.claims(CLAIMS)
 			.build();
-		
+
 		assertEquals(new Scope(), request.getScope());
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(CLAIMS.toJSONString()), params.get("claims"));
 		assertEquals(2, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		assertNull(request.getScope());
-		
+
 		params = request.toParameters();
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(CLAIMS.toJSONString()), params.get("claims"));
 		assertEquals(2, params.size());
 	}
-	
-	
+
+
 	public void testWithClaimsParameter()
 		throws ParseException {
-		
+
 		assertEquals("{\"id_token\":{\"email\":null}}", CLAIMS.toJSONString());
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			SCOPE)
@@ -1045,32 +1045,32 @@ public class CIBARequestTest extends TestCase {
 			.loginHint(LOGIN_HINT)
 			.claims(CLAIMS)
 			.build();
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(CLAIMS.toJSONString()), params.get("claims"));
 		assertEquals(3, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		assertEquals(CLAIMS.toJSONObject(), request.getOIDCClaims().toJSONObject());
-		
+
 		params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(CLAIMS.toJSONString()), params.get("claims"));
 		assertEquals(3, params.size());
 	}
-	
-	
+
+
 	public void testWithClaimsAndLocalesParameters()
 		throws ParseException {
-		
+
 		assertEquals("{\"id_token\":{\"email\":null}}", CLAIMS.toJSONString());
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			SCOPE)
@@ -1079,20 +1079,20 @@ public class CIBARequestTest extends TestCase {
 			.claims(CLAIMS)
 			.claimsLocales(CLAIMS_LOCALES)
 			.build();
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(CLAIMS.toJSONString()), params.get("claims"));
 		assertEquals(Collections.singletonList(LangTagUtils.concat(CLAIMS_LOCALES)), params.get("claims_locales"));
 		assertEquals(4, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		assertEquals(CLAIMS.toJSONObject(), request.getOIDCClaims().toJSONObject());
-		
+
 		params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
@@ -1100,11 +1100,11 @@ public class CIBARequestTest extends TestCase {
 		assertEquals(Collections.singletonList(LangTagUtils.concat(CLAIMS_LOCALES)), params.get("claims_locales"));
 		assertEquals(4, params.size());
 	}
-	
-	
+
+
 	public void testWithPurposeParameter()
 		throws ParseException {
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			SCOPE)
@@ -1112,28 +1112,28 @@ public class CIBARequestTest extends TestCase {
 			.loginHint(LOGIN_HINT)
 			.purpose(PURPOSE)
 			.build();
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(PURPOSE), params.get("purpose"));
 		assertEquals(3, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(PURPOSE), params.get("purpose"));
 		assertEquals(3, params.size());
 	}
-	
-	
+
+
 	public void testWithResourceParameter()
 		throws ParseException {
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			SCOPE)
@@ -1141,28 +1141,28 @@ public class CIBARequestTest extends TestCase {
 			.loginHint(LOGIN_HINT)
 			.resource(RESOURCES.get(0))
 			.build();
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(RESOURCES.get(0).toString()), params.get("resource"));
 		assertEquals(3, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Collections.singletonList(RESOURCES.get(0).toString()), params.get("resource"));
 		assertEquals(3, params.size());
 	}
-	
-	
+
+
 	public void testWithTwoResourceParameters()
 		throws ParseException {
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			SCOPE)
@@ -1170,42 +1170,42 @@ public class CIBARequestTest extends TestCase {
 			.loginHint(LOGIN_HINT)
 			.resources(RESOURCES.get(0), RESOURCES.get(1))
 			.build();
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Arrays.asList(RESOURCES.get(0).toString(), RESOURCES.get(1).toString()), params.get("resource"));
 		assertEquals(3, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		request = CIBARequest.parse(httpRequest);
-		
+
 		params = request.toParameters();
 		assertEquals(Collections.singletonList(SCOPE.toString()), params.get("scope"));
 		assertEquals(Collections.singletonList(LOGIN_HINT), params.get("login_hint"));
 		assertEquals(Arrays.asList(RESOURCES.get(0).toString(), RESOURCES.get(1).toString()), params.get("resource"));
 		assertEquals(3, params.size());
 	}
-	
-	
+
+
 	public void testParseWithIllegalResourceParameter() {
-		
+
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
 			SCOPE)
 			.endpointURI(ENDPOINT_URI)
 			.loginHint(LOGIN_HINT)
 			.build();
-		
-		
+
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		// Illegal resource
 		Map<String,List<String>> params = request.toParameters();
 		params.put("resource", Collections.singletonList("/api/v1"));
 		httpRequest.setBody(URLUtils.serializeParameters(params));
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();

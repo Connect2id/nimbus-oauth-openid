@@ -971,7 +971,7 @@ public class ClientMetadataTest extends TestCase {
 		ClientMetadata metadata = new ClientMetadata();
 
 		String exceptionMessage = "The URI scheme must be https or http";
-		
+
 		// client_uri
 		try {
 			metadata.setURI(URI.create("ftp://example.com"));
@@ -985,7 +985,7 @@ public class ClientMetadataTest extends TestCase {
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		// policy_uri
 		try {
 			metadata.setPolicyURI(URI.create("ftp://example.com"));
@@ -999,7 +999,7 @@ public class ClientMetadataTest extends TestCase {
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		// tos_uri
 		try {
 			metadata.setTermsOfServiceURI(URI.create("ftp://example.com"));
@@ -1013,41 +1013,41 @@ public class ClientMetadataTest extends TestCase {
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		// Test parse
 		metadata = new ClientMetadata();
 		metadata.applyDefaults();
 		JSONObject jsonObject = metadata.toJSONObject();
-		
+
 		// client_uri
 		JSONObject copy = new JSONObject();
 		copy.putAll(jsonObject);
 		copy.put("client_uri", "ftp://example.com");
-		
+
 		try {
 			ClientMetadata.parse(copy);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Invalid client_uri (language tag) parameter: The URI scheme must be https or http", e.getMessage());
 		}
-		
+
 		// policy_uri
 		copy = new JSONObject();
 		copy.putAll(jsonObject);
 		copy.put("policy_uri", "ftp://example.com");
-		
+
 		try {
 			ClientMetadata.parse(copy);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Invalid policy_uri (language tag) parameter: The URI scheme must be https or http", e.getMessage());
 		}
-		
+
 		// tos_uri
 		copy = new JSONObject();
 		copy.putAll(jsonObject);
 		copy.put("tos_uri", "ftp://example.com");
-		
+
 		try {
 			ClientMetadata.parse(copy);
 			fail();
@@ -1192,19 +1192,19 @@ public class ClientMetadataTest extends TestCase {
 			assertEquals("Invalid redirection URI(s): The redirect_uri must not contain fragment", e.getErrorObject().getDescription());
 		}
 	}
-	
-	
+
+
 	public void testCustomRedirectURIScheme() throws ParseException {
-		
+
 		URI redirectURI = URI.create("myapp://login-callback");
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		assertNull(clientMetadata.getRedirectionURI());
 		clientMetadata.setRedirectionURI(redirectURI);
 		assertEquals(redirectURI, clientMetadata.getRedirectionURI());
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
-		
+
 		clientMetadata = ClientMetadata.parse(jsonObject);
 		assertEquals(redirectURI, clientMetadata.getRedirectionURI());
 	}
@@ -1213,11 +1213,11 @@ public class ClientMetadataTest extends TestCase {
 	public void testRejectProhibitedSchemeInRedirectURI() {
 
 		for (String scheme: ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES) {
-			
+
 			URI illegalRedirectURI = URI.create(scheme + "://example.com/cb");
-			
+
 			ClientMetadata metadata = new ClientMetadata();
-			
+
 			// single setter
 			try {
 				metadata.setRedirectionURI(illegalRedirectURI);
@@ -1225,7 +1225,7 @@ public class ClientMetadataTest extends TestCase {
 			} catch (IllegalArgumentException e) {
 				assertEquals("The URI scheme " + scheme + " is prohibited", e.getMessage());
 			}
-			
+
 			// collection setter
 			try {
 				metadata.setRedirectionURIs(Collections.singleton(illegalRedirectURI));
@@ -1233,11 +1233,11 @@ public class ClientMetadataTest extends TestCase {
 			} catch (IllegalArgumentException e) {
 				assertEquals("The URI scheme " + scheme + " is prohibited", e.getMessage());
 			}
-			
+
 			// static parse method
 			JSONObject o = new JSONObject();
 			o.put("redirect_uris", Collections.singletonList(illegalRedirectURI.toString()));
-			
+
 			try {
 				ClientMetadata.parse(o);
 				fail();
@@ -1320,113 +1320,113 @@ public class ClientMetadataTest extends TestCase {
 			assertEquals("Invalid client metadata field: Unexpected type of JSON object member with key response_types", e.getErrorObject().getDescription());
 		}
 	}
-	
-	
+
+
 	public void testPermitParseNullValues()
 		throws Exception {
-		
+
 		JSONObject jsonObject = new JSONObject();
-		
+
 		for (String paramName: ClientMetadata.getRegisteredParameterNames()) {
-			
+
 			jsonObject.put(paramName, null);
 		}
-		
+
 		ClientMetadata.parse(jsonObject);
 	}
-	
-	
+
+
 	public void testGetOneRedirectionURI() {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
-		
+
 		assertNull(clientMetadata.getRedirectionURI());
-		
+
 		URI uri1 = URI.create("https://example.com/cb-1");
 		clientMetadata.setRedirectionURI(uri1);
 		assertEquals(uri1, clientMetadata.getRedirectionURI());
-		
+
 		URI uri2 = URI.create("https://example.com/cb-2");
 		Set<URI> uriSet = new HashSet<>(Arrays.asList(uri1, uri2));
 		clientMetadata.setRedirectionURIs(uriSet);
 		assertTrue(uriSet.contains(clientMetadata.getRedirectionURI()));
 	}
-	
-	
+
+
 	public void testCustomParameters()
 		throws ParseException {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("grant_types", Collections.singletonList("code"));
 		jsonObject.put("preferred_client_id", "123");
 		jsonObject.put("preferred_client_secret", "ahp7Thaeh4iedagohhaeThuhu9ahreiw");
-		
+
 		ClientMetadata clientMetadata = ClientMetadata.parse(jsonObject);
-		
+
 		assertEquals("123", clientMetadata.getCustomField("preferred_client_id"));
 		assertEquals("ahp7Thaeh4iedagohhaeThuhu9ahreiw", clientMetadata.getCustomField("preferred_client_secret"));
 	}
-	
-	
+
+
 	public void testSoftwareVersion_string()
 		throws ParseException {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setSoftwareVersion(new SoftwareVersion("1.0"));
 		clientMetadata.applyDefaults();
-		
+
 		String json = clientMetadata.toJSONObject().toJSONString();
-		
+
 		clientMetadata = ClientMetadata.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals("1.0", clientMetadata.getSoftwareVersion().getValue());
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/348/clientmetadataparse-normalize
 	public void testSoftwareVersion_integer()
 		throws ParseException {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.applyDefaults();
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
 		jsonObject.put("software_version", 1);
 		String json = jsonObject.toJSONString();
-		
+
 		clientMetadata = ClientMetadata.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals("1", clientMetadata.getSoftwareVersion().getValue());
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/348/clientmetadataparse-normalize
 	public void testSoftwareVersion_float()
 		throws ParseException {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.applyDefaults();
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
 		jsonObject.put("software_version", 1.0);
 		String json = jsonObject.toJSONString();
-		
+
 		clientMetadata = ClientMetadata.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals("1.0", clientMetadata.getSoftwareVersion().getValue());
 	}
-	
-	
+
+
 	public void testSoftwareStatement()
 		throws JOSEException, java.text.ParseException, ParseException {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		assertNull(clientMetadata.getSoftwareStatement());
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyIDFromThumbprint(true)
 			.generate();
-		
+
 		ClientMetadata signedClientMetadata = new ClientMetadata();
 		SoftwareID softwareID = new SoftwareID("4NRB1-0XZABZI9E6-5SM3R");
 		signedClientMetadata.setSoftwareID(softwareID);
@@ -1434,31 +1434,31 @@ public class ClientMetadataTest extends TestCase {
 		signedClientMetadata.setName(name);
 		URI uri = URI.create("https://client.example.net/");
 		signedClientMetadata.setURI(uri);
-		
+
 		SignedJWT softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(rsaJWK.getKeyID()).build(),
 			JWTClaimsSet.parse(signedClientMetadata.toJSONObject()));
-		
+
 		try {
 			clientMetadata.setSoftwareStatement(softwareStatement);
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The software statement must be signed", e.getMessage());
 		}
-		
+
 		softwareStatement.sign(new RSASSASigner(rsaJWK));
-		
+
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		assertEquals(softwareStatement, clientMetadata.getSoftwareStatement());
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
-		
+
 		assertEquals(softwareStatement.serialize(), jsonObject.get("software_statement"));
-		
+
 		clientMetadata = ClientMetadata.parse(jsonObject);
 		assertEquals(softwareStatement.serialize(), clientMetadata.getSoftwareStatement().serialize());
-		
+
 		assertTrue(clientMetadata.getSoftwareStatement().verify(new RSASSAVerifier(rsaJWK.toRSAPublicKey())));
 	}
 
@@ -1497,44 +1497,44 @@ public class ClientMetadataTest extends TestCase {
 		ClientMetadata parsed = ClientMetadata.parse(jsonObject);
 		assertTrue(parsed.getDPoPBoundAccessTokens());
 	}
-	
-	
+
+
 	public void testJARM()
 		throws ParseException {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
-		
+
 		assertNull(clientMetadata.getAuthorizationJWSAlg());
 		assertNull(clientMetadata.getAuthorizationJWEAlg());
 		assertNull(clientMetadata.getAuthorizationJWEEnc());
-		
+
 		clientMetadata.setAuthorizationJWSAlg(JWSAlgorithm.ES256);
 		assertEquals(JWSAlgorithm.ES256, clientMetadata.getAuthorizationJWSAlg());
-		
+
 		clientMetadata.setAuthorizationJWEAlg(JWEAlgorithm.ECDH_ES);
 		assertEquals(JWEAlgorithm.ECDH_ES, clientMetadata.getAuthorizationJWEAlg());
-		
+
 		clientMetadata.setAuthorizationJWEEnc(EncryptionMethod.A256GCM);
 		assertEquals(EncryptionMethod.A256GCM, clientMetadata.getAuthorizationJWEEnc());
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
-		
+
 		assertEquals(JWSAlgorithm.ES256.getName(), jsonObject.get("authorization_signed_response_alg"));
 		assertEquals(JWEAlgorithm.ECDH_ES.getName(), jsonObject.get("authorization_encrypted_response_alg"));
 		assertEquals(EncryptionMethod.A256GCM.getName(), jsonObject.get("authorization_encrypted_response_enc"));
-		
+
 		clientMetadata = ClientMetadata.parse(jsonObject);
-		
+
 		assertEquals(JWSAlgorithm.ES256, clientMetadata.getAuthorizationJWSAlg());
 		assertEquals(JWEAlgorithm.ECDH_ES, clientMetadata.getAuthorizationJWEAlg());
 		assertEquals(EncryptionMethod.A256GCM, clientMetadata.getAuthorizationJWEEnc());
 	}
-	
-	
+
+
 	public void testJARM_rejectNoneJWSAlg() {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
-		
+
 		try {
 			clientMetadata.setAuthorizationJWSAlg(new JWSAlgorithm("none"));
 			fail();
@@ -1542,14 +1542,14 @@ public class ClientMetadataTest extends TestCase {
 			assertEquals("The JWS algorithm must not be \"none\"", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRequireOneTLSSubjectParam_toJSONObject() {
-	
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.TLS_CLIENT_AUTH);
 		clientMetadata.applyDefaults();
-		
+
 		try {
 			clientMetadata.toJSONObject();
 			fail();
@@ -1559,19 +1559,19 @@ public class ClientMetadataTest extends TestCase {
 				e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRequireOneTLSSubjectParam_parse() {
-	
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.TLS_CLIENT_AUTH);
 		clientMetadata.applyDefaults();
-		
+
 		clientMetadata.setTLSClientAuthSubjectDN("cn=example.com"); // to pass toJSON checks
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
 		jsonObject.remove("tls_client_auth_subject_dn");
-		
+
 		try {
 			ClientMetadata.parse(jsonObject);
 			fail();
@@ -1581,72 +1581,72 @@ public class ClientMetadataTest extends TestCase {
 				e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRejectMoreThanOneTLSSubjectParam_toJSONObject() {
-	
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.TLS_CLIENT_AUTH);
 		clientMetadata.applyDefaults();
-		
+
 		List<ClientMetadata> forTest = new LinkedList<>();
-		
+
 		// test combinations of two only
-		
+
 		// tls_client_auth_subject_dn
 		ClientMetadata a_1 = new ClientMetadata(clientMetadata);
 		a_1.setTLSClientAuthSubjectDN("cn=example.com");
 		a_1.setTLSClientAuthSanDNS("example.com");
 		forTest.add(a_1);
-		
+
 		ClientMetadata a_2 = new ClientMetadata(clientMetadata);
 		a_2.setTLSClientAuthSubjectDN("cn=example.com");
 		a_2.setTLSClientAuthSanURI("https://example.com");
 		forTest.add(a_2);
-		
+
 		ClientMetadata a_3 = new ClientMetadata(clientMetadata);
 		a_3.setTLSClientAuthSubjectDN("cn=example.com");
 		a_3.setTLSClientAuthSanIP("192.168.0.1");
 		forTest.add(a_3);
-		
+
 		ClientMetadata a_4 = new ClientMetadata(clientMetadata);
 		a_4.setTLSClientAuthSubjectDN("cn=example.com");
 		a_4.setTLSClientAuthSanEmail("user@example.com");
 		forTest.add(a_4);
-		
+
 		// tls_client_auth_san_dns
 		ClientMetadata b_1 = new ClientMetadata(clientMetadata);
 		b_1.setTLSClientAuthSanDNS("example.com");
 		b_1.setTLSClientAuthSanURI("https://example.com");
 		forTest.add(b_1);
-		
+
 		ClientMetadata b_2 = new ClientMetadata(clientMetadata);
 		b_2.setTLSClientAuthSanDNS("example.com");
 		b_2.setTLSClientAuthSanIP("192.168.0.1");
 		forTest.add(b_2);
-		
+
 		ClientMetadata b_3 = new ClientMetadata(clientMetadata);
 		b_3.setTLSClientAuthSanDNS("example.com");
 		b_3.setTLSClientAuthSanEmail("user@example.com");
 		forTest.add(b_3);
-		
+
 		// tls_client_auth_san_uri
 		ClientMetadata c_1 = new ClientMetadata(clientMetadata);
 		c_1.setTLSClientAuthSanURI("https://example.com");
 		c_1.setTLSClientAuthSanIP("192.168.0.1");
 		forTest.add(c_1);
-		
+
 		ClientMetadata c_2 = new ClientMetadata(clientMetadata);
 		c_2.setTLSClientAuthSanURI("https://example.com");
 		c_2.setTLSClientAuthSanEmail("user@example.com");
 		forTest.add(c_2);
-		
+
 		// tls_client_auth_san_ip
 		ClientMetadata d_1 = new ClientMetadata(clientMetadata);
 		d_1.setTLSClientAuthSanIP("192.168.0.1");
 		d_1.setTLSClientAuthSanEmail("user@example.com");
 		forTest.add(d_1);
-		
+
 		for (ClientMetadata cm: forTest) {
 			try {
 				cm.toJSONObject();
@@ -1658,27 +1658,27 @@ public class ClientMetadataTest extends TestCase {
 			}
 		}
 	}
-	
-	
+
+
 	public void testRejectMoreThanOneTLSSubjectParam_parse() {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.applyDefaults();
-		
+
 		List<String> certParams = new LinkedList<>();
 		certParams.add("tls_client_auth_subject_dn");
 		certParams.add("tls_client_auth_san_dns");
 		certParams.add("tls_client_auth_san_uri");
 		certParams.add("tls_client_auth_san_ip");
 		certParams.add("tls_client_auth_san_email");
-		
+
 		String expectedMessage = "Exactly one certificate field must be specified to indicate the subject in tls_client_auth: " +
 			"tls_client_auth_subject_dn, tls_client_auth_san_dns, tls_client_auth_san_uri, tls_client_auth_san_ip or tls_client_auth_san_email";
-		
+
 		for (int subsetSize: new int[]{2,3,4,5}) {
-			
+
 			for (int[] combi : new Combinations(certParams.size(), subsetSize)) {
-				
+
 				JSONObject jsonObject = clientMetadata.toJSONObject();
 				jsonObject.put("token_endpoint_auth_method", "tls_client_auth");
 				for (int i: combi) {
@@ -1695,43 +1695,43 @@ public class ClientMetadataTest extends TestCase {
 			}
 		}
 	}
-	
-	
+
+
 	public void testPAR()
 		throws ParseException {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		assertFalse(clientMetadata.requiresPushedAuthorizationRequests());
-		
+
 		clientMetadata.applyDefaults();
 		assertFalse(clientMetadata.requiresPushedAuthorizationRequests());
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
 		assertFalse(jsonObject.containsKey("require_pushed_authorization_requests"));
-		
+
 		clientMetadata = ClientMetadata.parse(jsonObject);
 		assertFalse(clientMetadata.requiresPushedAuthorizationRequests());
-		
+
 		assertTrue(clientMetadata.getCustomFields().isEmpty());
 	}
-	
-	
+
+
 	public void testPAR_required()
 		throws ParseException {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.requiresPushedAuthorizationRequests(true);
 		assertTrue(clientMetadata.requiresPushedAuthorizationRequests());
-		
+
 		clientMetadata.applyDefaults();
 		assertTrue(clientMetadata.requiresPushedAuthorizationRequests());
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
 		assertTrue((Boolean) jsonObject.get("require_pushed_authorization_requests"));
-		
+
 		clientMetadata = ClientMetadata.parse(jsonObject);
 		assertTrue(clientMetadata.requiresPushedAuthorizationRequests());
-		
+
 		assertTrue(clientMetadata.getCustomFields().isEmpty());
 	}
 
@@ -1768,80 +1768,80 @@ public class ClientMetadataTest extends TestCase {
 
 		assertEquals(Arrays.asList(new AuthorizationType("api_1"), new AuthorizationType("api_2")), clientMetadata.getAuthorizationDetailsTypes());
 	}
-	
-	
+
+
 	public void testFederationFields()
 		throws Exception {
-		
+
 		ClientMetadata clientMetadata = new ClientMetadata();
-		
+
 		URI redirectionURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectionURI);
-		
+
 		assertNull(clientMetadata.getClientRegistrationTypes());
 		List<ClientRegistrationType> federationTypes = Arrays.asList(ClientRegistrationType.EXPLICIT, ClientRegistrationType.AUTOMATIC);
 		clientMetadata.setClientRegistrationTypes(federationTypes);
 		assertEquals(federationTypes, clientMetadata.getClientRegistrationTypes());
-		
+
 		URI signedJWKSetURI = URI.create("https://example.com/jwks.jwt");
 		clientMetadata.setSignedJWKSetURI(signedJWKSetURI);
 		assertEquals(signedJWKSetURI, clientMetadata.getSignedJWKSetURI());
-		
+
 		assertNull(clientMetadata.getOrganizationName());
 		String orgName = "Example Org";
 		clientMetadata.setOrganizationName(orgName);
 		assertEquals(orgName, clientMetadata.getOrganizationName());
-		
+
 		JSONObject jsonObject = clientMetadata.toJSONObject();
-		
+
 		assertEquals(Arrays.asList("explicit", "automatic"), JSONObjectUtils.getStringList(jsonObject, "client_registration_types"));
 		assertEquals(signedJWKSetURI, JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri"));
 		assertEquals(orgName, JSONObjectUtils.getString(jsonObject, "organization_name"));
-		
+
 		clientMetadata = ClientMetadata.parse(jsonObject);
-		
+
 		assertEquals(redirectionURI, clientMetadata.getRedirectionURI());
 		assertEquals(federationTypes, clientMetadata.getClientRegistrationTypes());
 		assertEquals(signedJWKSetURI, clientMetadata.getSignedJWKSetURI());
 		assertEquals(orgName, clientMetadata.getOrganizationName());
-		
+
 		ClientMetadata copy = new ClientMetadata(clientMetadata);
 		assertEquals(redirectionURI, copy.getRedirectionURI());
 		assertEquals(federationTypes, copy.getClientRegistrationTypes());
 		assertEquals(signedJWKSetURI, copy.getSignedJWKSetURI());
 		assertEquals(orgName, copy.getOrganizationName());
 	}
-	
-	
+
+
 	public void testSerializeAndParseWithJWKs()
 		throws JOSEException, ParseException {
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyIDFromThumbprint(true)
 			.generate();
-		
+
 		JWKSet jwkSet = new JWKSet(rsaJWK.toPublicJWK());
-		
+
 		ClientMetadata metadata = new ClientMetadata();
 		metadata.setJWKSet(jwkSet);
 		metadata.applyDefaults();
-		
+
 		metadata = ClientMetadata.parse(metadata.toJSONObject());
-		
+
 		assertEquals(jwkSet.toJSONObject(), metadata.getJWKSet().toJSONObject());
 	}
-	
-	
+
+
 	public void testClientInformationFieldsMustNotBeParsedAsCustom() throws URISyntaxException, ParseException {
-		
+
 		ClientMetadata metadata = new ClientMetadata();
 		metadata.setRedirectionURI(new URI("https://example.com/1"));
 		metadata.applyDefaults();
-		
+
 		metadata.setCustomField("x-custom", "123");
 		metadata.setCustomField("y-custom", "456");
 		metadata.setCustomField("z-custom", "789");
-		
+
 		ClientInformation clientInfo = new ClientInformation(
 			new ClientID("123"),
 			DateUtils.nowWithSecondsPrecision(),
@@ -1849,13 +1849,13 @@ public class ClientMetadataTest extends TestCase {
 			new Secret(),
 			new URI("https://op.example.com/clints/123"),
 			new BearerAccessToken());
-		
+
 		ClientMetadata parsed = ClientMetadata.parse(clientInfo.toJSONObject());
 		assertEquals("123", parsed.getCustomField("x-custom"));
 		assertEquals("456", parsed.getCustomField("y-custom"));
 		assertEquals("789", parsed.getCustomField("z-custom"));
 		assertEquals(3, parsed.getCustomFields().size());
-		
+
 		assertEquals(metadata.toJSONObject(true), parsed.toJSONObject(true));
 	}
 }

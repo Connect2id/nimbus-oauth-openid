@@ -640,83 +640,83 @@ public class JSONObjectUtilsTest extends TestCase {
 
 		assertTrue(JSONObjectUtils.toJSONObject(new JWTClaimsSet.Builder().build()).isEmpty());
 	}
-	
-	
+
+
 	public void testJWTClaimsSetToJSONObject_convert()
 		throws ParseException, java.text.ParseException {
-		
+
 		// Date with second resolution
 		Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(new Date()));
-		
+
 		Map<String, Object> jsonObject = new HashMap<>();
 		jsonObject.put("key-1", "value-1");
-		
+
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
 			.subject("alice")
 			.issueTime(iat)
 			.claim("obj", jsonObject)
 			.build();
-		
+
 		JSONObject out = JSONObjectUtils.toJSONObject(jwtClaimsSet);
-		
+
 		assertEquals(jwtClaimsSet.getSubject(), JSONObjectUtils.getString(out, "sub"));
 		assertEquals(DateUtils.toSecondsSinceEpoch(jwtClaimsSet.getIssueTime()), JSONObjectUtils.getLong(out, "iat"));
-		
+
 		JSONObject obj = JSONObjectUtils.getJSONObject(out, "obj");
 		assertEquals(jwtClaimsSet.getJSONObjectClaim("obj"), obj);
 	}
-	
-	
+
+
 	public void testJWTClaimsSetToJSONObjectScenario()
 		throws ParseException, java.text.ParseException {
-		
+
 		Map<String,Object> actObject = new HashMap<>();
 		actObject.put("sub", "bob");
-		
+
 		actObject = com.nimbusds.jose.util.JSONObjectUtils.parse(JSONObject.toJSONString(actObject));
-		
+
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
 			.subject("alice")
 			.claim("act", actObject)
 			.claim("scope", Arrays.asList("read", "write"))
 			.build();
-		
+
 		JSONObject jsonObject = new JSONObject(jwtClaimsSet.toJSONObject());
-		
+
 		// sub
 		assertEquals("alice", JSONObjectUtils.getString(jsonObject, "sub"));
-		
+
 		// act
 		Actor actor = Actor.parseTopLevel(jsonObject);
 		assertEquals("bob", actor.getSubject().getValue());
-		
+
 		JSONObject actJSONObject = JSONObjectUtils.getJSONObject(jsonObject, "act");
 		assertEquals("bob", JSONObjectUtils.getString(actJSONObject, "sub"));
 		assertEquals(1, actJSONObject.size());
-		
+
 		// scope
 		JSONArray jsonArray = JSONObjectUtils.getJSONArray(jsonObject, "scope");
 		assertEquals(Arrays.asList("read", "write"), JSONArrayUtils.toStringList(jsonArray));
 	}
-	
-	
+
+
 	public void testJWKSetToJSONObject_null() {
-		
+
 		assertNull(JSONObjectUtils.toJSONObject((JWKSet) null));
 	}
-	
-	
+
+
 	public void testJWKSetToJSONObject_convert()
 		throws JOSEException {
-		
+
 		OctetSequenceKey oct = new OctetSequenceKeyGenerator(256)
 			.keyIDFromThumbprint(true)
 			.generate();
-		
+
 		JWKSet jwkSet = new JWKSet(oct);
-		
+
 		JSONObject o = JSONObjectUtils.toJSONObject(jwkSet);
-		
+
 		assertEquals(jwkSet.toString(false), o.toJSONString());
 	}
 
