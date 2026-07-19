@@ -48,44 +48,44 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 		assertEquals(3, CIBAErrorDelivery.getStandardErrors().size());
 	}
 
-	
+
 	public void testLifeCycle()
 		throws ParseException {
-		
+
 		CIBAErrorDelivery errorDelivery = new CIBAErrorDelivery(
 			ENDPOINT,
 			CLIENT_NOTIFICATION_TOKEN,
 			AUTH_REQUEST_ID,
 			CIBAError.EXPIRED_TOKEN);
-		
+
 		assertFalse(errorDelivery.indicatesSuccess());
 		assertEquals(ENDPOINT, errorDelivery.getEndpointURI());
 		assertEquals(CLIENT_NOTIFICATION_TOKEN, errorDelivery.getAccessToken());
 		assertEquals(AUTH_REQUEST_ID, errorDelivery.getAuthRequestID());
 		assertEquals(CIBAError.EXPIRED_TOKEN, errorDelivery.getErrorObject());
-		
+
 		HTTPRequest httpRequest = errorDelivery.toHTTPRequest();
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(CLIENT_NOTIFICATION_TOKEN.toAuthorizationHeader(), httpRequest.getAuthorization());
 		assertEquals(ContentType.APPLICATION_JSON, httpRequest.getEntityContentType());
 		assertEquals(2, httpRequest.getHeaderMap().size());
-		
+
 		JSONObject expectedJSONObject = new JSONObject();
 		expectedJSONObject.putAll(errorDelivery.getErrorObject().toJSONObject());
 		expectedJSONObject.put("auth_req_id", errorDelivery.getAuthRequestID().getValue());
 		assertEquals(expectedJSONObject, httpRequest.getQueryAsJSONObject());
-		
+
 		errorDelivery = CIBAErrorDelivery.parse(httpRequest);
-		
+
 		assertFalse(errorDelivery.indicatesSuccess());
 		assertEquals(ENDPOINT, errorDelivery.getEndpointURI());
 		assertEquals(CLIENT_NOTIFICATION_TOKEN, errorDelivery.getAccessToken());
 		assertEquals(AUTH_REQUEST_ID, errorDelivery.getAuthRequestID());
 		assertEquals(CIBAError.EXPIRED_TOKEN, errorDelivery.getErrorObject());
 	}
-	
-	
+
+
 	public void testParse_requirePOST() {
 		try {
 			CIBAErrorDelivery.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
@@ -94,13 +94,13 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 			assertEquals("The HTTP request method must be POST", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_requireClientNotificationToken() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		try {
 			CIBAErrorDelivery.parse(httpRequest);
 			fail();
@@ -108,15 +108,15 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 			assertEquals("Missing access token parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_requireAuthReqID() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setAuthorization(CLIENT_NOTIFICATION_TOKEN.toAuthorizationHeader());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpRequest.setBody(CIBAError.EXPIRED_TOKEN.toJSONObject().toJSONString());
-		
+
 		try {
 			CIBAErrorDelivery.parse(httpRequest);
 			fail();

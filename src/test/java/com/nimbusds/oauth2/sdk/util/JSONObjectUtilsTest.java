@@ -407,64 +407,64 @@ public class JSONObjectUtilsTest extends TestCase {
 
 		assertEquals(value, JSONObjectUtils.getString(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetEnum_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getEnum(o, "key", ClientType.class, null));
-		
+
 		ClientType def = null;
 		assertEquals(def, JSONObjectUtils.getEnum(o, "key", ClientType.class, def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getEnum(o, "key", ClientType.class, def));
-		
+
 		ClientType value = ClientType.CONFIDENTIAL;
 		o.put("key", value.toString());
 		assertEquals(value, JSONObjectUtils.getEnum(o, "key", ClientType.class, null));
-		
+
 		assertEquals(value, JSONObjectUtils.getEnum(o, "key", ClientType.class, def));
 	}
-	
-	
+
+
 	public void testGetURI_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getURI(o, "key", null));
-		
+
 		URI def = URI.create("https://c2id.com");
 		assertEquals(def, JSONObjectUtils.getURI(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getURI(o, "key", def));
-		
+
 		URI value = URI.create("https://example.com");
 		o.put("key", value.toString());
 		assertEquals(value, JSONObjectUtils.getURI(o, "key", null));
-		
+
 		assertEquals(value, JSONObjectUtils.getURI(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetURL_defaultValue()
 		throws ParseException, MalformedURLException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getURL(o, "key", null));
-		
+
 		URL def = new URL("https://c2id.com");
 		assertEquals(def, JSONObjectUtils.getURL(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getURL(o, "key", def));
-		
+
 		URL value = new URL("https://example.com");
 		o.put("key", value.toString());
 		assertEquals(value, JSONObjectUtils.getURL(o, "key", null));
-		
+
 		assertEquals(value, JSONObjectUtils.getURL(o, "key", def));
 	}
 
@@ -498,146 +498,146 @@ public class JSONObjectUtilsTest extends TestCase {
 		String decodePath = URLDecoder.decode(uri.getPath(), "UTF-8");
 		assertEquals("/{tenantid}/v2.0", decodePath);
 	}
-	
-	
+
+
 	public void testGetStringArray_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getStringArray(o, "key", null));
-		
+
 		String[] def = {};
 		Assert.assertArrayEquals(def, JSONObjectUtils.getStringArray(o, "key", def));
-		
+
 		o.put("key", null);
 		Assert.assertArrayEquals(def, JSONObjectUtils.getStringArray(o, "key", def));
-		
+
 		JSONArray value = new JSONArray();
 		value.add("a");
 		value.add("b");
 		o.put("key", value);
 		Assert.assertArrayEquals(new String[]{"a", "b"}, JSONObjectUtils.getStringArray(o, "key", null));
-		
+
 		Assert.assertArrayEquals(new String[]{"a", "b"}, JSONObjectUtils.getStringArray(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetJSONArray_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getJSONArray(o, "key", null));
-		
+
 		JSONArray def = new JSONArray();
 		assertEquals(def, JSONObjectUtils.getJSONArray(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getJSONArray(o, "key", def));
-		
+
 		JSONArray value = new JSONArray();
 		value.add("a");
 		value.add("b");
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getJSONArray(o, "key", null));
-		
+
 		assertEquals(value, JSONObjectUtils.getJSONArray(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetList_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getList(o, "key", null));
-		
+
 		List<Object> def = Collections.emptyList();
 		assertEquals(def, JSONObjectUtils.getList(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getList(o, "key", def));
-		
+
 		JSONArray value = new JSONArray();
 		value.add("a");
 		value.add("b");
 		o.put("key", value);
 		assertEquals(Arrays.asList("a", "b"), JSONObjectUtils.getList(o, "key", null));
-		
+
 		assertEquals(Arrays.asList("a", "b"), JSONObjectUtils.getList(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetStringList_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getStringList(o, "key", null));
-		
+
 		List<String> def = Collections.emptyList();
 		assertEquals(def, JSONObjectUtils.getStringList(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getStringList(o, "key", def));
-		
+
 		JSONArray value = new JSONArray();
 		value.add("a");
 		value.add("b");
 		o.put("key", value);
 		assertEquals(Arrays.asList("a", "b"), JSONObjectUtils.getStringList(o, "key", null));
-		
+
 		assertEquals(Arrays.asList("a", "b"), JSONObjectUtils.getStringList(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetStringSet_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getStringSet(o, "key", null));
-		
+
 		Set<String> def = Collections.emptySet();
 		assertEquals(def, JSONObjectUtils.getStringSet(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getStringSet(o, "key", def));
-		
+
 		JSONArray value = new JSONArray();
 		value.add("a");
 		value.add("b");
 		o.put("key", value);
 		assertEquals(new HashSet<>(Arrays.asList("a", "b")), JSONObjectUtils.getStringSet(o, "key", null));
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("a", "b")), JSONObjectUtils.getStringSet(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetJSONObject_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getJSONObject(o, "key", null));
-		
+
 		JSONObject def = new JSONObject();
 		assertEquals(def, JSONObjectUtils.getJSONObject(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getJSONObject(o, "key", def));
-		
+
 		JSONObject value = new JSONObject();
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getJSONObject(o, "key", null));
-		
+
 		assertEquals(value, JSONObjectUtils.getJSONObject(o, "key", def));
 	}
-	
-	
+
+
 	public void testJWTClaimsSetToJSONObject_null() {
-		
+
 		assertNull(JSONObjectUtils.toJSONObject((JWTClaimsSet) null));
 	}
-	
-	
+
+
 	public void testJWTClaimsSetToJSONObject_empty() {
-		
+
 		assertTrue(JSONObjectUtils.toJSONObject(new JWTClaimsSet.Builder().build()).isEmpty());
 	}
 	

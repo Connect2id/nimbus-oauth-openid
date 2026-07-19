@@ -50,10 +50,10 @@ public class DPoPTokenRequestVerifierTest {
 
         @Test
         public void testForTokenEndpoint_RS256() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		RSAKey rsaJWK = new RSAKeyGenerator(2048).generate();
 		JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(rsaJWK.computeThumbprint());
@@ -330,10 +330,10 @@ public class DPoPTokenRequestVerifierTest {
 
         @Test
         public void testForTokenEndpoint_RS256_deprecatedVerifyMethod() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		RSAKey rsaJWK = new RSAKeyGenerator(2048).generate();
 		JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(rsaJWK.computeThumbprint());
@@ -341,7 +341,7 @@ public class DPoPTokenRequestVerifierTest {
 			rsaJWK,
 			JWSAlgorithm.RS256
 		);
-		
+
 		DPoPTokenRequestVerifier verifier = new DPoPTokenRequestVerifier(
 			Collections.singleton(JWSAlgorithm.RS256),
 			htu,
@@ -351,11 +351,11 @@ public class DPoPTokenRequestVerifierTest {
 				10
 			)
 		);
-		
+
 		SignedJWT proof = dPoPProofFactory.createDPoPJWT(htm, htu);
-		
+
 		assertEquals(cnf, verifier.verify(issuer, proof));
-		
+
 		// Replay detection
 		try {
 			verifier.verify(issuer, proof);
@@ -363,40 +363,40 @@ public class DPoPTokenRequestVerifierTest {
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: The jti was already used in the past 0 seconds", e.getMessage());
 		}
-		
+
 		// Invalid HTTP URL
 		proof = dPoPProofFactory.createDPoPJWT(htm, URI.create("https://op.example.com/userinfo"));
-		
+
 		try {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
 		}
-		
+
 		// Invalid HTTP method
 		proof = dPoPProofFactory.createDPoPJWT("GET", htu);
-		
+
 		try {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
 		}
-		
+
 		// JWS alg not accepted
 		proof = new DefaultDPoPProofFactory(
 			new ECKeyGenerator(Curve.P_256).generate(),
 			JWSAlgorithm.ES256
 		).createDPoPJWT(htm, htu);
-		
+
 		try {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: JWS header algorithm not accepted: ES256", e.getMessage());
 		}
-		
+
 		// Missing typ header
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
 			.jwtID(new JWTID().getValue())
@@ -409,28 +409,28 @@ public class DPoPTokenRequestVerifierTest {
 			jwtClaimsSet
 		);
 		proof.sign(new RSASSASigner(rsaJWK));
-		
+
 		try {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: Required JOSE header typ (type) parameter is missing", e.getMessage());
 		}
-		
+
 		// Missing jwk header
 		proof = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).type(DPoPProofFactory.TYPE).build(),
 			jwtClaimsSet
 		);
 		proof.sign(new RSASSASigner(rsaJWK));
-		
+
 		try {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: Missing JWS jwk header parameter", e.getMessage());
 		}
-		
+
 		// Signing key doesn't match jwk header
 		proof = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256)
@@ -440,14 +440,14 @@ public class DPoPTokenRequestVerifierTest {
 			jwtClaimsSet
 		);
 		proof.sign(new RSASSASigner(rsaJWK));
-		
+
 		try {
 			verifier.verify(issuer, proof);
 			fail();
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: Signed JWT rejected: Invalid signature", e.getMessage());
 		}
-		
+
 		// jwk in header other key type
 		proof = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256)
@@ -457,7 +457,7 @@ public class DPoPTokenRequestVerifierTest {
 			jwtClaimsSet
 		);
 		proof.sign(new RSASSASigner(rsaJWK));
-		
+
 		try {
 			verifier.verify(issuer, proof);
 			fail();
@@ -469,7 +469,7 @@ public class DPoPTokenRequestVerifierTest {
 
         @Test
         public void testConstructor_nullEndpoint() {
-		
+
 		NullPointerException exception = null;
 		try {
 			new DPoPTokenRequestVerifier(
@@ -485,7 +485,7 @@ public class DPoPTokenRequestVerifierTest {
 		} catch (NullPointerException e) {
 			exception = e;
 		}
-		
+
 		assertNull(exception.getMessage());
 	}
 

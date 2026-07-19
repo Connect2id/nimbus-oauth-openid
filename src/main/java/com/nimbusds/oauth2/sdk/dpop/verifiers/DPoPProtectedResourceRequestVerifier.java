@@ -94,8 +94,8 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 
 		super(acceptedJWSAlgs, maxClockSkewSeconds, singleUseChecker);
 	}
-	
-	
+
+
 	/**
 	 * Verifies the specified DPoP proof and its access token and JWK
 	 * SHA-256 thumbprint bindings.
@@ -133,11 +133,11 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 		InvalidDPoPProofException,
 		AccessTokenValidationException,
 		JOSEException {
-		
+
 		verify(method, uri, issuer, proof, accessToken, cnf, (Set<Nonce>) null, null);
 	}
-	
-	
+
+
 	/**
 	 * Verifies the specified DPoP proof and its access token and JWK
 	 * SHA-256 thumbprint bindings.
@@ -177,7 +177,7 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 		InvalidDPoPProofException,
 		AccessTokenValidationException,
 		JOSEException {
-		
+
 		verify(method, uri, issuer, proof, accessToken, cnf, nonce != null ? Collections.singleton(nonce) : null, null);
 	}
 

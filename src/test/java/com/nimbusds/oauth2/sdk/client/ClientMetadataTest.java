@@ -450,7 +450,7 @@ public class ClientMetadataTest extends TestCase {
 		meta.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.RS256);
 		meta.setSupportsBackChannelUserCodeParam(true);
 
-		
+
 		// Test getters
 		assertEquals(redirectURIs, meta.getRedirectionURIs());
 		assertEquals(scope, meta.getScope());
@@ -484,13 +484,13 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(JWSAlgorithm.RS256, meta.getBackChannelAuthRequestJWSAlg());
 		assertTrue(meta.supportsBackChannelUserCodeParam());
 		assertTrue(meta.getCustomFields().isEmpty());
-		
+
 		String json = meta.toJSONObject().toJSONString();
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		meta = ClientMetadata.parse(jsonObject);
-		
+
 		// Test getters
 		assertEquals(redirectURIs, meta.getRedirectionURIs());
 		assertEquals(scope, meta.getScope());
@@ -521,12 +521,12 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(1, meta.getJWKSet().getKeys().size());
 		assertEquals(softwareID, meta.getSoftwareID());
 		assertEquals(softwareVersion, meta.getSoftwareVersion());
-		
+
 		assertEquals(cibaEndpoint, meta.getBackChannelClientNotificationEndpoint());
 		assertTrue(meta.supportsBackChannelUserCodeParam());
 		assertEquals(BackChannelTokenDeliveryMode.PUSH, meta.getBackChannelTokenDeliveryMode());
 		assertEquals(JWSAlgorithm.RS256, meta.getBackChannelAuthRequestJWSAlg());
-	
+
 		assertTrue(meta.getCustomFields().isEmpty());
 	}
 
@@ -600,7 +600,7 @@ public class ClientMetadataTest extends TestCase {
 		RSAKey rsaKey = new RSAKey.Builder(new Base64URL("nabc"), new Base64URL("eabc")).build();
 		JWKSet jwkSet = new JWKSet(rsaKey);
 		meta.setJWKSet(jwkSet);
-		
+
 		Set<URI> requestObjURIs = Collections.singleton(new URI("http://client.com/reqobj"));
 		meta.setRequestObjectURIs(requestObjURIs);
 		meta.setRequestObjectJWSAlg(JWSAlgorithm.HS512);
@@ -612,38 +612,38 @@ public class ClientMetadataTest extends TestCase {
 
 		SoftwareVersion softwareVersion = new SoftwareVersion("1.0");
 		meta.setSoftwareVersion(softwareVersion);
-		
+
 		meta.setTLSClientCertificateBoundAccessTokens(true);
-		
+
 		String subjectDN = "cn=123";
 		meta.setTLSClientAuthSubjectDN(subjectDN);
-		
+
 		String sanDNS = "example.com";
 		meta.setTLSClientAuthSanDNS(sanDNS);
-		
+
 		String sanURI = "http://example.com/";
 		meta.setTLSClientAuthSanURI(sanURI);
-		
+
 		String sanIP = "1.2.3.4";
 		meta.setTLSClientAuthSanIP(sanIP);
-		
+
 		String sanEmail= "me@example.com";
 		meta.setTLSClientAuthSanEmail(sanEmail);
 
 		meta.setDPoPBoundAccessTokens(true);
-		
+
 		JWSAlgorithm authzJWSAlg = JWSAlgorithm.ES512;
 		meta.setAuthorizationJWSAlg(authzJWSAlg);
-		
+
 		JWEAlgorithm authzJWEAlg = JWEAlgorithm.ECDH_ES_A256KW;
 		meta.setAuthorizationJWEAlg(authzJWEAlg);
-		
+
 		EncryptionMethod authzJWEEnc = EncryptionMethod.A256GCM;
 		meta.setAuthorizationJWEEnc(authzJWEEnc);
 
 		List<AuthorizationType> authzTypes = Arrays.asList(new AuthorizationType("api_1"), new AuthorizationType("api_2"));
 		meta.setAuthorizationDetailsTypes(authzTypes);
-		
+
 		meta.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PUSH);
 		URI cibaEndpoint = new URI("http://example.com/de/cn");
 		meta.setBackChannelClientNotificationEndpoint(cibaEndpoint);
@@ -698,12 +698,12 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(authzJWEAlg, copy.getAuthorizationJWEAlg());
 		assertEquals(authzJWEEnc, copy.getAuthorizationJWEEnc());
 		assertEquals(authzTypes, copy.getAuthorizationDetailsTypes());
-		
+
 		assertEquals(BackChannelTokenDeliveryMode.PUSH, meta.getBackChannelTokenDeliveryMode());
 		assertEquals(cibaEndpoint, meta.getBackChannelClientNotificationEndpoint());
 		assertEquals(JWSAlgorithm.RS256, meta.getBackChannelAuthRequestJWSAlg());
 		assertTrue(meta.supportsBackChannelUserCodeParam());
-	
+
 		String json = copy.toJSONObject().toJSONString();
 
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
@@ -750,76 +750,76 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(authzJWEAlg, copy.getAuthorizationJWEAlg());
 		assertEquals(authzJWEEnc, copy.getAuthorizationJWEEnc());
 		assertEquals(authzTypes, meta.getAuthorizationDetailsTypes());
-		
+
 		assertEquals(BackChannelTokenDeliveryMode.PUSH, meta.getBackChannelTokenDeliveryMode());
 		assertEquals(cibaEndpoint, meta.getBackChannelClientNotificationEndpoint());
 		assertEquals(JWSAlgorithm.RS256, meta.getBackChannelAuthRequestJWSAlg());
 		assertTrue(meta.supportsBackChannelUserCodeParam());
-	
+
 		assertTrue(copy.getCustomFields().isEmpty());
 	}
 
 
 	public void testApplyDefaults()
 		throws Exception {
-		
+
 		ClientMetadata meta = new ClientMetadata();
-		
+
 		assertNull(meta.getResponseTypes());
 		assertNull(meta.getGrantTypes());
 		assertNull(meta.getTokenEndpointAuthMethod());
-		
+
 		meta.applyDefaults();
-		
+
 		assertEquals(Collections.singleton(new ResponseType("code")), meta.getResponseTypes());
 		assertEquals(Collections.singleton(GrantType.AUTHORIZATION_CODE), meta.getGrantTypes());
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, meta.getTokenEndpointAuthMethod());
-		
+
 		// JARM
 		assertNull(meta.getAuthorizationJWSAlg());
 		assertNull(meta.getAuthorizationJWEAlg());
 		assertNull(meta.getAuthorizationJWEEnc());
-		
+
 		assertFalse(meta.getTLSClientCertificateBoundAccessTokens());
-		
+
 		JSONObject jsonObject = meta.toJSONObject();
-		
+
 		assertEquals(Collections.singletonList("authorization_code"), JSONObjectUtils.getStringList(jsonObject, "grant_types"));
 		assertEquals(Collections.singletonList("code"), JSONObjectUtils.getStringList(jsonObject, "response_types"));
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue(), jsonObject.get("token_endpoint_auth_method"));
 		assertEquals(3, jsonObject.size());
-		
+
 		meta = ClientMetadata.parse(jsonObject);
-		
+
 		assertEquals(Collections.singleton(new ResponseType("code")), meta.getResponseTypes());
 		assertEquals(Collections.singleton(GrantType.AUTHORIZATION_CODE), meta.getGrantTypes());
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, meta.getTokenEndpointAuthMethod());
-		
+
 		// JARM
 		assertNull(meta.getAuthorizationJWSAlg());
 		assertNull(meta.getAuthorizationJWEAlg());
 		assertNull(meta.getAuthorizationJWEEnc());
-		
+
 		assertFalse(meta.getTLSClientCertificateBoundAccessTokens());
 	}
 
 
 	public void testApplyDefaults_JARM_implicitJWEEnc()
 		throws Exception {
-		
+
 		ClientMetadata meta = new ClientMetadata();
 		meta.setAuthorizationJWEAlg(JWEAlgorithm.ECDH_ES);
-		
+
 		meta.applyDefaults();
-		
+
 		Set<ResponseType> rts = meta.getResponseTypes();
 		assertTrue(rts.contains(ResponseType.parse("code")));
-		
+
 		Set<GrantType> grantTypes = meta.getGrantTypes();
 		assertTrue(grantTypes.contains(GrantType.AUTHORIZATION_CODE));
-		
+
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, meta.getTokenEndpointAuthMethod());
-		
+
 		// JARM
 		assertNull(meta.getAuthorizationJWSAlg());
 		assertEquals(JWEAlgorithm.ECDH_ES, meta.getAuthorizationJWEAlg());
@@ -964,12 +964,12 @@ public class ClientMetadataTest extends TestCase {
 			assertEquals("Invalid redirection URI(s): Expected authority at index 8: https://", e.getErrorObject().getDescription());
 		}
 	}
-	
-	
+
+
 	public void testHumanFacingURIsMustBeHTTPSorHTTP() throws LangTagException {
-		
+
 		ClientMetadata metadata = new ClientMetadata();
-		
+
 		String exceptionMessage = "The URI scheme must be https or http";
 		
 		// client_uri

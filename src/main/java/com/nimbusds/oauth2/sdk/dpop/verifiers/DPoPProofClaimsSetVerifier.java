@@ -189,12 +189,12 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		throws BadJWTException {
 
 		context.setJWTClaimsSet(claimsSet);
-	
+
 		super.verify(claimsSet, context);
-		
+
 		// Check time window
 		Date iat = claimsSet.getIssueTime();
-		
+
 		final Date now = new Date();
 
 		long maxPastSecs = Math.max(maxClockSkewSeconds, maxAgeSeconds);
@@ -223,7 +223,7 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 				throw new BadJWTException("JWT nonce claim value rejected");
 			}
 		}
-		
+
 		if (singleUseChecker != null || deprecatedSingleUseChecker != null) {
 
 			JWTID jti = new JWTID(claimsSet.getJWTID());
@@ -238,7 +238,7 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 				throw new BadJWTException("The jti was already used in the past " + maxAgeSeconds + " seconds");
 			}
 		}
-		
+
 		if (getRequiredClaims().contains("ath")) {
 			Base64URL ath;
 			try {

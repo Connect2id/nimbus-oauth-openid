@@ -105,33 +105,33 @@ public class InMemoryDPoPSingleUseChecker implements SingleUseChecker<DPoPProofU
 	@Override
 	public void markAsUsed(final DPoPProofUse dPoPProofUse)
 		throws AlreadyUsedException {
-		
+
 		String key = dPoPProofUse.getIssuer()+ ":" + computeSHA256(dPoPProofUse.getJWTID());
-		
+
 		long nowMS = new Date().getTime();
-		
+
 		if (cachedJTIs.putIfAbsent(key, nowMS) != null) {
 			throw new AlreadyUsedException("Detected jti replay");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the number of cached items.
 	 *
 	 * @return The cached items, zero if none.
 	 */
 	public int getCacheSize() {
-		
+
 		return cachedJTIs.size();
 	}
-	
-	
+
+
 	/**
 	 * Shuts down this checker and frees any associated resources.
 	 */
 	public void shutdown() {
-		
+
 		timer.cancel();
 	}
 }

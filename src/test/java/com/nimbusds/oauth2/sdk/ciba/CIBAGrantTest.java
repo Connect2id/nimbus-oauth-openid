@@ -90,13 +90,13 @@ public class CIBAGrantTest extends TestCase {
 			assertEquals("Missing grant_type parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_invalidGrantType() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
-		
+
 		try {
 			CIBAGrant.parse(params);
 			fail();
@@ -104,13 +104,13 @@ public class CIBAGrantTest extends TestCase {
 			assertEquals("The grant_type must be urn:openid:params:grant-type:ciba", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingAuthReqID() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
-		
+
 		try {
 			CIBAGrant.parse(params);
 			fail();
@@ -118,14 +118,14 @@ public class CIBAGrantTest extends TestCase {
 			assertEquals("Missing or empty auth_req_id parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_emptyAuthReqID() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
 		params.put("auth_req_id", Collections.singletonList(""));
-		
+
 		try {
 			CIBAGrant.parse(params);
 			fail();
@@ -133,14 +133,14 @@ public class CIBAGrantTest extends TestCase {
 			assertEquals("Missing or empty auth_req_id parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_blankAuthReqID() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
 		params.put("auth_req_id", Collections.singletonList(""));
-		
+
 		try {
 			CIBAGrant.parse(params);
 			fail();
@@ -148,14 +148,14 @@ public class CIBAGrantTest extends TestCase {
 			assertEquals("Missing or empty auth_req_id parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_illegalAuthReqID() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
 		params.put("auth_req_id", Collections.singletonList("#abc!"));
-		
+
 		try {
 			CIBAGrant.parse(params);
 			fail();

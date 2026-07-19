@@ -46,56 +46,56 @@ public class AuthRequestIDTest extends TestCase {
 		assertEquals(authRequestID, AuthRequestID.parse(authRequestID.getValue()));
 	}
 
-	
+
 	public void testDefaultConstructorRandomness() {
 		// Simple check
 		Set<String> values = new HashSet<>();
-		
+
 		for (int i=0; i < 100; i++) {
 			values.add(new AuthRequestID().getValue());
 		}
-		
+
 		assertEquals(100, values.size());
 	}
-	
-	
+
+
 	public void testByteLengthConstructor() throws ParseException {
-		
+
 		int byteLength = 16;
 		AuthRequestID authRequestID = new AuthRequestID(byteLength);
 		assertEquals(byteLength, new Base64URL(authRequestID.getValue()).decode().length);
-		
+
 		assertEquals(authRequestID, AuthRequestID.parse(authRequestID.getValue()));
 	}
-	
-	
+
+
 	public void testStringConstructor() throws ParseException {
-	
+
 		// GUUID
 		String value = "1c266114-a1be-4252-8ad1-04986c5b9ac1";
-		
+
 		AuthRequestID authRequestID = new AuthRequestID(value);
 		assertEquals(value, authRequestID.getValue());
-		
+
 		assertEquals(authRequestID, AuthRequestID.parse(authRequestID.getValue()));
 	}
-	
-	
+
+
 	public void testStringConstructor_acceptBase64URL() throws ParseException {
-		
+
 		// Generate some long b64URL-safe string
 		AuthRequestID b64URL = new AuthRequestID(256);
-		
+
 		assertEquals(b64URL, new AuthRequestID(b64URL.getValue()));
-		
+
 		assertEquals(b64URL, AuthRequestID.parse(b64URL.getValue()));
 	}
-	
-	
+
+
 	public void testRejectIllegalChars() {
-		
+
 		for (String val: Arrays.asList("+", "*", "!", "@", "#")) {
-			
+
 			IllegalArgumentException exception = null;
 			try {
 				new AuthRequestID(val);
@@ -104,7 +104,7 @@ public class AuthRequestIDTest extends TestCase {
 				exception  = e;
 			}
 			assertEquals("Illegal character(s) in the auth_req_id value", exception.getMessage());
-			
+
 			try {
 				AuthRequestID.parse(val);
 				fail();
@@ -113,17 +113,17 @@ public class AuthRequestIDTest extends TestCase {
 			}
 		}
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(new AuthRequestID("abcdef"), new AuthRequestID("abcdef"));
 		assertEquals(new AuthRequestID("abcdef").hashCode(), new AuthRequestID("abcdef").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new AuthRequestID("abcdef"), new AuthRequestID("ABCDEF"));
 		assertNotSame(new AuthRequestID("abcdef").hashCode(), new AuthRequestID("ABCDEF").hashCode());
 	}

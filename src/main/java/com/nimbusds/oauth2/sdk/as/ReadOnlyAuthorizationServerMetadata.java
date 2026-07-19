@@ -307,8 +307,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported UI locales, {@code null} if not specified.
 	 */
 	List<LangTag> getUILocales();
-	
-	
+
+
 	/**
 	 * Gets the service documentation URI. Corresponds to the
 	 * {@code service_documentation} metadata field.
@@ -317,8 +317,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	URI getServiceDocsURI();
-	
-	
+
+
 	/**
 	 * Gets the provider's policy regarding relying party use of data.
 	 * Corresponds to the {@code op_policy_uri} metadata field.
@@ -326,8 +326,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The policy URI, {@code null} if not specified.
 	 */
 	URI getPolicyURI();
-	
-	
+
+
 	/**
 	 * Gets the provider's terms of service. Corresponds to the
 	 * {@code op_tos_uri} metadata field.
@@ -335,8 +335,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The terms of service URI, {@code null} if not specified.
 	 */
 	URI getTermsOfServiceURI();
-	
-	
+
+
 	/**
 	 * Gets the aliases for communication with mutual TLS. Corresponds to
 	 * the {@code mtls_endpoint_aliases} metadata field.
@@ -345,8 +345,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 *         when no aliases are defined.
 	 */
 	ReadOnlyAuthorizationServerEndpointMetadata getReadOnlyMtlsEndpointAliases();
-	
-	
+
+
 	/**
 	 * Gets the support for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -356,8 +356,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * are supported, else {@code false}.
 	 */
 	boolean supportsTLSClientCertificateBoundAccessTokens();
-	
-	
+
+
 	/**
 	 * Gets the support for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -368,8 +368,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 */
 	@Deprecated
 	boolean supportsMutualTLSSenderConstrainedAccessTokens();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for Demonstrating
 	 * Proof-of-Possession at the Application Layer (DPoP). Corresponds to
@@ -378,8 +378,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms for DPoP, {@code null} if none.
 	 */
 	List<JWSAlgorithm> getDPoPJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for JWT-encoded authorisation
 	 * responses. Corresponds to the
@@ -388,8 +388,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getAuthorizationJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported JWE algorithms for JWT-encoded authorisation
 	 * responses. Corresponds to the
@@ -399,8 +399,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWE algorithms, {@code null} if not specified.
 	 */
 	List<JWEAlgorithm> getAuthorizationJWEAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported encryption methods for JWT-encoded authorisation
 	 * responses. Corresponds to the
@@ -411,8 +411,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	List<EncryptionMethod> getAuthorizationJWEEncs();
-	
-	
+
+
 	/**
 	 * Gets the requirement for pushed authorisation requests (PAR).
 	 * Corresponds to the {@code pushed_authorization_request_endpoint}
@@ -432,8 +432,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 *         specified.
 	 */
 	List<AuthorizationType> getAuthorizationDetailsTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported OAuth 2.0 client types for incremental
 	 * authorisation. Corresponds to the
@@ -443,8 +443,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * {@code null} if not specified.
 	 */
 	List<ClientType> getIncrementalAuthorizationTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported CIBA token delivery modes. Corresponds to the
 	 * {@code backchannel_token_delivery_modes_supported} metadata field.
@@ -453,8 +453,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	List<BackChannelTokenDeliveryMode> getBackChannelTokenDeliveryModes();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for CIBA requests. Corresponds to
 	 * the {@code backchannel_authentication_request_signing_alg_values_supported}
@@ -463,8 +463,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getBackChannelAuthenticationRequestJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the support for the {@code user_code} CIBA request parameter.
 	 * Corresponds to the {@code backchannel_user_code_parameter_supported}
@@ -474,8 +474,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * supported, else {@code false}.
 	 */
 	boolean supportsBackChannelUserCodeParam();
-	
-	
+
+
 	/**
 	 * Gets the supported {@link Prompt.Type prompt types}. Corresponds to
 	 * the {@code prompt_values_supported} metadata field.
@@ -483,11 +483,11 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported prompt types, {@code null} if not specified.
 	 */
 	List<Prompt.Type> getPromptTypes();
-	
-	
-	
-	
-	
+
+
+
+
+
 	/**
 	 * Gets the organisation name (OpenID Connect Federation 1.0).
 	 * Corresponds to the {@code organization_name} metadata field.
@@ -495,8 +495,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The organisation name, {@code null} if not specified.
 	 */
 	String getOrganizationName();
-	
-	
+
+
 	/**
 	 * Gets the JWK set (OpenID Connect Federation 1.0). Corresponds to the
 	 * {@code jwks} metadata field.
@@ -504,8 +504,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The JWK set, {@code null} if not specified.
 	 */
 	JWKSet getJWKSet();
-	
-	
+
+
 	/**
 	 * Gets the signed JWK set URI (OpenID Connect Federation 1.0).
 	 * Corresponds to the {@code signed_jwks_uri} metadata field.
@@ -513,8 +513,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The signed JWK set URI, {@code null} if not specified.
 	 */
 	URI getSignedJWKSetURI();
-	
-	
+
+
 	/**
 	 * Gets the supported OpenID Connect Federation 1.0 client registration
 	 * types. Corresponds to the
@@ -524,8 +524,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	List<ClientRegistrationType> getClientRegistrationTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported request authentication methods for automatic
 	 * OpenID Connect Federation 1.0 client registration. Corresponds to
@@ -535,8 +535,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * federation client registration, {@code null} if not specified.
 	 */
 	Map<EndpointName, List<ClientAuthenticationMethod>> getClientRegistrationAuthnMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for authenticating automatic
 	 * OpenID Connect Federation 1.0 client registration requests.
@@ -546,8 +546,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getClientRegistrationAuthnJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the specified custom (not registered) parameter.
 	 *
@@ -555,7 +555,7 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The parameter value, {@code null} if not specified.
 	 */
 	Object getCustomParameter(String name);
-	
+
 	
 	/**
 	 * Gets the specified custom (not registered) URI parameter.

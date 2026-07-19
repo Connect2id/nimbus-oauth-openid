@@ -58,15 +58,15 @@ public class CIBAResponseTest extends TestCase {
 		CIBAErrorResponse errorResponse = response.toErrorResponse();
 		assertEquals(OAuth2Error.INVALID_REQUEST, errorResponse.getErrorObject());
 	}
-	
-	
+
+
 	public void testParseErrorResponse_asHTTPResponse()
 		throws ParseException {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_BAD_REQUEST);
 		httpResponse.setContentType("application/json");
 		httpResponse.setContent(OAuth2Error.INVALID_REQUEST.toJSONObject().toJSONString());
-		
+
 		CIBAResponse response = CIBAResponse.parse(httpResponse);
 		CIBAErrorResponse errorResponse = response.toErrorResponse();
 		assertEquals(OAuth2Error.INVALID_REQUEST, errorResponse.getErrorObject());

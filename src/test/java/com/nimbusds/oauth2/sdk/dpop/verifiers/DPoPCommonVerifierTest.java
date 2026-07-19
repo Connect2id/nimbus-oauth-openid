@@ -66,11 +66,11 @@ public class DPoPCommonVerifierTest {
 
         @Test
         public void testSupportedJWSAlgorithms() {
-		
+
 		Set<JWSAlgorithm> jwsAlgorithms = new HashSet<>();
 		jwsAlgorithms.addAll(JWSAlgorithm.Family.RSA);
 		jwsAlgorithms.addAll(JWSAlgorithm.Family.EC);
-		
+
 		assertEquals(jwsAlgorithms, DPoPCommonVerifier.SUPPORTED_JWS_ALGORITHMS);
 
 		int maxClockSkew = 2;
@@ -99,10 +99,10 @@ public class DPoPCommonVerifierTest {
 
         @Test
         public void testForTokenEndpoint_ES256() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
 			EC_JWK,
@@ -359,12 +359,12 @@ public class DPoPCommonVerifierTest {
 
         @Test
         public void testForProtectedResource() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/userinfo");
-		
+
 		DPoPAccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		ECKey EC_JWK = new ECKeyGenerator(Curve.P_256).generate();
 		Base64URL jkt = EC_JWK.computeThumbprint();
@@ -488,10 +488,10 @@ public class DPoPCommonVerifierTest {
 
         @Test
         public void testWithoutSingleUseChecker() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		ECKey EC_JWK = new ECKeyGenerator(Curve.P_256).generate();
 		DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
@@ -501,7 +501,7 @@ public class DPoPCommonVerifierTest {
 
 		int maxClockSkew = 2;
 		int maxAge = 10;
-		
+
 		for (DPoPCommonVerifier verifier: Arrays.asList(
 			new DPoPCommonVerifier(
 				Collections.singleton(JWSAlgorithm.ES256),
@@ -526,10 +526,10 @@ public class DPoPCommonVerifierTest {
 
         @Test
         public void testIllegalHTTPMethod() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
 			EC_JWK,
@@ -571,10 +571,10 @@ public class DPoPCommonVerifierTest {
 
         @Test
         public void testNUllURI() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
 			EC_JWK,
@@ -613,10 +613,10 @@ public class DPoPCommonVerifierTest {
 
         @Test
         public void testURI_queryAndFragmentIgnored() throws Exception {
-		
+
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
 			EC_JWK,

@@ -271,86 +271,86 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 */
 	private boolean requireSignedRequestObject = false;
 
-	
+
 	/**
 	 * If {@code true} the {@code request_uri} parameters must be
 	 * pre-registered with the provider, else not.
 	 */
 	private boolean requireRequestURIReg = false;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code iss} authorisation response is supported,
 	 * else not.
 	 */
 	private boolean authzResponseIssParameterSupported = false;
-	
-	
+
+
 	/**
 	 * The supported UI locales.
 	 */
 	private List<LangTag> uiLocales;
-	
-	
+
+
 	/**
 	 * The service documentation URI.
 	 */
 	private URI serviceDocsURI;
-	
-	
+
+
 	/**
 	 * The provider's policy regarding relying party use of data.
 	 */
 	private URI policyURI;
-	
-	
+
+
 	/**
 	 * The provider's terms of service.
 	 */
 	private URI tosURI;
-	
-	
+
+
 	/**
 	 * Aliases for endpoints with mutial TLS authentication.
 	 */
 	private AuthorizationServerEndpointMetadata mtlsEndpointAliases;
-	
-	
+
+
 	/**
 	 * If {@code true} the
 	 * {@code tls_client_certificate_bound_access_tokens} if set, else
 	 * not.
 	 */
 	private boolean tlsClientCertificateBoundAccessTokens = false;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for DPoP.
 	 */
 	private List<JWSAlgorithm> dPoPJWSAlgs;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for JWT-encoded authorisation
 	 * responses.
 	 */
 	private List<JWSAlgorithm> authzJWSAlgs;
-	
-	
+
+
 	/**
 	 * The supported JWE algorithms for JWT-encoded authorisation
 	 * responses.
 	 */
 	private List<JWEAlgorithm> authzJWEAlgs;
-	
-	
+
+
 	/**
 	 * The supported encryption methods for JWT-encoded authorisation
 	 * responses.
 	 */
 	private List<EncryptionMethod> authzJWEEncs;
-	
-	
+
+
 	/**
 	 * If {@code true} PAR is required, else not.
 	 */
@@ -361,91 +361,91 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 * The supported authorisation details types.
 	 */
 	private List<AuthorizationType> authzTypes;
-	
-	
+
+
 	/**
 	 * The supported OAuth 2.0 client types for incremental authorisation.
 	 */
 	private List<ClientType> incrementalAuthzTypes;
 
-	
+
 	/**
 	 * The supported CIBA token delivery modes.
 	 */
 	private List<BackChannelTokenDeliveryMode> backChannelTokenDeliveryModes;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for CIBA requests. If omitted signed
 	 * authentication requests are not supported.
 	 */
 	private List<JWSAlgorithm> backChannelAuthRequestJWSAlgs;
 
-	
+
 	/**
 	 * If {@code true} the CIBA {@code user_code} parameter is supported,
 	 * else not.
 	 */
 	private boolean backChannelUserCodeSupported = false;
-	
-	
+
+
 	/**
 	 * The supported prompt types.
 	 */
 	private List<Prompt.Type> promptTypes;
-	
-	
+
+
 	/**
 	 * The organisation name (OpenID Connect Federation 1.0).
 	 */
 	private String organizationName;
-	
-	
+
+
 	/**
 	 * The OP JWK set (OpenID Connect Federation 1.0).
 	 */
 	private JWKSet jwkSet;
-	
-	
+
+
 	/**
 	 * The signed OP JWK set (OpenID Connect Federation 1.0).
 	 */
 	private URI signedJWKSetURI;
-	
-	
+
+
 	/**
 	 * The supported OpenID Connect Federation 1.0 client registration
 	 * types.
 	 */
 	private List<ClientRegistrationType> clientRegistrationTypes;
-	
-	
+
+
 	/**
 	 * The supported request authentication methods for automatic OpenID
 	 * Connect Federation 1.0 client registration.
 	 */
 	private Map<EndpointName,List<ClientAuthenticationMethod>> clientRegistrationAuthMethods;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for authenticating automatic OpenID
 	 * Connect Federation 1.0 client registration requests.
 	 */
 	private List<JWSAlgorithm> clientRegistrationAuthJWSAlgs;
-	
-	
+
+
 	/**
 	 * The OpenID Connect Federation 1.0 registration endpoint.
 	 */
 	private URI federationRegistrationEndpoint;
-	
-	
+
+
 	/**
 	 * Custom (not-registered) parameters.
 	 */
 	private final JSONObject customParameters = new JSONObject();
-	
-	
+
+
 	/**
 	 * Creates a new OAuth 2.0 Authorisation Server (AS) metadata instance.
 	 *
@@ -454,36 +454,36 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *               be {@code null}.
 	 */
 	public AuthorizationServerMetadata(final Issuer issuer) {
-		
+
 		URI uri;
 		try {
 			uri = new URI(issuer.getValue());
 		} catch (URISyntaxException e) {
 			throw new IllegalArgumentException("The issuer identifier must be a URI: " + e.getMessage(), e);
 		}
-		
+
 		if (uri.getRawQuery() != null)
 			throw new IllegalArgumentException("The issuer URI must be without a query component");
-		
+
 		if (uri.getRawFragment() != null)
 			throw new IllegalArgumentException("The issuer URI must be without a fragment component");
-		
+
 		this.issuer = issuer;
 	}
-	
-	
+
+
 	@Override
 	public Issuer getIssuer() {
 		return issuer;
 	}
-	
-	
+
+
 	@Override
 	public URI getJWKSetURI() {
 		return jwkSetURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JSON Web Key (JWT) set URI. Corresponds to the
 	 * {@code jwks_uri} metadata field.
@@ -493,14 +493,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setJWKSetURI(final URI jwkSetURI) {
 		this.jwkSetURI = jwkSetURI;
 	}
-	
-	
+
+
 	@Override
 	public Scope getScopes() {
 		return scope;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported scope values. Corresponds to the
 	 * {@code scopes_supported} metadata field.
@@ -511,14 +511,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setScopes(final Scope scope) {
 		this.scope = scope;
 	}
-	
-	
+
+
 	@Override
 	public List<ResponseType> getResponseTypes() {
 		return rts;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported response type values. Corresponds to the
 	 * {@code response_types_supported} metadata field.
@@ -529,14 +529,14 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	public void setResponseTypes(final List<ResponseType> rts) {
 		this.rts = rts;
 	}
-	
-	
+
+
 	@Override
 	public List<ResponseMode> getResponseModes() {
 		return rms;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported response mode values. Corresponds to the
 	 * {@code response_modes_supported}.

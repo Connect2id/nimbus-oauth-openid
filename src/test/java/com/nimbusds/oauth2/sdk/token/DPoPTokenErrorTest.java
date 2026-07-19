@@ -467,43 +467,43 @@ public class DPoPTokenErrorTest extends TestCase {
 
 
 	public void testRFCExample() throws ParseException {
-		
+
 		String wwwHeader = "DPoP error=\"invalid_token\", error_description=\"Invalid DPoP key binding\", algs=\"ES256\"";
-		
+
 		DPoPTokenError error = DPoPTokenError.parse(wwwHeader);
 		assertNull(error.getRealm());
 		assertEquals(DPoPTokenError.INVALID_TOKEN.getCode(), error.getCode());
 		assertEquals("Invalid DPoP key binding", error.getDescription());
 		assertEquals(Collections.singleton(JWSAlgorithm.ES256), error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testRFCExampleAlgs() throws ParseException {
-		
+
 		String wwwHeader = "DPoP algs=\"ES256 PS256\"";
-		
+
 		DPoPTokenError error = DPoPTokenError.parse(wwwHeader);
 		assertNull(error.getRealm());
 		assertNull(error.getCode());
 		assertEquals(new HashSet<>(Arrays.asList(JWSAlgorithm.ES256, JWSAlgorithm.PS256)), error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testParseRFCExampleAlgsDeprecated() throws ParseException {
-		
+
 		String wwwHeader = "DPoP realm=\"WallyWorld\", algs=\"ES256 PS256\"";
-		
+
 		DPoPTokenError error = DPoPTokenError.parse(wwwHeader);
 		assertEquals("WallyWorld", error.getRealm());
 		assertNull(error.getCode());
 		assertEquals(new HashSet<>(Arrays.asList(JWSAlgorithm.ES256, JWSAlgorithm.PS256)), error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testParseRFCExampleWithNonce() throws ParseException {
-		
+
 		String wwwHeader = "DPoP error=\"use_dpop_nonce\", error_description=\"Resource server requires nonce in DPoP proof\"";
-		
+
 		DPoPTokenError error = DPoPTokenError.parse(wwwHeader);
 		assertNull(error.getRealm());
 		assertEquals(DPoPTokenError.USE_DPOP_NONCE, error);

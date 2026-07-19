@@ -32,17 +32,17 @@ import static org.junit.Assert.fail;
 
 
 public class DefaultDPoPSingleUseCheckerTest {
-	
-	
+
+
 	DefaultDPoPSingleUseChecker checker;
-	
-	
+
+
 	public static final long LIFETIME_SECONDS = 2;
-	
-	
+
+
 	public static final long PURGE_INTERVAL_SECONDS = 3;
-	
-	
+
+
 	@Before
         public void setUp()
 		throws Exception {
@@ -52,8 +52,8 @@ public class DefaultDPoPSingleUseCheckerTest {
 			PURGE_INTERVAL_SECONDS
 		);
 	}
-	
-	
+
+
 	@After
         public void tearDown()
 		throws Exception {
@@ -61,28 +61,28 @@ public class DefaultDPoPSingleUseCheckerTest {
 		if (checker == null) {
 			return;
 		}
-		
+
 		checker.shutdown();
 	}
 
 
         @Test
         public void testRun() throws AlreadyUsedException, InterruptedException {
-		
+
 		assertEquals(0, checker.getCacheSize());
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		JWTID jti = new JWTID(12);
-		
+
 		Map.Entry<DPoPIssuer, JWTID> en = new AbstractMap.SimpleImmutableEntry<>(
 			issuer,
 			jti
 		);
-		
+
 		checker.markAsUsed(en);
-		
+
 		assertEquals(1, checker.getCacheSize());
-		
+
 		// Replay
 		try {
 			checker.markAsUsed(en);
@@ -90,15 +90,15 @@ public class DefaultDPoPSingleUseCheckerTest {
 		} catch (AlreadyUsedException e) {
 			assertEquals("Detected jti replay", e.getMessage());
 		}
-		
+
 		Thread.sleep(PURGE_INTERVAL_SECONDS * 1000 * 2);
-		
+
 		assertEquals(0, checker.getCacheSize());
-		
+
 		checker.markAsUsed(en);
-		
+
 		assertEquals(1, checker.getCacheSize());
-		
+
 		// Replay
 		try {
 			checker.markAsUsed(en);

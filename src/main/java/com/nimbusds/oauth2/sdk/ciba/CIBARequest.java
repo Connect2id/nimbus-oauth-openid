@@ -288,48 +288,48 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 */
 		private JWT idTokenHint;
 
-		
+
 		/**
 		 * Identity hint (email address, phone number, etc.) about the
 		 * end-user for whom authentication is being requested
 		 * (optional).
 		 */
 		private String loginHint;
-		
-		
+
+
 		/**
 		 * Human-readable binding message for the display at the
 		 * consumption and authentication devices (optional).
 		 */
 		private String bindingMessage;
-		
-		
+
+
 		/**
 		 * User secret code (password, PIN, etc.) to authorise the CIBA
 		 * request with the authentication device (optional).
 		 */
 		private Secret userCode;
-		
-		
+
+
 		/**
 		 * Requested expiration for the {@code auth_req_id} (optional).
 		 */
 		private Integer requestedExpiry;
-		
-		
+
+
 		/**
 		 * Individual claims to be returned (optional).
 		 */
 		private OIDCClaimsRequest claims;
-		
-		
+
+
 		/**
 		 * The end-user's preferred languages and scripts for claims
 		 * being returned (optional).
 		 */
 		private List<LangTag> claimsLocales;
-		
-		
+
+
 		/**
 		 * The transaction specific purpose (optional).
 		 */
@@ -340,8 +340,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * The RAR details (optional).
 		 */
 		private List<AuthorizationDetail> authorizationDetails;
-		
-		
+
+
 		/**
 		 * The resource URI(s) (optional).
 		 */
@@ -352,20 +352,20 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * The request context (optional).
 		 */
 		private JSONObject requestContext;
-		
-		
+
+
 		/**
 		 * Custom parameters.
 		 */
 		private Map<String,List<String>> customParams = new HashMap<>();
-		
-		
+
+
 		/**
 		 * The JWT for a signed request.
 		 */
 		private final SignedJWT signedRequest;
 
-		
+
 		/**
 		 * Creates a new CIBA request builder.
 		 *
@@ -376,13 +376,13 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 */
 		public Builder(final ClientAuthentication clientAuth,
 			       final Scope scope) {
-			
+
 			this.clientAuth = Objects.requireNonNull(clientAuth);
 			this.scope = scope;
 			signedRequest = null;
 		}
-		
-		
+
+
 		/**
 		 * Creates a new CIBA signed request builder.
 		 *
@@ -393,12 +393,12 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 */
 		public Builder(final ClientAuthentication clientAuth,
 			       final SignedJWT signedRequest) {
-			
+
 			this.clientAuth = Objects.requireNonNull(clientAuth);
 			this.signedRequest = Objects.requireNonNull(signedRequest);
 			scope = null;
 		}
-		
+
 
 		/**
 		 * Creates a new CIBA request builder from the specified
@@ -407,7 +407,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * @param request The CIBA request. Must not be {@code null}.
 		 */
 		public Builder(final CIBARequest request) {
-			
+
 			endpoint = request.getEndpointURI();
 			clientAuth = request.getClientAuthentication();
 			scope = request.getScope();
@@ -428,8 +428,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			customParams = request.getCustomParameters();
 			signedRequest = request.getRequestJWT();
 		}
-		
-		
+
+
 		/**
 		 * Sets the client notification token, required for the CIBA
 		 * ping and push token delivery modes. Corresponds to the
@@ -445,7 +445,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			return this;
 		}
 
-		
+
 		/**
 		 * Sets the requested Authentication Context Class Reference
 		 * values. Corresponds to the optional {@code acr_values}
@@ -460,8 +460,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.acrValues = acrValues;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the login hint token, containing information
 		 * identifying the end-user for whom authentication is being
@@ -499,8 +499,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			}
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the ID Token hint, passed as a hint to identify the
 		 * end-user for whom authentication is being requested.
@@ -515,8 +515,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.idTokenHint = idTokenHint;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the login hint (email address, phone number, etc.),
 		 * about the end-user for whom authentication is being
@@ -531,8 +531,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.loginHint = loginHint;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the human-readable binding message for the display at
 		 * the consumption and authentication devices. Corresponds to
@@ -547,8 +547,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.bindingMessage = bindingMessage;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Gets the user secret code (password, PIN, etc.) to authorise
 		 * the CIBA request with the authentication device. Corresponds
@@ -563,8 +563,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.userCode = userCode;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the requested expiration for the {@code auth_req_id}.
 		 * Corresponds to the {@code requested_expiry} parameter.
@@ -579,8 +579,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.requestedExpiry = requestedExpiry;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the individual OpenID claims to be returned.
 		 * Corresponds to the optional {@code claims} parameter.
@@ -591,12 +591,12 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * @return This builder.
 		 */
 		public Builder claims(final OIDCClaimsRequest claims) {
-			
+
 			this.claims = claims;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the end-user's preferred languages and scripts for the
 		 * claims being returned, ordered by preference. Corresponds to
@@ -608,12 +608,12 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * @return This builder.
 		 */
 		public Builder claimsLocales(final List<LangTag> claimsLocales) {
-			
+
 			this.claimsLocales = claimsLocales;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the transaction specific purpose. Corresponds to the
 		 * optional {@code purpose} parameter.
@@ -623,7 +623,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * @return This builder.
 		 */
 		public Builder purpose(final String purpose) {
-			
+
 			this.purpose = purpose;
 			return this;
 		}
@@ -641,8 +641,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.authorizationDetails = authorizationDetails;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the resource server URI.
 		 *
@@ -659,8 +659,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			}
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the resource server URI(s).
 		 *
@@ -691,8 +691,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			this.requestContext = requestContext;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets a custom parameter.
 		 *
@@ -703,17 +703,17 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * @return This builder.
 		 */
 		public Builder customParameter(final String name, final String ... values) {
-			
+
 			if (values == null || values.length == 0) {
 				customParams.remove(name);
 			} else {
 				customParams.put(name, Arrays.asList(values));
 			}
-			
+
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the URI of the CIBA endpoint.
 		 *
@@ -724,19 +724,19 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		 * @return This builder.
 		 */
 		public Builder endpointURI(final URI endpoint) {
-			
+
 			this.endpoint = endpoint;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Builds a new CIBA request.
 		 *
 		 * @return The CIBA request.
 		 */
 		public CIBARequest build() {
-			
+
 			try {
 				if (signedRequest != null) {
 					return new CIBARequest(
@@ -745,7 +745,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 						signedRequest
 					);
 				}
-				
+
 				// Plain request
 				return new CIBARequest(
 					endpoint,
@@ -772,7 +772,7 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 			}
 		}
 	}
-	
+
 	
 	/**
 	 * Creates a new CIBA request.

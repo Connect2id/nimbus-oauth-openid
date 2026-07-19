@@ -47,9 +47,9 @@ public class CIBATokenDeliveryTest extends TestCase {
 	private static final AccessToken ACCESS_TOKEN = new BearerAccessToken(16, 120, new Scope("openid", "email"));
 
 	private static final RefreshToken REFRESH_TOKEN = new RefreshToken();
-	
+
 	private static final JWT ID_TOKEN;
-	
+
 	static {
 		try {
 			// https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0-03.html#successful_token_push
@@ -76,19 +76,19 @@ public class CIBATokenDeliveryTest extends TestCase {
 
 	public void testLifeCycleOAuth()
 		throws ParseException {
-		
+
 		Tokens tokens = new Tokens(ACCESS_TOKEN, REFRESH_TOKEN);
-		
+
 		CIBATokenDelivery tokenDelivery = new CIBATokenDelivery(
 			ENDPOINT,
 			CLIENT_NOTIFICATION_TOKEN,
 			AUTH_REQUEST_ID,
 			tokens);
-		
+
 		assertTrue(tokenDelivery.indicatesSuccess());
 		assertEquals(tokens, tokenDelivery.getTokens());
 		assertNull(tokenDelivery.getOIDCTokens());
-		
+
 		HTTPRequest httpRequest = tokenDelivery.toHTTPRequest();
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
@@ -97,9 +97,9 @@ public class CIBATokenDeliveryTest extends TestCase {
 		assertEquals(2, httpRequest.getHeaderMap().size());
 		Tokens parsedTokens = Tokens.parse(httpRequest.getQueryAsJSONObject());
 		assertEquals(tokens.toJSONObject(), parsedTokens.toJSONObject());
-		
+
 		tokenDelivery = CIBATokenDelivery.parse(httpRequest);
-		
+
 		assertTrue(tokenDelivery.indicatesSuccess());
 		assertEquals(tokens.toJSONObject(), tokenDelivery.getTokens().toJSONObject());
 		assertNull(tokenDelivery.getOIDCTokens());
@@ -108,19 +108,19 @@ public class CIBATokenDeliveryTest extends TestCase {
 
 	public void testLifeCycleOpenIDConnect()
 		throws ParseException {
-		
+
 		OIDCTokens tokens = new OIDCTokens(ID_TOKEN, ACCESS_TOKEN, REFRESH_TOKEN);
-		
+
 		CIBATokenDelivery tokenDelivery = new CIBATokenDelivery(
 			ENDPOINT,
 			CLIENT_NOTIFICATION_TOKEN,
 			AUTH_REQUEST_ID,
 			tokens);
-		
+
 		assertTrue(tokenDelivery.indicatesSuccess());
 		assertEquals(tokens, tokenDelivery.getTokens());
 		assertEquals(tokens, tokenDelivery.getOIDCTokens());
-		
+
 		HTTPRequest httpRequest = tokenDelivery.toHTTPRequest();
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
@@ -129,15 +129,15 @@ public class CIBATokenDeliveryTest extends TestCase {
 		assertEquals(2, httpRequest.getHeaderMap().size());
 		OIDCTokens parsedTokens = OIDCTokens.parse(httpRequest.getQueryAsJSONObject());
 		assertEquals(tokens.toJSONObject(), parsedTokens.toJSONObject());
-		
+
 		tokenDelivery = CIBATokenDelivery.parse(httpRequest);
-		
+
 		assertTrue(tokenDelivery.indicatesSuccess());
 		assertEquals(tokens.toJSONObject(), tokenDelivery.getTokens().toJSONObject());
 		assertEquals(tokens.toJSONObject(), tokenDelivery.getOIDCTokens().toJSONObject());
 	}
-	
-	
+
+
 	public void testParse_requirePOST() {
 		try {
 			CIBAErrorDelivery.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
@@ -146,13 +146,13 @@ public class CIBATokenDeliveryTest extends TestCase {
 			assertEquals("The HTTP request method must be POST", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_requireClientNotificationToken() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		try {
 			CIBAErrorDelivery.parse(httpRequest);
 			fail();
@@ -160,15 +160,15 @@ public class CIBATokenDeliveryTest extends TestCase {
 			assertEquals("Missing access token parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_requireAuthReqID() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setAuthorization(CLIENT_NOTIFICATION_TOKEN.toAuthorizationHeader());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpRequest.setBody(new Tokens(ACCESS_TOKEN, null).toJSONObject().toJSONString());
-		
+
 		try {
 			CIBAErrorDelivery.parse(httpRequest);
 			fail();

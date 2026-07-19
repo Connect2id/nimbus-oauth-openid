@@ -359,49 +359,49 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new OrderedJSONObject();
-		
+
 		if (getAuthorizationEndpointURI() != null)
 			o.put("authorization_endpoint", getAuthorizationEndpointURI().toString());
-		
+
 		if (getTokenEndpointURI() != null)
 			o.put("token_endpoint", getTokenEndpointURI().toString());
-		
+
 		if (getRegistrationEndpointURI() != null)
 			o.put("registration_endpoint", getRegistrationEndpointURI().toString());
-		
+
 		if (getIntrospectionEndpointURI() != null)
 			o.put("introspection_endpoint", getIntrospectionEndpointURI().toString());
-		
+
 		if (getRevocationEndpointURI() != null)
 			o.put("revocation_endpoint", getRevocationEndpointURI().toString());
-		
+
 		if (getRequestObjectEndpoint() != null)
 			o.put("request_object_endpoint", getRequestObjectEndpoint().toString());
-		
+
 		if (getPushedAuthorizationRequestEndpointURI() != null)
 			o.put("pushed_authorization_request_endpoint", getPushedAuthorizationRequestEndpointURI().toString());
-		
+
 		if (getDeviceAuthorizationEndpointURI() != null)
 			o.put("device_authorization_endpoint", getDeviceAuthorizationEndpointURI().toString());
-		
+
 		if (getBackChannelAuthenticationEndpointURI() != null)
 			o.put("backchannel_authentication_endpoint", getBackChannelAuthenticationEndpointURI().toString());
-		
+
 		if (getFederationRegistrationEndpointURI() != null)
 			o.put("federation_registration_endpoint", getFederationRegistrationEndpointURI().toString());
-		
+
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	/**
 	 * Parses an OAuth 2.0 Authorisation Server endpoint metadata from the specified
 	 * JSON object.
@@ -416,7 +416,7 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	 */
 	public static AuthorizationServerEndpointMetadata parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		AuthorizationServerEndpointMetadata as = new AuthorizationServerEndpointMetadata();
 		as.authzEndpoint = JSONObjectUtils.getURI(jsonObject, "authorization_endpoint", null);
 		as.tokenEndpoint = JSONObjectUtils.getURI(jsonObject, "token_endpoint", null);

@@ -239,30 +239,30 @@ public class ClientRegistrationRequestTest extends TestCase {
 			+ "    \"logo_uri\":\"https://client.example.org/logo.png\","
 			+ "    \"jwks_uri\":\"https://client.example.org/my_public_keys.jwks\""
 			+ "   }";
-		
-		
+
+
 		httpRequest.setBody(json);
-		
+
 		ClientRegistrationRequest request = ClientRegistrationRequest.parse(httpRequest);
-		
+
 		assertNull(request.getAccessToken());
-		
+
 		ClientMetadata metadata = request.getClientMetadata();
-		
+
 		Set<URI> redirectURIs = metadata.getRedirectionURIs();
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/callback")));
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/callback2")));
 		assertEquals(2, redirectURIs.size());
-		
+
 		assertEquals("My Example Client", metadata.getName());
 		assertEquals("\u30AF\u30E9\u30A4\u30A2\u30F3\u30C8\u540D", metadata.getName(LangTag.parse("ja-Jpan-JP")));
-		
+
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, metadata.getTokenEndpointAuthMethod());
-		
+
 		assertEquals(Scope.parse("read write dolphin"), metadata.getScope());
-		
+
 		assertEquals(new URI("https://client.example.org/logo.png"), metadata.getLogoURI());
-		
+
 		assertEquals(new URI("https://client.example.org/my_public_keys.jwks"), metadata.getJWKSetURI());
 	}
 
@@ -348,8 +348,8 @@ public class ClientRegistrationRequestTest extends TestCase {
 			assertEquals("The software statement JWT must contain an 'iss' claim", e.getMessage());
 		}
 	}
-	
-	
+
+
 	//     POST /register HTTP/1.1
 	//     Content-Type: application/json
 	//     Accept: application/json
@@ -365,7 +365,7 @@ public class ClientRegistrationRequestTest extends TestCase {
 	//     }
 	public void testParseExampleFromHTTPRequest()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://server.example.com/register"));
 		httpRequest.setAuthorization("Bearer ooyeph4wij2eyuagax4een8Eeshohpha");
 		httpRequest.setContentType("application/json");
@@ -377,11 +377,11 @@ public class ClientRegistrationRequestTest extends TestCase {
 			" \"client_name\": \"My Example Client\",\n" +
 			" \"token_endpoint_auth_method\": \"client_secret_basic\"\n" +
 			"}");
-		
+
 		ClientRegistrationRequest registrationRequest = ClientRegistrationRequest.parse(httpRequest);
 		assertEquals(new BearerAccessToken("ooyeph4wij2eyuagax4een8Eeshohpha"), registrationRequest.getAccessToken());
 		assertEquals(new URI("https://server.example.com/register"), registrationRequest.getEndpointURI());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList(new URI("https://client.example.org/callback"), new URI("https://client.example.org/callback2"))), registrationRequest.getClientMetadata().getRedirectionURIs());
 		assertEquals("My Example Client", registrationRequest.getClientMetadata().getName());
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, registrationRequest.getClientMetadata().getTokenEndpointAuthMethod());

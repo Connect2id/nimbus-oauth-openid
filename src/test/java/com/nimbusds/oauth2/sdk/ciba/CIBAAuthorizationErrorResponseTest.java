@@ -54,15 +54,15 @@ public class CIBAAuthorizationErrorResponseTest extends TestCase{
 
 		HTTPResponse httpResponse2 = httpResponse.toHTTPResponse();
 		JSONObject jsonObject = httpResponse.toJSONObject();
-		
+
 		try {
 			CIBAErrorResponse parse = CIBAErrorResponse.parse(jsonObject);
 			assertEquals(httpResponse.getErrorObject(), parse.getErrorObject());
-			
+
 		} catch (ParseException e) {
 			fail();
 		}
-		
+
 		try {
 			CIBAErrorResponse parse = CIBAErrorResponse.parse(httpResponse2);
 			assertEquals(httpResponse.getErrorObject(), parse.getErrorObject());
@@ -70,8 +70,8 @@ public class CIBAAuthorizationErrorResponseTest extends TestCase{
 			fail();
 		}
 	}
-	
-	
+
+
 	public void testParse()
 		throws Exception {
 

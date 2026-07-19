@@ -20,7 +20,7 @@ public class BackChannelTokenDeliveryModeTest extends TestCase {
 		assertEquals(BackChannelTokenDeliveryMode.PUSH, mode);
 	}
 
-	
+
 	public void testParseIllegal() {
 
 		try {

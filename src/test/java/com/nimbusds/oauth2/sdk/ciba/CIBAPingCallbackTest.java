@@ -32,29 +32,29 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 public class CIBAPingCallbackTest extends TestCase {
 
-	
+
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
-	
+
 	private static final BearerAccessToken ACCESS_TOKEN = new BearerAccessToken();
-	
+
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
-	
-	
+
+
 	public void testLifeCycle()
 		throws MalformedURLException, ParseException {
-		
+
 		CIBAPingCallback pingCallback = new CIBAPingCallback(
 			ENDPOINT,
 			ACCESS_TOKEN,
 			AUTH_REQUEST_ID);
-		
+
 		assertEquals(ENDPOINT, pingCallback.getEndpointURI());
 		assertEquals(ACCESS_TOKEN, pingCallback.getAccessToken());
 		assertEquals(AUTH_REQUEST_ID, pingCallback.getAuthRequestID());
-		
+
 		JSONObject expectedJSONObject = new JSONObject();
 		expectedJSONObject.put("auth_req_id", AUTH_REQUEST_ID.getValue());
-		
+
 		HTTPRequest httpRequest = pingCallback.toHTTPRequest();
 		assertEquals(ENDPOINT.toURL(), httpRequest.getURL());
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
@@ -63,9 +63,9 @@ public class CIBAPingCallbackTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_JSON, httpRequest.getEntityContentType());
 		assertEquals(2, httpRequest.getHeaderMap().size());
 		assertEquals(expectedJSONObject, httpRequest.getQueryAsJSONObject());
-		
+
 		pingCallback = CIBAPingCallback.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, pingCallback.getEndpointURI());
 		assertEquals(ACCESS_TOKEN, pingCallback.getAccessToken());
 		assertEquals(AUTH_REQUEST_ID, pingCallback.getAuthRequestID());
@@ -85,11 +85,11 @@ public class CIBAPingCallbackTest extends TestCase {
 		}
 		assertNull(exception.getMessage());
 	}
-	
-	
+
+
 	public void testParse_requirePOST()
 		throws MalformedURLException {
-		
+
 		try {
 			CIBAPingCallback.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT.toURL()));
 			fail();
@@ -97,13 +97,13 @@ public class CIBAPingCallbackTest extends TestCase {
 			assertEquals("The HTTP request method must be POST", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingContentType()
 		throws MalformedURLException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
-		
+
 		try {
 			CIBAPingCallback.parse(httpRequest);
 			fail();
@@ -111,14 +111,14 @@ public class CIBAPingCallbackTest extends TestCase {
 			assertEquals("Missing HTTP Content-Type header", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_applicationJSON()
 		throws MalformedURLException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
 		httpRequest.setEntityContentType(ContentType.TEXT_PLAIN);
-		
+
 		try {
 			CIBAPingCallback.parse(httpRequest);
 			fail();
@@ -126,14 +126,14 @@ public class CIBAPingCallbackTest extends TestCase {
 			assertEquals("The HTTP Content-Type header must be application/json, received text/plain", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingToken()
 		throws MalformedURLException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		try {
 			CIBAPingCallback.parse(httpRequest);
 			fail();
@@ -141,16 +141,16 @@ public class CIBAPingCallbackTest extends TestCase {
 			assertEquals("Missing access token parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingAuthReqID()
 		throws MalformedURLException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpRequest.setAuthorization(ACCESS_TOKEN.toAuthorizationHeader());
 		httpRequest.setBody("{}");
-		
+
 		try {
 			CIBAPingCallback.parse(httpRequest);
 			fail();

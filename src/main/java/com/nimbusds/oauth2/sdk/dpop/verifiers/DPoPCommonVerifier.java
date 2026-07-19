@@ -253,14 +253,14 @@ class DPoPCommonVerifier {
 		if (accessToken != null) {
 
 			// Protected resource request
-			
+
 			Base64URL accessTokenHash = DPoPUtils.computeSHA256(accessToken);
-			
+
 			// Check the DPoP proof - access token binding
 			if (! ctx.getAccessTokenHash().equals(accessTokenHash)) {
 				throw new AccessTokenValidationException("The access token hash doesn't match the DPoP proof ath claim");
 			}
-			
+
 			// Check the DPoP proof - access token cnf.jkt binding
 			if (! proof.getHeader().getJWK().computeThumbprint().equals(cnf.getValue())) {
 				throw new AccessTokenValidationException("The DPoP proof JWK doesn't match the JWK SHA-256 thumbprint confirmation");

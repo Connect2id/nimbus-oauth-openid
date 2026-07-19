@@ -1026,51 +1026,51 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 
 		createBasicVerifier().verify(clientAuthentication, Collections.singleton(Hint.CLIENT_HAS_REMOTE_JWK_SET), null);
 	}
-	
-	
+
+
 	public void testPubKeyTLSClientAuth_signedByCA_okWithReload()
 		throws Exception {
-		
+
 		// Generate CA key pair
 		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
 		keyPairGenerator.initialize(2048);
 		KeyPair keyPair = keyPairGenerator.generateKeyPair();
-		
+
 		RSAPublicKey caRSAPublicKey = (RSAPublicKey)keyPair.getPublic();
 		RSAPrivateKey caRSAPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateCertificate(
 			new Issuer("o=c2id"),
 			new Subject(VALID_CLIENT_ID.getValue()),
 			VALID_RSA_KEY_PAIR_1.toRSAPublicKey(), // client public key
 			caRSAPrivateKey // CA private key
 		);
-		
+
 		assertTrue(X509CertificateUtils.hasValidSignature(clientCert, caRSAPublicKey));
 		assertTrue(X509CertificateUtils.publicKeyMatches(clientCert, VALID_RSA_KEY_PAIR_1.toRSAPublicKey()));
-		
+
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
 			VALID_CLIENT_ID,
 			clientCert
 		);
-		
+
 		createBasicVerifier().verify(clientAuthentication, Collections.singleton(Hint.CLIENT_HAS_REMOTE_JWK_SET), null);
 	}
-	
+
 	public void testPubKeyTLSClientAuth_badSignature()
 		throws Exception {
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateSelfSignedCertificate(
 			new Issuer(VALID_CLIENT_ID),
 			INVALID_RSA_KEY_PAIR.toRSAPublicKey(),
 			INVALID_RSA_KEY_PAIR.toRSAPrivateKey()
 		);
-		
+
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
 			VALID_CLIENT_ID,
 			clientCert
 		);
-		
+
 		try {
 			createBasicVerifier().verify(clientAuthentication, null, null);
 			fail();
@@ -1078,33 +1078,33 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			assertEquals("Couldn't validate client X.509 certificate: No matching client JWK found", e.getMessage());
 		}
 	}
-	
+
 	public void testPubKeyTLSClientAuth_signedByCA_badSignature()
 		throws Exception {
-		
+
 		// Generate CA key pair
 		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
 		keyPairGenerator.initialize(2048);
 		KeyPair keyPair = keyPairGenerator.generateKeyPair();
-		
+
 		RSAPublicKey caRSAPublicKey = (RSAPublicKey)keyPair.getPublic();
 		RSAPrivateKey caRSAPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateCertificate(
 			new Issuer("o=c2id"),
 			new Subject(VALID_CLIENT_ID.getValue()),
 			INVALID_RSA_KEY_PAIR.toRSAPublicKey(), // client public key that isn't registered
 			caRSAPrivateKey // CA private key
 		);
-		
+
 		assertTrue(X509CertificateUtils.hasValidSignature(clientCert, caRSAPublicKey));
 		assertTrue(X509CertificateUtils.publicKeyMatches(clientCert, INVALID_RSA_KEY_PAIR.toRSAPublicKey()));
-		
+
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
 			VALID_CLIENT_ID,
 			clientCert
 		);
-		
+
 		try {
 			createBasicVerifier().verify(clientAuthentication, null, null);
 			fail();
@@ -1112,15 +1112,15 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			assertEquals("Couldn't validate client X.509 certificate: No matching client JWK found", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testPubKeyTLSClientAuth_missingCertificate()
 		throws Exception {
-		
+
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
 			VALID_CLIENT_ID,
 			(SSLSocketFactory) null);
-		
+
 		try {
 			createBasicVerifier().verify(clientAuthentication, null, null);
 			fail();
@@ -1128,28 +1128,28 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			assertEquals("Missing client X.509 certificate", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testTLSClientAuth_ok()
 		throws Exception {
-		
+
 		ClientAuthentication clientAuthentication = new PKITLSClientAuthentication(
 			VALID_CLIENT_ID,
 			X509CertificateGenerator.generateSelfSignedNotSelfIssuedCertificate("issuer", "client-123")
 		);
-		
+
 		createVerifierWithPKIBoundCertSupport().verify(clientAuthentication, null, null);
 	}
-	
-	
+
+
 	public void testTLSClientAuth_badSubjectDN()
 		throws Exception {
-		
+
 		ClientAuthentication clientAuthentication = new PKITLSClientAuthentication(
 			VALID_CLIENT_ID,
 			X509CertificateGenerator.generateSelfSignedNotSelfIssuedCertificate("issuer", "invalid-subject")
 		);
-		
+
 		try {
 			createVerifierWithPKIBoundCertSupport().verify(clientAuthentication, null, null);
 			fail();

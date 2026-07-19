@@ -48,13 +48,13 @@ public class DPoPProtectedResourceRequestVerifierTest {
 
         @Test
         public void testCases() throws Exception {
-		
+
 		String htm = "GET";
 		URI htu = URI.create("https://c2id.com/userinfo");
-		
+
 		DPoPAccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
 		Base64URL accessTokenHash = DPoPUtils.computeSHA256(accessToken);
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		ECKey ecJWK = new ECKeyGenerator(Curve.P_256).generate();
 		Base64URL jkt = ecJWK.computeThumbprint();
@@ -302,12 +302,12 @@ public class DPoPProtectedResourceRequestVerifierTest {
 
         @Test
         public void testCases_deprecatedVerifyMethod() throws Exception {
-		
+
 		String htm = "GET";
 		URI htu = URI.create("https://c2id.com/userinfo");
-		
+
 		DPoPAccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("client-123");
 		ECKey ecJWK = new ECKeyGenerator(Curve.P_256).generate();
 		Base64URL jkt = ecJWK.computeThumbprint();
@@ -316,7 +316,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 			ecJWK,
 			JWSAlgorithm.ES256
 		);
-		
+
 		DPoPProtectedResourceRequestVerifier verifier = new DPoPProtectedResourceRequestVerifier(
 			Collections.singleton(JWSAlgorithm.ES256),
 			2,
@@ -325,13 +325,13 @@ public class DPoPProtectedResourceRequestVerifierTest {
 				10
 			)
 		);
-		
+
 		// Pass
 		SignedJWT proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 		assertNotNull(proof.getJWTClaimsSet().getStringClaim("ath"));
-		
+
 		verifier.verify(htm, htu, issuer, proof, accessToken, cnf);
-		
+
 		// Replay detection
 		try {
 			verifier.verify(htm, htu, issuer, proof, accessToken, cnf);
@@ -339,7 +339,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: The jti was already used in the past 0 seconds", e.getMessage());
 		}
-		
+
 		// Missing HTTP method
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 		try {
@@ -348,7 +348,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (IllegalArgumentException e) {
 			assertEquals("The HTTP request method must not be null or blank", e.getMessage());
 		}
-		
+
 		// HTTP method doesn't match
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 		try {
@@ -357,7 +357,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: JWT htm claim value rejected", e.getMessage());
 		}
-		
+
 		// Missing HTTP URI
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 		try {
@@ -366,7 +366,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (IllegalArgumentException e) {
 			assertEquals("The HTTP URI must not be null", e.getMessage());
 		}
-		
+
 		// HTTP URI doesn't match
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 		try {
@@ -375,7 +375,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
 		}
-		
+
 		// Missing DPoP proof
 		try {
 			verifier.verify(htm, htu, issuer, null, accessToken, cnf);
@@ -383,7 +383,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Missing required DPoP proof", e.getMessage());
 		}
-		
+
 		// Missing access token (required by API)
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 		try {
@@ -392,7 +392,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
 		}
-		
+
 		// Missing cnf (required by API)
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
 		try {
@@ -401,7 +401,7 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
 		}
-		
+
 		// Missing ath
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, (AccessToken) null);
 		try {
@@ -410,22 +410,22 @@ public class DPoPProtectedResourceRequestVerifierTest {
 		} catch (InvalidDPoPProofException e) {
 			assertEquals("Invalid DPoP proof: JWT missing required claims: [ath]", e.getMessage());
 		}
-		
+
 		// Invalid ath - access token binding
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, new DPoPAccessToken("other-value"));
-		
+
 		try {
 			verifier.verify(htm, htu, issuer, proof, accessToken, cnf);
 			fail();
 		} catch (AccessTokenValidationException e) {
 			assertEquals("The access token hash doesn't match the DPoP proof ath claim", e.getMessage());
 		}
-		
+
 		// Invalid cnf - access token binding
 		proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
-		
+
 		JWKThumbprintConfirmation invalidCNF = new JWKThumbprintConfirmation(new ECKeyGenerator(Curve.P_256).generate().computeThumbprint());
-		
+
 		try {
 			verifier.verify(htm, htu, issuer, proof, accessToken, invalidCNF);
 			fail();

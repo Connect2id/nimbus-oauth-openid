@@ -29,7 +29,7 @@ public class InvalidDPoPProofExceptionTest {
 
         @Test
         public void testMessageConstructor() {
-		
+
 		String message = "message";
 		InvalidDPoPProofException exception = new InvalidDPoPProofException(message);
 		assertEquals(message, exception.getMessage());
@@ -39,7 +39,7 @@ public class InvalidDPoPProofExceptionTest {
 
         @Test
         public void testMessageAndCauseConstructor() {
-		
+
 		String message = "message";
 		Throwable cause = new Throwable("abc");
 		InvalidDPoPProofException exception = new InvalidDPoPProofException(message, cause);

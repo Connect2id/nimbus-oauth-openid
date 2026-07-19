@@ -37,8 +37,8 @@ import com.nimbusds.openid.connect.sdk.Nonce;
  * DPoP utilities.
  */
 public final class DPoPUtils {
-	
-	
+
+
 	/**
 	 * Creates a new DPoP JWT claims set.
 	 *
@@ -63,11 +63,11 @@ public final class DPoPUtils {
 					              final Date iat,
 					              final AccessToken accessToken)
 		throws JOSEException {
-		
+
 		return createJWTClaimsSet(jti, htm, htu, iat, accessToken, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new DPoP JWT claims set.
 	 *
@@ -93,41 +93,41 @@ public final class DPoPUtils {
 						      final AccessToken accessToken,
 						      final Nonce nonce)
 		throws JOSEException {
-		
+
 		if (StringUtils.isBlank(htm)) {
 			throw new IllegalArgumentException("The HTTP method (htu) is required");
 		}
-		
+
 		if (htu.getQuery() != null) {
 			throw new IllegalArgumentException("The HTTP URI (htu) must not have a query");
 		}
-		
+
 		if (htu.getFragment() != null) {
 			throw new IllegalArgumentException("The HTTP URI (htu) must not have a fragment");
 		}
-		
+
 		if (iat == null) {
 			throw new IllegalArgumentException("The issue time (iat) is required");
 		}
-		
+
 		JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder()
 			.jwtID(jti.getValue())
 			.claim("htm", htm)
 			.claim("htu", htu.toString())
 			.issueTime(iat);
-		
+
 		if (accessToken != null) {
 			builder = builder.claim("ath", computeSHA256(accessToken).toString());
 		}
-		
+
 		if (nonce != null) {
 			builder = builder.claim("nonce", nonce.getValue());
 		}
-		
+
 		return builder.build();
 	}
-	
-	
+
+
 	/**
 	 * Computes a SHA-256 hash for the specified access token.
 	 *
@@ -139,7 +139,7 @@ public final class DPoPUtils {
 	 */
 	public static Base64URL computeSHA256(final AccessToken accessToken)
 		throws JOSEException {
-		
+
 		byte[] hash;
 		try {
 			MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -147,11 +147,11 @@ public final class DPoPUtils {
 		} catch (NoSuchAlgorithmException e) {
 			throw new JOSEException(e.getMessage(), e);
 		}
-		
+
 		return Base64URL.encode(hash);
 	}
-	
-	
+
+
       /**
        *Prevents public instantiation.
        */

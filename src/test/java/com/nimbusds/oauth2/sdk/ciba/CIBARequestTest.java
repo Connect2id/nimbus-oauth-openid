@@ -80,11 +80,11 @@ public class CIBARequestTest extends TestCase {
 	private static final String PURPOSE = "Account holder verification";
 
 	private static final List<AuthorizationDetail> RAR_DETAILS = Collections.singletonList(new AuthorizationDetail.Builder(new AuthorizationType("api_1")).build());
-	
+
 	private static final List<URI> RESOURCES = Arrays.asList(URI.create("https://rs1.example.com"), URI.create("https://rs2.example.com"));
 
 	private static final JSONObject REQUEST_CONTEXT;
-	
+
 	static {
 		try {
 			CLAIMS_LOCALES = Arrays.asList(new LangTag("en"), new LangTag("bg"));
@@ -95,22 +95,22 @@ public class CIBARequestTest extends TestCase {
 		REQUEST_CONTEXT = new JSONObject();
 		REQUEST_CONTEXT.put("geo", "2060");
 	}
-	
+
 	private static final Map<String,List<String>> CUSTOM_PARAMS;
-	
+
 	static {
 		try {
 			ENDPOINT_URL = ENDPOINT_URI.toURL();
-			
+
 			RSAKey rsaJWK = new RSAKeyGenerator(2048)
 				.keyID("1")
 				.keyUse(KeyUse.SIGNATURE)
 				.generate();
-			
+
 			Issuer iss = new Issuer("https://c2id.com");
 			ClientID clientID = new ClientID("123");
 			Date now = new Date();
-			
+
 			JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 				.issuer(iss.getValue())
 				.subject("alice")
@@ -118,35 +118,35 @@ public class CIBARequestTest extends TestCase {
 				.expirationTime(new Date(now.getTime() + 10 * 60 * 1000L))
 				.issueTime(now)
 				.build();
-			
+
 			ID_TOKEN = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), claimsSet);
 			ID_TOKEN.sign(new RSASSASigner(rsaJWK));
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("custom-xyz", Collections.singletonList("abc"));
 		CUSTOM_PARAMS = Collections.unmodifiableMap(params);
 	}
-	
-	
+
+
 	private static BearerAccessToken generateExcessiveClientNotificationToken() {
-		
+
 		StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < CIBARequest.CLIENT_NOTIFICATION_TOKEN_MAX_LENGTH + 1; i++) {
 			sb.append("A");
 		}
 		BearerAccessToken clientNotificationToken = new BearerAccessToken(sb.toString());
-		
+
 		assertEquals(1025, clientNotificationToken.getValue().length());
-		
+
 		return clientNotificationToken;
 	}
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals(1024, CIBARequest.CLIENT_NOTIFICATION_TOKEN_MAX_LENGTH);
 	}
 
@@ -174,11 +174,11 @@ public class CIBARequestTest extends TestCase {
 
 		assertEquals(16, paramNames.size());
 	}
-	
+
 
 	public void testConstructor_requiredOnly()
 		throws Exception {
-		
+
 		CIBARequest request = new CIBARequest(
 			null,
 			CLIENT_AUTH,
@@ -194,7 +194,7 @@ public class CIBARequestTest extends TestCase {
 			null,
 			null
 		);
-		
+
 		assertNull(request.getEndpointURI());
 		assertEquals(CLIENT_AUTH, request.getClientAuthentication());
 		assertNull(request.getScope());
@@ -213,19 +213,19 @@ public class CIBARequestTest extends TestCase {
 		assertNull(request.getCustomParameter("no-such-param"));
 		assertFalse(request.isSigned());
 		assertNull(request.getRequestJWT());
-		
+
 		try {
 			request.toHTTPRequest();
 			fail();
 		} catch (SerializeException e) {
 			assertEquals("The endpoint URI is not specified", e.getMessage());
 		}
-		
+
 		JWTClaimsSet jwtClaimsSet = request.toJWTClaimsSet();
 		assertEquals(LOGIN_HINT, jwtClaimsSet.getStringClaim("login_hint"));
 		assertEquals(1, jwtClaimsSet.getClaims().size());
 	}
-	
+
 
 	public void testConstructor_allSet() throws Exception {
 
@@ -250,7 +250,7 @@ public class CIBARequestTest extends TestCase {
 				REQUEST_CONTEXT,
 				CUSTOM_PARAMS
 			);
-			
+
 			assertEquals(ENDPOINT_URI, request.getEndpointURI());
 			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
 			assertEquals(SCOPE, request.getScope());
@@ -286,20 +286,20 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
 			assertFalse(request.isSigned());
 			assertNull(request.getRequestJWT());
-			
+
 			HTTPRequest httpRequest = request.toHTTPRequest();
 			assertEquals(ENDPOINT_URI.toURL(), httpRequest.getURL());
 			assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 			assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
-			
+
 			assertEquals(((ClientSecretBasic) CLIENT_AUTH).toHTTPAuthorizationHeader(), ClientSecretBasic.parse(httpRequest).toHTTPAuthorizationHeader());
-			
+
 			assertEquals(2, httpRequest.getHeaderMap().size());
-			
+
 			assertEquals(request.toParameters(), httpRequest.getBodyAsFormParameters());
-			
+
 			request = CIBARequest.parse(httpRequest);
-			
+
 			assertEquals(ENDPOINT_URI, request.getEndpointURI());
 			assertEquals(((ClientSecretBasic) CLIENT_AUTH).toHTTPAuthorizationHeader(), ((ClientSecretBasic) request.getClientAuthentication()).toHTTPAuthorizationHeader());
 			assertEquals(SCOPE, request.getScope());
@@ -332,7 +332,7 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
 			assertFalse(request.isSigned());
 			assertNull(request.getRequestJWT());
-			
+
 			JWTClaimsSet jwtClaimsSet = request.toJWTClaimsSet();
 			Map<String, List<String>> params = request.toParameters();
 			for (Map.Entry<String, Object> en : jwtClaimsSet.getClaims().entrySet()) {
@@ -345,10 +345,10 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(params.size(), jwtClaimsSet.getClaims().size());
 		}
 	}
-	
-	
+
+
 	public void testBuilders_deprecatedLoginHintTokenString() {
-		
+
 		// Regular
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
 			CIBARequest request = new CIBARequest.Builder(CLIENT_AUTH, SCOPE)
@@ -369,7 +369,7 @@ public class CIBARequestTest extends TestCase {
 				.context(REQUEST_CONTEXT)
 				.customParameter("custom-xyz", "abc")
 				.build();
-			
+
 			assertEquals(ENDPOINT_URI, request.getEndpointURI());
 			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
 			assertEquals(SCOPE, request.getScope());
@@ -403,11 +403,11 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(Collections.singletonList(RESOURCES.get(0)), request.getResources());
 			assertEquals(REQUEST_CONTEXT, request.getContext());
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
-			
+
 			// Copy
 			request = new CIBARequest.Builder(request)
 				.build();
-			
+
 			assertEquals(ENDPOINT_URI, request.getEndpointURI());
 			assertEquals(CLIENT_AUTH, request.getClientAuthentication());
 			assertEquals(SCOPE, request.getScope());
@@ -535,21 +535,21 @@ public class CIBARequestTest extends TestCase {
 			assertEquals(CUSTOM_PARAMS, request.getCustomParameters());
 		}
 	}
-	
-	
+
+
 	public void testSignedRequest()
 		throws Exception {
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.algorithm(JWSAlgorithm.RS256)
 			.generate();
-		
+
 		CIBARequest plainRequest = new CIBARequest.Builder(CLIENT_AUTH, SCOPE)
 			.clientNotificationToken(CLIENT_NOTIFICATION_TOKEN)
 			.loginHint(LOGIN_HINT)
 			.bindingMessage(BINDING_MESSAGE)
 			.build();
-		
+
 		Issuer iss = new Issuer(new ClientID());
 		Audience aud = new Audience("https://c2id.com");
 		Date now = new Date();
@@ -558,7 +558,7 @@ public class CIBARequestTest extends TestCase {
 		Date nbf = DateUtils.fromSecondsSinceEpoch(nowTs);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTs + 600);
 		JWTID jti = new JWTID();
-		
+
 		CIBASignedRequestClaimsSet claimsSet = new CIBASignedRequestClaimsSet(
 			plainRequest,
 			iss,
@@ -567,19 +567,19 @@ public class CIBARequestTest extends TestCase {
 			nbf,
 			exp,
 			jti);
-		
+
 		SignedJWT requestJWT = new SignedJWT(
 			new JWSHeader((JWSAlgorithm) rsaJWK.getAlgorithm()),
 			claimsSet.toJWTClaimsSet());
 		requestJWT.sign(new RSASSASigner(rsaJWK));
-		
+
 		CIBARequest signedRequest = new CIBARequest.Builder(CLIENT_AUTH, requestJWT)
 			.endpointURI(ENDPOINT_URI)
 			.build();
-		
+
 		assertTrue(signedRequest.isSigned());
 		assertEquals(requestJWT, signedRequest.getRequestJWT());
-		
+
 		HTTPRequest httpRequest = signedRequest.toHTTPRequest();
 		assertEquals(ENDPOINT_URI, httpRequest.getURI());
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
@@ -588,16 +588,16 @@ public class CIBARequestTest extends TestCase {
 		Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
 		assertEquals(Collections.singletonList(requestJWT.serialize()), params.get("request"));
 		assertEquals(1, params.size());
-		
+
 		signedRequest = CIBARequest.parse(httpRequest);
-		
+
 		assertTrue(signedRequest.isSigned());
 		assertEquals(requestJWT.serialize(), signedRequest.getRequestJWT().getParsedString());
 	}
-	
-	
+
+
 	public void testConstructor_rejectExcessiveClientNotificationToken() {
-		
+
 		IllegalArgumentException exception = null;
 		try {
 			new CIBARequest(
@@ -621,10 +621,10 @@ public class CIBARequestTest extends TestCase {
 		}
 		assertEquals("The client notification token must not exceed 1024 chars", exception.getMessage());
 	}
-	
-	
+
+
 	public void testConstructor_rejectMissingIdentityHint() {
-		
+
 		IllegalArgumentException exception = null;
 		try {
 			new CIBARequest(
@@ -648,10 +648,10 @@ public class CIBARequestTest extends TestCase {
 		}
 		assertEquals("One user identity hist must be provided (login_hint_token, id_token_hint or login_hint)", exception.getMessage());
 	}
-	
-	
+
+
 	public void testConstructor_rejectMoreThanOneIdentityHint() {
-		
+
 		IllegalArgumentException exception = null;
 		try {
 			new CIBARequest(
@@ -674,7 +674,7 @@ public class CIBARequestTest extends TestCase {
 			exception = e;
 		}
 		assertEquals("One user identity hist must be provided (login_hint_token, id_token_hint or login_hint)", exception.getMessage());
-		
+
 		exception = null;
 		try {
 			new CIBARequest(
@@ -697,7 +697,7 @@ public class CIBARequestTest extends TestCase {
 			exception = e;
 		}
 		assertEquals("One user identity hist must be provided (login_hint_token, id_token_hint or login_hint)", exception.getMessage());
-		
+
 		exception = null;
 		try {
 			new CIBARequest(
@@ -720,7 +720,7 @@ public class CIBARequestTest extends TestCase {
 			exception = e;
 		}
 		assertEquals("One user identity hist must be provided (login_hint_token, id_token_hint or login_hint)", exception.getMessage());
-		
+
 		exception = null;
 		try {
 			new CIBARequest(
@@ -744,10 +744,10 @@ public class CIBARequestTest extends TestCase {
 		}
 		assertEquals("One user identity hist must be provided (login_hint_token, id_token_hint or login_hint)", exception.getMessage());
 	}
-	
-	
+
+
 	public void testConstructor_rejectZeroExpiry() {
-		
+
 		IllegalArgumentException exception = null;
 		try {
 			new CIBARequest(
@@ -771,10 +771,10 @@ public class CIBARequestTest extends TestCase {
 		}
 		assertEquals("The requested expiry must be a positive integer", exception.getMessage());
 	}
-	
-	
+
+
 	public void testConstructor_rejectNegativeExpiry() {
-		
+
 		IllegalArgumentException exception = null;
 		try {
 			new CIBARequest(
@@ -798,10 +798,10 @@ public class CIBARequestTest extends TestCase {
 		}
 		assertEquals("The requested expiry must be a positive integer", exception.getMessage());
 	}
-	
-	
+
+
 	public void testParse_expectPOST() {
-		
+
 		try {
 			CIBARequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT_URL));
 			fail();
@@ -809,21 +809,21 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("The HTTP request method must be POST", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_expectContentTypeURLEncoded() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Missing HTTP Content-Type header", e.getMessage());
 		}
-		
+
 		httpRequest.setEntityContentType(ContentType.TEXT_PLAIN);
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
@@ -831,15 +831,15 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("The HTTP Content-Type header must be application/x-www-form-urlencoded, received text/plain", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_idTokenHintNotJWT() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("scope=openid&id_token_hint=cheTh0ae");
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
@@ -847,15 +847,15 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("Invalid id_token_hint parameter: Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_rejectExpiryString() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("scope=openid&requested_expiry=abc");
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
@@ -863,16 +863,16 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("The requested_expiry parameter must be an integer", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_rejectNegativeExpiry()
 		throws UnsupportedEncodingException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("scope=openid&login_hint=" + URLEncoder.encode(LOGIN_HINT, StandardCharsets.UTF_8.name()) + "&requested_expiry=-1");
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
@@ -880,16 +880,16 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("The requested expiry must be a positive integer", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_rejectZeroExpiry()
 		throws UnsupportedEncodingException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("scope=openid&login_hint=" + URLEncoder.encode(LOGIN_HINT, StandardCharsets.UTF_8.name()) + "&requested_expiry=-1");
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
@@ -897,15 +897,15 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("The requested expiry must be a positive integer", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_rejectExcessiveClientNotificationToken() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("scope=openid&client_notification_token=" + generateExcessiveClientNotificationToken().getValue());
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
@@ -913,14 +913,14 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("The client notification token must not exceed 1024 chars", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_rejectIfAuthMissing() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("scope=openid");
-		
+
 		try {
 			CIBARequest.parse(httpRequest);
 			fail();
@@ -928,17 +928,17 @@ public class CIBARequestTest extends TestCase {
 			assertEquals("Missing required client authentication", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRoundTrip_privateKeyJWTClientAuthentication()
 		throws Exception {
-		
+
 		RSAKey clientKey = new RSAKeyGenerator(2048)
 			.keyIDFromThumbprint(true)
 			.keyUse(KeyUse.SIGNATURE)
 			.algorithm(JWSAlgorithm.RS256)
 			.generate();
-		
+
 		ClientAuthentication clientAuth = new PrivateKeyJWT(
 			new ClientID("123"),
 			ENDPOINT_URI,
@@ -946,14 +946,14 @@ public class CIBARequestTest extends TestCase {
 			clientKey.toRSAPrivateKey(),
 			clientKey.getKeyID(),
 			null);
-			
-		
+
+
 		CIBARequest request = new CIBARequest.Builder(clientAuth, new Scope("openid"))
 			.endpointURI(ENDPOINT_URI)
 			.loginHint("alice")
 			.build();
 		assertTrue(request.getCustomParameters().isEmpty());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		
 		Map<String,List<String>> formParams = httpRequest.getBodyAsFormParameters();

@@ -55,12 +55,12 @@ public class DPoPKeySelectorTest {
 				.type(DPoPProofFactory.TYPE)
 				.jwk(jwk.toPublicJWK())
 				.build();
-			
+
 			List<Key> candidates = new DPoPKeySelector(Collections.singleton(alg))
 				.selectJWSKeys(header, new DPoPProofContext(ISSUER));
-			
+
 			assertEquals(1, candidates.size());
-			
+
 			assertArrayEquals(jwk.toRSAPublicKey().getEncoded(), candidates.get(0).getEncoded());
 		}
 	}
@@ -68,25 +68,25 @@ public class DPoPKeySelectorTest {
 
         @Test
         public void testWithEC() throws JOSEException {
-		
+
 		for (JWSAlgorithm alg: JWSAlgorithm.Family.EC) {
-			
+
 			if (JWSAlgorithm.ES256K.equals(alg)) {
 				continue; // skip
 			}
-			
+
 			ECKey jwk = new ECKeyGenerator(Curve.forJWSAlgorithm(alg).iterator().next()).generate();
-			
+
 			JWSHeader header = new JWSHeader.Builder(alg)
 				.type(DPoPProofFactory.TYPE)
 				.jwk(jwk.toPublicJWK())
 				.build();
-			
+
 			List<Key> candidates = new DPoPKeySelector(Collections.singleton(alg))
 				.selectJWSKeys(header, new DPoPProofContext(ISSUER));
-			
+
 			assertEquals(1, candidates.size());
-			
+
 			assertArrayEquals(jwk.toECPublicKey().getEncoded(), candidates.get(0).getEncoded());
 		}
 	}
@@ -94,7 +94,7 @@ public class DPoPKeySelectorTest {
 
         @Test
         public void testConstructor_emptyAcceptable() {
-		
+
 		try {
 			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
 			fail();
@@ -106,7 +106,7 @@ public class DPoPKeySelectorTest {
 
         @Test
         public void testConstructor_nullAcceptable() {
-		
+
 		try {
 			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
 			fail();
@@ -118,7 +118,7 @@ public class DPoPKeySelectorTest {
 
         @Test
         public void testAlgNotAccepted() {
-		
+
 		try {
 			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
 				.selectJWSKeys(new JWSHeader(JWSAlgorithm.HS256), new DPoPProofContext(ISSUER));
@@ -131,7 +131,7 @@ public class DPoPKeySelectorTest {
 
         @Test
         public void testMissingJWKHeader() {
-		
+
 		try {
 			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
 				.selectJWSKeys(new JWSHeader(JWSAlgorithm.RS256), new DPoPProofContext(ISSUER));
@@ -144,9 +144,9 @@ public class DPoPKeySelectorTest {
 
         @Test
         public void testAlgAndJWKMismatch() throws JOSEException {
-		
+
 		RSAKey jwk = new RSAKeyGenerator(2048).generate();
-		
+
 		try {
 			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.ES256))
 				.selectJWSKeys(

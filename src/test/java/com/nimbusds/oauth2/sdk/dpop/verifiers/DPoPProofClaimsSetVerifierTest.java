@@ -41,8 +41,8 @@ import static org.junit.Assert.*;
 
 
 public class DPoPProofClaimsSetVerifierTest {
-	
-	
+
+
 	private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
 
 	private static final int MAX_CLOCK_SKEW_SECONDS = 5;
@@ -72,7 +72,7 @@ public class DPoPProofClaimsSetVerifierTest {
 
 	@Test
         public void testForTimeRangesOfIAT() throws BadJWTException {
-		
+
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
 		JWTID jti = new JWTID(12);
@@ -1014,12 +1014,12 @@ public class DPoPProofClaimsSetVerifierTest {
 			.getJWTClaimsSet();
 
 		DPoPProofClaimsSetVerifier verifier = new DPoPProofClaimsSetVerifier(endpoint, method, Collections.singleton(nonce), MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, true, null);
-		
+
 		// Pass
 		DPoPProofContext context = new DPoPProofContext(ISSUER);
-		
+
 		verifier.verify(claimsSet, context);
-		
+
 		assertEquals(new Base64URL(claimsSet.getStringClaim("ath")), context.getAccessTokenHash());
 	}
 }

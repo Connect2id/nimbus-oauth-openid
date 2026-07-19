@@ -49,16 +49,16 @@ public class CIBAErrorResponseTest extends TestCase {
 		assertEquals(10, CIBAErrorResponse.getStandardErrors().size());
 	}
 
-	
+
 	public void testConstructParseLifeCycle() {
-		
+
 		CIBAErrorResponse errorResponse = new CIBAErrorResponse(CIBAError.EXPIRED_LOGIN_HINT_TOKEN);
 		assertFalse(errorResponse.indicatesSuccess());
 		assertEquals(CIBAError.EXPIRED_LOGIN_HINT_TOKEN, errorResponse.getErrorObject());
-		
+
 		JSONObject jsonObject = errorResponse.toJSONObject();
 		assertEquals(jsonObject, CIBAError.EXPIRED_LOGIN_HINT_TOKEN.toJSONObject());
-		
+
 		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
@@ -67,24 +67,24 @@ public class CIBAErrorResponseTest extends TestCase {
 		assertEquals(3, httpResponse.getHeaderMap().size());
 		assertEquals(jsonObject.toJSONString(), httpResponse.getContent());
 	}
-	
-	
+
+
 	public void testParseNoErrorCode() throws ParseException {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(400);
-		
+
 		CIBAErrorResponse errorResponse = CIBAErrorResponse.parse(httpResponse);
 		assertNull(errorResponse.getErrorObject().getCode());
 		assertNull(errorResponse.getErrorObject().getDescription());
 		assertNull(errorResponse.getErrorObject().getURI());
 		assertEquals(400, errorResponse.getErrorObject().getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testParse_reject200() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
-		
+
 		try {
 			CIBAErrorResponse.parse(httpResponse);
 			fail();

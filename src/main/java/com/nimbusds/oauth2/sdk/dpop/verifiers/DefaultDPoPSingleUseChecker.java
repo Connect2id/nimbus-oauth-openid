@@ -97,16 +97,16 @@ public class DefaultDPoPSingleUseChecker implements SingleUseChecker<Map.Entry<D
 	 * @return The cached items, zero if none.
 	 */
 	public int getCacheSize() {
-		
+
 		return cachedJTIs.size();
 	}
-	
-	
+
+
 	/**
 	 * Shuts down this checker and frees any associated resources.
 	 */
 	public void shutdown() {
-		
+
 		timer.cancel();
 	}
 }

@@ -385,33 +385,33 @@ public class AuthorizationServerMetadataTest extends TestCase {
 
 		JSONObject jsonObject = as.toJSONObject();
 		assertFalse(jsonObject.containsKey("request_object_endpoint"));
-		
+
 		URI endpoint = URI.create("https://c2id.com/requests");
-		
+
 		as.setRequestObjectEndpoint(endpoint);
-		
+
 		assertEquals(endpoint, as.getRequestObjectEndpoint());
-		
+
 		jsonObject = as.toJSONObject();
 		assertEquals(endpoint.toString(), jsonObject.get("request_object_endpoint"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject);
-		
+
 		assertEquals(endpoint, as.getRequestObjectEndpoint());
 	}
-	
-	
+
+
 	public void testRequestURIParamSupported_defaultFalse() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsRequestURIParam());
-		
+
 		as.applyDefaults();
 		assertFalse(as.supportsRequestURIParam());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertFalse(jsonObject.containsKey("request_uri_parameter_supported"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject);
 		assertFalse(as.supportsRequestURIParam());
 	}
@@ -464,90 +464,90 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		as = AuthorizationServerMetadata.parse(jsonObject);
 		assertTrue(as.requiresSignedRequestObject());
 	}
-	
-	
+
+
 	public void testAuthorizationResponseIssuerParameterSupported_default() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
-		
+
 		as.applyDefaults();
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertFalse(jsonObject.containsKey("authorization_response_iss_parameter_supported"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject);
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
 	}
-	
-	
+
+
 	public void testAuthorizationResponseIssuerParameterSupported_set() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
-		
+
 		as.setSupportsAuthorizationResponseIssuerParam(true);
 		assertTrue(as.supportsAuthorizationResponseIssuerParam());
-		
+
 		as.applyDefaults();
 		assertTrue(as.supportsAuthorizationResponseIssuerParam());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "authorization_response_iss_parameter_supported"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject);
 		assertTrue(as.supportsAuthorizationResponseIssuerParam());
 	}
-	
-	
+
+
 	public void testPAR() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		assertNull(as.getPushedAuthorizationRequestEndpointURI());
 		assertFalse(as.requiresPushedAuthorizationRequests());
-		
+
 		as.applyDefaults();
 		assertNull(as.getPushedAuthorizationRequestEndpointURI());
 		assertFalse(as.requiresPushedAuthorizationRequests());
-		
+
 		URI parEndpoint = URI.create("https://c2id.com/par");
 		as.setPushedAuthorizationRequestEndpointURI(parEndpoint);
 		assertEquals(parEndpoint, as.getPushedAuthorizationRequestEndpointURI());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertEquals(parEndpoint.toString(), jsonObject.get("pushed_authorization_request_endpoint"));
 		assertFalse(jsonObject.containsKey("require_pushed_authorization_requests"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject.toJSONString());
 		assertEquals(parEndpoint, as.getPushedAuthorizationRequestEndpointURI());
 		assertFalse(as.requiresPushedAuthorizationRequests());
 	}
-	
-	
+
+
 	public void testPAR_requiredByAS() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		assertNull(as.getPushedAuthorizationRequestEndpointURI());
 		assertFalse(as.requiresPushedAuthorizationRequests());
-		
+
 		as.applyDefaults();
 		assertNull(as.getPushedAuthorizationRequestEndpointURI());
 		assertFalse(as.requiresPushedAuthorizationRequests());
-		
+
 		URI parEndpoint = URI.create("https://c2id.com/par");
 		as.setPushedAuthorizationRequestEndpointURI(parEndpoint);
 		assertEquals(parEndpoint, as.getPushedAuthorizationRequestEndpointURI());
-		
+
 		as.requiresPushedAuthorizationRequests(true);
 		assertTrue(as.requiresPushedAuthorizationRequests());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertEquals(parEndpoint.toString(), jsonObject.get("pushed_authorization_request_endpoint"));
 		assertTrue((Boolean) jsonObject.get("require_pushed_authorization_requests"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject.toJSONString());
 		assertEquals(parEndpoint, as.getPushedAuthorizationRequestEndpointURI());
 		assertTrue(as.requiresPushedAuthorizationRequests());
@@ -608,95 +608,95 @@ public class AuthorizationServerMetadataTest extends TestCase {
 
 		assertEquals(Arrays.asList(new AuthorizationType("payment_initiation"), new AuthorizationType("account_information")), as.getAuthorizationDetailsTypes());
 	}
-	
-	
+
+
 	public void testIncrementalAuthz_none() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		assertNull(as.getIncrementalAuthorizationTypes());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertFalse(jsonObject.containsKey("incremental_authz_types_supported"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject.toJSONString());
-		
+
 		assertNull(as.getIncrementalAuthorizationTypes());
-		
+
 		assertTrue(as.getCustomParameters().isEmpty());
 	}
-	
-	
+
+
 	public void testIncrementalAuthz_confidential() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		assertNull(as.getIncrementalAuthorizationTypes());
-		
+
 		as.setIncrementalAuthorizationTypes(Collections.singletonList(ClientType.CONFIDENTIAL));
-		
+
 		assertEquals(Collections.singletonList(ClientType.CONFIDENTIAL), as.getIncrementalAuthorizationTypes());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertEquals(Collections.singletonList("confidential"), jsonObject.get("incremental_authz_types_supported"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(Collections.singletonList(ClientType.CONFIDENTIAL), as.getIncrementalAuthorizationTypes());
-		
+
 		assertTrue(as.getCustomParameters().isEmpty());
 	}
-	
-	
+
+
 	public void testIncrementalAuthz_public() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		assertNull(as.getIncrementalAuthorizationTypes());
-		
+
 		as.setIncrementalAuthorizationTypes(Collections.singletonList(ClientType.PUBLIC));
-		
+
 		assertEquals(Collections.singletonList(ClientType.PUBLIC), as.getIncrementalAuthorizationTypes());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertEquals(Collections.singletonList("public"), jsonObject.get("incremental_authz_types_supported"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(Collections.singletonList(ClientType.PUBLIC), as.getIncrementalAuthorizationTypes());
-		
+
 		assertTrue(as.getCustomParameters().isEmpty());
 	}
-	
-	
+
+
 	public void testIncrementalAuthz_public_confidential() throws ParseException {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		assertNull(as.getIncrementalAuthorizationTypes());
-		
+
 		as.setIncrementalAuthorizationTypes(Arrays.asList(ClientType.PUBLIC, ClientType.CONFIDENTIAL));
-		
+
 		assertEquals(Arrays.asList(ClientType.PUBLIC, ClientType.CONFIDENTIAL), as.getIncrementalAuthorizationTypes());
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		assertEquals(Arrays.asList("public", "confidential"), jsonObject.get("incremental_authz_types_supported"));
-		
+
 		as = AuthorizationServerMetadata.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(Arrays.asList(ClientType.PUBLIC, ClientType.CONFIDENTIAL), as.getIncrementalAuthorizationTypes());
-		
+
 		assertTrue(as.getCustomParameters().isEmpty());
 	}
-	
-	
+
+
 	public void testIncrementalAuthz_illegalClientType() {
-		
+
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		JSONObject jsonObject = as.toJSONObject();
 		jsonObject.put("incremental_authz_types_supported", Collections.singletonList("illegal_client_tupe"));
-		
+
 		try {
 			AuthorizationServerMetadata.parse(jsonObject.toJSONString());
 			fail();
@@ -704,81 +704,81 @@ public class AuthorizationServerMetadataTest extends TestCase {
 			assertEquals("Illegal client type in incremental_authz_types_supported field: illegal_client_tupe", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testHumanFacingURIsMustBeHTTPSorHTTP() {
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
-		
+
 		String exceptionMessage = "The URI scheme must be https or http";
-		
+
 		// service_documentation
 		metadata.setServiceDocsURI(URI.create("https://example.com"));
 		metadata.setServiceDocsURI(URI.create("http://example.com"));
-		
+
 		try {
 			metadata.setServiceDocsURI(URI.create("ftp://example.com"));
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		// op_policy_uri
 		metadata.setPolicyURI(URI.create("https://example.com"));
 		metadata.setPolicyURI(URI.create("http://example.com"));
-		
+
 		try {
 			metadata.setPolicyURI(URI.create("ftp://example.com"));
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		// op_tos_uri
 		metadata.setTermsOfServiceURI(URI.create("https://example.com"));
 		metadata.setTermsOfServiceURI(URI.create("http://example.com"));
-		
+
 		try {
 			metadata.setTermsOfServiceURI(URI.create("ftp://example.com"));
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		// Test parse
 		metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		metadata.applyDefaults();
 		JSONObject jsonObject = metadata.toJSONObject();
-		
+
 		// client_uri
 		JSONObject copy = new JSONObject();
 		copy.putAll(jsonObject);
 		copy.put("service_documentation", "ftp://example.com");
-		
+
 		try {
 			AuthorizationServerMetadata.parse(copy);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Illegal service_documentation parameter: The URI scheme must be https or http", e.getMessage());
 		}
-		
+
 		// policy_uri
 		copy = new JSONObject();
 		copy.putAll(jsonObject);
 		copy.put("op_policy_uri", "ftp://example.com");
-		
+
 		try {
 			AuthorizationServerMetadata.parse(copy);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Illegal op_policy_uri parameter: The URI scheme must be https or http", e.getMessage());
 		}
-		
+
 		// tos_uri
 		copy = new JSONObject();
 		copy.putAll(jsonObject);
 		copy.put("op_tos_uri", "ftp://example.com");
-		
+
 		try {
 			AuthorizationServerMetadata.parse(copy);
 			fail();
