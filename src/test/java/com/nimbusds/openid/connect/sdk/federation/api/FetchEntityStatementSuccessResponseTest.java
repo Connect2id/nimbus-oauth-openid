@@ -48,10 +48,10 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 
 
 public class FetchEntityStatementSuccessResponseTest extends TestCase {
-	
-	
+
+
 	static final RSAKey RSA_KEY;
-	
+
 	static {
 		try {
 			RSA_KEY = new RSAKeyGenerator(2048)
@@ -64,15 +64,15 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	static final JWKSet JWK_SET = new JWKSet(RSA_KEY.toPublicJWK());
-	
-	
+
+
 	static EntityStatementClaimsSet createSampleEntityStatementClaimsSet() {
-		
+
 		long nowTs = DateUtils.toSecondsSinceEpoch(new Date());
-		
+
 		EntityStatementClaimsSet claimsSet = new EntityStatementClaimsSet(
 			new Issuer("https://openid.sunet.se"),
 			new Subject("https://openid.sunet.se"),
@@ -80,7 +80,7 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 			DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 			JWK_SET);
 		claimsSet.setAuthorityHints(Collections.singletonList(new EntityID("https://edugain.org/federation")));
-		
+
 		OIDCClientMetadata rpMetadata = new OIDCClientMetadata();
 		rpMetadata.setApplicationType(ApplicationType.WEB);
 		rpMetadata.setRedirectionURI(URI.create("https://openid.sunet.se/rp/callback"));
@@ -91,10 +91,10 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 		claimsSet.setRPMetadata(rpMetadata);
 		return claimsSet;
 	}
-	
-	
+
+
 	static EntityStatement createSignedEntityStatement() {
-		
+
 		try {
 			EntityStatementClaimsSet claimsSet = createSampleEntityStatementClaimsSet();
 			return EntityStatement.sign(claimsSet, RSA_KEY);
@@ -102,31 +102,31 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	public void testLifeCycle() throws Exception {
-		
+
 		EntityStatement signedStmt = createSignedEntityStatement();
-		
+
 		FetchEntityStatementSuccessResponse response = new FetchEntityStatementSuccessResponse(signedStmt);
 		assertEquals(signedStmt, response.getEntityStatement());
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
 		assertEquals(signedStmt.getSignedStatement().serialize(), httpResponse.getContent());
-		
+
 		response = FetchEntityStatementSuccessResponse.parse(httpResponse);
 		assertEquals(signedStmt.getSignedStatement().serialize(), response.getEntityStatement().getSignedStatement().getParsedString());
 		assertTrue(response.indicatesSuccess());
-		
+
 		response.getEntityStatement().verifySignature(JWK_SET);
 	}
-	
-	
+
+
 	public void testParseHTTPResponse_not200() {
-		
+
 		try {
 			FetchEntityStatementSuccessResponse.parse(new HTTPResponse(404));
 			fail();
@@ -134,14 +134,14 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 			assertEquals("Unexpected HTTP status code 404, must be [200]", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseHTTPResponse_notContentTypeJOSE() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpResponse.setContent(createSignedEntityStatement().getSignedStatement().serialize());
-		
+
 		try {
 			FetchEntityStatementSuccessResponse.parse(httpResponse);
 			fail();
@@ -149,14 +149,14 @@ public class FetchEntityStatementSuccessResponseTest extends TestCase {
 			assertEquals("The HTTP Content-Type header must be application/entity-statement+jwt, received application/x-www-form-urlencoded", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseHTTPResponse_contentNotSignedJWT() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
 		httpResponse.setContent("invalid-signed-jwt");
-		
+
 		try {
 			FetchEntityStatementSuccessResponse.parse(httpResponse);
 			fail();

@@ -38,7 +38,7 @@ public class DocumentEvidenceTest extends TestCase {
 
 	public void testMinimal()
 		throws ParseException {
-		
+
 		DocumentEvidence documentEvidence = new DocumentEvidence(
 			null,
 			null,
@@ -48,7 +48,7 @@ public class DocumentEvidenceTest extends TestCase {
 			null,
 			null
 		);
-		
+
 		assertNull(documentEvidence.getValidationMethod());
 		assertNull(documentEvidence.getVerificationMethod());
 		assertNull(documentEvidence.getMethod());
@@ -56,13 +56,13 @@ public class DocumentEvidenceTest extends TestCase {
 		assertNull(documentEvidence.getVerificationTime());
 		assertNull(documentEvidence.getDocumentDetails());
 		assertNull(documentEvidence.getAttachments());
-		
+
 		JSONObject jsonObject = documentEvidence.toJSONObject();
 		assertEquals(IdentityEvidenceType.DOCUMENT.getValue(), jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		documentEvidence = DocumentEvidence.parse(jsonObject);
-		
+
 		assertNull(documentEvidence.getValidationMethod());
 		assertNull(documentEvidence.getVerificationMethod());
 		assertNull(documentEvidence.getMethod());
@@ -70,15 +70,15 @@ public class DocumentEvidenceTest extends TestCase {
 		assertNull(documentEvidence.getVerificationTime());
 		assertNull(documentEvidence.getDocumentDetails());
 		assertNull(documentEvidence.getAttachments());
-		
+
 		assertEquals(documentEvidence, DocumentEvidence.parse(jsonObject));
 		assertEquals(documentEvidence.hashCode(), DocumentEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testParseExampleWithAttachment()
 		throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"document\"," +
 			"  \"method\": \"pipp\"," +
@@ -106,15 +106,15 @@ public class DocumentEvidenceTest extends TestCase {
 			"    }" +
 			"  ]" +
 			"}";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		DocumentEvidence documentEvidence = DocumentEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.DOCUMENT, documentEvidence.getEvidenceType());
 		assertEquals(IdentityVerificationMethod.PIPP, documentEvidence.getMethod());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-22T11:30Z"), documentEvidence.getVerificationTime());
-		
+
 		DocumentDetails details = documentEvidence.getDocumentDetails();
 		assertEquals(DocumentType.IDCARD, details.getType());
 		assertEquals(new DocumentNumber("53554554"), details.getDocumentNumber());
@@ -125,25 +125,25 @@ public class DocumentEvidenceTest extends TestCase {
 		assertEquals("DE", issuer.getAddress().getCountry());
 		assertEquals(2, issuer.toJSONObject().size());
 		assertEquals(5, details.toJSONObject().size());
-		
+
 		List<Attachment> attachments = documentEvidence.getAttachments();
 		assertEquals(2, attachments.size());
-		
+
 		EmbeddedAttachment frontOfIDDoc = attachments.get(0).toEmbeddedAttachment();
 		assertEquals("Front of id document", frontOfIDDoc.getDescriptionString());
 		assertEquals(ContentType.IMAGE_PNG, frontOfIDDoc.getContent().getType());
 		assertEquals(new Base64("Wkd0bWFtVnlhWFI2Wlc0Mk16VER2RFUyY0RRMWFUbDBNelJ1TlRjd31dzdaM1pTQXJaWGRsTXpNZ2RETmxDZwo="), frontOfIDDoc.getContent().getBase64());
-		
+
 		EmbeddedAttachment backOfIDDoc = attachments.get(1).toEmbeddedAttachment();
 		assertEquals("Back of id document", backOfIDDoc.getDescriptionString());
 		assertEquals(ContentType.IMAGE_PNG, backOfIDDoc.getContent().getType());
 		assertEquals(new Base64("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAADSFsjdkhjwhAABJRU5ErkJggg=="), backOfIDDoc.getContent().getBase64());
 	}
-	
-	
+
+
 	public void testParseExample_idCard()
 		throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"document\"," +
 			"  \"validation_method\": {" +
@@ -164,11 +164,11 @@ public class DocumentEvidenceTest extends TestCase {
 			"    \"date_of_expiry\": \"2020-04-22\"" +
 			"  }" +
 			"}";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		DocumentEvidence documentEvidence = DocumentEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.DOCUMENT, documentEvidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIP ,documentEvidence.getValidationMethod().getType());
 		assertEquals(VerificationMethodType.PVP, documentEvidence.getVerificationMethod().getType());
@@ -181,11 +181,11 @@ public class DocumentEvidenceTest extends TestCase {
 		assertEquals("DE", documentEvidence.getDocumentDetails().getIssuer().getAddress().getCountry());
 		assertNull(documentEvidence.getAttachments());
 	}
-	
-	
+
+
 	public void testParseExample_utilityStatement()
 		throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"document\"," +
 			"  \"validation_method\": {" +
@@ -203,9 +203,9 @@ public class DocumentEvidenceTest extends TestCase {
 			"    \"date_of_issuance\": \"2013-01-31\"" +
 			"  }" +
 			"}";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		DocumentEvidence documentEvidence = DocumentEvidence.parse(jsonObject);
 		assertEquals(IdentityEvidenceType.DOCUMENT, documentEvidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIP, documentEvidence.getValidationMethod().getType());
@@ -218,10 +218,10 @@ public class DocumentEvidenceTest extends TestCase {
 		assertEquals("Energiestrasse 33", documentEvidence.getDocumentDetails().getIssuer().getAddress().getStreetAddress());
 		assertNull(documentEvidence.getAttachments());
 	}
-	
-	
+
+
 	public void testParse_empty() {
-		
+
 		try {
 			DocumentEvidence.parse(new JSONObject());
 			fail();

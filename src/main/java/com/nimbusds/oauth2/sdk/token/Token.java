@@ -29,7 +29,7 @@ import java.util.Set;
 /**
  * The base abstract class for access, refresh and other tokens. Concrete
  * extending classes should be immutable.
- * 
+ *
  * <p>Related specifications:
  *
  * <ul>
@@ -37,8 +37,8 @@ import java.util.Set;
  * </ul>
  */
 public abstract class Token extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 1797025947209047077L;
 
 
@@ -46,12 +46,12 @@ public abstract class Token extends Identifier {
 	 * Additional custom parameters.
 	 */
 	private Map<String, Object> customParams;
-	
-	
+
+
 	/**
 	 * Creates a new token with the specified value.
 	 *
-	 * @param value The token value. Must not be {@code null} or empty 
+	 * @param value The token value. Must not be {@code null} or empty
 	 *              string.
 	 */
 	protected Token(final String value) {
@@ -61,24 +61,24 @@ public abstract class Token extends Identifier {
 
 
 	/**
-	 * Creates a new token with a randomly generated value of the specified 
+	 * Creates a new token with a randomly generated value of the specified
 	 * byte length, Base64URL-encoded.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	protected Token(final int byteLength) {
-	
+
 		super(byteLength);
 	}
-	
-	
+
+
 	/**
-	 * Creates a new token with a randomly generated 256-bit (32-byte) 
+	 * Creates a new token with a randomly generated 256-bit (32-byte)
 	 * value, Base64URL-encoded.
 	 */
 	protected Token() {
-	
+
 		super();
 	}
 
@@ -95,7 +95,7 @@ public abstract class Token extends Identifier {
 
 	/**
 	 * Returns the token parameters as a JSON object, as required for the
-	 * composition of an access token response. See OAuth 2.0 (RFC 6749), 
+	 * composition of an access token response. See OAuth 2.0 (RFC 6749),
 	 * section 5.1.
 	 *
 	 * <p>Note that JSONObject implements {@literal Map&lt;String,Object&gt;}.

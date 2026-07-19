@@ -25,32 +25,32 @@ public class HashAlgorithmTest extends TestCase {
 
 
 	public void testConstants() {
-		
+
 		assertEquals("sha-256", HashAlgorithm.SHA_256.getValue());
 		assertEquals("sha-384", HashAlgorithm.SHA_384.getValue());
 		assertEquals("sha-512", HashAlgorithm.SHA_512.getValue());
 	}
-	
-	
+
+
 	public void testConstructor() {
-	
+
 		String name = "sha-256-128";
 		HashAlgorithm alg = new HashAlgorithm(name);
 		assertEquals(name, alg.getValue());
 	}
-	
-	
+
+
 	public void testNormalizeToLowerCase() {
-		
+
 		String name = "SHA-256-128";
 		HashAlgorithm alg = new HashAlgorithm(name);
 		assertEquals(name.toLowerCase(), alg.getValue());
 	}
-	
-	
-	
+
+
+
 	public void testNotNull() {
-		
+
 		try {
 			new HashAlgorithm(null);
 			fail();
@@ -58,17 +58,17 @@ public class HashAlgorithmTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("sha-256"));
 		assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-256"));
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("sha-384"));
 		assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-384"));
 	}

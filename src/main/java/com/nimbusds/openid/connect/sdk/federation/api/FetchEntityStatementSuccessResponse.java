@@ -35,14 +35,14 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public class FetchEntityStatementSuccessResponse extends FetchEntityStatementResponse {
-	
-	
+
+
 	/**
 	 * The entity statement.
 	 */
 	private final EntityStatement entityStatement;
-	
-	
+
+
 	/**
 	 * Creates a new fetch entity statement success response.
 	 *
@@ -55,8 +55,8 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 		}
 		this.entityStatement = entityStatement;
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity statement. No signature or expiration validation
 	 * is performed.
@@ -64,17 +64,17 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 	 * @return The entity statement.
 	 */
 	public EntityStatement getEntityStatement() {
-		
+
 		return entityStatement;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
@@ -82,8 +82,8 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 		httpResponse.setContent(getEntityStatement().getSignedStatement().serialize());
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses a fetch entity statement success response from the specified
 	 * HTTP response.
@@ -96,7 +96,7 @@ public class FetchEntityStatementSuccessResponse extends FetchEntityStatementRes
 	 */
 	public static FetchEntityStatementSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
 		return new FetchEntityStatementSuccessResponse(EntityStatement.parse(httpResponse.getBody()));

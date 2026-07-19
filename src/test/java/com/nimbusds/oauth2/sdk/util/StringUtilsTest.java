@@ -25,14 +25,14 @@ public class StringUtilsTest extends TestCase {
 
 
 	public void testIsAlpha() {
-	
+
 		String s = "TheQuickBrownFoxJumpsOverTheLazyDog";
-		
+
 		assertTrue(StringUtils.isAlpha(s));
-		
+
 		assertTrue(StringUtils.isAlpha(null));
 		assertTrue(StringUtils.isAlpha(""));
-		
+
 		assertFalse(StringUtils.isAlpha(" "));
 		assertFalse(StringUtils.isAlpha("123"));
 		assertFalse(StringUtils.isAlpha("123abc"));
@@ -40,14 +40,14 @@ public class StringUtilsTest extends TestCase {
 
 
 	public void testIsNumeric() {
-	
+
 		String s = "1234567890";
-		
+
 		assertTrue(StringUtils.isNumeric(s));
-		
+
 		assertTrue(StringUtils.isNumeric(null));
 		assertTrue(StringUtils.isNumeric(""));
-		
+
 		assertFalse(StringUtils.isNumeric(" "));
 		assertFalse(StringUtils.isNumeric("abc"));
 		assertFalse(StringUtils.isNumeric("abc123"));

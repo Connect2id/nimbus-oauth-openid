@@ -33,87 +33,87 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 
 public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 
-	
+
 	public void testLifeCycle() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
 		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
 		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
 		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
-		
+
 		RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
-		
+
 		assertEquals(issuer, response.getIssuer());
 		assertEquals(audience, response.getAudience());
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(exp, response.getExpirationTime());
-		
+
 		assertTrue(response.indicatesSuccess());
-		
+
 		JSONObject jsonObject = response.toJSONObject();
 		assertEquals(issuer.getValue(), jsonObject.get("iss"));
 		assertEquals(audience.getValue(), jsonObject.get("aud"));
 		assertEquals(requestURI.toString(), jsonObject.get("request_uri"));
 		assertEquals(expTs, jsonObject.get("exp"));
 		assertEquals(4, jsonObject.size());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(201, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
-		
+
 		jsonObject = httpResponse.getContentAsJSONObject();
 		assertEquals(issuer.getValue(), jsonObject.get("iss"));
 		assertEquals(audience.getValue(), jsonObject.get("aud"));
 		assertEquals(requestURI.toString(), jsonObject.get("request_uri"));
 		assertEquals(expTs, jsonObject.get("exp"));
 		assertEquals(4, jsonObject.size());
-		
+
 		response = RequestObjectPOSTSuccessResponse.parse(jsonObject);
-		
+
 		assertEquals(issuer, response.getIssuer());
 		assertEquals(audience, response.getAudience());
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(exp, response.getExpirationTime());
-		
+
 		response = RequestObjectPOSTSuccessResponse.parse(httpResponse);
-		
+
 		assertEquals(issuer, response.getIssuer());
 		assertEquals(audience, response.getAudience());
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(exp, response.getExpirationTime());
 	}
-	
-	
+
+
 	public void testRejectNullParams() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
 		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
 		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
 		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
-		
+
 		try {
 			new RequestObjectPOSTSuccessResponse(null, audience, requestURI, exp);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
 		}
-		
+
 		try {
 			new RequestObjectPOSTSuccessResponse(issuer, null, requestURI, exp);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
 		}
-		
+
 		try {
 			new RequestObjectPOSTSuccessResponse(issuer, audience, null, exp);
 			fail();
 		} catch (NullPointerException e) {
 			assertNull(e.getMessage());
 		}
-		
+
 		try {
 			new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, null);
 			fail();
@@ -121,18 +121,18 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseJSONObject_missingParams() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
 		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
 		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
 		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
-		
+
 		RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
-		
+
 		JSONObject jsonObject = response.toJSONObject();
 		jsonObject.remove("iss");
 		try {
@@ -141,7 +141,7 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 		} catch (ParseException e) {
 			assertEquals("Missing JSON object member with key iss", e.getMessage());
 		}
-		
+
 		jsonObject = response.toJSONObject();
 		jsonObject.remove("aud");
 		try {
@@ -150,7 +150,7 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 		} catch (ParseException e) {
 			assertEquals("Missing JSON object member with key aud", e.getMessage());
 		}
-		
+
 		jsonObject = response.toJSONObject();
 		jsonObject.remove("request_uri");
 		try {
@@ -159,7 +159,7 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 		} catch (ParseException e) {
 			assertEquals("Missing JSON object member with key request_uri", e.getMessage());
 		}
-		
+
 		jsonObject = response.toJSONObject();
 		jsonObject.remove("exp");
 		try {
@@ -169,10 +169,10 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 			assertEquals("Missing JSON object member with key exp", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseHTTPResponse_unexpectedStatusCode() {
-		
+
 		try {
 			RequestObjectPOSTSuccessResponse.parse(new HTTPResponse(HTTPResponse.SC_UNAUTHORIZED));
 			fail();
@@ -180,20 +180,20 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 			assertEquals("Unexpected HTTP status code 401, must be [201, 200]", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseMissingContentTypeHeader() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
 		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
 		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
 		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
-		
+
 		RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		httpResponse.setContentType((String)null);
-		
+
 		try {
 			RequestObjectPOSTSuccessResponse.parse(httpResponse);
 			fail();
@@ -201,20 +201,20 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 			assertEquals("Missing HTTP Content-Type header", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseInvalidJSON() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
 		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
 		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
 		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
-		
+
 		RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		httpResponse.setContent("text plain");
-		
+
 		try {
 			RequestObjectPOSTSuccessResponse.parse(httpResponse);
 			fail();
@@ -222,23 +222,23 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 			assertEquals("Invalid JSON", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseMissingIssuer() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
 		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
 		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
 		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
-		
+
 		RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		JSONObject jsonObject = response.toJSONObject();
 		jsonObject.remove("iss");
 		httpResponse.setContent(jsonObject.toJSONString());
-		
+
 		try {
 			RequestObjectPOSTSuccessResponse.parse(httpResponse);
 			fail();

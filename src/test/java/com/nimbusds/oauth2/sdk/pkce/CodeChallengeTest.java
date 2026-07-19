@@ -28,7 +28,7 @@ import junit.framework.TestCase;
  * Code challenge test.
  */
 public class CodeChallengeTest extends TestCase {
-	
+
 
 	public void testComputePlain()
 		throws ParseException {
@@ -38,7 +38,7 @@ public class CodeChallengeTest extends TestCase {
 		CodeChallenge challenge = CodeChallenge.compute(CodeChallengeMethod.PLAIN, verifier);
 
 		assertEquals(verifier.getValue(), challenge.getValue());
-		
+
 		assertEquals(challenge.getValue(), CodeChallenge.parse(challenge.getValue()).getValue());
 	}
 
@@ -63,10 +63,10 @@ public class CodeChallengeTest extends TestCase {
 			assertEquals("Unsupported code challenge method: S512", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseNull() {
-		
+
 		try {
 			CodeChallenge.parse(null);
 			fail();
@@ -74,10 +74,10 @@ public class CodeChallengeTest extends TestCase {
 			assertEquals("Invalid code challenge: The value must not be null or empty string", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseEmpty() {
-		
+
 		try {
 			CodeChallenge.parse("");
 			fail();
@@ -85,10 +85,10 @@ public class CodeChallengeTest extends TestCase {
 			assertEquals("Invalid code challenge: The value must not be null or empty string", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testEnsurePrivateConstructor() {
-		
+
 		Constructor[] constructors = CodeChallenge.class.getDeclaredConstructors();
 		assertFalse(constructors[0].isAccessible());
 		assertEquals(1, constructors.length);

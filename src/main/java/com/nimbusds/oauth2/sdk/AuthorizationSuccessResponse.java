@@ -38,7 +38,7 @@ import java.util.Map;
 
 
 /**
- * Authorisation success response. Used to return an authorisation code or 
+ * Authorisation success response. Used to return an authorisation code or
  * access token at the Authorisation endpoint.
  *
  * <p>Example HTTP response with code (code flow):
@@ -68,29 +68,29 @@ import java.util.Map;
  * </ul>
  */
 @Immutable
-public class AuthorizationSuccessResponse 
-	extends AuthorizationResponse 
+public class AuthorizationSuccessResponse
+	extends AuthorizationResponse
 	implements SuccessResponse {
-	
-	
+
+
 	/**
 	 * The authorisation code, if requested.
 	 */
 	private final AuthorizationCode code;
-	
-	
+
+
 	/**
 	 * The access token, if requested.
 	 */
 	private final AccessToken accessToken;
-	
-	
+
+
 	/**
 	 * Creates a new authorisation success response.
 	 *
 	 * @param redirectURI The base redirection URI. Must not be
 	 *                    {@code null}.
-	 * @param code        The authorisation code, {@code null} if not 
+	 * @param code        The authorisation code, {@code null} if not
 	 *                    requested.
 	 * @param accessToken The access token, {@code null} if not requested.
 	 * @param state       The state, {@code null} if not specified.
@@ -101,11 +101,11 @@ public class AuthorizationSuccessResponse
 				            final AccessToken accessToken,
 				            final State state,
 					    final ResponseMode rm) {
-	
+
 		this(redirectURI, code, accessToken, state, null, rm);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new authorisation success response.
 	 *
@@ -124,13 +124,13 @@ public class AuthorizationSuccessResponse
 					    final State state,
 					    final Issuer issuer,
 					    final ResponseMode rm) {
-	
+
 		super(redirectURI, state, issuer, rm);
 		this.code = code;
 		this.accessToken = accessToken;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new JSON Web Token (JWT) secured authorisation success
 	 * response.
@@ -144,7 +144,7 @@ public class AuthorizationSuccessResponse
 	public AuthorizationSuccessResponse(final URI redirectURI,
 					    final JWT jwtResponse,
 					    final ResponseMode rm) {
-	
+
 		super(redirectURI, jwtResponse, rm);
 		code = null;
 		accessToken = null;
@@ -156,23 +156,23 @@ public class AuthorizationSuccessResponse
 
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns the implied response type.
 	 *
 	 * @return The implied response type.
 	 */
 	public ResponseType impliedResponseType() {
-	
+
 		ResponseType rt = new ResponseType();
-		
+
 		if (code != null)
 			rt.add(ResponseType.Value.CODE);
-		
+
 		if (accessToken != null)
 			rt.add(ResponseType.Value.TOKEN);
-			
+
 		return rt;
 	}
 
@@ -193,26 +193,26 @@ public class AuthorizationSuccessResponse
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the authorisation code.
 	 *
 	 * @return The authorisation code, {@code null} if not requested.
 	 */
 	public AuthorizationCode getAuthorizationCode() {
-	
+
 		return code;
 	}
-	
-	
+
+
 	/**
 	 * Gets the access token.
 	 *
 	 * @return The access token, {@code null} if not requested.
 	 */
 	public AccessToken getAccessToken() {
-	
+
 		return accessToken;
 	}
 
@@ -221,7 +221,7 @@ public class AuthorizationSuccessResponse
 	public Map<String,List<String>> toParameters() {
 
 		Map<String,List<String>> params = new HashMap<>();
-		
+
 		if (getJWTResponse() != null) {
 			// JARM, no other top-level parameters
 			params.put("response", Collections.singletonList(getJWTResponse().serialize()));
@@ -232,16 +232,16 @@ public class AuthorizationSuccessResponse
 			params.put("code", Collections.singletonList(code.getValue()));
 
 		if (accessToken != null) {
-			
+
 			for (Map.Entry<String,Object> entry: accessToken.toJSONObject().entrySet()) {
 
 				params.put(entry.getKey(), Collections.singletonList(entry.getValue().toString()));
 			}
 		}
-			
+
 		if (getState() != null)
 			params.put("state", Collections.singletonList(getState().getValue()));
-		
+
 		if (getIssuer() != null)
 			params.put("iss", Collections.singletonList(getIssuer().getValue()));
 
@@ -254,7 +254,7 @@ public class AuthorizationSuccessResponse
 	 *
 	 * @param redirectURI The base redirection URI. Must not be
 	 *                    {@code null}.
-	 * @param params      The response parameters to parse. Must not be 
+	 * @param params      The response parameters to parse. Must not be
 	 *                    {@code null}.
 	 *
 	 * @return The authorisation success response.
@@ -265,7 +265,7 @@ public class AuthorizationSuccessResponse
 	public static AuthorizationSuccessResponse parse(final URI redirectURI,
 		                                         final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		// JARM, ignore other top level params
 		String responseString = MultivaluedMapUtils.getFirstValue(params, "response");
 		if (responseString != null) {
@@ -275,37 +275,37 @@ public class AuthorizationSuccessResponse
 			} catch (java.text.ParseException e) {
 				throw new ParseException("Invalid JWT response: " + e.getMessage(), e);
 			}
-			
+
 			return new AuthorizationSuccessResponse(redirectURI, jwtResponse, ResponseMode.JWT);
 		}
-		
+
 		// Parse code parameter
 		AuthorizationCode code = null;
-		
+
 		if (params.get("code") != null) {
 			code = new AuthorizationCode(MultivaluedMapUtils.getFirstValue(params, "code"));
 		}
-		
+
 		// Parse access_token parameters
 		AccessToken accessToken = null;
-		
+
 		if (params.get("access_token") != null) {
 
 			JSONObject jsonObject = new JSONObject();
 			jsonObject.putAll(MultivaluedMapUtils.toSingleValuedMap(params));
 			accessToken = AccessToken.parse(jsonObject);
 		}
-		
+
 		// Parse optional state parameter
 		State state = State.parse(MultivaluedMapUtils.getFirstValue(params, "state"));
-		
+
 		// Parse optional issuer, OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
 		Issuer issuer = Issuer.parse(MultivaluedMapUtils.getFirstValue(params, "iss"));
-		
+
 		return new AuthorizationSuccessResponse(redirectURI, code, accessToken, state, issuer,null);
 	}
-	
-	
+
+
 	/**
 	 * Parses an authorisation success response.
 	 *
@@ -351,19 +351,19 @@ public class AuthorizationSuccessResponse
 	 *
 	 * @see #parse(HTTPRequest)
 	 *
-	 * @param httpResponse The HTTP response to parse. Must not be 
+	 * @param httpResponse The HTTP response to parse. Must not be
 	 *                     {@code null}.
 	 *
 	 * @return The authorisation success response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an 
+	 * @throws ParseException If the HTTP response couldn't be parsed to an
 	 *                        authorisation success response.
 	 */
 	public static AuthorizationSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		URI location = httpResponse.getLocation();
-		
+
 		if (location == null) {
 			throw new ParseException("Missing redirection URL / HTTP Location header");
 		}

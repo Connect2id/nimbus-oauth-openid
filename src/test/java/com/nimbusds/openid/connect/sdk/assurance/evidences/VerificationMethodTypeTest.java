@@ -24,20 +24,20 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.VerificationMethodTyp
 
 
 public class VerificationMethodTypeTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("auth", VerificationMethodType.AUTH.getValue());
 		assertEquals("token", VerificationMethodType.TOKEN.getValue());
 		assertEquals("kbv", VerificationMethodType.KBV.getValue());
 		assertEquals("pvp", VerificationMethodType.PVP.getValue());
 		assertEquals("pvr", VerificationMethodType.PVR.getValue());
 	}
-	
-	
+
+
 	public void testValue() {
-		
+
 		String value = "abc";
 		assertEquals(value, new VerificationMethodType(value).getValue());
 		assertEquals(new VerificationMethodType(value), new VerificationMethodType(value));

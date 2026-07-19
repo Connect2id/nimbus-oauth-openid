@@ -44,17 +44,17 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  */
 @Immutable
 public final class MSISDN extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 6919844477369481587L;
-	
-	
+
+
 	/**
 	 * The maximum length of an MSISDN.
 	 */
 	public static final int MAX_LENGTH = 15;
-	
-	
+
+
 	/**
 	 * Creates a new mobile subscriber ISDN number with the specified
 	 * value.
@@ -70,16 +70,16 @@ public final class MSISDN extends Identifier {
 			throw new IllegalArgumentException("The MSISDN must not contain more than " + MAX_LENGTH + " digits");
 		}
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof MSISDN &&
 			this.toString().equals(object.toString());
 	}
-	
-	
+
+
 	/**
 	 * Parses an mobile subscriber ISDN number.
 	 *
@@ -91,7 +91,7 @@ public final class MSISDN extends Identifier {
 	 */
 	public static MSISDN parse(final String s)
 		throws ParseException {
-		
+
 		try {
 			return new MSISDN(s);
 		} catch (IllegalArgumentException e) {

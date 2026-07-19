@@ -38,32 +38,32 @@ import com.nimbusds.openid.connect.sdk.claims.PersonClaims;
  * </ul>
  */
 public class VerifiedClaimsSet implements JSONAware {
-	
-	
+
+
 	/**
 	 * The verification element.
 	 */
 	public static final String VERIFICATION_ELEMENT = "verification";
-	
-	
+
+
 	/**
 	 * The claims element.
 	 */
 	public static final String CLAIMS_ELEMENT = "claims";
-	
-	
+
+
 	/**
 	 * The identity verification.
 	 */
 	private final IdentityVerification identityVerification;
-	
-	
+
+
 	/**
 	 * The verified claims.
 	 */
 	private final ClaimsSet claimsSet;
-	
-	
+
+
 	/**
 	 * Creates a new verified claims set.
 	 *
@@ -73,30 +73,30 @@ public class VerifiedClaimsSet implements JSONAware {
 	 */
 	public VerifiedClaimsSet(final IdentityVerification verification,
 				 final ClaimsSet claims) {
-		
+
 		if (verification == null) {
 			throw new IllegalArgumentException("The verification must not be null");
 		}
 		identityVerification = verification;
-		
+
 		if (claims == null) {
 			throw new IllegalArgumentException("The claims must not be null");
 		}
 		claimsSet = claims;
 	}
-	
-	
+
+
 	/**
 	 * Returns the identity verification.
 	 *
 	 * @return The identity verification.
 	 */
 	public IdentityVerification getVerification() {
-	
+
 		return identityVerification;
 	}
-	
-	
+
+
 	/**
 	 * Returns the verified claims.
 	 *
@@ -104,32 +104,32 @@ public class VerifiedClaimsSet implements JSONAware {
 	 *         convenience.
 	 */
 	public PersonClaims getClaimsSet() {
-	
+
 		return new PersonClaims(claimsSet.toJSONObject());
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this verified claims set.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		o.put(VERIFICATION_ELEMENT, identityVerification.toJSONObject());
 		o.put(CLAIMS_ELEMENT, claimsSet.toJSONObject());
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
-		
+
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	/**
 	 * Parses a verified claims set from the specified JSON object.
 	 *
@@ -141,7 +141,7 @@ public class VerifiedClaimsSet implements JSONAware {
 	 */
 	public static VerifiedClaimsSet parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		return new VerifiedClaimsSet(
 			IdentityVerification.parse(JSONObjectUtils.getJSONObject(jsonObject, VERIFICATION_ELEMENT)),
 			new PersonClaims(JSONObjectUtils.getJSONObject(jsonObject, CLAIMS_ELEMENT)));

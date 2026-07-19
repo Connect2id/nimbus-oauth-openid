@@ -28,7 +28,7 @@ import junit.framework.TestCase;
 
 
 public class HashBasedPairwiseSubjectCodecTest extends TestCase {
-	
+
 
 	public void testAlgConstant() {
 		assertEquals("SHA-256", HashBasedPairwiseSubjectCodec.HASH_ALGORITHM);
@@ -63,7 +63,7 @@ public class HashBasedPairwiseSubjectCodecTest extends TestCase {
 		HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
 		assertEquals(salt, codec.getSalt());
 		assertNull(codec.getProvider());
-		
+
 		Audience audience = new Audience("3f7951a7-0aa4-43cd-835a-1d3f6d024c24");
 		SectorID sectorID = new SectorID(audience.getValue());
 		Subject localSubject = new Subject("alice");

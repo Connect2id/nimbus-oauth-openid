@@ -25,32 +25,32 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class FetchEntityStatementErrorResponseTest extends TestCase {
-	
-	
+
+
 	public void testLifecycle() throws Exception {
-		
+
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
-		
+
 		FetchEntityStatementErrorResponse response = new FetchEntityStatementErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertEquals(error.toJSONObject(), httpResponse.getContentAsJSONObject());
-		
+
 		response = FetchEntityStatementErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testRejectHTTPSuccess() {
-		
+
 		try {
 			FetchEntityStatementErrorResponse.parse(new HTTPResponse(200));
 			fail();
@@ -58,20 +58,20 @@ public class FetchEntityStatementErrorResponseTest extends TestCase {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNoErrorObject() throws ParseException {
-		
+
 		FetchEntityStatementErrorResponse response = FetchEntityStatementErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
 		assertNull(error.getCode());
 	}
-	
-	
+
+
 	public void testRejectNullErrorObject() {
-		
+
 		try {
 			new FetchEntityStatementErrorResponse(null);
 			fail();

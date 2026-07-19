@@ -33,8 +33,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class FetchEntityStatementResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a fetch entity statement success response.
 	 *
@@ -43,8 +43,8 @@ public abstract class FetchEntityStatementResponse implements Response {
 	public FetchEntityStatementSuccessResponse toSuccessResponse() {
 		return (FetchEntityStatementSuccessResponse)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a fetch entity statement error response.
 	 *
@@ -53,8 +53,8 @@ public abstract class FetchEntityStatementResponse implements Response {
 	public FetchEntityStatementErrorResponse toErrorResponse() {
 		return (FetchEntityStatementErrorResponse)this;
 	}
-	
-	
+
+
 	/**
 	 * Parses a fetch entity statement response from the specified HTTP
 	 * response.

@@ -46,26 +46,26 @@ import java.util.Map;
  */
 @Immutable
 public class ResolveRequest extends FederationAPIRequest {
-	
-	
+
+
 	/**
 	 * The subject.
 	 */
 	private final Subject subject;
-	
-	
+
+
 	/**
 	 * The trust anchor.
 	 */
 	private final EntityID anchor;
-	
-	
+
+
 	/**
 	 * The entity type to resolve.
 	 */
 	private final EntityType entityType;
-	
-	
+
+
 	/**
 	 * Creates a new resolve entity statement request.
 	 *
@@ -80,23 +80,23 @@ public class ResolveRequest extends FederationAPIRequest {
 			      final Subject subject,
 			      final EntityID anchor,
 			      final EntityType entityType) {
-		
+
 		super(endpoint);
-		
+
 		if (subject == null) {
 			throw new IllegalArgumentException("The subject must not be null");
 		}
 		this.subject = subject;
-		
+
 		if (anchor == null) {
 			throw new IllegalArgumentException("The anchor must not be null");
 		}
 		this.anchor = anchor;
-		
+
 		this.entityType = entityType;
 	}
-	
-	
+
+
 	/**
 	 * Returns the subject.
 	 *
@@ -105,8 +105,8 @@ public class ResolveRequest extends FederationAPIRequest {
 	public Subject getSubject() {
 		return subject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the subject entity ID.
 	 *
@@ -115,8 +115,8 @@ public class ResolveRequest extends FederationAPIRequest {
 	public EntityID getSubjectEntityID() {
 		return new EntityID(subject);
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust anchor.
 	 *
@@ -125,8 +125,8 @@ public class ResolveRequest extends FederationAPIRequest {
 	public EntityID getTrustAnchor() {
 		return anchor;
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity type to resolve.
 	 *
@@ -135,8 +135,8 @@ public class ResolveRequest extends FederationAPIRequest {
 	public EntityType getEntityType() {
 		return entityType;
 	}
-	
-	
+
+
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new LinkedHashMap<>();
@@ -147,8 +147,8 @@ public class ResolveRequest extends FederationAPIRequest {
 		}
 		return params;
 	}
-	
-	
+
+
 	/**
 	 * Parses a resolve entity statement request from the specified query
 	 * string parameters.
@@ -161,29 +161,29 @@ public class ResolveRequest extends FederationAPIRequest {
 	 */
 	public static ResolveRequest parse(final Map<String, List<String>> params)
 		throws ParseException {
-		
+
 		String value = MultivaluedMapUtils.getFirstValue(params, "sub");
 		if (StringUtils.isBlank(value)) {
 			throw new ParseException("Missing sub");
 		}
 		Subject subject = new Subject(value);
-		
+
 		value = MultivaluedMapUtils.getFirstValue(params, "anchor");
 		if (StringUtils.isBlank(value)) {
 			throw new ParseException("Missing anchor");
 		}
 		EntityID anchor = new EntityID(value);
-		
+
 		EntityType entityType = null;
 		value = MultivaluedMapUtils.getFirstValue(params, "type");
 		if (StringUtils.isNotBlank(value)) {
 			entityType = new EntityType(value);
 		}
-		
+
 		return new ResolveRequest(null, subject, anchor, entityType);
 	}
-	
-	
+
+
 	/**
 	 * Parses a resolve entity statement request from the specified HTTP
 	 * request.
@@ -196,11 +196,11 @@ public class ResolveRequest extends FederationAPIRequest {
 	 */
 	public static ResolveRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		httpRequest.ensureMethod(HTTPRequest.Method.GET);
-		
+
 		ResolveRequest request = ResolveRequest.parse(httpRequest.getQueryStringParameters());
-		
+
 		return new ResolveRequest(
 			URIUtils.getBaseURI(httpRequest.getURI()),
 			request.getSubject(),

@@ -41,8 +41,8 @@ import java.util.Set;
  */
 @ThreadSafe
 public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof JWT verifier for a protected resource.
 	 *
@@ -67,7 +67,7 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 						    final long maxClockSkewSeconds,
 						    final long maxAgeSeconds,
 						    final SingleUseChecker<DPoPProofUse> singleUseChecker) {
-		
+
 		super(acceptedJWSAlgs, maxClockSkewSeconds, maxAgeSeconds, singleUseChecker);
 	}
 

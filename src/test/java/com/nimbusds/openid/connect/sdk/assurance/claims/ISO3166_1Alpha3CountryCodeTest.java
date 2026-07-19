@@ -26,30 +26,30 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class ISO3166_1Alpha3CountryCodeTest extends TestCase {
-	
+
 
 	public void testConstructor() throws ParseException {
-		
+
 		ISO3166_1Alpha3CountryCode code = new ISO3166_1Alpha3CountryCode("SWE");
 		assertEquals("SWE", code.getValue());
-		
+
 		code = ISO3166_1Alpha3CountryCode.parse(code.getValue());
 		assertEquals("SWE", code.getValue());
-		
+
 		assertEquals(code, new ISO3166_1Alpha3CountryCode("SWE"));
 		assertEquals(code, new ISO3166_1Alpha3CountryCode("swe"));
 	}
-	
-	
+
+
 	public void testLength() {
-		
+
 		try {
 			new ISO3166_1Alpha3CountryCode("A");
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The ISO 3166-1 alpha-3 country code must be 3 letters", e.getMessage());
 		}
-		
+
 		try {
 			new ISO3166_1Alpha3CountryCode("ABCD");
 			fail();
@@ -57,10 +57,10 @@ public class ISO3166_1Alpha3CountryCodeTest extends TestCase {
 			assertEquals("The ISO 3166-1 alpha-3 country code must be 3 letters", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseException_incorrectLength() {
-		
+
 		try {
 			ISO3166_1Alpha3CountryCode.parse("AB");
 			fail();
@@ -68,10 +68,10 @@ public class ISO3166_1Alpha3CountryCodeTest extends TestCase {
 			assertEquals("The ISO 3166-1 alpha-3 country code must be 3 letters", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseException_notLetters() {
-		
+
 		try {
 			ISO3166_1Alpha3CountryCode.parse("AB1");
 			fail();
@@ -79,29 +79,29 @@ public class ISO3166_1Alpha3CountryCodeTest extends TestCase {
 			assertEquals("The ISO 3166-1 alpha country code must consist of letters", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNormalization() {
-		
+
 		assertEquals("SWE", new ISO3166_1Alpha3CountryCode("swe").getValue());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotEquals(new ISO3166_1Alpha3CountryCode("SWE"), new ISO3166_1Alpha3CountryCode("BUL"));
 	}
-	
-	
+
+
 	public void testResources() {
-		
+
 		assertEquals("Bulgaria", ISO3166_1Alpha3CountryCode.BGR.getCountryName());
 		assertEquals(ISO3166_1Alpha2CountryCode.BG, ISO3166_1Alpha3CountryCode.BGR.toAlpha2CountryCode());
 	}
-	
-	
+
+
 	public void testResources_invalidCode() {
-		
+
 		assertNull(new ISO3166_1Alpha3CountryCode("XXX").getCountryName());
 		assertNull(new ISO3166_1Alpha3CountryCode("XXX").toAlpha2CountryCode());
 	}

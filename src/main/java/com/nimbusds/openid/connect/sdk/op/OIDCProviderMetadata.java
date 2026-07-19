@@ -134,14 +134,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 * The UserInfo endpoint.
 	 */
 	private URI userInfoEndpoint;
-	
-	
+
+
 	/**
 	 * The cross-origin check session iframe.
 	 */
 	private URI checkSessionIframe;
-	
-	
+
+
 	/**
 	 * The logout endpoint.
 	 */
@@ -200,8 +200,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 * The supported displays.
 	 */
 	private List<Display> displays;
-	
-	
+
+
 	/**
 	 * The supported claim types.
 	 */
@@ -212,41 +212,41 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 * The supported claims names.
 	 */
 	private List<String> claims;
-	
-	
+
+
 	/**
 	 * The supported claims locales.
 	 */
 	private List<LangTag> claimsLocales;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code claims} parameter is supported, else not.
 	 */
 	private boolean claimsParamSupported = false;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code frontchannel_logout_supported} parameter
 	 * is set, else not.
 	 */
 	private boolean frontChannelLogoutSupported = false;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code frontchannel_logout_session_supported}
 	 * parameter is set, else not.
 	 */
 	private boolean frontChannelLogoutSessionSupported = false;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code backchannel_logout_supported} parameter
 	 * is set, else not.
 	 */
 	private boolean backChannelLogoutSupported = false;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code backchannel_logout_session_supported}
 	 * parameter is set, else not.
@@ -259,83 +259,83 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 * else not.
 	 */
 	private boolean nativeSSOSupported = false;
-	
-	
+
+
 	/**
 	 * If {@code true} verified claims are supported.
 	 */
 	private boolean verifiedClaimsSupported = false;
-	
-	
+
+
 	/**
 	 * The supported trust frameworks.
 	 */
 	private List<IdentityTrustFramework> trustFrameworks;
-	
-	
+
+
 	/**
 	 * The supported identity evidence types.
 	 */
 	private List<IdentityEvidenceType> evidenceTypes;
-	
-	
+
+
 	/**
 	 * The supported identity document types.
 	 */
 	private List<DocumentType> documentTypes;
-	
-	
+
+
 	/**
 	 * The supported coarse identity verification methods for evidences of
 	 * type document.
 	 */
 	private List<IdentityVerificationMethod> documentMethods;
-	
-	
+
+
 	/**
 	 * The supported validation methods for evidences of type document.
 	 */
 	private List<ValidationMethodType> documentValidationMethods;
-	
-	
+
+
 	/**
 	 * The supported verification methods for evidences of type document.
 	 */
 	private List<VerificationMethodType> documentVerificationMethods;
-	
-	
+
+
 	/**
 	 * The supported identity document types.
 	 */
 	@Deprecated
 	private List<IDDocumentType> idDocumentTypes;
-	
-	
+
+
 	/**
 	 * The supported verification methods for identity documents.
 	 */
 	@Deprecated
 	private List<IdentityVerificationMethod> idVerificationMethods;
-	
-	
+
+
 	/**
 	 * The supported electronic record types.
 	 */
 	private List<ElectronicRecordType> electronicRecordTypes;
-	
-	
+
+
 	/**
 	 * The supported verified claims.
 	 */
 	private List<String> verifiedClaims;
-	
-	
+
+
 	/**
 	 * The supported attachment types.
 	 */
 	private List<AttachmentType> attachmentTypes;
-	
-	
+
+
 	/**
 	 * The supported digest algorithms for external attachments.
 	 */
@@ -344,9 +344,9 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 	/**
 	 * Creates a new OpenID Connect provider metadata instance.
-	 * 
+	 *
 	 * @param issuer       The issuer identifier. Must be a URI using the
-	 *                     https scheme with no query or fragment 
+	 *                     https scheme with no query or fragment
 	 *                     component. Must not be {@code null}.
 	 * @param subjectTypes The supported subject types. At least one must
 	 *                     be specified. Must not be {@code null}.
@@ -355,13 +355,13 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public OIDCProviderMetadata(final Issuer issuer,
 				    final List<SubjectType> subjectTypes,
 				    final URI jwkSetURI) {
-	
+
 		super(issuer);
-		
+
 		ensureAtLeastOneSubjectType(subjectTypes);
 		this.subjectTypes = subjectTypes;
 		setJWKSetURI(Objects.requireNonNull(jwkSetURI));
-		
+
 		// Default OpenID Connect setting is supported
 		setSupportsRequestURIParam(true);
 	}
@@ -395,14 +395,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 				    final URI jwkSetURI,
 				    final URI signedJWKSetURI,
 				    final JWKSet jwkSet) {
-	
+
 		super(issuer);
-		
+
 		ensureAtLeastOneSubjectType(subjectTypes);
 		this.subjectTypes = subjectTypes;
-		
+
 		setClientRegistrationTypes(clientRegistrationTypes);
-		
+
 		if (jwkSetURI == null && signedJWKSetURI == null && jwkSet == null) {
 			throw new IllegalArgumentException("At least one public JWK set must be specified");
 		}
@@ -410,18 +410,18 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		setJWKSetURI(jwkSetURI);
 		setSignedJWKSetURI(signedJWKSetURI);
 		setJWKSet(jwkSet);
-		
+
 		// Default OpenID Connect setting is supported
 		setSupportsRequestURIParam(true);
 	}
-	
-	
+
+
 	private void ensureAtLeastOneSubjectType(final List<SubjectType> subjectTypes) {
 		if (subjectTypes.size() < 1)
 			throw new IllegalArgumentException("At least one supported subject type must be specified");
 	}
-	
-	
+
+
 	@Override
 	public void setMtlsEndpointAliases(AuthorizationServerEndpointMetadata mtlsEndpointAliases) {
 		if (mtlsEndpointAliases != null && !(mtlsEndpointAliases instanceof OIDCProviderEndpointMetadata)) {
@@ -431,14 +431,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			super.setMtlsEndpointAliases(mtlsEndpointAliases);
 		}
 	}
-	
-	
+
+
 	@Override
 	public OIDCProviderEndpointMetadata getReadOnlyMtlsEndpointAliases() {
 		return getMtlsEndpointAliases();
 	}
-	
-	
+
+
 	@Override
 	public OIDCProviderEndpointMetadata getMtlsEndpointAliases() {
 		return (OIDCProviderEndpointMetadata) super.getMtlsEndpointAliases();
@@ -473,8 +473,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setUserInfoEndpointURI(final URI userInfoEndpoint) {
 		this.userInfoEndpoint = userInfoEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getCheckSessionIframeURI() {
 		return checkSessionIframe;
@@ -491,8 +491,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setCheckSessionIframeURI(final URI checkSessionIframe) {
 		this.checkSessionIframe = checkSessionIframe;
 	}
-	
-	
+
+
 	@Override
 	public URI getEndSessionEndpointURI() {
 		return endSessionEndpoint;
@@ -658,8 +658,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setDisplays(final List<Display> displays) {
 		this.displays = displays;
 	}
-	
-	
+
+
 	@Override
 	public List<ClaimType> getClaimTypes() {
 		return claimTypes;
@@ -694,8 +694,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setClaims(final List<String> claims) {
 		this.claims = claims;
 	}
-	
-	
+
+
 	@Override
 	public List<LangTag> getClaimsLocales() {
 		return claimsLocales;
@@ -712,8 +712,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setClaimLocales(final List<LangTag> claimsLocales) {
 		this.claimsLocales = claimsLocales;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsClaimsParam() {
 		return claimsParamSupported;
@@ -732,14 +732,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setSupportsClaimsParams(final boolean claimsParamSupported) {
 		this.claimsParamSupported = claimsParamSupported;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsFrontChannelLogout() {
 		return frontChannelLogoutSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for front-channel logout. Corresponds to the
 	 * {@code frontchannel_logout_supported} metadata field.
@@ -751,14 +751,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setSupportsFrontChannelLogout(final boolean frontChannelLogoutSupported) {
 		this.frontChannelLogoutSupported = frontChannelLogoutSupported;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsFrontChannelLogoutSession() {
 		return frontChannelLogoutSessionSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for front-channel logout with a session ID.
 	 * Corresponds to the {@code frontchannel_logout_session_supported}
@@ -772,14 +772,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setSupportsFrontChannelLogoutSession(final boolean frontChannelLogoutSessionSupported) {
 		this.frontChannelLogoutSessionSupported = frontChannelLogoutSessionSupported;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsBackChannelLogout() {
 		return backChannelLogoutSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for back-channel logout. Corresponds to the
 	 * {@code backchannel_logout_supported} metadata field.
@@ -791,14 +791,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setSupportsBackChannelLogout(final boolean backChannelLogoutSupported) {
 		this.backChannelLogoutSupported = backChannelLogoutSupported;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsBackChannelLogoutSession() {
 		return backChannelLogoutSessionSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for back-channel logout with a session ID.
 	 * Corresponds to the {@code backchannel_logout_session_supported}
@@ -830,14 +830,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setSupportsNativeSSO(final boolean nativeSSOSupported) {
 		this.nativeSSOSupported = nativeSSOSupported;
 	}
-	
-	
+
+
 	@Override
 	public boolean supportsVerifiedClaims() {
 		return verifiedClaimsSupported;
 	}
-	
-	
+
+
 	/**
 	 * Sets support for verified claims. Corresponds to the
 	 * {@code verified_claims_supported} metadata field.
@@ -848,14 +848,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setSupportsVerifiedClaims(final boolean verifiedClaimsSupported) {
 		this.verifiedClaimsSupported = verifiedClaimsSupported;
 	}
-	
-	
+
+
 	@Override
 	public List<IdentityTrustFramework> getIdentityTrustFrameworks() {
 		return trustFrameworks;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported identity trust frameworks. Corresponds to the
 	 * {@code trust_frameworks_supported} metadata field.
@@ -866,14 +866,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setIdentityTrustFrameworks(final List<IdentityTrustFramework> trustFrameworks) {
 		this.trustFrameworks = trustFrameworks;
 	}
-	
-	
+
+
 	@Override
 	public List<IdentityEvidenceType> getIdentityEvidenceTypes() {
 		return evidenceTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported identity evidence types. Corresponds to the
 	 * {@code evidence_supported} metadata field.
@@ -884,14 +884,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setIdentityEvidenceTypes(final List<IdentityEvidenceType> evidenceTypes) {
 		this.evidenceTypes = evidenceTypes;
 	}
-	
-	
+
+
 	@Override
 	public List<DocumentType> getDocumentTypes() {
 		return documentTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported identity document types. Corresponds to the
 	 * {@code documents_supported} metadata field.
@@ -902,15 +902,15 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setDocumentTypes(final List<DocumentType> documentTypes) {
 		this.documentTypes = documentTypes;
 	}
-	
-	
+
+
 	@Override
 	@Deprecated
 	public List<IDDocumentType> getIdentityDocumentTypes() {
 		return idDocumentTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported identity document types. Corresponds to the
 	 * {@code id_documents_supported} metadata field.
@@ -924,14 +924,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setIdentityDocumentTypes(final List<IDDocumentType> idDocuments) {
 		this.idDocumentTypes = idDocuments;
 	}
-	
-	
+
+
 	@Override
 	public List<IdentityVerificationMethod> getDocumentMethods() {
 		return documentMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported coarse identity verification methods for
 	 * evidences of type document. Corresponds to the
@@ -943,14 +943,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setDocumentMethods(final List<IdentityVerificationMethod> methods) {
 		this.documentMethods = methods;
 	}
-	
-	
+
+
 	@Override
 	public List<ValidationMethodType> getDocumentValidationMethods() {
 		return documentValidationMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported validation methods for evidences of type
 	 * document. Corresponds to the
@@ -962,14 +962,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setDocumentValidationMethods(final List<ValidationMethodType> methods) {
 		this.documentValidationMethods = methods;
 	}
-	
-	
+
+
 	@Override
 	public List<VerificationMethodType> getDocumentVerificationMethods() {
 		return documentVerificationMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported verification methods for evidences of type
 	 * document. Corresponds to the
@@ -981,14 +981,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setDocumentVerificationMethods(final List<VerificationMethodType> methods) {
 		this.documentVerificationMethods = methods;
 	}
-	
-	
+
+
 	@Override
 	public List<ElectronicRecordType> getElectronicRecordTypes() {
 		return electronicRecordTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported electronic record types. Corresponds to the
 	 * {@code electronic_records_supported} metadata field.
@@ -999,15 +999,15 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setElectronicRecordTypes(final List<ElectronicRecordType> electronicRecordTypes) {
 		this.electronicRecordTypes = electronicRecordTypes;
 	}
-	
-	
+
+
 	@Override
 	@Deprecated
 	public List<IdentityVerificationMethod> getIdentityVerificationMethods() {
 		return idVerificationMethods;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported identity verification methods. Corresponds to the
 	 * {@code id_documents_verification_methods_supported} metadata field.
@@ -1019,14 +1019,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setIdentityVerificationMethods(final List<IdentityVerificationMethod> idVerificationMethods) {
 		this.idVerificationMethods = idVerificationMethods;
 	}
-	
-	
+
+
 	@Override
 	public List<String> getVerifiedClaims() {
 		return verifiedClaims;
 	}
-	
-	
+
+
 	/**
 	 * Sets the names of the supported verified claims. Corresponds to the
 	 * {@code claims_in_verified_claims_supported} metadata field.
@@ -1037,14 +1037,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setVerifiedClaims(final List<String> verifiedClaims) {
 		this.verifiedClaims = verifiedClaims;
 	}
-	
-	
+
+
 	@Override
 	public List<AttachmentType> getAttachmentTypes() {
 		return attachmentTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported evidence attachment types. Corresponds to the
 	 * {@code attachments_supported} metadata field.
@@ -1056,14 +1056,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setAttachmentTypes(final List<AttachmentType> attachmentTypes) {
 		this.attachmentTypes = attachmentTypes;
 	}
-	
-	
+
+
 	@Override
 	public List<HashAlgorithm> getAttachmentDigestAlgs() {
 		return attachmentDigestAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported digest algorithms for the external evidence
 	 * attachments. Corresponds to the {@code digest_algorithms_supported}
@@ -1075,8 +1075,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	public void setAttachmentDigestAlgs(final List<HashAlgorithm> digestAlgs) {
 		this.attachmentDigestAlgs = digestAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Applies the OpenID Provider metadata defaults where no values have
 	 * been specified.
@@ -1226,24 +1226,24 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		if (claimsParamSupported) {
 			o.put("claims_parameter_supported", true);
 		}
-		
+
 		// Always output, for OP metadata default value is true, for
 		// AS metadata implied default is false
 		o.put("request_uri_parameter_supported", supportsRequestURIParam());
-		
+
 		// optional front and back-channel logout
 		if (frontChannelLogoutSupported) {
 			o.put("frontchannel_logout_supported", true);
 		}
-		
+
 		if (frontChannelLogoutSupported) {
 			o.put("frontchannel_logout_session_supported", frontChannelLogoutSessionSupported);
 		}
-		
+
 		if (backChannelLogoutSupported) {
 			o.put("backchannel_logout_supported", true);
 		}
-		
+
 		if (backChannelLogoutSupported) {
 			o.put("backchannel_logout_session_supported", backChannelLogoutSessionSupported);
 		}
@@ -1251,7 +1251,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		if (nativeSSOSupported) {
 			o.put("native_sso_supported", true);
 		}
-		
+
 		// OpenID Connect for Identity Assurance 1.0
 		if (verifiedClaimsSupported) {
 			o.put("verified_claims_supported", true);
@@ -1264,9 +1264,9 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			if (
 				(CollectionUtils.contains(evidenceTypes, IdentityEvidenceType.DOCUMENT) || CollectionUtils.contains(evidenceTypes, IdentityEvidenceType.ID_DOCUMENT))
 				&& documentTypes != null) {
-				
+
 				o.put("documents_supported", Identifier.toStringList(documentTypes));
-				
+
 				// TODO await resolution of
 				//  https://bitbucket.org/openid/ekyc-ida/issues/1275/clarification-regarding-op-metadata
 				if (documentMethods != null) {
@@ -1299,21 +1299,21 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 					strings.add(type.toString());
 				}
 				o.put("attachments_supported", strings);
-				
+
 				if (attachmentTypes.contains(AttachmentType.EXTERNAL) && attachmentDigestAlgs != null) {
 					o.put("digest_algorithms_supported", Identifier.toStringList(attachmentDigestAlgs));
 				}
 			}
 		}
-		
+
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Provider metadata from the specified JSON object.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The OpenID Provider metadata.
@@ -1323,14 +1323,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 */
 	public static OIDCProviderMetadata parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		AuthorizationServerMetadata as = AuthorizationServerMetadata.parse(jsonObject);
 
 		List<SubjectType> subjectTypes = new ArrayList<>();
 		for (String v: JSONObjectUtils.getStringArray(jsonObject, "subject_types_supported")) {
 			subjectTypes.add(SubjectType.parse(v));
 		}
-		
+
 		OIDCProviderMetadata op;
                 try {
                         // OIDC Federation 1.0 constructor
@@ -1344,7 +1344,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
                 } catch (IllegalArgumentException e) {
                         throw new ParseException(e.getMessage(), e);
                 }
-		
+
 
 		// Endpoints
 		op.setAuthorizationEndpointURI(as.getAuthorizationEndpointURI());
@@ -1364,39 +1364,39 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		op.setResponseTypes(as.getResponseTypes());
 		op.setResponseModes(as.getResponseModes());
 		op.setGrantTypes(as.getGrantTypes());
-		
+
 		op.setTokenEndpointAuthMethods(as.getTokenEndpointAuthMethods());
 		op.setTokenEndpointJWSAlgs(as.getTokenEndpointJWSAlgs());
-		
+
 		op.setIntrospectionEndpointAuthMethods(as.getIntrospectionEndpointAuthMethods());
 		op.setIntrospectionEndpointJWSAlgs(as.getIntrospectionEndpointJWSAlgs());
-		
+
 		op.setRevocationEndpointAuthMethods(as.getRevocationEndpointAuthMethods());
 		op.setRevocationEndpointJWSAlgs(as.getRevocationEndpointJWSAlgs());
-		
+
 		op.setRequestObjectJWSAlgs(as.getRequestObjectJWSAlgs());
 		op.setRequestObjectJWEAlgs(as.getRequestObjectJWEAlgs());
 		op.setRequestObjectJWEEncs(as.getRequestObjectJWEEncs());
-		
+
 		op.setSupportsRequestParam(as.supportsRequestParam());
 		op.setSupportsRequestURIParam(as.supportsRequestURIParam());
 		op.setRequiresRequestURIRegistration(as.requiresRequestURIRegistration());
 		op.setRequiresSignedRequestObject(as.requiresSignedRequestObject());
-		
+
 		op.requiresPushedAuthorizationRequests(as.requiresPushedAuthorizationRequests());
-		
+
 		op.setSupportsAuthorizationResponseIssuerParam(as.supportsAuthorizationResponseIssuerParam());
-		
+
 		op.setCodeChallengeMethods(as.getCodeChallengeMethods());
-		
+
 
 		op.setBackChannelAuthenticationEndpointURI(as.getBackChannelAuthenticationEndpointURI());
 		op.setBackChannelAuthenticationRequestJWSAlgs(as.getBackChannelAuthenticationRequestJWSAlgs());
 		op.setSupportsBackChannelUserCodeParam(as.supportsBackChannelUserCodeParam());
 		op.setBackChannelTokenDeliveryModes(as.getBackChannelTokenDeliveryModes());
-		
+
 		op.setPromptTypes(as.getPromptTypes());
-		
+
 		op.setOrganizationName(as.getOrganizationName());
 		op.setJWKSet(as.getJWKSet());
 		op.setSignedJWKSetURI(as.getSignedJWKSetURI());
@@ -1415,7 +1415,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 					op.acrValues.add(new ACR(v));
 			}
 		}
-		
+
 		// ID token
 
 		if (jsonObject.get("id_token_signing_alg_values_supported") != null) {
@@ -1490,7 +1490,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			}
 		}
 
-		
+
 		// Misc
 
 		if (jsonObject.get("display_values_supported") != null) {
@@ -1503,13 +1503,13 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 					op.displays.add(Display.parse(v));
 			}
 		}
-		
+
 		if (jsonObject.get("claim_types_supported") != null) {
-			
+
 			op.claimTypes = new ArrayList<>();
-			
+
 			for (String v: JSONObjectUtils.getStringArray(jsonObject, "claim_types_supported")) {
-				
+
 				if (v != null)
 					op.claimTypes.add(ClaimType.parse(v));
 			}
@@ -1526,48 +1526,48 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 					op.claims.add(v);
 			}
 		}
-		
+
 		if (jsonObject.get("claims_locales_supported") != null) {
-			
+
 			op.claimsLocales = new ArrayList<>();
-			
+
 			for (String v : JSONObjectUtils.getStringArray(jsonObject, "claims_locales_supported")) {
-				
+
 				if (v != null) {
-					
+
 					try {
 						op.claimsLocales.add(LangTag.parse(v));
-					
+
 					} catch (LangTagException e) {
-						
+
 						throw new ParseException("Invalid claims_locales_supported field: " + e.getMessage(), e);
 					}
 				}
 			}
 		}
-		
+
 		op.setUILocales(as.getUILocales());
 		op.setServiceDocsURI(as.getServiceDocsURI());
 		op.setPolicyURI(as.getPolicyURI());
 		op.setTermsOfServiceURI(as.getTermsOfServiceURI());
-		
+
 		if (jsonObject.get("claims_parameter_supported") != null)
 			op.claimsParamSupported = JSONObjectUtils.getBoolean(jsonObject, "claims_parameter_supported");
-		
+
 		if (jsonObject.get("request_uri_parameter_supported") == null) {
 			op.setSupportsRequestURIParam(true);
 		}
-		
+
 		// Optional front and back-channel logout
 		if (jsonObject.get("frontchannel_logout_supported") != null)
 			op.frontChannelLogoutSupported = JSONObjectUtils.getBoolean(jsonObject, "frontchannel_logout_supported");
-		
+
 		if (op.frontChannelLogoutSupported && jsonObject.get("frontchannel_logout_session_supported") != null)
 			op.frontChannelLogoutSessionSupported = JSONObjectUtils.getBoolean(jsonObject, "frontchannel_logout_session_supported");
-		
+
 		if (jsonObject.get("backchannel_logout_supported") != null)
 			op.backChannelLogoutSupported = JSONObjectUtils.getBoolean(jsonObject, "backchannel_logout_supported");
-		
+
 		if (op.backChannelLogoutSupported && jsonObject.get("backchannel_logout_session_supported") != null)
 			op.backChannelLogoutSessionSupported = JSONObjectUtils.getBoolean(jsonObject, "backchannel_logout_session_supported");
 
@@ -1577,12 +1577,12 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 		if (jsonObject.get("mtls_endpoint_aliases") != null)
 			op.setMtlsEndpointAliases(OIDCProviderEndpointMetadata.parse(JSONObjectUtils.getJSONObject(jsonObject, "mtls_endpoint_aliases")));
-		
+
 		op.setSupportsTLSClientCertificateBoundAccessTokens(as.supportsTLSClientCertificateBoundAccessTokens());
-		
+
 		// DPoP
 		op.setDPoPJWSAlgs(as.getDPoPJWSAlgs());
-		
+
 		// JARM
 		op.setAuthorizationJWSAlgs(as.getAuthorizationJWSAlgs());
 		op.setAuthorizationJWEAlgs(as.getAuthorizationJWEAlgs());
@@ -1590,10 +1590,10 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 		// RAR
 		op.setAuthorizationDetailsTypes(as.getAuthorizationDetailsTypes());
-		
+
 		// Incremental authz
 		op.setIncrementalAuthorizationTypes(as.getIncrementalAuthorizationTypes());
-		
+
 		// OpenID Connect for Identity Assurance 1.0
 		if (jsonObject.get("verified_claims_supported") != null) {
 			op.verifiedClaimsSupported = JSONObjectUtils.getBoolean(jsonObject, "verified_claims_supported");
@@ -1610,16 +1610,16 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 						op.evidenceTypes.add(new IdentityEvidenceType(v));
 					}
 				}
-				
+
 				if (
 					(CollectionUtils.contains(op.evidenceTypes, IdentityEvidenceType.DOCUMENT) || CollectionUtils.contains(op.evidenceTypes, IdentityEvidenceType.ID_DOCUMENT))
 					&& jsonObject.get("documents_supported") != null) {
-					
+
 					op.documentTypes = new LinkedList<>();
 					for (String v: JSONObjectUtils.getStringList(jsonObject, "documents_supported")) {
 						op.documentTypes.add(new DocumentType(v));
 					}
-					
+
 					// TODO await resolution of
 					//  https://bitbucket.org/openid/ekyc-ida/issues/1275/clarification-regarding-op-metadata
 					if (jsonObject.get("documents_methods_supported") != null) {
@@ -1628,14 +1628,14 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 							op.documentMethods.add(new IdentityVerificationMethod(v));
 						}
 					}
-					
+
 					if (jsonObject.get("documents_validation_methods_supported") != null) {
 						op.documentValidationMethods = new LinkedList<>();
 						for (String v: JSONObjectUtils.getStringList(jsonObject, "documents_validation_methods_supported")) {
 							op.documentValidationMethods.add(new ValidationMethodType(v));
 						}
 					}
-					
+
 					if (jsonObject.get("documents_verification_methods_supported") != null) {
 						op.documentVerificationMethods = new LinkedList<>();
 						for (String v: JSONObjectUtils.getStringList(jsonObject, "documents_verification_methods_supported")) {
@@ -1643,7 +1643,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 						}
 					}
 				}
-				
+
 				if (jsonObject.get("id_documents_supported") != null) {
 					// deprecated
 					op.idDocumentTypes = new LinkedList<>();
@@ -1672,7 +1672,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 					for (String v: JSONObjectUtils.getStringList(jsonObject, "attachments_supported")) {
 						op.attachmentTypes.add(AttachmentType.parse(v));
 					}
-					
+
 					if (op.attachmentTypes.contains(AttachmentType.EXTERNAL) && jsonObject.get("digest_algorithms_supported") != null) {
 						op.attachmentDigestAlgs = new LinkedList<>();
 						for (String v: JSONObjectUtils.getStringList(jsonObject, "digest_algorithms_supported")) {
@@ -1682,7 +1682,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 				}
 			}
 		}
-		
+
 		// Parse custom (not registered) parameters
 		for (Map.Entry<String,?> entry: as.getCustomParameters().entrySet()) {
 			if (REGISTERED_PARAMETER_NAMES.contains(entry.getKey()))
@@ -1710,8 +1710,8 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 		return parse(JSONObjectUtils.parse(s));
 	}
-	
-	
+
+
 	/**
 	 * Resolves the OpenID Provider metadata URL for the specified issuer.
 	 *
@@ -1724,28 +1724,28 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 	 */
 	public static URL resolveURL(final Issuer issuer)
 		throws GeneralException {
-		
+
 		try {
 			URL issuerURL = new URL(issuer.getValue());
-			
+
 			// Validate but don't insist on HTTPS, see
 			// http://openid.net/specs/openid-connect-core-1_0.html#Terminology
 			if (issuerURL.getQuery() != null && ! issuerURL.getQuery().trim().isEmpty()) {
 				throw new GeneralException("The issuer must not contain a query component");
 			}
-			
+
 			if (issuerURL.getPath() != null && issuerURL.getPath().endsWith("/")) {
 				return new URL(issuerURL + ".well-known/openid-configuration");
 			} else {
 				return new URL(issuerURL + "/.well-known/openid-configuration");
 			}
-			
+
 		} catch (MalformedURLException e) {
 			throw new GeneralException("The issuer is not a valid URL", e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Resolves the OpenID Provider metadata for the specified issuer.
 	 * The metadata is downloaded by HTTP GET from

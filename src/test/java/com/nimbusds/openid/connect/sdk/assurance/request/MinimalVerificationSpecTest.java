@@ -35,90 +35,90 @@ public class MinimalVerificationSpecTest extends TestCase {
 	// default constructor
 	public void testMinimal()
 		throws ParseException {
-		
+
 		VerificationSpec spec = new MinimalVerificationSpec();
-		
+
 		assertEquals("{\"trust_framework\":null}", spec.toJSONObject().toJSONString());
-		
+
 		spec = MinimalVerificationSpec.parse(spec.toJSONObject());
-		
+
 		assertEquals("{\"trust_framework\":null}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	// IdentityTrustFramework constructor
 	public void testWithTrustFramework_set()
 		throws ParseException {
-		
+
 		VerificationSpec spec = new MinimalVerificationSpec(IdentityTrustFramework.DE_AML);
-		
+
 		assertEquals("{\"trust_framework\":{\"value\":\"de_aml\"}}", spec.toJSONObject().toJSONString());
-		
+
 		spec = MinimalVerificationSpec.parse(spec.toJSONObject());
-		
+
 		assertEquals("{\"trust_framework\":{\"value\":\"de_aml\"}}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	// IdentityTrustFramework constructor
 	public void testWithTrustFramework_null()
 		throws ParseException {
-		
+
 		MinimalVerificationSpec spec = new MinimalVerificationSpec((IdentityTrustFramework) null);
-		
+
 		assertEquals("{\"trust_framework\":null}", spec.toJSONObject().toJSONString());
-		
+
 		spec = MinimalVerificationSpec.parse(spec.toJSONObject());
-		
+
 		assertEquals("{\"trust_framework\":null}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	// List<IdentityTrustFramework> constructor
 	public void testWithMultipleTrustFrameworks_set()
 		throws ParseException {
-		
+
 		VerificationSpec spec = new MinimalVerificationSpec(Arrays.asList(IdentityTrustFramework.DE_AML, IdentityTrustFramework.EIDAS));
-		
+
 		assertEquals("{\"trust_framework\":{\"values\":[\"de_aml\",\"eidas\"]}}", spec.toJSONObject().toJSONString());
-		
+
 		spec = MinimalVerificationSpec.parse(spec.toJSONObject());
-		
+
 		assertEquals("{\"trust_framework\":{\"values\":[\"de_aml\",\"eidas\"]}}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	// List<IdentityTrustFramework> constructor
 	public void testWithMultipleTrustFrameworks_null()
 		throws ParseException {
-		
+
 		MinimalVerificationSpec spec = new MinimalVerificationSpec((IdentityTrustFramework) null);
-		
+
 		assertEquals("{\"trust_framework\":null}", spec.toJSONObject().toJSONString());
-		
+
 		spec = MinimalVerificationSpec.parse(spec.toJSONObject());
-		
+
 		assertEquals("{\"trust_framework\":null}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-7.6.1
 	public void testParseExample()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"\"trust_framework\":{\"values\":[\"silver\",\"bronze\"]}" +
 			"}";
-		
+
 		MinimalVerificationSpec spec = MinimalVerificationSpec.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals(json, spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	public void testParse_emptyJSONObject() {
-		
+
 		try {
 			MinimalVerificationSpec.parse(new JSONObject());
 			fail();
@@ -126,13 +126,13 @@ public class MinimalVerificationSpecTest extends TestCase {
 			assertEquals("Missing required trust_framework key", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingTrustFrameworkKey() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("time", null);
-		
+
 		try {
 			MinimalVerificationSpec.parse(jsonObject);
 			fail();
@@ -140,26 +140,26 @@ public class MinimalVerificationSpecTest extends TestCase {
 			assertEquals("Missing required trust_framework key", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_emptyTrustFrameworkSpec() throws ParseException {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("trust_framework", new JSONObject());
-		
+
 		MinimalVerificationSpec spec = MinimalVerificationSpec.parse(jsonObject);
-		
+
 		assertEquals("{\"trust_framework\":{}}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	public void testParse_nullTrustFrameworkValue() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
 		tfSpec.put("value", null);
 		jsonObject.put("trust_framework", tfSpec);
-		
+
 		try {
 			MinimalVerificationSpec.parse(jsonObject);
 			fail();
@@ -167,15 +167,15 @@ public class MinimalVerificationSpecTest extends TestCase {
 			assertEquals("Invalid trust_framework spec: JSON object member with key value has null value", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_nullTrustFrameworkValues() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
 		tfSpec.put("values", null);
 		jsonObject.put("trust_framework", tfSpec);
-		
+
 		try {
 			MinimalVerificationSpec.parse(jsonObject);
 			fail();
@@ -183,15 +183,15 @@ public class MinimalVerificationSpecTest extends TestCase {
 			assertEquals("Invalid trust_framework spec: JSON object member with key values has null value", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_emptyTrustFrameworkValues() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
 		tfSpec.put("values", new JSONArray());
 		jsonObject.put("trust_framework", tfSpec);
-		
+
 		try {
 			MinimalVerificationSpec.parse(jsonObject);
 			fail();
@@ -199,10 +199,10 @@ public class MinimalVerificationSpecTest extends TestCase {
 			assertEquals("Invalid trust_framework spec: The values JSON array must not be empty", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_trustFrameworkValueAndValues() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
 		tfSpec.put("value", IdentityTrustFramework.EIDAS.getValue());
@@ -211,7 +211,7 @@ public class MinimalVerificationSpecTest extends TestCase {
 		tfValues.add(IdentityTrustFramework.DE_AML.getValue());
 		tfSpec.put("values", tfValues);
 		jsonObject.put("trust_framework", tfSpec);
-		
+
 		try {
 			MinimalVerificationSpec.parse(jsonObject);
 			fail();
@@ -219,25 +219,25 @@ public class MinimalVerificationSpecTest extends TestCase {
 			assertEquals("Invalid trust_framework spec: Value and values must not be set together", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_trustFramework_value()
 		throws ParseException {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
 		tfSpec.put("value", IdentityTrustFramework.DE_AML.getValue());
 		jsonObject.put("trust_framework", tfSpec);
-		
+
 		MinimalVerificationSpec spec = MinimalVerificationSpec.parse(jsonObject);
-		
+
 		assertEquals("{\"trust_framework\":{\"value\":\"de_aml\"}}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	public void testParse_trustFramework_twoValues()
 		throws ParseException {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
 		JSONArray tfValues = new JSONArray();
@@ -245,19 +245,19 @@ public class MinimalVerificationSpecTest extends TestCase {
 		tfValues.add(IdentityTrustFramework.EIDAS.getValue());
 		tfSpec.put("values", tfValues);
 		jsonObject.put("trust_framework", tfSpec);
-		
+
 		MinimalVerificationSpec spec = MinimalVerificationSpec.parse(jsonObject);
-		
+
 		assertEquals("{\"trust_framework\":{\"values\":[\"de_aml\",\"eidas\"]}}", spec.toJSONObject().toJSONString());
 	}
-	
-	
+
+
 	static class ExtendedSpec extends MinimalVerificationSpec {
-		
+
 		public ExtendedSpec(final IdentityTrustFramework framework) {
 			super(framework);
 		}
-		
+
 		public void includeAttachments(final boolean includeAttachments) {
 			if (includeAttachments) {
 				jsonObject.put("attachments", null);
@@ -266,22 +266,22 @@ public class MinimalVerificationSpecTest extends TestCase {
 			}
 		}
 	}
-	
-	
+
+
 	public void testExtendWithIncludeAttachmentsSetter() throws ParseException {
-		
+
 		ExtendedSpec ext = new ExtendedSpec(IdentityTrustFramework.DE_AML);
-		
+
 		assertEquals("{\"trust_framework\":{\"value\":\"de_aml\"}}", ext.toJSONObject().toJSONString());
-		
+
 		ext.includeAttachments(true);
-		
+
 		JSONObject jsonObject = ext.toJSONObject();
-		
+
 		JSONObject tfSpec = JSONObjectUtils.getJSONObject(jsonObject, "trust_framework");
 		assertEquals(IdentityTrustFramework.DE_AML.getValue(), tfSpec.get("value"));
 		assertEquals(1, tfSpec.size());
-		
+
 		assertTrue(jsonObject.containsKey("attachments"));
 		assertNull(jsonObject.get("attachments"));
 		assertEquals(2, jsonObject.size());

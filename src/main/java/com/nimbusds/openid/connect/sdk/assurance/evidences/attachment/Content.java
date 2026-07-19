@@ -28,26 +28,26 @@ import com.nimbusds.jose.util.Base64;
  * Content with type and optional description.
  */
 public class Content {
-	
-	
+
+
 	/**
 	 * The content type.
 	 */
 	private final ContentType type;
-	
-	
+
+
 	/**
 	 * The BASE64-encoded content.
 	 */
 	private final Base64 base64;
-	
-	
+
+
 	/**
 	 * The optional description.
 	 */
 	private final String description;
-	
-	
+
+
 	/**
 	 * Creates a new content instance.
 	 *
@@ -60,17 +60,17 @@ public class Content {
 	public Content(final ContentType type,
 		       final Base64 base64,
 		       final String description) {
-		
+
 		Objects.requireNonNull(type);
 		this.type = type;
-		
+
 		Objects.requireNonNull(base64);
 		this.base64 = base64;
-		
+
 		this.description = description;
 	}
-	
-	
+
+
 	/**
 	 * Returns the content type.
 	 *
@@ -79,8 +79,8 @@ public class Content {
 	public ContentType getType() {
 		return type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the BASE64-encoded content.
 	 *
@@ -89,8 +89,8 @@ public class Content {
 	public Base64 getBase64() {
 		return base64;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional description.
 	 *
@@ -99,8 +99,8 @@ public class Content {
 	public String getDescription() {
 		return description;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -110,8 +110,8 @@ public class Content {
 			getBase64().equals(content.getBase64()) &&
 			Objects.equals(getDescription(), content.getDescription());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getType(), getBase64(), getDescription());

@@ -203,7 +203,7 @@ public class IDTokenValidator extends AbstractJWTValidator implements ClockSkewA
 				final ClientID clientID,
 				final JWSKeySelector jwsKeySelector,
 				final JWEKeySelector jweKeySelector) {
-		
+
 		this(null, expectedIssuer, clientID, jwsKeySelector, jweKeySelector);
 	}
 
@@ -228,7 +228,7 @@ public class IDTokenValidator extends AbstractJWTValidator implements ClockSkewA
 				final ClientID clientID,
 				final JWSKeySelector jwsKeySelector,
 				final JWEKeySelector jweKeySelector) {
-		
+
 		super(jwtType, expectedIssuer, clientID, jwsKeySelector, jweKeySelector);
 	}
 
@@ -533,8 +533,8 @@ public class IDTokenValidator extends AbstractJWTValidator implements ClockSkewA
 
 		return create(opMetadata, clientInfo, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new ID token validator for the specified OpenID Provider,
 	 * which must publish its metadata at
@@ -554,11 +554,11 @@ public class IDTokenValidator extends AbstractJWTValidator implements ClockSkewA
 	public static IDTokenValidator create(final Issuer opIssuer,
 					      final OIDCClientInformation clientInfo)
 		throws GeneralException, IOException {
-		
+
 		return create(opIssuer, clientInfo, null, 0, 0);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new ID token validator for the specified OpenID Provider,
 	 * which must publish its metadata at
@@ -589,9 +589,9 @@ public class IDTokenValidator extends AbstractJWTValidator implements ClockSkewA
 					      final int connectTimeout,
 					      final int readTimeout)
 		throws GeneralException, IOException {
-		
+
 		OIDCProviderMetadata opMetadata = OIDCProviderMetadata.resolve(opIssuer, connectTimeout, readTimeout);
-		
+
 		return create(opMetadata, clientInfo, clientJWKSource);
 	}
 }

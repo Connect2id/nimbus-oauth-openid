@@ -54,17 +54,17 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.StringOperatio
  * </ul>
  */
 public class OneOfOperation extends AbstractSetBasedOperation implements StringOperation {
-	
-	
+
+
 	public static final OperationName NAME = new OperationName("one_of");
-	
-	
+
+
 	@Override
 	public OperationName getOperationName() {
 		return NAME;
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<String, Object> toJSONObjectEntry() {
 		if (configType == null) {
@@ -72,39 +72,39 @@ public class OneOfOperation extends AbstractSetBasedOperation implements StringO
 		}
 		return new AbstractMap.SimpleImmutableEntry<>(getOperationName().getValue(), (Object) getStringListConfiguration());
 	}
-	
-	
+
+
 	@Override
 	public PolicyOperation merge(final PolicyOperation other) throws PolicyViolationException {
-		
+
 		OneOfOperation otherTyped = Utils.castForMerge(other, OneOfOperation.class);
-		
+
 		// intersect
 		Set<String> combinedConfig = new LinkedHashSet<>(setConfig);
 		combinedConfig.retainAll(otherTyped.getStringListConfiguration());
-		
+
 		OneOfOperation mergedPolicy = new OneOfOperation();
 		mergedPolicy.configure(new LinkedList<>(combinedConfig));
 		return mergedPolicy;
 	}
-	
-	
+
+
 	@Override
 	public String apply(final String value)
 		throws PolicyViolationException {
-		
+
 		if (setConfig == null) {
 			throw new IllegalStateException("The policy is not initialized");
 		}
-		
+
 		if (value == null) {
 			throw new PolicyViolationException("Value not set");
 		}
-		
+
 		if (! setConfig.contains(value)) {
 			throw new PolicyViolationException("Value " + value + " not in policy list: " + setConfig);
 		}
-		
+
 		return value;
 	}
 }

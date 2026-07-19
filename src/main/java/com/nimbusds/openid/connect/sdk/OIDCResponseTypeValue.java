@@ -37,7 +37,7 @@ import com.nimbusds.oauth2.sdk.ResponseType;
 @Immutable
 public class OIDCResponseTypeValue {
 
-	
+
 	/**
 	 * ID Token response type.
 	 */

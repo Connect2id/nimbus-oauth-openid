@@ -24,50 +24,50 @@ package com.nimbusds.oauth2.sdk.util.tls;
  * <p>See https://docs.oracle.com/javase/10/docs/specs/security/standard-names.html#sslcontext-algorithms
  */
 public enum TLSVersion {
-	
-	
+
+
 	/**
 	 * Unspecified TLS.
 	 */
 	TLS("TLS"),
-	
-	
+
+
 	/**
 	 * The TLS Protocol Version 1.0 (RFC 2246).
 	 */
 	TLS_1("TLSv1"),
-	
-	
+
+
 	/**
 	 * The Transport Layer Security (TLS) Protocol Version 1.1 (RFC 4346).
 	 */
 	TLS_1_1("TLSv1.1"),
-	
-	
+
+
 	/**
 	 * The Transport Layer Security (TLS) Protocol Version 1.2 (RFC 5246).
 	 */
 	TLS_1_2("TLSv1.2"),
-	
-	
+
+
 	/**
 	 * Recommended: The Transport Layer Security (TLS) Protocol Version 1.3
 	 * (RFC 8446).
 	 */
 	TLS_1_3("TLSv1.3");
-	
-	
+
+
 	/**
 	 * The algorithm value.
 	 */
 	private final String value;
-	
-	
+
+
 	TLSVersion(final String value) {
 		this.value = value;
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return value;

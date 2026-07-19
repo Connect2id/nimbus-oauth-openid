@@ -56,7 +56,7 @@ public class AuthenticationResponseParser {
 	 *
 	 * @param redirectURI The base redirection URI. Must not be
 	 *                    {@code null}.
-	 * @param params      The response parameters to parse. Must not be 
+	 * @param params      The response parameters to parse. Must not be
 	 *                    {@code null}.
 	 *
 	 * @return The OpenID Connect authentication success or error response.
@@ -67,7 +67,7 @@ public class AuthenticationResponseParser {
 	public static AuthenticationResponse parse(final URI redirectURI,
 						   final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		return parse(redirectURI, params, null);
 	}
 
@@ -94,11 +94,11 @@ public class AuthenticationResponseParser {
 						   final Map<String,List<String>> params,
 						   final JARMValidator jarmValidator)
 		throws ParseException {
-		
+
 		Map<String,List<String>> workParams = params;
-		
+
 		String jwtResponseString = MultivaluedMapUtils.getFirstValue(params, "response");
-		
+
 		if (jarmValidator != null) {
 			if (StringUtils.isBlank(jwtResponseString)) {
 				throw new ParseException("Missing JWT-secured (JARM) authorization response parameter");
@@ -110,7 +110,7 @@ public class AuthenticationResponseParser {
 				throw new ParseException("Invalid JWT-secured (JARM) authorization response: " + e.getMessage());
 			}
 		}
-		
+
 		if (StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(workParams, "error"))) {
 			return AuthenticationErrorResponse.parse(redirectURI, workParams);
 		} else if (StringUtils.isNotBlank(MultivaluedMapUtils.getFirstValue(workParams, "response"))) {
@@ -121,7 +121,7 @@ public class AuthenticationResponseParser {
 			} else {
 				return AuthenticationSuccessResponse.parse(redirectURI, workParams);
 			}
-			
+
 		} else {
 			return AuthenticationSuccessResponse.parse(redirectURI, workParams);
 		}
@@ -188,15 +188,15 @@ public class AuthenticationResponseParser {
 	public static AuthenticationResponse parse(final URI uri,
 						   final JARMValidator jarmValidator)
 		throws ParseException {
-		
+
 		if (jarmValidator == null) {
 			throw new IllegalArgumentException("The JARM validator must not be null");
 		}
 
 		return parse(URIUtils.getBaseURI(uri), AuthorizationResponse.parseResponseParameters(uri), jarmValidator);
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect authentication response from the specified
 	 * initial HTTP 302 redirect response output at the authorisation
@@ -221,14 +221,14 @@ public class AuthenticationResponseParser {
 		throws ParseException {
 
 		URI location = httpResponse.getLocation();
-		
+
 		if (location == null)
 			throw new ParseException("Missing redirection URI / HTTP Location header");
 
 		return parse(location);
 	}
-	
-	
+
+
 	/**
 	 * Parses and validates a JSON Web Token (JWT) secured OpenID Connect
 	 * authentication response from the specified initial HTTP 302 redirect
@@ -258,14 +258,14 @@ public class AuthenticationResponseParser {
 		throws ParseException {
 
 		URI location = httpResponse.getLocation();
-		
+
 		if (location == null)
 			throw new ParseException("Missing redirection URI / HTTP Location header");
 
 		return parse(location, jarmValidator);
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect authentication response from the specified
 	 * HTTP request at the client redirection (callback) URI. Applies to
@@ -291,11 +291,11 @@ public class AuthenticationResponseParser {
 	 */
 	public static AuthenticationResponse parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		return parse(URIUtils.getBaseURI(httpRequest.getURI()), AuthorizationResponse.parseResponseParameters(httpRequest));
 	}
-	
-	
+
+
 	/**
 	 * Parses and validates a JSON Web Token (JWT) secured OpenID Connect
 	 * authentication response from the specified HTTP request at the
@@ -326,15 +326,15 @@ public class AuthenticationResponseParser {
 	public static AuthenticationResponse parse(final HTTPRequest httpRequest,
 						   final JARMValidator jarmValidator)
 		throws ParseException {
-		
+
 		if (jarmValidator == null) {
 			throw new IllegalArgumentException("The JARM validator must not be null");
 		}
-		
+
 		return parse(URIUtils.getBaseURI(httpRequest.getURI()), AuthorizationResponse.parseResponseParameters(httpRequest), jarmValidator);
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

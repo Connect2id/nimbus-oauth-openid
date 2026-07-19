@@ -34,13 +34,13 @@ import java.util.Map;
 
 
 public class TrustChainResolver_constructorTest extends TestCase {
-	
+
 	// Anchor
 	private static final Issuer ANCHOR_ISSUER = new Issuer("https://federation.com");
-	
+
 	private static final JWKSet ANCHOR_JWK_SET;
-	
-	
+
+
 	static {
 		try {
 			ANCHOR_JWK_SET = new JWKSet(
@@ -52,66 +52,66 @@ public class TrustChainResolver_constructorTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	public void testMinimalConstructor() {
-		
+
 		TrustChainResolver resolver = new TrustChainResolver(new EntityID(ANCHOR_ISSUER));
-		
+
 		Map<EntityID,JWKSet> anchors = resolver.getTrustAnchors();
 		assertNull(anchors.get(new EntityID(ANCHOR_ISSUER)));
 		assertTrue(anchors.keySet().contains(new EntityID(ANCHOR_ISSUER)));
 		assertEquals(1, anchors.size());
-		
+
 		DefaultEntityStatementRetriever retriever = (DefaultEntityStatementRetriever)resolver.getEntityStatementRetriever();
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_CONNECT_TIMEOUT_MS, retriever.getHTTPConnectTimeout());
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_READ_TIMEOUT_MS, retriever.getHTTPReadTimeout());
 	}
-	
-	
+
+
 	public void testAnchorWithJWKSetConstructor() {
-		
+
 		TrustChainResolver resolver = new TrustChainResolver(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		
+
 		Map<EntityID,JWKSet> anchors = resolver.getTrustAnchors();
 		assertEquals(ANCHOR_JWK_SET, anchors.get(new EntityID(ANCHOR_ISSUER)));
 		assertEquals(1, anchors.size());
-		
+
 		DefaultEntityStatementRetriever retriever = (DefaultEntityStatementRetriever)resolver.getEntityStatementRetriever();
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_CONNECT_TIMEOUT_MS, retriever.getHTTPConnectTimeout());
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_READ_TIMEOUT_MS, retriever.getHTTPReadTimeout());
 	}
-	
-	
+
+
 	public void testMapWithTimeoutsConstructor() {
-		
+
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
-		
+
 		TrustChainResolver resolver = new TrustChainResolver(anchors, 250, 100);
-		
+
 		assertEquals(anchors, resolver.getTrustAnchors());
-		
+
 		DefaultEntityStatementRetriever retriever = (DefaultEntityStatementRetriever)resolver.getEntityStatementRetriever();
 		assertEquals(250, retriever.getHTTPConnectTimeout());
 		assertEquals(100, retriever.getHTTPReadTimeout());
 	}
-	
-	
+
+
 	public void testActualConstructor() {
-		
+
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
 			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
 				throw new ResolveException("Invalid target");
 			}
-			
-			
+
+
 			@Override
 			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
 				throw new ResolveException("Exception");
 			}
 		};
-		
+
 		Map<EntityID,JWKSet> anchors = Collections.singletonMap(new EntityID(ANCHOR_ISSUER), ANCHOR_JWK_SET);
 		TrustChainResolver resolver = new TrustChainResolver(anchors, TrustChainConstraints.NO_CONSTRAINTS, statementRetriever);
 		assertEquals(anchors, resolver.getTrustAnchors());

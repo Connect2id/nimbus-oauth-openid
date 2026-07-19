@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class DocumentNumber extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -2649164370990279544L;
-	
-	
+
+
 	/**
 	 * Creates a new document number.
 	 *
@@ -48,11 +48,11 @@ public final class DocumentNumber extends Identifier {
 	public DocumentNumber(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof DocumentNumber &&
 			this.toString().equals(object.toString());
 	}

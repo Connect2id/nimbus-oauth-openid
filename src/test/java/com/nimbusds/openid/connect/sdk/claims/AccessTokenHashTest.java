@@ -39,72 +39,72 @@ public class AccessTokenHashTest extends TestCase {
 		assertEquals(new AccessTokenHash("77QmUPtjPfzWtF2AnpK9RQ"), AccessTokenHash.compute(token, JWSAlgorithm.RS256));
 		assertEquals(new AccessTokenHash("77QmUPtjPfzWtF2AnpK9RQ"), AccessTokenHash.compute(token, JWSAlgorithm.RS256, null));
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
 	public void testComputeWithSHA256() {
-		
+
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-		
+
 		AccessTokenHash expectedHash = new AccessTokenHash("xsZZrUssMXjL3FBlzoSh2g");
-		
+
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS256,
 			JWSAlgorithm.RS256,
 			JWSAlgorithm.PS256,
 			JWSAlgorithm.ES256,
 			JWSAlgorithm.ES256K)) {
-			
+
 			assertEquals(expectedHash, AccessTokenHash.compute(token, jwsAlgorithm));
 			assertEquals(expectedHash, AccessTokenHash.compute(token, jwsAlgorithm, null));
 		}
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
 	public void testComputeWithSHA384() {
-		
+
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-		
+
 		AccessTokenHash expectedHash = new AccessTokenHash("adt46pcdiB-l6eTNifgoVM-5AIJAxq84");
-		
+
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS384,
 			JWSAlgorithm.RS384,
 			JWSAlgorithm.PS384,
 			JWSAlgorithm.ES384)) {
-			
+
 			assertEquals(expectedHash, AccessTokenHash.compute(token, jwsAlgorithm));
 			assertEquals(expectedHash, AccessTokenHash.compute(token, jwsAlgorithm, null));
 		}
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
 	public void testComputeWithSHA512() {
-		
+
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-		
+
 		AccessTokenHash expectedHash = new AccessTokenHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
-		
+
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS512,
 			JWSAlgorithm.RS512,
 			JWSAlgorithm.PS512,
 			JWSAlgorithm.ES512)) {
-			
+
 			assertEquals(expectedHash, AccessTokenHash.compute(token, jwsAlgorithm));
 			assertEquals(expectedHash, AccessTokenHash.compute(token, jwsAlgorithm, null));
 		}
 	}
-	
+
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
 	public void testComputeWithSHA512_EdDSA() {
-		
+
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-		
+
 		AccessTokenHash expectedHash = new AccessTokenHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
-		
+
 		assertEquals(expectedHash, AccessTokenHash.compute(token, JWSAlgorithm.EdDSA, Curve.Ed25519));
 	}
 
@@ -116,11 +116,11 @@ public class AccessTokenHashTest extends TestCase {
 		AccessTokenHash hash1 = AccessTokenHash.compute(token, JWSAlgorithm.HS512, null);
 
 		AccessTokenHash hash2 = AccessTokenHash.compute(token, JWSAlgorithm.HS512, null);
-		
+
 		assertNotNull(hash1);
-		
+
 		assertNotNull(hash2);
-		
+
 		assertEquals(hash1, hash2);
 	}
 

@@ -27,26 +27,26 @@ import java.util.*;
 
 
 public class URLUtilsTest extends TestCase {
-	
-	
+
+
 	public void testGetBaseURLSame()
 		throws MalformedURLException {
-	
+
 		URL url = new URL("http://client.example.com:8080/endpoints/openid/connect/cb");
-		
+
 		URL baseURL = URLUtils.getBaseURL(url);
-		
+
 		assertEquals("http://client.example.com:8080/endpoints/openid/connect/cb", baseURL.toString());
 	}
-	
-	
+
+
 	public void testGetBaseURLTrim()
 		throws MalformedURLException {
-	
+
 		URL url = new URL("http://client.example.com:8080/endpoints/openid/connect/cb?param1=one&param2=two");
-		
+
 		URL baseURL = URLUtils.getBaseURL(url);
-		
+
 		assertEquals("http://client.example.com:8080/endpoints/openid/connect/cb", baseURL.toString());
 	}
 
@@ -193,14 +193,14 @@ public class URLUtilsTest extends TestCase {
 
 		assertNull(URLUtils.setEncodedFragment(null, "new-fragment"));
 	}
-	
-	
+
+
 	public void testJavaURLDecoder()
 		throws Exception {
-	
+
 		final String decodedPlus = URLDecoder.decode("abc+def", "utf-8");
 		final String decodedPerCent20 = URLDecoder.decode("abc%20def", "utf-8");
-		
+
 		assertEquals("abc def", decodedPlus);
 		assertEquals("abc def", decodedPerCent20);
 	}
@@ -276,21 +276,21 @@ public class URLUtilsTest extends TestCase {
 
 		assertEquals(2, out.size());
 	}
-	
-	
+
+
 	public void testSerializeParameters() {
-	
+
 		Map<String,List<String>> params = new LinkedHashMap<>();
-		
+
 		params.put("response_type", Collections.singletonList("code id_token"));
 		params.put("client_id", Collections.singletonList("s6BhdRkqt3"));
 		params.put("redirect_uri", Collections.singletonList("https://client.example.com/cb"));
 		params.put("scope", Collections.singletonList("openid"));
 		params.put("nonce", Collections.singletonList("n-0S6_WzA2Mj"));
 		params.put("state", Collections.singletonList("af0ifjsldkj"));
-		
+
 		String query = URLUtils.serializeParameters(params);
-		
+
 		assertEquals("response_type=code+id_token" +
 		             "&client_id=s6BhdRkqt3" +
 			     "&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb" +
@@ -311,38 +311,38 @@ public class URLUtilsTest extends TestCase {
 
 		assertEquals("response_type=code", query);
 	}
-	
-	
+
+
 	public void testSerializeParametersNull() {
-	
+
 		String query = URLUtils.serializeParameters(null);
-		
+
 		assertTrue(query.isEmpty());
 	}
-	
-	
+
+
 	public void testSerializeParameters_multiValued() {
-		
+
 		Map<String,List<String>> params = new LinkedHashMap<>();
-		
+
 		params.put("key-1", Collections.singletonList("val-1"));
 		params.put("key-2", Arrays.asList("val-2a", "val-2b"));
-		
+
 		String query = URLUtils.serializeParameters(params);
-		
+
 		assertEquals("key-1=val-1&key-2=val-2a&key-2=val-2b", query);
 	}
-	
-	
+
+
 	public void testParseParameters() {
-	
+
 		String query = "response_type=code%20id_token" +
 				"&client_id=s6BhdRkqt3" +
 				"&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb" +
 				"&scope=openid" +
 				"&nonce=n-0S6_WzA2Mj" +
 				"&state=af0ifjsldkj";
-	
+
 		Map<String,List<String>> params = URLUtils.parseParameters(query);
 
 		assertEquals(Collections.singletonList("code id_token"), params.get("response_type"));
@@ -371,7 +371,7 @@ public class URLUtilsTest extends TestCase {
 
 
 	public void testParseParametersNull() {
-	
+
 		assertTrue(URLUtils.parseParameters(null).isEmpty());
 	}
 

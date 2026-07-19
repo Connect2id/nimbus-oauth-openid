@@ -39,26 +39,26 @@ import java.util.Objects;
  */
 @Immutable
 public class EmbeddedAttachment extends Attachment {
-	
-	
+
+
 	/**
 	 * The content.
 	 */
 	private final Content content;
-	
-	
+
+
 	/**
 	 * Creates a new embedded attachment.
 	 *
 	 * @param content The content. Must not be {@code null}.
 	 */
 	public EmbeddedAttachment(final Content content) {
-		
+
 		super(AttachmentType.EMBEDDED, content.getDescription());
 		this.content = content;
 	}
-	
-	
+
+
 	/**
 	 * Returns the content.
 	 *
@@ -67,8 +67,8 @@ public class EmbeddedAttachment extends Attachment {
 	public Content getContent() {
 		return content;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		JSONObject o = super.toJSONObject();
@@ -76,8 +76,8 @@ public class EmbeddedAttachment extends Attachment {
 		o.put("content", getContent().getBase64().toString());
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -86,14 +86,14 @@ public class EmbeddedAttachment extends Attachment {
 		EmbeddedAttachment that = (EmbeddedAttachment) o;
 		return getContent().equals(that.getContent());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(super.hashCode(), getContent());
 	}
-	
-	
+
+
 	/**
 	 * Parses an embedded attachment from the specified JSON object.
 	 *
@@ -105,18 +105,18 @@ public class EmbeddedAttachment extends Attachment {
 	 */
 	public static EmbeddedAttachment parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ContentType type;
 		try {
 			type = ContentType.parse(JSONObjectUtils.getString(jsonObject, "content_type"));
 		} catch (java.text.ParseException e) {
 			throw new ParseException("Invalid content_type: " + e.getMessage(), e);
 		}
-		
+
 		Base64 base64 = Base64.from(JSONObjectUtils.getNonBlankString(jsonObject, "content"));
-		
+
 		String description = JSONObjectUtils.getString(jsonObject, "desc", null);
-		
+
 		return new EmbeddedAttachment(new Content(type, base64, description));
 	}
 }

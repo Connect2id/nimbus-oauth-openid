@@ -40,73 +40,73 @@ import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
 public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
-	
+
 	// Known anchor
 	private static final Issuer ANCHOR_ISSUER = new Issuer("https://federation.com");
-	
+
 	private static final URI ANCHOR_FEDERATION_API_URI = URI.create(ANCHOR_ISSUER + "/api");
-	
+
 	private static final JWKSet ANCHOR_JWK_SET;
-	
+
 	private static final EntityStatementClaimsSet ANCHOR_SELF_STMT_CLAIMS;
-	
+
 	private static final EntityStatement ANCHOR_SELF_STMT;
-	
+
 	// Unknown anchor
 	private static final Issuer UNKNOWN_ANCHOR_ISSUER = new Issuer("https://unknown.federation.com");
-	
+
 	private static final URI UNKNOWN_ANCHOR_FEDERATION_API_URI = URI.create(ANCHOR_ISSUER + "/api");
-	
+
 	private static final JWKSet UNKNOWN_ANCHOR_JWK_SET;
-	
+
 	// Leaf
 	private static final Issuer OP_ISSUER = new Issuer("https://c2id.com");
-	
+
 	private static final JWKSet OP_JWK_SET;
-	
+
 	private static final OIDCProviderMetadata OP_METADATA;
-	
+
 	private static final EntityStatementClaimsSet OP_SELF_STMT_CLAIMS;
-	
+
 	private static final EntityStatement OP_SELF_STMT;
-	
+
 	private static final EntityStatementClaimsSet ANCHOR_STMT_ABOUT_OP_CLAIMS;
-	
+
 	private static final EntityStatement ANCHOR_STMT_ABOUT_OP;
-	
+
 	private static final EntityStatementClaimsSet UNKNOWN_ANCHOR_STMT_ABOUT_OP_CLAIMS;
-	
+
 	private static final EntityStatement UNKNOWN_ANCHOR_STMT_ABOUT_OP;
-	
-	
+
+
 	static {
 		try {
 			long nowTs = DateUtils.toSecondsSinceEpoch(new Date());
-			
+
 			ANCHOR_JWK_SET = new JWKSet(
 				new RSAKeyGenerator(2048)
 					.keyUse(KeyUse.SIGNATURE)
 					.keyID("a1")
 					.generate()
 			);
-			
+
 			UNKNOWN_ANCHOR_JWK_SET = new JWKSet(
 				new RSAKeyGenerator(2048)
 					.keyUse(KeyUse.SIGNATURE)
 					.keyID("u1")
 					.generate()
 			);
-			
+
 			OP_JWK_SET = new JWKSet(
 				new RSAKeyGenerator(2048)
 					.keyUse(KeyUse.SIGNATURE)
 					.keyID("op1")
 					.generate()
 			);
-			
+
 			OP_METADATA = new OIDCProviderMetadata(OP_ISSUER, Collections.singletonList(SubjectType.PAIRWISE), URI.create(OP_ISSUER + "/jwks.json"));
 			OP_METADATA.applyDefaults();
-			
+
 			OP_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
 				OP_ISSUER,
 				new Subject(OP_ISSUER.getValue()),
@@ -115,9 +115,9 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 				OP_JWK_SET.toPublicJWKSet());
 			OP_SELF_STMT_CLAIMS.setOPMetadata(OP_METADATA);
 			OP_SELF_STMT_CLAIMS.setAuthorityHints(Collections.singletonList(new EntityID(ANCHOR_ISSUER.getValue())));
-			
+
 			OP_SELF_STMT = EntityStatement.sign(OP_SELF_STMT_CLAIMS, OP_JWK_SET.getKeyByKeyId("op1"));
-			
+
 			ANCHOR_SELF_STMT_CLAIMS = new EntityStatementClaimsSet(
 				ANCHOR_ISSUER,
 				new Subject(ANCHOR_ISSUER.getValue()),
@@ -125,9 +125,9 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				ANCHOR_JWK_SET.toPublicJWKSet());
 			ANCHOR_SELF_STMT_CLAIMS.setFederationEntityMetadata(new FederationEntityMetadata(ANCHOR_FEDERATION_API_URI));
-			
+
 			ANCHOR_SELF_STMT = EntityStatement.sign(ANCHOR_SELF_STMT_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
-			
+
 			ANCHOR_STMT_ABOUT_OP_CLAIMS = new EntityStatementClaimsSet(
 				ANCHOR_ISSUER,
 				new Subject(OP_ISSUER.getValue()),
@@ -140,17 +140,17 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 				DateUtils.fromSecondsSinceEpoch(nowTs),
 				DateUtils.fromSecondsSinceEpoch(nowTs + 3600),
 				OP_JWK_SET.toPublicJWKSet());
-			
+
 			ANCHOR_STMT_ABOUT_OP = EntityStatement.sign(ANCHOR_STMT_ABOUT_OP_CLAIMS, ANCHOR_JWK_SET.getKeyByKeyId("a1"));
 			UNKNOWN_ANCHOR_STMT_ABOUT_OP = EntityStatement.sign(UNKNOWN_ANCHOR_STMT_ABOUT_OP_CLAIMS, UNKNOWN_ANCHOR_JWK_SET.getKeyByKeyId("u1"));
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	public void testResolve() throws ResolveException, InvalidEntityMetadataException {
-		
+
 		EntityStatementRetriever statementRetriever = new EntityStatementRetriever() {
 			@Override
 			public EntityStatement fetchEntityConfiguration(EntityID target) throws ResolveException {
@@ -162,8 +162,8 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 					throw new ResolveException("Invalid target");
 				}
 			}
-			
-			
+
+
 			@Override
 			public EntityStatement fetchEntityStatement(URI federationAPIEndpoint, EntityID issuer, EntityID subject) throws ResolveException {
 				if (ANCHOR_FEDERATION_API_URI.equals(federationAPIEndpoint)) {
@@ -181,34 +181,34 @@ public class TrustChainResolver_knownAndUnknownAnchorsTest extends TestCase {
 				throw new ResolveException("Exception");
 			}
 		};
-		
+
 		// Test the retriever
 		DefaultTrustChainRetriever retriever = new DefaultTrustChainRetriever(statementRetriever);
-		
+
 		TrustChainSet trustChains = retriever.retrieve(new EntityID(OP_ISSUER), null, Collections.singleton(new EntityID("https://federation.com")));
-		
+
 		assertEquals(1, trustChains.size());
-		
+
 		TrustChain chain = trustChains.getShortest();
-		
+
 		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
 		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
 		assertEquals(1, chain.getSuperiorStatements().size());
-		
+
 		assertTrue(retriever.getAccumulatedExceptions().isEmpty());
-		
+
 		// Test the resolver
 		TrustChainResolver resolver = new TrustChainResolver(
 			Collections.singletonMap(new EntityID("https://federation.com"), ANCHOR_JWK_SET),
 			TrustChainConstraints.NO_CONSTRAINTS,
 			statementRetriever);
-		
+
 		TrustChainSet resolvedChains = resolver.resolveTrustChains(new EntityID(OP_ISSUER));
-		
+
 		assertEquals(1, trustChains.size());
-		
+
 		chain = resolvedChains.getShortest();
-		
+
 		assertEquals(OP_SELF_STMT, chain.getLeafConfiguration());
 		assertEquals(ANCHOR_STMT_ABOUT_OP, chain.getSuperiorStatements().get(0));
 		assertEquals(1, chain.getSuperiorStatements().size());

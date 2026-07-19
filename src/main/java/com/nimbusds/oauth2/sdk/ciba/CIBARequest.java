@@ -53,7 +53,7 @@ import java.util.*;
  * requests.
  *
  * <p>Example HTTP request:
- * 
+ *
  * <pre>
  * POST /bc-authorize HTTP/1.1
  * Host: server.example.com
@@ -86,13 +86,13 @@ import java.util.*;
  */
 @Immutable
 public class CIBARequest extends AbstractAuthenticatedRequest {
-	
-	
+
+
 	/**
 	 * The maximum allowed length of a client notification token.
 	 */
 	public static final int CLIENT_NOTIFICATION_TOKEN_MAX_LENGTH = 1024;
-	
+
 
 	/**
 	 * The registered parameter names.
@@ -125,80 +125,80 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
 
-	
+
 	/**
 	 * The scope (required), must contain {@code openid}.
 	 */
 	private final Scope scope;
 
-	
+
 	/**
 	 * The client notification token, required for the CIBA ping and push
 	 * token delivery modes.
 	 */
 	private final BearerAccessToken clientNotificationToken;
-	
-	
+
+
 	/**
 	 * Requested Authentication Context Class Reference values (optional).
 	 */
 	private final List<ACR> acrValues;
-	
-	
+
+
 	/**
 	 * A token containing information identifying the end-user for whom
 	 * authentication is being requested (optional).
 	 */
 	private final LoginHintToken loginHintToken;
-	
-	
+
+
 	/**
 	 * Previously issued ID token passed as a hint to identify the end-user
 	 * for whom authentication is being requested (optional).
 	 */
 	private final JWT idTokenHint;
-	
-	
+
+
 	/**
 	 * Login hint (email address, phone number, etc.) about the end-user
 	 * for whom authentication is being requested (optional).
 	 */
 	private final String loginHint;
-	
-	
+
+
 	/**
 	 * Human-readable binding message for the display at the consumption
 	 * and authentication devices (optional).
 	 */
 	private final String bindingMessage;
-	
-	
+
+
 	/**
 	 * User secret code (password, PIN, etc.) to authorise the CIBA request
 	 * with the authentication device (optional).
 	 */
 	private final Secret userCode;
-	
-	
+
+
 	/**
 	 * Requested expiration for the {@code auth_req_id} (optional).
 	 */
 	private final Integer requestedExpiry;
-	
-	
+
+
 	/**
 	 * Individual claims to be returned (optional).
 	 */
 	private final OIDCClaimsRequest claims;
-	
-	
+
+
 	/**
 	 * The end-user's preferred languages and scripts for claims being
 	 * returned (optional).
 	 */
 	private final List<LangTag> claimsLocales;
-	
-	
+
+
 	/**
 	 * The transaction specific purpose, for use in OpenID Connect Identity
 	 * Assurance (optional).
@@ -210,8 +210,8 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * The RAR details (optional).
 	 */
 	private final List<AuthorizationDetail> authorizationDetails;
-	
-	
+
+
 	/**
 	 * The resource URI(s) (optional).
 	 */
@@ -222,72 +222,72 @@ public class CIBARequest extends AbstractAuthenticatedRequest {
 	 * The request context (optional).
 	 */
 	private final JSONObject requestContext;
-	
-	
+
+
 	/**
 	 * Custom parameters.
 	 */
 	private final Map<String,List<String>> customParams;
-	
-	
+
+
 	/**
 	 * The JWT for a signed request.
 	 */
 	private final SignedJWT signedRequest;
-	
+
 
 	/**
 	 * Builder for constructing CIBA requests.
 	 */
 	public static class Builder {
 
-		
+
 		/**
 		 * The endpoint URI (optional).
 		 */
 		private URI endpoint;
-		
-		
+
+
 		/**
 		 * The client authentication (required).
 		 */
 		private final ClientAuthentication clientAuth;
-		
-		
+
+
 		/**
 		 * The scope (required).
 		 */
 		private final Scope scope;
-		
-		
+
+
 		/**
 		 * The client notification type, required for the CIBA ping and
 		 * push token delivery modes.
 		 */
 		private BearerAccessToken clientNotificationToken;
-		
-		
+
+
 		/**
 		 * Requested Authentication Context Class Reference values
 		 * (optional).
 		 */
 		private List<ACR> acrValues;
-		
-		
+
+
 		/**
 		 * A token containing information identifying the end-user for
 		 * whom authentication is being requested (optional).
 		 */
 		private LoginHintToken loginHintToken;
-		
-		
+
+
 		/**
 		 * Previously issued ID token passed as a hint to identify the
 		 * end-user for whom authentication is being requested
 		 * (optional).
 		 */
 		private JWT idTokenHint;
-		
+
 		
 		/**
 		 * Identity hint (email address, phone number, etc.) about the

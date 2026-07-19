@@ -48,13 +48,13 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * </ul>
  */
 public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMetadata implements ReadOnlyOIDCProviderEndpointMetadata {
-	
+
 	/**
 	 * The registered parameter names.
 	 */
 	private static final Set<String> REGISTERED_PARAMETER_NAMES;
-	
-	
+
+
 	static {
 		Set<String> p = new HashSet<>(AuthorizationServerEndpointMetadata.getRegisteredParameterNames());
 		p.add("userinfo_endpoint");
@@ -62,8 +62,8 @@ public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMet
 		p.add("end_session_endpoint");
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
-	
-	
+
+
 	/**
 	 * Gets the registered provider metadata parameter names for endpoints.
 	 *
@@ -71,36 +71,36 @@ public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMet
 	 *         endpoints, as an unmodifiable set.
 	 */
 	public static Set<String> getRegisteredParameterNames() {
-		
+
 		return REGISTERED_PARAMETER_NAMES;
 	}
-	
-	
+
+
 	/**
 	 * The UserInfo endpoint.
 	 */
 	private URI userInfoEndpoint;
-	
-	
+
+
 	/**
 	 * The cross-origin check session iframe.
 	 */
 	private URI checkSessionIframe;
-	
-	
+
+
 	/**
 	 * The logout endpoint.
 	 */
 	private URI endSessionEndpoint;
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect provider endpoint metadata instance.
 	 */
 	public OIDCProviderEndpointMetadata() {
 	}
-	
-	
+
+
 	/**
 	 * Converts an authorisation server endpoint metadata to an OpenID
 	 * Connect provider endpoint metadata instance.
@@ -139,14 +139,14 @@ public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMet
 	public void setUserInfoEndpointURI(final URI userInfoEndpoint) {
 		this.userInfoEndpoint = userInfoEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getCheckSessionIframeURI() {
 		return checkSessionIframe;
 	}
-	
-	
+
+
 	/**
 	 * Sets the cross-origin check session iframe URI. Corresponds to the
 	 * {@code check_session_iframe} metadata field.
@@ -157,14 +157,14 @@ public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMet
 	public void setCheckSessionIframeURI(final URI checkSessionIframe) {
 		this.checkSessionIframe = checkSessionIframe;
 	}
-	
-	
+
+
 	@Override
 	public URI getEndSessionEndpointURI() {
 		return endSessionEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the logout endpoint URI. Corresponds to the
 	 * {@code end_session_endpoint} metadata field.
@@ -175,26 +175,26 @@ public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMet
 	public void setEndSessionEndpointURI(final URI endSessionEndpoint) {
 		this.endSessionEndpoint = endSessionEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = super.toJSONObject();
-		
+
 		if (getUserInfoEndpointURI() != null)
 			o.put("userinfo_endpoint", getUserInfoEndpointURI().toString());
-		
+
 		if (getCheckSessionIframeURI() != null)
 			o.put("check_session_iframe", getCheckSessionIframeURI().toString());
-		
+
 		if (getEndSessionEndpointURI() != null)
 			o.put("end_session_endpoint", getEndSessionEndpointURI().toString());
-		
+
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OAuth 2.0 Authorisation Server endpoint metadata from the specified
 	 * JSON object.
@@ -213,7 +213,7 @@ public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMet
 		AuthorizationServerEndpointMetadata as = AuthorizationServerEndpointMetadata.parse(jsonObject);
 
 		OIDCProviderEndpointMetadata op = new OIDCProviderEndpointMetadata();
-		
+
 		op.setAuthorizationEndpointURI(as.getAuthorizationEndpointURI());
 		op.setTokenEndpointURI(as.getTokenEndpointURI());
 		op.setRegistrationEndpointURI(as.getRegistrationEndpointURI());
@@ -227,7 +227,7 @@ public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMet
 		op.userInfoEndpoint = JSONObjectUtils.getURI(jsonObject, "userinfo_endpoint", null);
 		op.checkSessionIframe = JSONObjectUtils.getURI(jsonObject, "check_session_iframe", null);
 		op.endSessionEndpoint = JSONObjectUtils.getURI(jsonObject, "end_session_endpoint", null);
-		
+
 		return op;
 	}
 }

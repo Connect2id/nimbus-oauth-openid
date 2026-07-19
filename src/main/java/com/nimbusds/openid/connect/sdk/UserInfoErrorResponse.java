@@ -78,7 +78,7 @@ public class UserInfoErrorResponse
 	 * @return The standard errors, as a read-only set.
 	 */
 	public static Set<BearerTokenError> getStandardErrors() {
-		
+
 		Set<BearerTokenError> stdErrors = new HashSet<>();
 		stdErrors.add(BearerTokenError.MISSING_TOKEN);
 		stdErrors.add(BearerTokenError.INVALID_REQUEST);
@@ -103,21 +103,21 @@ public class UserInfoErrorResponse
 
 		error = null;
 	}
-	
+
 
 	/**
 	 * Creates a new UserInfo error response indicating a bearer token
 	 * error.
 	 *
-	 * @param error The OAuth 2.0 bearer token error. Should match one of 
-	 *              the {@link #getStandardErrors standard errors} for a 
+	 * @param error The OAuth 2.0 bearer token error. Should match one of
+	 *              the {@link #getStandardErrors standard errors} for a
 	 *              UserInfo error response. Must not be {@code null}.
 	 */
 	public UserInfoErrorResponse(final BearerTokenError error) {
 
 		this((ErrorObject) error);
 	}
-	
+
 
 	/**
 	 * Creates a new UserInfo error response indicating a DPoP token error.
@@ -130,15 +130,15 @@ public class UserInfoErrorResponse
 
 		this((ErrorObject) error);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new UserInfo error response indicating a general error.
 	 *
 	 * @param error The error. Must not be {@code null}.
 	 */
 	public UserInfoErrorResponse(final ErrorObject error) {
-		
+
 		this.error = Objects.requireNonNull(error);
 	}
 
@@ -198,13 +198,13 @@ public class UserInfoErrorResponse
 	 * Parses a UserInfo error response from the specified HTTP response
 	 * {@code WWW-Authenticate} header.
 	 *
-	 * @param wwwAuth The {@code WWW-Authenticate} header value to parse. 
+	 * @param wwwAuth The {@code WWW-Authenticate} header value to parse.
 	 *                Must not be {@code null}.
 	 *
 	 * @return The UserInfo error response.
 	 *
-	 * @throws ParseException If the {@code WWW-Authenticate} header value 
-	 *                        couldn't be parsed to a UserInfo error 
+	 * @throws ParseException If the {@code WWW-Authenticate} header value
+	 *                        couldn't be parsed to a UserInfo error
 	 *                        response.
 	 */
 	public static UserInfoErrorResponse parse(final String wwwAuth)
@@ -214,8 +214,8 @@ public class UserInfoErrorResponse
 
 		return new UserInfoErrorResponse(error);
 	}
-	
-	
+
+
 	/**
 	 * Parses a UserInfo error response from the specified HTTP response.
 	 *
@@ -227,24 +227,24 @@ public class UserInfoErrorResponse
 	 *
 	 * @return The UserInfo error response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a 
+	 * @throws ParseException If the HTTP response couldn't be parsed to a
 	 *                        UserInfo error response.
 	 */
 	public static UserInfoErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCodeNotOK();
 
 		String wwwAuth = httpResponse.getWWWAuthenticate();
-		
+
 		if (StringUtils.isNotBlank(wwwAuth)) {
-			
+
 			if (wwwAuth.toLowerCase().startsWith(AccessTokenType.BEARER.getValue().toLowerCase())) {
-				
+
 				// Bearer token error?
 				try {
 					BearerTokenError bte = BearerTokenError.parse(wwwAuth);
-					
+
 					return new UserInfoErrorResponse(
 						new BearerTokenError(
 							bte.getCode(),
@@ -256,13 +256,13 @@ public class UserInfoErrorResponse
 				} catch (ParseException e) {
 					// Ignore parse exception for WWW-auth header and continue
 				}
-				
+
 			} else if (wwwAuth.toLowerCase().startsWith(AccessTokenType.DPOP.getValue().toLowerCase())) {
-				
+
 				// Bearer token error?
 				try {
 					DPoPTokenError dte = DPoPTokenError.parse(wwwAuth);
-					
+
 					return new UserInfoErrorResponse(
 						new DPoPTokenError(
 							dte.getCode(),
@@ -277,7 +277,7 @@ public class UserInfoErrorResponse
 				}
 			}
 		}
-		
+
 		// Other error?
 		return new UserInfoErrorResponse(ErrorObject.parse(httpResponse));
 	}

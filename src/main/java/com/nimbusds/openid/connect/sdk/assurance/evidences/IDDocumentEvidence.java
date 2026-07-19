@@ -40,32 +40,32 @@ import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
  */
 @Deprecated
 public class IDDocumentEvidence extends IdentityEvidence {
-	
-	
+
+
 	/**
 	 * The document verification method.
 	 */
 	private final IdentityVerificationMethod method;
-	
-	
+
+
 	/**
 	 * The document verification timestamp.
 	 */
 	private final DateWithTimeZoneOffset time;
-	
-	
+
+
 	/**
 	 * Optional verifier if not the OpenID provider itself.
 	 */
 	private final IdentityVerifier verifier;
-	
-	
+
+
 	/**
 	 * The identity document description.
 	 */
 	private final IDDocumentDescription idDocument;
-	
-	
+
+
 	/**
 	 * Creates a new identity document evidence.
 	 *
@@ -82,16 +82,16 @@ public class IDDocumentEvidence extends IdentityEvidence {
 				  final IdentityVerifier verifier,
 				  final DateWithTimeZoneOffset time,
 				  final IDDocumentDescription idDocument) {
-		
+
 		super(IdentityEvidenceType.ID_DOCUMENT, null);
-		
+
 		this.method = method;
 		this.time = time;
 		this.verifier = verifier;
 		this.idDocument = idDocument;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document verification method.
 	 *
@@ -101,8 +101,8 @@ public class IDDocumentEvidence extends IdentityEvidence {
 	public IdentityVerificationMethod getVerificationMethod() {
 		return method;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document verification timestamp.
 	 *
@@ -112,8 +112,8 @@ public class IDDocumentEvidence extends IdentityEvidence {
 	public DateWithTimeZoneOffset getVerificationTime() {
 		return time;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional verifier if not the OpenID provider itself.
 	 *
@@ -123,8 +123,8 @@ public class IDDocumentEvidence extends IdentityEvidence {
 	public IdentityVerifier getVerifier() {
 		return verifier;
 	}
-	
-	
+
+
 	/**
 	 * Returns the identity document description.
 	 *
@@ -134,8 +134,8 @@ public class IDDocumentEvidence extends IdentityEvidence {
 	public IDDocumentDescription getIdentityDocument() {
 		return idDocument;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		JSONObject o = super.toJSONObject();
@@ -153,8 +153,8 @@ public class IDDocumentEvidence extends IdentityEvidence {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -165,14 +165,14 @@ public class IDDocumentEvidence extends IdentityEvidence {
 			Objects.equals(getVerifier(), that.getVerifier()) &&
 			Objects.equals(getIdentityDocument(), that.getIdentityDocument());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(method, time, getVerifier(), idDocument);
 	}
-	
-	
+
+
 	/**
 	 * Parses an identity document used as identity evidence from the
 	 * specified JSON object.
@@ -185,29 +185,29 @@ public class IDDocumentEvidence extends IdentityEvidence {
 	 */
 	public static IDDocumentEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ensureType(IdentityEvidenceType.ID_DOCUMENT, jsonObject);
-		
+
 		IdentityVerificationMethod method = null;
 		if (jsonObject.get("method") != null) {
 			method = new IdentityVerificationMethod(JSONObjectUtils.getNonBlankString(jsonObject, "method"));
 		}
-		
+
 		DateWithTimeZoneOffset dtz = null;
 		if (jsonObject.get("time") != null) {
 			dtz = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "time"));
 		}
-		
+
 		IdentityVerifier verifier = null;
 		if (jsonObject.get("verifier") != null) {
 			verifier = IdentityVerifier.parse(JSONObjectUtils.getJSONObject(jsonObject, "verifier"));
 		}
-		
+
 		IDDocumentDescription idDocument = null;
 		if (jsonObject.get("document") != null) {
 			idDocument = IDDocumentDescription.parse(JSONObjectUtils.getJSONObject(jsonObject, "document"));
 		}
-		
+
 		return new IDDocumentEvidence(method, verifier, dtz, idDocument);
 	}
 }

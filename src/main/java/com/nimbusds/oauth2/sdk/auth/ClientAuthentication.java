@@ -44,8 +44,8 @@ import java.util.*;
  * </ul>
  */
 public abstract class ClientAuthentication {
-	
-	
+
+
 	/**
 	 * The client authentication method.
 	 */
@@ -56,8 +56,8 @@ public abstract class ClientAuthentication {
 	 * The client ID.
 	 */
 	private final ClientID clientID;
-	
-	
+
+
 	/**
 	 * Creates a new abstract client authentication.
 	 *
@@ -66,19 +66,19 @@ public abstract class ClientAuthentication {
 	 * @param clientID The client identifier. Must not be {@code null}.
 	 */
 	protected ClientAuthentication(final ClientAuthenticationMethod method, final ClientID clientID) {
-	
+
 		this.method = Objects.requireNonNull(method);
 		this.clientID = Objects.requireNonNull(clientID);
 	}
-	
-	
+
+
 	/**
 	 * Returns the client authentication method.
 	 *
 	 * @return The client authentication method.
 	 */
 	public ClientAuthenticationMethod getMethod() {
-	
+
 		return method;
 	}
 
@@ -92,8 +92,8 @@ public abstract class ClientAuthentication {
 
 		return clientID;
 	}
-	
-	
+
+
 	/**
 	 * Returns the names of the form parameters if used by the
 	 * authentication method.
@@ -101,13 +101,13 @@ public abstract class ClientAuthentication {
 	 * @return The form parameter names, empty set if none.
 	 */
 	public abstract Set<String> getFormParameterNames();
-	
-	
+
+
 	/**
-	 * Parses the specified HTTP request for a supported client 
+	 * Parses the specified HTTP request for a supported client
 	 * authentication (see {@link ClientAuthenticationMethod}).
 	 *
-	 * @param httpRequest The HTTP request to parse. Must not be 
+	 * @param httpRequest The HTTP request to parse. Must not be
 	 *                    {@code null}.
 	 *
 	 * @return The client authentication, {@code null} if none or the HTTP
@@ -212,11 +212,11 @@ public abstract class ClientAuthentication {
 
 		return new ArrayList<>(candidates.values());
 	}
-	
-	
+
+
 	/**
-	 * Applies the authentication to the specified HTTP request by setting 
-	 * its Authorization header and/or POST entity-body parameters 
+	 * Applies the authentication to the specified HTTP request by setting
+	 * its Authorization header and/or POST entity-body parameters
 	 * (according to the implemented client authentication method).
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.

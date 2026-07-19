@@ -45,7 +45,7 @@ public class ClientSecretPostTest extends TestCase {
 		assertTrue(csp instanceof PlainClientSecret);
 
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, csp.getMethod());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("client_id", "client_secret")), csp.getFormParameterNames());
 
 		assertEquals(id, csp.getClientID().getValue());
@@ -62,10 +62,10 @@ public class ClientSecretPostTest extends TestCase {
 		assertEquals(id, csp.getClientID().toString());
 		assertEquals(pw, csp.getClientSecret().getValue());
 	}
-	
-	
+
+
 	public void testParse_missingClientID() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_secret", Collections.singletonList("secret"));
 		try {
@@ -75,10 +75,10 @@ public class ClientSecretPostTest extends TestCase {
 			assertEquals("Malformed client secret post authentication: Missing client_id parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingClientSecret() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Collections.singletonList("alice"));
 		try {

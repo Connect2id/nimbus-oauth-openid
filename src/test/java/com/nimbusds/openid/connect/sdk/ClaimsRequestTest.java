@@ -889,42 +889,42 @@ public class ClaimsRequestTest extends TestCase {
 
 
 	public void testResolveCustomClaims_UserInfo() {
-		
+
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
-		
+
 		Scope scope = new Scope("openid", "email", "custom-scope-a", "custom-scope-b");
-		
+
 		Map<Scope.Value,Set<String>> customClaims = new HashMap<>();
 		customClaims.put(new Scope.Value("custom-scope-a"), new HashSet<>(Arrays.asList("a-1", "a-2", "a-3")));
 		customClaims.put(new Scope.Value("custom-scope-b"), new HashSet<>(Arrays.asList("b-1", "b-2")));
 		customClaims.put(new Scope.Value("custom-scope-c"), new HashSet<>(Collections.singletonList("c-1")));
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.resolve(responseType, scope, customClaims);
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getUserInfoClaims()) {
 			assertTrue(Arrays.asList("email", "email_verified", "a-1", "a-2", "a-3", "b-1", "b-2").contains(en.getClaimName()));
 			assertEquals(ClaimRequirement.VOLUNTARY, en.getClaimRequirement());
 		}
-		
+
 		assertTrue(claimsRequest.getIDTokenClaims().isEmpty());
 	}
 
 
 	public void testResolveCustomClaims_IDToken() {
-		
+
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
-		
+
 		Scope scope = new Scope("openid", "email", "custom-scope-a", "custom-scope-b");
-		
+
 		Map<Scope.Value,Set<String>> customClaims = new HashMap<>();
 		customClaims.put(new Scope.Value("custom-scope-a"), new HashSet<>(Arrays.asList("a-1", "a-2", "a-3")));
 		customClaims.put(new Scope.Value("custom-scope-b"), new HashSet<>(Arrays.asList("b-1", "b-2")));
 		customClaims.put(new Scope.Value("custom-scope-c"), new HashSet<>(Collections.singletonList("c-1")));
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.resolve(responseType, scope, customClaims);
-		
+
 		assertTrue(claimsRequest.getUserInfoClaims().isEmpty());
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getIDTokenClaims()) {
 			assertTrue(Arrays.asList("email", "email_verified", "a-1", "a-2", "a-3", "b-1", "b-2").contains(en.getClaimName()));
 			assertEquals(ClaimRequirement.VOLUNTARY, en.getClaimRequirement());
@@ -933,42 +933,42 @@ public class ClaimsRequestTest extends TestCase {
 
 
 	public void testResolveCustomClaims_UserInfo_withNullClaimsRequest() {
-		
+
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
-		
+
 		Scope scope = new Scope("openid", "email", "custom-scope-a", "custom-scope-b");
-		
+
 		Map<Scope.Value,Set<String>> customClaims = new HashMap<>();
 		customClaims.put(new Scope.Value("custom-scope-a"), new HashSet<>(Arrays.asList("a-1", "a-2", "a-3")));
 		customClaims.put(new Scope.Value("custom-scope-b"), new HashSet<>(Arrays.asList("b-1", "b-2")));
 		customClaims.put(new Scope.Value("custom-scope-c"), new HashSet<>(Collections.singletonList("c-1")));
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.resolve(responseType, scope, null, customClaims);
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getUserInfoClaims()) {
 			assertTrue(Arrays.asList("email", "email_verified", "a-1", "a-2", "a-3", "b-1", "b-2").contains(en.getClaimName()));
 			assertEquals(ClaimRequirement.VOLUNTARY, en.getClaimRequirement());
 		}
-		
+
 		assertTrue(claimsRequest.getIDTokenClaims().isEmpty());
 	}
 
 
 	public void testResolveCustomClaims_IDToken_withNullClaimsRequest() {
-		
+
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
-		
+
 		Scope scope = new Scope("openid", "email", "custom-scope-a", "custom-scope-b");
-		
+
 		Map<Scope.Value,Set<String>> customClaims = new HashMap<>();
 		customClaims.put(new Scope.Value("custom-scope-a"), new HashSet<>(Arrays.asList("a-1", "a-2", "a-3")));
 		customClaims.put(new Scope.Value("custom-scope-b"), new HashSet<>(Arrays.asList("b-1", "b-2")));
 		customClaims.put(new Scope.Value("custom-scope-c"), new HashSet<>(Collections.singletonList("c-1")));
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.resolve(responseType, scope, null, customClaims);
-		
+
 		assertTrue(claimsRequest.getUserInfoClaims().isEmpty());
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getIDTokenClaims()) {
 			assertTrue(Arrays.asList("email", "email_verified", "a-1", "a-2", "a-3", "b-1", "b-2").contains(en.getClaimName()));
 			assertEquals(ClaimRequirement.VOLUNTARY, en.getClaimRequirement());
@@ -977,63 +977,63 @@ public class ClaimsRequestTest extends TestCase {
 
 
 	public void testResolveCustomClaims_UserInfo_withClaimsRequest() {
-		
+
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
-		
+
 		Scope scope = new Scope("openid", "custom-scope-a", "custom-scope-b");
-		
+
 		Map<Scope.Value,Set<String>> customClaims = new HashMap<>();
 		customClaims.put(new Scope.Value("custom-scope-a"), new HashSet<>(Arrays.asList("a-1", "a-2", "a-3")));
 		customClaims.put(new Scope.Value("custom-scope-b"), new HashSet<>(Arrays.asList("b-1", "b-2")));
 		customClaims.put(new Scope.Value("custom-scope-c"), new HashSet<>(Collections.singletonList("c-1")));
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addUserInfoClaim("email");
 		claimsRequest.addUserInfoClaim("email_verified");
-		
+
 		ClaimsRequest resolvedClaimsRequest = ClaimsRequest.resolve(responseType, scope, claimsRequest, customClaims);
-		
+
 		for (ClaimsRequest.Entry en: resolvedClaimsRequest.getUserInfoClaims()) {
 			assertTrue(Arrays.asList("email", "email_verified", "a-1", "a-2", "a-3", "b-1", "b-2").contains(en.getClaimName()));
 			assertEquals(ClaimRequirement.VOLUNTARY, en.getClaimRequirement());
 		}
-		
+
 		assertTrue(resolvedClaimsRequest.getIDTokenClaims().isEmpty());
 	}
 
-	
+
 	public void testResolveCustomClaims_IDToken_withClaimsRequest() throws LangTagException {
-		
+
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
-		
+
 		Scope scope = new Scope("openid", "custom-scope-a", "custom-scope-b");
-		
+
 		Map<Scope.Value,Set<String>> customClaims = new HashMap<>();
 		customClaims.put(new Scope.Value("custom-scope-a"), new HashSet<>(Arrays.asList("a-1", "a-2", "a-3")));
 		customClaims.put(new Scope.Value("custom-scope-b"), new HashSet<>(Arrays.asList("b-1", "b-2")));
 		customClaims.put(new Scope.Value("custom-scope-c"), new HashSet<>(Collections.singletonList("c-1")));
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addIDTokenClaim("email");
 		claimsRequest.addIDTokenClaim("email_verified");
-		
+
 		ClaimsRequest resolvedClaimsRequest = ClaimsRequest.resolve(responseType, scope, claimsRequest, customClaims);
-		
+
 		assertTrue(resolvedClaimsRequest.getUserInfoClaims().isEmpty());
-		
+
 		for (ClaimsRequest.Entry en: resolvedClaimsRequest.getIDTokenClaims()) {
 			assertTrue(Arrays.asList("email", "email_verified", "a-1", "a-2", "a-3", "b-1", "b-2").contains(en.getClaimName()));
 			assertEquals(ClaimRequirement.VOLUNTARY, en.getClaimRequirement());
 		}
 	}
-	
-	
+
+
 	// Identity assurance
-	
+
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/claims.json
 	public void testAssurance_simpleExample()
 		throws ParseException {
-		
+
 		String json = "{" +
 			"   \"userinfo\":{" +
 			"      \"verified_claims\":{" +
@@ -1048,17 +1048,17 @@ public class ClaimsRequestTest extends TestCase {
 			"      }" +
 			"   }" +
 			"}";
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.parse(json);
-		
+
 		assertTrue(claimsRequest.getUserInfoClaims().isEmpty());
-		
+
 		assertEquals(3, claimsRequest.getVerifiedUserInfoClaims().size());
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getVerifiedUserInfoClaims()) {
-			
+
 			assertTrue(Arrays.asList("given_name", "family_name", "birthdate").contains(en.getClaimName()));
-			
+
 			assertEquals(ClaimRequirement.VOLUNTARY, en.getClaimRequirement());
 			assertNull(en.getLangTag());
 			assertNull(en.getValue());
@@ -1066,14 +1066,14 @@ public class ClaimsRequestTest extends TestCase {
 			assertNull(en.getPurpose());
 			assertNull(en.getAdditionalInformation());
 		}
-		
+
 		assertEquals(JSONObjectUtils.parse(json), claimsRequest.toJSONObject());
 	}
-	
+
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/essential.json
 	public void testAssurance_essentialExample()
 		throws ParseException {
-		
+
 		String json = "{\n" +
 			"   \"userinfo\":{\n" +
 			"      \"verified_claims\":{\n" +
@@ -1088,22 +1088,22 @@ public class ClaimsRequestTest extends TestCase {
 			"      }\n" +
 			"   }\n" +
 			"}\n";
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.parse(json);
-		
+
 		assertTrue(claimsRequest.getUserInfoClaims().isEmpty());
-		
+
 		assertEquals(3, claimsRequest.getVerifiedUserInfoClaims().size());
-		
+
 		Map<String,ClaimRequirement> claimReq = new HashMap<>();
 		claimReq.put("given_name", ClaimRequirement.ESSENTIAL);
 		claimReq.put("family_name", ClaimRequirement.ESSENTIAL);
 		claimReq.put("birthdate", ClaimRequirement.VOLUNTARY);
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getVerifiedUserInfoClaims()) {
-			
+
 			assertTrue(Arrays.asList("given_name", "family_name", "birthdate").contains(en.getClaimName()));
-			
+
 			assertEquals(claimReq.get(en.getClaimName()), en.getClaimRequirement());
 			assertNull(en.getLangTag());
 			assertNull(en.getValue());
@@ -1111,15 +1111,15 @@ public class ClaimsRequestTest extends TestCase {
 			assertNull(en.getPurpose());
 			assertNull(en.getAdditionalInformation());
 		}
-		
+
 		assertEquals(JSONObjectUtils.parse(json), claimsRequest.toJSONObject());
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/purpose.json
 	public void testAssurance_exampleWithPurpose()
 		throws ParseException {
-		
+
 		String json = "{" +
 			"   \"userinfo\":{" +
 			"      \"verified_claims\":{" +
@@ -1141,27 +1141,27 @@ public class ClaimsRequestTest extends TestCase {
 			"      }" +
 			"   }" +
 			"}";
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.parse(json);
-		
+
 		assertTrue(claimsRequest.getUserInfoClaims().isEmpty());
-		
+
 		assertEquals(3, claimsRequest.getVerifiedUserInfoClaims().size());
-		
+
 		Map<String,ClaimRequirement> claimReq = new HashMap<>();
 		claimReq.put("given_name", ClaimRequirement.ESSENTIAL);
 		claimReq.put("family_name", ClaimRequirement.ESSENTIAL);
 		claimReq.put("birthdate", ClaimRequirement.VOLUNTARY);
-		
+
 		Map<String,String> purposes = new HashMap<>();
 		purposes.put("given_name", "To make communication look more personal");
 		purposes.put("family_name", null);
 		purposes.put("birthdate", "To send you best wishes on your birthday");
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getVerifiedUserInfoClaims()) {
-			
+
 			assertTrue(Arrays.asList("given_name", "family_name", "birthdate").contains(en.getClaimName()));
-			
+
 			assertEquals(claimReq.get(en.getClaimName()), en.getClaimRequirement());
 			assertNull(en.getLangTag());
 			assertNull(en.getValue());
@@ -1169,13 +1169,13 @@ public class ClaimsRequestTest extends TestCase {
 			assertEquals(purposes.get(en.getClaimName()), en.getPurpose());
 			assertNull(en.getAdditionalInformation());
 		}
-		
+
 		assertEquals(JSONObjectUtils.parse(json), claimsRequest.toJSONObject());
 	}
-	
-	
+
+
 	public void testAssurance_rejectEmptyClaimsElement() {
-	
+
 		String json = "{" +
 			"   \"userinfo\":{" +
 			"      \"verified_claims\":{" +
@@ -1186,7 +1186,7 @@ public class ClaimsRequestTest extends TestCase {
 			"      }" +
 			"   }" +
 			"}";
-		
+
 		try {
 			ClaimsRequest.parse(json);
 			fail();
@@ -1196,12 +1196,12 @@ public class ClaimsRequestTest extends TestCase {
 			assertEquals("Invalid request: Invalid claims object: Empty verification claims object", e.getErrorObject().getDescription());
 		}
 	}
-	
-	
+
+
 	public void testEntry() throws LangTagException, ParseException {
-		
+
 		ClaimsRequest.Entry entry = new ClaimsRequest.Entry("name");
-		
+
 		assertEquals("name", entry.getClaimName());
 		assertEquals(ClaimRequirement.VOLUNTARY, entry.getClaimRequirement());
 		assertNull(entry.getLangTag());
@@ -1209,7 +1209,7 @@ public class ClaimsRequestTest extends TestCase {
 		assertNull(entry.getValues());
 		assertNull(entry.getPurpose());
 		assertNull(entry.getAdditionalInformation());
-		
+
 		LangTag langTag = new LangTag("en");
 		entry = entry.withLangTag(langTag);
 		assertEquals(ClaimRequirement.VOLUNTARY, entry.getClaimRequirement());
@@ -1218,7 +1218,7 @@ public class ClaimsRequestTest extends TestCase {
 		assertNull(entry.getValues());
 		assertNull(entry.getPurpose());
 		assertNull(entry.getAdditionalInformation());
-		
+
 		entry = entry.withClaimRequirement(ClaimRequirement.ESSENTIAL);
 		assertEquals(ClaimRequirement.ESSENTIAL, entry.getClaimRequirement());
 		assertEquals(langTag, entry.getLangTag());
@@ -1226,7 +1226,7 @@ public class ClaimsRequestTest extends TestCase {
 		assertNull(entry.getValues());
 		assertNull(entry.getPurpose());
 		assertNull(entry.getAdditionalInformation());
-		
+
 		String value = "Alice";
 		entry = entry.withValue(value);
 		assertEquals(ClaimRequirement.ESSENTIAL, entry.getClaimRequirement());
@@ -1235,7 +1235,7 @@ public class ClaimsRequestTest extends TestCase {
 		assertNull(entry.getValues());
 		assertNull(entry.getPurpose());
 		assertNull(entry.getAdditionalInformation());
-		
+
 		String purpose = "Contract formation";
 		entry = entry.withPurpose(purpose);
 		assertEquals(ClaimRequirement.ESSENTIAL, entry.getClaimRequirement());
@@ -1244,7 +1244,7 @@ public class ClaimsRequestTest extends TestCase {
 		assertNull(entry.getValues());
 		assertEquals(purpose, entry.getPurpose());
 		assertNull(entry.getAdditionalInformation());
-		
+
 		Map<String,Object> otherInfo = new HashMap<>();
 		otherInfo.put("patientId", "p123");
 		entry = entry.withAdditionalInformation(otherInfo);
@@ -1254,7 +1254,7 @@ public class ClaimsRequestTest extends TestCase {
 		assertNull(entry.getValues());
 		assertEquals(purpose, entry.getPurpose());
 		assertEquals(otherInfo, entry.getAdditionalInformation());
-		
+
 		List<String> values = Arrays.asList("Alice", "Alice Adams");
 		entry = entry.withValues(values);
 		assertEquals(ClaimRequirement.ESSENTIAL, entry.getClaimRequirement());
@@ -1263,9 +1263,9 @@ public class ClaimsRequestTest extends TestCase {
 		assertEquals(values, entry.getValues());
 		assertEquals(purpose, entry.getPurpose());
 		assertEquals(otherInfo, entry.getAdditionalInformation());
-		
+
 		JSONObject jsonObject = ClaimsRequest.Entry.toJSONObject(Collections.singleton(entry));
-		
+
 		JSONObject nameObject = JSONObjectUtils.getJSONObject(jsonObject, "name#en");
 		assertTrue(JSONObjectUtils.getBoolean(nameObject, "essential"));
 		assertEquals(values, JSONObjectUtils.getStringList(nameObject, "values"));
@@ -1273,7 +1273,7 @@ public class ClaimsRequestTest extends TestCase {
 		assertEquals(purpose, JSONObjectUtils.getString(nameObject, "purpose"));
 		assertEquals(4, nameObject.size());
 		assertEquals(1, jsonObject.size());
-		
+
 		Collection<ClaimsRequest.Entry> entries = ClaimsRequest.Entry.parseEntries(jsonObject);
 		entry = entries.iterator().next();
 		assertEquals(ClaimRequirement.ESSENTIAL, entry.getClaimRequirement());
@@ -1284,257 +1284,257 @@ public class ClaimsRequestTest extends TestCase {
 		assertEquals(otherInfo, entry.getAdditionalInformation());
 		assertEquals(1, entries.size());
 	}
-	
-	
+
+
 	public void testVerifiedIDTokenClaims()
 		throws Exception {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addVerifiedIDTokenClaim(new ClaimsRequest.Entry("name"));
 		claimsRequest.addVerifiedIDTokenClaim(new ClaimsRequest.Entry("address"));
-		
+
 		Collection<ClaimsRequest.Entry> entries = claimsRequest.getVerifiedIDTokenClaims();
 		ClaimsRequest.Entry en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		assertEquals(2, entries.size());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(true));
-		
+
 		String expectedJSON = "{\"id_token\":{\"verified_claims\":{\"claims\":{\"name\":null,\"address\":null}}}}";
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
-		
+
 		claimsRequest = ClaimsRequest.parse(claimsRequest.toJSONString());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(true));
-		
+
 		assertTrue(claimsRequest.getIDTokenClaims().isEmpty());
-		
+
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
 	}
-	
-	
+
+
 	public void testPlainAndVerifiedIDTokenClaims()
 		throws Exception {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addIDTokenClaim(new ClaimsRequest.Entry("email"));
 		claimsRequest.addVerifiedIDTokenClaim(new ClaimsRequest.Entry("name"));
 		claimsRequest.addVerifiedIDTokenClaim(new ClaimsRequest.Entry("address"));
-		
+
 		Collection<ClaimsRequest.Entry> entries = claimsRequest.getVerifiedIDTokenClaims();
 		ClaimsRequest.Entry en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		assertEquals(2, entries.size());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(true));
-		
+
 		String expectedJSON = "{\"id_token\":{\"verified_claims\":{\"claims\":{\"address\":null,\"name\":null}},\"email\":null}}";
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
-		
+
 		claimsRequest = ClaimsRequest.parse(claimsRequest.toJSONString());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedIDTokenClaimNames(true));
-		
+
 		assertEquals("email", claimsRequest.getIDTokenClaims().iterator().next().getClaimName());
-		
+
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
 	}
-	
-	
+
+
 	public void testVerifiedUserInfoClaims()
 		throws Exception {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("name"));
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("address"));
-		
+
 		Collection<ClaimsRequest.Entry> entries = claimsRequest.getVerifiedUserInfoClaims();
 		ClaimsRequest.Entry en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		assertEquals(2, entries.size());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(true));
-		
+
 		String expectedJSON = "{\"userinfo\":{\"verified_claims\":{\"claims\":{\"name\":null,\"address\":null}}}}";
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
-		
+
 		claimsRequest = ClaimsRequest.parse(claimsRequest.toJSONString());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(true));
-		
+
 		assertTrue(claimsRequest.getUserInfoClaims().isEmpty());
-		
+
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
 	}
-	
-	
+
+
 	public void testPlainAndVerifiedUserInfoClaims()
 		throws Exception {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addUserInfoClaim(new ClaimsRequest.Entry("email"));
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("name"));
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("address"));
-		
+
 		Collection<ClaimsRequest.Entry> entries = claimsRequest.getVerifiedUserInfoClaims();
 		ClaimsRequest.Entry en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		en = entries.iterator().next();
 		assertTrue(en.getClaimName().equals("name") || en.getClaimName().equals("address"));
 		assertEquals(2, entries.size());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(true));
-		
+
 		String expectedJSON = "{\"userinfo\":{\"verified_claims\":{\"claims\":{\"address\":null,\"name\":null}},\"email\":null}}";
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
-		
+
 		claimsRequest = ClaimsRequest.parse(claimsRequest.toJSONString());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(false));
 		assertEquals(new HashSet<>(Arrays.asList("name", "address")), claimsRequest.getVerifiedUserInfoClaimNames(true));
-		
+
 		assertEquals("email", claimsRequest.getUserInfoClaims().iterator().next().getClaimName());
-		
+
 		assertEquals(JSONObjectUtils.parse(expectedJSON), claimsRequest.toJSONObject());
 	}
-	
-	
+
+
 	public void testVerificationElements()
 		throws Exception {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
-		
+
 		// Getters and setters with null
 		assertNull(claimsRequest.getIDTokenClaimsVerificationJSONObject());
 		assertNull(claimsRequest.getUserInfoClaimsVerificationJSONObject());
-		
+
 		claimsRequest.setIDTokenClaimsVerificationJSONObject(null);
 		claimsRequest.setUserInfoClaimsVerificationJSONObject(null);
-		
+
 		assertNull(claimsRequest.getIDTokenClaimsVerificationJSONObject());
 		assertNull(claimsRequest.getUserInfoClaimsVerificationJSONObject());
-		
+
 		// Add claims with verification to id_token and userinfo top-level members
 		claimsRequest.addVerifiedIDTokenClaim(new ClaimsRequest.Entry("email"));
-		
+
 		JSONObject idTokenVerification = new JSONObject();
 		idTokenVerification.put("time", null);
-		
+
 		claimsRequest.setIDTokenClaimsVerificationJSONObject(idTokenVerification);
-		
+
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("name"));
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("address"));
-		
+
 		JSONObject userInfoVerification = new JSONObject();
 		userInfoVerification.put("trust_framework", IdentityTrustFramework.EIDAS_IAL_HIGH.getValue());
-		
+
 		claimsRequest.setUserInfoClaimsVerificationJSONObject(userInfoVerification);
-		
+
 		// Getters
 		assertEquals(idTokenVerification, claimsRequest.getIDTokenClaimsVerificationJSONObject());
 		assertEquals(userInfoVerification, claimsRequest.getUserInfoClaimsVerificationJSONObject());
-		
+
 		// JSON output
 		JSONObject jsonObject = claimsRequest.toJSONObject();
-		
+
 		String expectedJSON = "{\"id_token\":{\"verified_claims\":{\"claims\":{\"email\":null},\"verification\":{\"time\":null}}},\"userinfo\":{\"verified_claims\":{\"claims\":{\"address\":null,\"name\":null},\"verification\":{\"trust_framework\":\"eidas_ial_high\"}}}}";
-		
+
 		assertEquals(JSONObjectUtils.parse(expectedJSON), jsonObject);
-		
+
 		// Parse
 		claimsRequest = ClaimsRequest.parse(jsonObject.toJSONString());
-		
+
 		// Getters
 		assertEquals(idTokenVerification, claimsRequest.getIDTokenClaimsVerificationJSONObject());
 		assertEquals(userInfoVerification, claimsRequest.getUserInfoClaimsVerificationJSONObject());
-		
+
 		// Copy
 		ClaimsRequest copy = new ClaimsRequest();
 		copy.add(claimsRequest);
-		
+
 		assertEquals(idTokenVerification, copy.getIDTokenClaimsVerificationJSONObject());
 		assertEquals(userInfoVerification, copy.getUserInfoClaimsVerificationJSONObject());
 	}
-	
-	
+
+
 	public void testRemoveMethods_forIDToken() {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addIDTokenClaim(new ClaimsRequest.Entry("email"));
 		claimsRequest.addVerifiedIDTokenClaim(new ClaimsRequest.Entry("name"));
-		
+
 		assertEquals(Collections.singleton("email"), claimsRequest.getIDTokenClaimNames(true));
 		assertEquals(Collections.singleton("name"), claimsRequest.getVerifiedIDTokenClaimNames(true));
-		
+
 		assertEquals("email", claimsRequest.removeIDTokenClaim("email", null).getClaimName());
 		assertEquals("name", claimsRequest.removeVerifiedIDTokenClaim("name", null).getClaimName());
-		
+
 		assertTrue(claimsRequest.getIDTokenClaimNames(true).isEmpty());
 		assertTrue(claimsRequest.getVerifiedIDTokenClaimNames(true).isEmpty());
 	}
-	
-	
+
+
 	public void testRemoveMethods_forUserInfo() {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addUserInfoClaim(new ClaimsRequest.Entry("email"));
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("name"));
-		
+
 		assertEquals(Collections.singleton("email"), claimsRequest.getUserInfoClaimNames(true));
 		assertEquals(Collections.singleton("name"), claimsRequest.getVerifiedUserInfoClaimNames(true));
-		
+
 		assertEquals("email", claimsRequest.removeUserInfoClaim("email", null).getClaimName());
 		assertEquals("name", claimsRequest.removeVerifiedUserInfoClaim("name", null).getClaimName());
-		
+
 		assertTrue(claimsRequest.getUserInfoClaimNames(true).isEmpty());
 		assertTrue(claimsRequest.getVerifiedUserInfoClaimNames(true).isEmpty());
 	}
-	
-	
+
+
 	public void testRemoveMethods_collection_forIDToken() {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addIDTokenClaim(new ClaimsRequest.Entry("email"));
 		claimsRequest.addVerifiedIDTokenClaim(new ClaimsRequest.Entry("name"));
-		
+
 		assertEquals("email", claimsRequest.removeIDTokenClaims("email").iterator().next().getClaimName());
 		assertEquals("name", claimsRequest.removeVerifiedIDTokenClaims("name").iterator().next().getClaimName());
-		
+
 		assertTrue(claimsRequest.getIDTokenClaimNames(true).isEmpty());
 		assertTrue(claimsRequest.getVerifiedIDTokenClaimNames(true).isEmpty());
 	}
-	
-	
+
+
 	public void testRemoveMethods_collection_forUserInfo() {
-		
+
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addUserInfoClaim(new ClaimsRequest.Entry("email"));
 		claimsRequest.addVerifiedUserInfoClaim(new ClaimsRequest.Entry("name"));
-		
+
 		assertEquals("email", claimsRequest.removeUserInfoClaims("email").iterator().next().getClaimName());
 		assertEquals("name", claimsRequest.removeVerifiedUserInfoClaims("name").iterator().next().getClaimName());
-		
+
 		assertTrue(claimsRequest.getUserInfoClaimNames(true).isEmpty());
 		assertTrue(claimsRequest.getVerifiedUserInfoClaimNames(true).isEmpty());
 	}
-	
-	
+
+
 	public void testParseExampleFromDocs()
 		throws Exception {
-		
+
 		String json = "{" +
 			"  \"userinfo\" : {" +
 			"    \"email\" : null," +
@@ -1555,12 +1555,12 @@ public class ClaimsRequestTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		ClaimsRequest claimsRequest = ClaimsRequest.parse(json);
-		
+
 		// Get UserInfo verification element if any
 		System.out.println(claimsRequest.getUserInfoClaimsVerificationJSONObject());
-		
+
 		// Get requested verified claims at UserInfo endpoint if any
 		for (ClaimsRequest.Entry en: claimsRequest.getVerifiedUserInfoClaims()) {
 			System.out.println("verified claim name: " + en.getClaimName());
@@ -1568,58 +1568,58 @@ public class ClaimsRequestTest extends TestCase {
 			System.out.println("optional language tag: " + en.getLangTag());
 			System.out.println("optional purpose message: " + en.getPurpose());
 		}
-		
+
 		// Get requested plain claims at UserInfo endpoint if any
 		for (ClaimsRequest.Entry en: claimsRequest.getUserInfoClaims()) {
 			System.out.println("claim name: " + en.getClaimName());
 			System.out.println("requirement: " + en.getClaimRequirement());
 			System.out.println("optional language tag: " + en.getLangTag());
 		}
-		
+
 		// Repeat for claims delivered with ID token if any
 		System.out.println(claimsRequest.getIDTokenClaimsVerificationJSONObject());
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getVerifiedIDTokenClaims()) {
 			System.out.println("verified claim name: " + en.getClaimName());
 			System.out.println("requirement: " + en.getClaimRequirement());
 			System.out.println("optional language tag: " + en.getLangTag());
 			System.out.println("optional purpose message: " + en.getPurpose());
 		}
-		
+
 		for (ClaimsRequest.Entry en: claimsRequest.getIDTokenClaims()) {
 			System.out.println("claim name: " + en.getClaimName());
 			System.out.println("requirement: " + en.getClaimRequirement());
 			System.out.println("optional language tag: " + en.getLangTag());
 		}
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/287/claimsrequestparse-jsonobject-modifies-the
 	public void testSourceJSONObjectMustNotBeModified()
 		throws Exception {
-		
+
 		JSONObject claims = JSONObjectUtils.parse("{\"id_token\":{\"email\":{\"essential\":true}},\"userinfo\":{\"name\":{\"essential\":true}}}");
-		
+
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
 			.subject("joe")
 			.claim("claims", claims)
 			.build();
-		
+
 		String before = jwtClaimsSet.toString();
-		
+
 		ClaimsRequest cr = ClaimsRequest.parse(claims);
 		assertEquals(claims, cr.toJSONObject());
-		
+
 		String after = jwtClaimsSet.toString();
-		
+
 		assertEquals(before, after);
 	}
-	
-	
+
+
 	// https://openid.net/specs/openid-connect-4-identity-assurance-1_0.html#section-6.3.3
 	public void testVerified_multipleVerifiedClaimsElements_ignoreElementsAfterTheFirst()
 		throws Exception {
-		
+
 		String json = "{" +
 			"  \"id_token\": {" +
 			"    \"verified_claims\": [" +
@@ -1672,26 +1672,26 @@ public class ClaimsRequestTest extends TestCase {
 			"    ]" +
 			"  }" +
 			"}";
-		
-		
+
+
 		ClaimsRequest claimsRequest = ClaimsRequest.parse(json);
-		
+
 		// ID token
 		JSONObject idTokenClaimsVerification = claimsRequest.getIDTokenClaimsVerificationJSONObject();
 		assertEquals(1, idTokenClaimsVerification.size());
 		JSONObject trustFramework = JSONObjectUtils.getJSONObject(idTokenClaimsVerification, "trust_framework");
 		assertEquals("eidas_ial_substantial", trustFramework.get("value"));
 		assertEquals(1, trustFramework.size());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("email", "email_verified")), claimsRequest.getVerifiedIDTokenClaimNames(false));
-		
+
 		// UserInfo
 		JSONObject userInfoClaimsVerification = claimsRequest.getUserInfoClaimsVerificationJSONObject();
 		assertEquals(1, userInfoClaimsVerification.size());
 		trustFramework = JSONObjectUtils.getJSONObject(userInfoClaimsVerification, "trust_framework");
 		assertEquals("eidas_ial_high", trustFramework.get("value"));
 		assertEquals(1, trustFramework.size());
-		
+
 		assertEquals(new HashSet<>(Arrays.asList("given_name", "family_name")), claimsRequest.getVerifiedUserInfoClaimNames(false));
 	}
 }

@@ -25,21 +25,21 @@ public class NameTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new Name("Alice"), new Name("Alice"));
 		assertEquals(new Name("Alice").hashCode(), new Name("Alice").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new Name("Alice"), new Name("Bob"));
 		assertNotSame(new Name("Alice").hashCode(), new Name("Bob").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new Name(null);
 			fail();

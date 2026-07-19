@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class PersonalNumber extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -2649164370990279544L;
-	
-	
+
+
 	/**
 	 * Creates a new personal number.
 	 *
@@ -48,11 +48,11 @@ public final class PersonalNumber extends Identifier {
 	public PersonalNumber(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof PersonalNumber &&
 			this.toString().equals(object.toString());
 	}

@@ -38,20 +38,20 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
  * </ul>
  */
 public class FederationEntityConfigurationSuccessResponse extends FederationEntityConfigurationResponse {
-	
-	
+
+
 	/**
 	 * The content type.
 	 */
 	private static final ContentType CONTENT_TYPE = EntityStatement.CONTENT_TYPE;
-	
-	
+
+
 	/**
 	 * The entity statement.
 	 */
 	private final EntityStatement entityStatement;
-	
-	
+
+
 	/**
 	 * Creates a new federation entity configuration success response.
 	 *
@@ -59,14 +59,14 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 	 *                        {@code null}.
 	 */
 	public FederationEntityConfigurationSuccessResponse(final EntityStatement entityStatement) {
-		
+
 		if (entityStatement == null) {
 			throw new IllegalArgumentException("The federation entity statement must not be null");
 		}
 		this.entityStatement = entityStatement;
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity statement. No signature or expiration validation
 	 * is performed.
@@ -74,27 +74,27 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 	 * @return The entity statement.
 	 */
 	public EntityStatement getEntityStatement() {
-		
+
 		return entityStatement;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(CONTENT_TYPE);
 		httpResponse.setContent(entityStatement.getSignedStatement().serialize());
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation entity configuration success response from the
 	 * specified HTTP response.
@@ -109,23 +109,23 @@ public class FederationEntityConfigurationSuccessResponse extends FederationEnti
 	 */
 	public static FederationEntityConfigurationSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(CONTENT_TYPE);
-		
+
 		String content = httpResponse.getContent();
-		
+
 		if (StringUtils.isBlank(content)) {
 			throw new ParseException("Empty HTTP entity body");
 		}
-		
+
 		SignedJWT signedJWT;
 		try {
 			signedJWT = SignedJWT.parse(httpResponse.getContent());
 		} catch (java.text.ParseException e) {
 			throw new ParseException(e.getMessage(), e);
 		}
-		
+
 		return new FederationEntityConfigurationSuccessResponse(EntityStatement.parse(signedJWT));
 	}
 }

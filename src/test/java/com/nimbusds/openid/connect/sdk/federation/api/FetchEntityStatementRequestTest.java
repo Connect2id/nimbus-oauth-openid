@@ -35,8 +35,8 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 
 
 public class FetchEntityStatementRequestTest extends TestCase {
-	
-	
+
+
 	public void testConstructorMinimal() throws Exception {
 		URI endpoint = new URI("https://openid.sunet.se/federation_api_endpoint");
 		FetchEntityStatementRequest request = new FetchEntityStatementRequest(endpoint, (Issuer) null, null);
@@ -45,14 +45,14 @@ public class FetchEntityStatementRequestTest extends TestCase {
 		assertNull(request.getIssuerEntityID());;
 		assertNull(request.getSubject());
 		assertNull(request.getSubjectEntityID());;
-		
+
 		assertTrue(request.toParameters().isEmpty());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals(endpoint, httpRequest.getURI());
 		assertTrue(httpRequest.getQueryStringParameters().isEmpty());
-		
+
 		request = FetchEntityStatementRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
 		assertNull(request.getIssuer());
@@ -60,8 +60,8 @@ public class FetchEntityStatementRequestTest extends TestCase {
 		assertNull(request.getSubject());
 		assertNull(request.getSubjectEntityID());;
 	}
-	
-	
+
+
 	public void testConstructor() throws Exception {
 		URI endpoint = new URI("https://openid.sunet.se/federation_api_endpoint");
 		Issuer issuer = new Issuer("https://openid.sunet.se");
@@ -72,17 +72,17 @@ public class FetchEntityStatementRequestTest extends TestCase {
 		assertEquals(new EntityID(issuer.getValue()), request.getIssuerEntityID());
 		assertEquals(subject, request.getSubject());
 		assertEquals(subject.getValue(), request.getSubjectEntityID().getValue());
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(issuer.getValue()), params.get("iss"));
 		assertEquals(Collections.singletonList(subject.getValue()), params.get("sub"));
 		assertEquals(2, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertTrue(httpRequest.getURI().toString().startsWith(endpoint.toString()));
 		assertEquals(params, httpRequest.getQueryStringParameters());
-		
+
 		request = FetchEntityStatementRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(issuer, request.getIssuer());
@@ -90,10 +90,10 @@ public class FetchEntityStatementRequestTest extends TestCase {
 		assertEquals(subject, request.getSubject());
 		assertEquals(subject.getValue(), request.getSubjectEntityID().getValue());
 	}
-	
-	
+
+
 	public void testEntityIDConstructor() throws Exception {
-		
+
 		URI endpoint = new URI("https://openid.sunet.se/federation_api_endpoint");
 		EntityID issuer = new EntityID("https://openid.sunet.se");
 		EntityID subject = new EntityID("https://https://ntnu.andreas.labs.uninett.no/");
@@ -103,17 +103,17 @@ public class FetchEntityStatementRequestTest extends TestCase {
 		assertEquals(issuer, request.getIssuerEntityID());
 		assertEquals(subject.getValue(), request.getSubject().getValue());
 		assertEquals(subject, request.getSubjectEntityID());
-		
+
 		Map<String,List<String>> params = request.toParameters();
 		assertEquals(Collections.singletonList(issuer.getValue()), params.get("iss"));
 		assertEquals(Collections.singletonList(subject.getValue()), params.get("sub"));
 		assertEquals(2, params.size());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertTrue(httpRequest.getURI().toString().startsWith(endpoint.toString()));
 		assertEquals(params, httpRequest.getQueryStringParameters());
-		
+
 		request = FetchEntityStatementRequest.parse(httpRequest);
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(issuer.getValue(), request.getIssuer().getValue());
@@ -121,10 +121,10 @@ public class FetchEntityStatementRequestTest extends TestCase {
 		assertEquals(subject.getValue(), request.getSubject().getValue());
 		assertEquals(subject, request.getSubjectEntityID());
 	}
-	
-	
+
+
 	public void testParse_notGET() throws MalformedURLException {
-		
+
 		try {
 			FetchEntityStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/federation")));
 			fail();

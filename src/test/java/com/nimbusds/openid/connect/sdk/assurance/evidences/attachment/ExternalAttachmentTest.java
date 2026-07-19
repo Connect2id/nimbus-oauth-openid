@@ -35,10 +35,10 @@ public class ExternalAttachmentTest extends TestCase {
 
 	public void testMinimal()
 		throws URISyntaxException, ParseException {
-		
+
 		URI url = new URI("https://example.com/attachments/4Ag8IpOf95");
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			null,
@@ -46,32 +46,32 @@ public class ExternalAttachmentTest extends TestCase {
 			digest,
 			null
 		);
-		
+
 		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
 		assertEquals(url, attachment.getURL());
 		assertNull(attachment.getBearerAccessToken());
 		assertEquals(0L, attachment.getExpiresIn());
 		assertEquals(digest, attachment.getDigest());
 		assertNull(attachment.getDescriptionString());
-		
+
 		JSONObject jsonObject = attachment.toJSONObject();
 		assertEquals(url.toString(), jsonObject.get("url"));
 		JSONObject digestJSONObject = JSONObjectUtils.getJSONObject(jsonObject, "digest");
 		assertEquals(digest.getHashAlgorithm().getValue(), digestJSONObject.get("alg"));
 		assertEquals(digest.getValue().toString(), digestJSONObject.get("value"));
 		assertEquals(2, digestJSONObject.size());
-		
+
 		assertEquals(2, jsonObject.size());
-		
+
 		attachment = ExternalAttachment.parse(jsonObject);
-		
+
 		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
 		assertEquals(url, attachment.getURL());
 		assertNull(attachment.getBearerAccessToken());
 		assertEquals(0L, attachment.getExpiresIn());
 		assertEquals(digest, attachment.getDigest());
 		assertNull(attachment.getDescriptionString());
-		
+
 		assertEquals(attachment, ExternalAttachment.parse(jsonObject));
 		assertEquals(attachment.hashCode(), ExternalAttachment.parse(jsonObject).hashCode());
 	}
@@ -79,11 +79,11 @@ public class ExternalAttachmentTest extends TestCase {
 
 	public void testWithAccessTokenNoExpiration()
 		throws URISyntaxException, ParseException {
-		
+
 		URI url = new URI("https://example.com/attachments/4Ag8IpOf95");
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
 		BearerAccessToken token = new BearerAccessToken("ksj3n283dke");
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			token,
@@ -91,14 +91,14 @@ public class ExternalAttachmentTest extends TestCase {
 			digest,
 			null
 		);
-		
+
 		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
 		assertEquals(url, attachment.getURL());
 		assertEquals(token, attachment.getBearerAccessToken());
 		assertEquals(0L, attachment.getExpiresIn());
 		assertEquals(digest, attachment.getDigest());
 		assertNull(attachment.getDescriptionString());
-		
+
 		JSONObject jsonObject = attachment.toJSONObject();
 		assertEquals(url.toString(), jsonObject.get("url"));
 		assertEquals(token.getValue(), jsonObject.get("access_token"));
@@ -106,18 +106,18 @@ public class ExternalAttachmentTest extends TestCase {
 		assertEquals(digest.getHashAlgorithm().getValue(), digestJSONObject.get("alg"));
 		assertEquals(digest.getValue().toString(), digestJSONObject.get("value"));
 		assertEquals(2, digestJSONObject.size());
-		
+
 		assertEquals(3, jsonObject.size());
-		
+
 		attachment = ExternalAttachment.parse(jsonObject);
-		
+
 		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
 		assertEquals(url, attachment.getURL());
 		assertEquals(token, attachment.getBearerAccessToken());
 		assertEquals(0L, attachment.getExpiresIn());
 		assertEquals(digest, attachment.getDigest());
 		assertNull(attachment.getDescriptionString());
-		
+
 		assertEquals(attachment, ExternalAttachment.parse(jsonObject));
 		assertEquals(attachment.hashCode(), ExternalAttachment.parse(jsonObject).hashCode());
 	}
@@ -125,12 +125,12 @@ public class ExternalAttachmentTest extends TestCase {
 
 	public void testFullySet()
 		throws URISyntaxException, ParseException {
-		
+
 		URI url = new URI("https://example.com/attachments/4Ag8IpOf95");
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
 		BearerAccessToken token = new BearerAccessToken("ksj3n283dke");
 		String description = "Front of ID document";
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			token,
@@ -138,14 +138,14 @@ public class ExternalAttachmentTest extends TestCase {
 			digest,
 			description
 		);
-		
+
 		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
 		assertEquals(url, attachment.getURL());
 		assertEquals(token, attachment.getBearerAccessToken());
 		assertEquals(60L, attachment.getExpiresIn());
 		assertEquals(digest, attachment.getDigest());
 		assertEquals(description, attachment.getDescriptionString());
-		
+
 		JSONObject jsonObject = attachment.toJSONObject();
 		assertEquals(url.toString(), jsonObject.get("url"));
 		assertEquals(token.getValue(), jsonObject.get("access_token"));
@@ -156,9 +156,9 @@ public class ExternalAttachmentTest extends TestCase {
 		assertEquals(2, digestJSONObject.size());
 		assertEquals(description, jsonObject.get("desc"));
 		assertEquals(5, jsonObject.size());
-		
+
 		attachment = ExternalAttachment.parse(jsonObject);
-		
+
 		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
 		assertEquals(url, attachment.getURL());
 		assertEquals(token, attachment.getBearerAccessToken());
@@ -166,28 +166,28 @@ public class ExternalAttachmentTest extends TestCase {
 		assertEquals(60L, attachment.getExpiresIn());
 		assertEquals(digest, attachment.getDigest());
 		assertEquals(description, attachment.getDescriptionString());
-		
+
 		assertEquals(attachment, ExternalAttachment.parse(jsonObject));
 		assertEquals(attachment.hashCode(), ExternalAttachment.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testInequality() throws URISyntaxException {
-		
-		
+
+
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
-		
+
 		ExternalAttachment a = new ExternalAttachment(new URI("https://example.com/attachment/1"), null, 60L, digest, null);
 		ExternalAttachment b = new ExternalAttachment(new URI("https://example.org/attachment/2"), null, 60L, digest, null);
-		
+
 		assertNotSame(a, b);
 		assertNotSame(a.hashCode(), b.hashCode());
 	}
-	
-	
+
+
 	public void testParse_rejectsZeroExpiresIn() {
-	
-		String json = 
+
+		String json =
 			"{" +
 			"  \"desc\": \"Front of id document\"," +
 			"  \"digest\": {" +
@@ -198,7 +198,7 @@ public class ExternalAttachmentTest extends TestCase {
 			"  \"access_token\": \"ksj3n283dke\"," +
 			"  \"expires_in\": 0" + // zero illegal
 			"}";
-		
+
 		try {
 			ExternalAttachment.parse(JSONObjectUtils.parse(json));
 			fail();
@@ -229,10 +229,10 @@ public class ExternalAttachmentTest extends TestCase {
 			assertEquals("The expires_in parameter must be a positive integer", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_empty() {
-		
+
 		try {
 			ExternalAttachment.parse(new JSONObject());
 			fail();

@@ -34,8 +34,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class UserInfoResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a UserInfo success response.
 	 *
@@ -44,8 +44,8 @@ public abstract class UserInfoResponse implements Response {
 	public UserInfoSuccessResponse toSuccessResponse() {
 		return (UserInfoSuccessResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a UserInfo error response.
 	 *
@@ -63,12 +63,12 @@ public abstract class UserInfoResponse implements Response {
 	 *
 	 * @return The UserInfo success or error response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a 
+	 * @throws ParseException If the HTTP response couldn't be parsed to a
 	 *                        UserInfo response.
 	 */
 	public static UserInfoResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() == HTTPResponse.SC_OK)
 			return UserInfoSuccessResponse.parse(httpResponse);
 		else

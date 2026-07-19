@@ -27,28 +27,28 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyOperatio
 
 
 public class UtilsTest extends TestCase {
-	
-	
+
+
 	public void testGetPolicyOperationByType_null() {
-		
+
 		assertNull(Utils.getPolicyOperationByType(null, SubsetOfOperation.class));
 	}
-	
-	
+
+
 	public void testGetPolicyOperationByType_one() {
-		
+
 		SubsetOfOperation op = new SubsetOfOperation();
 		op.configure(Arrays.asList("openid", "email"));
-		
+
 		assertEquals(op, Utils.getPolicyOperationByType(Collections.singletonList((PolicyOperation) op), SubsetOfOperation.class));
 	}
-	
-	
+
+
 	public void testGetPolicyOperationByType_noneFound() {
-		
+
 		SubsetOfOperation op = new SubsetOfOperation();
 		op.configure(Arrays.asList("openid", "email"));
-		
+
 		assertNull(Utils.getPolicyOperationByType(Collections.singletonList((PolicyOperation) op), DefaultOperation.class));
 	}
 }

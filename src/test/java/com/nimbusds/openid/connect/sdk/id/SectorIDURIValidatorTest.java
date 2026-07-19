@@ -41,7 +41,7 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 
 
 public class SectorIDURIValidatorTest extends TestCase {
-	
+
 
 	public void testSuccess()
 		throws Exception {
@@ -222,77 +222,77 @@ public class SectorIDURIValidatorTest extends TestCase {
 			assertEquals("Sector ID validation failed: URI https://myapp.com/callback not present at sector ID URI https://example.com/apps.json", e.getMessage());
 		}
 	}
-	
-	
-	
+
+
+
 	public void testCollectURIs_none() {
-	
+
 		assertTrue(SectorIDURIValidator.collectURIsForValidation(new OIDCClientMetadata()).isEmpty());
 	}
-	
-	
+
+
 	public void testCollectURIs_redirectURI() {
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setRedirectionURI(URI.create("https://rp.example.com"));
 		clientMetadata.applyDefaults();
-		
+
 		assertEquals(Collections.singleton(URI.create("https://rp.example.com")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
 	}
-	
-	
+
+
 	public void testCollectURIs_multipleRedirectURIs() {
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://rp.example.com/cb-1"), URI.create("https://rp.example.com/cb-2")));
 		clientMetadata.setRedirectionURIs(redirectURIs);
 		clientMetadata.applyDefaults();
-		
+
 		assertEquals(redirectURIs, SectorIDURIValidator.collectURIsForValidation(clientMetadata));
 	}
-	
-	
+
+
 	public void testCollectURIs_CIBA_poll() {
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.POLL);
-		
+
 		assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
-		
+
 		clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
-		
+
 		assertEquals(Collections.singleton(URI.create("https://rp.example.com/jwks.json")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
 	}
-	
-	
+
+
 	public void testCollectURIs_CIBA_ping() {
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PING);
-		
+
 		assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
-		
+
 		clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
-		
+
 		assertEquals(Collections.singleton(URI.create("https://rp.example.com/jwks.json")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
 	}
-	
-	
+
+
 	public void testCollectURIs_CIBA_push() {
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PUSH);
-		
+
 		assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
-		
+
 		clientMetadata.setBackChannelClientNotificationEndpoint(URI.create("https://rp.example.com/ciba"));
-		
+
 		assertEquals(Collections.singleton(URI.create("https://rp.example.com/ciba")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
 	}
-	
-	
+
+
 	public void testCollectURIs_codeGrant_and_CIBA() {
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setGrantTypes(new HashSet<>(Arrays.asList(GrantType.AUTHORIZATION_CODE, GrantType.CIBA)));
 		clientMetadata.setRedirectionURI(URI.create("https://rp.example.com/cb"));
@@ -301,7 +301,7 @@ public class SectorIDURIValidatorTest extends TestCase {
 		clientMetadata.setTokenEndpointAuthJWSAlg(JWSAlgorithm.RS256);
 		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.POLL);
 		clientMetadata.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.RS256);
-		
+
 		Set<URI> urisToValidate = SectorIDURIValidator.collectURIsForValidation(clientMetadata);
 		assertTrue(urisToValidate.contains(URI.create("https://rp.example.com/cb")));
 		assertTrue(urisToValidate.contains(URI.create("https://rp.example.com/jwks.json")));

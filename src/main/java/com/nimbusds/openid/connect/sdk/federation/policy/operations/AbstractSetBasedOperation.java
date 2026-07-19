@@ -33,33 +33,33 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.StringListConf
  * Abstract set based policy operation.
  */
 abstract class AbstractSetBasedOperation implements PolicyOperation, StringListConfiguration {
-	
-	
+
+
 	/**
 	 * The set configuration.
 	 */
 	protected Set<String> setConfig;
-	
-	
+
+
 	/**
 	 * The configuration type.
 	 */
 	protected ConfigurationType configType;
-	
-	
+
+
 	@Override
 	public void configure(final List<String> parameter) {
 		configType = ConfigurationType.STRING_LIST;
 		this.setConfig = new LinkedHashSet<>(parameter);
 	}
-	
-	
+
+
 	@Override
 	public void parseConfiguration(final Object jsonEntity) throws ParseException {
 		configure(JSONUtils.toStringList(jsonEntity));
 	}
-	
-	
+
+
 	@Override
 	public List<String> getStringListConfiguration() {
 		return new LinkedList<>(setConfig);

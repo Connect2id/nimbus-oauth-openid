@@ -6,20 +6,20 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class BackChannelTokenDeliveryModeTest extends TestCase {
-	
-	
+
+
 	public void testParse() throws ParseException {
-		
+
 		BackChannelTokenDeliveryMode mode = BackChannelTokenDeliveryMode.parse("poll");
 		assertEquals(BackChannelTokenDeliveryMode.POLL, mode);
-		
+
 		mode = BackChannelTokenDeliveryMode.parse("ping");
 		assertEquals(BackChannelTokenDeliveryMode.PING, mode);
-		
+
 		mode = BackChannelTokenDeliveryMode.parse("push");
 		assertEquals(BackChannelTokenDeliveryMode.PUSH, mode);
 	}
-	
+
 	
 	public void testParseIllegal() {
 

@@ -41,14 +41,14 @@ import java.util.Set;
  */
 @ThreadSafe
 public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
-	
-	
+
+
 	/**
 	 * The token endpoint URI.
 	 */
 	private final URI endpointURI;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof JWT verifier for the OAuth 2.0 token
 	 * endpoint.
@@ -79,7 +79,7 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 					final long maxClockSkewSeconds,
 					final long maxAgeSeconds,
 					final SingleUseChecker<DPoPProofUse> singleUseChecker) {
-		
+
 		super(acceptedJWSAlgs, maxClockSkewSeconds, maxAgeSeconds, singleUseChecker);
 		this.endpointURI = Objects.requireNonNull(endpointURI);
 	}
@@ -114,8 +114,8 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 		super(acceptedJWSAlgs, maxClockSkewSeconds, singleUseChecker);
 		this.endpointURI = Objects.requireNonNull(endpointURI);
 	}
-	
-	
+
+
 	/**
 	 * Verifies the specified DPoP proof and returns the DPoP JWK SHA-256
 	 * thumbprint confirmation.
@@ -135,11 +135,11 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	@Deprecated
 	public JWKThumbprintConfirmation verify(final DPoPIssuer issuer, final SignedJWT proof)
 		throws InvalidDPoPProofException, JOSEException {
-		
+
 		return verify(issuer, proof, (Set<Nonce>) null);
 	}
-	
-	
+
+
 	/**
 	 * Verifies the specified DPoP proof and returns the DPoP JWK SHA-256
 	 * thumbprint confirmation.
@@ -160,7 +160,7 @@ public class DPoPTokenRequestVerifier extends DPoPCommonVerifier {
 	 */
 	public JWKThumbprintConfirmation verify(final DPoPIssuer issuer, final SignedJWT proof, final Nonce nonce)
 		throws InvalidDPoPProofException, JOSEException {
-		
+
 		return verify(issuer, proof, nonce != null ? Collections.singleton(nonce) : null);
 	}
 

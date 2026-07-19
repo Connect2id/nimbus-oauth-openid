@@ -24,14 +24,14 @@ import junit.framework.TestCase;
 
 
 public class VerificationProcessTest extends TestCase {
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = UUID.randomUUID().toString();
 		VerificationProcess p = new VerificationProcess(value);
 		assertEquals(value, p.getValue());
-		
+
 		assertEquals(p, new VerificationProcess(value));
 	}
 }

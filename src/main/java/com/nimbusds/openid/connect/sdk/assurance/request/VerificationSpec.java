@@ -52,8 +52,8 @@ import net.minidev.json.JSONObject;
  * </ul>
  */
 public interface VerificationSpec {
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of the verification element.
 	 *

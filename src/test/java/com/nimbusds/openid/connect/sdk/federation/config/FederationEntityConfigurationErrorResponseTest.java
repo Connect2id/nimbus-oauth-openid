@@ -29,42 +29,42 @@ import com.nimbusds.openid.connect.sdk.federation.config.FederationEntityConfigu
 
 
 public class FederationEntityConfigurationErrorResponseTest extends TestCase {
-	
-	
+
+
 	public void testWithErrorCode()
 		throws Exception {
-		
+
 		ErrorObject errorObject = OAuth2Error.SERVER_ERROR;
-		
+
 		FederationEntityConfigurationErrorResponse response = new FederationEntityConfigurationErrorResponse(errorObject);
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(500, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
 		assertEquals(errorObject.toJSONObject(), httpResponse.getContentAsJSONObject());
-		
+
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toErrorResponse();
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
 	}
-	
-	
+
+
 	public void testNoErrorCode()
 		throws Exception {
-		
+
 		ErrorObject errorObject = new ErrorObject(null);
-		
+
 		FederationEntityConfigurationErrorResponse response = new FederationEntityConfigurationErrorResponse(new ErrorObject(null));
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertNull(httpResponse.getEntityContentType());
 		assertNull(httpResponse.getContent());
-		
+
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toErrorResponse();
 		assertFalse(response.indicatesSuccess());
 		assertEquals(errorObject, response.getErrorObject());

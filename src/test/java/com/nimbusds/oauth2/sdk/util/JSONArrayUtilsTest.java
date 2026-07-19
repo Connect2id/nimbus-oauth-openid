@@ -122,23 +122,23 @@ public class JSONArrayUtilsTest extends TestCase {
 
 		assertTrue(JSONArrayUtils.toURIList(new JSONArray()).isEmpty());
 	}
-	
-	
+
+
 	public void testToJSONObjectList_asMap()
 		throws ParseException {
-		
+
 		Map<String, Object> o1 = new HashMap<>();
 		o1.put("k1", "v1");
-		
+
 		Map<String, Object> o2 = new HashMap<>();
 		o2.put("k2", "v2");
-		
+
 		JSONArray jsonArray = new JSONArray();
 		jsonArray.add(o1);
 		jsonArray.add(o2);
-		
+
 		List<JSONObject> objectList = JSONArrayUtils.toJSONObjectList(jsonArray);
-		
+
 		assertEquals("v1", objectList.get(0).get("k1"));
 		assertEquals("v2", objectList.get(1).get("k2"));
 	}

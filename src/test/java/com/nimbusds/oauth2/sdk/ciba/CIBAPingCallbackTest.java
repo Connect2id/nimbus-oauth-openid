@@ -31,7 +31,7 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
 public class CIBAPingCallbackTest extends TestCase {
-	
+
 	
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
 	

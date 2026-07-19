@@ -111,18 +111,18 @@ public class AuthorizationCodeGrantTest extends TestCase {
 		assertNull(grant.getRedirectionURI());
 		assertEquals(GrantType.AUTHORIZATION_CODE, grant.getType());
 	}
-	
-	
+
+
 	public void testParse()
 		throws Exception {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
 		params.put("code", Collections.singletonList("abc"));
 		params.put("redirect_uri", Collections.singletonList("https://client.com/in"));
-		
+
 		AuthorizationCodeGrant grant = AuthorizationCodeGrant.parse(params);
-		
+
 		assertEquals(GrantType.AUTHORIZATION_CODE, grant.getType());
 		assertEquals("abc", grant.getAuthorizationCode().getValue());
 		assertEquals("https://client.com/in", grant.getRedirectionURI().toString());

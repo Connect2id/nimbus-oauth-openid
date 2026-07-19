@@ -35,10 +35,10 @@ import java.util.*;
  * JSON object helper methods for parsing and typed retrieval of member values.
  */
 public final class JSONObjectUtils {
-	
-	
+
+
 	/**
-	 * Returns {@code true} if the JSON object is defined and contains the 
+	 * Returns {@code true} if the JSON object is defined and contains the
 	 * specified key.
 	 *
 	 * @param jsonObject The JSON object to check. May be {@code null}.
@@ -51,8 +51,8 @@ public final class JSONObjectUtils {
 
 		return jsonObject != null && jsonObject.containsKey(key);
 	}
-	
-	
+
+
 	/**
 	 * Parses a JSON object.
 	 *
@@ -68,21 +68,21 @@ public final class JSONObjectUtils {
 	 *
 	 * @return The JSON object.
 	 *
-	 * @throws ParseException If the string cannot be parsed to a JSON 
+	 * @throws ParseException If the string cannot be parsed to a JSON
 	 *                        object.
 	 */
 	public static JSONObject parse(final String s)
 		throws ParseException {
-		
+
 		Object o = JSONUtils.parseJSON(s);
-		
+
 		if (o instanceof JSONObject)
 			return (JSONObject)o;
 		else
 			throw new ParseException("The JSON entity is not an object");
 	}
-	
-	
+
+
 	/**
 	 * Parses a JSON object while keeping the order of JSON object members.
 	 *
@@ -103,9 +103,9 @@ public final class JSONObjectUtils {
 	 */
 	public static LinkedHashMap<String,Object> parseKeepingOrder(final String s)
 		throws ParseException {
-		
+
 		Object o = JSONUtils.parseJSONKeepingOrder(s);
-		
+
 		if (o instanceof LinkedHashMap)
 			return (LinkedHashMap<String,Object>)o;
 		else
@@ -129,8 +129,8 @@ public final class JSONObjectUtils {
 
 		return parse(s);
 	}
-	
-	
+
+
 	/**
 	 * Gets a generic member of a JSON object.
 	 *
@@ -146,16 +146,16 @@ public final class JSONObjectUtils {
 	 */
 	public static <T> T getGeneric(final JSONObject o, final String key, final Class<T> clazz)
 		throws ParseException {
-	
+
 		if (! o.containsKey(key))
 			throw new ParseException("Missing JSON object member with key " + key);
-		
+
 		Object value = o.get(key);
-		
+
 		if (value == null) {
 			throw new ParseException("JSON object member with key " + key + " has null value");
 		}
-		
+
 		try {
 			return JSONUtils.to(value, clazz);
 		} catch (ParseException e) {
@@ -177,7 +177,7 @@ public final class JSONObjectUtils {
 	 */
 	public static boolean getBoolean(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		return getGeneric(o, key, Boolean.class);
 	}
 
@@ -196,15 +196,15 @@ public final class JSONObjectUtils {
 	 */
 	public static boolean getBoolean(final JSONObject o, final String key, final boolean def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getBoolean(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Gets an number member of a JSON object as {@code int}.
 	 *
@@ -218,11 +218,11 @@ public final class JSONObjectUtils {
 	 */
 	public static int getInt(final JSONObject o, final String key)
 		throws ParseException {
-		
-		return getGeneric(o, key, Number.class).intValue();	
+
+		return getGeneric(o, key, Number.class).intValue();
 	}
-	
-	
+
+
 	/**
 	 * Gets an number member of a JSON object as {@code int}.
 	 *
@@ -237,15 +237,15 @@ public final class JSONObjectUtils {
 	 */
 	public static int getInt(final JSONObject o, final String key, final int def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getInt(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Gets a number member of a JSON object as {@code long}.
 	 *
@@ -259,11 +259,11 @@ public final class JSONObjectUtils {
 	 */
 	public static long getLong(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		return getGeneric(o, key, Number.class).longValue();
 	}
-	
-	
+
+
 	/**
 	 * Gets a number member of a JSON object as {@code long}.
 	 *
@@ -278,11 +278,11 @@ public final class JSONObjectUtils {
 	 */
 	public static long getLong(final JSONObject o, final String key, final long def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getLong(o, key);
 		}
-		
+
 		return def;
 	}
 
@@ -334,8 +334,8 @@ public final class JSONObjectUtils {
 		}
 		return v;
 	}
-	
-	
+
+
 	/**
 	 * Gets a number member of a JSON object {@code float}.
 	 *
@@ -349,11 +349,11 @@ public final class JSONObjectUtils {
 	 */
 	public static float getFloat(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		return getGeneric(o, key, Number.class).floatValue();
 	}
-	
-	
+
+
 	/**
 	 * Gets a number member of a JSON object {@code float}.
 	 *
@@ -368,15 +368,15 @@ public final class JSONObjectUtils {
 	 */
 	public static float getFloat(final JSONObject o, final String key, final float def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getFloat(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Gets a number member of a JSON object as {@code double}.
 	 *
@@ -390,11 +390,11 @@ public final class JSONObjectUtils {
 	 */
 	public static double getDouble(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		return getGeneric(o, key, Number.class).doubleValue();
 	}
-	
-	
+
+
 	/**
 	 * Gets a number member of a JSON object as {@code double}.
 	 *
@@ -409,11 +409,11 @@ public final class JSONObjectUtils {
 	 */
 	public static double getDouble(final JSONObject o, final String key, final double def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getDouble(o, key);
 		}
-		
+
 		return def;
 	}
 
@@ -454,11 +454,11 @@ public final class JSONObjectUtils {
 		if (o.get(key) != null) {
 			return getNumber(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Gets a string member of a JSON object.
 	 *
@@ -472,11 +472,11 @@ public final class JSONObjectUtils {
 	 */
 	public static String getString(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		return getGeneric(o, key, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Gets a string member of a JSON object.
 	 *
@@ -491,11 +491,11 @@ public final class JSONObjectUtils {
 	 */
 	public static String getString(final JSONObject o, final String key, final String def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getString(o, key);
 		}
-		
+
 		return def;
 	}
 
@@ -535,7 +535,7 @@ public final class JSONObjectUtils {
 	 * @throws ParseException If the value is missing, {@code null} or not
 	 *                        of the expected type.
 	 */
-	public static <T extends Enum<T>> T getEnum(final JSONObject o, 
+	public static <T extends Enum<T>> T getEnum(final JSONObject o,
 		                                    final String key,
 		                                    final Class<T> enumClass)
 		throws ParseException {
@@ -543,7 +543,7 @@ public final class JSONObjectUtils {
 		String value = getString(o, key);
 
 		for (T en: enumClass.getEnumConstants()) {
-			       
+
 			if (en.toString().equalsIgnoreCase(value))
 				return en;
 		}
@@ -576,7 +576,7 @@ public final class JSONObjectUtils {
 		if (o.get(key) != null) {
 			return getEnum(o, key, enumClass);
 		}
-		
+
 		return def;
 	}
 
@@ -623,11 +623,11 @@ public final class JSONObjectUtils {
 		if (o.get(key) != null) {
 			return getURI(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Gets a string member of a JSON object as {@code java.net.URL}.
 	 *
@@ -641,17 +641,17 @@ public final class JSONObjectUtils {
 	 */
 	public static URL getURL(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		try {
 			return new URL(getGeneric(o, key, String.class));
-			
+
 		} catch (MalformedURLException e) {
-		
+
 			throw new ParseException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets a string member of a JSON object as {@code java.net.URL}.
 	 *
@@ -666,15 +666,15 @@ public final class JSONObjectUtils {
 	 */
 	public static URL getURL(final JSONObject o, final String key, final URL def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getURL(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Gets a JSON array member of a JSON object.
 	 *
@@ -688,14 +688,14 @@ public final class JSONObjectUtils {
 	 */
 	public static JSONArray getJSONArray(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		List<?> list = getGeneric(o, key, List.class);
 		JSONArray jsonArray = new JSONArray();
 		jsonArray.addAll(list);
 		return jsonArray;
 	}
-	
-	
+
+
 	/**
 	 * Gets a JSON array member of a JSON object.
 	 *
@@ -710,11 +710,11 @@ public final class JSONObjectUtils {
 	 */
 	public static JSONArray getJSONArray(final JSONObject o, final String key, final JSONArray def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getJSONArray(o, key);
 		}
-		
+
 		return def;
 	}
 
@@ -733,7 +733,7 @@ public final class JSONObjectUtils {
 	@SuppressWarnings("unchecked")
 	public static List<Object> getList(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		return getGeneric(o, key, List.class);
 	}
 
@@ -752,11 +752,11 @@ public final class JSONObjectUtils {
 	 */
 	public static List<Object> getList(final JSONObject o, final String key, final List<Object> def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getList(o, key);
 		}
-		
+
 		return def;
 	}
 
@@ -805,7 +805,7 @@ public final class JSONObjectUtils {
 		if (o.get(key) != null) {
 			return getStringArray(o, key);
 		}
-		
+
 		return def;
 	}
 
@@ -846,7 +846,7 @@ public final class JSONObjectUtils {
 		if (o.get(key) != null) {
 			return getStringList(o, key);
 		}
-		
+
 		return def;
 	}
 
@@ -903,11 +903,11 @@ public final class JSONObjectUtils {
 		if (o.get(key) != null) {
 			return getStringSet(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Gets a JSON object member of a JSON object.
 	 *
@@ -921,13 +921,13 @@ public final class JSONObjectUtils {
 	 */
 	public static JSONObject getJSONObject(final JSONObject o, final String key)
 		throws ParseException {
-		
+
 		@SuppressWarnings("unchecked")
 		Map<String, ?> mapObject = getGeneric(o, key, Map.class);
 		return new JSONObject(mapObject);
 	}
-	
-	
+
+
 	/**
 	 * Gets a JSON object member of a JSON object.
 	 *
@@ -942,15 +942,15 @@ public final class JSONObjectUtils {
 	 */
 	public static JSONObject getJSONObject(final JSONObject o, final String key, final JSONObject def)
 		throws ParseException {
-		
+
 		if (o.get(key) != null) {
 			return getJSONObject(o, key);
 		}
-		
+
 		return def;
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON object representation of the specified JWT claims
 	 * set.
@@ -961,18 +961,18 @@ public final class JSONObjectUtils {
 	 * @return The JSON object, {@code null} if not specified.
 	 */
 	public static JSONObject toJSONObject(final JWTClaimsSet jwtClaimsSet) {
-		
+
 		if (jwtClaimsSet == null) {
 			return null;
 		}
-		
+
 		if (jwtClaimsSet.getClaims().isEmpty()) {
 			return new JSONObject();
 		}
-		
+
 		// Serialise and parse is the safest method
 		final String json = jwtClaimsSet.toString();
-		
+
 		try {
 			return parse(json);
 		} catch (ParseException e) {
@@ -980,8 +980,8 @@ public final class JSONObjectUtils {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON object representation of the specified JWK set.
 	 *
@@ -990,14 +990,14 @@ public final class JSONObjectUtils {
 	 * @return The JSON object, {@code null} if not specified.
 	 */
 	public static JSONObject toJSONObject(final JWKSet jwkSet) {
-		
+
 		if (jwkSet == null) {
 			return null;
 		}
-		
+
 		// Serialise and parse is the safest method
 		final String json = jwkSet.toString(false);
-		
+
 		try {
 			return parse(json);
 		} catch (ParseException e) {
@@ -1005,7 +1005,7 @@ public final class JSONObjectUtils {
 			return null;
 		}
 	}
-	
+
 
 	/**
 	 * Prevents public instantiation.

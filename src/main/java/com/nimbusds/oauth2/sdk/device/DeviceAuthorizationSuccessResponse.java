@@ -60,8 +60,8 @@ import java.util.*;
  */
 @Immutable
 public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationResponse implements SuccessResponse {
-	
-	
+
+
 	/**
 	 * The registered parameter names.
 	 */
@@ -219,7 +219,7 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 
 	/**
 	 * Returns the device verification code.
-	 * 
+	 *
 	 * @return The device verification code.
 	 */
 	public DeviceCode getDeviceCode() {
@@ -230,7 +230,7 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 
 	/**
 	 * Returns the end-user verification code.
-	 * 
+	 *
 	 * @return The end-user verification code.
 	 */
 	public UserCode getUserCode() {
@@ -241,7 +241,7 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 
 	/**
 	 * Returns the end-user verification URI on the authorization server.
-	 * 
+	 *
 	 * @return The end-user verification URI on the authorization server.
 	 */
 	public URI getVerificationURI() {
@@ -262,7 +262,7 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 
 	/**
 	 * Returns the end-user verification URI that includes the user_code.
-	 * 
+	 *
 	 * @return The end-user verification URI that includes the user_code,
 	 *         or {@code null} if not specified.
 	 */
@@ -284,7 +284,7 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 
 	/**
 	 * Returns the lifetime in seconds of the "device_code" and "user_code".
-	 * 
+	 *
 	 * @return The lifetime in seconds of the "device_code" and "user_code".
 	 */
 	public long getLifetime() {
@@ -296,7 +296,7 @@ public class DeviceAuthorizationSuccessResponse extends DeviceAuthorizationRespo
 	/**
 	 * Returns the minimum amount of time in seconds that the client SHOULD
 	 * wait between polling requests to the token endpoint.
-	 * 
+	 *
 	 * @return The minimum amount of time in seconds that the client SHOULD
 	 *         wait between polling requests to the token endpoint.
 	 */

@@ -42,54 +42,54 @@ public class TrustMarkEntryTest extends TestCase {
 
 
 	public void testConstructor() throws JOSEException, ParseException {
-		
+
 		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
 			new Identifier("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
-		
+
 		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
 		tm.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
-		
+
 		TrustMarkEntry entry = new TrustMarkEntry(trustMarkClaimsSet.getID(), tm);
-		
+
 		assertEquals(trustMarkClaimsSet.getID(), entry.getID());
 		assertEquals(trustMarkClaimsSet.getID(), entry.getKey());
-		
+
 		assertEquals(tm, entry.getTrustMark());
 		assertEquals(tm, entry.getValue());
-		
+
 		try {
 			entry.setValue(tm);
 			fail();
 		} catch (UnsupportedOperationException e) {
 			assertNull(e.getMessage());
 		}
-		
+
 		JSONObject jsonObject = entry.toJSONObject();
 		assertEquals(trustMarkClaimsSet.getID().getValue(), jsonObject.get("id"));
 		assertEquals(tm.serialize(), jsonObject.get("trust_mark"));
 		assertEquals(2, jsonObject.size());
-		
+
 		entry = TrustMarkEntry.parse(jsonObject);
-		
+
 		assertEquals(trustMarkClaimsSet.getID(), entry.getID());
 		assertEquals(tm.serialize(), entry.getTrustMark().serialize());
 	}
-	
-	
+
+
 	public void testConstructor_nullID() throws JOSEException, ParseException {
-		
+
 		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
 			new Identifier("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
-		
+
 		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
 		tm.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
-		
+
 		try {
 			new TrustMarkEntry(null, tm);
 			fail();
@@ -97,8 +97,8 @@ public class TrustMarkEntryTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testConstructor_nullTrustMark() {
 		try {
 			new TrustMarkEntry(new Identifier("tm-1"), null);
@@ -107,18 +107,18 @@ public class TrustMarkEntryTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testConstructor_trustMarkNotSigned() throws ParseException {
-		
+
 		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
 			new Identifier("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
-		
+
 		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
-		
+
 		try {
 			new TrustMarkEntry(new Identifier("tm-1"), tm);
 			fail();
@@ -126,29 +126,29 @@ public class TrustMarkEntryTest extends TestCase {
 			assertEquals("The trust mark must be in a signed state", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testConstructor_trustMarkVerified() throws ParseException, JOSEException {
-		
+
 		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
 			new Subject("https://op.example.com"),
 			new Identifier("tm-1"),
 			DateUtils.fromSecondsSinceEpoch(1000));
-		
+
 		SignedJWT tm = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), trustMarkClaimsSet.toJWTClaimsSet());
 		RSAKey key = new RSAKeyGenerator(2048).generate();
 		tm.sign(new RSASSASigner(key.toRSAPrivateKey()));
 		assertTrue(tm.verify(new RSASSAVerifier(key.toRSAPublicKey())));
-		
+
 		TrustMarkEntry entry = new TrustMarkEntry(new Identifier("tm-1"), tm);
 		assertEquals(new Identifier("tm-1"), entry.getID());
 		assertEquals(tm, entry.getTrustMark());
 	}
-	
-	
+
+
 	public void testParse_rejectEmpty() {
-		
+
 		try {
 			TrustMarkEntry.parse(new JSONObject());
 			fail();
@@ -156,13 +156,13 @@ public class TrustMarkEntryTest extends TestCase {
 			assertEquals("Missing JSON object member with key id", e.getMessage());
 		}
 	}
-	
+
 	public void testParse_illegalJWT() {
-		
+
 		JSONObject o = new JSONObject();
 		o.put("id", UUID.randomUUID().toString());
 		o.put("trust_mark", "abc.def.ghi");
-		
+
 		try {
 			TrustMarkEntry.parse(o);
 			fail();

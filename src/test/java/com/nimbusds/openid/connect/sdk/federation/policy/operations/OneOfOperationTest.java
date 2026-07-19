@@ -30,30 +30,30 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolatio
 
 
 public class OneOfOperationTest extends TestCase {
-	
-	
+
+
 	public void testOneOf() throws PolicyViolationException {
-		
+
 		List<String> param = Arrays.asList("ES256", "ES384", "ES512");
-		
+
 		OneOfOperation operation = new OneOfOperation();
 		assertEquals(new OperationName("one_of"), operation.getOperationName());
 		operation.configure(param);
 		assertEquals(param, operation.getStringListConfiguration());
-		
+
 		assertEquals("ES384", operation.apply("ES384"));
 	}
-	
-	
+
+
 	public void testOneOfNegative() {
-		
+
 		List<String> param = Arrays.asList("ES256", "ES384", "ES512");
-		
+
 		OneOfOperation operation = new OneOfOperation();
 		assertEquals(new OperationName("one_of"), operation.getOperationName());
 		operation.configure(param);
 		assertEquals(param, operation.getStringListConfiguration());
-		
+
 		try {
 			operation.apply("PS256");
 			fail();
@@ -61,10 +61,10 @@ public class OneOfOperationTest extends TestCase {
 			assertEquals("Value PS256 not in policy list: [ES256, ES384, ES512]", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNotInit() throws PolicyViolationException {
-		
+
 		try {
 			new OneOfOperation().apply(null);
 			fail();
@@ -72,45 +72,45 @@ public class OneOfOperationTest extends TestCase {
 			assertEquals("The policy is not initialized", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseConfiguration()
 		throws ParseException {
-		
+
 		OneOfOperation operation = new OneOfOperation();
 		List<String> param = Arrays.asList("ES256", "ES384", "ES512");
 		operation.parseConfiguration((Object)param);
 		assertEquals(param, operation.getStringListConfiguration());
-		
+
 		assertEquals(operation.getOperationName().getValue(), operation.toJSONObjectEntry().getKey());
 		assertEquals(param, operation.toJSONObjectEntry().getValue());
 	}
-	
-	
+
+
 	public void testMerge() throws PolicyViolationException {
-		
+
 		List<String> p1 = Arrays.asList("ES256", "ES384", "ES512");
 		List<String> p2 = Arrays.asList("ES256", "ES384", "ES512", "PS256", "PS384", "PS512");
-		
+
 		OneOfOperation o1 = new OneOfOperation();
 		o1.configure(p1);
 		OneOfOperation o2 = new OneOfOperation();
 		o2.configure(p2);
-		
+
 		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), ((OneOfOperation)o1.merge(o2)).getStringListConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_noIntersection() throws PolicyViolationException {
-		
+
 		List<String> p1 = Arrays.asList("ES256", "ES384", "ES512");
 		List<String> p2 = Arrays.asList("PS256", "PS384", "PS512");
-		
+
 		OneOfOperation o1 = new OneOfOperation();
 		o1.configure(p1);
 		OneOfOperation o2 = new OneOfOperation();
 		o2.configure(p2);
-		
+
 		assertEquals(Collections.emptyList(), ((OneOfOperation)o1.merge(o2)).getStringListConfiguration());
 	}
 }

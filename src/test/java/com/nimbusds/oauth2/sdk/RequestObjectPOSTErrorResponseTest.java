@@ -24,35 +24,35 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class RequestObjectPOSTErrorResponseTest extends TestCase {
-	
-	
+
+
 	public void testLifeCycle() throws ParseException {
-		
+
 		RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);
-		
+
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
-		
+
 		assertNull(errorResponse.getErrorObject().getCode());
 		assertNull(errorResponse.getErrorObject().getDescription());
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
-		
+
 		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, httpResponse.getStatusCode());
 		assertNull(httpResponse.getEntityContentType());
 		assertNull(httpResponse.getContent());
-		
+
 		errorResponse = RequestObjectPOSTErrorResponse.parse(httpResponse);
-		
+
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
-		
+
 		assertNull(errorResponse.getErrorObject().getCode());
 		assertNull(errorResponse.getErrorObject().getDescription());
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testParseRejectHTTP2xx() {
-		
+
 		for (int statusCode = 200; statusCode < 300; statusCode++) {
 			try {
 				RequestObjectPOSTErrorResponse.parse(new HTTPResponse(statusCode));

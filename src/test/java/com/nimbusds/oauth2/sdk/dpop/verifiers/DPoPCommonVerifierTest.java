@@ -48,11 +48,11 @@ import static org.junit.Assert.*;
 
 
 public class DPoPCommonVerifierTest {
-	
-	
+
+
 	private static final ECKey EC_JWK;
-	
-	
+
+
 	static {
 		try {
 			EC_JWK = new ECKeyGenerator(Curve.P_256)

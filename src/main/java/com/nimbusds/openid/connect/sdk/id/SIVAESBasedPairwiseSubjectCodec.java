@@ -65,32 +65,32 @@ import org.cryptomator.siv.SivMode;
  */
 @ThreadSafe
 public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
-	
-	
+
+
 	/**
 	 * The AES SIV crypto engine.
 	 */
 	private static final SivMode AES_SIV = new SivMode();
-	
-	
+
+
 	/**
 	 * The AES CTR key (1st half).
 	 */
 	private final byte[] aesCtrKey;
-	
-	
+
+
 	/**
 	 * The MAC key (2nd half).
 	 */
 	private final byte[] macKey;
-	
-	
+
+
 	/**
 	 * Pads the local subject to the specified length, -1 for no padding.
 	 */
 	private final int padSubjectToLength;
-	
-	
+
+
 	/**
 	 * Creates a new SIV AES - based codec for pairwise subject
 	 * identifiers. Local subjects are not padded up to a certain length.
@@ -101,8 +101,8 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 	public SIVAESBasedPairwiseSubjectCodec(final SecretKey secretKey) {
 		this(secretKey, -1);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new SIV AES - based codec for pairwise subject
 	 * identifiers.
@@ -119,7 +119,7 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 
 		// SIV-AES does not use a salt
 		byte[] keyBytes = secretKey.getEncoded();
-		
+
 		switch (keyBytes.length) {
 			case 32:
 				aesCtrKey = ByteUtils.subArray(keyBytes, 0, 16);
@@ -136,22 +136,22 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 			default:
 				throw new IllegalArgumentException("The SIV AES secret key length must be 256, 384 or 512 bits");
 		}
-		
+
 		this.padSubjectToLength = padSubjectToLength;
 	}
-	
-	
+
+
 	/**
 	 * Returns the secret key.
 	 *
 	 * @return The key.
 	 */
 	public SecretKey getSecretKey() {
-		
+
 		return new SecretKeySpec(ByteUtils.concat(aesCtrKey, macKey), "AES");
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional padded string length of local subjects.
 	 *
@@ -159,36 +159,36 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 	 *         padding.
 	 */
 	public int getPadSubjectToLength() {
-		
+
 		return padSubjectToLength;
 	}
-	
-	
+
+
 	private static String escapeSeparator(final String s) {
-		
+
 		return s.replace("|", "\\|");
 	}
-	
-	
+
+
 	@Override
 	public Subject encode(final SectorID sectorID, final Subject localSub) {
-		
+
 		// Escape separator chars
 		final String escapedSectorIDString = escapeSeparator(sectorID.getValue());
 		final String escapedLocalSub = escapeSeparator(localSub.getValue());
-		
+
 		StringBuilder optionalPadding = new StringBuilder();
-		
+
 		if (padSubjectToLength > 0) {
 			// Apply padding
 			int paddingLength = padSubjectToLength - escapedLocalSub.length();
-			
+
 			if (paddingLength == 1) {
-				
+
 				optionalPadding = new StringBuilder("|");
-				
+
 			} else if (paddingLength > 1) {
-				
+
 				optionalPadding = new StringBuilder("|");
 				int i = paddingLength;
 				while (--i > 0) {
@@ -196,37 +196,37 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 				}
 			}
 		}
-		
+
 		// Join parameters, delimited by '|'
 		final String plainTextString = (escapedSectorIDString + '|' + escapedLocalSub + optionalPadding);
-		
+
 		byte[] plainText = plainTextString.getBytes(CHARSET);
 		byte[] cipherText = AES_SIV.encrypt(aesCtrKey, macKey, plainText);
 		return new Subject(Base64URL.encode(cipherText).toString());
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<SectorID, Subject> decode(final Subject pairwiseSubject)
 		throws InvalidPairwiseSubjectException {
-		
+
 		byte[] cipherText = new Base64URL(pairwiseSubject.getValue()).decode();
-		
+
 		byte[] plainText;
 		try {
 			plainText  = AES_SIV.decrypt(aesCtrKey, macKey, cipherText);
 		} catch (Exception e) {
 			throw new InvalidPairwiseSubjectException("Decryption failed: " + e.getMessage(), e);
 		}
-		
+
 		// Split along the '|' delimiter
 		String[] parts = new String(plainText, CHARSET).split("(?<!\\\\)\\|");
-		
+
 		// Unescape delimiter
 		for (int i=0; i<parts.length; i++) {
 			parts[i] = parts[i].replace("\\|", "|");
 		}
-		
+
 		// Check format
 		if (parts.length > 3) {
 			throw new InvalidPairwiseSubjectException("Invalid format: Unexpected number of tokens: " + parts.length);
@@ -239,8 +239,8 @@ public class SIVAESBasedPairwiseSubjectCodec extends PairwiseSubjectCodec {
 		if (parts[0].isEmpty()) {
 			throw new InvalidPairwiseSubjectException("Invalid format: Sector ID is empty");
 		}
-		
-		
+
+
 		return new AbstractMap.SimpleImmutableEntry<>(new SectorID(parts[0]), new Subject(parts[1]));
 	}
 }

@@ -44,8 +44,8 @@ import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 /**
  * Resolves the final OpenID Connect authentication request by superseding its
  * parameters with those found in the optional OpenID Connect request object.
- * The request object is encoded as a JSON Web Token (JWT) and can be specified 
- * directly (inline) using the {@code request} parameter, or by URL using the 
+ * The request object is encoded as a JSON Web Token (JWT) and can be specified
+ * directly (inline) using the {@code request} parameter, or by URL using the
  * {@code request_uri} parameter.
  *
  * <p>To process signed and optionally encrypted request objects a
@@ -88,8 +88,8 @@ public class AuthenticationRequestResolver<C extends SecurityContext> {
 		jwtProcessor = null;
 		jwtRetriever = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect authentication request resolver that
 	 * supports OpenID Connect request objects passed by value (using the
@@ -105,14 +105,14 @@ public class AuthenticationRequestResolver<C extends SecurityContext> {
 		this.jwtProcessor = Objects.requireNonNull(jwtProcessor);
 		jwtRetriever = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect request object resolver that supports
 	 * OpenID Connect request objects passed by value (using the
 	 * authentication {@code request} parameter) or by reference (using the
 	 * authentication {@code request_uri} parameter).
-	 * 
+	 *
 	 * @param jwtProcessor A configured JWT processor providing JWS
 	 *                     validation and optional JWE decryption of the
 	 *                     request objects. Must not be {@code null}.
@@ -125,15 +125,15 @@ public class AuthenticationRequestResolver<C extends SecurityContext> {
 		this.jwtProcessor = Objects.requireNonNull(jwtProcessor);
 		this.jwtRetriever = Objects.requireNonNull(jwtRetriever);
 	}
-	
-	
+
+
 	/**
 	 * Returns the JWT processor.
 	 *
 	 * @return The JWT processor, {@code null} if not specified.
 	 */
 	public JWTProcessor<C> getJWTProcessor() {
-	
+
 		return jwtProcessor;
 	}
 
@@ -144,7 +144,7 @@ public class AuthenticationRequestResolver<C extends SecurityContext> {
 	 * @return The JWT retriever, {@code null} if not specified.
 	 */
 	public ResourceRetriever getJWTRetriever() {
-	
+
 		return jwtRetriever;
 	}
 
@@ -156,7 +156,7 @@ public class AuthenticationRequestResolver<C extends SecurityContext> {
 	 * @param claimsSet The JWT claims set to reformat. Must not be
 	 *                  {@code null}.
 	 *
-	 * @return The JWT claims set as an unmodifiable map of string keys / 
+	 * @return The JWT claims set as an unmodifiable map of string keys /
 	 *         string values.
 	 *
 	 * @deprecated Use {@link JWTClaimsSetUtils#toJWTClaimsSet}.

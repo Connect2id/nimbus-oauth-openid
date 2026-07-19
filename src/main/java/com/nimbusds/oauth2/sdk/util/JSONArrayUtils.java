@@ -131,8 +131,8 @@ public final class JSONArrayUtils {
 
 		return uriList;
 	}
-	
-	
+
+
 	/**
 	 * Converts the specified JSON array to a JSON object list.
 	 *
@@ -146,22 +146,22 @@ public final class JSONArrayUtils {
 	 */
 	public static List<JSONObject> toJSONObjectList(final JSONArray jsonArray)
 		throws ParseException {
-		
+
 		if (CollectionUtils.isEmpty(jsonArray)) {
 			return Collections.emptyList();
 		}
-		
+
 		List<JSONObject> objectList = new ArrayList<>(jsonArray.size());
-		
+
 		int i=-1;
 		for (Object o: jsonArray) {
-			
+
 			i++;
-			
+
 			if (o == null) {
 				continue; // skip
 			}
-			
+
 			if (o instanceof JSONObject) {
 				objectList.add((JSONObject)o);
 			} else if (o instanceof Map) {
@@ -172,11 +172,11 @@ public final class JSONArrayUtils {
 				throw new ParseException("Invalid JSON object at position " + i);
 			}
 		}
-		
+
 		return objectList;
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

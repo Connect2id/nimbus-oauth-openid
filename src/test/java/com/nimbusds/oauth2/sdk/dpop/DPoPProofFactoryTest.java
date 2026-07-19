@@ -24,12 +24,12 @@ import com.nimbusds.jose.JOSEObjectType;
 
 
 public class DPoPProofFactoryTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals(new JOSEObjectType("dpop+jwt"), DPoPProofFactory.TYPE);
-		
+
 		assertEquals(96 / 8, DPoPProofFactory.MINIMAL_JTI_BYTE_LENGTH);
 	}
 }

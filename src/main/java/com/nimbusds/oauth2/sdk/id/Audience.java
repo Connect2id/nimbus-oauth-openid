@@ -36,11 +36,11 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public final class Audience extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 9149519511538940783L;
-	
-	
+
+
 	/**
 	 * Creates a new audience identifier with the specified value.
 	 *
@@ -90,7 +90,7 @@ public final class Audience extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof Audience &&
 		       this.toString().equals(object.toString());
 	}

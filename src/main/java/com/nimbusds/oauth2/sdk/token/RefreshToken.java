@@ -38,30 +38,30 @@ import java.util.Set;
  */
 @Immutable
 public final class RefreshToken extends Token {
-	
-	
+
+
 	private static final long serialVersionUID = 1482806259791531877L;
-	
-	
+
+
 	/**
-	 * Creates a new refresh token with a randomly generated 256-bit 
+	 * Creates a new refresh token with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded.
 	 */
 	public RefreshToken() {
-	
+
 		this(32);
-	}	
+	}
 
 
 	/**
-	 * Creates a new refresh token with a randomly generated value of the 
+	 * Creates a new refresh token with a randomly generated value of the
 	 * specified length, Base64URL-encoded.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	public RefreshToken(final int byteLength) {
-	
+
 		super(byteLength);
 	}
 
@@ -69,11 +69,11 @@ public final class RefreshToken extends Token {
 	/**
 	 * Creates a new refresh token with the specified value.
 	 *
-	 * @param value The refresh token value. Must not be {@code null} or 
+	 * @param value The refresh token value. Must not be {@code null} or
 	 *              empty string.
 	 */
 	public RefreshToken(final String value) {
-	
+
 		super(value);
 	}
 
@@ -100,7 +100,7 @@ public final class RefreshToken extends Token {
 	/**
 	 * Parses a refresh token from a JSON object access token response.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The refresh token, {@code null} if not found.
@@ -112,7 +112,7 @@ public final class RefreshToken extends Token {
 		throws ParseException {
 
 		String value = JSONObjectUtils.getString(jsonObject, "refresh_token", null);
-		
+
 		if (value == null) return null;
 
 		try {
@@ -125,7 +125,7 @@ public final class RefreshToken extends Token {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof RefreshToken &&
 		       this.toString().equals(object.toString());
 	}

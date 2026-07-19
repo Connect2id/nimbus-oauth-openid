@@ -82,7 +82,7 @@ public class SAML2AssertionFactory {
 		signature.setCanonicalizationAlgorithm(SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
 		a.setSignature(signature);
-		
+
 		try {
 			// Marshall and sign
 			XMLObjectProviderRegistrySupport
@@ -149,13 +149,13 @@ public class SAML2AssertionFactory {
 
 		Element a = createAsElement(details, xmlDsigAlg, credential);
 		String xml = nodeToString(a);
-		
+
 		// Strip XML doc declaration
 		final String header = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>";
 		if (xml.startsWith(header)) {
 			xml = xml.substring(header.length());
 		}
-		
+
 		return xml;
 	}
 

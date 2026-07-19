@@ -28,22 +28,22 @@ import com.nimbusds.oauth2.sdk.id.State;
  * Parse exception.
  */
 public class ParseException extends GeneralException {
-	
-	
+
+
 	private static final long serialVersionUID = 5717029305138222869L;
-	
-	
+
+
 	/**
 	 * Creates a new parse exception.
 	 *
 	 * @param message The exception message. May be {@code null}.
 	 */
 	public ParseException(final String message) {
-	
+
 		this(message, null, null, null, null, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new parse exception.
 	 *
@@ -51,7 +51,7 @@ public class ParseException extends GeneralException {
 	 * @param cause   The exception cause, {@code null} if not specified.
 	 */
 	public ParseException(final String message, final Throwable cause) {
-	
+
 		this(message, null, null, null, null, null, cause);
 	}
 
@@ -63,7 +63,7 @@ public class ParseException extends GeneralException {
 	 * @param error   The associated error, {@code null} if not specified.
 	 */
 	public ParseException(final String message, final ErrorObject error) {
-	
+
 		this(message, error, null, null, null, null);
 	}
 
@@ -75,14 +75,14 @@ public class ParseException extends GeneralException {
 	 * @param error   The associated error, {@code null} if not specified.
 	 * @param cause   The exception cause, {@code null} if not specified.
 	 */
-	public ParseException(final String message, 
+	public ParseException(final String message,
 		              final ErrorObject error,
 		              final Throwable cause) {
-	
+
 		this(message, error, null, null, null, null, cause);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new parse exception.
 	 *
@@ -95,10 +95,10 @@ public class ParseException extends GeneralException {
 	 *                    {@code null}.
 	 * @param responseMode The optional associated response mode,
 	 *                     {@code null} if not specified.
-	 * @param state       The optional associated state parameter, 
+	 * @param state       The optional associated state parameter,
 	 *                    {@code null} if not specified.
 	 */
-	public ParseException(final String message, 
+	public ParseException(final String message,
 		              final ErrorObject error,
 			      final ClientID clientID,
 		              final URI redirectURI,
@@ -126,7 +126,7 @@ public class ParseException extends GeneralException {
 	 * @param cause        The exception cause, {@code null} if not
 	 *                     specified.
 	 */
-	public ParseException(final String message, 
+	public ParseException(final String message,
 		              final ErrorObject error,
 			      final ClientID clientID,
 		              final URI redirectURI,

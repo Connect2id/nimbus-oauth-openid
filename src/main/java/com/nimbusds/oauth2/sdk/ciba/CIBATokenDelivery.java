@@ -74,14 +74,14 @@ import java.util.Objects;
  */
 @Immutable
 public class CIBATokenDelivery extends CIBAPushCallback {
-	
-	
+
+
 	/**
 	 * The tokens.
 	 */
 	private final Tokens tokens;
-	
-	
+
+
 	/**
 	 * Creates a new CIBA push token delivery for OAuth 2.0.
 	 *
@@ -97,12 +97,12 @@ public class CIBATokenDelivery extends CIBAPushCallback {
 				 final BearerAccessToken accessToken,
 				 final AuthRequestID authRequestID,
 				 final Tokens tokens) {
-		
+
 		super(endpoint, accessToken, authRequestID);
 		this.tokens = Objects.requireNonNull(tokens);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new CIBA push token delivery for OpenID Connect.
 	 *
@@ -118,44 +118,44 @@ public class CIBATokenDelivery extends CIBAPushCallback {
 				 final BearerAccessToken accessToken,
 				 final AuthRequestID authRequestID,
 				 final OIDCTokens oidcTokens) {
-		
+
 		super(endpoint, accessToken, authRequestID);
 		this.tokens = Objects.requireNonNull(oidcTokens);
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
-		
+
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns the OAuth 2.0 tokens.
 	 *
 	 * @return The tokens.
 	 */
 	public Tokens getTokens() {
-		
+
 		return tokens;
 	}
-	
-	
+
+
 	/**
 	 * Returns the OpenID Connect tokens if present.
 	 *
 	 * @return The OpenID Connect tokens, {@code null} if none.
 	 */
 	public OIDCTokens getOIDCTokens() {
-		
+
 		return getTokens() instanceof OIDCTokens ? getTokens().toOIDCTokens() : null;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 		httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -165,8 +165,8 @@ public class CIBATokenDelivery extends CIBAPushCallback {
 		httpRequest.setBody(jsonObject.toJSONString());
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a CIBA push token delivery from the specified HTTP request.
 	 *
@@ -178,11 +178,11 @@ public class CIBATokenDelivery extends CIBAPushCallback {
 	 */
 	public static CIBATokenDelivery parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		BearerAccessToken clientNotificationToken = BearerAccessToken.parse(httpRequest);
 
 		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();

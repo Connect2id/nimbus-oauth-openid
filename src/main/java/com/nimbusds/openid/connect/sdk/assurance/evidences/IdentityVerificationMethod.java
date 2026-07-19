@@ -38,43 +38,43 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class IdentityVerificationMethod extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -1448312497675040627L;
-	
-	
+
+
 	/**
 	 * Physical in-Person proofing.
 	 */
 	public static final IdentityVerificationMethod PIPP = new IdentityVerificationMethod("pipp");
-	
-	
+
+
 	/**
 	 * Supervised remote in-person proofing.
 	 */
 	public static final IdentityVerificationMethod SRIPP = new IdentityVerificationMethod("sripp");
-	
-	
+
+
 	/**
 	 * Online verification of an electronic ID card.
 	 */
 	public static final IdentityVerificationMethod EID = new IdentityVerificationMethod("eid");
-	
-	
+
+
 	/**
 	 * Unsupervised remote in-person proofing with video capture of the ID
 	 * document, user self-portrait video and liveness checks.
 	 */
 	public static final IdentityVerificationMethod URIPP = new IdentityVerificationMethod("uripp");
-	
-	
+
+
 	/**
 	 * Electronic onsite reading of the document’s chip using an
 	 * authorisation certificate and card access number.
 	 */
 	public static final IdentityVerificationMethod ONSITE = new IdentityVerificationMethod("onsite");
-	
-	
+
+
 	/**
 	 * Creates a new identity verification method.
 	 *
@@ -84,11 +84,11 @@ public final class IdentityVerificationMethod extends Identifier {
 	public IdentityVerificationMethod(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof IdentityVerificationMethod &&
 			this.toString().equals(object.toString());
 	}

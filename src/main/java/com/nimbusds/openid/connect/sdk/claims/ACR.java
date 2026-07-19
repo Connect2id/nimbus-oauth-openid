@@ -24,11 +24,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 
 
 /**
- * Authentication Context Class Reference ({@code acr}). It identifies the 
- * authentication context, i.e. the information that the relying party may 
- * require before it makes an entitlements decision with respect to an 
- * authentication response. Such context may include, but is not limited to, 
- * the actual authentication method used or level of assurance such as 
+ * Authentication Context Class Reference ({@code acr}). It identifies the
+ * authentication context, i.e. the information that the relying party may
+ * require before it makes an entitlements decision with respect to an
+ * authentication response. Such context may include, but is not limited to,
+ * the actual authentication method used or level of assurance such as
  * ITU-T X.1254 | ISO/IEC 29115 entity authentication assurance level.
  *
  * <p>The ACR is represented by a string or a URI string.
@@ -44,11 +44,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class ACR extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 7234490015365923377L;
-	
-	
+
+
 	/**
 	 * Phishing-Resistant. An authentication mechanism where a party
 	 * potentially under the control of the Relying Party cannot gain
@@ -60,8 +60,8 @@ public final class ACR extends Identifier {
 	 * as those specified in [OpenID.PAPE].
 	 */
 	public static final ACR PHR = new ACR("phr");
-	
-	
+
+
 	/**
 	 * Phishing-Resistant Hardware-Protected. An authentication mechanism
 	 * meeting the requirements for phishing-resistant {@link #PHR}
@@ -71,8 +71,8 @@ public final class ACR extends Identifier {
 	 * or component.
 	 */
 	public static final ACR PHRH = new ACR("phrh");
-	
-	
+
+
 	/**
 	 * Creates a new Authentication Context Class Reference (ACR) with the
 	 * specified value.
@@ -80,14 +80,14 @@ public final class ACR extends Identifier {
 	 * @param value The ACR value. Must not be {@code null}.
 	 */
 	public ACR(final String value) {
-	
+
 		super(value);
 	}
 
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof ACR &&
 		       this.toString().equals(object.toString());
 	}

@@ -119,13 +119,13 @@ public class GrantTypeTest extends TestCase {
 
 		assertTrue(GrantType.SAML2_BEARER.getRequestParameterNames().contains("assertion"));
 		assertEquals(1, GrantType.SAML2_BEARER.getRequestParameterNames().size());
-		
+
 		assertTrue(GrantType.DEVICE_CODE.getRequestParameterNames().contains("device_code"));
 		assertEquals(1, GrantType.DEVICE_CODE.getRequestParameterNames().size());
-		
+
 		assertTrue(GrantType.CIBA.getRequestParameterNames().contains("auth_req_id"));
 		assertEquals(1, GrantType.DEVICE_CODE.getRequestParameterNames().size());
-		
+
 		assertTrue(GrantType.TOKEN_EXCHANGE.getRequestParameterNames().contains("audience"));
 		assertTrue(GrantType.TOKEN_EXCHANGE.getRequestParameterNames().contains("requested_token_type"));
 		assertTrue(GrantType.TOKEN_EXCHANGE.getRequestParameterNames().contains("subject_token"));

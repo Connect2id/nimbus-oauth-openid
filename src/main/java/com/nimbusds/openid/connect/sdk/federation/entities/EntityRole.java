@@ -22,20 +22,20 @@ package com.nimbusds.openid.connect.sdk.federation.entities;
  * Entity role in a federation trust chain.
  */
 public enum EntityRole {
-	
-	
+
+
 	/**
 	 * Trusted third party.
 	 */
 	TRUST_ANCHOR,
-	
-	
+
+
 	/**
 	 * Neither a leaf nor a trust anchor.
 	 */
 	INTERMEDIATE,
-	
-	
+
+
 	/**
 	 * In a OpenID Connect Identity Federation an RP or an OP.
 	 */

@@ -37,29 +37,29 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public class AuthRequestID extends Identifier {
-	
-	
+
+
 	/**
 	 * The minimal required entropy (128 bits or 16 bytes).
 	 */
 	public static final int MIN_BYTE_LENGTH = 128 / 8;
-	
-	
+
+
 	/**
 	 * The recommended entropy (160 bits or 20 bytes).
 	 */
 	public static final int RECOMMENDED_BYTE_LENGTH = 160 / 8;
-	
-	
+
+
 	/**
 	 * Pattern that matches allowed characters only.
 	 */
 	public static final Pattern ALLOWED_CHARS_PATTERN = Pattern.compile("^[a-zA-Z0-9\\.\\-_]+$");
-	
-	
+
+
 	private static final long serialVersionUID = -484823633025535607L;
-	
-	
+
+
 	/**
 	 * Creates a new CIBA request ID with a randomly generated 160-bit
 	 * (20-byte) value (the {@link #RECOMMENDED_BYTE_LENGTH recommended
@@ -68,8 +68,8 @@ public class AuthRequestID extends Identifier {
 	public AuthRequestID() {
 		super(RECOMMENDED_BYTE_LENGTH);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new CIBA request ID with a randomly generated value of the
 	 * specified byte length, Base64URL-encoded.
@@ -84,8 +84,8 @@ public class AuthRequestID extends Identifier {
 			throw new IllegalArgumentException("The CIBA request ID must be at least " + MIN_BYTE_LENGTH + " bits long");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Creates a new CIBA request ID with the specified value.
 	 *
@@ -95,20 +95,20 @@ public class AuthRequestID extends Identifier {
 	 */
 	public AuthRequestID(final String value) {
 		super(value);
-		
+
 		if (! ALLOWED_CHARS_PATTERN.matcher(value).matches()) {
 			throw new IllegalArgumentException("Illegal character(s) in the auth_req_id value");
 		}
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof AuthRequestID && this.toString().equals(object.toString());
 	}
-	
-	
+
+
 	/**
 	 * Parses new CIBA request ID from the specified value.
 	 *
@@ -120,7 +120,7 @@ public class AuthRequestID extends Identifier {
 	 */
 	public static AuthRequestID parse(final String value)
 		throws ParseException {
-		
+
 		try {
 			return new AuthRequestID(value);
 		} catch (IllegalArgumentException e) {

@@ -34,11 +34,11 @@ import java.util.Objects;
  */
 @Immutable
 public final class Issuer extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -8033463330193076151L;
-	
-	
+
+
 	/**
 	 * Checks if the specified string represents a valid issuer identifier.
 	 * This method is {@code null}-safe.
@@ -163,12 +163,12 @@ public final class Issuer extends Identifier {
 	public boolean equals(final Object object) {
 		if (this == object) return true;
 		if (object == null || getClass() != object.getClass()) return false;
-	
+
 		Issuer other = (Issuer) object;
 		return Objects.equals(this.getValue(), other.getValue());
 	}
 
-	
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getValue());
@@ -217,8 +217,8 @@ public final class Issuer extends Identifier {
 			return equals(other);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses an issuer from the specified string.
 	 *
@@ -229,10 +229,10 @@ public final class Issuer extends Identifier {
 	 *         {@code null} or empty.
 	 */
 	public static Issuer parse(final String s) {
-		
+
 		if (StringUtils.isBlank(s))
 			return null;
-		
+
 		return new Issuer(s);
 	}
 }

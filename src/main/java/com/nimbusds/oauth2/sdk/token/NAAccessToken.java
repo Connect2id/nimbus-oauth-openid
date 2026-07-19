@@ -37,11 +37,11 @@ import com.nimbusds.oauth2.sdk.Scope;
  */
 @Immutable
 public class NAAccessToken extends AccessToken {
-	
-	
+
+
 	private static final long serialVersionUID = 268047904352224888L;
-	
-	
+
+
 	/**
 	 * Creates a new N/A access token with the specified value.
 	 *
@@ -53,17 +53,17 @@ public class NAAccessToken extends AccessToken {
 	 *                        specified.
 	 */
 	public NAAccessToken(final String value, final long lifetime, final Scope scope, final TokenTypeURI issuedTokenType) {
-		
+
 		super(AccessTokenType.N_A, value, lifetime, scope, issuedTokenType);
 	}
-	
-	
+
+
 	@Override
 	public String toAuthorizationHeader() {
 		throw new UnsupportedOperationException();
 	}
-	
-	
+
+
 	/**
 	 * Parses a N/A access token from a JSON object access token response.
 	 *
@@ -77,7 +77,7 @@ public class NAAccessToken extends AccessToken {
 	 */
 	public static NAAccessToken parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.N_A);
 		String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
 		long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);

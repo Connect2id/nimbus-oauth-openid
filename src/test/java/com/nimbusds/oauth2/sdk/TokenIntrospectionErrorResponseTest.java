@@ -28,7 +28,7 @@ import junit.framework.TestCase;
  * Tests the token introspection error class.
  */
 public class TokenIntrospectionErrorResponseTest extends TestCase {
-	
+
 
 	public void testStdErrors() {
 

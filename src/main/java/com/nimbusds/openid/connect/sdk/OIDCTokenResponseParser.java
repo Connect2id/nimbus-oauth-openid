@@ -35,14 +35,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  *     <li>OpenID Connect Core 1.0
  * </ul>
  */
-public class OIDCTokenResponseParser { 
+public class OIDCTokenResponseParser {
 
 
 	/**
 	 * Parses an OpenID Connect token response or token error response from
 	 * the specified JSON object.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The OpenID Connect token response or token error response.
@@ -73,7 +73,7 @@ public class OIDCTokenResponseParser {
 	 */
 	public static TokenResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() == HTTPResponse.SC_OK)
 			return OIDCTokenResponse.parse(httpResponse);
 		else

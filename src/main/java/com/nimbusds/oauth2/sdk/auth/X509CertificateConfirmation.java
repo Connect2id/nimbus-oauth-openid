@@ -38,14 +38,14 @@ import java.util.Objects;
  */
 @Immutable
 public final class X509CertificateConfirmation extends AbstractConfirmation {
-	
-	
+
+
 	/**
 	 * The X.509 certificate SHA-256 thumbprint.
 	 */
 	private final Base64URL x5tS256;
-	
-	
+
+
 	/**
 	 * Creates a new X.509 certificate SHA-256 confirmation.
 	 *
@@ -55,32 +55,32 @@ public final class X509CertificateConfirmation extends AbstractConfirmation {
 	public X509CertificateConfirmation(final Base64URL x5tS256) {
 		this.x5tS256 = Objects.requireNonNull(x5tS256);
 	}
-	
-	
+
+
 	/**
 	 * Returns the X.509 certificate SHA-256 thumbprint.
 	 *
 	 * @return The X.509 certificate SHA-256 thumbprint.
 	 */
 	public Base64URL getValue() {
-		
+
 		return x5tS256;
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<String,JSONObject> toJWTClaim() {
-		
+
 		JSONObject cnf = new JSONObject();
 		cnf.put("x5t#S256", x5tS256.toString());
-		
+
 		return new AbstractMap.SimpleImmutableEntry<>(
 			"cnf",
 			cnf
 		);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -88,14 +88,14 @@ public final class X509CertificateConfirmation extends AbstractConfirmation {
 		X509CertificateConfirmation that = (X509CertificateConfirmation) o;
 		return x5tS256.equals(that.x5tS256);
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(x5tS256);
 	}
-	
-	
+
+
 	/**
 	 * Parses an X.509 certificate confirmation from the specified JWT
 	 * claims set.
@@ -106,17 +106,17 @@ public final class X509CertificateConfirmation extends AbstractConfirmation {
 	 *         found.
 	 */
 	public static X509CertificateConfirmation parse(final JWTClaimsSet jwtClaimsSet) {
-		
+
 		JSONObject cnf = parseConfirmationJSONObject(jwtClaimsSet);
-		
+
 		if (cnf == null) {
 			return null;
 		}
-		
+
 		return parseFromConfirmationJSONObject(cnf);
 	}
-	
-	
+
+
 	/**
 	 * Parses an X.509 certificate confirmation from the specified JSON
 	 * object representation of a JWT claims set.
@@ -127,19 +127,19 @@ public final class X509CertificateConfirmation extends AbstractConfirmation {
 	 *         found.
 	 */
 	public static X509CertificateConfirmation parse(final JSONObject jsonObject) {
-		
+
 		if (! jsonObject.containsKey("cnf")) {
 			return null;
 		}
-		
+
 		try {
 			return parseFromConfirmationJSONObject(JSONObjectUtils.getJSONObject(jsonObject, "cnf"));
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses an X.509 certificate confirmation from the specified
 	 * confirmation ("cnf") JSON object.
@@ -150,21 +150,21 @@ public final class X509CertificateConfirmation extends AbstractConfirmation {
 	 *         found.
 	 */
 	public static X509CertificateConfirmation parseFromConfirmationJSONObject(final JSONObject cnf) {
-		
+
 		if (cnf == null) {
 			return null;
 		}
-		
+
 		try {
 			String x5tString = JSONObjectUtils.getNonBlankString(cnf, "x5t#S256");
 			return new X509CertificateConfirmation(new Base64URL(x5tString));
-			
+
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Creates a confirmation of the specified X.509 certificate.
 	 *
@@ -173,7 +173,7 @@ public final class X509CertificateConfirmation extends AbstractConfirmation {
 	 * @return The X.509 certificate confirmation.
 	 */
 	public static X509CertificateConfirmation of(final X509Certificate x509Cert) {
-		
+
 		return new X509CertificateConfirmation(X509CertUtils.computeSHA256Thumbprint(x509Cert));
 	}
 }

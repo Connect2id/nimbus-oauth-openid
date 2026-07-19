@@ -42,7 +42,7 @@ public class VouchEvidenceTest extends TestCase {
 
 	public void testMinimal()
 		throws ParseException {
-		
+
 		VouchEvidence evidence = new VouchEvidence(
 			null,
 			null,
@@ -51,7 +51,7 @@ public class VouchEvidenceTest extends TestCase {
 			null,
 			null
 		);
-		
+
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertNull(evidence.getValidationMethod());
 		assertNull(evidence.getVerificationMethod());
@@ -59,14 +59,14 @@ public class VouchEvidenceTest extends TestCase {
 		assertNull(evidence.getVerificationTime());
 		assertNull(evidence.getAttestation());
 		assertNull(evidence.getAttachments());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
-		
+
 		assertEquals(IdentityEvidenceType.VOUCH.getValue(), jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		evidence = VouchEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertNull(evidence.getValidationMethod());
 		assertNull(evidence.getVerificationMethod());
@@ -74,15 +74,15 @@ public class VouchEvidenceTest extends TestCase {
 		assertNull(evidence.getVerificationTime());
 		assertNull(evidence.getAttestation());
 		assertNull(evidence.getAttachments());
-		
+
 		assertEquals("Equality", evidence, VouchEvidence.parse(jsonObject));
 		assertEquals("Equality", evidence.hashCode(), VouchEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testFullySet()
 		throws ParseException, URISyntaxException {
-		
+
 		ValidationMethod validationMethod = new ValidationMethod(ValidationMethodType.VPIP, null, null, null);
 		VerificationMethod verificationMethod = new VerificationMethod(VerificationMethodType.PVP, null, null, null);
 		IdentityVerifier verifier = new IdentityVerifier(new Organization("Some org"), null);
@@ -95,7 +95,7 @@ public class VouchEvidenceTest extends TestCase {
 			null,
 			null
 		);
-		
+
 		Attachment externalAttachment = new ExternalAttachment(
 			new URI("https://records.example.com/e9a6581d-c829-4adf-a58d-e5441e43a679"),
 			new BearerAccessToken("tieb3ueZietai2ee"),
@@ -103,9 +103,9 @@ public class VouchEvidenceTest extends TestCase {
 			new Digest(HashAlgorithm.SHA_256, new Base64("fNd59zjM4eW/wyVd7SXCMvR0dq5FJ1tFwNNVa+ThQHM=")),
 			"Record link"
 		);
-		
+
 		List<Attachment> attachments = Collections.singletonList(externalAttachment);
-		
+
 		VouchEvidence evidence = new VouchEvidence(
 			validationMethod,
 			verificationMethod,
@@ -114,7 +114,7 @@ public class VouchEvidenceTest extends TestCase {
 			attestation,
 			attachments
 		);
-		
+
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertEquals(validationMethod, evidence.getValidationMethod());
 		assertEquals(verificationMethod, evidence.getVerificationMethod());
@@ -122,7 +122,7 @@ public class VouchEvidenceTest extends TestCase {
 		assertEquals(time, evidence.getVerificationTime());
 		assertEquals(attestation, evidence.getAttestation());
 		assertEquals(attachments, evidence.getAttachments());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals(IdentityEvidenceType.VOUCH.getValue(), jsonObject.get("type"));
 		assertEquals(validationMethod.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "validation_method"));
@@ -132,9 +132,9 @@ public class VouchEvidenceTest extends TestCase {
 		assertEquals(attestation.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "attestation"));
 		assertEquals(Collections.singletonList(externalAttachment.toJSONObject()), JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
 		assertEquals(7, jsonObject.size());
-		
+
 		evidence = VouchEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertEquals(validationMethod, evidence.getValidationMethod());
 		assertEquals(verificationMethod, evidence.getVerificationMethod());
@@ -142,14 +142,14 @@ public class VouchEvidenceTest extends TestCase {
 		assertEquals(time, evidence.getVerificationTime());
 		assertEquals(attestation, evidence.getAttestation());
 		assertEquals(attachments, evidence.getAttachments());
-		
+
 		assertEquals("Equality", evidence, VouchEvidence.parse(jsonObject));
 		assertEquals("Equality", evidence.hashCode(), VouchEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testParseEmpty() {
-		
+
 		try {
 			VouchEvidence.parse(new JSONObject());
 			fail();

@@ -27,20 +27,20 @@ import net.minidev.json.JSONObject;
  * The base abstract class for aggregated and distributed OpenID claims.
  */
 abstract class ExternalClaims {
-	
-	
+
+
 	/**
 	 * Identifier for the claims source.
 	 */
 	private final String sourceID;
-	
-	
+
+
 	/**
 	 * The claim names.
 	 */
 	private final Set<String> names;
-	
-	
+
+
 	/**
 	 * Creates a new external OpenID claims instance.
 	 *
@@ -49,43 +49,43 @@ abstract class ExternalClaims {
 	 * @param names    The claim names. Must not be {@code null} or empty.
 	 */
 	protected ExternalClaims(final String sourceID, final Set<String> names) {
-		
+
 		if (sourceID == null || sourceID.trim().isEmpty()) {
 			throw new IllegalArgumentException("The claims source identifier must not be null or empty");
 		}
-		
+
 		this.sourceID = sourceID;
-		
+
 		if (names == null || names.isEmpty()) {
 			throw new IllegalArgumentException("The claim names must not be null or empty");
 		}
-		
+
 		this.names = names;
 	}
-	
-	
+
+
 	/**
 	 * Returns the identifier for this claims source.
 	 *
 	 * @return The source identifier.
 	 */
 	public String getSourceID() {
-		
+
 		return sourceID;
 	}
-	
-	
+
+
 	/**
 	 * Returns the claim names.
 	 *
 	 * @return The claim names.
 	 */
 	public Set<String> getNames() {
-		
+
 		return names;
 	}
-	
-	
+
+
 	/**
 	 * Merges this external claims instance into the specified JSON object.
 	 *

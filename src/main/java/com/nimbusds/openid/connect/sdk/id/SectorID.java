@@ -37,11 +37,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class SectorID extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -3769967342420085584L;
-	
-	
+
+
 	/**
 	 * Ensures the URI has a {@code https} scheme.
 	 *
@@ -74,7 +74,7 @@ public final class SectorID extends Identifier {
 
 		return host;
 	}
-	
+
 
 	/**
 	 * Creates a new sector identifier based on a internet host.
@@ -101,8 +101,8 @@ public final class SectorID extends Identifier {
 	public SectorID(final URI uri) {
 		super(ensureHostComponent(uri));
 	}
-	
-	
+
+
 	/**
 	 * Creates a new sector identifier based on an audience.
 	 *
@@ -111,8 +111,8 @@ public final class SectorID extends Identifier {
 	public SectorID(final Audience audience) {
 		super(audience.getValue());
 	}
-	
-	
+
+
 	/**
 	 * Creates a new sector identifier based on a generic identifier.
 	 *

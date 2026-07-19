@@ -38,23 +38,23 @@ import com.nimbusds.jose.util.Base64URL;
  */
 @Immutable
 public class Secret implements Serializable {
-	
-	
+
+
 	private static final long serialVersionUID = 1L;
-	
-	
+
+
 	/**
 	 * The default byte length of generated secrets.
 	 */
 	public static final int DEFAULT_BYTE_LENGTH = 32;
-	
-	
+
+
 	/**
 	 * The secure random generator.
 	 */
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-	
-	
+
+
 	/**
 	 * The secret value.
 	 */
@@ -91,13 +91,13 @@ public class Secret implements Serializable {
 		this.value = value.getBytes(StandardCharsets.UTF_8);
 		this.expDate = expDate;
 	}
-	
-	
+
+
 	/**
 	 * Generates a new secret with a cryptographic random value of the
 	 * specified byte length, Base64URL-encoded.
 	 *
-	 * @param byteLength The byte length of the secret value to generate. 
+	 * @param byteLength The byte length of the secret value to generate.
 	 *                   Must be greater than one.
 	 */
 	public Secret(final int byteLength) {
@@ -108,29 +108,29 @@ public class Secret implements Serializable {
 
 	/**
 	 * Generates a new secret with a cryptographic random value of the
-	 * specified byte length, Base64URL-encoded, and the specified 
+	 * specified byte length, Base64URL-encoded, and the specified
 	 * expiration date.
 	 *
-	 * @param byteLength The byte length of the secret value to generate. 
+	 * @param byteLength The byte length of the secret value to generate.
 	 *                   Must be greater than one.
-	 * @param expDate    The expiration date, {@code null} if not 
+	 * @param expDate    The expiration date, {@code null} if not
 	 *                   specified.
 	 */
 	public Secret(final int byteLength, final Date expDate) {
-	
+
 		if (byteLength < 1)
 			throw new IllegalArgumentException("The byte length must be a positive integer");
-		
+
 		byte[] n = new byte[byteLength];
-		
+
 		SECURE_RANDOM.nextBytes(n);
 
 		value = Base64URL.encode(n).toString().getBytes(StandardCharsets.UTF_8);
-		
+
 		this.expDate = expDate;
 	}
-	
-	
+
+
 	/**
 	 * Generates a new secret with a cryptographic 256-bit (32-byte) random
 	 * value, Base64URL-encoded.
@@ -144,7 +144,7 @@ public class Secret implements Serializable {
 	/**
 	 * Gets the value of this secret.
 	 *
-	 * @return The value as a UTF-8 encoded string, {@code null} if it has 
+	 * @return The value as a UTF-8 encoded string, {@code null} if it has
 	 *         been erased.
 	 */
 	public String getValue() {
@@ -155,20 +155,20 @@ public class Secret implements Serializable {
 
 		return new String(value, StandardCharsets.UTF_8);
 	}
-	
-	
+
+
 	/**
 	 * Gets the value of this secret.
 	 *
-	 * @return The value as a byte array, {@code null} if it has 
+	 * @return The value as a byte array, {@code null} if it has
 	 *         been erased.
 	 */
 	public byte[] getValueBytes() {
 
 		return value;
 	}
-	
-	
+
+
 	/**
 	 * Gets the SHA-256 hash of this secret.
 	 *
@@ -176,11 +176,11 @@ public class Secret implements Serializable {
 	 *         erased.
 	 */
 	public byte[] getSHA256() {
-		
+
 		if (value == null) {
 			return null;
 		}
-		
+
 		try {
 			MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
 			return sha256.digest(value);
@@ -198,9 +198,9 @@ public class Secret implements Serializable {
 		if (value == null) {
 			return; // Already erased
 		}
-		
+
 		Arrays.fill(value, (byte) 0);
-		
+
 		value = null;
 	}
 
@@ -220,7 +220,7 @@ public class Secret implements Serializable {
 	 * Checks is this secret has expired.
 	 *
 	 * @return {@code true} if the secret has an associated expiration date
-	 *         which is in the past (according to the current system time), 
+	 *         which is in the past (according to the current system time),
 	 *         else returns {@code false}.
 	 */
 	public boolean expired() {
@@ -233,8 +233,8 @@ public class Secret implements Serializable {
 
 		return expDate.before(now);
 	}
-	
-	
+
+
 	/**
 	 * Constant time comparison of the SHA-256 hashes of this and another
 	 * secret.
@@ -247,22 +247,22 @@ public class Secret implements Serializable {
 	 */
 	@Deprecated
 	public boolean equalsSHA256Based(final Secret other) {
-		
+
 		if (other == null) {
 			return false;
 		}
-		
+
 		byte[] thisHash = getSHA256();
 		byte[] otherHash = other.getSHA256();
-		
+
 		if (thisHash == null || otherHash == null) {
 			return false;
 		}
-		
+
 		return ConstantTimeUtils.areEqual(thisHash, otherHash);
 	}
-	
-	
+
+
 	/**
 	 * Comparison with another secret is constant time, based on the
 	 * secrets' {@link #getSHA256() SHA-256 hashes}.

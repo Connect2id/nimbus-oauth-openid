@@ -30,7 +30,7 @@ import java.util.List;
 
 
 /**
- * JWT client authentication claims set, serialisable to a JSON object and JWT 
+ * JWT client authentication claims set, serialisable to a JSON object and JWT
  * claims set.
  *
  * <p>Used for {@link ClientSecretJWT client secret JWT} and
@@ -112,20 +112,20 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 		this(iss, clientID, aud.toSingleAudienceList(), new Date(new Date().getTime() + 60_000L), null, null, new JWTID());
 	}
 
-	
+
 	/**
 	 * Creates a new JWT client authentication claims set.
 	 *
-	 * @param clientID The client identifier. Used to specify the issuer 
+	 * @param clientID The client identifier. Used to specify the issuer
 	 *                 and the subject. Must not be {@code null}.
 	 * @param aud      The audience, typically a singleton list with the
 	 *                 authorisation server issuer URI. Must not be
 	 *                 {@code null}.
 	 * @param exp      The expiration time. Must not be {@code null}.
-	 * @param nbf      The time before which the token must not be 
+	 * @param nbf      The time before which the token must not be
 	 *                 accepted for processing, {@code null} if not
 	 *                 specified.
-	 * @param iat      The time at which the token was issued, 
+	 * @param iat      The time at which the token was issued,
 	 *                 {@code null} if not specified.
 	 * @param jti      Unique identifier for the JWT, {@code null} if
 	 *                 not specified.
@@ -140,7 +140,7 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 		super(new Issuer(clientID.getValue()), new Subject(clientID.getValue()), aud, exp, nbf, iat, jti, null);
 	}
 
-	
+
 	/**
 	 * Creates a new JWT client authentication claims set.
 	 *
@@ -182,21 +182,21 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 
 		return new ClientID(getSubject());
 	}
-	
+
 	/**
-	 * Parses a JWT client authentication claims set from the specified 
+	 * Parses a JWT client authentication claims set from the specified
 	 * JSON object.
 	 *
 	 * @param jsonObject The JSON object. Must not be {@code null}.
 	 *
 	 * @return The client authentication claims set.
 	 *
-	 * @throws ParseException If the JSON object couldn't be parsed to a 
+	 * @throws ParseException If the JSON object couldn't be parsed to a
 	 *                        client authentication claims set.
 	 */
 	public static JWTAuthenticationClaimsSet parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		JWTAssertionDetails assertion = JWTAssertionDetails.parse(jsonObject);
 
 		return new JWTAuthenticationClaimsSet(
@@ -211,19 +211,19 @@ public class JWTAuthenticationClaimsSet extends JWTAssertionDetails {
 
 
 	/**
-	 * Parses a JWT client authentication claims set from the specified JWT 
+	 * Parses a JWT client authentication claims set from the specified JWT
 	 * claims set.
 	 *
 	 * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
 	 *
 	 * @return The client authentication claims set.
 	 *
-	 * @throws ParseException If the JWT claims set couldn't be parsed to a 
+	 * @throws ParseException If the JWT claims set couldn't be parsed to a
 	 *                        client authentication claims set.
 	 */
 	public static JWTAuthenticationClaimsSet parse(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
-		
+
 		return parse(JSONObjectUtils.toJSONObject(jwtClaimsSet));
 	}
 }

@@ -25,11 +25,11 @@ public class CIBAHintTypeTest extends TestCase {
 
 
 	public void testEnums() {
-		
+
 		assertEquals("login_hint_token", CIBAHintType.LOGIN_HINT_TOKEN.toString());
 		assertEquals("id_token_hint", CIBAHintType.ID_TOKEN_HINT.toString());
 		assertEquals("login_hint", CIBAHintType.LOGIN_HINT.toString());
-		
+
 		assertEquals(3, CIBAHintType.values().length);
 	}
 }

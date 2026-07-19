@@ -53,27 +53,27 @@ import java.util.*;
  * </ul>
  */
 public class AddOperation extends AbstractSetBasedOperation implements StringConfiguration, StringListOperation {
-	
-	
+
+
 	public static final OperationName NAME = new OperationName("add");
-	
-	
+
+
 	@Override
 	public OperationName getOperationName() {
 		return NAME;
 	}
-	
-	
+
+
 	@Override
 	public void configure(final String parameter) {
 		configType = ConfigurationType.STRING;
 		configure(Collections.singletonList(parameter));
 	}
-	
-	
+
+
 	@Override
 	public void parseConfiguration(final Object jsonEntity) throws ParseException {
-		
+
 		if (jsonEntity instanceof String) {
 			configure(JSONUtils.toString(jsonEntity));
 		} else {
@@ -81,8 +81,8 @@ public class AddOperation extends AbstractSetBasedOperation implements StringCon
 			super.parseConfiguration(jsonEntity);
 		}
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<String,Object> toJSONObjectEntry() {
 		if (configType == null) {
@@ -102,41 +102,41 @@ public class AddOperation extends AbstractSetBasedOperation implements StringCon
 		}
 		return new AbstractMap.SimpleImmutableEntry<>(getOperationName().getValue(), value);
 	}
-	
-	
+
+
 	@Override
 	public String getStringConfiguration() {
 		return getStringListConfiguration().get(0);
 	}
-	
-	
+
+
 	@Override
 	public PolicyOperation merge(final PolicyOperation other)
 		throws PolicyViolationException {
-		
+
 		AddOperation otherTyped = Utils.castForMerge(other, AddOperation.class);
-		
+
 		List<String> combined = new LinkedList<>();
 		combined.addAll(getStringListConfiguration());
 		combined.addAll(otherTyped.getStringListConfiguration());
-		
+
 		AddOperation mergedPolicy = new AddOperation();
 		mergedPolicy.configure(combined);
 		return mergedPolicy;
 	}
-	
-	
+
+
 	@Override
 	public List<String> apply(final List<String> value) {
-		
+
 		if (setConfig == null) {
 			throw new IllegalStateException("The policy is not initialized");
 		}
-		
+
 		if (value == null) {
 			return Collections.unmodifiableList(new LinkedList<>(setConfig));
 		}
-		
+
 		List<String> result = new LinkedList<>(value);
 		for (String s: setConfig) {
 			if (! value.contains(s)) {

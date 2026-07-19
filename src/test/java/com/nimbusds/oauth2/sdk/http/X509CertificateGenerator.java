@@ -34,22 +34,22 @@ import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
 
 
 public class X509CertificateGenerator {
-	
-	
+
+
 	public static X509Certificate generateCertificate(final Issuer issuer,
 							  final Subject subject,
 							  final RSAPublicKey rsaPublicKey,
 							  final RSAPrivateKey rsaPrivateKey)
 		throws IOException, OperatorCreationException {
-		
-		
+
+
 		Date now = new Date();
 		Date nbf = new Date(now.getTime() - 1000L); // 1 second ago
 		Date exp = new Date(now.getTime() + 365*24*60*60*1000L); // in 1 year
-		
+
 		return X509CertificateUtils.generate(issuer, subject, nbf, exp, rsaPublicKey, rsaPrivateKey);
 	}
-	
+
 
 	/**
 	 * Technically this is not allowed (a self signed certificate should always be
@@ -62,32 +62,32 @@ public class X509CertificateGenerator {
 		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
 		keyPairGenerator.initialize(2048);
 		KeyPair keyPair = keyPairGenerator.generateKeyPair();
-		
+
 		RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
 		RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
 
 		return generateCertificate(new Issuer(issuer), new Subject(subject), rsaPublicKey, rsaPrivateKey);
 	}
-	
+
 	public static X509Certificate generateSelfSignedCertificate(final Issuer issuer,
 								    final RSAPublicKey rsaPublicKey,
 								    final RSAPrivateKey rsaPrivateKey)
 		throws IOException, OperatorCreationException {
-		
+
 		return generateCertificate(issuer, new Subject(issuer.getValue()), rsaPublicKey, rsaPrivateKey);
 	}
-	
-	
+
+
 	public static X509Certificate generateSampleClientCertificate()
 		throws Exception {
-		
+
 		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
 		keyPairGenerator.initialize(2048);
 		KeyPair keyPair = keyPairGenerator.generateKeyPair();
-		
+
 		RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
 		RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
-		
+
 		return X509CertificateGenerator.generateSelfSignedCertificate(
 			new Issuer("123"),
 			rsaPublicKey,

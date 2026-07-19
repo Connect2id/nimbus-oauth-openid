@@ -54,17 +54,17 @@ import java.util.*;
  * </ul>
  */
 public class SubsetOfOperation extends AbstractSetBasedOperation implements StringListOperation {
-	
-	
+
+
 	public static final OperationName NAME = new OperationName("subset_of");
-	
-	
+
+
 	@Override
 	public OperationName getOperationName() {
 		return NAME;
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<String, Object> toJSONObjectEntry() {
 		if (configType == null) {
@@ -72,34 +72,34 @@ public class SubsetOfOperation extends AbstractSetBasedOperation implements Stri
 		}
 		return new AbstractMap.SimpleImmutableEntry<>(getOperationName().getValue(), (Object) getStringListConfiguration());
 	}
-	
-	
+
+
 	@Override
 	public PolicyOperation merge(final PolicyOperation other) throws PolicyViolationException {
-		
+
 		SubsetOfOperation otherTyped = Utils.castForMerge(other, SubsetOfOperation.class);
-		
+
 		// intersect
 		Set<String> combinedConfig = new LinkedHashSet<>(setConfig);
 		combinedConfig.retainAll(otherTyped.getStringListConfiguration());
-		
+
 		SubsetOfOperation mergedPolicy = new SubsetOfOperation();
 		mergedPolicy.configure(new LinkedList<>(combinedConfig));
 		return mergedPolicy;
 	}
-	
-	
+
+
 	@Override
 	public List<String> apply(final List<String> stringList) {
-	
+
 		if (setConfig == null) {
 			throw new IllegalStateException("The policy is not initialized");
 		}
-		
+
 		if (stringList == null) {
 			return null;
 		}
-		
+
 		Set<String> setValue = new LinkedHashSet<>(stringList);
 		setValue.retainAll(setConfig);
 

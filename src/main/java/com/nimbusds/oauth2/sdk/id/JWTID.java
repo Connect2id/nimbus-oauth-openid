@@ -26,11 +26,11 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public final class JWTID extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 6958512198352608856L;
-	
-	
+
+
 	/**
 	 * Creates a new JWT identifier with the specified value.
 	 *
@@ -44,20 +44,20 @@ public final class JWTID extends Identifier {
 
 
 	/**
-	 * Creates a new JWT identifier with a randomly generated value of the 
+	 * Creates a new JWT identifier with a randomly generated value of the
 	 * specified byte length, Base64URL-encoded.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	public JWTID(final int byteLength) {
-	
+
 		super(byteLength);
 	}
-	
-	
+
+
 	/**
-	 * Creates a new JWT identifier with a randomly generated 256-bit 
+	 * Creates a new JWT identifier with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded.
 	 */
 	public JWTID() {
@@ -68,7 +68,7 @@ public final class JWTID extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof JWTID &&
 		       this.toString().equals(object.toString());
 	}

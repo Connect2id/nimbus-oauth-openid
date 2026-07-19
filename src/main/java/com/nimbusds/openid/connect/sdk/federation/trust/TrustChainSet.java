@@ -30,20 +30,20 @@ import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainCo
  * length and entity ID constraints}.
  */
 public class TrustChainSet extends HashSet<TrustChain> {
-	
-	
+
+
 	private static final long serialVersionUID = -2449324224888772451L;
-	
-	
+
+
 	/**
 	 * Returns the shortest trust chain in this set.
 	 *
 	 * @return The (first) shortest chain, {@code null} for an empty set.
 	 */
 	public TrustChain getShortest() {
-		
+
 		TrustChain shortest = null;
-		
+
 		for (TrustChain chain: this) {
 			if (chain.length() == 1) {
 				return chain; // return immediately
@@ -53,11 +53,11 @@ public class TrustChainSet extends HashSet<TrustChain> {
 				shortest = chain;
 			}
 		}
-		
+
 		return shortest;
 	}
-	
-	
+
+
 	/**
 	 * Filters this trust chain set according to the specified constraints.
 	 *
@@ -66,29 +66,29 @@ public class TrustChainSet extends HashSet<TrustChain> {
 	 * @return The filtered trust chain set.
 	 */
 	public TrustChainSet filter(final TrustChainConstraints constraints) {
-		
+
 		TrustChainSet permitted = new TrustChainSet();
-		
+
 		for (TrustChain chain: this) {
-			
+
 			if (constraints.getMaxPathLength() < 0 || chain.length() -1 <= constraints.getMaxPathLength()) {
-				
+
 				boolean foundNonPermitted = false;
-				
+
 				for (EntityStatement stmt: chain.getSuperiorStatements()) {
-					
+
 					if (! constraints.isPermitted(stmt.getClaimsSet().getIssuerEntityID())) {
 						foundNonPermitted = true;
 						break;
 					}
 				}
-				
+
 				if (! foundNonPermitted) {
 					permitted.add(chain);
 				}
 			}
 		}
-		
+
 		return permitted;
 	}
 }

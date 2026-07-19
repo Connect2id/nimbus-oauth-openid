@@ -61,8 +61,8 @@ public class ClientAuthenticationVerifier<T> {
 	 * The client credentials selector.
 	 */
 	private final ClientCredentialsSelector<T> clientCredentialsSelector;
-	
-	
+
+
 	/**
 	 * Optional client X.509 certificate binding verifier for
 	 * {@code tls_client_auth}.
@@ -126,7 +126,7 @@ public class ClientAuthenticationVerifier<T> {
 		this.expendedJTIChecker = null;
 	}
 
-	
+
 	/**
 	 * Creates a new client authentication verifier without support for
 	 * {@code tls_client_auth}. The audience check is
@@ -219,7 +219,7 @@ public class ClientAuthenticationVerifier<T> {
 		this.clientCredentialsSelector = Objects.requireNonNull(clientCredentialsSelector);
 		this.expendedJTIChecker = expendedJTIChecker;
 	}
-	
+
 
 	/**
 	 * Creates a new client authentication verifier. The audience check is
@@ -356,8 +356,8 @@ public class ClientAuthenticationVerifier<T> {
 
 		return clientCredentialsSelector;
 	}
-	
-	
+
+
 	/**
 	 * Returns the client X.509 certificate binding verifier for use in
 	 * {@code tls_client_auth}.
@@ -368,11 +368,11 @@ public class ClientAuthenticationVerifier<T> {
 	 */
 	@Deprecated
 	public ClientX509CertificateBindingVerifier<T> getClientX509CertificateBindingVerifier() {
-		
+
 		return certBindingVerifier;
 	}
-	
-	
+
+
 	/**
 	 * Returns the client X.509 certificate binding verifier for use in
 	 * {@code tls_client_auth}.
@@ -381,11 +381,11 @@ public class ClientAuthenticationVerifier<T> {
 	 *         if not specified.
 	 */
 	public PKIClientX509CertificateBindingVerifier<T> getPKIClientX509CertificateBindingVerifier() {
-		
+
 		return pkiCertBindingVerifier;
 	}
-	
-	
+
+
 	/**
 	 * Returns the permitted audience in JWT authentication assertions.
 	 *
@@ -503,7 +503,7 @@ public class ClientAuthenticationVerifier<T> {
 			PlainClientSecret plainAuth = (PlainClientSecret)clientAuth;
 
 			for (Secret candidate: secretCandidates) {
-				
+
 				// Constant time, SHA-256 based, unless overridden
 				if (candidate.equals(plainAuth.getClientSecret())) {
 					return; // success
@@ -554,9 +554,9 @@ public class ClientAuthenticationVerifier<T> {
 			throw InvalidClientException.BAD_JWT_HMAC;
 
 		} else if (clientAuth instanceof PrivateKeyJWT) {
-			
+
 			PrivateKeyJWT jwtAuth = (PrivateKeyJWT) clientAuth;
-			
+
 			// Check claims first before requesting / retrieving public keys
 			JWTAuthenticationClaimsSet jwtAuthClaims = jwtAuth.getJWTAuthenticationClaimsSet();
 
@@ -567,7 +567,7 @@ public class ClientAuthenticationVerifier<T> {
 			} catch (BadJWTException e) {
 				throw new InvalidClientException("Bad / expired JWT claims: " + e.getMessage());
 			}
-			
+
 			List<? extends PublicKey> keyCandidates = ListUtils.removeNullItems(
 				clientCredentialsSelector.selectPublicKeys(
 					jwtAuth.getClientID(),
@@ -578,27 +578,27 @@ public class ClientAuthenticationVerifier<T> {
 					context
 				)
 			);
-			
+
 			if (CollectionUtils.isEmpty(keyCandidates)) {
 				throw InvalidClientException.NO_MATCHING_JWK;
 			}
-			
+
 			SignedJWT assertion = jwtAuth.getClientAssertion();
-			
+
 			for (PublicKey candidate : keyCandidates) {
-				
+
 				JWSVerifier jwsVerifier = jwsVerifierFactory.createJWSVerifier(
 					jwtAuth.getClientAssertion().getHeader(),
 					candidate);
-				
+
 				boolean valid = assertion.verify(jwsVerifier);
-				
+
 				if (valid) {
 					markExpended(jwtAuthClaims.getJWTID(), jwtAuthClaims.getExpirationTime(), clientAuth.getClientID(), ClientAuthenticationMethod.PRIVATE_KEY_JWT, context);
 					return; // success
 				}
 			}
-			
+
 			// Second pass
 			if (hints != null && hints.contains(Hint.CLIENT_HAS_REMOTE_JWK_SET)) {
 				// Client possibly registered JWK set URL with keys that have no IDs
@@ -612,41 +612,41 @@ public class ClientAuthenticationVerifier<T> {
 						context
 					)
 				);
-				
+
 				if (CollectionUtils.isEmpty(keyCandidates)) {
 					throw InvalidClientException.NO_MATCHING_JWK;
 				}
-				
+
 				assertion = jwtAuth.getClientAssertion();
-				
+
 				for (PublicKey candidate : keyCandidates) {
-					
+
 					JWSVerifier jwsVerifier = jwsVerifierFactory.createJWSVerifier(
 						jwtAuth.getClientAssertion().getHeader(),
 						candidate);
-					
+
 					boolean valid = assertion.verify(jwsVerifier);
-					
+
 					if (valid) {
 						markExpended(jwtAuthClaims.getJWTID(), jwtAuthClaims.getExpirationTime(), clientAuth.getClientID(), ClientAuthenticationMethod.PRIVATE_KEY_JWT, context);
 						return; // success
 					}
 				}
 			}
-			
+
 			throw InvalidClientException.BAD_JWT_SIGNATURE;
-			
+
 		} else if (clientAuth instanceof SelfSignedTLSClientAuthentication) {
-			
+
 			SelfSignedTLSClientAuthentication tlsClientAuth = (SelfSignedTLSClientAuthentication) clientAuth;
-			
+
 			X509Certificate clientCert = tlsClientAuth.getClientX509Certificate();
-			
+
 			if (clientCert == null) {
 				// Sanity check
 				throw new InvalidClientException("Missing client X.509 certificate");
 			}
-			
+
 			// Self-signed certs bound to registered public key in client jwks / jwks_uri
 			List<? extends PublicKey> keyCandidates = ListUtils.removeNullItems(
 				clientCredentialsSelector.selectPublicKeys(
@@ -658,20 +658,20 @@ public class ClientAuthenticationVerifier<T> {
 					context
 				)
 			);
-			
+
 			if (CollectionUtils.isEmpty(keyCandidates)) {
 				throw InvalidClientException.NO_MATCHING_JWK;
 			}
-			
+
 			for (PublicKey candidate : keyCandidates) {
-				
+
 				boolean valid = X509CertificateUtils.publicKeyMatches(clientCert, candidate);
-				
+
 				if (valid) {
 					return; // success
 				}
 			}
-			
+
 			// Second pass
 			if (hints != null && hints.contains(Hint.CLIENT_HAS_REMOTE_JWK_SET)) {
 				// Client possibly registered JWK set URL with keys that have no IDs
@@ -685,36 +685,36 @@ public class ClientAuthenticationVerifier<T> {
 						context
 					)
 				);
-				
+
 				if (CollectionUtils.isEmpty(keyCandidates)) {
 					throw InvalidClientException.NO_MATCHING_JWK;
 				}
-				
+
 				for (PublicKey candidate : keyCandidates) {
-					
+
 					if (candidate == null) {
 						continue; // skip
 					}
-					
+
 					boolean valid = X509CertificateUtils.publicKeyMatches(clientCert, candidate);
-					
+
 					if (valid) {
 						return; // success
 					}
 				}
 			}
-			
+
 			throw InvalidClientException.BAD_SELF_SIGNED_CLIENT_CERTIFICATE;
-			
+
 		} else if (clientAuth instanceof PKITLSClientAuthentication) {
-			
+
 			PKITLSClientAuthentication tlsClientAuth = (PKITLSClientAuthentication) clientAuth;
 			if (pkiCertBindingVerifier != null) {
 				pkiCertBindingVerifier.verifyCertificateBinding(
 						clientAuth.getClientID(),
 						tlsClientAuth.getClientX509Certificate(),
 						context);
-				
+
 			} else if (certBindingVerifier != null) {
 				certBindingVerifier.verifyCertificateBinding(
 						clientAuth.getClientID(),

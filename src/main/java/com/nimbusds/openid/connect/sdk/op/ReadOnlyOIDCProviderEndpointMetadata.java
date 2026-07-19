@@ -40,8 +40,8 @@ import com.nimbusds.oauth2.sdk.as.ReadOnlyAuthorizationServerEndpointMetadata;
  * </ul>
  */
 public interface ReadOnlyOIDCProviderEndpointMetadata extends ReadOnlyAuthorizationServerEndpointMetadata {
-	
-	
+
+
 	/**
 	 * Gets the UserInfo endpoint URI. Corresponds the
 	 * {@code userinfo_endpoint} metadata field.
@@ -49,8 +49,8 @@ public interface ReadOnlyOIDCProviderEndpointMetadata extends ReadOnlyAuthorizat
 	 * @return The UserInfo endpoint URI, {@code null} if not specified.
 	 */
 	URI getUserInfoEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the cross-origin check session iframe URI. Corresponds to the
 	 * {@code check_session_iframe} metadata field.
@@ -58,8 +58,8 @@ public interface ReadOnlyOIDCProviderEndpointMetadata extends ReadOnlyAuthorizat
 	 * @return The check session iframe URI, {@code null} if not specified.
 	 */
 	URI getCheckSessionIframeURI();
-	
-	
+
+
 	/**
 	 * Gets the logout endpoint URI. Corresponds to the
 	 * {@code end_session_endpoint} metadata field.

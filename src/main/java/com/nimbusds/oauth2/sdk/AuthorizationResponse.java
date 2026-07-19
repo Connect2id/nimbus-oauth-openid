@@ -66,14 +66,14 @@ public abstract class AuthorizationResponse implements Response {
 	 * The optional state parameter to be echoed back to the client.
 	 */
 	private final State state;
-	
-	
+
+
 	/**
 	 * Optional issuer.
 	 */
 	private final Issuer issuer;
-	
-	
+
+
 	/**
 	 * For a JWT-secured response.
 	 */
@@ -148,19 +148,19 @@ public abstract class AuthorizationResponse implements Response {
 
 		return state;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional issuer.
 	 *
 	 * @return The issuer, {@code null} if not specified.
 	 */
 	public Issuer getIssuer() {
-		
+
 		return issuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON Web Token (JWT) secured response.
 	 *
@@ -168,11 +168,11 @@ public abstract class AuthorizationResponse implements Response {
 	 *         authorisation response.
 	 */
 	public JWT getJWTResponse() {
-		
+
 		return jwtResponse;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional explicit response mode.
 	 *
@@ -231,9 +231,9 @@ public abstract class AuthorizationResponse implements Response {
 		StringBuilder sb = new StringBuilder(getRedirectionURI().toString());
 
 		String serializedParameters = URLUtils.serializeParameters(toParameters());
-		
+
 		if (StringUtils.isNotBlank(serializedParameters)) {
-			
+
 			if (ResponseMode.QUERY.equals(rm) || ResponseMode.QUERY_JWT.equals(rm)) {
 				if (getRedirectionURI().toString().endsWith("?")) {
 					// '?' present
@@ -249,7 +249,7 @@ public abstract class AuthorizationResponse implements Response {
 			} else {
 				throw new SerializeException("The (implied) response mode must be query or fragment");
 			}
-			
+
 			sb.append(serializedParameters);
 		}
 
@@ -320,26 +320,26 @@ public abstract class AuthorizationResponse implements Response {
 		request.appendQueryParameters(toParameters());
 		return request;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to an authorisation success response.
 	 *
 	 * @return The authorisation success response.
 	 */
 	public AuthorizationSuccessResponse toSuccessResponse() {
-		
+
 		return (AuthorizationSuccessResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to an authorisation error response.
 	 *
 	 * @return The authorisation error response.
 	 */
 	public AuthorizationErrorResponse toErrorResponse() {
-		
+
 		return (AuthorizationErrorResponse) this;
 	}
 
@@ -387,11 +387,11 @@ public abstract class AuthorizationResponse implements Response {
 						  final Map<String,List<String>> params,
 						  final JARMValidator jarmValidator)
 		throws ParseException {
-		
+
 		Map<String,List<String>> workParams = params;
-		
+
 		String jwtResponseString = MultivaluedMapUtils.getFirstValue(params, "response");
-		
+
 		if (jarmValidator != null) {
 			if (StringUtils.isBlank(jwtResponseString)) {
 				throw new ParseException("Missing JWT-secured (JARM) authorization response parameter");
@@ -414,7 +414,7 @@ public abstract class AuthorizationResponse implements Response {
 			} else {
 				return AuthorizationSuccessResponse.parse(redirectURI, workParams);
 			}
-			
+
 		} else {
 			return AuthorizationSuccessResponse.parse(redirectURI, workParams);
 		}
@@ -581,7 +581,7 @@ public abstract class AuthorizationResponse implements Response {
 	 */
 	public static AuthorizationResponse parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		return parse(URIUtils.getBaseURI(httpRequest.getURI()), parseResponseParameters(httpRequest));
 	}
 
@@ -619,8 +619,8 @@ public abstract class AuthorizationResponse implements Response {
 
 		return parse(URIUtils.getBaseURI(httpRequest.getURI()), parseResponseParameters(httpRequest), jarmValidator);
 	}
-	
-	
+
+
 	/**
 	 * Parses the relevant authorisation response parameters. This method
 	 * is intended for internal SDK usage only.
@@ -634,7 +634,7 @@ public abstract class AuthorizationResponse implements Response {
 	 */
 	public static Map<String,List<String>> parseResponseParameters(final URI uri)
 		throws ParseException {
-		
+
 		if (uri.getRawFragment() != null) {
 			return URLUtils.parseParameters(uri.getRawFragment());
 		} else if (uri.getRawQuery() != null) {
@@ -643,8 +643,8 @@ public abstract class AuthorizationResponse implements Response {
 			throw new ParseException("Missing URI fragment or query string");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses the relevant authorisation response parameters. This method
 	 * is intended for internal SDK usage only.

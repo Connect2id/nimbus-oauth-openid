@@ -32,16 +32,16 @@ import java.util.*;
 
 
 public class LogoutTokenClaimsSetTest extends TestCase {
-	
-	
+
+
 	public void testEventTypeConstant() {
-		
+
 		assertEquals("http://schemas.openid.net/event/backchannel-logout", LogoutTokenClaimsSet.EVENT_TYPE);
 	}
-	
-	
+
+
 	public void testStandardClaimNames() {
-		
+
 		Set<String> claimNames = LogoutTokenClaimsSet.getStandardClaimNames();
 		assertTrue(claimNames.contains("iss"));
 		assertTrue(claimNames.contains("sub"));
@@ -53,20 +53,20 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertTrue(claimNames.contains("sid"));
 		assertEquals(8, claimNames.size());
 	}
-	
+
 
 	public void testWithSubject()
 		throws Exception {
-		
+
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
 		Subject sub = new Subject("alice");
 		List<Audience> audList = new Audience(new ClientID("123")).toSingleAudienceList();
 		Date iat = DateUtils.fromSecondsSinceEpoch(10203040L);
 		Date exp = DateUtils.fromSecondsSinceEpoch(10204050L);
 		JWTID jti = new JWTID();
-		
+
 		LogoutTokenClaimsSet claimsSet = new LogoutTokenClaimsSet(iss, sub, audList, iat, exp, jti, null);
-		
+
 		assertEquals(iss, claimsSet.getIssuer());
 		assertEquals(sub, claimsSet.getSubject());
 		assertEquals(audList, claimsSet.getAudience());
@@ -74,9 +74,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertEquals(exp, claimsSet.getExpirationTime());
 		assertEquals(jti, claimsSet.getJWTID());
 		assertNull(claimsSet.getSessionID());
-		
+
 		JSONObject jsonObject = claimsSet.toJSONObject();
-		
+
 		assertEquals(iss.getValue(), jsonObject.get("iss"));
 		assertEquals(sub.getValue(), jsonObject.get("sub"));
 		assertEquals(Collections.singletonList("123"), JSONObjectUtils.getStringList(jsonObject, "aud"));
@@ -86,9 +86,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		JSONObject events = (JSONObject) jsonObject.get("events");
 		JSONObject eventType = (JSONObject) events.get(LogoutTokenClaimsSet.EVENT_TYPE);
 		assertTrue(eventType.isEmpty());
-		
+
 		claimsSet = LogoutTokenClaimsSet.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(iss, claimsSet.getIssuer());
 		assertEquals(sub, claimsSet.getSubject());
 		assertEquals(audList, claimsSet.getAudience());
@@ -96,7 +96,7 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertEquals(exp, claimsSet.getExpirationTime());
 		assertEquals(jti, claimsSet.getJWTID());
 		assertNull(claimsSet.getSessionID());
-		
+
 		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
 		assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
 		assertEquals(sub.getValue(), jwtClaimsSet.getSubject());
@@ -146,20 +146,20 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 			assertEquals("Missing or invalid exp claim", e.getMessage());
 		}
 	}
-	
+
 
 	public void testWithSessionID()
 		throws Exception {
-		
+
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
 		List<Audience> audList = new Audience(new ClientID("123")).toSingleAudienceList();
 		Date iat = DateUtils.fromSecondsSinceEpoch(10203040L);
 		Date exp = DateUtils.fromSecondsSinceEpoch(10204050L);
 		JWTID jti = new JWTID();
 		SessionID sid = new SessionID(UUID.randomUUID().toString());
-		
+
 		LogoutTokenClaimsSet claimsSet = new LogoutTokenClaimsSet(iss, null, audList, iat, exp, jti, sid);
-		
+
 		assertEquals(iss, claimsSet.getIssuer());
 		assertNull(claimsSet.getSubject());
 		assertEquals(audList, claimsSet.getAudience());
@@ -167,9 +167,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertEquals(exp, claimsSet.getExpirationTime());
 		assertEquals(jti, claimsSet.getJWTID());
 		assertEquals(sid, claimsSet.getSessionID());
-		
+
 		JSONObject jsonObject = claimsSet.toJSONObject();
-		
+
 		assertEquals(iss.getValue(), jsonObject.get("iss"));
 		assertEquals(Collections.singletonList("123"), JSONObjectUtils.getStringList(jsonObject, "aud"));
 		assertEquals(DateUtils.toSecondsSinceEpoch(iat), jsonObject.get("iat"));
@@ -179,9 +179,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		JSONObject events = (JSONObject) jsonObject.get("events");
 		JSONObject eventType = (JSONObject) events.get(LogoutTokenClaimsSet.EVENT_TYPE);
 		assertTrue(eventType.isEmpty());
-		
+
 		claimsSet = LogoutTokenClaimsSet.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(iss, claimsSet.getIssuer());
 		assertNull(claimsSet.getSubject());
 		assertEquals(audList, claimsSet.getAudience());
@@ -189,7 +189,7 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertEquals(exp, claimsSet.getExpirationTime());
 		assertEquals(jti, claimsSet.getJWTID());
 		assertEquals(sid, claimsSet.getSessionID());
-		
+
 		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
 		assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
 		assertEquals(Collections.singletonList("123"), jwtClaimsSet.getAudience());
@@ -238,11 +238,11 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 			assertEquals("Missing or invalid exp claim", e.getMessage());
 		}
 	}
-	
+
 
 	public void testWithSubjectAndSessionID()
 		throws Exception {
-		
+
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
 		Subject sub = new Subject("alice");
 		List<Audience> audList = new Audience(new ClientID("123")).toSingleAudienceList();
@@ -250,9 +250,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		Date exp = DateUtils.fromSecondsSinceEpoch(10204050L);
 		JWTID jti = new JWTID();
 		SessionID sid = new SessionID(UUID.randomUUID().toString());
-		
+
 		LogoutTokenClaimsSet claimsSet = new LogoutTokenClaimsSet(iss, sub, audList, iat, exp, jti, sid);
-		
+
 		assertEquals(iss, claimsSet.getIssuer());
 		assertEquals(sub, claimsSet.getSubject());
 		assertEquals(audList, claimsSet.getAudience());
@@ -260,9 +260,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertEquals(exp, claimsSet.getExpirationTime());
 		assertEquals(jti, claimsSet.getJWTID());
 		assertEquals(sid, claimsSet.getSessionID());
-		
+
 		JSONObject jsonObject = claimsSet.toJSONObject();
-		
+
 		assertEquals(iss.getValue(), jsonObject.get("iss"));
 		assertEquals(sub.getValue(), jsonObject.get("sub"));
 		assertEquals(Collections.singletonList("123"), JSONObjectUtils.getStringList(jsonObject, "aud"));
@@ -273,9 +273,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		JSONObject eventType = (JSONObject) events.get(LogoutTokenClaimsSet.EVENT_TYPE);
 		assertTrue(eventType.isEmpty());
 		assertEquals(8, jsonObject.size());
-		
+
 		claimsSet = LogoutTokenClaimsSet.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(iss, claimsSet.getIssuer());
 		assertEquals(sub, claimsSet.getSubject());
 		assertEquals(audList, claimsSet.getAudience());
@@ -283,7 +283,7 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertEquals(exp, claimsSet.getExpirationTime());
 		assertEquals(jti, claimsSet.getJWTID());
 		assertEquals(sid, claimsSet.getSessionID());
-		
+
 		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
 		assertEquals(iss.getValue(), jwtClaimsSet.getIssuer());
 		assertEquals(sub.getValue(), jwtClaimsSet.getSubject());
@@ -294,27 +294,27 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		assertEquals(sid.getValue(), jwtClaimsSet.getClaim("sid"));
 		assertEquals(8, jwtClaimsSet.getClaims().size());
 	}
-	
-	
+
+
 	public void testNonceProhibited_output() {
-		
+
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
 		Subject sub = new Subject("alice");
 		List<Audience> audList = new Audience(new ClientID("123")).toSingleAudienceList();
 		Date iat = DateUtils.fromSecondsSinceEpoch(10203040L);
 		JWTID jti = new JWTID();
 		SessionID sid = new SessionID(UUID.randomUUID().toString());
-		
+
 		LogoutTokenClaimsSet claimsSet = new LogoutTokenClaimsSet(iss, sub, audList, iat, jti, sid);
 		claimsSet.setClaim("nonce", new Nonce().getValue());
-		
+
 		try {
 			claimsSet.toJSONObject();
 			fail();
 		} catch (IllegalStateException e) {
 			assertEquals("Nonce is prohibited", e.getMessage());
 		}
-		
+
 		try {
 			claimsSet.toJWTClaimsSet();
 			fail();
@@ -322,11 +322,11 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 			assertEquals("Nonce is prohibited", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNonceProhibited_parse()
 		throws ParseException {
-		
+
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
 		Subject sub = new Subject("alice");
 		List<Audience> audList = new Audience(new ClientID("123")).toSingleAudienceList();
@@ -334,24 +334,24 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 		Date exp = DateUtils.fromSecondsSinceEpoch(10204050L);
 		JWTID jti = new JWTID();
 		SessionID sid = new SessionID(UUID.randomUUID().toString());
-		
+
 		LogoutTokenClaimsSet claimsSet = new LogoutTokenClaimsSet(iss, sub, audList, iat, exp, jti, sid);
-		
+
 		JSONObject jsonObject = claimsSet.toJSONObject();
 		jsonObject.put("nonce", new Nonce().getValue());
-		
+
 		try {
 			LogoutTokenClaimsSet.parse(jsonObject.toJSONString());
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Nonce is prohibited", e.getMessage());
 		}
-		
+
 		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
 		jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
 			.claim("nonce", new Nonce().getValue())
 			.build();
-		
+
 		try {
 			new LogoutTokenClaimsSet(jwtClaimsSet);
 			fail();
@@ -359,10 +359,10 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 			assertEquals("Nonce is prohibited", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testConstructorSubAndSIDMissing() {
-		
+
 		try {
 			new LogoutTokenClaimsSet(
 				new Issuer("https://c2id.com"),
@@ -377,10 +377,10 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 			assertEquals("Either the subject or the session ID must be set, or both", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseEventTypeMissing() {
-		
+
 		String json = "{\n" +
 			"   \"iss\": \"https://server.example.com\",\n" +
 			"   \"sub\": \"248289761001\",\n" +
@@ -390,7 +390,7 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 			"   \"jti\": \"bWJq\",\n" +
 			"   \"sid\": \"08a5019c-17e1-4977-8f42-65a12843ea02\"\n" +
 			"  }";
-		
+
 		try {
 			LogoutTokenClaimsSet.parse(json);
 			fail();

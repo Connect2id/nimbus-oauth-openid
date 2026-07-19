@@ -22,14 +22,14 @@ package com.nimbusds.openid.connect.sdk.federation.policy.operations;
  * Enumeration of the configuration types for policy operations.
  */
 enum ConfigurationType {
-	
+
 	BOOLEAN,
-	
+
 	NUMBER,
-	
+
 	STRING,
-	
+
 	STRING_LIST,
-	
+
 	JSON_OBJECT
 }

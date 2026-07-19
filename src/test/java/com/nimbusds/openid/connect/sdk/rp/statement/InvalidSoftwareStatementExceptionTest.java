@@ -32,7 +32,7 @@ public class InvalidSoftwareStatementExceptionTest {
 
 	@Test
 	public void minimalConstructor_withMessage() {
-		
+
 		String message = "Missing required software statement";
 		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(message);
 		assertEquals(message, e.getMessage());
@@ -44,7 +44,7 @@ public class InvalidSoftwareStatementExceptionTest {
 
 	@Test
 	public void minimalConstructor_nullMessage() {
-		
+
 		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null);
 		assertNull(e.getMessage());
 		assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
@@ -55,7 +55,7 @@ public class InvalidSoftwareStatementExceptionTest {
 
 	@Test
 	public void causeConstructor_withMessage() {
-		
+
 		String message = "Missing required software statement";
 		Throwable cause = new BadJOSEException("Invalid signature");
 		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(message, cause);
@@ -69,7 +69,7 @@ public class InvalidSoftwareStatementExceptionTest {
 
 	@Test
 	public void causeConstructor_nullMessage() {
-		
+
 		Throwable cause = new BadJOSEException("Invalid signature");
 		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null, cause);
 		assertNull(e.getMessage());

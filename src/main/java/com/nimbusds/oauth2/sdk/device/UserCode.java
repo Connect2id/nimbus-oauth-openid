@@ -35,17 +35,17 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  */
 @Immutable
 public final class UserCode extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 6249537737406015901L;
-	
-	
+
+
 	public static final String LETTER_CHAR_SET = "BCDFGHJKLMNPQRSTVWXZ";
-	
-	
+
+
 	public static final String DIGIT_CHAR_SET = "0123456789";
-	
-	
+
+
 	/**
 	 * The character set used by the identifier. The identifier can only
 	 * contain characters from this set.
@@ -112,7 +112,7 @@ public final class UserCode extends Identifier {
 	/**
 	 * Creates a new user code with a randomly generated value from the
 	 * specified charset and length. A dash is added every 4 characters.
-	 * 
+	 *
 	 * @param charset The character set used by the identifier. The
 	 *                identifier will contain characters from this set.
 	 *                Must not be {@code null} or empty string.
@@ -135,7 +135,7 @@ public final class UserCode extends Identifier {
 
 	/**
 	 * Returns the character set used by this {@code UserCode}.
-	 * 
+	 *
 	 * @return The character set, or {@code null} if unspecified.
 	 */
 	public String getCharset() {
@@ -146,7 +146,7 @@ public final class UserCode extends Identifier {
 
 	/**
 	 * Returns the value with all invalid characters removed.
-	 * 
+	 *
 	 * @return The value with all invalid characters removed.
 	 */
 	public String getStrippedValue() {
@@ -184,7 +184,7 @@ public final class UserCode extends Identifier {
 	/**
 	 * Removes all characters from {@code value} that are not in
 	 * {@code charset}.
-	 * 
+	 *
 	 * @param value   The code value.
 	 * @param charset The allowed characters in {@code value}. If
 	 *                {@code null} all characters are retained.

@@ -30,10 +30,10 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
 public class ClientInformationResponseTest extends TestCase {
-	
-	
+
+
 	private static final ClientInformation createSampleClientInformation() {
-		
+
 		ClientID clientID = new ClientID();
 		Date iat = new Date();
 		ClientMetadata metadata = new ClientMetadata();
@@ -42,30 +42,30 @@ public class ClientInformationResponseTest extends TestCase {
 		Secret secret = new Secret();
 		return new ClientInformation(clientID, iat, metadata, secret);
 	}
-	
-	
+
+
 	public void testLifeCycle_201() throws ParseException {
-		
+
 		ClientInformation clientInfo = createSampleClientInformation();
-		
+
 		ClientInformationResponse response = new ClientInformationResponse(clientInfo, true);
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(201, httpResponse.getStatusCode());
-		
+
 		assertEquals(clientInfo.toJSONObject(), httpResponse.getContentAsJSONObject());
 	}
-	
-	
+
+
 	public void testLifeCycle_200() throws ParseException {
-		
+
 		ClientInformation clientInfo = createSampleClientInformation();
-		
+
 		ClientInformationResponse response = new ClientInformationResponse(clientInfo, false);
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
-		
+
 		assertEquals(clientInfo.toJSONObject(), httpResponse.getContentAsJSONObject());
 	}
 }

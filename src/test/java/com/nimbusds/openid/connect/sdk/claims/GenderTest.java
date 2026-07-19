@@ -25,32 +25,32 @@ public class GenderTest extends TestCase {
 
 
 	public void testConstants() {
-		
+
 		assertEquals("female", Gender.FEMALE.getValue());
 		assertEquals("male", Gender.MALE.getValue());
 	}
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = "x";
 		Gender gender = new Gender(value);
 		assertEquals(value, gender.getValue());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(new Gender("female"), Gender.FEMALE);
 		assertEquals(new Gender("male"), Gender.MALE);
-		
+
 		assertEquals(new Gender("female").hashCode(), Gender.FEMALE.hashCode());
 		assertEquals(new Gender("male").hashCode(), Gender.MALE.hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(Gender.MALE, Gender.FEMALE);
 	}
 }

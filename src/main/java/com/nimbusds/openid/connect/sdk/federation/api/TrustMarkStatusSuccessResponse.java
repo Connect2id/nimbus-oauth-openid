@@ -38,14 +38,14 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  */
 @Immutable
 public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
-	
-	
+
+
 	/**
 	 * The trust mark active status.
 	 */
 	private final boolean active;
-	
-	
+
+
 	/**
 	 * Creates a new trust mark status success response.
 	 *
@@ -55,8 +55,8 @@ public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 	public TrustMarkStatusSuccessResponse(final boolean active) {
 		this.active = active;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust mark active status.
 	 *
@@ -66,14 +66,14 @@ public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 	public boolean isActive() {
 		return active;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
@@ -83,8 +83,8 @@ public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 		httpResponse.setContent(jsonObject.toJSONString());
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark status success response from the specified HTTP
 	 * response.

@@ -45,34 +45,34 @@ import com.nimbusds.openid.connect.sdk.federation.utils.JWTUtils;
  */
 @Immutable
 public final class EntityStatement {
-	
-	
+
+
 	/**
 	 * The federation entity statement JOSE object type
 	 * ({@code entity-statement+jwt}).
 	 */
 	public static final JOSEObjectType JOSE_OBJECT_TYPE = new JOSEObjectType("entity-statement+jwt");
-	
-	
+
+
 	/**
 	 * The federation entity statement content type
 	 * ({@code application/entity-statement+jwt}).
 	 */
 	public static final ContentType CONTENT_TYPE = new ContentType("application", JOSE_OBJECT_TYPE.getType());
-	
-	
+
+
 	/**
 	 * The signed statement as signed JWT.
 	 */
 	private final SignedJWT statementJWT;
-	
-	
+
+
 	/**
 	 * The statement claims.
 	 */
 	private final EntityStatementClaimsSet claimsSet;
-	
-	
+
+
 	/**
 	 * Creates a new federation entity statement.
 	 *
@@ -82,7 +82,7 @@ public final class EntityStatement {
 	 */
 	private EntityStatement(final SignedJWT statementJWT,
 				final EntityStatementClaimsSet claimsSet) {
-		
+
 		if (statementJWT == null) {
 			throw new IllegalArgumentException("The entity statement must not be null");
 		}
@@ -90,14 +90,14 @@ public final class EntityStatement {
 			throw new IllegalArgumentException("The statement is not signed");
 		}
 		this.statementJWT = statementJWT;
-		
+
 		if (claimsSet == null) {
 			throw new IllegalArgumentException("The entity statement claims set must not be null");
 		}
 		this.claimsSet = claimsSet;
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity ID.
 	 *
@@ -106,8 +106,8 @@ public final class EntityStatement {
 	public EntityID getEntityID() {
 		return getClaimsSet().getSubjectEntityID();
 	}
-	
-	
+
+
 	/**
 	 * Returns the signed statement.
 	 *
@@ -116,8 +116,8 @@ public final class EntityStatement {
 	public SignedJWT getSignedStatement() {
 		return statementJWT;
 	}
-	
-	
+
+
 	/**
 	 * Returns the statement claims.
 	 *
@@ -126,8 +126,8 @@ public final class EntityStatement {
 	public EntityStatementClaimsSet getClaimsSet() {
 		return claimsSet;
 	}
-	
-	
+
+
 	/**
 	 * Verifies the signature for a self-statement (typically for a trust
 	 * anchor or leaf) and checks the statement issue and expiration times.
@@ -141,15 +141,15 @@ public final class EntityStatement {
 	 * @throws JOSEException    On a internal JOSE exception.
 	 */
 	public Base64URL verifySignatureOfSelfStatement() throws BadJOSEException, JOSEException {
-		
+
 		if (! getClaimsSet().isSelfStatement()) {
 			throw new BadJOSEException("Entity statement not self-issued");
 		}
-		
+
 		return verifySignature(getClaimsSet().getJWKSet());
 	}
-	
-	
+
+
 	/**
 	 * Verifies the signature and checks the statement type, issue and
 	 * expiration times.
@@ -167,15 +167,15 @@ public final class EntityStatement {
 	 */
 	public Base64URL verifySignature(final JWKSet jwkSet)
 		throws BadJOSEException, JOSEException {
-		
+
 		return JWTUtils.verifySignature(
 			statementJWT,
 			JOSE_OBJECT_TYPE,
 			new EntityStatementClaimsVerifier(null),
 			jwkSet);
 	}
-	
-	
+
+
 	/**
 	 * Signs the specified federation entity claims set.
 	 *
@@ -190,11 +190,11 @@ public final class EntityStatement {
 	public static EntityStatement sign(final EntityStatementClaimsSet claimsSet,
 					   final JWK signingJWK)
 		throws JOSEException {
-		
+
 		return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
 	}
-	
-	
+
+
 	/**
 	 * Signs the specified federation entity claims set.
 	 *
@@ -212,11 +212,11 @@ public final class EntityStatement {
 					   final JWK signingJWK,
 					   final JWSAlgorithm jwsAlg)
 		throws JOSEException {
-		
+
 		if (claimsSet.isSelfStatement() && ! claimsSet.getJWKSet().containsJWK(signingJWK)) {
 			throw new JOSEException("Signing JWK not found in JWK set of self-statement");
 		}
-		
+
 		try {
 			return new EntityStatement(
 				JWTUtils.sign(
@@ -229,8 +229,8 @@ public final class EntityStatement {
 			throw new JOSEException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation entity statement.
 	 *
@@ -243,11 +243,11 @@ public final class EntityStatement {
 	 */
 	public static EntityStatement parse(final SignedJWT signedStmt)
 		throws ParseException {
-		
+
 		return new EntityStatement(signedStmt, new EntityStatementClaimsSet(JWTUtils.parseSignedJWTClaimsSet(signedStmt)));
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation entity statement.
 	 *
@@ -260,7 +260,7 @@ public final class EntityStatement {
 	 */
 	public static EntityStatement parse(final String signedStmtString)
 		throws ParseException {
-		
+
 		try {
 			return parse(SignedJWT.parse(signedStmtString));
 		} catch (java.text.ParseException e) {

@@ -42,14 +42,14 @@ import com.nimbusds.openid.connect.sdk.assurance.Status;
  */
 @Immutable
 public final class ValidationMethod extends CommonMethodAttributes {
-	
-	
+
+
 	/**
 	 * The type.
 	 */
 	private final ValidationMethodType type;
-	
-	
+
+
 	/**
 	 * Creates a new validation method.
 	 *
@@ -62,14 +62,14 @@ public final class ValidationMethod extends CommonMethodAttributes {
 				final Policy policy,
 				final Procedure procedure,
 				final Status status) {
-		
+
 		super(policy, procedure, status);
-		
+
 		Objects.requireNonNull(type);
 		this.type = type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the type of this validation method.
 	 *
@@ -78,8 +78,8 @@ public final class ValidationMethod extends CommonMethodAttributes {
 	public ValidationMethodType getType() {
 		return type;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -90,14 +90,14 @@ public final class ValidationMethod extends CommonMethodAttributes {
 			&& Objects.equals(getProcedure(), that.getProcedure())
 			&& Objects.equals(getStatus(), that.getStatus());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getType(), getPolicy(), getProcedure(), getStatus());
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this validation method.
 	 *
@@ -109,8 +109,8 @@ public final class ValidationMethod extends CommonMethodAttributes {
 		o.put("type", getType().getValue());
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses a validation method from the specified JSON object.
 	 *
@@ -122,7 +122,7 @@ public final class ValidationMethod extends CommonMethodAttributes {
 	 */
 	public static ValidationMethod parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		try {
 			ValidationMethodType type = new ValidationMethodType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
 			Policy policy = null;

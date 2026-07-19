@@ -1147,23 +1147,23 @@ public class HTTPRequestTest {
 		httpRequest.setClientIPAddress(ip);
 		assertEquals(ip, httpRequest.getClientIPAddress());
 	}
-	
-	
+
+
 	@Test
 	public void testMultivaluedHeader()
 		throws MalformedURLException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
-		
+
 		List<String> headerValues = Arrays.asList("V1", "V2");
-		
+
 		httpRequest.setHeader("X-Header", "V1", "V2");
-		
+
 		assertEquals(headerValues, httpRequest.getHeaderValues("X-Header"));
-		
+
 		assertEquals("V1", httpRequest.getHeaderValue("X-Header"));
 	}
-	
+
 
 	@Test
 	public void testProxy() throws IOException {
@@ -1223,17 +1223,17 @@ public class HTTPRequestTest {
 
 		assertEquals(dPoP.serialize(), httpRequest.getDPoP().serialize());
 	}
-	
-	
+
+
 	@Test
 	public void testDPoP_illegal() throws MalformedURLException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
-		
+
 		httpRequest.setHeader("DPoP", "illegal-jwt");
-		
+
 		assertNull(httpRequest.getDPoP());
-		
+
 		try {
 			httpRequest.getPoPWithException();
 			fail();
@@ -1243,11 +1243,11 @@ public class HTTPRequestTest {
 			assertEquals("Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", cause.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void testDPoP_setNull() throws MalformedURLException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setDPoP(null);
 		assertNull(httpRequest.getDPoP());

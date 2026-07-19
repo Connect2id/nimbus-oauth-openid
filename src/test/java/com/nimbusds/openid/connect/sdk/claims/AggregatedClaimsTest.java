@@ -34,11 +34,11 @@ import net.minidev.json.JSONObject;
 
 
 public class AggregatedClaimsTest extends TestCase {
-	
-	
+
+
 	static final KeyPair RSA_KEY_PAIR;
-	
-	
+
+
 	static {
 		try {
 			KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
@@ -49,143 +49,143 @@ public class AggregatedClaimsTest extends TestCase {
 		}
 	}
 
-	
+
 	static JWT createClaimsJWT() {
-		
+
 		JSONObject claims = new JSONObject();
 		claims.put("email", "alice@wonderland.net");
 		claims.put("email_verified", true);
 		return createClaimsJWT(claims);
 	}
-	
-	
+
+
 	static JWT createClaimsJWT(final JSONObject claims) {
-		
+
 		try {
 			SignedJWT jwt = new SignedJWT(
 				new JWSHeader(JWSAlgorithm.RS256),
 				JWTClaimsSet.parse(claims)
 			);
-			
+
 			jwt.sign(new RSASSASigner(RSA_KEY_PAIR.getPrivate()));
-			
+
 			return jwt;
-		
+
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 
 	public void testMinConstructor() {
-		
+
 		Set<String> claimNames = new HashSet<>(Arrays.asList("email", "email_verified"));
 		JWT claimsJWT = createClaimsJWT();
-	
+
 		AggregatedClaims aggregatedClaims = new AggregatedClaims(claimNames, claimsJWT);
-		
+
 		UUID sourceUUID = UUID.fromString(aggregatedClaims.getSourceID());
 		assertNotNull(sourceUUID);
-		
+
 		assertEquals(claimNames, aggregatedClaims.getNames());
 		assertEquals(claimsJWT, aggregatedClaims.getClaimsJWT());
-		
+
 		JSONObject claimsJSONObject = new JSONObject();
 		aggregatedClaims.mergeInto(claimsJSONObject);
-		
+
 		JSONObject claimNamesJSONObject = (JSONObject)claimsJSONObject.get("_claim_names");
 		assertEquals(sourceUUID.toString(), claimNamesJSONObject.get("email"));
 		assertEquals(sourceUUID.toString(), claimNamesJSONObject.get("email_verified"));
 		assertEquals(2, claimNamesJSONObject.size());
-		
+
 		JSONObject claimSourcesJSONObject = (JSONObject)claimsJSONObject.get("_claim_sources");
 		JSONObject claimsSourceSpec = (JSONObject)claimSourcesJSONObject.get(sourceUUID.toString());
 		assertEquals(claimsJWT.serialize(), claimsSourceSpec.get("JWT"));
 		assertEquals(1, claimsSourceSpec.size());
-		
+
 		assertEquals(1, claimSourcesJSONObject.size());
-		
+
 		assertEquals(2, claimsJSONObject.size());
 	}
-	
+
 
 	public void testMainConstructor() {
-		
+
 		String sourceID = "src1";
 		Set<String> claimNames = new HashSet<>(Arrays.asList("email", "email_verified"));
 		JWT claimsJWT = createClaimsJWT();
-	
+
 		AggregatedClaims aggregatedClaims = new AggregatedClaims(sourceID, claimNames, claimsJWT);
-		
+
 		assertEquals(sourceID, aggregatedClaims.getSourceID());
 		assertEquals(claimNames, aggregatedClaims.getNames());
 		assertEquals(claimsJWT, aggregatedClaims.getClaimsJWT());
-		
+
 		JSONObject claimsJSONObject = new JSONObject();
 		aggregatedClaims.mergeInto(claimsJSONObject);
-		
+
 		JSONObject claimNamesJSONObject = (JSONObject)claimsJSONObject.get("_claim_names");
 		assertEquals(sourceID, claimNamesJSONObject.get("email"));
 		assertEquals(sourceID, claimNamesJSONObject.get("email_verified"));
 		assertEquals(2, claimNamesJSONObject.size());
-		
+
 		JSONObject claimSourcesJSONObject = (JSONObject)claimsJSONObject.get("_claim_sources");
 		JSONObject claimsSourceSpec = (JSONObject)claimSourcesJSONObject.get(sourceID.toString());
 		assertEquals(claimsJWT.serialize(), claimsSourceSpec.get("JWT"));
 		assertEquals(1, claimsSourceSpec.size());
-		
+
 		assertEquals(1, claimSourcesJSONObject.size());
-		
+
 		assertEquals(2, claimsJSONObject.size());
 	}
-	
-	
+
+
 	public void testMergeTwoSources() {
-		
+
 		String src1 = "src1";
-		
+
 		JSONObject claims1 = new JSONObject();
 		claims1.put("email", "alice@wonderland.net");
 		claims1.put("email_verified", true);
-		
+
 		JWT jwt1 = createClaimsJWT(claims1);
-		
+
 		AggregatedClaims aggregatedClaims1 = new AggregatedClaims(
 			src1,
 			claims1.keySet(),
 			jwt1);
-		
+
 		assertEquals(src1, aggregatedClaims1.getSourceID());
 		assertEquals(claims1.keySet(), aggregatedClaims1.getNames());
 		assertEquals(jwt1.serialize(), aggregatedClaims1.getClaimsJWT().serialize());
-		
+
 		JSONObject jsonObject = new JSONObject();
 		aggregatedClaims1.mergeInto(jsonObject);
-		
+
 		String src2 = "src2";
-		
+
 		JSONObject claims2 = new JSONObject();
 		claims2.put("score", "100");
-		
+
 		JWT jwt2 = createClaimsJWT(claims2);
-		
+
 		AggregatedClaims aggregatedClaims2 = new AggregatedClaims(
 			src2,
 			claims2.keySet(),
 			jwt2);
-		
+
 		assertEquals(src2, aggregatedClaims2.getSourceID());
 		assertEquals(claims2.keySet(), aggregatedClaims2.getNames());
 		assertEquals(jwt2.serialize(), aggregatedClaims2.getClaimsJWT().serialize());
-		
+
 		aggregatedClaims2.mergeInto(jsonObject);
-		
+
 		JSONObject claimNamesJSONObject = (JSONObject)jsonObject.get("_claim_names");
 		assertEquals(src1, claimNamesJSONObject.get("email"));
 		assertEquals(src1, claimNamesJSONObject.get("email_verified"));
 		assertEquals(src2, claimNamesJSONObject.get("score"));
 		assertEquals(3, claimNamesJSONObject.size());
-		
+
 		JSONObject claimSourcesJSONObject = (JSONObject)jsonObject.get("_claim_sources");
 		JSONObject claimsSource1Spec = (JSONObject)claimSourcesJSONObject.get(src1);
 		assertEquals(jwt1.serialize(), claimsSource1Spec.get("JWT"));
@@ -193,15 +193,15 @@ public class AggregatedClaimsTest extends TestCase {
 		JSONObject claimsSource2Spec = (JSONObject)claimSourcesJSONObject.get(src2);
 		assertEquals(jwt2.serialize(), claimsSource2Spec.get("JWT"));
 		assertEquals(1, claimsSource2Spec.size());
-		
+
 		assertEquals(2, claimSourcesJSONObject.size());
-		
+
 		assertEquals(2, jsonObject.size());
 	}
-	
-	
+
+
 	public void testRejectNullSourceID() {
-		
+
 		try {
 			new AggregatedClaims(null, Collections.singleton("score"), createClaimsJWT());
 			fail();
@@ -209,10 +209,10 @@ public class AggregatedClaimsTest extends TestCase {
 			assertEquals("The claims source identifier must not be null or empty", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRejectEmptySourceID() {
-		
+
 		try {
 			new AggregatedClaims("", Collections.singleton("score"), createClaimsJWT());
 			fail();
@@ -220,10 +220,10 @@ public class AggregatedClaimsTest extends TestCase {
 			assertEquals("The claims source identifier must not be null or empty", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRejectNullClaimNames() {
-		
+
 		try {
 			new AggregatedClaims("src1", null, createClaimsJWT());
 			fail();
@@ -231,10 +231,10 @@ public class AggregatedClaimsTest extends TestCase {
 			assertEquals("The claim names must not be null or empty", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRejectEmptyClaimNames() {
-		
+
 		try {
 			new AggregatedClaims("src1", Collections.<String>emptySet(), createClaimsJWT());
 			fail();
@@ -242,10 +242,10 @@ public class AggregatedClaimsTest extends TestCase {
 			assertEquals("The claim names must not be null or empty", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRejectNullJWT() {
-		
+
 		try {
 			new AggregatedClaims("src1", Collections.singleton("score"), null);
 			fail();

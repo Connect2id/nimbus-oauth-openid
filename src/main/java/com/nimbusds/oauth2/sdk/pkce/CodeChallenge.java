@@ -36,11 +36,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  * </ul>
  */
 public class CodeChallenge extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 1353706942392517197L;
-	
-	
+
+
 	/**
 	 * Creates a new code challenge with the specified value.
 	 *
@@ -84,8 +84,8 @@ public class CodeChallenge extends Identifier {
 
 		throw new IllegalArgumentException("Unsupported code challenge method: " + method);
 	}
-	
-	
+
+
 	/**
 	 * Parses a code challenge from the specified string.
 	 *
@@ -97,7 +97,7 @@ public class CodeChallenge extends Identifier {
 	 */
 	public static CodeChallenge parse(final String value)
 		throws ParseException {
-		
+
 		try {
 			return new CodeChallenge(value);
 		} catch (IllegalArgumentException e) {

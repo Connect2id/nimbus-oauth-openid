@@ -25,9 +25,9 @@ public class InvalidEntityMetadataExceptionTest extends TestCase {
 
 
 	public void testConstructor() {
-		
+
 		String msg = "Missing required RP metadata";
-		
+
 		InvalidEntityMetadataException ex = new InvalidEntityMetadataException(msg);
 		assertEquals(msg, ex.getMessage());
 	}

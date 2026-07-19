@@ -112,7 +112,7 @@ public class SAML2AssertionDetails extends AssertionDetails {
 	 * The subject Authentication Context Class Reference (ACR) (optional).
 	 */
 	private final ACR subjectACR;
-	
+
 
 	/**
 	 * The time before which this assertion must not be accepted for
@@ -285,10 +285,10 @@ public class SAML2AssertionDetails extends AssertionDetails {
 		} catch (InitializationException e) {
 			throw new SerializeException(e.getMessage(), e);
 		}
-		
+
 		// Top level assertion element
 		Assertion a = buildSAMLObject(Assertion.class);
-		
+
 		a.setID(getID().getValue());
 		a.setIssueInstant(new DateTime(getIssueTime()));
 
@@ -369,9 +369,9 @@ public class SAML2AssertionDetails extends AssertionDetails {
 
 				Attribute attr = buildSAMLObject(Attribute.class);
 				attr.setName(entry.getKey());
-				
+
 				XSStringBuilder stringBuilder = (XSStringBuilder)XMLObjectProviderRegistrySupport.getBuilderFactory().getBuilder(XSString.TYPE_NAME);
-				
+
 				for (String v: entry.getValue()) {
 					XSString stringValue = stringBuilder.buildObject(AttributeValue.DEFAULT_ELEMENT_NAME, XSString.TYPE_NAME);
 					stringValue.setValue(v);

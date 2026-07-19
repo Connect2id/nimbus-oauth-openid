@@ -286,8 +286,8 @@ public final class PrivateKeyJWT extends JWTAuthentication {
 			x5t256,
 			jcaProvider);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new private key JWT authentication.
 	 *
@@ -314,11 +314,11 @@ public final class PrivateKeyJWT extends JWTAuthentication {
 			     final String keyID,
 			     final Provider jcaProvider)
 		throws JOSEException {
-		
+
 		this(jwtAuthClaimsSet, jwsAlgorithm, privateKey, keyID, null, null, jcaProvider);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new private key JWT authentication.
 	 *
@@ -351,7 +351,7 @@ public final class PrivateKeyJWT extends JWTAuthentication {
 			     final Base64URL x5t256,
 			     final Provider jcaProvider)
 		throws JOSEException {
-		
+
 		this(JWTAssertionFactory.create(jwtAuthClaimsSet, jwsAlgorithm, privateKey, keyID, x5c, x5t256, jcaProvider));
 	}
 
@@ -467,8 +467,8 @@ public final class PrivateKeyJWT extends JWTAuthentication {
 			keyID,
 			jcaProvider);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new EC private key JWT authentication.
 	 *
@@ -509,7 +509,7 @@ public final class PrivateKeyJWT extends JWTAuthentication {
 	 *                        signed and not {@code null}.
 	 */
 	public PrivateKeyJWT(final SignedJWT clientAssertion) {
-	
+
 		super(ClientAuthenticationMethod.PRIVATE_KEY_JWT, clientAssertion);
 
 		JWSAlgorithm alg = clientAssertion.getHeader().getAlgorithm();
@@ -517,29 +517,29 @@ public final class PrivateKeyJWT extends JWTAuthentication {
 		if (! JWSAlgorithm.Family.RSA.contains(alg) && ! JWSAlgorithm.Family.EC.contains(alg))
 			throw new IllegalArgumentException("The client assertion JWT must be RSA or ECDSA-signed (RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384 or ES512)");
 	}
-	
-	
+
+
 	/**
 	 * Parses the specified parameters map for a private key JSON Web Token
 	 * (JWT) authentication. Note that the parameters must not be
 	 * {@code application/x-www-form-urlencoded} encoded.
 	 *
 	 * @param params The parameters map to parse. The private key JSON
-	 *               Web Token (JWT) parameters must be keyed under 
-	 *               "client_assertion" and "client_assertion_type". The 
+	 *               Web Token (JWT) parameters must be keyed under
+	 *               "client_assertion" and "client_assertion_type". The
 	 *               map must not be {@code null}.
 	 *
 	 * @return The private key JSON Web Token (JWT) authentication.
 	 *
-	 * @throws ParseException If the parameters map couldn't be parsed to a 
-	 *                        private key JSON Web Token (JWT) 
+	 * @throws ParseException If the parameters map couldn't be parsed to a
+	 *                        private key JSON Web Token (JWT)
 	 *                        authentication.
 	 */
 	public static PrivateKeyJWT parse(final Map<String,List<String>> params)
 		throws ParseException {
-	
+
 		JWTAuthentication.ensureClientAssertionType(params);
-		
+
 		SignedJWT clientAssertion = JWTAuthentication.parseClientAssertion(params);
 
 		PrivateKeyJWT privateKeyJWT;
@@ -564,58 +564,58 @@ public final class PrivateKeyJWT extends JWTAuthentication {
 
 		return privateKeyJWT;
 	}
-	
-	
+
+
 	/**
-	 * Parses a private key JSON Web Token (JWT) authentication from the 
-	 * specified {@code application/x-www-form-urlencoded} encoded 
+	 * Parses a private key JSON Web Token (JWT) authentication from the
+	 * specified {@code application/x-www-form-urlencoded} encoded
 	 * parameters string.
 	 *
 	 * @param paramsString The parameters string to parse. The private key
-	 *                     JSON Web Token (JWT) parameters must be keyed 
-	 *                     under "client_assertion" and 
-	 *                     "client_assertion_type". The string must not be 
+	 *                     JSON Web Token (JWT) parameters must be keyed
+	 *                     under "client_assertion" and
+	 *                     "client_assertion_type". The string must not be
 	 *                     {@code null}.
 	 *
 	 * @return The private key JSON Web Token (JWT) authentication.
 	 *
-	 * @throws ParseException If the parameters string couldn't be parsed 
-	 *                        to a private key JSON Web Token (JWT) 
+	 * @throws ParseException If the parameters string couldn't be parsed
+	 *                        to a private key JSON Web Token (JWT)
 	 *                        authentication.
 	 */
 	public static PrivateKeyJWT parse(final String paramsString)
 		throws ParseException {
-		
+
 		Map<String,List<String>> params = URLUtils.parseParameters(paramsString);
-		
+
 		return parse(params);
 	}
-	
-	
+
+
 	/**
-	 * Parses the specified HTTP POST request for a private key JSON Web 
+	 * Parses the specified HTTP POST request for a private key JSON Web
 	 * Token (JWT) authentication.
 	 *
-	 * @param httpRequest The HTTP POST request to parse. Must not be 
-	 *                    {@code null} and must contain a valid 
-	 *                    {@code application/x-www-form-urlencoded} encoded 
-	 *                    parameters string in the entity body. The private 
-	 *                    key JSON Web Token (JWT) parameters must be 
-	 *                    keyed under "client_assertion" and 
+	 * @param httpRequest The HTTP POST request to parse. Must not be
+	 *                    {@code null} and must contain a valid
+	 *                    {@code application/x-www-form-urlencoded} encoded
+	 *                    parameters string in the entity body. The private
+	 *                    key JSON Web Token (JWT) parameters must be
+	 *                    keyed under "client_assertion" and
 	 *                    "client_assertion_type".
 	 *
 	 * @return The private key JSON Web Token (JWT) authentication.
 	 *
 	 * @throws ParseException If the HTTP request header couldn't be parsed
-	 *                        to a private key JSON Web Token (JWT) 
+	 *                        to a private key JSON Web Token (JWT)
 	 *                        authentication.
 	 */
 	public static PrivateKeyJWT parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		return parse(httpRequest.getBodyAsFormParameters());
 	}
 }

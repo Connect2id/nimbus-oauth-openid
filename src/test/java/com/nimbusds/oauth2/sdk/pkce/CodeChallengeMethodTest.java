@@ -25,7 +25,7 @@ import junit.framework.TestCase;
  * Code challenge methods test.
  */
 public class CodeChallengeMethodTest extends TestCase {
-	
+
 
 	public void testConstants() {
 

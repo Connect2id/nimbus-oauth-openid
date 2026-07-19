@@ -52,7 +52,7 @@ public class UserInfoErrorResponseTest extends TestCase {
 		BearerTokenError bearerTokenError = BearerTokenError.INVALID_TOKEN
 			.setRealm("c2id.com")
 			.setScope(new Scope(OIDCScopeValue.OPENID));
-		
+
 		UserInfoErrorResponse errorResponse = new UserInfoErrorResponse(bearerTokenError);
 
 		assertFalse(errorResponse.indicatesSuccess());
@@ -66,11 +66,11 @@ public class UserInfoErrorResponseTest extends TestCase {
 		errorResponse = UserInfoErrorResponse.parse(httpResponse);
 
 		assertFalse(errorResponse.indicatesSuccess());
-		
+
 		BearerTokenError parsedBearerTokenError = (BearerTokenError) errorResponse.getErrorObject();
-		
+
 		assertEquals(401, parsedBearerTokenError.getHTTPStatusCode());
-		
+
 		assertEquals(bearerTokenError.getScheme(), parsedBearerTokenError.getScheme());
 		assertEquals(bearerTokenError.getRealm(), parsedBearerTokenError.getRealm());
 		assertEquals(bearerTokenError.getCode(), parsedBearerTokenError.getCode());
@@ -78,14 +78,14 @@ public class UserInfoErrorResponseTest extends TestCase {
 		assertEquals(bearerTokenError.getURI(), parsedBearerTokenError.getURI());
 		assertEquals(bearerTokenError.getScope(), parsedBearerTokenError.getScope());
 	}
-	
-	
+
+
 	public void testDPoPConstructAndParse()
 		throws Exception {
 
 		DPoPTokenError dPoPTokenError = DPoPTokenError.INVALID_TOKEN
 			.setJWSAlgorithms(new LinkedHashSet<>(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.PS256)));
-		
+
 		UserInfoErrorResponse errorResponse = new UserInfoErrorResponse(dPoPTokenError);
 
 		assertFalse(errorResponse.indicatesSuccess());
@@ -101,26 +101,26 @@ public class UserInfoErrorResponseTest extends TestCase {
 		assertFalse(errorResponse.indicatesSuccess());
 
 		DPoPTokenError parsedDPoPError = (DPoPTokenError) errorResponse.getErrorObject();
-		
+
 		assertEquals(401, parsedDPoPError.getHTTPStatusCode());
-		
+
 		assertEquals(dPoPTokenError.getScheme(), parsedDPoPError.getScheme());
 		assertEquals(dPoPTokenError.getCode(), parsedDPoPError.getCode());
 		assertEquals(dPoPTokenError.getDescription(), parsedDPoPError.getDescription());
 		assertEquals(dPoPTokenError.getURI(), parsedDPoPError.getURI());
 		assertEquals(dPoPTokenError.getJWSAlgorithms(), parsedDPoPError.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testOtherError()
 		throws Exception {
-		
+
 		ErrorObject error = new ErrorObject("conflict", "Couldn't encrypt UserInfo JWT: Missing / expired client_secret", 409);
-		
+
 		UserInfoErrorResponse errorResponse = new UserInfoErrorResponse(error);
-		
+
 		assertEquals(error, errorResponse.getErrorObject());
-		
+
 		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
 		assertEquals(409, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
@@ -129,28 +129,28 @@ public class UserInfoErrorResponseTest extends TestCase {
 		assertEquals(error.getCode(), jsonObject.get("error"));
 		assertEquals(error.getDescription(), jsonObject.get("error_description"));
 		assertEquals(2, jsonObject.size());
-		
+
 		errorResponse = UserInfoErrorResponse.parse(httpResponse);
-		
+
 		assertEquals(error.getCode(), errorResponse.getErrorObject().getCode());
 		assertEquals(error.getDescription(), errorResponse.getErrorObject().getDescription());
 		assertNull(errorResponse.getErrorObject().getURI());
 		assertEquals(error.getHTTPStatusCode(), errorResponse.getErrorObject().getHTTPStatusCode());
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/299/http-status-code-missing-in-case-userinfo
 	public void testBearerTokenErrorOverrideHTTPStatusCode()
 		throws ParseException {
-	
+
 		// HTTP/1.1 401 Unauthorized
 		// WWW-Authenticate: Bearer, error="invalid_token", error_description="The Token was expired"
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(401);
 		httpResponse.setWWWAuthenticate("Bearer, error=\"invalid_token\", error_description=\"The Token was expired\"");
-		
+
 		UserInfoErrorResponse errorResponse = UserInfoErrorResponse.parse(httpResponse);
-		
+
 		BearerTokenError bte = (BearerTokenError)errorResponse.getErrorObject();
 		assertEquals(401, bte.getHTTPStatusCode());
 		assertEquals("invalid_token", bte.getCode());

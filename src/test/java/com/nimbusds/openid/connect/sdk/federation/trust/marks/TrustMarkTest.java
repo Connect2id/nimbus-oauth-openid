@@ -37,7 +37,7 @@ public class TrustMarkTest extends TestCase {
 
 	// https://openid.net/specs/openid-connect-federation-1_0.html#section-5.3.3
 	public void testParseExample() throws ParseException, com.nimbusds.oauth2.sdk.ParseException {
-		
+
 		String jwt =
 			"eyJraWQiOiJmdWtDdUtTS3hwWWJjN09lZUk3Ynlya3N5a0E1bDhPb2RFSXVyOHJ" +
 			"oNFlBIiwidHlwIjoidHJ1c3QtbWFyaytqd3QiLCJhbGciOiJSUzI1NiJ9" +
@@ -55,14 +55,14 @@ public class TrustMarkTest extends TestCase {
 			"VtA5QYiw7kPExT53XcJO89ebe_ik4D0dl-" +
 			"vINwYhrIz2RPnqgA1OdbK7jg0vm8Tb3aemRLG7oLntHwqLO-" +
 			"gGYr6evM2_SgqwA0lQ9mB9yhw";
-		
+
 		SignedJWT trustMark = SignedJWT.parse(jwt);
-		
+
 		assertEquals(JWSAlgorithm.RS256, trustMark.getHeader().getAlgorithm());
 		assertEquals(new JOSEObjectType("trust-mark+jwt"), trustMark.getHeader().getType());
 		assertEquals("fukCuKSKxpYbc7OeeI7byrksykA5l8OodEIur8rh4YA", trustMark.getHeader().getKeyID());
 		assertEquals(3, trustMark.getHeader().toJSONObject().size());
-		
+
 		TrustMarkClaimsSet trustMarkClaimsSet = new TrustMarkClaimsSet(trustMark.getJWTClaimsSet());
 		assertEquals(new Issuer("https://www.agid.gov.it"), trustMarkClaimsSet.getIssuer());
 		assertEquals(new Subject("https://rp.example.it/spid"), trustMarkClaimsSet.getSubject());

@@ -24,10 +24,10 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.ValidationMethodType;
 
 
 public class ValidationMethodTypeTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("vpip", ValidationMethodType.VPIP.getValue());
 		assertEquals("vpiruv", ValidationMethodType.VPIRUV.getValue());
 		assertEquals("vri", ValidationMethodType.VRI.getValue());
@@ -35,10 +35,10 @@ public class ValidationMethodTypeTest extends TestCase {
 		assertEquals("vcrypt", ValidationMethodType.VCRYPT.getValue());
 		assertEquals("data", ValidationMethodType.DATA.getValue());
 	}
-	
-	
+
+
 	public void testValue() {
-		
+
 		String value = "abc";
 		assertEquals(value, new ValidationMethodType(value).getValue());
 		assertEquals(new ValidationMethodType(value), new ValidationMethodType(value));

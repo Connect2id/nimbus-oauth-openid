@@ -133,8 +133,8 @@ public class AccessTokenResponse extends TokenResponse implements SuccessRespons
 
 		return getCustomParameters();
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this access token response.
 	 *
@@ -152,31 +152,31 @@ public class AccessTokenResponse extends TokenResponse implements SuccessRespons
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-	
+
 		JSONObject o = tokens.toJSONObject();
 
 		if (customParams != null)
 			o.putAll(customParams);
-		
+
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
-	
+
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		
+
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpResponse.setCacheControl("no-store");
 		httpResponse.setPragma("no-cache");
-		
+
 		httpResponse.setBody(toJSONObject().toString());
-		
+
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses an access token response from the specified JSON object.
 	 *
@@ -189,7 +189,7 @@ public class AccessTokenResponse extends TokenResponse implements SuccessRespons
 	 */
 	public static AccessTokenResponse parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		Tokens tokens = Tokens.parse(jsonObject);
 
 		// Determine the custom param names
@@ -206,11 +206,11 @@ public class AccessTokenResponse extends TokenResponse implements SuccessRespons
 				customParams.put(name, jsonObject.get(name));
 			}
 		}
-		
+
 		return new AccessTokenResponse(tokens, customParams);
 	}
-	
-	
+
+
 	/**
 	 * Parses an access token response from the specified HTTP response.
 	 *
@@ -218,12 +218,12 @@ public class AccessTokenResponse extends TokenResponse implements SuccessRespons
 	 *
 	 * @return The access token response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an 
+	 * @throws ParseException If the HTTP response couldn't be parsed to an
 	 *                        access token response.
 	 */
 	public static AccessTokenResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		return parse(jsonObject);

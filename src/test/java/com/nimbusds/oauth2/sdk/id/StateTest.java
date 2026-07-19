@@ -26,7 +26,7 @@ import com.nimbusds.jose.util.Base64;
 
 
 public class StateTest extends TestCase {
-	
+
 
 	public void testValueConstructor() {
 
@@ -45,7 +45,7 @@ public class StateTest extends TestCase {
 			new State("");
 
 			fail("Failed to raise exception");
-		
+
 		} catch (IllegalArgumentException e) {
 
 			// ok
@@ -58,7 +58,7 @@ public class StateTest extends TestCase {
 		State s1 = new State("abc");
 
 		State s2 = new State("abc");
-		
+
 		assertEquals(s1, s2);
 	}
 
@@ -68,7 +68,7 @@ public class StateTest extends TestCase {
 		State s1 = new State("abc");
 
 		State s2 = new State("def");
-		
+
 		assertNotEquals(s1, s2);
 	}
 
@@ -76,7 +76,7 @@ public class StateTest extends TestCase {
 	public void testInequalityNull() {
 
 		State s1 = new State("abc");
-		
+
 		assertNotEquals(null, s1);
 	}
 
@@ -90,23 +90,23 @@ public class StateTest extends TestCase {
 		assertEquals(s1.hashCode(), s2.hashCode());
 	}
 
-	
+
 	public void testGeneration() {
-		
+
 		State state = new State();
-		
+
 //		System.out.println("Random state (default byte length): " + state);
-		
+
 		assertEquals(Identifier.DEFAULT_BYTE_LENGTH, new Base64(state.toString()).decode().length);
 	}
-	
-	
+
+
 	public void testGenerationVarLength() {
-	
+
 		State state = new State(16);
-		
+
 //		System.out.println("Random state (16 byte length): " + state);
-		
+
 		assertEquals(16, new Base64(state.toString()).decode().length);
 	}
 

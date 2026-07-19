@@ -24,26 +24,26 @@ import junit.framework.TestCase;
 
 
 public class SessionIDTest extends TestCase {
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		UUID uuid = UUID.randomUUID();
-		
+
 		SessionID sid = new SessionID(uuid.toString());
-		
+
 		assertEquals(uuid.toString(), sid.getValue());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertTrue(new SessionID("abc").equals(new SessionID("abc")));
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertFalse(new SessionID("abc").equals(new SessionID("def")));
 	}
 }

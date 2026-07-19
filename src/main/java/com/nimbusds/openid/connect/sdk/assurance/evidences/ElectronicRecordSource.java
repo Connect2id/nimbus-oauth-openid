@@ -37,8 +37,8 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
  * </ul>
  */
 public class ElectronicRecordSource extends CommonOriginatorAttributes {
-	
-	
+
+
 	/**
 	 * Creates a new electronic record source.
 	 *
@@ -54,11 +54,11 @@ public class ElectronicRecordSource extends CommonOriginatorAttributes {
 				      final Address address,
 				      final CountryCode countryCode,
 				      final Jurisdiction jurisdiction) {
-		
+
 		super(name, address, countryCode, jurisdiction);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -70,8 +70,8 @@ public class ElectronicRecordSource extends CommonOriginatorAttributes {
 			Objects.equals(getCountryCode(), that.getCountryCode()) &&
 			Objects.equals(getJurisdiction(), that.getJurisdiction());
 	}
-	
-	
+
+
 	/**
 	 * Parses an electronic record source from the specified JSON object.
 	 *
@@ -83,9 +83,9 @@ public class ElectronicRecordSource extends CommonOriginatorAttributes {
 	 */
 	public static ElectronicRecordSource parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		CommonOriginatorAttributes commonOriginatorAttributes = CommonOriginatorAttributes.parse(jsonObject);
-		
+
 		return new ElectronicRecordSource(
 			commonOriginatorAttributes.getName(),
 			commonOriginatorAttributes.getAddress(),

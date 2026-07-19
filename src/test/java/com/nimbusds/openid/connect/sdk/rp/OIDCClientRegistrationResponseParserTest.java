@@ -31,10 +31,10 @@ import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 
 
 public class OIDCClientRegistrationResponseParserTest extends TestCase {
-	
-	
+
+
 	private static OIDCClientInformation createSampleOIDCClientInformation() {
-		
+
 		ClientID id = new ClientID("123");
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.setRedirectionURI(URI.create("https://client.com/cb"));
@@ -42,13 +42,13 @@ public class OIDCClientRegistrationResponseParserTest extends TestCase {
 		BearerAccessToken accessToken = new BearerAccessToken();
 		metadata.setName("My app");
 		metadata.applyDefaults();
-		
+
 		return new OIDCClientInformation(id, null, metadata, null, regURI, accessToken);
 	}
-	
-	
+
+
 	private static void validate(final OIDCClientInformation clientInfo, final OIDCClientInformationResponse response) {
-		
+
 		assertEquals(clientInfo.getID(), response.getOIDCClientInformation().getID());
 		assertEquals(clientInfo.getMetadata().getName(), response.getOIDCClientInformation().getMetadata().getName());
 		assertNull(response.getOIDCClientInformation().getSecret());

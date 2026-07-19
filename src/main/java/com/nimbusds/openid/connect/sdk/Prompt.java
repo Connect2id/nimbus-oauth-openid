@@ -37,37 +37,37 @@ import java.util.*;
  */
 @NotThreadSafe
 public class Prompt extends LinkedHashSet<Prompt.Type> {
-	
-	
+
+
 	private static final long serialVersionUID = -3672900533669609699L;
-	
-	
+
+
 	/**
 	 * Enumeration of the prompt types.
 	 */
 	public enum Type {
-	
-	
-		/** 
-		 * The authorisation server must not display any authentication 
-		 * or consent UI pages. An error is returned if the end user is 
-		 * not already authenticated or the client does not have 
-		 * pre-configured consent for the requested {@code scope}. This 
-		 * can be used as a method to check for existing authentication 
+
+
+		/**
+		 * The authorisation server must not display any authentication
+		 * or consent UI pages. An error is returned if the end user is
+		 * not already authenticated or the client does not have
+		 * pre-configured consent for the requested {@code scope}. This
+		 * can be used as a method to check for existing authentication
 		 * and / or consent.
 		 */
 		NONE,
 
 
 		/**
-		 * The authorisation server must prompt the end-user for 
+		 * The authorisation server must prompt the end-user for
 		 * re-authentication.
 		 */
 		LOGIN,
 
 
 		/**
-		 * The authorisation server must prompt the end-user for 
+		 * The authorisation server must prompt the end-user for
 		 * consent before returning information to the client.
 		 */
 		CONSENT,
@@ -75,13 +75,13 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 
 		/**
 		 * The authorisation server must prompt the end-user to select
-		 * a user account. This allows a user who has multiple accounts 
-		 * at the authorisation server to select amongst the multiple 
+		 * a user account. This allows a user who has multiple accounts
+		 * at the authorisation server to select amongst the multiple
 		 * accounts that they may have current sessions for.
 		 */
 		SELECT_ACCOUNT,
-		
-		
+
+
 		/**
 		 * The client desires the OpenID provider to present the
 		 * end-user with an account creation user interface instead of
@@ -91,8 +91,8 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 		 * be present with any other values.
 		 */
 		CREATE;
-		
-		
+
+
 		/**
 		 * Returns the string identifier of this prompt type.
 		 *
@@ -100,11 +100,11 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 		 */
 		@Override
 		public String toString() {
-		
+
 			return super.toString().toLowerCase();
 		}
-		
-		
+
+
 		/**
 		 * Parses a prompt type.
 		 *
@@ -112,7 +112,7 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 		 *
 		 * @return The prompt type.
 		 *
-		 * @throws ParseException If the parsed string is {@code null} 
+		 * @throws ParseException If the parsed string is {@code null}
 		 *                        or doesn't match a prompt type.
 		 */
 		public static Type parse(final String s)
@@ -137,13 +137,13 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
                         }
 		}
 	}
-	
-	
+
+
 	/**
 	 * Creates a new empty prompt.
 	 */
 	public Prompt() {
-	
+
 		// Nothing to do
 	}
 
@@ -180,8 +180,8 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Checks if the prompt is valid. This is done by examining the prompt
 	 * for a conflicting {@link Type#NONE} value.
@@ -192,26 +192,26 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 
 		return !(size() > 1 && contains(Type.NONE));
 	}
-	
-	
+
+
 	/**
 	 * Returns the string list representation of this prompt.
-	 * 
+	 *
 	 * @return The string list representation.
 	 */
 	public List<String> toStringList() {
-		
+
 		List<String> list = new ArrayList<>(this.size());
-		
+
 		for (Type t: this)
 			list.add(t.toString());
-		
+
 		return list;
 	}
-	
-	
+
+
 	/**
-	 * Returns the string representation of this prompt. The values are 
+	 * Returns the string representation of this prompt. The values are
 	 * delimited by space.
 	 *
 	 * <p>Example:
@@ -224,60 +224,60 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 	 */
 	@Override
 	public String toString() {
-	
+
 		StringBuilder sb = new StringBuilder();
-	
+
 		Iterator<Type> it = super.iterator();
-		
+
 		while (it.hasNext()) {
-		
+
 			sb.append(it.next().toString());
-			
+
 			if (it.hasNext())
 				sb.append(" ");
 		}
-	
+
 		return sb.toString();
 	}
-	
-	
+
+
 	/**
 	 * Parses a prompt from the specified string list.
-	 * 
+	 *
 	 * @param collection The string list to parse, with one or more
 	 *                   non-conflicting prompt types. May be {@code null}.
 	 *
 	 * @return The prompt, {@code null} if the parsed string list was
 	 *         {@code null} or empty.
-	 * 
+	 *
 	 * @throws ParseException If the string list couldn't be parsed to a
 	 *                        valid prompt.
 	 */
 	public static Prompt parse(final Collection<String> collection)
 		throws ParseException {
-		
+
 		if (collection == null)
 			return null;
-		
+
 		Prompt prompt = new Prompt();
-		
+
 		for (String s: collection)
 			prompt.add(Prompt.Type.parse(s));
-		
+
 		if (! prompt.isValid())
 			throw new ParseException("Invalid prompt: " + collection);
-		
-		return prompt;	
+
+		return prompt;
 	}
-	
-	
+
+
 	/**
 	 * Parses a prompt from the specified string.
 	 *
 	 * @param s The string to parse, with one or more non-conflicting space
 	 *          delimited prompt types. May be {@code null}.
 	 *
-	 * @return The prompt, {@code null} if the parsed string was 
+	 * @return The prompt, {@code null} if the parsed string was
 	 *         {@code null} or empty.
 	 *
 	 * @throws ParseException If the string couldn't be parsed to a valid
@@ -285,20 +285,20 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
 	 */
 	public static Prompt parse(final String s)
 		throws ParseException {
-	
+
 		if (StringUtils.isBlank(s))
 			return null;
-	
+
 		Prompt prompt = new Prompt();
-		
+
 		StringTokenizer st = new StringTokenizer(s, " ");
 
 		while (st.hasMoreTokens())
 			prompt.add(Prompt.Type.parse(st.nextToken()));
-		
+
 		if (! prompt.isValid())
 			throw new ParseException("Invalid prompt: " + s);
-		
+
 		return prompt;
 	}
 }

@@ -22,16 +22,16 @@ package com.nimbusds.openid.connect.sdk.federation.policy.language;
  * Number configuration.
  */
 public interface NumberConfiguration extends PolicyConfiguration {
-	
-	
+
+
 	/**
 	 * Configures.
 	 *
 	 * @param parameter The parameter.
 	 */
 	void configure(final Number parameter);
-	
-	
+
+
 	/**
 	 * Gets the number configuration.
 	 *

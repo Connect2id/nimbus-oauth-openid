@@ -37,8 +37,8 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
  * </ul>
  */
 public class DocumentIssuer extends CommonOriginatorAttributes {
-	
-	
+
+
 	/**
 	 * Creates a new document issuer.
 	 *
@@ -54,11 +54,11 @@ public class DocumentIssuer extends CommonOriginatorAttributes {
 			      final Address address,
 			      final CountryCode countryCode,
 			      final Jurisdiction jurisdiction) {
-		
+
 		super(name, address, countryCode, jurisdiction);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -70,8 +70,8 @@ public class DocumentIssuer extends CommonOriginatorAttributes {
 			Objects.equals(getCountryCode(), that.getCountryCode()) &&
 			Objects.equals(getJurisdiction(), that.getJurisdiction());
 	}
-	
-	
+
+
 	/**
 	 * Parses a document issuer from the specified JSON object.
 	 *
@@ -83,9 +83,9 @@ public class DocumentIssuer extends CommonOriginatorAttributes {
 	 */
 	public static DocumentIssuer parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		CommonOriginatorAttributes commonOriginatorAttributes = CommonOriginatorAttributes.parse(jsonObject);
-		
+
 		return new DocumentIssuer(
 			commonOriginatorAttributes.getName(),
 			commonOriginatorAttributes.getAddress(),

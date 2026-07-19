@@ -25,7 +25,7 @@ public class DocumentTypeTest extends TestCase {
 
 
 	public void testConstants() {
-		
+
 		assertEquals("idcard", DocumentType.IDCARD.getValue());
 		assertEquals("passport", DocumentType.PASSPORT.getValue());
 		assertEquals("driving_permit", DocumentType.DRIVING_PERMIT.getValue());
@@ -62,17 +62,17 @@ public class DocumentTypeTest extends TestCase {
 		assertEquals("military_id", DocumentType.MILITARY_ID.getValue());
 		assertEquals("voter_id", DocumentType.VOTER_ID.getValue());
 	}
-	
-	
+
+
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new DocumentType("idcard"), DocumentType.IDCARD);
 		assertEquals(new DocumentType("idcard").hashCode(), DocumentType.IDCARD.hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(DocumentType.IDCARD, DocumentType.VISA);
 		assertNotSame(DocumentType.IDCARD.hashCode(), DocumentType.VISA.hashCode());
 	}

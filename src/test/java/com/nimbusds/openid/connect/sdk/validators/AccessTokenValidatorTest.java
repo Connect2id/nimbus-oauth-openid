@@ -29,7 +29,7 @@ import junit.framework.TestCase;
  * Tests the access token hash validator.
  */
 public class AccessTokenValidatorTest extends TestCase {
-	
+
 
 	public void testValid()
 		throws InvalidHashException {

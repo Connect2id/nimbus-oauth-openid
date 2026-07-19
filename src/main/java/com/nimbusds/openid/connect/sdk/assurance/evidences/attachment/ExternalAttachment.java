@@ -46,33 +46,33 @@ import java.util.Objects;
  */
 @Immutable
 public class ExternalAttachment extends Attachment {
-	
-	
+
+
 	/**
 	 * The attachment URL.
 	 */
 	private final URI url;
-	
-	
+
+
 	/**
 	 * Optional access token of type Bearer for retrieving the attachment.
 	 */
 	private final BearerAccessToken accessToken;
-	
-	
+
+
 	/**
 	 * Number of seconds until the attachment becomes unavailable and / or
 	 * the access token becomes invalid. Zero or negative is not specified.
 	 */
 	private final long expiresIn;
-	
-	
+
+
 	/**
 	 * The cryptographic digest.
 	 */
 	private final Digest digest;
-	
-	
+
+
 	/**
 	 * Creates a new external attachment.
 	 *
@@ -92,19 +92,19 @@ public class ExternalAttachment extends Attachment {
 				  final Digest digest,
 				  final String description) {
 		super(AttachmentType.EXTERNAL, description);
-		
+
 		Objects.requireNonNull(url);
 		this.url = url;
-		
+
 		this.accessToken = accessToken;
-		
+
 		this.expiresIn = expiresIn;
-		
+
 		Objects.requireNonNull(digest);
 		this.digest = digest;
 	}
-	
-	
+
+
 	/**
 	 * Returns the attachment URL.
 	 *
@@ -113,8 +113,8 @@ public class ExternalAttachment extends Attachment {
 	public URI getURL() {
 		return url;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional access token of type Bearer for retrieving the
 	 * attachment.
@@ -124,8 +124,8 @@ public class ExternalAttachment extends Attachment {
 	public BearerAccessToken getBearerAccessToken() {
 		return accessToken;
 	}
-	
-	
+
+
 	/**
 	 * Returns the number of seconds until the attachment becomes
 	 * unavailable and / or the access token becomes invalid.
@@ -137,8 +137,8 @@ public class ExternalAttachment extends Attachment {
 	public long getExpiresIn() {
 		return expiresIn;
 	}
-	
-	
+
+
 	/**
 	 * Returns the cryptographic digest for the document content.
 	 *
@@ -147,8 +147,8 @@ public class ExternalAttachment extends Attachment {
 	public Digest getDigest() {
 		return digest;
 	}
-	
-	
+
+
 	/**
 	 * Retrieves the external attachment content and verifies its digest.
 	 *
@@ -170,45 +170,45 @@ public class ExternalAttachment extends Attachment {
 	 */
 	public Content retrieveContent(final int httpConnectTimeout, final int httpReadTimeout)
 		throws IOException, NoSuchAlgorithmException, DigestMismatchException {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getURL());
 		if (getBearerAccessToken() != null) {
 			httpRequest.setAuthorization(getBearerAccessToken().toAuthorizationHeader());
 		}
 		httpRequest.setConnectTimeout(httpConnectTimeout);
 		httpRequest.setReadTimeout(httpReadTimeout);
-		
+
 		HTTPResponse httpResponse = httpRequest.send();
 		try {
 			httpResponse.ensureStatusCode(200);
 		} catch (ParseException e) {
 			throw new IOException(e.getMessage(), e);
 		}
-		
+
 		if (httpResponse.getEntityContentType() == null) {
 			throw new IOException("Missing Content-Type header in HTTP response: " + url);
 		}
-		
+
 		if (StringUtils.isBlank(httpResponse.getContent())) {
 			throw new IOException("The HTTP response has no content: " + url);
 		}
-		
+
 		// Trim whitespace to ensure digest gets computed over base64 text only
 		Base64 contentBase64 = new Base64(httpResponse.getContent().trim());
-		
+
 		if (! getDigest().matches(contentBase64)) {
 			throw new DigestMismatchException("The computed " + digest.getHashAlgorithm() + " digest for the retrieved content doesn't match the expected: " + getURL());
 		}
-		
+
 		return new Content(httpResponse.getEntityContentType(), contentBase64, getDescriptionString());
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject jsonObject = super.toJSONObject();
-		
+
 		jsonObject.put("url", getURL().toString());
 		if (getBearerAccessToken() != null) {
 			jsonObject.put("access_token", getBearerAccessToken().getValue());
@@ -219,8 +219,8 @@ public class ExternalAttachment extends Attachment {
 		jsonObject.put("digest", getDigest().toJSONObject());
 		return jsonObject;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -232,14 +232,14 @@ public class ExternalAttachment extends Attachment {
 			Objects.equals(accessToken, that.accessToken) &&
 			getDigest().equals(that.getDigest());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(super.hashCode(), url, accessToken, getExpiresIn(), getDigest());
 	}
-	
-	
+
+
 	/**
 	 * Parses an external attachment from the specified JSON object.
 	 *
@@ -251,9 +251,9 @@ public class ExternalAttachment extends Attachment {
 	 */
 	public static ExternalAttachment parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		URI url = JSONObjectUtils.getURI(jsonObject, "url");
-		
+
 		long expiresIn = 0;
 		if (jsonObject.get("expires_in") != null) {
 			try {
@@ -265,23 +265,23 @@ public class ExternalAttachment extends Attachment {
 				throw new ParseException("The expires_in parameter must be a positive integer", e);
 			}
 		}
-		
+
 		BearerAccessToken accessToken = null;
 		if (jsonObject.get("access_token") != null) {
-			
+
 			String tokenValue = JSONObjectUtils.getNonBlankString(jsonObject, "access_token");
-			
+
 			if (expiresIn > 0) {
 				accessToken = new BearerAccessToken(tokenValue, expiresIn, null);
 			} else {
 				accessToken = new BearerAccessToken(tokenValue);
 			}
 		}
-		
+
 		String description = JSONObjectUtils.getString(jsonObject, "desc", null);
-		
+
 		Digest digest = Digest.parse(JSONObjectUtils.getJSONObject(jsonObject, "digest"));
-		
+
 		return new ExternalAttachment(url, accessToken, expiresIn, digest, description);
 	}
 }

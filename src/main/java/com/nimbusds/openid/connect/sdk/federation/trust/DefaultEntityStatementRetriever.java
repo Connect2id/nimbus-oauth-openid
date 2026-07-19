@@ -45,41 +45,41 @@ import java.util.List;
  * strategies.
  */
 public class DefaultEntityStatementRetriever implements EntityStatementRetriever {
-	
-	
+
+
 	/**
 	 * The HTTP connect timeout in milliseconds.
 	 */
 	private final int httpConnectTimeoutMs;
-	
-	
+
+
 	/**
 	 * The HTTP read timeout in milliseconds.
 	 */
 	private final int httpReadTimeoutMs;
-	
-	
+
+
 	/**
 	 * The default HTTP connect timeout in milliseconds.
 	 */
 	public static final int DEFAULT_HTTP_CONNECT_TIMEOUT_MS = 1000;
-	
-	
+
+
 	/**
 	 * The default HTTP read timeout in milliseconds.
 	 */
 	public static final int DEFAULT_HTTP_READ_TIMEOUT_MS = 1000;
-	
-	
+
+
 	private final HTTPRequestSender httpRequestSender;
-	
-	
+
+
 	/**
 	 * Running list of the recorded HTTP requests.
 	 */
 	private final List<URI> recordedRequests = new LinkedList<>();
-	
-	
+
+
 	/**
 	 * Creates a new entity statement retriever using the default HTTP
 	 * timeout settings.
@@ -87,8 +87,8 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	public DefaultEntityStatementRetriever() {
 		this(DEFAULT_HTTP_CONNECT_TIMEOUT_MS, DEFAULT_HTTP_READ_TIMEOUT_MS);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity statement retriever.
 	 *
@@ -122,8 +122,8 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		httpConnectTimeoutMs = 0;
 		httpReadTimeoutMs = 0;
 	}
-	
-	
+
+
 	/**
 	 * Returns the configured HTTP connect timeout.
 	 *
@@ -133,8 +133,8 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	public int getHTTPConnectTimeout() {
 		return httpConnectTimeoutMs;
 	}
-	
-	
+
+
 	/**
 	 * Returns the configured HTTP read timeout.
 	 *
@@ -144,24 +144,24 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 	public int getHTTPReadTimeout() {
 		return httpReadTimeoutMs;
 	}
-	
-	
+
+
 	void applyTimeouts(final HTTPRequest httpRequest) {
 		httpRequest.setConnectTimeout(httpConnectTimeoutMs);
 		httpRequest.setReadTimeout(httpReadTimeoutMs);
 	}
-	
-	
+
+
 	@Override
 	public EntityStatement fetchEntityConfiguration(final EntityID target)
 		throws ResolveException {
-		
+
 		FederationEntityConfigurationRequest request = new FederationEntityConfigurationRequest(target);
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);
-		
+
 		record(httpRequest);
-		
+
 		HTTPResponse httpResponse;
 		try {
 			if (httpRequestSender != null) {
@@ -172,29 +172,29 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 		} catch (IOException e) {
 			throw new ResolveException("Couldn't retrieve entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
-		
+
 		if (StringUtils.isNotBlank(target.toURI().getPath()) && HTTPResponse.SC_NOT_FOUND == httpResponse.getStatusCode()) {
 			// We have a path in the entity ID URL, try infix strategy
 			request = new FederationEntityConfigurationRequest(target, WellKnownPathComposeStrategy.INFIX);
 			httpRequest = request.toHTTPRequest();
 			applyTimeouts(httpRequest);
-			
+
 			record(httpRequest);
-			
+
 			try {
 				httpResponse = httpRequest.send();
 			} catch (IOException e) {
 				throw new ResolveException("Couldn't retrieve entity configuration for " + httpRequest.getURL() + ": " + e.getMessage(), e);
 			}
 		}
-		
+
 		FederationEntityConfigurationResponse response;
 		try {
 			response = FederationEntityConfigurationResponse.parse(httpResponse);
 		} catch (ParseException e) {
 			throw new ResolveException("Error parsing entity configuration response from " + httpRequest.getURL() + ": " + e.getMessage(), e);
 		}
-		
+
 		if (! response.indicatesSuccess()) {
 			ErrorObject errorObject = response.toErrorResponse().getErrorObject();
 			throw new ResolveException("Entity configuration error response from " + httpRequest.getURL() + ": " +
@@ -202,35 +202,35 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""),
 				errorObject);
 		}
-		
+
 		return response.toSuccessResponse().getEntityStatement();
 	}
-	
-	
+
+
 	@Override
 	public EntityStatement fetchEntityStatement(final URI federationAPIEndpoint, final EntityID issuer, final EntityID subject)
 		throws ResolveException {
-		
+
 		FetchEntityStatementRequest request = new FetchEntityStatementRequest(federationAPIEndpoint, issuer, subject);
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		applyTimeouts(httpRequest);
-		
+
 		record(httpRequest);
-		
+
 		HTTPResponse httpResponse;
 		try {
 			httpResponse = httpRequest.send();
 		} catch (IOException e) {
 			throw new ResolveException("Couldn't fetch entity statement from " + issuer + " at " + federationAPIEndpoint + ": " + e.getMessage(), e);
 		}
-		
+
 		FetchEntityStatementResponse response;
 		try {
 			response = FetchEntityStatementResponse.parse(httpResponse);
 		} catch (ParseException e) {
 			throw new ResolveException("Error parsing entity statement response from " + issuer + " at " + federationAPIEndpoint + ": " + e.getMessage(), e);
 		}
-		
+
 		if (! response.indicatesSuccess()) {
 			ErrorObject errorObject = response.toErrorResponse().getErrorObject();
 			throw new ResolveException("Entity statement error response from " + issuer + " at " + federationAPIEndpoint + ": " +
@@ -238,17 +238,17 @@ public class DefaultEntityStatementRetriever implements EntityStatementRetriever
 				(errorObject.getCode() != null ? " " + errorObject.getCode() : ""),
 				errorObject);
 		}
-		
+
 		return response.toSuccessResponse().getEntityStatement();
 	}
-	
-	
+
+
 	private void record(final HTTPRequest httpRequest) {
-		
+
 		recordedRequests.add(httpRequest.getURI());
 	}
-	
-	
+
+
 	/**
 	 * Returns the running list of the recorded HTTP requests.
 	 *

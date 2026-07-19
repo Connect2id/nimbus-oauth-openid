@@ -110,13 +110,13 @@ public class RefreshTokenGrantTest extends TestCase {
 
 
 	public void testEquality() {
-		
+
 		assertEquals(new RefreshTokenGrant(new RefreshToken("xyz")), new RefreshTokenGrant(new RefreshToken("xyz")));
 	}
 
 
 	public void testInequality() {
-		
+
 		assertNotEquals(new RefreshTokenGrant(new RefreshToken("abc")), new RefreshTokenGrant(new RefreshToken("xyz")));
 	}
 }

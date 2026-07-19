@@ -283,7 +283,7 @@ public class TokenIntrospectionRequest extends AbstractOptionallyAuthenticatedRe
 
 		return customParams;
 	}
-	
+
 
 	@Override
 	public HTTPRequest toHTTPRequest() {

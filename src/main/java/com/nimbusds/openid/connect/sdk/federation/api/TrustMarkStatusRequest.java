@@ -46,32 +46,32 @@ import java.util.*;
  */
 @Immutable
 public class TrustMarkStatusRequest extends FederationAPIRequest {
-	
-	
+
+
 	/**
 	 * The trust mark subject.
 	 */
 	private final Subject subject;
-	
-	
+
+
 	/**
 	 * The trust mark identifier.
 	 */
 	private final Identifier id;
-	
-	
+
+
 	/**
 	 * The trust mark issue time.
 	 */
 	private final Date iat;
-	
-	
+
+
 	/**
 	 * The trust mark.
 	 */
 	private final SignedJWT trustMark;
-	
-	
+
+
 	/**
 	 * Creates a new trust mark status request.
 	 *
@@ -86,25 +86,25 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 				      final Subject subject,
 				      final Identifier id,
 				      final Date iat) {
-		
+
 		super(endpoint);
-		
+
 		if (subject == null) {
 			throw new IllegalArgumentException("The subject must not be null");
 		}
 		this.subject = subject;
-		
+
 		if (id == null) {
 			throw new IllegalArgumentException("The ID must not be null");
 		}
 		this.id = id;
-		
+
 		this.iat = iat;
-		
+
 		trustMark = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new trust mark status request.
 	 *
@@ -115,18 +115,18 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public TrustMarkStatusRequest(final URI endpoint,
 				      final SignedJWT trustMark) {
 		super(endpoint);
-		
+
 		if (trustMark == null) {
 			throw new IllegalArgumentException("The trust mark must not be null");
 		}
 		this.trustMark = trustMark;
-		
+
 		subject = null;
 		id = null;
 		iat = null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust mark subject.
 	 *
@@ -135,8 +135,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public Subject getSubject() {
 		return subject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust mark subject entity ID.
 	 *
@@ -146,8 +146,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public EntityID getSubjectEntityID() {
 		return subject != null ? new EntityID(subject) : null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust mark ID.
 	 *
@@ -156,8 +156,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public Identifier getID() {
 		return id;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust mark issue time.
 	 *
@@ -166,8 +166,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public Date getIssueTime() {
 		return iat;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust mark.
 	 *
@@ -176,8 +176,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	public SignedJWT getTrustMark() {
 		return trustMark;
 	}
-	
-	
+
+
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new LinkedHashMap<>();
@@ -195,8 +195,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		}
 		return params;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
@@ -204,8 +204,8 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 		httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark status request from the specified request
 	 * parameters.
@@ -218,19 +218,19 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 */
 	public static TrustMarkStatusRequest parse(final Map<String, List<String>> params)
 		throws ParseException {
-		
+
 		Subject subject = null;
 		String value = MultivaluedMapUtils.getFirstValue(params, "sub");
 		if (StringUtils.isNotBlank(value)) {
 			subject = new Subject(value);
 		}
-		
+
 		Identifier id = null;
 		value = MultivaluedMapUtils.getFirstValue(params, "id");
 		if (StringUtils.isNotBlank(value)) {
 			id = new Identifier(value);
 		}
-		
+
 		Date iat = null;
 		value = MultivaluedMapUtils.getFirstValue(params, "iat");
 		if (StringUtils.isNotBlank(value)) {
@@ -240,7 +240,7 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 				throw new ParseException("Illegal iat");
 			}
 		}
-		
+
 		SignedJWT trustMark = null;
 		value = MultivaluedMapUtils.getFirstValue(params, "trust_mark");
 		if (StringUtils.isNotBlank(value)) {
@@ -250,19 +250,19 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 				throw new ParseException("Invalid trust mark: " + e.getMessage(), e);
 			}
 		}
-		
+
 		if (trustMark != null) {
 			return new TrustMarkStatusRequest(null, trustMark);
 		}
-		
+
 		try {
 			return new TrustMarkStatusRequest(null, subject, id, iat);
 		} catch (IllegalArgumentException e) {
 			throw new ParseException("Invalid request: " + e.getMessage());
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark status request from the specified HTTP request.
 	 *
@@ -274,12 +274,12 @@ public class TrustMarkStatusRequest extends FederationAPIRequest {
 	 */
 	public static TrustMarkStatusRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		TrustMarkStatusRequest request = TrustMarkStatusRequest.parse(httpRequest.getBodyAsFormParameters());
-		
+
 		if (request.getTrustMark() != null) {
 			return new TrustMarkStatusRequest(
 				httpRequest.getURI(),

@@ -31,31 +31,31 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public final class BackChannelTokenDeliveryMode extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -7661605920720830935L;
-	
-	
+
+
 	/**
 	 * Push delivery mode. The OP / AS the tokens to a client callback URI.
 	 */
 	public static final BackChannelTokenDeliveryMode PUSH = new BackChannelTokenDeliveryMode("push");
-	
-	
+
+
 	/**
 	 * Poll delivery mode. The client polls the OP / AS token endpoint to
 	 * obtain the tokens.
 	 */
 	public static final BackChannelTokenDeliveryMode POLL = new BackChannelTokenDeliveryMode("poll");
 
-	
+
 	/**
 	 * Ping delivery mode. The OP / AS sends a notification to a client
 	 * endpoint that the tokens are available at the token endpoint.
 	 */
 	public static final BackChannelTokenDeliveryMode PING = new BackChannelTokenDeliveryMode("ping");
 
-	
+
 	/**
 	 * Creates a new CIBA token delivery mode with the specified value.
 	 *
@@ -65,18 +65,18 @@ public final class BackChannelTokenDeliveryMode extends Identifier {
 	public BackChannelTokenDeliveryMode(final String value) {
 		super(value);
 	}
-	
+
 
 	@Override
 	public boolean equals(final Object object) {
 
 		return object instanceof BackChannelTokenDeliveryMode && this.toString().equals(object.toString());
 	}
-	
+
 
 	/**
 	 * Parses a CIBA token delivery mode from the specified string.
-	 * 
+	 *
 	 * @param value The string value.
 	 *
 	 * @return The CIBA token delivery mode.
@@ -85,7 +85,7 @@ public final class BackChannelTokenDeliveryMode extends Identifier {
 	 */
 	public static BackChannelTokenDeliveryMode parse(final String value)
 		throws ParseException  {
-		
+
 		if (PING.getValue().equals(value)) {
 			return PING;
 		} else if (POLL.getValue().equals(value)) {

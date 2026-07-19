@@ -71,11 +71,11 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	private static final Set<Audience> LEGACY_EXPECTED_JWT_AUDIENCE = new LinkedHashSet<>(Arrays.asList(
 		new Audience("https://c2id.com/token"),
 		new Audience("https://c2id.com")));
-	
-	
+
+
 	private static final String VALID_SUBJECT_DN = "cn=client-123";
 
-	
+
 	private static final RSAKey VALID_RSA_KEY_PAIR_1;
 
 
@@ -143,7 +143,7 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 				new HashSet<>(Arrays.asList(
 					ClientAuthenticationMethod.PRIVATE_KEY_JWT,
 					ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH));
-			
+
 			assert permittedClientAuthMethods.contains(authMethod);
 
 			if (! claimedClientID.equals(VALID_CLIENT_ID)) {
@@ -164,20 +164,20 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			}
 		}
 	};
-	
-	
+
+
 	private static final PKIClientX509CertificateBindingVerifier<ClientMetadata> CERT_BINDING_VERIFIER = new PKIClientX509CertificateBindingVerifier<ClientMetadata>() {
-		
+
 		@Override
 		public void verifyCertificateBinding(ClientID clientID,
 						     X509Certificate certificate,
 						     Context<ClientMetadata> ctx)
 			throws InvalidClientException {
-			
+
 			if (! VALID_CLIENT_ID.equals(clientID)) {
 				throw InvalidClientException.BAD_ID;
 			}
-			
+
 			if (! VALID_SUBJECT_DN.equalsIgnoreCase(certificate.getSubjectDN().getName())) {
 				throw new InvalidClientException("Bad subject DN");
 			}
@@ -227,10 +227,10 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 
 		return new ClientAuthenticationVerifier<>(CLIENT_CREDENTIALS_SELECTOR, EXPECTED_JWT_AUDIENCE, JWTAudienceCheck.STRICT, jtiChecker);
 	}
-	
-	
+
+
 	private static ClientAuthenticationVerifier<ClientMetadata> createVerifierWithPKIBoundCertSupport() {
-		
+
 		return new ClientAuthenticationVerifier<>(CLIENT_CREDENTIALS_SELECTOR, CERT_BINDING_VERIFIER, EXPECTED_JWT_AUDIENCE, JWTAudienceCheck.STRICT);
 	}
 
@@ -257,45 +257,45 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 
 		createBasicVerifier().verify(clientAuthentication, null, null);
 	}
-	
-	
+
+
 	public void testHappyClientSecretPost()
 		throws Exception{
-		
+
 		ClientAuthentication clientAuthentication = new ClientSecretBasic(VALID_CLIENT_ID, VALID_CLIENT_SECRET);
-		
+
 		createBasicVerifier().verify(clientAuthentication, null, null);
 	}
-	
-	
+
+
 	public void testHappyClientSecretBasic_overriddenSecretEquals()
 		throws Exception {
-		
+
 		final Secret storedHashBasedSecret = new Secret() {
-			
+
 			@Override
 			public boolean equals(Object o) {
-				
+
 				if (! (o instanceof Secret)) {
 					return false;
 				}
-				
+
 				Secret otherSecret = (Secret) o;
-				
+
 				return ConstantTimeUtils.areEqual(VALID_CLIENT_SECRET.getSHA256(), otherSecret.getSHA256());
 			}
 		};
-		
+
 		ClientAuthentication clientAuthentication = new ClientSecretBasic(VALID_CLIENT_ID, VALID_CLIENT_SECRET);
-		
+
 		ClientAuthenticationVerifier<?> verifier = new ClientAuthenticationVerifier<>(
 			new ClientCredentialsSelector() {
 				@Override
 				public List<Secret> selectClientSecrets(ClientID claimedClientID, ClientAuthenticationMethod authMethod, Context context) {
 					return Collections.singletonList(storedHashBasedSecret);
 				}
-				
-				
+
+
 				@Override
 				public List<? extends PublicKey> selectPublicKeys(ClientID claimedClientID, ClientAuthenticationMethod authMethod, JWSHeader jwsHeader, boolean forceRefresh, Context context) throws InvalidClientException {
 					return null;
@@ -303,10 +303,10 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			},
 			EXPECTED_JWT_AUDIENCE
 		);
-		
+
 		verifier.verify(clientAuthentication, null, null);
 	}
-	
+
 
 	public void testHappyClientSecretJWT()
 		throws Exception {
@@ -428,22 +428,22 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_JWT, methodCaptor.getValue());
 		assertNull(contextCaptor.getValue());
 	}
-	
+
 
 	public void testClientSecretJWT_erasedStoredSecretValue()
 		throws JOSEException {
-		
+
 		final Secret storedHashBasedSecret = new Secret();
 		storedHashBasedSecret.erase();
-		
+
 		ClientAuthenticationVerifier<?> verifier = new ClientAuthenticationVerifier<>(
 			new ClientCredentialsSelector() {
 				@Override
 				public List<Secret> selectClientSecrets(ClientID claimedClientID, ClientAuthenticationMethod authMethod, Context context) {
 					return Collections.singletonList(storedHashBasedSecret);
 				}
-				
-				
+
+
 				@Override
 				public List<? extends PublicKey> selectPublicKeys(ClientID claimedClientID, ClientAuthenticationMethod authMethod, JWSHeader jwsHeader, boolean forceRefresh, Context context) throws InvalidClientException {
 					return null;
@@ -960,70 +960,70 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 			assertEquals(InvalidClientException.BAD_JWT_SIGNATURE, e);
 		}
 	}
-	
-	
+
+
 	public void testPubKeyTLSClientAuth_ok()
 		throws Exception {
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateSelfSignedCertificate(
 			new Issuer(VALID_CLIENT_ID),
 			VALID_RSA_KEY_PAIR_1.toRSAPublicKey(),
 			VALID_RSA_KEY_PAIR_1.toRSAPrivateKey()
 		);
-		
+
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
 			VALID_CLIENT_ID,
 			clientCert
 		);
-		
+
 		createBasicVerifier().verify(clientAuthentication, null, null);
 	}
-	
-	
+
+
 	public void testPubKeyTLSClientAuth_signedByCA_ok()
 		throws Exception {
-		
+
 		// Generate CA key pair
 		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
 		keyPairGenerator.initialize(2048);
 		KeyPair keyPair = keyPairGenerator.generateKeyPair();
-		
+
 		RSAPublicKey caRSAPublicKey = (RSAPublicKey)keyPair.getPublic();
 		RSAPrivateKey caRSAPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateCertificate(
 			new Issuer("o=c2id"),
 			new Subject(VALID_CLIENT_ID.getValue()),
 			VALID_RSA_KEY_PAIR_1.toRSAPublicKey(), // client public key
 			caRSAPrivateKey // CA private key
 		);
-		
+
 		assertTrue(X509CertificateUtils.hasValidSignature(clientCert, caRSAPublicKey));
 		assertTrue(X509CertificateUtils.publicKeyMatches(clientCert, VALID_RSA_KEY_PAIR_1.toRSAPublicKey()));
-		
+
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
 			VALID_CLIENT_ID,
 			clientCert
 		);
-		
+
 		createBasicVerifier().verify(clientAuthentication, null, null);
 	}
-	
-	
+
+
 	public void testPubKeyTLSClientAuth_okWithReload()
 		throws Exception {
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateSelfSignedCertificate(
 			new Issuer(VALID_CLIENT_ID),
 			VALID_RSA_KEY_PAIR_2.toRSAPublicKey(),
 			VALID_RSA_KEY_PAIR_2.toRSAPrivateKey()
 		);
-		
+
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
 			VALID_CLIENT_ID,
 			clientCert
 		);
-		
+
 		createBasicVerifier().verify(clientAuthentication, Collections.singleton(Hint.CLIENT_HAS_REMOTE_JWK_SET), null);
 	}
 	

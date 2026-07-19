@@ -36,46 +36,46 @@ import com.nimbusds.openid.connect.sdk.federation.trust.constraints.TrustChainCo
 
 
 public class TrustChainSetTest extends TestCase {
-	
-	
+
+
 	public void testWithTwo() throws JOSEException {
-		
+
 		// chain with leaf and anchor
 		EntityStatementClaimsSet leafClaims = createOPSelfStatementClaimsSet(ANCHOR_ENTITY_ID);
 		EntityStatement leafStmt = EntityStatement.sign(leafClaims, OP_RSA_JWK);
-		
+
 		EntityStatementClaimsSet anchorClaimsAboutLeaf = createOPStatementClaimsSet(new Issuer(ANCHOR_ENTITY_ID.getValue()), ANCHOR_ENTITY_ID);
 		EntityStatement anchorStmtAboutLeaf = EntityStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
-		
+
 		List<EntityStatement> superiorStatements = Collections.singletonList(anchorStmtAboutLeaf);
 		TrustChain minimalChain = new TrustChain(leafStmt, superiorStatements);
-		
+
 		// chain with leaf, intermediate and anchor
 		leafClaims = createOPSelfStatementClaimsSet(INTERMEDIATE_ENTITY_ID);
 		leafStmt = EntityStatement.sign(leafClaims, OP_RSA_JWK);
-		
+
 		EntityStatementClaimsSet intermediateClaimsAboutLeaf = createOPStatementClaimsSet(new Issuer(INTERMEDIATE_ENTITY_ID), INTERMEDIATE_ENTITY_ID);
 		EntityStatement intermediateStmtAboutLeaf = EntityStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
-		
+
 		EntityStatementClaimsSet anchorClaimsAboutIntermediate = createIntermediateStatementClaimsSet(ANCHOR_ENTITY_ID);
 		EntityStatement anchorStmtAboutIntermediate = EntityStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
-		
+
 		superiorStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
 		TrustChain longerChain = new TrustChain(leafStmt, superiorStatements);
-		
+
 		TrustChainSet set = new TrustChainSet();
 		set.add(minimalChain);
 		set.add(longerChain);
-		
+
 		assertEquals(2, set.size());
-		
+
 		assertEquals(minimalChain, set.getShortest());
-		
+
 		assertEquals(set, set.filter(new TrustChainConstraints()));
-		
+
 		assertEquals(set, set.filter(new TrustChainConstraints(1)));
 		assertEquals(Collections.singleton(minimalChain), set.filter(new TrustChainConstraints(0)));
-		
+
 		assertTrue(set.filter(new TrustChainConstraints(-1, null, Collections.singletonList((EntityIDConstraint) new ExactMatchEntityIDConstraint(ANCHOR_ENTITY_ID)), null)).isEmpty());
 	}
 }

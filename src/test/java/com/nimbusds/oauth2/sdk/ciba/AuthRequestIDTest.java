@@ -32,20 +32,20 @@ public class AuthRequestIDTest extends TestCase {
 
 
 	public void testConstants() {
-		
+
 		assertEquals(16, AuthRequestID.MIN_BYTE_LENGTH);
 		assertEquals(20, AuthRequestID.RECOMMENDED_BYTE_LENGTH);
 	}
-	
-	
+
+
 	public void testDefaultConstructor() throws ParseException {
-		
+
 		AuthRequestID authRequestID = new AuthRequestID();
 		assertEquals(AuthRequestID.RECOMMENDED_BYTE_LENGTH, new Base64URL(authRequestID.getValue()).decode().length);
-		
+
 		assertEquals(authRequestID, AuthRequestID.parse(authRequestID.getValue()));
 	}
-	
+
 	
 	public void testDefaultConstructorRandomness() {
 		// Simple check

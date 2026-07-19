@@ -37,7 +37,7 @@ import net.jcip.annotations.ThreadSafe;
  */
 @ThreadSafe
 public class AuthorizationCodeValidator {
-	
+
 
 	/**
 	 * Validates the specified authorisation code.

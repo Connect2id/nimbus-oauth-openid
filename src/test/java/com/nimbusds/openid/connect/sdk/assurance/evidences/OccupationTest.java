@@ -25,21 +25,21 @@ public class OccupationTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new Occupation("Record administrator"), new Occupation("Record administrator"));
 		assertEquals(new Occupation("Record administrator").hashCode(), new Occupation("Record administrator").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new Occupation("Record administrator"), new Occupation("DB administrator"));
 		assertNotSame(new Occupation("Record administrator").hashCode(), new Occupation("DB administrator").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new Occupation(null);
 			fail();

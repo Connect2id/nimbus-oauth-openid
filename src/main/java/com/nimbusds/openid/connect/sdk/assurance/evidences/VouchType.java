@@ -35,25 +35,25 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class VouchType extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -701546295133681157L;
-	
-	
+
+
 	/**
 	 * A written / printed statement / letter from a recognised person or
 	 * authority regarding the identity of the user.
 	 */
 	public static final VouchType WRITTEN_ATTESTATION = new VouchType("written_attestation");
-	
-	
+
+
 	/**
 	 * A statement from a recognised person or authority regarding the
 	 * identity of the user that was made and stored electronically.
 	 */
 	public static final VouchType DIGITAL_ATTESTATION = new VouchType("digital_attestation");
-	
-	
+
+
 	/**
 	 * Creates a new vouch type.
 	 *
@@ -62,11 +62,11 @@ public final class VouchType extends Identifier {
 	public VouchType(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof VouchType &&
 			this.toString().equals(object.toString());
 	}

@@ -43,7 +43,7 @@ import java.util.List;
  * </ul>
  */
 public abstract class AbstractOptionallyAuthenticatedRequest extends AbstractRequest {
-	
+
 
 	/**
 	 * The client authentication candidates, null if none.

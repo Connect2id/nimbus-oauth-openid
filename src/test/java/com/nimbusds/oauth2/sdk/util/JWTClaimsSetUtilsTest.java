@@ -29,22 +29,22 @@ import com.nimbusds.openid.connect.sdk.OIDCClaimsRequest;
 
 
 public class JWTClaimsSetUtilsTest extends TestCase {
-	
-	
+
+
 	public void testToMultiValueParameters_roundTrip() {
-		
+
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.issuer("123")
 			.audience("https://c2id.com")
 			.claim("scope", "openid email")
 			.claim("redirect_uri", "https://example.com/cb")
 			.build();
-		
+
 		Map<String, List<String>> params = JWTClaimsSetUtils.toMultiValuedParameters(claimsSet);
 		assertEquals("openid email", MultivaluedMapUtils.getFirstValue(params, "scope"));
 		assertEquals("https://example.com/cb", MultivaluedMapUtils.getFirstValue(params, "redirect_uri"));
 		assertEquals(2, params.size());
-		
+
 		// Claims iss and aud were skipped
 		claimsSet = new JWTClaimsSet.Builder(claimsSet)
 			.issuer(null)
@@ -52,23 +52,23 @@ public class JWTClaimsSetUtilsTest extends TestCase {
 			.build();
 		assertEquals(claimsSet.toJSONObject(), JWTClaimsSetUtils.toJWTClaimsSet(params).toJSONObject());
 	}
-	
-	
+
+
 	public void testToMultiValueParameters_skipNullClaim() {
-		
+
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.claim("xyz", null)
 			.build();
-		
+
 		Map<String, List<String>> params = JWTClaimsSetUtils.toMultiValuedParameters(claimsSet);
 		assertTrue(params.isEmpty());
 	}
-	
-	
+
+
 	// http://openid.net/specs/openid-connect-core-1_0.html#RequestObject
 	public void testToMultiValueParameters_OIDC_requestObjectExample()
 		throws Exception {
-		
+
 		String json =
 			"{" +
 			"   \"iss\": \"s6BhdRkqt3\"," +
@@ -98,11 +98,11 @@ public class JWTClaimsSetUtilsTest extends TestCase {
 			"      }" +
 			"    }" +
 			"}";
-		
+
 		JWTClaimsSet claimsSet = JWTClaimsSet.parse(json);
-		
+
 		Map<String,List<String>> params = JWTClaimsSetUtils.toMultiValuedParameters(claimsSet);
-		
+
 		assertNull(params.get("iss")); // skipped
 		assertNull(params.get("aud"));
 		assertEquals(Collections.singletonList("code id_token"), params.get("response_type"));
@@ -112,16 +112,16 @@ public class JWTClaimsSetUtilsTest extends TestCase {
 		assertEquals(Collections.singletonList("af0ifjsldkj"), params.get("state"));
 		assertEquals(Collections.singletonList("n-0S6_WzA2Mj"), params.get("nonce"));
 		assertEquals(Collections.singletonList("86400"), params.get("max_age"));
-		
+
 		OIDCClaimsRequest claimsRequest = OIDCClaimsRequest.parse(MultivaluedMapUtils.getFirstValue(params, "claims"));
-		
+
 		assertTrue(claimsRequest.getUserInfoClaimsRequest().getClaimNames(true).contains("given_name"));
 		assertTrue(claimsRequest.getUserInfoClaimsRequest().getClaimNames(true).contains("nickname"));
 		assertTrue(claimsRequest.getUserInfoClaimsRequest().getClaimNames(true).contains("email"));
 		assertTrue(claimsRequest.getUserInfoClaimsRequest().getClaimNames(true).contains("email_verified"));
 		assertTrue(claimsRequest.getUserInfoClaimsRequest().getClaimNames(true).contains("picture"));
 		assertEquals(5, claimsRequest.getUserInfoClaimsRequest().getEntries().size());
-		
+
 		assertTrue(claimsRequest.getIDTokenClaimsRequest().getClaimNames(true).contains("gender"));
 		assertTrue(claimsRequest.getIDTokenClaimsRequest().getClaimNames(true).contains("birthdate"));
 		assertTrue(claimsRequest.getIDTokenClaimsRequest().getClaimNames(true).contains("acr"));

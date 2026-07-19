@@ -46,13 +46,13 @@ import java.util.Set;
  */
 @Immutable
 public class CIBAErrorDelivery extends CIBAPushCallback {
-	
-	
+
+
 	/**
 	 * The standard OAuth 2.0 errors for a CIBA error delivery.
 	 */
 	private static final Set<ErrorObject> STANDARD_ERRORS;
-	
+
 	static {
 		Set<ErrorObject> errors = new HashSet<>();
 		errors.add(OAuth2Error.ACCESS_DENIED);
@@ -60,25 +60,25 @@ public class CIBAErrorDelivery extends CIBAPushCallback {
 		errors.add(CIBAError.TRANSACTION_FAILED);
 		STANDARD_ERRORS = Collections.unmodifiableSet(errors);
 	}
-	
-	
+
+
 	/**
 	 * Gets the standard OAuth 2.0 errors for a CIBA error delivery.
 	 *
 	 * @return The standard errors, as a read-only set.
 	 */
 	public static Set<ErrorObject> getStandardErrors() {
-		
+
 		return STANDARD_ERRORS;
 	}
-	
-	
+
+
 	/**
 	 * The error object.
 	 */
 	private final ErrorObject errorObject;
-	
-	
+
+
 	/**
 	 * Creates a new CIBA error push delivery.
 	 *
@@ -93,33 +93,33 @@ public class CIBAErrorDelivery extends CIBAPushCallback {
 				 final BearerAccessToken accessToken,
 				 final AuthRequestID authRequestID,
 				 final ErrorObject errorObject) {
-		
+
 		super(endpoint, accessToken, authRequestID);
 		this.errorObject = Objects.requireNonNull(errorObject);
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
-		
+
 		return false;
 	}
-	
-	
+
+
 	/**
 	 * Returns the error object.
 	 *
 	 * @return The error object.
 	 */
 	public ErrorObject getErrorObject() {
-		
+
 		return errorObject;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 		httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -129,8 +129,8 @@ public class CIBAErrorDelivery extends CIBAPushCallback {
 		httpRequest.setBody(jsonObject.toJSONString());
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a CIBA error push delivery from the specified HTTP request.
 	 *
@@ -142,21 +142,21 @@ public class CIBAErrorDelivery extends CIBAPushCallback {
 	 */
 	public static CIBAErrorDelivery parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		BearerAccessToken clientNotificationToken = BearerAccessToken.parse(httpRequest);
-		
+
 		AuthRequestID authRequestID = new AuthRequestID(
 			JSONObjectUtils.getNonBlankString(
 				httpRequest.getBodyAsJSONObject(),
 				"auth_req_id")
 		);
-		
+
 		ErrorObject errorObject = ErrorObject.parse(httpRequest.getQueryAsJSONObject());
-		
+
 		return new CIBAErrorDelivery(uri, clientNotificationToken, authRequestID, errorObject);
 	}
 }

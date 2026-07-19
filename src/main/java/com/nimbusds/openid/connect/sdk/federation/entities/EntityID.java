@@ -42,11 +42,11 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  */
 @Immutable
 public final class EntityID extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -2884746939238001871L;
-	
-	
+
+
 	/**
 	 * Creates a new entity identifier from the specified URI.
 	 *
@@ -57,8 +57,8 @@ public final class EntityID extends Identifier {
 	public EntityID(final URI value) {
 		this(value.toString());
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity identifier from the specified issuer
 	 * identifier.
@@ -71,8 +71,8 @@ public final class EntityID extends Identifier {
 	public EntityID(final Issuer issuer) {
 		this(issuer.getValue());
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity identifier from the specified subject
 	 * identifier.
@@ -85,8 +85,8 @@ public final class EntityID extends Identifier {
 	public EntityID(final Subject subject) {
 		this(subject.getValue());
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity identifier from the specified client
 	 * identifier.
@@ -97,8 +97,8 @@ public final class EntityID extends Identifier {
 	public EntityID(final ClientID clientID) {
 		this(clientID.getValue());
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity identifier with the specified value.
 	 *
@@ -109,24 +109,24 @@ public final class EntityID extends Identifier {
 	 */
 	public EntityID(final String value) {
 		super(value);
-		
+
 		URI uri;
 		try {
 			uri = new URI(value);
 		} catch (URISyntaxException e) {
 			throw new IllegalArgumentException("The entity ID must be an URI: " + e.getMessage(), e);
 		}
-		
+
 		if (! "https".equalsIgnoreCase(uri.getScheme()) && ! "http".equalsIgnoreCase(uri.getScheme())) {
 			throw new IllegalArgumentException("The entity ID must be an URI with https or http scheme");
 		}
-		
+
 		if (StringUtils.isBlank(uri.getAuthority())) {
 			throw new IllegalArgumentException("The entity ID must be an URI with authority (hostname)");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity identifier as an URI.
 	 *
@@ -135,7 +135,7 @@ public final class EntityID extends Identifier {
 	public URI toURI() {
 		return URI.create(getValue());
 	}
-	
+
 	/**
 	 * Returns the entity identifier as an issuer.
 	 *
@@ -144,8 +144,8 @@ public final class EntityID extends Identifier {
 	public Issuer toIssuer() {
 		return new Issuer(getValue());
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity identifier as a subject.
 	 *
@@ -154,8 +154,8 @@ public final class EntityID extends Identifier {
 	public Subject toSubject() {
 		return new Subject(getValue());
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity identifier as a client ID.
 	 *
@@ -164,16 +164,16 @@ public final class EntityID extends Identifier {
 	public ClientID toClientID() {
 		return new ClientID(getValue());
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof EntityID &&
 			this.toString().equals(object.toString());
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity ID from the specified string.
 	 *
@@ -191,8 +191,8 @@ public final class EntityID extends Identifier {
 			throw new ParseException(e.getMessage());
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity ID from the specified issuer.
 	 *
@@ -206,8 +206,8 @@ public final class EntityID extends Identifier {
 		throws ParseException {
 		return parse(issuer.getValue());
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity ID from the specified subject.
 	 *
@@ -221,8 +221,8 @@ public final class EntityID extends Identifier {
 		throws ParseException {
 		return parse(subject.getValue());
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity ID from the specified client ID.
 	 *

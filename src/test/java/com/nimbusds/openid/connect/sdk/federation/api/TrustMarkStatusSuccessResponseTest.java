@@ -27,48 +27,48 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
 public class TrustMarkStatusSuccessResponseTest extends TestCase {
-	
-	
+
+
 	public void testLifecycle() throws Exception {
-		
+
 		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(true);
 		assertTrue(response.isActive());
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
 		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "active"));
 		assertEquals(1, jsonObject.size());
-		
+
 		response = TrustMarkStatusSuccessResponse.parse(httpResponse);
 		assertTrue(response.isActive());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testLifecycle_notActive() throws Exception {
-		
+
 		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(false);
 		assertFalse(response.isActive());
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		JSONObject jsonObject = httpResponse.getContentAsJSONObject();
 		assertFalse(JSONObjectUtils.getBoolean(jsonObject, "active"));
 		assertEquals(1, jsonObject.size());
-		
+
 		response = TrustMarkStatusSuccessResponse.parse(httpResponse);
 		assertFalse(response.isActive());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testRejectNotOK() {
-		
+
 		try {
 			TrustMarkStatusSuccessResponse.parse(new HTTPResponse(400));
 			fail();

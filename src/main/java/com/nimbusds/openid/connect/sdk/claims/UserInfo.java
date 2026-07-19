@@ -68,37 +68,37 @@ public class UserInfo extends PersonClaims {
 	 * The subject claim name.
 	 */
 	public static final String SUB_CLAIM_NAME = "sub";
-	
-	
-	
+
+
+
 	/**
 	 * The verified claims claim name.
 	 */
 	public static final String VERIFIED_CLAIMS_CLAIM_NAME = "verified_claims";
-	
-	
+
+
 	/**
 	 * Gets the names of the standard top-level UserInfo claims.
 	 *
-	 * @return The names of the standard top-level UserInfo claims 
+	 * @return The names of the standard top-level UserInfo claims
 	 *         (read-only set).
 	 */
 	public static Set<String> getStandardClaimNames() {
-	
+
 		Set<String> names = new HashSet<>(PersonClaims.getStandardClaimNames());
 		names.add(SUB_CLAIM_NAME);
 		names.add(VERIFIED_CLAIMS_CLAIM_NAME);
 		return Collections.unmodifiableSet(names);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimal UserInfo claims set.
 	 *
 	 * @param sub The subject. Must not be {@code null}.
 	 */
 	public UserInfo(final Subject sub) {
-	
+
 		super();
 		setClaim(SUB_CLAIM_NAME, sub.getValue());
 	}
@@ -159,31 +159,31 @@ public class UserInfo extends PersonClaims {
 
 		if (! otherSubject.equals(getSubject()))
 			throw new IllegalArgumentException("The subject of the other UserInfo must be identical");
-		
+
 		// Save present aggregated and distributed claims, to prevent
 		// overwrite by put to claims JSON object
 		Set<AggregatedClaims> savedAggregatedClaims = getAggregatedClaims();
 		Set<DistributedClaims> savedDistributedClaims = getDistributedClaims();
-		
+
 		// Save other present aggregated and distributed claims
 		Set<AggregatedClaims> otherAggregatedClaims = other.getAggregatedClaims();
 		Set<DistributedClaims> otherDistributedClaims = other.getDistributedClaims();
-		
+
 		// Ensure external source IDs don't conflict during merge
 		Set<String> externalSourceIDs = new HashSet<>();
-		
+
 		if (savedAggregatedClaims != null) {
 			for (AggregatedClaims ac: savedAggregatedClaims) {
 				externalSourceIDs.add(ac.getSourceID());
 			}
 		}
-		
+
 		if (savedDistributedClaims != null) {
 			for (DistributedClaims dc: savedDistributedClaims) {
 				externalSourceIDs.add(dc.getSourceID());
 			}
 		}
-		
+
 		if (otherAggregatedClaims != null) {
 			for (AggregatedClaims ac: otherAggregatedClaims) {
 				if (externalSourceIDs.contains(ac.getSourceID())) {
@@ -191,7 +191,7 @@ public class UserInfo extends PersonClaims {
 				}
 			}
 		}
-		
+
 		if (otherDistributedClaims != null) {
 			for (DistributedClaims dc: otherDistributedClaims) {
 				if (externalSourceIDs.contains(dc.getSourceID())) {
@@ -199,35 +199,35 @@ public class UserInfo extends PersonClaims {
 				}
 			}
 		}
-		
+
 		putAll((ClaimsSet)other);
-		
+
 		// Merge saved external claims, if any
 		if (savedAggregatedClaims != null) {
 			for (AggregatedClaims ac: savedAggregatedClaims) {
 				addAggregatedClaims(ac);
 			}
 		}
-		
+
 		if (savedDistributedClaims != null) {
 			for (DistributedClaims dc: savedDistributedClaims) {
 				addDistributedClaims(dc);
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the UserInfo subject. Corresponds to the {@code sub} claim.
 	 *
 	 * @return The subject.
 	 */
 	public Subject getSubject() {
-	
+
 		return new Subject(getStringClaim(SUB_CLAIM_NAME));
 	}
-	
-	
+
+
 	/**
 	 * Gets the verified claims. Corresponds to the {@code verified_claims}
 	 * claim from OpenID Connect for Identity Assurance 1.0.
@@ -236,31 +236,31 @@ public class UserInfo extends PersonClaims {
 	 *         specified or parsing failed.
 	 */
 	public List<VerifiedClaimsSet> getVerifiedClaims() {
-		
+
 		// Try JSON object first
 		Object value = getClaim(VERIFIED_CLAIMS_CLAIM_NAME);
-		
+
 		if (value instanceof JSONObject) {
-			
+
 			// Single verified_claims
 			try {
 				return Collections.singletonList(VerifiedClaimsSet.parse((JSONObject)value));
 			} catch (ParseException e) {
 				return null;
 			}
-			
+
 		} else if (value instanceof List) {
-			
+
 			// JSON array of verified_claims
-			
+
 			List<?> rawList = (List<?>)value;
-			
+
 			if (rawList.isEmpty()) {
 				return null;
 			}
-			
+
 			List<VerifiedClaimsSet> list = new LinkedList<>();
-			
+
 			for (Object item : rawList) {
 				if (item instanceof JSONObject) {
 					try {
@@ -272,15 +272,15 @@ public class UserInfo extends PersonClaims {
 					return null;
 				}
 			}
-			
+
 			return list;
 		} else {
 			// Invalid
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets the verified claims. Corresponds to the {@code verified_claims}
 	 * claim from OpenID Connect for Identity Assurance 1.0.
@@ -289,15 +289,15 @@ public class UserInfo extends PersonClaims {
 	 *                       specified.
 	 */
 	public void setVerifiedClaims(final VerifiedClaimsSet verifiedClaims) {
-		
+
 		if (verifiedClaims != null) {
 			setClaim(VERIFIED_CLAIMS_CLAIM_NAME, verifiedClaims.toJSONObject());
 		} else {
 			setClaim(VERIFIED_CLAIMS_CLAIM_NAME, null);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets a list of verified claims with separate verifications.
 	 * Corresponds to the {@code verified_claims} claim from OpenID Connect
@@ -308,7 +308,7 @@ public class UserInfo extends PersonClaims {
 	 *                           failed.
 	 */
 	public void setVerifiedClaims(final List<VerifiedClaimsSet> verifiedClaimsList) {
-		
+
 		if (verifiedClaimsList != null) {
 			List<JSONObject> jsonObjects = new LinkedList<>();
 			for (VerifiedClaimsSet verifiedClaims: verifiedClaimsList) {
@@ -321,8 +321,8 @@ public class UserInfo extends PersonClaims {
 			setClaim(VERIFIED_CLAIMS_CLAIM_NAME, null);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Adds the specified aggregated claims provided by an external claims
 	 * source.
@@ -331,15 +331,15 @@ public class UserInfo extends PersonClaims {
 	 *                         {@code null} nothing will be added.
 	 */
 	public void addAggregatedClaims(final AggregatedClaims aggregatedClaims) {
-		
+
 		if (aggregatedClaims == null) {
 			return;
 		}
-		
+
 		aggregatedClaims.mergeInto(claims);
 	}
-	
-	
+
+
 	/**
 	 * Gets the included aggregated claims provided by each external claims
 	 * source.
@@ -347,49 +347,49 @@ public class UserInfo extends PersonClaims {
 	 * @return The aggregated claims, {@code null} if none are found.
 	 */
 	public Set<AggregatedClaims> getAggregatedClaims() {
-	
+
 		Map<String,JSONObject> claimSources = ExternalClaimsUtils.getExternalClaimSources(claims);
-		
+
 		if (claimSources == null) {
 			return null; // No external _claims_sources
 		}
-		
+
 		Set<AggregatedClaims> aggregatedClaimsSet = new HashSet<>();
-		
+
 		for (Map.Entry<String,JSONObject> en: claimSources.entrySet()) {
-			
+
 			String sourceID = en.getKey();
 			JSONObject sourceSpec = en.getValue();
-			
+
 			Object jwtValue = sourceSpec.get("JWT");
 			if (! (jwtValue instanceof String)) {
 				continue; // skip
 			}
-			
+
 			JWT claimsJWT;
 			try {
 				claimsJWT = JWTParser.parse((String)jwtValue);
 			} catch (java.text.ParseException e) {
 				continue; // invalid JWT, skip
 			}
-			
+
 			Set<String> claimNames = ExternalClaimsUtils.getExternalClaimNamesForSource(claims, sourceID);
-			
+
 			if (claimNames.isEmpty()) {
 				continue; // skip
 			}
-			
+
 			aggregatedClaimsSet.add(new AggregatedClaims(sourceID, claimNames, claimsJWT));
 		}
-		
+
 		if (aggregatedClaimsSet.isEmpty()) {
 			return null;
 		}
-		
+
 		return aggregatedClaimsSet;
 	}
-	
-	
+
+
 	/**
 	 * Adds the specified distributed claims from an external claims source.
 	 *
@@ -397,15 +397,15 @@ public class UserInfo extends PersonClaims {
 	 *                          {@code null} nothing will be added.
 	 */
 	public void addDistributedClaims(final DistributedClaims distributedClaims) {
-		
+
 		if (distributedClaims == null) {
 			return;
 		}
-		
+
 		distributedClaims.mergeInto(claims);
 	}
-	
-	
+
+
 	/**
 	 * Gets the included distributed claims provided by each external
 	 * claims source.
@@ -413,55 +413,55 @@ public class UserInfo extends PersonClaims {
 	 * @return The distributed claims, {@code null} if none are found.
 	 */
 	public Set<DistributedClaims> getDistributedClaims() {
-		
+
 		Map<String,JSONObject> claimSources = ExternalClaimsUtils.getExternalClaimSources(claims);
-		
+
 		if (claimSources == null) {
 			return null; // No external _claims_sources
 		}
-		
+
 		Set<DistributedClaims> distributedClaimsSet = new HashSet<>();
-		
+
 		for (Map.Entry<String,JSONObject> en: claimSources.entrySet()) {
-			
+
 			String sourceID = en.getKey();
 			JSONObject sourceSpec = en.getValue();
-	
+
 			Object endpointValue = sourceSpec.get("endpoint");
 			if (! (endpointValue instanceof String)) {
 				continue; // skip
 			}
-			
+
 			URI endpoint;
 			try {
 				endpoint = new URI((String)endpointValue);
 			} catch (URISyntaxException e) {
 				continue; // invalid URI, skip
 			}
-			
+
 			AccessToken accessToken = null;
 			Object accessTokenValue = sourceSpec.get("access_token");
 			if (accessTokenValue instanceof String) {
 				accessToken = new TypelessAccessToken((String)accessTokenValue);
 			}
-			
+
 			Set<String> claimNames = ExternalClaimsUtils.getExternalClaimNamesForSource(claims, sourceID);
-			
+
 			if (claimNames.isEmpty()) {
 				continue; // skip
 			}
-			
+
 			distributedClaimsSet.add(new DistributedClaims(sourceID, claimNames, endpoint, accessToken));
 		}
-		
+
 		if (distributedClaimsSet.isEmpty()) {
 			return null;
 		}
-		
+
 		return distributedClaimsSet;
 	}
-	
-	
+
+
 	/**
 	 * Parses a UserInfo claims set from the specified JSON object string.
 	 *

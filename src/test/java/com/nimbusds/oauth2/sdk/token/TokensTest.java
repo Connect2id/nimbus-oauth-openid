@@ -151,8 +151,8 @@ public class TokensTest extends TestCase {
 		assertNull(tokens.getAccessToken().getIssuedTokenType());
 		assertNull(tokens.getRefreshToken());
 	}
-	
-	
+
+
 	public void testMetadata() {
 		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
 		assertTrue(tokens.getMetadata().isEmpty());
@@ -172,24 +172,24 @@ public class TokensTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testToBearerAccessToken_recreate() {
-		
+
 		String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
 		long lifetime = 3600;
 		Scope scope = new Scope("read", "write");
 		TokenTypeURI tokenTypeURI = TokenTypeURI.ACCESS_TOKEN;
-		
+
 		AccessToken accessToken = new AccessToken(AccessTokenType.BEARER, value, lifetime, scope, tokenTypeURI) {
 			@Override
 			public String toAuthorizationHeader() {
 				throw new UnsupportedOperationException();
 			}
 		};
-		
+
 		Tokens tokens = new Tokens(accessToken, null);
-		
+
 		BearerAccessToken bearerAccessToken = tokens.getBearerAccessToken();
 		assertEquals(AccessTokenType.BEARER, bearerAccessToken.getType());
 		assertEquals(value, bearerAccessToken.getValue());
@@ -197,24 +197,24 @@ public class TokensTest extends TestCase {
 		assertEquals(scope, bearerAccessToken.getScope());
 		assertEquals(tokenTypeURI, bearerAccessToken.getIssuedTokenType());
 	}
-	
-	
+
+
 	public void testToDPoPAccessToken_recreate() {
-		
+
 		String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
 		long lifetime = 3600;
 		Scope scope = new Scope("read", "write");
 		TokenTypeURI tokenTypeURI = TokenTypeURI.ACCESS_TOKEN;
-		
+
 		AccessToken accessToken = new AccessToken(AccessTokenType.DPOP, value, lifetime, scope, tokenTypeURI) {
 			@Override
 			public String toAuthorizationHeader() {
 				throw new UnsupportedOperationException();
 			}
 		};
-		
+
 		Tokens tokens = new Tokens(accessToken, null);
-		
+
 		DPoPAccessToken dPoPAccessToken = tokens.getDPoPAccessToken();
 		assertEquals(AccessTokenType.DPOP, dPoPAccessToken.getType());
 		assertEquals(value, dPoPAccessToken.getValue());

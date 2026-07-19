@@ -28,11 +28,11 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolatio
 
 
 public class MetadataPolicyCombinationTest extends TestCase {
-	
-	
+
+
 	// https://openid.net/specs/openid-connect-federation-1_0.html#rfc.section.4.1.3.1
 	public void testExample() throws ParseException, PolicyViolationException {
-	
+
 		String federationPolicyJSON = "{" +
 			"  \"scopes\": {" +
 			"    \"subset_of\": [" +
@@ -62,7 +62,7 @@ public class MetadataPolicyCombinationTest extends TestCase {
 			"    \"value\": \"web\"" +
 			"  }" +
 			"}";
-		
+
 		String rpPolicyJSON = "{" +
 			"  \"scopes\": {" +
 			"    \"subset_of\": [" +
@@ -86,12 +86,12 @@ public class MetadataPolicyCombinationTest extends TestCase {
 			"    \"add\": \"helpdesk@org.example.org\"" +
 			"  }" +
 			"}";
-		
+
 		MetadataPolicy federationPolicy = MetadataPolicy.parse(federationPolicyJSON);
 		MetadataPolicy rpPolicy = MetadataPolicy.parse(rpPolicyJSON);
-		
+
 		MetadataPolicy combinedPolicy = MetadataPolicy.combine(Arrays.asList(federationPolicy, rpPolicy));
-		
+
 		String expectedCombinedJSON = "{" +
 			"  \"scopes\": {" +
 			"    \"subset_of\": [" +
@@ -123,7 +123,7 @@ public class MetadataPolicyCombinationTest extends TestCase {
 			"    \"value\": \"web\"" +
 			"  }" +
 			"}";
-		
+
 		assertEquals(JSONObjectUtils.parse(expectedCombinedJSON), combinedPolicy.toJSONObject());
 	}
 }

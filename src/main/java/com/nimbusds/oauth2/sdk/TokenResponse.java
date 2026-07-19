@@ -33,26 +33,26 @@ import net.minidev.json.JSONObject;
  * </ul>
  */
 public abstract class TokenResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to an access token response.
 	 *
 	 * @return The access token response.
 	 */
 	public AccessTokenResponse toSuccessResponse() {
-		
+
 		return (AccessTokenResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a token error response.
 	 *
 	 * @return The token error response.
 	 */
 	public TokenErrorResponse toErrorResponse() {
-		
+
 		return (TokenErrorResponse) this;
 	}
 
@@ -60,7 +60,7 @@ public abstract class TokenResponse implements Response {
 	/**
 	 * Parses a token response from the specified JSON object.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The access token or token error response.
@@ -85,12 +85,12 @@ public abstract class TokenResponse implements Response {
 	 *
 	 * @return The access token or token error response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a 
+	 * @throws ParseException If the HTTP response couldn't be parsed to a
 	 *                        token response.
 	 */
 	public static TokenResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() ==  HTTPResponse.SC_OK)
 			return AccessTokenResponse.parse(httpResponse);
 		else

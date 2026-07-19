@@ -29,17 +29,17 @@ import com.nimbusds.oauth2.sdk.GeneralException;
  * Resolve exception.
  */
 public class ResolveException extends GeneralException {
-	
-	
+
+
 	private static final long serialVersionUID = 1039304462191728890L;
-	
-	
+
+
 	/**
 	 * For multiple causes.
 	 */
 	private List<Throwable> causes;
-	
-	
+
+
 	/**
 	 * Creates a new resolve exception.
 	 *
@@ -48,8 +48,8 @@ public class ResolveException extends GeneralException {
 	public ResolveException(final String message) {
 		super(message);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new resolve exception.
 	 *
@@ -59,8 +59,8 @@ public class ResolveException extends GeneralException {
 	public ResolveException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new resolve exception with potentially multiple causes.
 	 *
@@ -71,8 +71,8 @@ public class ResolveException extends GeneralException {
 		super(message);
 		this.causes = causes;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new resolve exception.
 	 *
@@ -82,8 +82,8 @@ public class ResolveException extends GeneralException {
 	public ResolveException(final String message, final ErrorObject errorObject) {
 		super(message, errorObject);
 	}
-	
-	
+
+
 	/**
 	 * Returns the exception causes.
 	 *

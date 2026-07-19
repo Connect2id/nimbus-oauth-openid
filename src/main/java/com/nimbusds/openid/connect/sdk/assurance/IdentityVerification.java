@@ -46,45 +46,45 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.IdentityEvidence;
  */
 @Immutable
 public final class IdentityVerification implements JSONAware {
-	
-	
+
+
 	/**
 	 * The trust framework.
 	 */
 	private final IdentityTrustFramework trustFramework;
-	
-	
+
+
 	/**
 	 * The assurance level if required by the trust framework.
 	 */
 	private final IdentityAssuranceLevel assuranceLevel;
-	
-	
+
+
 	/**
 	 * The assurance process if required by the trust framework.
 	 */
 	private final IdentityAssuranceProcess assuranceProcess;
-	
-	
+
+
 	/**
 	 * The verification timestamp if required by the trust framework.
 	 */
 	private final DateWithTimeZoneOffset time;
-	
-	
+
+
 	/**
 	 * The verification process reference if required by the trust
 	 * framework.
 	 */
 	private final VerificationProcess verificationProcess;
-	
-	
+
+
 	/**
 	 * The identity evidences.
 	 */
 	private final List<IdentityEvidence> evidence;
-	
-	
+
+
 	/**
 	 * Creates a new identity verification with a single evidence.
 	 *
@@ -104,11 +104,11 @@ public final class IdentityVerification implements JSONAware {
 				    final DateWithTimeZoneOffset time,
 				    final VerificationProcess verificationProcess,
 				    final IdentityEvidence evidence) {
-		
+
 		this(trustFramework, time, verificationProcess, Collections.singletonList(evidence));
 	}
-	
-	
+
+
 	/**
 	 * Creates a new identity verification with a single evidence.
 	 *
@@ -135,11 +135,11 @@ public final class IdentityVerification implements JSONAware {
 				    final DateWithTimeZoneOffset time,
 				    final VerificationProcess verificationProcess,
 				    final IdentityEvidence evidence) {
-		
+
 		this(trustFramework, assuranceLevel, assuranceProcess, time, verificationProcess, Collections.singletonList(evidence));
 	}
-	
-	
+
+
 	/**
 	 * Creates a new identity verification with multiple evidences.
 	 *
@@ -159,11 +159,11 @@ public final class IdentityVerification implements JSONAware {
 				    final DateWithTimeZoneOffset time,
 				    final VerificationProcess verificationProcess,
 				    final List<IdentityEvidence> evidence) {
-		
+
 		this(trustFramework, null, null, time, verificationProcess, evidence);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new identity verification with multiple evidences.
 	 *
@@ -190,20 +190,20 @@ public final class IdentityVerification implements JSONAware {
 				    final DateWithTimeZoneOffset time,
 				    final VerificationProcess verificationProcess,
 				    final List<IdentityEvidence> evidence) {
-		
+
 		if (trustFramework == null) {
 			throw new IllegalArgumentException("The trust framework must not be null");
 		}
 		this.trustFramework = trustFramework;
-		
+
 		this.assuranceLevel = assuranceLevel;
 		this.assuranceProcess = assuranceProcess;
 		this.time = time;
 		this.verificationProcess = verificationProcess;
 		this.evidence = evidence;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust framework.
 	 *
@@ -212,8 +212,8 @@ public final class IdentityVerification implements JSONAware {
 	public IdentityTrustFramework getTrustFramework() {
 		return trustFramework;
 	}
-	
-	
+
+
 	/**
 	 * Returns the assurance level.
 	 *
@@ -223,8 +223,8 @@ public final class IdentityVerification implements JSONAware {
 	public IdentityAssuranceLevel getAssuranceLevel() {
 		return assuranceLevel;
 	}
-	
-	
+
+
 	/**
 	 * Returns the assurance process.
 	 *
@@ -234,8 +234,8 @@ public final class IdentityVerification implements JSONAware {
 	public IdentityAssuranceProcess getAssuranceProcess() {
 		return assuranceProcess;
 	}
-	
-	
+
+
 	/**
 	 * Returns the verification timestamp.
 	 *
@@ -245,8 +245,8 @@ public final class IdentityVerification implements JSONAware {
 	public DateWithTimeZoneOffset getVerificationTime() {
 		return time;
 	}
-	
-	
+
+
 	/**
 	 * Returns the verification process reference.
 	 *
@@ -256,8 +256,8 @@ public final class IdentityVerification implements JSONAware {
 	public VerificationProcess getVerificationProcess() {
 		return verificationProcess;
 	}
-	
-	
+
+
 	/**
 	 * Returns the identity evidence.
 	 *
@@ -267,34 +267,34 @@ public final class IdentityVerification implements JSONAware {
 	public List<IdentityEvidence> getEvidence() {
 		return evidence;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this identity verification.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		o.put("trust_framework", getTrustFramework().getValue());
-		
+
 		if (getAssuranceLevel() != null) {
 			o.put("assurance_level", getAssuranceLevel().getValue());
 		}
-		
+
 		if (getAssuranceProcess() != null) {
 			o.put("assurance_process", getAssuranceProcess().toJSONObject());
 		}
-		
+
 		if (getVerificationTime() != null) {
 			o.put("time", getVerificationTime().toISO8601String());
 		}
-		
+
 		if (getVerificationProcess() != null) {
 			o.put("verification_process", getVerificationProcess().getValue());
 		}
-		
+
 		if (getEvidence() != null) {
 			JSONArray evidenceArray = new JSONArray();
 			for (IdentityEvidence ev : getEvidence()) {
@@ -306,18 +306,18 @@ public final class IdentityVerification implements JSONAware {
 				o.put("evidence", evidenceArray);
 			}
 		}
-		
+
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
-		
+
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	/**
 	 * Parses an identity verification from the specified JSON object.
 	 *
@@ -329,33 +329,33 @@ public final class IdentityVerification implements JSONAware {
 	 */
 	public static IdentityVerification parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		IdentityTrustFramework trustFramework = new IdentityTrustFramework(JSONObjectUtils.getNonBlankString(jsonObject, "trust_framework"));
-		
+
 		IdentityAssuranceLevel assuranceLevel = null;
 		String stringValue = JSONObjectUtils.getString(jsonObject, "assurance_level", null);
 		if (StringUtils.isNotBlank(stringValue)) {
 			assuranceLevel = new IdentityAssuranceLevel(stringValue);
 		}
-		
+
 		IdentityAssuranceProcess assuranceProcess = null;
 		JSONObject jsonObjectValue = JSONObjectUtils.getJSONObject(jsonObject, "assurance_process", null);
 		if (jsonObjectValue != null) {
 			assuranceProcess = IdentityAssuranceProcess.parse(jsonObjectValue);
 		}
-		
+
 		DateWithTimeZoneOffset time = null;
 		stringValue = JSONObjectUtils.getString(jsonObject, "time", null);
 		if (StringUtils.isNotBlank(stringValue)) {
 			time = DateWithTimeZoneOffset.parseISO8601String(stringValue);
 		}
-		
+
 		VerificationProcess verificationProcess = null;
 		stringValue = JSONObjectUtils.getString(jsonObject, "verification_process", null);
 		if (StringUtils.isNotBlank(stringValue)) {
 			verificationProcess = new VerificationProcess(stringValue);
 		}
-		
+
 		List<IdentityEvidence> evidence = null;
 		if (jsonObject.get("evidence") != null) {
 			evidence = new LinkedList<>();
@@ -364,7 +364,7 @@ public final class IdentityVerification implements JSONAware {
 				evidence.add(IdentityEvidence.parse(item));
 			}
 		}
-		
+
 		return new IdentityVerification(trustFramework, assuranceLevel, assuranceProcess, time, verificationProcess, evidence);
 	}
 }

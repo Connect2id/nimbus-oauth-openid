@@ -45,14 +45,14 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
  */
 @Immutable
 public class AuthorizationServerConfigurationRequest extends AbstractConfigurationRequest {
-	
-	
+
+
 	/**
 	 * The well-known path for OAuth 2.0 Authorisation Server metadata.
 	 */
 	public static final String OAUTH_SERVER_WELL_KNOWN_PATH = "/.well-known/oauth-authorization-server";
-	
-	
+
+
 	/**
 	 * Creates a new OAuth 2.0 Authorisation Server configuration request
 	 * using the {@link WellKnownPathComposeStrategy#POSTFIX postfix
@@ -63,8 +63,8 @@ public class AuthorizationServerConfigurationRequest extends AbstractConfigurati
 	public AuthorizationServerConfigurationRequest(final Issuer issuer) {
 		this(issuer, WellKnownPathComposeStrategy.POSTFIX);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OAuth 2.0 Authorisation Server configuration request.
 	 *

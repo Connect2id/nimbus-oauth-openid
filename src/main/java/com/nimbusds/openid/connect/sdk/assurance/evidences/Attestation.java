@@ -37,44 +37,44 @@ import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
  * </ul>
  */
 public class Attestation {
-	
-	
+
+
 	/**
 	 * The vouch type.
 	 */
 	private final VouchType type;
-	
-	
+
+
 	/**
 	 * The reference number.
 	 */
 	private final ReferenceNumber referenceNumber;
-	
-	
+
+
 	/**
 	 * The personal number.
 	 */
 	private final PersonalNumber personalNumber;
-	
-	
+
+
 	/**
 	 * The date of issuance.
 	 */
 	private final SimpleDate dateOfIssuance;
-	
-	
+
+
 	/**
 	 * The date of expiry.
 	 */
 	private final SimpleDate dateOfExpiry;
-	
-	
+
+
 	/**
 	 * The voucher information.
 	 */
 	private final Voucher voucher;
-	
-	
+
+
 	/**
 	 * Creates a new attestation instance.
 	 *
@@ -104,8 +104,8 @@ public class Attestation {
 		this.dateOfExpiry = dateOfExpiry;
 		this.voucher = voucher;
 	}
-	
-	
+
+
 	/**
 	 * Returns the vouch type.
 	 *
@@ -114,8 +114,8 @@ public class Attestation {
 	public VouchType getType() {
 		return type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the reference number.
 	 *
@@ -124,8 +124,8 @@ public class Attestation {
 	public ReferenceNumber getReferenceNumber() {
 		return referenceNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns the personal number.
 	 *
@@ -134,8 +134,8 @@ public class Attestation {
 	public PersonalNumber getPersonalNumber() {
 		return personalNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns the date of issuance.
 	 *
@@ -144,8 +144,8 @@ public class Attestation {
 	public SimpleDate getDateOfIssuance() {
 		return dateOfIssuance;
 	}
-	
-	
+
+
 	/**
 	 * Returns the date of expiry.
 	 *
@@ -154,8 +154,8 @@ public class Attestation {
 	public SimpleDate getDateOfExpiry() {
 		return dateOfExpiry;
 	}
-	
-	
+
+
 	/**
 	 * Returns the voucher information.
 	 *
@@ -164,8 +164,8 @@ public class Attestation {
 	public Voucher getVoucher() {
 		return voucher;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this attestation instance.
 	 *
@@ -194,8 +194,8 @@ public class Attestation {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -208,14 +208,14 @@ public class Attestation {
 			Objects.equals(getDateOfExpiry(), that.getDateOfExpiry()) &&
 			Objects.equals(getVoucher(), that.getVoucher());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getType(), getReferenceNumber(), getPersonalNumber(), getDateOfIssuance(), getDateOfExpiry(), getVoucher());
 	}
-	
-	
+
+
 	/**
 	 * Parses an attestation instance from the specified JSON object.
 	 *
@@ -227,37 +227,37 @@ public class Attestation {
 	 */
 	public static Attestation parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		try {
 			VouchType type = new VouchType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
-			
+
 			ReferenceNumber referenceNumber = null;
 			if (jsonObject.get("reference_number") != null) {
 				referenceNumber = new ReferenceNumber(JSONObjectUtils.getNonBlankString(jsonObject, "reference_number"));
 			}
-			
+
 			PersonalNumber personalNumber = null;
 			if (jsonObject.get("personal_number") != null) {
 				personalNumber = new PersonalNumber(JSONObjectUtils.getNonBlankString(jsonObject, "personal_number"));
 			}
-			
+
 			SimpleDate dateOfIssuance = null;
 			if (jsonObject.get("date_of_issuance") != null) {
 				dateOfIssuance = SimpleDate.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "date_of_issuance"));
 			}
-			
+
 			SimpleDate dateOfExpiry = null;
 			if (jsonObject.get("date_of_expiry") != null) {
 				dateOfExpiry = SimpleDate.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "date_of_expiry"));
 			}
-			
+
 			Voucher voucher = null;
 			if (jsonObject.get("voucher") != null) {
 				voucher = Voucher.parse(JSONObjectUtils.getJSONObject(jsonObject, "voucher"));
 			}
-			
+
 			return new Attestation(type, referenceNumber, personalNumber, dateOfIssuance, dateOfExpiry, voucher);
-			
+
 		} catch (Exception e) {
 			throw new ParseException(e.getMessage(), e);
 		}

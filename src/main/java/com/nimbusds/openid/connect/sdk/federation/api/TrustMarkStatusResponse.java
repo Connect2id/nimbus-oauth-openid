@@ -33,8 +33,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class TrustMarkStatusResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a trust mark status success response.
 	 *
@@ -43,8 +43,8 @@ public abstract class TrustMarkStatusResponse implements Response {
 	public TrustMarkStatusSuccessResponse toSuccessResponse() {
 		return (TrustMarkStatusSuccessResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a trust mark status error response.
 	 *
@@ -53,8 +53,8 @@ public abstract class TrustMarkStatusResponse implements Response {
 	public TrustMarkStatusErrorResponse toErrorResponse() {
 		return (TrustMarkStatusErrorResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark status response from the specified HTTP
 	 * response.

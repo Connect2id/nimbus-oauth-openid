@@ -43,30 +43,30 @@ import org.junit.Test;
 
 
 public class HTTPTokenRequestTest {
-	
-	
+
+
 	@Before
 	public void setUp() {
 		initJadler();
 	}
-	
-	
+
+
 	@After
 	public void tearDown() {
 		closeJadler();
 	}
-	
-	
+
+
 	@Test
 	public void testPOST()
 		throws Exception {
-		
+
 		final AuthorizationCodeGrant codeGrant = new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://example.com/cb"));
 		TokenRequest tokenRequest = new TokenRequest(URI.create("http://localhost:" + port() + "/token"), new ClientSecretBasic(new ClientID("123"), new Secret("secret")), codeGrant);
-		
+
 		BearerAccessToken token = new BearerAccessToken("xyz");
 		AccessTokenResponse tokenResponse = new AccessTokenResponse(new Tokens(token, null));
-		
+
 		onRequest()
 			.havingMethodEqualTo("POST")
 			.havingPathEqualTo("/token")
@@ -84,23 +84,23 @@ public class HTTPTokenRequestTest {
 				}
 				@Override
 				public void describeTo(Description description) {
-					
+
 				}
 			})
 			.respond()
 			.withStatus(200)
 			.withHeader("Content-Type", "application/json")
 			.withBody(tokenResponse.toJSONObject().toJSONString());
-		
+
 		HTTPRequest httpRequest = tokenRequest.toHTTPRequest();
-		
+
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
-		
+
 		HTTPResponse httpResponse = httpRequest.send();
-		
+
 		assertEquals(200, httpResponse.getStatusCode());
-		
+
 		AccessTokenResponse receivedTokenResponse = AccessTokenResponse.parse(httpResponse);
 		assertEquals(tokenResponse.getTokens().getBearerAccessToken(), receivedTokenResponse.getTokens().getBearerAccessToken());
 		assertNull(receivedTokenResponse.getTokens().getRefreshToken());

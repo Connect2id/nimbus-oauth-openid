@@ -45,14 +45,14 @@ import net.minidev.json.JSONObject;
  * </ul>
  */
 public class AggregatedClaims extends ExternalClaims {
-	
-	
+
+
 	/**
 	 * The claims JWT.
 	 */
 	private final JWT claimsJWT;
-	
-	
+
+
 	/**
 	 * Creates a new aggregated OpenID claims instance, the claims source
 	 * identifier is set to a GUUID string.
@@ -61,11 +61,11 @@ public class AggregatedClaims extends ExternalClaims {
 	 * @param claimsJWT The claims JWT. Must not be {@code null}.
 	 */
 	public AggregatedClaims(final Set<String> names, final JWT claimsJWT) {
-		
+
 		this(UUID.randomUUID().toString(), names, claimsJWT);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new aggregated OpenID claims instance.
 	 *
@@ -75,48 +75,48 @@ public class AggregatedClaims extends ExternalClaims {
 	 * @param claimsJWT The claims JWT. Must not be {@code null}.
 	 */
 	public AggregatedClaims(final String sourceID, final Set<String> names, final JWT claimsJWT) {
-		
+
 		super(sourceID, names);
-		
+
 		if (claimsJWT == null) {
 			throw new IllegalArgumentException("The claims JWT must not be null");
 		}
 		this.claimsJWT = claimsJWT;
 	}
-	
-	
+
+
 	/**
 	 * Returns the claims JWT.
 	 *
 	 * @return The claims JWT.
 	 */
 	public JWT getClaimsJWT() {
-		
+
 		return claimsJWT;
 	}
-	
-	
+
+
 	@Override
 	void mergeInto(final JSONObject jsonObject) {
-		
+
 		JSONObject claimNamesObject = new JSONObject();
-		
+
 		for (String name: getNames()) {
 			claimNamesObject.put(name, getSourceID());
 		}
-		
+
 		if (jsonObject.containsKey("_claim_names")) {
 			((JSONObject) jsonObject.get("_claim_names")).putAll(claimNamesObject);
 		} else {
 			jsonObject.put("_claim_names", claimNamesObject);
 		}
-		
-		
+
+
 		JSONObject sourceSpec = new JSONObject();
 		sourceSpec.put("JWT", getClaimsJWT().serialize());
 		JSONObject claimSourcesObject = new JSONObject();
 		claimSourcesObject.put(getSourceID(), sourceSpec);
-		
+
 		if (jsonObject.containsKey("_claim_sources")) {
 			((JSONObject) jsonObject.get("_claim_sources")).putAll(claimSourcesObject);
 		} else {

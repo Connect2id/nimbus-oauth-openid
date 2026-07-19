@@ -9,10 +9,10 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class TokenTypeURITest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals(URI.create("urn:ietf:params:oauth:token-type:access_token"), TokenTypeURI.ACCESS_TOKEN.getURI());
 		assertEquals(URI.create("urn:ietf:params:oauth:token-type:refresh_token"), TokenTypeURI.REFRESH_TOKEN.getURI());
 		assertEquals(URI.create("urn:ietf:params:oauth:token-type:saml1"), TokenTypeURI.SAML1.getURI());
@@ -21,34 +21,34 @@ public class TokenTypeURITest extends TestCase {
 		assertEquals(URI.create("urn:ietf:params:oauth:token-type:id_token"), TokenTypeURI.ID_TOKEN.getURI());
 		assertEquals(URI.create("urn:openid:params:token-type:device-secret"), TokenTypeURI.DEVICE_SECRET.getURI());
 	}
-	
-	
+
+
 	public void testToString() {
-		
+
 		assertEquals("urn:ietf:params:oauth:token-type:access_token", TokenTypeURI.ACCESS_TOKEN.toString());
 	}
-	
-	
+
+
 	public void testParseKnownUri() throws ParseException {
-		
+
 		TokenTypeURI tokenTypeURI1 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:access_token");
 		TokenTypeURI tokenTypeURI2 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:access_token");
-		
+
 		assertEquals(tokenTypeURI1, tokenTypeURI2);
 		assertEquals(tokenTypeURI1.hashCode(), tokenTypeURI2.hashCode());
 	}
-	
-	
+
+
 	public void testParseUnknownUri() throws ParseException {
-		
+
 		TokenTypeURI tokenTypeURI1 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:unknown_token");
 		TokenTypeURI tokenTypeURI2 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:unknown_token");
-		
+
 		assertEquals(tokenTypeURI1, tokenTypeURI2);
 		assertEquals(tokenTypeURI1.hashCode(), tokenTypeURI2.hashCode());
 	}
-	
-	
+
+
 	public void testParseNullUri() {
 		try {
 			TokenTypeURI.parse(null);
@@ -58,8 +58,8 @@ public class TokenTypeURITest extends TestCase {
 			assertEquals("The URI value must not be null", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseIllegalUri() {
 		try {
 			TokenTypeURI.parse("a b");

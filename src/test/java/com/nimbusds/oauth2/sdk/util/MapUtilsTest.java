@@ -25,26 +25,26 @@ import junit.framework.TestCase;
 
 
 public class MapUtilsTest extends TestCase {
-	
-	
+
+
 	public void testIsEmpty() {
-		
+
 		assertTrue(MapUtils.isEmpty(null));
 		assertTrue(MapUtils.isEmpty(new HashMap<>()));
-		
+
 		Map<String,String> someMap = new HashMap<>();
 		someMap.put("k1", "v1");
 		assertFalse(MapUtils.isEmpty(someMap));
 	}
-	
-	
+
+
 	public void testIsNotEmpty() {
-		
+
 		Map<String,String> someMap = new HashMap<>();
 		someMap.put("k1", "v1");
-		
+
 		assertTrue(MapUtils.isNotEmpty(someMap));
-		
+
 		assertFalse(MapUtils.isNotEmpty(null));
 		assertFalse(MapUtils.isNotEmpty(new HashMap<>()));
 	}

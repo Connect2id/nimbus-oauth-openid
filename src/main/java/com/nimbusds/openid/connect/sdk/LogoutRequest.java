@@ -83,14 +83,14 @@ public class LogoutRequest extends AbstractRequest {
 	 * The ID token hint (recommended).
 	 */
 	private final JWT idTokenHint;
-	
-	
+
+
 	/**
 	 * The logout hint (optional).
 	 */
 	private final String logoutHint;
-	
-	
+
+
 	/**
 	 * The client ID (optional).
 	 */
@@ -107,14 +107,14 @@ public class LogoutRequest extends AbstractRequest {
 	 * The state parameter (optional).
 	 */
 	private final State state;
-	
-	
+
+
 	/**
 	 * The UI locales (optional).
 	 */
 	private final List<LangTag> uiLocales;
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect logout request.
 	 *
@@ -155,8 +155,8 @@ public class LogoutRequest extends AbstractRequest {
 		this.state = state;
 		this.uiLocales = uiLocales;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect logout request.
 	 *
@@ -194,8 +194,8 @@ public class LogoutRequest extends AbstractRequest {
 			     final JWT idTokenHint) {
 		this(endpoint, idTokenHint, null, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect logout request without a post-logout
 	 * redirection.
@@ -218,8 +218,8 @@ public class LogoutRequest extends AbstractRequest {
 	public JWT getIDTokenHint() {
 		return idTokenHint;
 	}
-	
-	
+
+
 	/**
 	 * Returns the logout hint. Corresponds to the optional
 	 * {@code logout_hint}  parameter.
@@ -229,8 +229,8 @@ public class LogoutRequest extends AbstractRequest {
 	public String getLogoutHint() {
 		return logoutHint;
 	}
-	
-	
+
+
 	/**
 	 * Returns the client ID. Corresponds to the optional {@code client_id}
 	 * parameter.
@@ -240,8 +240,8 @@ public class LogoutRequest extends AbstractRequest {
 	public ClientID getClientID() {
 		return clientID;
 	}
-	
-	
+
+
 	/**
 	 * Return the post-logout redirection URI.
 	 *
@@ -262,8 +262,8 @@ public class LogoutRequest extends AbstractRequest {
 	public State getState() {
 		return state;
 	}
-	
-	
+
+
 	/**
 	 * Returns the end-user's preferred languages and scripts for the user
 	 * interface, ordered by preference. Corresponds to the optional
@@ -274,8 +274,8 @@ public class LogoutRequest extends AbstractRequest {
 	public List<LangTag> getUILocales() {
 		return uiLocales;
 	}
-	
-	
+
+
 	/**
 	 * Returns the parameters for this logout request.
 	 *
@@ -292,7 +292,7 @@ public class LogoutRequest extends AbstractRequest {
 	public Map<String,List<String>> toParameters() {
 
 		Map <String,List<String>> params = new LinkedHashMap<>();
-		
+
 		if (getIDTokenHint() != null) {
 			try {
 				params.put("id_token_hint", Collections.singletonList(getIDTokenHint().serialize()));
@@ -300,11 +300,11 @@ public class LogoutRequest extends AbstractRequest {
 				throw new SerializeException("Couldn't serialize ID token: " + e.getMessage(), e);
 			}
 		}
-		
+
 		if (getLogoutHint() != null) {
 			params.put("logout_hint", Collections.singletonList(getLogoutHint()));
 		}
-		
+
 		if (getClientID() != null) {
 			params.put("client_id", Collections.singletonList(getClientID().getValue()));
 		}
@@ -316,7 +316,7 @@ public class LogoutRequest extends AbstractRequest {
 		if (getState() != null) {
 			params.put("state", Collections.singletonList(getState().getValue()));
 		}
-		
+
 		if (getUILocales() != null) {
 			params.put("ui_locales", Collections.singletonList(LangTagUtils.concat(getUILocales())));
 		}
@@ -386,7 +386,7 @@ public class LogoutRequest extends AbstractRequest {
 
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
-		
+
 		Map<String, List<String>> mergedQueryParams = new LinkedHashMap<>(URLUtils.parseParameters(getEndpointURI().getQuery()));
 		mergedQueryParams.putAll(toParameters());
 
@@ -459,22 +459,22 @@ public class LogoutRequest extends AbstractRequest {
 		String v = MultivaluedMapUtils.getFirstValue(params, "id_token_hint");
 
 		JWT idTokenHint = null;
-		
+
 		if (StringUtils.isNotBlank(v)) {
-			
+
 			try {
 				idTokenHint = JWTParser.parse(v);
 			} catch (java.text.ParseException e) {
 				throw new ParseException("Invalid id_token_hint: " + e.getMessage(), e);
 			}
 		}
-		
+
 		String logoutHint = MultivaluedMapUtils.getFirstValue(params, "logout_hint");
-		
+
 		ClientID clientID = null;
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "client_id");
-		
+
 		if (StringUtils.isNotBlank(v)) {
 			clientID = new ClientID(v);
 		}
@@ -498,7 +498,7 @@ public class LogoutRequest extends AbstractRequest {
 		if (postLogoutRedirectURI != null && StringUtils.isNotBlank(v)) {
 			state = new State(v);
 		}
-		
+
 		List<LangTag> uiLocales;
 		try {
 			uiLocales = LangTagUtils.parseLangTagList(MultivaluedMapUtils.getFirstValue(params, "ui_locales"));

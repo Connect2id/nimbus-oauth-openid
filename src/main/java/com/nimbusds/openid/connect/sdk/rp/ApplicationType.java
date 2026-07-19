@@ -54,7 +54,7 @@ public enum ApplicationType {
 	 */
 	@Override
 	public String toString() {
-	
+
 		return super.toString().toLowerCase();
 	}
 }

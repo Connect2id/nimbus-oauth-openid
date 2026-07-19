@@ -13,11 +13,11 @@ import java.util.Set;
  */
 @Immutable
 public class TypelessToken extends Token {
-	
-	
+
+
 	private static final long serialVersionUID = 1477117093355749547L;
-	
-	
+
+
 	/**
 	 * Creates a new typeless token with the specified value.
 	 *
@@ -27,14 +27,14 @@ public class TypelessToken extends Token {
 	public TypelessToken(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public Set<String> getParameterNames() {
 		return getCustomParameters().keySet();
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		JSONObject jsonObject = new JSONObject();

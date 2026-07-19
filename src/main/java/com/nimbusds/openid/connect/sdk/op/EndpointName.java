@@ -36,29 +36,29 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class EndpointName extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 1L;
-	
-	
+
+
 	/**
 	 * Authorisation endpoint.
 	 */
 	public static final EndpointName AUTHORIZATION = new EndpointName("authorization_endpoint");
-	
-	
+
+
 	/**
 	 * Authorisation endpoint.
 	 */
 	@Deprecated
 	public static final EndpointName AR = new EndpointName("ar");
-	
+
 	/**
 	 * Pushed authorisation request endpoint.
 	 */
 	public static final EndpointName PAR = new EndpointName("pushed_authorization_request_endpoint");
-	
-	
+
+
 	/**
 	 * Creates a new endpoint name.
 	 *
@@ -67,11 +67,11 @@ public final class EndpointName extends Identifier {
 	public EndpointName(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof EndpointName &&
 			this.toString().equals(object.toString());
 	}

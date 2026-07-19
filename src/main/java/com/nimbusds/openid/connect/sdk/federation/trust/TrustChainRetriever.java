@@ -35,8 +35,8 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
  */
 @NotThreadSafe
 interface TrustChainRetriever {
-	
-	
+
+
 	/**
 	 * Fetches the trust chains for the specified target entity. Intended
 	 * for use in automatic federation client registration.
@@ -62,8 +62,8 @@ interface TrustChainRetriever {
 			       final EntityMetadataValidator targetMetadataValidator,
 			       final Set<EntityID> trustAnchors)
 		throws InvalidEntityMetadataException;
-	
-	
+
+
 	/**
 	 * Fetches the trust chains for the specified target entity. Intended
 	 * for use in explicit federation client registration.
@@ -76,8 +76,8 @@ interface TrustChainRetriever {
 	 * @return The successfully fetched trust chains, empty set if none.
 	 */
 	TrustChainSet retrieve(final EntityStatement targetStatement, final Set<EntityID> trustAnchors);
-	
-	
+
+
 	/**
 	 * Returns the accumulated trust anchor JWK sets from self-issued
 	 * entity statements during the last retrieve.
@@ -85,8 +85,8 @@ interface TrustChainRetriever {
 	 * @return The JWK set map, empty if none.
 	 */
 	Map<EntityID, JWKSet> getAccumulatedTrustAnchorJWKSets();
-	
-	
+
+
 	/**
 	 * Returns the accumulated exceptions during the last retrieval.
 	 *

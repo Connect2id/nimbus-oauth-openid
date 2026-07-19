@@ -216,7 +216,7 @@ public class OIDCTokenResponseTest extends TestCase {
 
 	public void testWithoutIDToken()
 		throws Exception {
-		
+
 		OIDCTokens tokens = new OIDCTokens(new BearerAccessToken("abc123"), new RefreshToken("def456"));
 		OIDCTokenResponse response = new OIDCTokenResponse(tokens);
 
@@ -225,12 +225,12 @@ public class OIDCTokenResponseTest extends TestCase {
 		assertEquals("def456", response.getOIDCTokens().getRefreshToken().getValue());
 		assertNull(response.getOIDCTokens().getIDToken());
 		assertNull(response.getOIDCTokens().getIDTokenString());
-		
+
 		JSONObject jsonObject = response.toJSONObject();
 		assertEquals(tokens.getAccessToken().getValue(), jsonObject.get("access_token"));
 		assertEquals("Bearer", jsonObject.get("token_type"));
 		assertEquals(3, jsonObject.size());
-		
+
 
 		OIDCTokenResponse parsedResponse = OIDCTokenResponse.parse(jsonObject);
 		assertEquals(tokens.getAccessToken().getValue(), parsedResponse.getOIDCTokens().getAccessToken().getValue());

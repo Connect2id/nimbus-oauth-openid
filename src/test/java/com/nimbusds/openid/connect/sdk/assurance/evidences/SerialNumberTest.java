@@ -25,21 +25,21 @@ public class SerialNumberTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new SerialNumber("123"), new SerialNumber("123"));
 		assertEquals(new SerialNumber("123").hashCode(), new SerialNumber("123").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new SerialNumber("123"), new SerialNumber("456"));
 		assertNotSame(new SerialNumber("123").hashCode(), new SerialNumber("456").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new SerialNumber(null);
 			fail();

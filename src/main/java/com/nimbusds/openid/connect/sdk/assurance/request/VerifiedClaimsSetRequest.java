@@ -62,14 +62,14 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
  */
 @Immutable
 public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
-	
-	
+
+
 	/**
 	 * The verification element.
 	 */
 	private final VerificationSpec verification;
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect verified claims set request specifying
 	 * the default {@link MinimalVerificationSpec minimal verification}
@@ -79,8 +79,8 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 		super();
 		verification = new MinimalVerificationSpec();
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect verified claims set request.
 	 *
@@ -92,14 +92,14 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	public VerifiedClaimsSetRequest(final Collection<Entry> entries,
 					final VerificationSpec verification) {
 		super(entries);
-		
+
 		if (verification == null) {
 			throw new IllegalArgumentException("The verification element must not be null");
 		}
 		this.verification = verification;
 	}
-	
-	
+
+
 	/**
 	 * Gets the {@code verification} element.
 	 *
@@ -109,8 +109,8 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	public VerificationSpec getVerification() {
 		return verification;
 	}
-	
-	
+
+
 	/**
 	 * Sets the {@code verification} element.
 	 *
@@ -122,36 +122,36 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	public VerifiedClaimsSetRequest withVerification(final VerificationSpec verification) {
 		return new VerifiedClaimsSetRequest(getEntries(), verification);
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest add(final String claimName) {
 		ClaimsSetRequest csr = add(new Entry(claimName));
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerification());
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest add(final Entry entry) {
 		ClaimsSetRequest csr = super.add(entry);
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerification());
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest delete(final String claimName, final LangTag langTag) {
 		ClaimsSetRequest csr = super.delete(claimName, langTag);
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerification());
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest delete(final String claimName) {
 		ClaimsSetRequest csr = super.delete(claimName);
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerification());
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON object representation of this verified claims set
 	 * request.
@@ -175,21 +175,21 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	 */
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		o.put(VerifiedClaimsSet.VERIFICATION_ELEMENT, getVerification().toJSONObject());
-		
+
 		JSONObject claims = super.toJSONObject();
 		if (MapUtils.isEmpty(claims)) {
 			throw new IllegalStateException("Empty verified claims object");
 		}
 		o.put(VerifiedClaimsSet.CLAIMS_ELEMENT, claims);
-		
+
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect verified claims set request from the
 	 * specified JSON object representation.
@@ -218,23 +218,23 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	 */
 	public static VerifiedClaimsSetRequest parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		MinimalVerificationSpec verification = MinimalVerificationSpec.parse(
 			JSONObjectUtils.getJSONObject(jsonObject, VerifiedClaimsSet.VERIFICATION_ELEMENT)
 		);
-		
+
 		JSONObject claimsJSONObject = JSONObjectUtils.getJSONObject(jsonObject, VerifiedClaimsSet.CLAIMS_ELEMENT, new JSONObject());
 		if (claimsJSONObject.isEmpty()) {
 			throw new ParseException("Empty verified claims object");
 		}
-		
+
 		return new VerifiedClaimsSetRequest(
 			ClaimsSetRequest.parse(claimsJSONObject).getEntries(),
 			verification
 		);
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect verified claims set request from the
 	 * specified JSON object string representation.
@@ -263,7 +263,7 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	 */
 	public static VerifiedClaimsSetRequest parse(final String json)
 		throws ParseException {
-		
+
 		return parse(JSONObjectUtils.parse(json));
 	}
 }

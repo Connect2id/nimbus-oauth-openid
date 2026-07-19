@@ -25,8 +25,8 @@ import net.minidev.json.JSONObject;
  * JSON object configuration.
  */
 public interface JSONObjectConfiguration extends PolicyConfiguration {
-	
-	
+
+
 	/**
 	 * Configure.
 	 *
@@ -34,8 +34,8 @@ public interface JSONObjectConfiguration extends PolicyConfiguration {
 	 *                  be {@code null}.
 	 */
 	void configure(final JSONObject parameter);
-	
-	
+
+
 	/**
 	 * Gets the JSON object configuration.
 	 *

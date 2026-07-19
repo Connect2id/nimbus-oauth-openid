@@ -73,8 +73,8 @@ import com.nimbusds.openid.connect.sdk.op.EndpointName;
  * </ul>
  */
 public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizationServerEndpointMetadata {
-	
-	
+
+
 	/**
 	 * Gets the issuer identifier. Corresponds to the {@code issuer}
 	 * metadata field.
@@ -82,8 +82,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The issuer identifier.
 	 */
 	Issuer getIssuer();
-	
-	
+
+
 	/**
 	 * Gets the JSON Web Key (JWK) set URI. Corresponds to the
 	 * {@code jwks_uri} metadata field.
@@ -91,8 +91,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The JWK set URI, {@code null} if not specified.
 	 */
 	URI getJWKSetURI();
-	
-	
+
+
 	/**
 	 * Gets the supported scope values. Corresponds to the
 	 * {@code scopes_supported} metadata field.
@@ -100,8 +100,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported scope values, {@code null} if not specified.
 	 */
 	Scope getScopes();
-	
-	
+
+
 	/**
 	 * Gets the supported response type values. Corresponds to the
 	 * {@code response_types_supported} metadata field.
@@ -110,8 +110,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	List<ResponseType> getResponseTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported response mode values. Corresponds to the
 	 * {@code response_modes_supported}.
@@ -120,8 +120,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	List<ResponseMode> getResponseModes();
-	
-	
+
+
 	/**
 	 * Gets the supported OAuth 2.0 grant types. Corresponds to the
 	 * {@code grant_types_supported} metadata field.
@@ -129,8 +129,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported grant types, {@code null} if not specified.
 	 */
 	List<GrantType> getGrantTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported authorisation code challenge methods for PKCE.
 	 * Corresponds to the {@code code_challenge_methods_supported} metadata
@@ -140,8 +140,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	List<CodeChallengeMethod> getCodeChallengeMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported token endpoint authentication methods.
 	 * Corresponds to the {@code token_endpoint_auth_methods_supported}
@@ -151,8 +151,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * {@code null} if not specified.
 	 */
 	List<ClientAuthenticationMethod> getTokenEndpointAuthMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for the {@code private_key_jwt}
 	 * and {@code client_secret_jwt} token endpoint authentication methods.
@@ -163,8 +163,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getTokenEndpointJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported introspection endpoint authentication methods.
 	 * Corresponds to the
@@ -175,8 +175,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * {@code null} if not specified.
 	 */
 	List<ClientAuthenticationMethod> getIntrospectionEndpointAuthMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for the {@code private_key_jwt}
 	 * and {@code client_secret_jwt} introspection endpoint authentication
@@ -187,8 +187,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getIntrospectionEndpointJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported revocation endpoint authentication methods.
 	 * Corresponds to the
@@ -198,8 +198,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * {@code null} if not specified.
 	 */
 	List<ClientAuthenticationMethod> getRevocationEndpointAuthMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for the {@code private_key_jwt}
 	 * and {@code client_secret_jwt} revocation endpoint authentication
@@ -210,8 +210,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getRevocationEndpointJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for request objects. Corresponds
 	 * to the {@code request_object_signing_alg_values_supported} metadata
@@ -220,8 +220,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getRequestObjectJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported JWE algorithms for request objects. Corresponds
 	 * to the {@code request_object_encryption_alg_values_supported}
@@ -230,8 +230,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * @return The supported JWE algorithms, {@code null} if not specified.
 	 */
 	List<JWEAlgorithm> getRequestObjectJWEAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported encryption methods for request objects.
 	 * Corresponds to the
@@ -242,8 +242,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * specified.
 	 */
 	List<EncryptionMethod> getRequestObjectJWEEncs();
-	
-	
+
+
 	/**
 	 * Gets the support for the {@code request} authorisation request
 	 * parameter. Corresponds to the {@code request_parameter_supported}
@@ -253,8 +253,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * else {@code false}.
 	 */
 	boolean supportsRequestParam();
-	
-	
+
+
 	/**
 	 * Gets the support for the {@code request_uri} authorisation request
 	 * parameter. Corresponds to the
@@ -264,8 +264,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * supported, else {@code false}.
 	 */
 	boolean supportsRequestURIParam();
-	
-	
+
+
 	/**
 	 * Gets the requirement for the {@code request_uri} parameter
 	 * pre-registration. Corresponds to the
@@ -286,8 +286,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * a signed request object, else {@code false}.
 	 */
 	boolean requiresSignedRequestObject();
-	
-	
+
+
 	/**
 	 * Gets the support for the {@code iss} authorisation response
 	 * parameter. Corresponds to the
@@ -298,8 +298,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	 * parameter is provided, else {@code false}.
 	 */
 	boolean supportsAuthorizationResponseIssuerParam();
-	
-	
+
+
 	/**
 	 * Gets the supported UI locales. Corresponds to the
 	 * {@code ui_locales_supported} metadata field.

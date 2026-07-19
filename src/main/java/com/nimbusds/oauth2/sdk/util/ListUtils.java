@@ -26,8 +26,8 @@ import java.util.List;
  * List utilities.
  */
 public class ListUtils {
-	
-	
+
+
 	/**
 	 * Returns a copy of the specified list with all {@code null} items
 	 * removed.
@@ -49,8 +49,8 @@ public class ListUtils {
 		}
 		return out;
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

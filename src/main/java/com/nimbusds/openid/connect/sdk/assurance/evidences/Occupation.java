@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class Occupation extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -7931641211954103729L;
-	
-	
+
+
 	/**
 	 * Creates a new occupation.
 	 *
@@ -48,11 +48,11 @@ public final class Occupation extends Identifier {
 	public Occupation(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof Occupation &&
 			this.toString().equals(object.toString());
 	}

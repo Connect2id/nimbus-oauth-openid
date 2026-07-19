@@ -24,8 +24,8 @@ package com.nimbusds.oauth2.sdk.util.singleuse;
  * @param <C> The object class.
  */
 public interface SingleUseChecker<C extends Object> {
-	
-	
+
+
 	/**
 	 * Marks the specified object as used.
 	 *

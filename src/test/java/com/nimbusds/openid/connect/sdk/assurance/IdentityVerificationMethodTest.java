@@ -24,20 +24,20 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.IdentityVerificationM
 
 
 public class IdentityVerificationMethodTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("eid", IdentityVerificationMethod.EID.getValue());
 		assertEquals("pipp", IdentityVerificationMethod.PIPP.getValue());
 		assertEquals("sripp", IdentityVerificationMethod.SRIPP.getValue());
 		assertEquals("uripp", IdentityVerificationMethod.URIPP.getValue());
 		assertEquals("onsite", IdentityVerificationMethod.ONSITE.getValue());
 	}
-	
-	
+
+
 	public void testValue() {
-		
+
 		String value = "abc";
 		assertEquals(value, new IdentityVerificationMethod(value).getValue());
 		assertEquals(new IdentityVerificationMethod(value), new IdentityVerificationMethod(value));

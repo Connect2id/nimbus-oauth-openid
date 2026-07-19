@@ -39,26 +39,26 @@ import com.nimbusds.openid.connect.sdk.Nonce;
  * Default DPoP proof factory.
  */
 public class DefaultDPoPProofFactory implements DPoPProofFactory {
-	
-	
+
+
 	/**
 	 * The public signing JWK.
 	 */
 	private final JWK publicJWK;
-	
-	
+
+
 	/**
 	 * The signing JWS algorithm.
 	 */
 	private final JWSAlgorithm jwsAlg;
-	
-	
+
+
 	/**
 	 * The JWS signer.
 	 */
 	private final JWSSigner jwsSigner;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof factory using the default JCA provider.
 	 *
@@ -69,11 +69,11 @@ public class DefaultDPoPProofFactory implements DPoPProofFactory {
 	 */
 	public DefaultDPoPProofFactory(final JWK jwk, final JWSAlgorithm jwsAlg)
 		throws JOSEException {
-		
+
 		this(jwk, jwsAlg, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof factory.
 	 *
@@ -87,27 +87,27 @@ public class DefaultDPoPProofFactory implements DPoPProofFactory {
 	 */
 	public DefaultDPoPProofFactory(final JWK jwk, final JWSAlgorithm jwsAlg, final Provider jcaProvider)
 		throws JOSEException {
-		
+
 		if (! jwk.isPrivate()) {
 			throw new IllegalArgumentException("The JWK must include private parameters");
 		}
-		
+
 		if (! JWSAlgorithm.Family.SIGNATURE.contains(jwsAlg)) {
 			throw new IllegalArgumentException("The JWS algorithm must be for a digital signature");
 		}
-		
+
 		this.jwsAlg = jwsAlg;
-		
+
 		DefaultJWSSignerFactory factory = new DefaultJWSSignerFactory();
 		if (jcaProvider != null) {
 			factory.getJCAContext().setProvider(jcaProvider);
 		}
 		jwsSigner = factory.createJWSSigner(jwk, jwsAlg);
-		
+
 		publicJWK = jwk.toPublicJWK();
 	}
-	
-	
+
+
 	/**
 	 * Returns the configured public signing JWK.
 	 *
@@ -116,8 +116,8 @@ public class DefaultDPoPProofFactory implements DPoPProofFactory {
 	public JWK getPublicJWK() {
 		return publicJWK;
 	}
-	
-	
+
+
 	/**
 	 * Returns the configured JWS algorithm.
 	 *
@@ -126,8 +126,8 @@ public class DefaultDPoPProofFactory implements DPoPProofFactory {
 	public JWSAlgorithm getJWSAlgorithm() {
 		return jwsAlg;
 	}
-	
-	
+
+
 	/**
 	 * Returns the JWS signer.
 	 *
@@ -136,48 +136,48 @@ public class DefaultDPoPProofFactory implements DPoPProofFactory {
 	public JWSSigner getJWSSigner() {
 		return jwsSigner;
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT createDPoPJWT(final String htm,
 				       final URI htu)
 		throws JOSEException {
-		
+
 		return createDPoPJWT(htm, htu, null, null);
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT createDPoPJWT(final String htm,
 				       final URI htu,
 				       final Nonce nonce)
 		throws JOSEException {
-		
+
 		return createDPoPJWT(htm, htu, null, nonce);
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT createDPoPJWT(final String htm,
 				       final URI htu,
 				       final AccessToken accessToken)
 		throws JOSEException {
-		
+
 		return createDPoPJWT(htm, htu, accessToken, null);
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT createDPoPJWT(final String htm,
 				       final URI htu,
 				       final AccessToken accessToken,
 				       final Nonce nonce)
 		throws JOSEException {
-		
+
 		return createDPoPJWT(new JWTID(MINIMAL_JTI_BYTE_LENGTH), htm, htu, new Date(), accessToken, nonce);
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT createDPoPJWT(final JWTID jti,
 				       final String htm,
@@ -185,11 +185,11 @@ public class DefaultDPoPProofFactory implements DPoPProofFactory {
 				       final Date iat,
 				       final AccessToken accessToken)
 		throws JOSEException {
-		
+
 		return createDPoPJWT(jti, htm, htu, iat, accessToken, null);
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT createDPoPJWT(final JWTID jti,
 				       final String htm,
@@ -198,12 +198,12 @@ public class DefaultDPoPProofFactory implements DPoPProofFactory {
 				       final AccessToken accessToken,
 				       final Nonce nonce)
 		throws JOSEException {
-		
+
 		JWSHeader jwsHeader = new JWSHeader.Builder(getJWSAlgorithm())
 			.type(TYPE)
 			.jwk(getPublicJWK())
 			.build();
-		
+
 		JWTClaimsSet jwtClaimsSet = DPoPUtils.createJWTClaimsSet(jti, htm, htu, iat, accessToken, nonce);
 		SignedJWT signedJWT = new SignedJWT(jwsHeader, jwtClaimsSet);
 		signedJWT.sign(getJWSSigner());

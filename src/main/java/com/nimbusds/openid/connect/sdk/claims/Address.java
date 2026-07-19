@@ -76,8 +76,8 @@ public class Address extends ClaimsSet {
 	 * The country claim name.
 	 */
 	public static final String COUNTRY_CLAIM_NAME = "country";
-	
-	
+
+
 	/**
 	 * The country code claim name.
 	 */
@@ -88,8 +88,8 @@ public class Address extends ClaimsSet {
 	 * The names of the standard UserInfo address claims.
 	 */
 	private static final Set<String> stdClaimNames = new LinkedHashSet<>();
-	
-	
+
+
 	static {
 		stdClaimNames.add(FORMATTED_CLAIM_NAME);
 		stdClaimNames.add(STREET_ADDRESS_CLAIM_NAME);
@@ -99,20 +99,20 @@ public class Address extends ClaimsSet {
 		stdClaimNames.add(COUNTRY_CLAIM_NAME);
 		stdClaimNames.add(COUNTRY_CODE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Gets the names of the standard UserInfo address claims.
 	 *
-	 * @return The names of the standard UserInfo address claims 
+	 * @return The names of the standard UserInfo address claims
 	 *         (read-only set).
 	 */
 	public static Set<String> getStandardClaimNames() {
-	
+
 		return Collections.unmodifiableSet(stdClaimNames);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimal (empty) UserInfo address claims set.
 	 */
@@ -120,7 +120,7 @@ public class Address extends ClaimsSet {
 
 
 	/**
-	 * Creates a new UserInfo address claims set from the specified JSON 
+	 * Creates a new UserInfo address claims set from the specified JSON
 	 * object.
 	 *
 	 * @param jsonObject The JSON object. Must not be {@code null}.
@@ -129,156 +129,156 @@ public class Address extends ClaimsSet {
 
 		super(jsonObject);
 	}
-	
-	
+
+
 	/**
-	 * Sets the full mailing address, formatted for display or use with a 
+	 * Sets the full mailing address, formatted for display or use with a
 	 * mailing label. May contain newlines. Corresponds to the
 	 * {@code formatted} claim.
 	 *
-	 * @param formatted The full mailing address. {@code null} if not 
+	 * @param formatted The full mailing address. {@code null} if not
 	 *                  specified.
 	 */
 	public void setFormatted(final String formatted) {
-	
+
 		setClaim(FORMATTED_CLAIM_NAME, formatted);
 	}
-	
-	
+
+
 	/**
 	 * Gets the full mailing address, formatted for display or use with a
-	 * mailing label. May contain newlines. Corresponds to the 
+	 * mailing label. May contain newlines. Corresponds to the
 	 * {@code formatted} claim.
 	 *
 	 * @return The full mailing address, {@code null} if not specified.
 	 */
 	public String getFormatted() {
-	
+
 		return getStringClaim(FORMATTED_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the full street address component, which may include house
 	 * number, street name, PO BOX, and multi-line extended street address
-	 * information. May contain newlines. Corresponds to the 
+	 * information. May contain newlines. Corresponds to the
 	 * {@code street_address} claim.
 	 *
 	 * @param streetAddress The full street address component. If
 	 *                      {@code null} the claim will be removed.
 	 */
 	public void setStreetAddress(final String streetAddress) {
-	
+
 		setClaim(STREET_ADDRESS_CLAIM_NAME, streetAddress);
 	}
-	
-	
+
+
 	/**
-	 * Gets the full street address component, which may include house 
-	 * number, street name, PO BOX, and multi-line extended street address 
-	 * information. May contain newlines. Corresponds to the 
+	 * Gets the full street address component, which may include house
+	 * number, street name, PO BOX, and multi-line extended street address
+	 * information. May contain newlines. Corresponds to the
 	 * {@code street_address} claim.
 	 *
-	 * @return The full street address component, {@code null} if not 
+	 * @return The full street address component, {@code null} if not
 	 *         specified.
 	 */
 	public String getStreetAddress() {
-	
+
 		return getStringClaim(STREET_ADDRESS_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Sets the city or locality component. Corresponds to the 
+	 * Sets the city or locality component. Corresponds to the
 	 * {@code locality} claim.
 	 *
 	 * @param locality The city or locality component. If {@code null} the
 	 *                 claim will be removed.
 	 */
 	public void setLocality(final String locality) {
-	
+
 		setClaim(LOCALITY_CLAIM_NAME, locality);
 	}
-	
-	
+
+
 	/**
-	 * Gets the city or locality component. Corresponds to the 
+	 * Gets the city or locality component. Corresponds to the
 	 * {@code locality} claim, with no language tag.
 	 *
-	 * @return The city or locality component, {@code null} if not 
+	 * @return The city or locality component, {@code null} if not
 	 *         specified.
 	 */
 	public String getLocality() {
-	
+
 		return getStringClaim(LOCALITY_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Sets the state, province, prefecture or region component. 
+	 * Sets the state, province, prefecture or region component.
 	 * Corresponds to the {@code region} claim.
 	 *
 	 * @param region The state, province, prefecture or region component.
 	 *               If {@code null} the claim will be removed.
 	 */
 	public void setRegion(final String region) {
-	
+
 		setClaim(REGION_CLAIM_NAME, region);
 	}
-	
-	
+
+
 	/**
-	 * Gets the state, province, prefecture or region component. 
+	 * Gets the state, province, prefecture or region component.
 	 * Corresponds to the {@code region} claim.
 	 *
 	 * @return The state, province, prefecture or region component,
 	 *         {@code null} if not specified.
 	 */
 	public String getRegion() {
-	
+
 		return getStringClaim(REGION_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the zip code or postal code component. Corresponds to the
 	 * {@code postal_code} claim.
 	 *
-	 * @param postalCode The zip code or postal code component. If 
+	 * @param postalCode The zip code or postal code component. If
 	 *                   {@code null} the claim will be removed.
 	 */
 	public void setPostalCode(final String postalCode) {
-	
+
 		setClaim(POSTAL_CODE_CLAIM_NAME, postalCode);
 	}
-	
-	
+
+
 	/**
 	 * Gets the zip code or postal code component. Corresponds to the
 	 * {@code postal_code} claim.
 	 *
-	 * @return The zip code or postal code component, {@code null} if not 
+	 * @return The zip code or postal code component, {@code null} if not
 	 *         specified.
 	 */
 	public String getPostalCode() {
-	
+
 		return getStringClaim(POSTAL_CODE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Sets the country name component. Corresponds to the {@code country} 
+	 * Sets the country name component. Corresponds to the {@code country}
 	 * claim.
 	 *
 	 * @param country The country name component. If {@code null} the claim
 	 *                will be removed.
 	 */
 	public void setCountry(final String country) {
-	
+
 		setClaim(COUNTRY_CLAIM_NAME, country);
 	}
-	
-	
+
+
 	/**
 	 * Gets the country name component. Corresponds to the {@code country}
 	 * claim.
@@ -286,11 +286,11 @@ public class Address extends ClaimsSet {
 	 * @return The country name component, {@code null} if not specified.
 	 */
 	public String getCountry() {
-	
+
 		return getStringClaim(COUNTRY_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the country code component. Corresponds to the
 	 * {@code country_code} claim.
@@ -299,12 +299,12 @@ public class Address extends ClaimsSet {
 	 *                    claim will be removed.
 	 */
 	public void setCountryCode(final CountryCode countryCode) {
-	
+
 		String value = countryCode != null ? countryCode.getValue() : null;
 		setClaim(COUNTRY_CODE_CLAIM_NAME, value);
 	}
-	
-	
+
+
 	/**
 	 * Gets the country code component. Corresponds to the
 	 * {@code country_code} claim.
@@ -312,13 +312,13 @@ public class Address extends ClaimsSet {
 	 * @return The country code component, {@code null} if not specified.
 	 */
 	public CountryCode getCountryCode() {
-	
+
 		String value = getStringClaim(COUNTRY_CODE_CLAIM_NAME);
-		
+
 		if (value == null) {
 			return null;
 		}
-		
+
 		try {
 			return CountryCode.parse(value);
 		} catch (ParseException e) {

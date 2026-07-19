@@ -32,18 +32,18 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class IdentityEvidenceType extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -8665674793321133128L;
-	
-	
+
+
 	/**
 	 * Verification based on a physical or electronic document provided by
 	 * the end-user.
 	 */
 	public static final IdentityEvidenceType DOCUMENT = new IdentityEvidenceType("document");
-	
-	
+
+
 	/**
 	 * Verification based on a government issued identity document.
 	 *
@@ -51,35 +51,35 @@ public final class IdentityEvidenceType extends Identifier {
 	 */
 	@Deprecated
 	public static final IdentityEvidenceType ID_DOCUMENT = new IdentityEvidenceType("id_document");
-	
-	
+
+
 	/**
 	 * Verification based on data or information obtained electronically
 	 * from an approved or recognised source.
 	 */
 	public static final IdentityEvidenceType ELECTRONIC_RECORD = new IdentityEvidenceType("electronic_record");
-	
-	
+
+
 	/**
 	 * Verification based on an attestation or reference given by an
 	 * approved or recognised person declaring they believe to the best of
 	 * their knowledge that the claim(s) are genuine and true.
 	 */
 	public static final IdentityEvidenceType VOUCH = new IdentityEvidenceType("vouch");
-	
-	
+
+
 	/**
 	 * Verification based on a utility bill.
 	 */
 	public static final IdentityEvidenceType UTILITY_BILL = new IdentityEvidenceType("utility_bill");
-	
-	
+
+
 	/**
 	 * Verification based on an electronic signature.
 	 */
 	public static final IdentityEvidenceType ELECTRONIC_SIGNATURE = new IdentityEvidenceType("electronic_signature");
-	
-	
+
+
 	/**
 	 * Verification based on a eIDAS Qualified Electronic Signature.
 	 *
@@ -87,8 +87,8 @@ public final class IdentityEvidenceType extends Identifier {
 	 */
 	@Deprecated
 	public static final IdentityEvidenceType QES = new IdentityEvidenceType("qes");
-	
-	
+
+
 	/**
 	 * Creates a new identity evidence type.
 	 *
@@ -98,11 +98,11 @@ public final class IdentityEvidenceType extends Identifier {
 	public IdentityEvidenceType(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof IdentityEvidenceType &&
 			this.toString().equals(object.toString());
 	}

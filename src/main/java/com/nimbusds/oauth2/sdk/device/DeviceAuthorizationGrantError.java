@@ -33,7 +33,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 public final class DeviceAuthorizationGrantError {
 
-	
+
 	/**
 	 * The authorization request is still pending as the end user hasn't yet
 	 * completed the user interaction steps (Section 3.3). The client

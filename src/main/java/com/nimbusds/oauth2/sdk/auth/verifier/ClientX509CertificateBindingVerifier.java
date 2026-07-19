@@ -30,13 +30,13 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
  * values for the submitted client ID.
  *
  * <p>Implementations must be tread-safe.
- * 
+ *
  * @deprecated use {@link PKIClientX509CertificateBindingVerifier}
  */
 @Deprecated
 public interface ClientX509CertificateBindingVerifier<T> {
-	
-	
+
+
 	/**
 	 * Verifies that the specified X.509 certificate subject DN binds to
 	 * the claimed client ID.

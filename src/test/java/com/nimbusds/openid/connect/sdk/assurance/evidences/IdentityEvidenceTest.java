@@ -35,11 +35,11 @@ import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha3CountryCo
 
 
 public class IdentityEvidenceTest {
-	
-	
+
+
 	@Test
 	public void parseDocumentExample() throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"document\"," +
 			"  \"validation_method\": {" +
@@ -60,11 +60,11 @@ public class IdentityEvidenceTest {
 			"    \"date_of_expiry\": \"2020-04-22\"" +
 			"  }" +
 			"}";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		DocumentEvidence evidence = IdentityEvidence.parse(jsonObject).toDocumentEvidence();
-		
+
 		assertEquals(IdentityEvidenceType.DOCUMENT, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIP ,evidence.getValidationMethod().getType());
 		assertEquals(VerificationMethodType.PVP, evidence.getVerificationMethod().getType());
@@ -77,11 +77,11 @@ public class IdentityEvidenceTest {
 		assertEquals("DE", evidence.getDocumentDetails().getIssuer().getAddress().getCountry());
 		assertNull(evidence.getAttachments());
 	}
-	
-	
+
+
 	@Test
 	public void parseIDDocumentExample() throws ParseException {
-		
+
 		String json = "{" +
 			"\"type\":\"id_document\"," +
 			"\"method\":\"pipp\"," +
@@ -96,7 +96,7 @@ public class IdentityEvidenceTest {
 			"		}" +
 			"	}" +
 			"}";
-		
+
 		IDDocumentEvidence evidence = IdentityEvidence.parse(JSONObjectUtils.parse(json)).toIDDocumentEvidence();
 		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
 		assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
@@ -107,11 +107,11 @@ public class IdentityEvidenceTest {
 		assertEquals(new ISO3166_1Alpha2CountryCode("BG"), evidence.getIdentityDocument().getIssuerCountry());
 		assertEquals("ID issuer", evidence.getIdentityDocument().getIssuerName());
 	}
-	
-	
+
+
 	@Test
 	public void parseElectronicRecord() throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"electronic_record\"," +
 			"  \"validation_method\": {" +
@@ -132,7 +132,7 @@ public class IdentityEvidenceTest {
 			"    \"created_at\": \"1979-01-22T12:15Z\"" +
 			"  }" +
 			"}";
-		
+
 		ElectronicRecordEvidence evidence = IdentityEvidence.parse(JSONObjectUtils.parse(json)).toElectronicRecordEvidence();
 		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.DATA, evidence.getValidationMethod().getType());
@@ -145,11 +145,11 @@ public class IdentityEvidenceTest {
 		assertEquals(new PersonalNumber("4901224131"), evidence.getRecordDetails().getPersonalNumber());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("1979-01-22T12:15Z"), evidence.getRecordDetails().getCreatedAt());
 	}
-	
-	
+
+
 	@Test
 	public void parseVouchEvidenceExample_writtenAttestation() throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"vouch\"," +
 			"  \"validation_method\": {" +
@@ -181,9 +181,9 @@ public class IdentityEvidenceTest {
 			"    }" +
 			"  ]" +
 			"}";
-		
+
 		VouchEvidence evidence = IdentityEvidence.parse(JSONObjectUtils.parse(json)).toVouchEvidence();
-		
+
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIP, evidence.getValidationMethod().getType());
 		assertEquals(new Policy("gpg45"), evidence.getValidationMethod().getPolicy());
@@ -197,11 +197,11 @@ public class IdentityEvidenceTest {
 		assertEquals(new SimpleDate(2020, 2, 13), evidence.getAttestation().getDateOfIssuance());
 		assertEquals(new Name("Peter Crowe"), evidence.getAttestation().getVoucher().getName());
 	}
-	
-	
+
+
 	@Test
 	public void parseVouchEvidenceExample_digitalAttestation() throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"vouch\"," +
 			"  \"validation_method\": {" +
@@ -220,9 +220,9 @@ public class IdentityEvidenceTest {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		VouchEvidence evidence = IdentityEvidence.parse(JSONObjectUtils.parse(json)).toVouchEvidence();
-		
+
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VCRYPT, evidence.getValidationMethod().getType());
 		assertEquals(VerificationMethodType.BVR, evidence.getVerificationMethod().getType());
@@ -232,11 +232,11 @@ public class IdentityEvidenceTest {
 		assertEquals(new SimpleDate(2021, 6, 4), evidence.getAttestation().getDateOfIssuance());
 		assertEquals(new Organization("HMP Dartmoor"), evidence.getAttestation().getVoucher().getOrganization());
 	}
-	
-	
+
+
 	@Test
 	public void parseElectronicSignatureExample() throws ParseException {
-		
+
 		String json = "{" +
 			"\"type\":\"electronic_signature\"," +
 			"\"signature_type\":\"QES\"," +
@@ -244,7 +244,7 @@ public class IdentityEvidenceTest {
 			"\"serial_number\":\"6efe7fa4-91d8-4821-9859-eaab40f321b6\"," +
 			"\"created_at\":\"2012-04-23T18:25:00Z\"" +
 		"}";
-		
+
 		ElectronicSignatureEvidence evidence = IdentityEvidence.parse(JSONObjectUtils.parse(json)).toElectronicSignatureEvidence();
 		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
 		assertEquals(new SignatureType("QES"), evidence.getSignatureType());
@@ -252,29 +252,29 @@ public class IdentityEvidenceTest {
 		assertEquals(new SerialNumber("6efe7fa4-91d8-4821-9859-eaab40f321b6"), evidence.getCertificateSerialNumber());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25:00Z"), evidence.getCreationTime());
 	}
-	
-	
+
+
 	@Test
 	public void parseQESExample() throws ParseException {
-		
+
 		String json = "{" +
 			"\"created_at\":\"2021-12-25T14:04:01+02:00\"," +
 			"\"serial_number\":\"6efe7fa4-91d8-4821-9859-eaab40f321b6\"," +
 			"\"type\":\"qes\"," +
 			"\"issuer\":\"QES issuer\"" +
 			"}";
-		
+
 		QESEvidence evidence = IdentityEvidence.parse(JSONObjectUtils.parse(json)).toQESEvidence();
 		assertEquals(IdentityEvidenceType.QES, evidence.getEvidenceType());
 		assertEquals(new Issuer("QES issuer"), evidence.getQESIssuer());
 		assertEquals("6efe7fa4-91d8-4821-9859-eaab40f321b6", evidence.getQESSerialNumberString());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2021-12-25T14:04:01+02:00"), evidence.getQESCreationTime());
 	}
-	
-	
+
+
 	@Test
 	public void parseUtilityBillExample() throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"utility_bill\"," +
 			"  \"provider\": {" +
@@ -285,7 +285,7 @@ public class IdentityEvidenceTest {
 			"  }," +
 			"  \"date\": \"2013-01-31\"" +
 			"}";
-		
+
 		UtilityBillEvidence evidence = IdentityEvidence.parse(JSONObjectUtils.parse(json)).toUtilityBillEvidence();
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
 		assertEquals("Stadtwerke Musterstadt", evidence.getUtilityProviderName());
@@ -294,14 +294,14 @@ public class IdentityEvidenceTest {
 		assertEquals("Energiestrasse 33", evidence.getUtilityProviderAddress().getStreetAddress());
 		assertEquals(new SimpleDate(2013, 1, 31), evidence.getUtilityBillDate());
 	}
-	
-	
+
+
 	@Test
 	public void parseUnknownType() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("type", "some-unsupported-type");
-		
+
 		try {
 			IdentityEvidence.parse(jsonObject);
 			fail();
@@ -309,11 +309,11 @@ public class IdentityEvidenceTest {
 			assertEquals("Unsupported type: some-unsupported-type", e.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void parseEmpty() {
-		
+
 		try {
 			IdentityEvidence.parse(new JSONObject());
 			fail();

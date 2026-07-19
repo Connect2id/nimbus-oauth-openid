@@ -103,10 +103,10 @@ public class ClientMetadataTest extends TestCase {
 		assertTrue(paramNames.contains("client_registration_types"));
 		assertEquals(40, ClientMetadata.getRegisteredParameterNames().size());
 	}
-	
-	
+
+
 	public void testProhibitedRedirectURISchemes() {
-		
+
 		assertTrue(ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES.contains("data"));
 		assertTrue(ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES.contains("javascript"));
 		assertTrue(ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES.contains("vbscript"));
@@ -121,18 +121,18 @@ public class ClientMetadataTest extends TestCase {
 		assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.contains("response"));
 		assertEquals(3, RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.size());
 	}
-	
-	
+
+
 	public void testSerializeAndParse()
 		throws Exception {
-		
+
 		ClientMetadata meta = new ClientMetadata();
-		
+
 		Set<URI> redirectURIs = new HashSet<>();
 		redirectURIs.add(new URI("http://example.com/1"));
 		redirectURIs.add(new URI("http://example.com/2"));
 		meta.setRedirectionURIs(redirectURIs);
-		
+
 		Scope scope = Scope.parse("read write");
 		assertFalse(meta.hasScopeValue(new Scope.Value("read")));
 		meta.setScope(scope);
@@ -142,60 +142,60 @@ public class ClientMetadataTest extends TestCase {
 		Set<ResponseType> rts = new HashSet<>();
 		rts.add(ResponseType.parse("code id_token"));
 		meta.setResponseTypes(rts);
-		
+
 		Set<GrantType> grantTypes = new HashSet<>();
 		grantTypes.add(GrantType.AUTHORIZATION_CODE);
 		grantTypes.add(GrantType.REFRESH_TOKEN);
 		meta.setGrantTypes(grantTypes);
-		
+
 		List<String> contacts = new LinkedList<>();
 		contacts.add("alice@wonderland.net");
 		contacts.add("admin@wonderland.net");
 		meta.setEmailContacts(contacts);
-		
+
 		String name = "My Example App";
 		meta.setName(name);
-		
+
 		String nameDE = "Mein Beispiel App";
 		meta.setName(nameDE, LangTag.parse("de"));
-		
+
 		URI logo = new URI("http://example.com/logo.png");
 		meta.setLogoURI(logo);
-		
+
 		URI logoDE = new URI("http://example.com/de/logo.png");
 		meta.setLogoURI(logoDE, LangTag.parse("de"));
-		
+
 		URI uri = new URI("http://example.com");
 		meta.setURI(uri);
-		
+
 		URI uriDE = new URI("http://example.com/de");
 		meta.setURI(uriDE, LangTag.parse("de"));
-		
+
 		URI policy = new URI("http://example.com/policy");
 		meta.setPolicyURI(policy);
-		
+
 		URI policyDE = new URI("http://example.com/de/policy");
 		meta.setPolicyURI(policyDE, LangTag.parse("de"));
-		
+
 		URI tos = new URI("http://example.com/tos");
 		meta.setTermsOfServiceURI(tos);
-		
+
 		URI tosDE = new URI("http://example.com/de/tos");
 		meta.setTermsOfServiceURI(tosDE, LangTag.parse("de"));
-		
+
 		ClientAuthenticationMethod authMethod = ClientAuthenticationMethod.CLIENT_SECRET_JWT;
 		meta.setTokenEndpointAuthMethod(authMethod);
 
 		JWSAlgorithm authJWSAlg = JWSAlgorithm.HS256;
 		meta.setTokenEndpointAuthJWSAlg(authJWSAlg);
-		
+
 		URI jwksURI = new URI("http://example.com/jwks.json");
 		meta.setJWKSetURI(jwksURI);
 
 		RSAKey rsaKey = new RSAKey.Builder(new Base64URL("nabc"), new Base64URL("eabc")).build();
 		JWKSet jwkSet = new JWKSet(rsaKey);
 		meta.setJWKSet(jwkSet);
-		
+
 		Set<URI> requestObjURIs = Collections.singleton(new URI("http://client.com/reqobj"));
 		meta.setRequestObjectURIs(requestObjURIs);
 		meta.setRequestObjectJWSAlg(JWSAlgorithm.HS512);
@@ -207,40 +207,40 @@ public class ClientMetadataTest extends TestCase {
 
 		SoftwareVersion softwareVersion = new SoftwareVersion("1.0");
 		meta.setSoftwareVersion(softwareVersion);
-		
+
 		meta.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PUSH);
 		URI cibaEndpoint = new URI("http://example.com/ciba");
 		meta.setBackChannelClientNotificationEndpoint(cibaEndpoint);
 		meta.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.RS256);
 		meta.setSupportsBackChannelUserCodeParam(true);
-		
+
 		assertFalse(meta.getTLSClientCertificateBoundAccessTokens());
 		assertFalse(meta.getMutualTLSSenderConstrainedAccessTokens());
 		meta.setTLSClientCertificateBoundAccessTokens(true);
-		
+
 		assertNull(meta.getTLSClientAuthSubjectDN());
 		String subjectDN = "cn=123";
 		meta.setTLSClientAuthSubjectDN(subjectDN);
-		
+
 		assertNull(meta.getTLSClientAuthSanDNS());
 		String sanDNS = "example.com";
 		meta.setTLSClientAuthSanDNS(sanDNS);
-		
+
 		assertNull(meta.getTLSClientAuthSanURI());
 		String sanURI = "http://example.com/";
 		meta.setTLSClientAuthSanURI(sanURI);
-		
+
 		assertNull(meta.getTLSClientAuthSanIP());
 		String sanIP = "1.2.3.4";
 		meta.setTLSClientAuthSanIP(sanIP);
-		
+
 		assertNull(meta.getTLSClientAuthSanEmail());
 		String sanEmail= "me@example.com";
 		meta.setTLSClientAuthSanEmail(sanEmail);
 
 		assertFalse(meta.getDPoPBoundAccessTokens());
 		meta.setDPoPBoundAccessTokens(true);
-		
+
 		JWSAlgorithm authzJWSAlg = JWSAlgorithm.ES512;
 		meta.setAuthorizationJWSAlg(authzJWSAlg);
 
@@ -298,18 +298,18 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(authzJWEEnc, meta.getAuthorizationJWEEnc());
 		assertEquals(authzTypes, meta.getAuthorizationDetailsTypes());
 		assertTrue(meta.getCustomFields().isEmpty());
-		
+
 		assertEquals(cibaEndpoint, meta.getBackChannelClientNotificationEndpoint());
 		assertTrue(meta.supportsBackChannelUserCodeParam());
 		assertEquals(BackChannelTokenDeliveryMode.PUSH, meta.getBackChannelTokenDeliveryMode());
 		assertEquals(JWSAlgorithm.RS256, meta.getBackChannelAuthRequestJWSAlg());
-		
+
 		String json = meta.toJSONObject().toJSONString();
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		meta = ClientMetadata.parse(jsonObject);
-		
+
 		// Test getters
 		assertEquals(redirectURIs, meta.getRedirectionURIs());
 		assertEquals(scope, meta.getScope());
@@ -360,21 +360,21 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(JWSAlgorithm.RS256, meta.getBackChannelAuthRequestJWSAlg());
 		assertTrue(meta.supportsBackChannelUserCodeParam());
 		assertEquals(authzTypes, meta.getAuthorizationDetailsTypes());
-	
+
 		assertTrue(meta.getCustomFields().isEmpty());
 	}
 
 
 	public void testSerializeAndParse_deprecatedInternetAddressContacts()
 		throws Exception {
-		
+
 		ClientMetadata meta = new ClientMetadata();
-		
+
 		Set<URI> redirectURIs = new HashSet<>();
 		redirectURIs.add(new URI("http://example.com/1"));
 		redirectURIs.add(new URI("http://example.com/2"));
 		meta.setRedirectionURIs(redirectURIs);
-		
+
 		Scope scope = Scope.parse("read write");
 		assertFalse(meta.hasScopeValue(new Scope.Value("read")));
 		meta.setScope(scope);
@@ -384,53 +384,53 @@ public class ClientMetadataTest extends TestCase {
 		Set<ResponseType> rts = new HashSet<>();
 		rts.add(ResponseType.parse("code id_token"));
 		meta.setResponseTypes(rts);
-		
+
 		Set<GrantType> grantTypes = new HashSet<>();
 		grantTypes.add(GrantType.AUTHORIZATION_CODE);
 		grantTypes.add(GrantType.REFRESH_TOKEN);
 		meta.setGrantTypes(grantTypes);
-		
+
 		List<String> contacts = new LinkedList<>();
 		contacts.add("alice@wonderland.net");
 		contacts.add("admin@wonderland.net");
 		meta.setEmailContacts(contacts);
-		
+
 		String name = "My Example App";
 		meta.setName(name);
-		
+
 		String nameDE = "Mein Beispiel App";
 		meta.setName(nameDE, LangTag.parse("de"));
-		
+
 		URI logo = new URI("http://example.com/logo.png");
 		meta.setLogoURI(logo);
-		
+
 		URI logoDE = new URI("http://example.com/de/logo.png");
 		meta.setLogoURI(logoDE, LangTag.parse("de"));
-		
+
 		URI uri = new URI("http://example.com");
 		meta.setURI(uri);
-		
+
 		URI uriDE = new URI("http://example.com/de");
 		meta.setURI(uriDE, LangTag.parse("de"));
-		
+
 		URI policy = new URI("http://example.com/policy");
 		meta.setPolicyURI(policy);
-		
+
 		URI policyDE = new URI("http://example.com/de/policy");
 		meta.setPolicyURI(policyDE, LangTag.parse("de"));
-		
+
 		URI tos = new URI("http://example.com/tos");
 		meta.setTermsOfServiceURI(tos);
-		
+
 		URI tosDE = new URI("http://example.com/de/tos");
 		meta.setTermsOfServiceURI(tosDE, LangTag.parse("de"));
-		
+
 		ClientAuthenticationMethod authMethod = ClientAuthenticationMethod.CLIENT_SECRET_JWT;
 		meta.setTokenEndpointAuthMethod(authMethod);
 
 		JWSAlgorithm authJWSAlg = JWSAlgorithm.HS256;
 		meta.setTokenEndpointAuthJWSAlg(authJWSAlg);
-		
+
 		URI jwksURI = new URI("http://example.com/jwks.json");
 		meta.setJWKSetURI(jwksURI);
 
@@ -443,13 +443,13 @@ public class ClientMetadataTest extends TestCase {
 
 		SoftwareVersion softwareVersion = new SoftwareVersion("1.0");
 		meta.setSoftwareVersion(softwareVersion);
-		
+
 		meta.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PUSH);
 		URI cibaEndpoint = new URI("http://example.com/de/cn");
 		meta.setBackChannelClientNotificationEndpoint(cibaEndpoint);
 		meta.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.RS256);
 		meta.setSupportsBackChannelUserCodeParam(true);
-		
+
 		
 		// Test getters
 		assertEquals(redirectURIs, meta.getRedirectionURIs());

@@ -31,23 +31,23 @@ import com.nimbusds.oauth2.sdk.auth.Secret;
  * </ul>
  */
 public class CodeVerifier extends Secret {
-	
-	
+
+
 	private static final long serialVersionUID = 1L;
-	
-	
+
+
 	/**
 	 * The minimum character length of a code verifier.
 	 */
 	public static final int MIN_LENGTH = 43;
-	
-	
+
+
 	/**
 	 * The maximum character length of a code verifier.
 	 */
 	public static final int MAX_LENGTH = 128;
-	
-	
+
+
 	/**
 	 * Creates a new code verifier with the specified value.
 	 *
@@ -89,8 +89,8 @@ public class CodeVerifier extends Secret {
 	public boolean equals(final Object object) {
 		return object instanceof CodeVerifier && super.equals(object);
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified string is legal for a code
 	 * verifier.
@@ -114,7 +114,7 @@ public class CodeVerifier extends Secret {
 
 		return true;
 	}
-	
+
 	/**
 	 * Returns {@code true} if the specified character is legal for a code
 	 * verifier.

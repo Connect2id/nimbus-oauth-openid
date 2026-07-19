@@ -51,20 +51,20 @@ import static org.junit.Assert.*;
 
 
 public class DefaultEntityStatementRetrieverTest {
-	
-	
+
+
 	private static final RSAKey OP_JWK;
-	
-	
+
+
 	private static final JWKSet OP_JWK_SET;
-	
-	
+
+
 	private static final RSAKey INTERMEDIATE_JWK;
-	
-	
+
+
 	private static final JWKSet INTERMEDIATE_JWK_SET;
-	
-	
+
+
 	static {
 		try {
 			OP_JWK = new RSAKeyGenerator(2048)
@@ -72,7 +72,7 @@ public class DefaultEntityStatementRetrieverTest {
 				.keyUse(KeyUse.SIGNATURE)
 				.generate();
 			OP_JWK_SET = new JWKSet(OP_JWK.toPublicJWK());
-			
+
 			INTERMEDIATE_JWK = new RSAKeyGenerator(2048)
 				.keyIDFromThumbprint(true)
 				.keyUse(KeyUse.SIGNATURE)
@@ -82,10 +82,10 @@ public class DefaultEntityStatementRetrieverTest {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	private static OIDCProviderMetadata createOPMetadata(final Issuer issuer) {
-		
+
 		OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
 			issuer,
 			Collections.singletonList(SubjectType.PAIRWISE),
@@ -96,18 +96,18 @@ public class DefaultEntityStatementRetrieverTest {
 		opMetadata.applyDefaults();
 		return opMetadata;
 	}
-	
-	
+
+
 	private static EntityStatementClaimsSet createOPStatementClaimsSet(final Issuer issuer, final Issuer opIssuer) {
-		
+
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-		
+
 		Subject subject = new Subject(opIssuer.getValue());
 		List<EntityID> authorityHints = Collections.singletonList(new EntityID("https://some-org.example.com"));
-		
+
 		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
 			issuer,
 			subject,
@@ -115,47 +115,47 @@ public class DefaultEntityStatementRetrieverTest {
 			exp,
 			OP_JWK_SET);
 		stmt.setAuthorityHints(authorityHints);
-		
+
 		FederationEntityMetadata federationEntityMetadata = new FederationEntityMetadata(URI.create(opIssuer + "/federation"));
 		federationEntityMetadata.setOrganizationName("Federated OpenID Provider");
 		stmt.setFederationEntityMetadata(federationEntityMetadata);
-		
+
 		stmt.setOPMetadata(createOPMetadata(opIssuer));
-		
+
 		return stmt;
 	}
-	
-	
+
+
 	@Before
 	public void setUp() {
 		initJadler();
 	}
-	
-	
+
+
 	@After
 	public void tearDown() {
 		closeJadler();
 	}
-	
-	
+
+
 	@Test
 	public void testDefaultConstructor() {
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_CONNECT_TIMEOUT_MS, retriever.getHTTPConnectTimeout());
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_READ_TIMEOUT_MS, retriever.getHTTPReadTimeout());
 	}
-	
-	
+
+
 	@Test
 	public void testFetchSelfIssuedEntityStatement_noPathInIssuer()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, issuer);
 		EntityStatement entityStatement = EntityStatement.sign(claimsSet, OP_JWK);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
@@ -163,15 +163,15 @@ public class DefaultEntityStatementRetrieverTest {
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
 			.withBody(entityStatement.getSignedStatement().serialize());
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
+
 		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
-		
+
 		out.verifySignatureOfSelfStatement();
-		
+
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-		
+
 		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
 
@@ -215,17 +215,17 @@ public class DefaultEntityStatementRetrieverTest {
 			assertEquals("The HTTP request sender must not be null", e.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void testFetchSelfIssuedEntityStatement_wellKnownPostFix()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
-		
+
 		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, issuer);
 		EntityStatement entityStatement = EntityStatement.sign(claimsSet, OP_JWK);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/op" + FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
@@ -233,28 +233,28 @@ public class DefaultEntityStatementRetrieverTest {
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
 			.withBody(entityStatement.getSignedStatement().serialize());
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
+
 		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
-		
+
 		out.verifySignatureOfSelfStatement();
-		
+
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-		
+
 		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
-	
-	
+
+
 	@Test
 	public void testFetchSelfIssuedEntityStatement_wellKnownInFix()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
-		
+
 		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, issuer);
 		EntityStatement entityStatement = EntityStatement.sign(claimsSet, OP_JWK);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/op")
@@ -262,15 +262,15 @@ public class DefaultEntityStatementRetrieverTest {
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
 			.withBody(entityStatement.getSignedStatement().serialize());
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
+
 		EntityStatement out = retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
-		
+
 		out.verifySignatureOfSelfStatement();
-		
+
 		assertEquals(entityStatement.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-		
+
 		assertEquals(
 			Arrays.asList(
 				URI.create("http://localhost:" + port() + "/op/.well-known/openid-federation"),
@@ -279,24 +279,24 @@ public class DefaultEntityStatementRetrieverTest {
 			retriever.getRecordedRequests()
 		);
 	}
-	
-	
+
+
 	@Test
 	public void testFetchSelfIssuedEntityStatement_error_404_noPathInEntityID() {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		final AtomicInteger numInvocations = new AtomicInteger();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {
-				
+
 				}
-				
+
 				@Override
 				public boolean matches(Object o) {
 					numInvocations.incrementAndGet();
@@ -305,7 +305,7 @@ public class DefaultEntityStatementRetrieverTest {
 			})
 			.respond()
 			.withStatus(404);
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		try {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
@@ -314,29 +314,29 @@ public class DefaultEntityStatementRetrieverTest {
 			assertEquals("Entity configuration error response from " + issuer + "/.well-known/openid-federation: 404", e.getMessage());
 			assertEquals(404, e.getErrorObject().getHTTPStatusCode());
 		}
-		
+
 		assertEquals("One HTTP GET with no path, postfix / infix strategy doesn't matter", 1, numInvocations.get());
-		
+
 		assertEquals(Collections.singletonList(URI.create(issuer + "/.well-known/openid-federation")), retriever.getRecordedRequests());
 	}
-	
-	
+
+
 	@Test
 	public void testFetchSelfIssuedEntityStatement_error_404_pathInEntityID() {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/rp");
-		
+
 		final AtomicInteger numPostfixInvocations = new AtomicInteger();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/rp" + FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH)
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {
-				
+
 				}
-				
+
 				@Override
 				public boolean matches(Object o) {
 					numPostfixInvocations.incrementAndGet();
@@ -345,18 +345,18 @@ public class DefaultEntityStatementRetrieverTest {
 			})
 			.respond()
 			.withStatus(404);
-		
+
 		final AtomicInteger numInfixInvocations = new AtomicInteger();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(FederationEntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH + "/rp")
 			.that(new BaseMatcher<Object>() {
 				@Override
 				public void describeTo(Description description) {
-				
+
 				}
-				
+
 				@Override
 				public boolean matches(Object o) {
 					numInfixInvocations.incrementAndGet();
@@ -365,7 +365,7 @@ public class DefaultEntityStatementRetrieverTest {
 			})
 			.respond()
 			.withStatus(404);
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		try {
 			retriever.fetchEntityConfiguration(new EntityID(issuer.getValue()));
@@ -374,10 +374,10 @@ public class DefaultEntityStatementRetrieverTest {
 			assertEquals("Entity configuration error response from http://localhost:" + port() + "/.well-known/openid-federation/rp: 404", e.getMessage());
 			assertEquals(404, e.getErrorObject().getHTTPStatusCode());
 		}
-		
+
 		assertEquals(1, numPostfixInvocations.get());
 		assertEquals(1, numInfixInvocations.get());
-		
+
 		assertEquals(
 			Arrays.asList(
 				URI.create("http://localhost:" + port() + "/rp/.well-known/openid-federation"),
@@ -386,18 +386,18 @@ public class DefaultEntityStatementRetrieverTest {
 			retriever.getRecordedRequests()
 		);
 	}
-	
-	
+
+
 	@Test
 	public void testFetchEntityStatementFromIntermediateAboutOP()
 		throws Exception {
-		
+
 		final Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		final Issuer opIssuer = new Issuer("https://op.c2id.com");
 		EntityStatementClaimsSet claimsSet = createOPStatementClaimsSet(issuer, opIssuer);
 		EntityStatement intermediateStatementAboutOP = EntityStatement.sign(claimsSet, INTERMEDIATE_JWK);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/federation")
@@ -417,15 +417,15 @@ public class DefaultEntityStatementRetrieverTest {
 			.withStatus(200)
 			.withContentType(EntityStatement.CONTENT_TYPE.toString())
 			.withBody(intermediateStatementAboutOP.getSignedStatement().serialize());
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
+
 		EntityStatement out = retriever.fetchEntityStatement(URI.create(issuer + "/federation"), new EntityID(issuer.getValue()), new EntityID(opIssuer.getValue()));
-		
+
 		out.verifySignature(INTERMEDIATE_JWK_SET);
-		
+
 		assertEquals(intermediateStatementAboutOP.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
-	
+
 		URI fetchedURI = retriever.getRecordedRequests().get(0);
 
 		assertTrue(fetchedURI.toString().startsWith("http://localhost:" + port() + "/federation?"));
@@ -433,17 +433,17 @@ public class DefaultEntityStatementRetrieverTest {
 		assertEquals(Collections.singletonList(issuer.getValue()), queryParams.get("iss"));
 		assertEquals(Collections.singletonList(opIssuer.getValue()), queryParams.get("sub"));
 		assertEquals(2, queryParams.size());
-		
+
 		assertEquals(1, retriever.getRecordedRequests().size());
 	}
-	
-	
+
+
 	@Test
 	public void testFetchEntityStatement_error_invalidSubject() {
-		
+
 		final Issuer issuer = new Issuer("http://localhost:" + port());
 		final Issuer opIssuer = new Issuer("https://op.c2id.com");
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/federation")
@@ -463,9 +463,9 @@ public class DefaultEntityStatementRetrieverTest {
 			.withStatus(400)
 			.withContentType("application/json")
 			.withBody(new FederationAPIError("invalid_subject", "Invalid subject").toJSONObject().toJSONString());
-		
+
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
-		
+
 		try {
 			retriever.fetchEntityStatement(URI.create(issuer + "/federation"), new EntityID(issuer.getValue()), new EntityID(opIssuer.getValue()));
 			fail();

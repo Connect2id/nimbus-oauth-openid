@@ -27,16 +27,16 @@ import com.nimbusds.oauth2.sdk.ParseException;
  * Federation policy operation.
  */
 public interface PolicyOperation {
-	
-	
+
+
 	/**
 	 * Returns the name identifying the policy operation.
 	 *
 	 * @return The operation name.
 	 */
 	OperationName getOperationName();
-	
-	
+
+
 	/**
 	 * Parses a federation policy operation configuration from the
 	 * specified JSON entity.
@@ -48,8 +48,8 @@ public interface PolicyOperation {
 	 * @throws ParseException On a parse exception.
 	 */
 	void parseConfiguration(final Object jsonEntity) throws ParseException;
-	
-	
+
+
 	/**
 	 * Returns a JSON object entry representation of the policy operation.
 	 *
@@ -57,8 +57,8 @@ public interface PolicyOperation {
 	 *         or object value.
 	 */
 	Map.Entry<String,Object> toJSONObjectEntry();
-	
-	
+
+
 	/**
 	 * Merges a policy operation.
 	 *

@@ -42,23 +42,23 @@ import java.util.*;
  * </ul>
  */
 public abstract class AccessToken extends Token {
-	
-	
+
+
 	private static final long serialVersionUID = 2947643641344083799L;
-	
-	
+
+
 	/**
 	 * The access token type.
 	 */
 	private final AccessTokenType type;
-	
-	
+
+
 	/**
 	 * Optional lifetime, in seconds.
 	 */
 	private final long lifetime;
-	
-	
+
+
 	/**
 	 * Optional scope.
 	 */
@@ -79,21 +79,21 @@ public abstract class AccessToken extends Token {
 
 
 	/**
-	 * Creates a new minimal access token with a randomly generated 256-bit 
+	 * Creates a new minimal access token with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded. The optional lifetime, scope and
 	 * token type URI are left unspecified.
 	 *
 	 * @param type The access token type. Must not be {@code null}.
 	 */
 	public AccessToken(final AccessTokenType type) {
-	
+
 		this(type, 32);
 	}
 
 
 	/**
-	 * Creates a new minimal access token with a randomly generated value 
-	 * of the specified byte length, Base64URL-encoded. The optional 
+	 * Creates a new minimal access token with a randomly generated value
+	 * of the specified byte length, Base64URL-encoded. The optional
 	 * lifetime, scope and token type URI are left unspecified.
 	 *
 	 * @param type       The access token type. Must not be {@code null}.
@@ -101,13 +101,13 @@ public abstract class AccessToken extends Token {
 	 *                   greater than one.
 	 */
 	public AccessToken(final AccessTokenType type, final int byteLength) {
-	
+
 		this(type, byteLength, 0L, null);
 	}
 
 
 	/**
-	 * Creates a new access token with a randomly generated 256-bit 
+	 * Creates a new access token with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded. The optional token type URI is
 	 * left unspecified.
 	 *
@@ -116,15 +116,15 @@ public abstract class AccessToken extends Token {
 	 * @param scope    The scope, {@code null} if not specified.
 	 */
 	public AccessToken(final AccessTokenType type,
-		           final long lifetime, 
+		           final long lifetime,
 		           final Scope scope) {
-	
+
 		this(type, 32, lifetime, scope);
 	}
 
 
 	/**
-	 * Creates a new access token with a randomly generated value 
+	 * Creates a new access token with a randomly generated value
 	 * of the specified byte length, Base64URL-encoded. The optional token
 	 * type URI is left unspecified.
 	 *
@@ -134,15 +134,15 @@ public abstract class AccessToken extends Token {
 	 * @param lifetime   The lifetime in seconds, 0 if not specified.
 	 * @param scope      The scope, {@code null} if not specified.
 	 */
-	public AccessToken(final AccessTokenType type, 
-		           final int byteLength, 
-		           final long lifetime, 
+	public AccessToken(final AccessTokenType type,
+		           final int byteLength,
+		           final long lifetime,
 		           final Scope scope) {
-	
+
 		this(type, byteLength, lifetime, scope, null);
 	}
 
-	
+
 	/**
 	 * Creates a new access token with a randomly generated value
 	 * of the specified byte length, Base64URL-encoded.
@@ -198,10 +198,10 @@ public abstract class AccessToken extends Token {
 		this.authorizationDetails = authorizationDetails;
 		this.issuedTokenType = issuedTokenType;
 	}
-	
-	
+
+
 	/**
-	 * Creates a new minimal access token with the specified value. The 
+	 * Creates a new minimal access token with the specified value. The
 	 * optional lifetime, scope and token type URI are left unspecified.
 	 *
 	 * @param type  The access token type. Must not be {@code null}.
@@ -209,11 +209,11 @@ public abstract class AccessToken extends Token {
 	 *              empty string.
 	 */
 	public AccessToken(final AccessTokenType type, final String value) {
-	
+
 		this(type, value, 0L, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new access token with the specified value. The optional
 	 * token type URI is left unspecified.
@@ -224,14 +224,14 @@ public abstract class AccessToken extends Token {
 	 * @param lifetime The lifetime in seconds, 0 if not specified.
 	 * @param scope    The scope, {@code null} if not specified.
 	 */
-	public AccessToken(final AccessTokenType type, 
-		           final String value, 
-		           final long lifetime, 
+	public AccessToken(final AccessTokenType type,
+		           final String value,
+		           final long lifetime,
 		           final Scope scope) {
 		this(type, value, lifetime, scope, null);
 	}
 
-	
+
 	/**
 	 * Creates a new access token with the specified value.
 	 *
@@ -249,7 +249,7 @@ public abstract class AccessToken extends Token {
 			   final long lifetime,
 			   final Scope scope,
 			   final TokenTypeURI issuedTokenType) {
-		
+
 		this(type, value, lifetime, scope, null, issuedTokenType);
 	}
 
@@ -296,25 +296,25 @@ public abstract class AccessToken extends Token {
 		return type;
 	}
 
-	
+
 	/**
 	 * Returns the lifetime of this access token.
 	 *
 	 * @return The lifetime in seconds, 0 if not specified.
 	 */
 	public long getLifetime() {
-	
+
 		return lifetime;
 	}
-	
-	
+
+
 	/**
 	 * Returns the scope of this access token.
 	 *
 	 * @return The scope, {@code null} if not specified.
 	 */
 	public Scope getScope() {
-	
+
 		return scope;
 	}
 
@@ -329,7 +329,7 @@ public abstract class AccessToken extends Token {
 		return authorizationDetails;
 	}
 
-	
+
 	/**
 	 * Returns the identifier URI for the type of this access token. Used
 	 * in OAuth 2.0 Token Exchange (RFC 8693).
@@ -337,11 +337,11 @@ public abstract class AccessToken extends Token {
 	 * @return The token type URI, {@code null} if not specified.
 	 */
 	public TokenTypeURI getIssuedTokenType() {
-		
+
 		return issuedTokenType;
 	}
 
-	
+
 	@Override
 	public Set<String> getParameterNames() {
 
@@ -375,7 +375,7 @@ public abstract class AccessToken extends Token {
 
 		o.put("access_token", getValue());
 		o.put("token_type", type.toString());
-		
+
 		if (getLifetime() > 0)
 			o.put("expires_in", lifetime);
 
@@ -388,7 +388,7 @@ public abstract class AccessToken extends Token {
 		if (getIssuedTokenType() != null) {
 			o.put("issued_token_type", getIssuedTokenType().getURI().toString());
 		}
-		
+
 		return o;
 	}
 
@@ -398,8 +398,8 @@ public abstract class AccessToken extends Token {
 
 		return toJSONObject().toString();
 	}
-	
-	
+
+
 	/**
 	 * Returns the {@code Authorization} HTTP request header value for this
 	 * access token.
@@ -413,7 +413,7 @@ public abstract class AccessToken extends Token {
 	 * Parses an access token from a JSON object access token response.
 	 * Only bearer and DPoP access tokens are supported.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The access token.
@@ -425,7 +425,7 @@ public abstract class AccessToken extends Token {
 		throws ParseException {
 
 		AccessTokenType tokenType = new AccessTokenType(JSONObjectUtils.getNonBlankString(jsonObject, "token_type"));
-		
+
 		if (AccessTokenType.BEARER.equals(tokenType)) {
 			return BearerAccessToken.parse(jsonObject);
 		} else if (AccessTokenType.DPOP.equals(tokenType)) {
@@ -436,18 +436,18 @@ public abstract class AccessToken extends Token {
 			throw new ParseException("Unsupported token_type: " + tokenType);
 		}
 	}
-	
-	
+
+
 	/**
-	 * Parses an {@code Authorization} HTTP request header value for an 
+	 * Parses an {@code Authorization} HTTP request header value for an
 	 * access token. Only bearer access token are supported.
 	 *
-	 * @param header The {@code Authorization} header value to parse. Must 
+	 * @param header The {@code Authorization} header value to parse. Must
 	 *               not be {@code null}.
 	 *
 	 * @return The access token.
 	 *
-	 * @throws ParseException If the {@code Authorization} header value 
+	 * @throws ParseException If the {@code Authorization} header value
 	 *                        couldn't be parsed to an access token.
 	 *
 	 * @see #parse(String, AccessTokenType)
@@ -455,11 +455,11 @@ public abstract class AccessToken extends Token {
 	@Deprecated
 	public static AccessToken parse(final String header)
 		throws ParseException {
-	
+
 		return BearerAccessToken.parse(header);
 	}
-	
-	
+
+
 	/**
 	 * Parses an {@code Authorization} HTTP request header value for an
 	 * access token. Only bearer and DPoP access token are supported.
@@ -479,19 +479,19 @@ public abstract class AccessToken extends Token {
 	public static AccessToken parse(final String header,
 					final AccessTokenType preferredType)
 		throws ParseException {
-	
+
 		if (! AccessTokenType.BEARER.equals(preferredType) && ! AccessTokenType.DPOP.equals(preferredType)) {
 			throw new IllegalArgumentException("Unsupported Authorization scheme: " + preferredType);
 		}
-		
+
 		if (header != null && header.startsWith(AccessTokenType.BEARER.getValue()) || AccessTokenType.BEARER.equals(preferredType)) {
 			return BearerAccessToken.parse(header);
 		} else {
 			return DPoPAccessToken.parse(header);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses an HTTP request header value for an access token.
 	 *
@@ -504,22 +504,22 @@ public abstract class AccessToken extends Token {
 	 */
 	public static AccessToken parse(final HTTPRequest request)
 		throws ParseException {
-		
+
 		if (request.getAuthorization() != null) {
-			
+
 			AccessTokenType tokenType = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader(request.getAuthorization());
-			
+
 			if (AccessTokenType.BEARER.equals(tokenType)) {
 				return BearerAccessToken.parse(request.getAuthorization());
 			}
-			
+
 			if (AccessTokenType.DPOP.equals(tokenType)) {
 				return DPoPAccessToken.parse(request.getAuthorization());
 			}
-			
+
 			throw new ParseException("Couldn't determine access token type from Authorization header");
 		}
-		
+
 		// Try alternative token locations
 		Map<String, List<String>> params;
 		if (ContentType.APPLICATION_URLENCODED.matches(request.getEntityContentType())) {

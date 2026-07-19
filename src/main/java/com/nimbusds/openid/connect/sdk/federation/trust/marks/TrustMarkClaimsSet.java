@@ -53,32 +53,32 @@ import com.nimbusds.openid.connect.sdk.claims.CommonClaimsSet;
  * </ul>
  */
 public class TrustMarkClaimsSet extends CommonClaimsSet {
-	
-	
+
+
 	/**
 	 * The identifier claim name.
 	 */
 	public static final String ID_CLAIM_NAME = "id";
-	
-	
+
+
 	/**
 	 * The mark / logo URI name.
 	 */
 	public static final String LOGO_URI_CLAIM_NAME = "logo_uri";
-	
-	
+
+
 	/**
 	 * The expiration time claim name.
 	 */
 	public static final String EXP_CLAIM_NAME = "exp";
-	
-	
+
+
 	/**
 	 * The reference claim name.
 	 */
 	public static final String REF_CLAIM_NAME = "ref";
-	
-	
+
+
 	/**
 	 * Creates a new trust mark claims set with the minimum required
 	 * claims.
@@ -96,14 +96,14 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 				  final Subject sub,
 				  final Identifier id,
 				  final Date iat) {
-		
+
 		setClaim(ISS_CLAIM_NAME, iss.getValue());
 		setClaim(SUB_CLAIM_NAME, sub.getValue());
 		setClaim(ID_CLAIM_NAME, id.getValue());
 		setDateClaim(IAT_CLAIM_NAME, iat);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new trust mark claims set from the specified JWT claims
 	 * set.
@@ -115,13 +115,13 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 */
 	public TrustMarkClaimsSet(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
-		
+
 		super(JSONObjectUtils.toJSONObject(jwtClaimsSet));
-		
+
 		validateRequiredClaimsPresence();
 	}
-	
-	
+
+
 	/**
 	 * Validates this claims set for having all minimum required claims for
 	 * a trust mark.
@@ -131,42 +131,42 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 */
 	public void validateRequiredClaimsPresence()
 		throws ParseException {
-		
+
 		if (getIssuer() == null) {
 			throw new ParseException("Missing iss (issuer) claim");
 		}
-		
+
 		if (getSubject() == null) {
 			throw new ParseException("Missing sub (subject) claim");
 		}
-		
+
 		if (getID() == null) {
 			throw new ParseException("Missing id (identifier) claim");
 		}
-		
+
 		if (getIssueTime() == null) {
 			throw new ParseException("Missing iat (issued-at) claim");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the identifier. Corresponds to the {@code id} claim.
 	 *
 	 * @return The identifier.
 	 */
 	public Identifier getID() {
-		
+
 		String idString = getStringClaim(ID_CLAIM_NAME);
-		
+
 		if (StringUtils.isBlank(idString)) {
 			return null;
 		}
-		
+
 		return new Identifier(idString);
 	}
-	
-	
+
+
 	/**
 	 * Gets the mark / logo URI. Corresponds to the {@code logo_uri} claim.
 	 *
@@ -174,22 +174,22 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 *         parsing failed.
 	 */
 	public URI getLogoURI() {
-		
+
 		return getURIClaim(LOGO_URI_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the mark / logo URI. Corresponds to the {@code logo_uri} claim.
 	 *
 	 * @param markURI The mark / logo URI, {@code null} if not specified.
 	 */
 	public void setMark(final URI markURI) {
-		
+
 		setURIClaim(LOGO_URI_CLAIM_NAME, markURI);
 	}
-	
-	
+
+
 	/**
 	 * Gets the expiration time. Corresponds to the {@code exp} claim.
 	 *
@@ -197,22 +197,22 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 *         parsing failed.
 	 */
 	public Date getExpirationTime() {
-		
+
 		return getDateClaim(EXP_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the expiration time. Corresponds to the {@code exp} claim.
 	 *
 	 * @param exp The expiration time, {@code null} if not specified.
 	 */
 	public void setExpirationTime(final Date exp) {
-		
+
 		setDateClaim(EXP_CLAIM_NAME, exp);
 	}
-	
-	
+
+
 	/**
 	 * Gets the reference URI. Corresponds to the {@code ref} claim.
 	 *
@@ -220,18 +220,18 @@ public class TrustMarkClaimsSet extends CommonClaimsSet {
 	 *         failed.
 	 */
 	public URI getReference() {
-		
+
 		return getURIClaim(REF_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the reference URI. Corresponds to the {@code ref} claim.
 	 *
 	 * @param refURI The reference URI, {@code null} if not specified.
 	 */
 	public void setReference(final URI refURI) {
-		
+
 		setURIClaim(REF_CLAIM_NAME, refURI);
 	}
 }

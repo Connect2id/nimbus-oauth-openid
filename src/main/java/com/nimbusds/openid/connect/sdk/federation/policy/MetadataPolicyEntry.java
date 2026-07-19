@@ -46,32 +46,32 @@ import java.util.Map;
  * </ul>
  */
 public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperation>> {
-	
-	
+
+
 	/**
 	 * The default policy operation factory.
 	 */
 	public final static PolicyOperationFactory DEFAULT_POLICY_OPERATION_FACTORY = new DefaultPolicyOperationFactory();
-	
-	
+
+
 	/**
 	 * The default policy operation combination validator.
 	 */
 	public final static PolicyOperationCombinationValidator DEFAULT_POLICY_COMBINATION_VALIDATOR = new DefaultPolicyOperationCombinationValidator();
-	
-	
+
+
 	/**
 	 * The parameter name.
 	 */
 	private final String parameterName;
-	
-	
+
+
 	/**
 	 * The policy operations, empty list if none.
 	 */
 	private final List<PolicyOperation> policyOperations;
-	
-	
+
+
 	/**
 	 * Creates a new policy entry for a metadata parameter.
 	 *
@@ -87,8 +87,8 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 		this.parameterName = parameterName;
 		this.policyOperations = policyOperations;
 	}
-	
-	
+
+
 	/**
 	 * Returns the parameter name.
 	 * @see #getKey()
@@ -98,8 +98,8 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	public String getParameterName() {
 		return getKey();
 	}
-	
-	
+
+
 	/**
 	 * @see #getParameterName()
 	 */
@@ -107,8 +107,8 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	public String getKey() {
 		return parameterName;
 	}
-	
-	
+
+
 	/**
 	 * Returns the policy operations.
 	 * @see #getValue()
@@ -118,8 +118,8 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	public List<PolicyOperation> getPolicyOperations() {
 		return getValue();
 	}
-	
-	
+
+
 	/**
 	 * @see #getPolicyOperations()
 	 */
@@ -127,14 +127,14 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	public List<PolicyOperation> getValue() {
 		return policyOperations;
 	}
-	
-	
+
+
 	@Override
 	public List<PolicyOperation> setValue(final List<PolicyOperation> policyOperations) {
 		throw new UnsupportedOperationException();
 	}
-	
-	
+
+
 	/**
 	 * Returns a map of the operations for this policy entry, in their
 	 * {@link StandardOperations#NAMES_IN_APPLICATION_ORDER standard
@@ -144,9 +144,9 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	 * @return The map, empty if no operations.
 	 */
 	public Map<OperationName,PolicyOperation> getOperationsMap() {
-		
+
 		Map<OperationName,PolicyOperation> map = new LinkedHashMap<>();
-		
+
 		if (getPolicyOperations() == null) {
 			return map;
 		}
@@ -165,11 +165,11 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 				map.put(op.getOperationName(), op);
 			}
 		}
-		
+
 		return map;
 	}
-	
-	
+
+
 	/**
 	 * Combines this policy entry with another one for the same parameter
 	 * name. Uses the {@link DefaultPolicyOperationCombinationValidator
@@ -185,11 +185,11 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	 */
 	public MetadataPolicyEntry combine(final MetadataPolicyEntry other)
 		throws PolicyViolationException {
-		
+
 		return combine(other, DEFAULT_POLICY_COMBINATION_VALIDATOR);
 	}
-	
-	
+
+
 	/**
 	 * Combines this policy entry with another one for the same parameter
 	 * name.
@@ -208,16 +208,16 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	public MetadataPolicyEntry combine(final MetadataPolicyEntry other,
 					   final PolicyOperationCombinationValidator combinationValidator)
 		throws PolicyViolationException {
-		
+
 		if (! getParameterName().equals(other.getParameterName())) {
 			throw new PolicyViolationException("The parameter name of the other policy doesn't match: " + other.getParameterName());
 		}
-		
+
 		List<PolicyOperation> combinedOperations = new LinkedList<>();
-		
+
 		Map<OperationName,PolicyOperation> en1Map = getOperationsMap();
 		Map<OperationName,PolicyOperation> en2Map = other.getOperationsMap();
-		
+
 		// Copy operations not present in either
 		for (OperationName name: en1Map.keySet()) {
 			if (! en2Map.containsKey(name)) {
@@ -229,7 +229,7 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 				combinedOperations.add(en2Map.get(name));
 			}
 		}
-		
+
 		// Merge operations present in both entries
 		for (OperationName opName: en1Map.keySet()) {
 			if (en2Map.containsKey(opName)) {
@@ -237,13 +237,13 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 				combinedOperations.add(op1.merge(en2Map.get(opName)));
 			}
 		}
-		
+
 		List<PolicyOperation> validatedOperations = combinationValidator.validate(combinedOperations);
-		
+
 		return new MetadataPolicyEntry(getParameterName(), validatedOperations);
 	}
-	
-	
+
+
 	/**
 	 * Applies this policy entry for a metadata parameter to the specified
 	 * value.
@@ -256,7 +256,7 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	 */
 	public Object apply(final Object value)
 		throws PolicyViolationException {
-		
+
 		if (CollectionUtils.isEmpty(getValue())) {
 			// no ops
 			return value;
@@ -307,8 +307,8 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 		}
 		return updatedValue;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of the policy operations for
 	 * this entry.
@@ -316,22 +316,22 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	 * @return The JSON object keeping the ordering of the members.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		if (CollectionUtils.isEmpty(getValue())) {
 			return null;
 		}
-		
+
 		JSONObject jsonObject = new JSONObject();
 		for (PolicyOperation operation: getValue()) {
 			// E.g. "subset_of": ["code", "code token", "code id_token"]}
 			Map.Entry<String,Object> en = operation.toJSONObjectEntry();
 			jsonObject.put(en.getKey(), en.getValue());
 		}
-		
+
 		return jsonObject;
 	}
-	
-	
+
+
 	/**
 	 * Parses a policy entry for a metadata parameter. This method is
 	 * intended for policies with standard {@link PolicyOperation}s only.
@@ -351,11 +351,11 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 	public static MetadataPolicyEntry parse(final String parameterName,
 						final JSONObject entrySpec)
 		throws ParseException, PolicyViolationException {
-		
+
 		return parse(parameterName, entrySpec, DEFAULT_POLICY_OPERATION_FACTORY, DEFAULT_POLICY_COMBINATION_VALIDATOR);
 	}
-	
-	
+
+
 	/**
 	 * Parses a policy entry for a metadata parameter. This method is
 	 * intended for policies including non-standard
@@ -380,13 +380,13 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 						final PolicyOperationFactory factory,
 						final PolicyOperationCombinationValidator combinationValidator)
 		throws ParseException, PolicyViolationException {
-		
+
 		if (entrySpec == null) {
 			throw new IllegalArgumentException("The entry spec must not be null");
 		}
-		
+
 		List<PolicyOperation> policyOperations = new LinkedList<>();
-		
+
 		for (String opName: entrySpec.keySet()) {
 			PolicyOperation op = factory.createForName(new OperationName(opName));
 			if (op == null) {
@@ -395,9 +395,9 @@ public class MetadataPolicyEntry implements Map.Entry<String, List<PolicyOperati
 			op.parseConfiguration(entrySpec.get(opName));
 			policyOperations.add(op);
 		}
-		
+
 		List<PolicyOperation> validatedPolicyOperations = combinationValidator.validate(policyOperations);
-		
+
 		return new MetadataPolicyEntry(parameterName, validatedPolicyOperations);
 	}
 }

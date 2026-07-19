@@ -39,7 +39,7 @@ import java.util.Map;
  * Content-Type: application/json
  * Cache-Control: no-store
  * Pragma: no-cache
- * 
+ *
  * {
  *   "access_token"  : "SlAV32hkKG",
  *   "token_type"    : "Bearer",
@@ -80,7 +80,7 @@ public class OIDCTokenResponse extends AccessTokenResponse {
 	 * @param tokens The OpenID Connect tokens. Must not be {@code null}.
 	 */
 	public OIDCTokenResponse(final OIDCTokens tokens) {
-				   
+
 		this(tokens, null);
 	}
 
@@ -111,8 +111,8 @@ public class OIDCTokenResponse extends AccessTokenResponse {
 
 		return tokens;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this OpenID Connect token
 	 * response.
@@ -133,24 +133,24 @@ public class OIDCTokenResponse extends AccessTokenResponse {
 	 */
 	@Override
 	public JSONObject toJSONObject() {
-	
+
 		JSONObject o = super.toJSONObject();
 		o.putAll(getOIDCTokens().toJSONObject());
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public OIDCTokenResponse toSuccessResponse() {
 		return this;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect token response from the specified JSON
 	 * object.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The OpenID Connect token response.
@@ -172,25 +172,25 @@ public class OIDCTokenResponse extends AccessTokenResponse {
 		if (customParams.isEmpty()) {
 			return new OIDCTokenResponse(tokens);
 		}
-		
+
 		return new OIDCTokenResponse(tokens, customParams);
 	}
-	
-	
+
+
 	/**
-	 * Parses an OpenID Connect access token response from the specified 
+	 * Parses an OpenID Connect access token response from the specified
 	 * HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
 	 *
 	 * @return The OpenID Connect access token response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an 
+	 * @throws ParseException If the HTTP response couldn't be parsed to an
 	 *                        OpenID Connect access token response.
 	 */
 	public static OIDCTokenResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		return parse(jsonObject);

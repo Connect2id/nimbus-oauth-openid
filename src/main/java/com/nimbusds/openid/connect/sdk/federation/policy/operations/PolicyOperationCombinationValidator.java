@@ -39,8 +39,8 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolatio
  * </ul>
  */
 public interface PolicyOperationCombinationValidator {
-	
-	
+
+
 	/**
 	 * Validates the specified combination of policy operations.
 	 *

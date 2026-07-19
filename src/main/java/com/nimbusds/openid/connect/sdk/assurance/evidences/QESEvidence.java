@@ -41,26 +41,26 @@ import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
  */
 @Deprecated
 public class QESEvidence extends IdentityEvidence {
-	
-	
+
+
 	/**
 	 * The QES issuer.
 	 */
 	private final Issuer issuer;
-	
-	
+
+
 	/**
 	 * The QES serial number.
 	 */
 	private final String serialNumber;
-	
-	
+
+
 	/**
 	 * The QES creation time.
 	 */
 	private final DateWithTimeZoneOffset createdAt;
-	
-	
+
+
 	/**
 	 * Creates a new QES used as identity evidence.
 	 *
@@ -71,14 +71,14 @@ public class QESEvidence extends IdentityEvidence {
 	 *                     specified.
 	 */
 	public QESEvidence(final Issuer issuer, final String serialNumber, final DateWithTimeZoneOffset createdAt) {
-		
+
 		super(IdentityEvidenceType.QES, null);
 		this.issuer = issuer;
 		this.serialNumber = serialNumber;
 		this.createdAt = createdAt;
 	}
-	
-	
+
+
 	/**
 	 * Returns the QES issuer.
 	 * @return The QES issuer, {@code null} if not specified.
@@ -86,8 +86,8 @@ public class QESEvidence extends IdentityEvidence {
 	public Issuer getQESIssuer() {
 		return issuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the QES serial number.
 	 *
@@ -96,8 +96,8 @@ public class QESEvidence extends IdentityEvidence {
 	public String getQESSerialNumberString() {
 		return serialNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns The QES creation time.
 	 *
@@ -106,11 +106,11 @@ public class QESEvidence extends IdentityEvidence {
 	public DateWithTimeZoneOffset getQESCreationTime() {
 		return createdAt;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = super.toJSONObject();
 		if (getQESIssuer() != null) {
 			o.put("issuer", getQESIssuer().getValue());
@@ -123,8 +123,8 @@ public class QESEvidence extends IdentityEvidence {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -134,14 +134,14 @@ public class QESEvidence extends IdentityEvidence {
 			Objects.equals(getQESSerialNumberString(), evidence.getQESSerialNumberString()) &&
 			Objects.equals(getQESCreationTime(), evidence.getQESCreationTime());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getQESIssuer(), getQESSerialNumberString(), getQESCreationTime());
 	}
-	
-	
+
+
 	/**
 	 * Parses a new QES evidence from the specified JSON object.
 	 *
@@ -153,21 +153,21 @@ public class QESEvidence extends IdentityEvidence {
 	 */
 	public static QESEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ensureType(IdentityEvidenceType.QES, jsonObject);
-		
+
 		Issuer issuer = null;
 		if (jsonObject.get("issuer") != null) {
 			issuer = new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "issuer"));
 		}
-		
+
 		String serialNumber = JSONObjectUtils.getString(jsonObject, "serial_number", null);
-		
+
 		DateWithTimeZoneOffset createdAt = null;
 		if (jsonObject.get("created_at") != null) {
 			createdAt = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "created_at"));
 		}
-		
+
 		return new QESEvidence(issuer, serialNumber, createdAt);
 	}
 }

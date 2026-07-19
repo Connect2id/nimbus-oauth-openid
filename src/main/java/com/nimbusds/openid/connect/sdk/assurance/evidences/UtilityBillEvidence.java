@@ -42,38 +42,38 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
  */
 @Deprecated
 public class UtilityBillEvidence extends IdentityEvidence {
-	
-	
+
+
 	/**
 	 * The utility provider name.
 	 */
 	private final String providerName;
-	
-	
+
+
 	/**
 	 * The utility provider address details.
 	 */
 	private final Address providerAddress;
-	
-	
+
+
 	/**
 	 * The utility bill date.
 	 */
 	private final SimpleDate date;
-	
-	
+
+
 	/**
 	 * The utility bill verification timestamp.
 	 */
 	private final DateWithTimeZoneOffset time;
-	
-	
+
+
 	/**
 	 * The identity verification method.
 	 */
 	private final IdentityVerificationMethod method;
-	
-	
+
+
 	/**
 	 * Creates a new utility bill used as identity evidence.
 	 *
@@ -86,11 +86,11 @@ public class UtilityBillEvidence extends IdentityEvidence {
 	 */
 	@Deprecated
 	public UtilityBillEvidence(final String providerName, final Address providerAddress, final SimpleDate date) {
-		
+
 		this(providerName, providerAddress, date, null, null, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new utility bill used as identity evidence.
 	 *
@@ -113,7 +113,7 @@ public class UtilityBillEvidence extends IdentityEvidence {
 				   final DateWithTimeZoneOffset time,
 				   final IdentityVerificationMethod method,
 				   final List<Attachment> attachments) {
-		
+
 		super(IdentityEvidenceType.UTILITY_BILL, attachments);
 		this.providerName = providerName;
 		this.providerAddress = providerAddress;
@@ -121,8 +121,8 @@ public class UtilityBillEvidence extends IdentityEvidence {
 		this.time = time;
 		this.method = method;
 	}
-	
-	
+
+
 	/**
 	 * The utility provider name.
 	 *
@@ -131,8 +131,8 @@ public class UtilityBillEvidence extends IdentityEvidence {
 	public String getUtilityProviderName() {
 		return providerName;
 	}
-	
-	
+
+
 	/**
 	 * Returns the utility provider address details.
 	 *
@@ -142,8 +142,8 @@ public class UtilityBillEvidence extends IdentityEvidence {
 	public Address getUtilityProviderAddress() {
 		return providerAddress;
 	}
-	
-	
+
+
 	/**
 	 * Returns the utility bill date.
 	 *
@@ -152,8 +152,8 @@ public class UtilityBillEvidence extends IdentityEvidence {
 	public SimpleDate getUtilityBillDate() {
 		return date;
 	}
-	
-	
+
+
 	/**
 	 * Returns the utility bill verification timestamp.
 	 *
@@ -163,8 +163,8 @@ public class UtilityBillEvidence extends IdentityEvidence {
 	public DateWithTimeZoneOffset getVerificationTime() {
 		return time;
 	}
-	
-	
+
+
 	/**
 	 * Returns the utility bill verification method.
 	 *
@@ -174,13 +174,13 @@ public class UtilityBillEvidence extends IdentityEvidence {
 	public IdentityVerificationMethod getVerificationMethod() {
 		return method;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = super.toJSONObject();
-		
+
 		JSONObject providerDetails = new JSONObject();
 		if (getUtilityProviderName() != null) {
 			providerDetails.put("name", getUtilityProviderName());
@@ -191,23 +191,23 @@ public class UtilityBillEvidence extends IdentityEvidence {
 		if (! providerDetails.isEmpty()) {
 			o.put("provider", providerDetails);
 		}
-		
+
 		if (getUtilityBillDate() != null) {
 			o.put("date", getUtilityBillDate().toISO8601String());
 		}
-		
+
 		if (getVerificationTime() != null) {
 			o.put("time", getVerificationTime().toISO8601String());
 		}
-		
+
 		if (getVerificationMethod() != null) {
 			o.put("method", getVerificationMethod().getValue());
 		}
-		
+
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -219,8 +219,8 @@ public class UtilityBillEvidence extends IdentityEvidence {
 			Objects.equals(getVerificationTime(), evidence.getVerificationTime()) &&
 			Objects.equals(getVerificationMethod(), evidence.getVerificationMethod());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(
@@ -231,8 +231,8 @@ public class UtilityBillEvidence extends IdentityEvidence {
 			getVerificationMethod()
 		);
 	}
-	
-	
+
+
 	/**
 	 * Parses a utility bill evidence from the specified JSON object.
 	 *
@@ -244,44 +244,44 @@ public class UtilityBillEvidence extends IdentityEvidence {
 	 */
 	public static UtilityBillEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ensureType(IdentityEvidenceType.UTILITY_BILL, jsonObject);
-		
+
 		JSONObject providerDetails = JSONObjectUtils.getJSONObject(jsonObject, "provider", null);
-		
+
 		String providerName = null;
 		Address providerAddress = null;
 		if (providerDetails != null) {
 			providerName = JSONObjectUtils.getString(providerDetails, "name", null);
-			
+
 			JSONObject providerDetailsCopy = new JSONObject(providerDetails);
 			providerDetailsCopy.remove("name");
-			
+
 			if (! providerDetailsCopy.isEmpty()) {
 				providerAddress = new Address(providerDetailsCopy);
 			}
 		}
-		
+
 		SimpleDate date = null;
 		if (jsonObject.get("date") != null) {
 			date = SimpleDate.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "date"));
 		}
-		
+
 		DateWithTimeZoneOffset dtz = null;
 		if (jsonObject.get("time") != null) {
 			dtz = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "time"));
 		}
-		
+
 		IdentityVerificationMethod method = null;
 		if (jsonObject.get("method") != null) {
 			method = new IdentityVerificationMethod(JSONObjectUtils.getNonBlankString(jsonObject, "method"));
 		}
-		
+
 		List<Attachment> attachments = null;
 		if (jsonObject.get("attachments") != null) {
 			attachments = Attachment.parseList(JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
 		}
-		
+
 		return new UtilityBillEvidence(providerName, providerAddress, date, dtz, method, attachments);
 	}
 }

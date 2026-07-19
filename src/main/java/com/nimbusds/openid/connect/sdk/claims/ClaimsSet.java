@@ -40,20 +40,20 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * Claims set with basic getters and setters, serialisable to a JSON object.
  */
 public class ClaimsSet implements JSONAware {
-	
-	
+
+
 	/**
 	 * The issuer claim name.
 	 */
 	public static final String ISS_CLAIM_NAME = "iss";
-	
-	
+
+
 	/**
 	 * The audience claim name.
 	 */
 	public static final String AUD_CLAIM_NAME = "aud";
-	
-	
+
+
 	/**
 	 * The names of the standard top-level claims.
 	 */
@@ -62,15 +62,15 @@ public class ClaimsSet implements JSONAware {
 			ISS_CLAIM_NAME,
 			AUD_CLAIM_NAME
 		)));
-	
-	
+
+
 	/**
 	 * Gets the names of the standard top-level claims.
 	 *
 	 * @return The names of the standard top-level claims (read-only set).
 	 */
 	public static Set<String> getStandardClaimNames() {
-		
+
 		return STD_CLAIM_NAMES;
 	}
 
@@ -437,8 +437,8 @@ public class ClaimsSet implements JSONAware {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets a JSON object based claim.
 	 *
@@ -448,15 +448,15 @@ public class ClaimsSet implements JSONAware {
 	 *         failed.
 	 */
 	public JSONObject getJSONObjectClaim(final String name) {
-		
+
 		try {
 			return JSONObjectUtils.getJSONObject(claims, name);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets a JSON array based claim.
 	 *
@@ -466,91 +466,91 @@ public class ClaimsSet implements JSONAware {
 	 *         failed.
 	 */
 	public JSONArray getJSONArrayClaim(final String name) {
-		
+
 		try {
 			return JSONObjectUtils.getJSONArray(claims, name);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the issuer. Corresponds to the {@code iss} claim.
 	 *
 	 * @return The issuer, {@code null} if not specified.
 	 */
 	public Issuer getIssuer() {
-		
+
 		String iss = getStringClaim(ISS_CLAIM_NAME);
-		
+
 		return iss != null ? new Issuer(iss) : null;
 	}
-	
-	
+
+
 	/**
 	 * Sets the issuer. Corresponds to the {@code iss} claim.
 	 *
 	 * @param iss The issuer, {@code null} if not specified.
 	 */
 	public void setIssuer(final Issuer iss) {
-		
+
 		if (iss != null)
 			setClaim(ISS_CLAIM_NAME, iss.getValue());
 		else
 			setClaim(ISS_CLAIM_NAME, null);
 	}
-	
-	
+
+
 	/**
 	 * Gets the audience. Corresponds to the {@code aud} claim.
 	 *
 	 * @return The audience, {@code null} if not specified.
 	 */
 	public List<Audience> getAudience() {
-		
+
 		if (getClaim(AUD_CLAIM_NAME) instanceof String) {
 			// Special case - aud is a string
 			return new Audience(getStringClaim(AUD_CLAIM_NAME)).toSingleAudienceList();
 		}
-		
+
 		// General case - JSON string array
 		List<String> rawList = getStringListClaim(AUD_CLAIM_NAME);
-		
+
 		if (rawList == null) {
 			return null;
 		}
-		
+
 		List<Audience> audList = new ArrayList<>(rawList.size());
-		
+
 		for (String s: rawList)
 			audList.add(new Audience(s));
-		
+
 		return audList;
 	}
-	
-	
+
+
 	/**
 	 * Sets the audience. Corresponds to the {@code aud} claim.
 	 *
 	 * @param aud The audience, {@code null} if not specified.
 	 */
 	public void setAudience(final Audience aud) {
-		
+
 		if (aud != null)
 			setAudience(aud.toSingleAudienceList());
 		else
 			setClaim(AUD_CLAIM_NAME, null);
 	}
-	
-	
+
+
 	/**
 	 * Sets the audience list. Corresponds to the {@code aud} claim.
 	 *
 	 * @param audList The audience list, {@code null} if not specified.
 	 */
 	public void setAudience(final List<Audience> audList) {
-		
+
 		if (audList != null)
 			setClaim(AUD_CLAIM_NAME, Audience.toStringList(audList));
 		else
@@ -575,13 +575,13 @@ public class ClaimsSet implements JSONAware {
 	 * @return The JSON object representation.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject out = new JSONObject();
 		out.putAll(claims);
 		return out;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
@@ -608,8 +608,8 @@ public class ClaimsSet implements JSONAware {
 			throw new ParseException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -617,14 +617,14 @@ public class ClaimsSet implements JSONAware {
 		ClaimsSet claimsSet = (ClaimsSet) o;
 		return claims.equals(claimsSet.claims);
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(claims);
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toJSONString();

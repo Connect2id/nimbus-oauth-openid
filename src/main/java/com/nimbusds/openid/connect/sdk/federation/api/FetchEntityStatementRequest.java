@@ -45,20 +45,20 @@ import java.util.Map;
  */
 @Immutable
 public class FetchEntityStatementRequest extends FederationAPIRequest {
-	
-	
+
+
 	/**
 	 * The optional issuer.
 	 */
 	private final Issuer issuer;
-	
-	
+
+
 	/**
 	 * The optional subject.
 	 */
 	private final Subject subject;
-	
-	
+
+
 	/**
 	 * Creates a new fetch entity request.
 	 *
@@ -74,8 +74,8 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 		this.issuer = issuer;
 		this.subject = subject;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity fetch request.
 	 *
@@ -93,8 +93,8 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 			subject != null ? new Subject(subject.getValue()) : null
 		);
 	}
-	
-	
+
+
 	/**
 	 * Returns the issuer.
 	 *
@@ -103,8 +103,8 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	public Issuer getIssuer() {
 		return issuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the issuer entity ID.
 	 *
@@ -113,8 +113,8 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	public EntityID getIssuerEntityID() {
 		return getIssuer() != null ? new EntityID(getIssuer().getValue()) : null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional subject.
 	 *
@@ -123,8 +123,8 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	public Subject getSubject() {
 		return subject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional subject entity ID.
 	 *
@@ -133,11 +133,11 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	public EntityID getSubjectEntityID() {
 		return getSubject() != null ? new EntityID(getSubject().getValue()) : null;
 	}
-	
-	
+
+
 	@Override
 	public Map<String, List<String>> toParameters() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
 		if (getIssuer() != null) {
 			params.put("iss", Collections.singletonList(getIssuer().getValue()));
@@ -147,8 +147,8 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 		}
 		return params;
 	}
-	
-	
+
+
 	/**
 	 * Parses a fetch entity statement request from the specified query
 	 * string parameters.
@@ -161,23 +161,23 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	 */
 	public static FetchEntityStatementRequest parse(final Map<String, List<String>> params)
 		throws ParseException {
-		
+
 		String value = MultivaluedMapUtils.getFirstValue(params, "iss");
 		Issuer issuer = null;
 		if (value != null) {
 			issuer = new Issuer(value);
 		}
-		
+
 		value = MultivaluedMapUtils.getFirstValue(params, "sub");
 		Subject subject = null;
 		if (value != null) {
 			subject = new Subject(value);
 		}
-		
+
 		return new FetchEntityStatementRequest(null, issuer, subject);
 	}
-	
-	
+
+
 	/**
 	 * Parses a fetch entity statement request from the specified HTTP
 	 * request.
@@ -190,7 +190,7 @@ public class FetchEntityStatementRequest extends FederationAPIRequest {
 	 */
 	public static FetchEntityStatementRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		httpRequest.ensureMethod(HTTPRequest.Method.GET);
 		FetchEntityStatementRequest request = parse(httpRequest.getQueryStringParameters());
 		return new FetchEntityStatementRequest(

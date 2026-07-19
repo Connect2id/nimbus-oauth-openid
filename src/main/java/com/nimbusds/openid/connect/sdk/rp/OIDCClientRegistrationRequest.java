@@ -70,22 +70,22 @@ import java.net.URI;
  */
 @Immutable
 public class OIDCClientRegistrationRequest extends ClientRegistrationRequest {
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect client registration request.
 	 *
 	 * @param endpoint    The URI of the client registration endpoint. May
 	 *                    be {@code null} if the {@link #toHTTPRequest()}
 	 *                    method is not going to be used.
-	 * @param metadata    The OpenID Connect client metadata. Must not be 
+	 * @param metadata    The OpenID Connect client metadata. Must not be
 	 *                    {@code null} and must specify one or more
 	 *                    redirection URIs.
-	 * @param accessToken An OAuth 2.0 Bearer access token for the request, 
+	 * @param accessToken An OAuth 2.0 Bearer access token for the request,
 	 *                    {@code null} if none.
 	 */
 	public OIDCClientRegistrationRequest(final URI endpoint,
-		                             final OIDCClientMetadata metadata, 
+		                             final OIDCClientMetadata metadata,
 		                             final BearerAccessToken accessToken) {
 
 		super(endpoint, metadata, accessToken);
@@ -116,28 +116,28 @@ public class OIDCClientRegistrationRequest extends ClientRegistrationRequest {
 
 		super(endpoint, metadata, softwareStatement, accessToken);
 	}
-	
-	
+
+
 	/**
 	 * Gets the associated OpenID Connect client metadata.
 	 *
 	 * @return The OpenID Connect client metadata.
 	 */
 	public OIDCClientMetadata getOIDCClientMetadata() {
-		
+
 		return (OIDCClientMetadata)getClientMetadata();
 	}
-	
-	
+
+
 	/**
-	 * Parses an OpenID Connect client registration request from the 
+	 * Parses an OpenID Connect client registration request from the
 	 * specified HTTP POST request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
 	 *
 	 * @return The OpenID Connect client registration request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to an 
+	 * @throws ParseException If the HTTP request couldn't be parsed to an
 	 *                        OpenID Connect client registration request.
 	 */
 	public static OIDCClientRegistrationRequest parse(final HTTPRequest httpRequest)
@@ -170,14 +170,14 @@ public class OIDCClientRegistrationRequest extends ClientRegistrationRequest {
 
 		// Parse the optional bearer access token
 		BearerAccessToken accessToken = null;
-		
+
 		String authzHeaderValue = httpRequest.getAuthorization();
-		
+
 		if (StringUtils.isNotBlank(authzHeaderValue))
 			accessToken = BearerAccessToken.parse(authzHeaderValue);
-		
+
 		URI endpointURI = httpRequest.getURI();
-		
+
 		try {
 			return new OIDCClientRegistrationRequest(endpointURI, metadata, stmt, accessToken);
 		} catch (IllegalArgumentException e) {

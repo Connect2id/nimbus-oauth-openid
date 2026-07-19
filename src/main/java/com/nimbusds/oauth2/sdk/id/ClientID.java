@@ -38,11 +38,11 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public final class ClientID extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 8098426263125084877L;
-	
-	
+
+
 	/**
 	 * Creates a new client identifier with the specified value.
 	 *
@@ -67,20 +67,20 @@ public final class ClientID extends Identifier {
 
 
 	/**
-	 * Creates a new client identifier with a randomly generated value of 
+	 * Creates a new client identifier with a randomly generated value of
 	 * the specified byte length, Base64URL-encoded.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	public ClientID(final int byteLength) {
-	
+
 		super(byteLength);
 	}
-	
-	
+
+
 	/**
-	 * Creates a new client identifier with a randomly generated 256-bit 
+	 * Creates a new client identifier with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded.
 	 */
 	public ClientID() {
@@ -91,7 +91,7 @@ public final class ClientID extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof ClientID &&
 		       this.toString().equals(object.toString());
 	}

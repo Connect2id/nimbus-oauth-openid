@@ -22,8 +22,8 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
  * Digest mismatch exception.
  */
 public class DigestMismatchException extends Exception {
-	
-	
+
+
 	/**
 	 * Creates a new digest mismatch exception.
 	 *

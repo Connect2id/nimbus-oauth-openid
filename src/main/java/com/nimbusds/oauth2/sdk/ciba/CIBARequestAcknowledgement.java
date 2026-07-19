@@ -55,37 +55,37 @@ import java.util.Objects;
  */
 @Immutable
 public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessResponse {
-	
-	
+
+
 	/**
 	 * The default minimal wait interval in seconds for polling the token
 	 * endpoint for the poll and ping delivery modes.
 	 */
 	public static final int DEFAULT_MIN_WAIT_INTERVAL = 5;
 
-	
+
 	/**
 	 * The CIBA request ID.
 	 */
 	private final AuthRequestID authRequestID;
-	
-	
+
+
 	/**
 	 * The expiration time of the CIBA request ID, in seconds.
 	 */
 	private final int expiresIn;
-	
-	
+
+
 	/**
 	 * The minimal wait interval in seconds for polling the token endpoint
 	 * for the poll or ping delivery modes.
 	 */
 	private final Integer minWaitInterval;
-	
+
 
 	/**
 	 * Creates a new successful CIBA request acknowledgement.
-	 * 
+	 *
 	 * @param authRequestID   The CIBA request ID.
 	 * @param expiresIn       The expiration time of the CIBA request ID,
 	 *                        in seconds. Must be positive.
@@ -97,11 +97,11 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 	public CIBARequestAcknowledgement(final AuthRequestID authRequestID,
 					  final int expiresIn,
 					  final Integer minWaitInterval) {
-		
+
 		super();
-		
+
 		this.authRequestID = Objects.requireNonNull(authRequestID);
-		
+
 		if (expiresIn < 1) {
 			throw new IllegalArgumentException("The expiration must be a positive integer");
 		}
@@ -112,14 +112,14 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 		}
 		this.minWaitInterval = minWaitInterval;
 	}
-	
+
 
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns the CIBA request ID.
 	 *
@@ -128,8 +128,8 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 	public AuthRequestID getAuthRequestID() {
 		return authRequestID;
 	}
-	
-	
+
+
 	/**
 	 * Returns the expiration time of the CIBA request ID in seconds.
 	 *
@@ -138,8 +138,8 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 	public int getExpiresIn() {
 		return expiresIn;
 	}
-	
-	
+
+
 	/**
 	 * Returns the minimum wait interval in seconds for polling the token
 	 * endpoint for the poll and ping delivery modes.
@@ -149,7 +149,7 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 	public Integer getMinWaitInterval() {
 		return minWaitInterval;
 	}
-	
+
 
 	/**
 	 * Returns a JSON object representation of this CIBA request
@@ -168,7 +168,7 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 		return o;
 	}
 
-	
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 
@@ -180,7 +180,7 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 		return httpResponse;
 	}
 
-	
+
 	/**
 	 * Parses a successful CIBA request acknowledgement from the specified
 	 * JSON object.
@@ -195,26 +195,26 @@ public class CIBARequestAcknowledgement extends CIBAResponse implements SuccessR
 		throws ParseException {
 
 		AuthRequestID authRequestID = AuthRequestID.parse(JSONObjectUtils.getNonBlankString(jsonObject, "auth_req_id"));
-		
+
 		int expiresIn = JSONObjectUtils.getInt(jsonObject, "expires_in");
-		
+
 		if (expiresIn < 1) {
 			throw new ParseException("The expires_in parameter must be a positive integer");
 		}
-		
+
 		Integer minWaitInterval = null;
 		if (jsonObject.get("interval") != null) {
 			minWaitInterval = JSONObjectUtils.getInt(jsonObject, "interval");
 		}
-		
+
 		if (minWaitInterval != null && minWaitInterval < 1) {
 			throw new ParseException("The interval parameter must be a positive integer");
 		}
-		
+
 		return new CIBARequestAcknowledgement(authRequestID, expiresIn, minWaitInterval);
 	}
-	
-	
+
+
 	/**
 	 * Parses a successful CIBA request acknowledgement from the specified
 	 * HTTP response.

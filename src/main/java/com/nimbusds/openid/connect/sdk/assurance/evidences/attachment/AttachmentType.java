@@ -32,26 +32,26 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  * </ul>
  */
 public enum AttachmentType {
-	
-	
+
+
 	/**
 	 * Embedded attachment.
 	 */
 	EMBEDDED,
-	
-	
+
+
 	/**
 	 * External attachment.
 	 */
 	EXTERNAL;
-	
-	
+
+
 	@Override
 	public String toString() {
 		return name().toLowerCase();
 	}
-	
-	
+
+
 	/**
 	 * Parses an attachment type from the specified string.
 	 *
@@ -63,11 +63,11 @@ public enum AttachmentType {
 	 */
 	public static AttachmentType parse(final String s)
 		throws ParseException {
-		
+
 		if (StringUtils.isBlank(s)) {
 			throw new ParseException("Null or blank attachment type");
 		}
-		
+
 		if (EMBEDDED.name().equalsIgnoreCase(s)) {
 			return EMBEDDED;
 		} else if (EXTERNAL.name().equalsIgnoreCase(s)) {

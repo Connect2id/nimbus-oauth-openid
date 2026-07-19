@@ -68,8 +68,8 @@ public class UserInfoRequest extends ProtectedResourceRequest {
 	 * The HTTP method.
 	 */
 	private final HTTPRequest.Method httpMethod;
-	
-	
+
+
 	/**
 	 * Creates a new UserInfo HTTP GET request.
 	 *
@@ -80,69 +80,69 @@ public class UserInfoRequest extends ProtectedResourceRequest {
 	 *                    {@code null}.
 	 */
 	public UserInfoRequest(final URI endpoint, final AccessToken accessToken) {
-	
+
 		this(endpoint, HTTPRequest.Method.GET, accessToken);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new UserInfo request.
 	 *
 	 * @param endpoint    The URI of the UserInfo endpoint. May be
 	 *                    {@code null} if the {@link #toHTTPRequest} method
 	 *                    is not going to be used.
-	 * @param httpMethod  The HTTP method. Must be HTTP GET or POST and not 
+	 * @param httpMethod  The HTTP method. Must be HTTP GET or POST and not
 	 *                    {@code null}.
 	 * @param accessToken An access token for the request. Must not be
 	 *                    {@code null}.
 	 */
 	public UserInfoRequest(final URI endpoint, final HTTPRequest.Method httpMethod, final AccessToken accessToken) {
-	
+
 		super(endpoint, Objects.requireNonNull(accessToken));
 		this.httpMethod = Objects.requireNonNull(httpMethod);
 	}
-	
-	
+
+
 	/**
 	 * Gets the HTTP method for this UserInfo request.
 	 *
 	 * @return The HTTP method.
 	 */
 	public HTTPRequest.Method getMethod() {
-	
+
 		return httpMethod;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
 
 		HTTPRequest httpRequest = new HTTPRequest(httpMethod, getEndpointURI());
-		
+
 		switch (httpMethod) {
-		
+
 			case GET:
 				httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
 				break;
-				
+
 			case POST:
 				httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 				Map<String, List<String>> params = new HashMap<>();
 				params.put("access_token", Collections.singletonList(getAccessToken().getValue()));
 				httpRequest.setBody(URLUtils.serializeParameters(params));
 				break;
-			
+
 			default:
 				throw new SerializeException("Unexpected HTTP method: " + httpMethod);
 		}
-		
+
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses the specified HTTP request for a UserInfo request.
 	 *
@@ -150,12 +150,12 @@ public class UserInfoRequest extends ProtectedResourceRequest {
 	 *
 	 * @return The UserInfo request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a 
+	 * @throws ParseException If the HTTP request couldn't be parsed to a
 	 *                        UserInfo request.
 	 */
 	public static UserInfoRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		return new UserInfoRequest(
 			httpRequest.getURI(),
 			httpRequest.getMethod(),

@@ -24,9 +24,9 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.IDDocumentType;
 
 
 public class IDDocumentDescriptionTypeTest extends TestCase  {
-	
+
 	public void testValue() {
-		
+
 		String value = "spacedoc";
 		assertEquals(value, new IDDocumentType(value).getValue());
 		assertTrue(new IDDocumentType(value).equals(new IDDocumentType(value)));

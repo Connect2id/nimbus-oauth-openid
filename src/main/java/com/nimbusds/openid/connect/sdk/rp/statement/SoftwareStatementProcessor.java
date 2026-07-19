@@ -62,14 +62,14 @@ import java.util.Set;
  */
 @ThreadSafe
 public class SoftwareStatementProcessor <C extends SecurityContext> {
-	
-	
+
+
 	private final boolean required;
-	
-	
+
+
 	private final DefaultJWTProcessor<C> processor;
-	
-	
+
+
 	/**
 	 * Creates a new software statement processor.
 	 *
@@ -90,11 +90,11 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 					  final boolean required,
 					  final Set<JWSAlgorithm> jwsAlgs,
 					  final JWKSet jwkSet) {
-		
+
 		this(issuer, required, jwsAlgs, new ImmutableJWKSet<C>(jwkSet));
 	}
-	
-	
+
+
 	/**
 	 * Creates a new software statement processor.
 	 *
@@ -131,7 +131,7 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 					  final int connectTimeoutMs,
 					  final int readTimeoutMs,
 					  final int sizeLimitBytes) {
-		
+
 		this(issuer, required, jwsAlgs,
 			new RemoteJWKSet<C>(
 				jwkSetURL,
@@ -140,8 +140,8 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 					readTimeoutMs,
 					sizeLimitBytes)));
 	}
-	
-	
+
+
 	/**
 	 * Creates a new software statement processor.
 	 *
@@ -162,11 +162,11 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 					  final boolean required,
 					  final Set<JWSAlgorithm> jwsAlgs,
 					  final JWKSource<C> jwkSource) {
-		
+
 		this(issuer, required, jwsAlgs, jwkSource, Collections.<String>emptySet());
 	}
-	
-	
+
+
 	/**
 	 * Creates a new software statement processor.
 	 *
@@ -199,7 +199,7 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 					  final Set<JWSAlgorithm> jwsAlgs,
 					  final JWKSource<C> jwkSource,
 					  final Set<String> additionalRequiredClaims) {
-		
+
 		this(issuer, required, jwsAlgs, null, jwkSource, additionalRequiredClaims);
 	}
 
@@ -261,8 +261,8 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 				.build(),
 			allRequiredClaims));
 	}
-	
-	
+
+
 	/**
 	 * Processes an optional software statement in the specified client
 	 * metadata.
@@ -281,11 +281,11 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 	 */
 	public OIDCClientMetadata process(final OIDCClientMetadata clientMetadata)
 		throws InvalidSoftwareStatementException, JOSEException {
-		
+
 		return process(clientMetadata, null);
 	}
-	
-	
+
+
 	/**
 	 * Processes an optional software statement in the specified client
 	 * metadata.
@@ -307,18 +307,18 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 	 */
 	public OIDCClientMetadata process(final OIDCClientMetadata clientMetadata, C context)
 		throws InvalidSoftwareStatementException, JOSEException {
-		
+
 		SignedJWT softwareStatement = clientMetadata.getSoftwareStatement();
-		
+
 		if (softwareStatement == null) {
-			
+
 			if (required) {
 				throw new InvalidSoftwareStatementException("Missing required software statement");
 			}
-			
+
 			return clientMetadata;
 		}
-		
+
 		JWTClaimsSet statementClaims;
 		try {
 			statementClaims = processor.process(softwareStatement, context);
@@ -327,15 +327,15 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 		} catch (RemoteKeySourceException e) {
 			throw new InvalidSoftwareStatementException("Software statement JWT validation failed: " + e.getMessage(), e);
 		}
-		
+
 		JSONObject mergedMetadataJSONObject = new JSONObject();
 		mergedMetadataJSONObject.putAll(clientMetadata.toJSONObject());
 		mergedMetadataJSONObject.remove("software_statement");
-		
+
 		JSONObject statementJSONObject = JSONObjectUtils.toJSONObject(statementClaims);
 		statementJSONObject.remove("iss");
 		mergedMetadataJSONObject.putAll(statementJSONObject);
-		
+
 		try {
 			return OIDCClientMetadata.parse(mergedMetadataJSONObject);
 		} catch (ParseException e) {

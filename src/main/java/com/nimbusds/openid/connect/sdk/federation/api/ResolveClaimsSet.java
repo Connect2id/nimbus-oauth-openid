@@ -43,19 +43,19 @@ import java.util.*;
  * </ul>
  */
 public class ResolveClaimsSet extends CommonFederationClaimsSet {
-	
-	
+
+
 	/**
 	 * The trust chain claim name.
 	 */
 	public static final String TRUST_CHAIN_CLAIM_NAME = "trust_chain";
-	
-	
+
+
 	/**
 	 * The names of the standard top-level claims.
 	 */
 	private static final Set<String> STD_CLAIM_NAMES;
-	
+
 	static {
 		Set<String> claimNames = new HashSet<>();
 		claimNames.add(ISS_CLAIM_NAME);
@@ -67,19 +67,19 @@ public class ResolveClaimsSet extends CommonFederationClaimsSet {
 		claimNames.add(TRUST_CHAIN_CLAIM_NAME);
 		STD_CLAIM_NAMES = Collections.unmodifiableSet(claimNames);
 	}
-	
-	
+
+
 	/**
 	 * Gets the names of the standard top-level claims.
 	 *
 	 * @return The names of the standard top-level claims (read-only set).
 	 */
 	public static Set<String> getStandardClaimNames() {
-		
+
 		return STD_CLAIM_NAMES;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new resolve response claims set with the minimum required
 	 * claims.
@@ -95,11 +95,11 @@ public class ResolveClaimsSet extends CommonFederationClaimsSet {
 				final Date iat,
 				final Date exp,
 				final JSONObject metadata) {
-		
+
 		this(new EntityID(iss.getValue()), new EntityID(sub.getValue()), iat, exp, metadata);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new resolve response claims set with the minimum required
 	 * claims.
@@ -115,27 +115,27 @@ public class ResolveClaimsSet extends CommonFederationClaimsSet {
 				final Date iat,
 				final Date exp,
 				final JSONObject metadata) {
-		
+
 		setClaim(ISS_CLAIM_NAME, iss.getValue());
 		setClaim(SUB_CLAIM_NAME, sub.getValue());
-		
+
 		if (iat == null) {
 			throw new IllegalArgumentException("The iat (issued-at) claim must not be null");
 		}
 		setDateClaim(IAT_CLAIM_NAME, iat);
-		
+
 		if (exp == null) {
 			throw new IllegalArgumentException("The exp (expiration) claim must not be null");
 		}
 		setDateClaim(EXP_CLAIM_NAME, exp);
-		
+
 		if (metadata == null || metadata.isEmpty()) {
 			throw new IllegalArgumentException("The metadata claim must not be null");
 		}
 		setClaim(METADATA_CLAIM_NAME, metadata);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new resolve response claims set from the specified JWT
 	 * claims set.
@@ -147,13 +147,13 @@ public class ResolveClaimsSet extends CommonFederationClaimsSet {
 	 */
 	public ResolveClaimsSet(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
-		
+
 		super(JSONObjectUtils.toJSONObject(jwtClaimsSet));
-		
+
 		validateRequiredClaimsPresence();
 	}
-	
-	
+
+
 	/**
 	 * Validates this claims set for having all minimum required claims for
 	 * a resolve response.
@@ -163,15 +163,15 @@ public class ResolveClaimsSet extends CommonFederationClaimsSet {
 	 */
 	public void validateRequiredClaimsPresence()
 		throws ParseException {
-		
+
 		super.validateRequiredClaimsPresence();
-		
+
 		if (MapUtils.isEmpty(getJSONObjectClaim(METADATA_CLAIM_NAME))) {
 			throw new ParseException("Missing metadata claim");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the trust chain. Corresponds to the {@code trust_chain} claim.
 	 *
@@ -179,28 +179,28 @@ public class ResolveClaimsSet extends CommonFederationClaimsSet {
 	 *         failed.
 	 */
 	public TrustChain getTrustChain() {
-		
+
 		List<String> chainJWTs = getStringListClaim(TRUST_CHAIN_CLAIM_NAME);
-		
+
 		if (CollectionUtils.isEmpty(chainJWTs)) {
 			return null;
 		}
-		
+
 		try {
 			return TrustChain.parseSerialized(chainJWTs);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets the trust chain. Corresponds to the {@code trust_chain} claim.
 	 *
 	 * @param trustChain The trust chain, {@code null} if not specified.
 	 */
 	public void setTrustChain(final TrustChain trustChain) {
-		
+
 		if (trustChain != null) {
 			setClaim(TRUST_CHAIN_CLAIM_NAME, trustChain.toSerializedJWTs());
 		} else {

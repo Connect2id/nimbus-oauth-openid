@@ -65,14 +65,14 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 @Deprecated
 @Immutable
 public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
-	
-	
+
+
 	/**
 	 * The verification element for the requested verified claims.
 	 */
 	private final JSONObject verificationJSONObject;
-	
-	
+
+
 	/**
 	 * Creates a new empty OpenID Connect verified claims set request.
 	 */
@@ -80,8 +80,8 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 		super();
 		verificationJSONObject = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect verified claims set request.
 	 *
@@ -95,8 +95,8 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 		super(entries);
 		this.verificationJSONObject = verificationJSONObject;
 	}
-	
-	
+
+
 	/**
 	 * Gets the {@code verification} element.
 	 *
@@ -106,8 +106,8 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	public JSONObject getVerificationJSONObject() {
 		return verificationJSONObject;
 	}
-	
-	
+
+
 	/**
 	 * Sets the {@code verification} element.
 	 *
@@ -119,36 +119,36 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	public VerifiedClaimsSetRequest withVerificationJSONObject(final JSONObject jsonObject) {
 		return new VerifiedClaimsSetRequest(getEntries(), jsonObject);
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest add(final String claimName) {
 		ClaimsSetRequest csr = add(new ClaimsSetRequest.Entry(claimName));
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerificationJSONObject());
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest add(final ClaimsSetRequest.Entry entry) {
 		ClaimsSetRequest csr = super.add(entry);
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerificationJSONObject());
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest delete(final String claimName, final LangTag langTag) {
 		ClaimsSetRequest csr = super.delete(claimName, langTag);
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerificationJSONObject());
 	}
-	
-	
+
+
 	@Override
 	public VerifiedClaimsSetRequest delete(final String claimName) {
 		ClaimsSetRequest csr = super.delete(claimName);
 		return new VerifiedClaimsSetRequest(csr.getEntries(), getVerificationJSONObject());
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON object representation of this verified claims set
 	 * request.
@@ -172,23 +172,23 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	 */
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		if (verificationJSONObject != null && ! verificationJSONObject.isEmpty()) {
 			o.put(VerifiedClaimsSet.VERIFICATION_ELEMENT, verificationJSONObject);
 		}
-		
+
 		JSONObject claims = super.toJSONObject();
-		
+
 		if (claims != null && ! claims.isEmpty()) {
 			o.put(VerifiedClaimsSet.CLAIMS_ELEMENT, claims);
 		}
-		
+
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect verified claims set request from the
 	 * specified JSON object representation.
@@ -217,21 +217,21 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	 */
 	public static VerifiedClaimsSetRequest parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		JSONObject verificationJSONObject = JSONObjectUtils.getJSONObject(jsonObject, VerifiedClaimsSet.VERIFICATION_ELEMENT, null);
-		
+
 		JSONObject claimsJSONObject = JSONObjectUtils.getJSONObject(jsonObject, VerifiedClaimsSet.CLAIMS_ELEMENT, new JSONObject());
-		
+
 		if (claimsJSONObject.isEmpty()) {
 			throw new ParseException("Empty verified claims object");
 		}
-		
+
 		return new VerifiedClaimsSetRequest(
 			ClaimsSetRequest.parse(claimsJSONObject).getEntries(),
 			verificationJSONObject);
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect verified claims set request from the
 	 * specified JSON object string representation.
@@ -260,7 +260,7 @@ public class VerifiedClaimsSetRequest extends ClaimsSetRequest {
 	 */
 	public static VerifiedClaimsSetRequest parse(final String json)
 		throws ParseException {
-		
+
 		return parse(JSONObjectUtils.parse(json));
 	}
 }

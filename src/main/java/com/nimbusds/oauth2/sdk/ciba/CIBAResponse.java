@@ -34,7 +34,7 @@ import net.minidev.json.JSONObject;
  */
 public abstract class CIBAResponse implements Response {
 
-	
+
 	/**
 	 * Casts this response to a successful CIBA request acknowledgement.
 	 *
@@ -44,7 +44,7 @@ public abstract class CIBAResponse implements Response {
 
 		return (CIBARequestAcknowledgement) this;
 	}
-	
+
 
 	/**
 	 * Casts this response to a CIBA error response.
@@ -55,7 +55,7 @@ public abstract class CIBAResponse implements Response {
 
 		return (CIBAErrorResponse) this;
 	}
-	
+
 
 	/**
 	 * Parses a CIBA response from the specified JSON object.
@@ -69,7 +69,7 @@ public abstract class CIBAResponse implements Response {
 	 */
 	public static CIBAResponse parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		if (jsonObject.containsKey("auth_req_id")) {
 			return CIBARequestAcknowledgement.parse(jsonObject);
 		} else {
@@ -77,7 +77,7 @@ public abstract class CIBAResponse implements Response {
 		}
 	}
 
-	
+
 	/**
 	 * Parses a CIBA response from the specified HTTP response.
 	 *

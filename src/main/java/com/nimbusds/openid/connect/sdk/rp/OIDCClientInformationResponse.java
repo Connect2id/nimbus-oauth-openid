@@ -68,8 +68,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class OIDCClientInformationResponse extends ClientInformationResponse {
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect client information response.
 	 *
@@ -83,8 +83,8 @@ public class OIDCClientInformationResponse extends ClientInformationResponse {
 
 		super(clientInfo, forNewClient);
 	}
-	
-	
+
+
 	/**
 	 * Gets the OpenID Connect client information.
 	 *
@@ -94,10 +94,10 @@ public class OIDCClientInformationResponse extends ClientInformationResponse {
 
 		return (OIDCClientInformation)getClientInformation();
 	}
-	
-	
+
+
 	/**
-	 * Parses an OpenID Connect client information response from the 
+	 * Parses an OpenID Connect client information response from the
 	 * specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.

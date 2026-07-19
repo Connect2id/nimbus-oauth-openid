@@ -47,11 +47,11 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyOperatio
  * </ul>
  */
 public class DefaultPolicyOperationFactory implements PolicyOperationFactory {
-	
-	
+
+
 	@Override
 	public PolicyOperation createForName(final OperationName name) {
-		
+
 		if (SubsetOfOperation.NAME.equals(name)) {
 			return new SubsetOfOperation();
 		} else if (OneOfOperation.NAME.equals(name)) {

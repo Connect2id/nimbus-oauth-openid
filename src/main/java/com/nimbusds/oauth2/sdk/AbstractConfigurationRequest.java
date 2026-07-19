@@ -29,8 +29,8 @@ import com.nimbusds.oauth2.sdk.util.URIUtils;
  * requests.
  */
 public abstract class AbstractConfigurationRequest extends AbstractRequest {
-	
-	
+
+
 	/**
 	 * Creates a new base abstract request.
 	 *
@@ -42,16 +42,16 @@ public abstract class AbstractConfigurationRequest extends AbstractRequest {
 	 *                      not be {@code null}.
 	 */
 	protected AbstractConfigurationRequest(final URI baseURI, final String wellKnownPath, final WellKnownPathComposeStrategy strategy) {
-		
+
 		super(WellKnownPathComposeStrategy.POSTFIX.equals(strategy) ?
 			URI.create(URIUtils.removeTrailingSlash(baseURI) + wellKnownPath) :
 			URIUtils.prependPath(baseURI, wellKnownPath));
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		return new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
 	}
 }

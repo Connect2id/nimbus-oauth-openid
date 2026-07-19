@@ -30,51 +30,51 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
  * Abstract JSON Web Token (JWT) validator for ID tokens and logout tokens.
  */
 public abstract class AbstractJWTValidator implements ClockSkewAware {
-	
-	
+
+
 	/**
 	 * The default maximum acceptable clock skew for verifying token
 	 * timestamps, in seconds.
 	 */
 	public static final int DEFAULT_MAX_CLOCK_SKEW = 60;
-	
-	
+
+
 	/**
 	 * The expected JWT "typ" (type) header, {@code null} if none.
 	 */
 	private final JOSEObjectType jwtType;
-	
-	
+
+
 	/**
 	 * The expected token issuer.
 	 */
 	private final Issuer expectedIssuer;
-	
-	
+
+
 	/**
 	 * The requesting client.
 	 */
 	private final ClientID clientID;
-	
-	
+
+
 	/**
 	 * The JWS key selector.
 	 */
 	private final JWSKeySelector jwsKeySelector;
-	
-	
+
+
 	/**
 	 * The JWE key selector.
 	 */
 	private final JWEKeySelector jweKeySelector;
-	
-	
+
+
 	/**
 	 * The maximum acceptable clock skew, in seconds.
 	 */
 	private int maxClockSkew = DEFAULT_MAX_CLOCK_SKEW;
-	
-	
+
+
 	/**
 	 * Creates a new abstract JWT validator.
 	 *
@@ -93,11 +93,11 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 				    final ClientID clientID,
 				    final JWSKeySelector jwsKeySelector,
 				    final JWEKeySelector jweKeySelector) {
-		
+
 		this(null, expectedIssuer, clientID, jwsKeySelector, jweKeySelector);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new abstract JWT validator.
 	 *
@@ -118,25 +118,25 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 				    final ClientID clientID,
 				    final JWSKeySelector jwsKeySelector,
 				    final JWEKeySelector jweKeySelector) {
-		
+
 		this.jwtType = jwtType;
-		
+
 		if (expectedIssuer == null) {
 			throw new IllegalArgumentException("The expected token issuer must not be null");
 		}
 		this.expectedIssuer = expectedIssuer;
-		
+
 		if (clientID == null) {
 			throw new IllegalArgumentException("The client ID must not be null");
 		}
 		this.clientID = clientID;
-		
+
 		// Optional
 		this.jwsKeySelector = jwsKeySelector;
 		this.jweKeySelector = jweKeySelector;
 	}
-	
-	
+
+
 	/**
 	 * Returns the expected JWT "typ" (type) header.
 	 *
@@ -145,8 +145,8 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 	public JOSEObjectType getExpectedJWTType() {
 		return jwtType;
 	}
-	
-	
+
+
 	/**
 	 * Returns the expected token issuer.
 	 *
@@ -155,8 +155,8 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 	public Issuer getExpectedIssuer() {
 		return expectedIssuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the client ID (the expected JWT audience).
 	 *
@@ -165,8 +165,8 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 	public ClientID getClientID() {
 		return clientID;
 	}
-	
-	
+
+
 	/**
 	 * Returns the configured JWS key selector for signed token
 	 * verification.
@@ -176,8 +176,8 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 	public JWSKeySelector getJWSKeySelector() {
 		return jwsKeySelector;
 	}
-	
-	
+
+
 	/**
 	 * Returns the configured JWE key selector for encrypted token
 	 * decryption.
@@ -187,8 +187,8 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 	public JWEKeySelector getJWEKeySelector() {
 		return jweKeySelector;
 	}
-	
-	
+
+
 	/**
 	 * Gets the maximum acceptable clock skew for verifying the token
 	 * timestamps.
@@ -200,8 +200,8 @@ public abstract class AbstractJWTValidator implements ClockSkewAware {
 	public int getMaxClockSkew() {
 		return maxClockSkew;
 	}
-	
-	
+
+
 	/**
 	 * Sets the maximum acceptable clock skew for verifying the token
 	 * timestamps.

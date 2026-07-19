@@ -34,7 +34,7 @@ public class AccessTokenTest {
 
         @Test
         public void testEquality() {
-		
+
 		AccessToken t1 = new TypelessAccessToken("abc");
 		AccessToken t2 = new BearerAccessToken("abc");
 
@@ -51,7 +51,7 @@ public class AccessTokenTest {
 
         @Test
         public void testInequality_caseSensitive() {
-		
+
 		AccessToken t1 = new TypelessAccessToken("abc");
 		AccessToken t2 = new BearerAccessToken("ABC");
 

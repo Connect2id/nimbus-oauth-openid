@@ -33,8 +33,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class EntityListingResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to an entity listing success response.
 	 *
@@ -43,8 +43,8 @@ public abstract class EntityListingResponse implements Response {
 	public EntityListingSuccessResponse toSuccessResponse() {
 		return (EntityListingSuccessResponse)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to an entity listing error response.
 	 *
@@ -53,8 +53,8 @@ public abstract class EntityListingResponse implements Response {
 	public EntityListingErrorResponse toErrorResponse() {
 		return (EntityListingErrorResponse)this;
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity listing response from the specified HTTP response.
 	 *

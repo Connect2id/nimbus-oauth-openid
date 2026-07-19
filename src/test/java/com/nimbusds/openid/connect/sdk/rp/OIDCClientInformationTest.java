@@ -120,7 +120,7 @@ public class OIDCClientInformationTest extends TestCase {
 		metadata.setName("Example app");
 
 		OIDCClientInformation info = new OIDCClientInformation(clientID, metadata);
-		
+
 		assertEquals(clientID, info.getID());
 		assertNull(info.getIDIssueDate());
 		assertEquals(metadata, info.getMetadata());
@@ -128,11 +128,11 @@ public class OIDCClientInformationTest extends TestCase {
 		assertNull(info.getSecret());
 		assertNull(info.getRegistrationURI());
 		assertNull(info.getRegistrationAccessToken());
-		
+
 		String json = info.toJSONObject().toJSONString();
-		
+
 		info = OIDCClientInformation.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals(clientID, info.getID());
 		assertNull(info.getIDIssueDate());
 		assertEquals("Example app", info.getMetadata().getName());

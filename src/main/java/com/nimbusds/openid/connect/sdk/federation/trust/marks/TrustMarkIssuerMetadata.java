@@ -37,14 +37,14 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  */
 @Deprecated
 public class TrustMarkIssuerMetadata {
-	
-	
+
+
 	/**
 	 * The federation status endpoint.
 	 */
 	private final URI federationStatusEndpoint;
-	
-	
+
+
 	/**
 	 * Creates a new trust mark issuer metadata.
 	 *
@@ -54,8 +54,8 @@ public class TrustMarkIssuerMetadata {
 	public TrustMarkIssuerMetadata(final URI federationStatusEndpoint) {
 		this.federationStatusEndpoint = federationStatusEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the federation status endpoint URI. Corresponds to the
 	 * {@code federation_status_endpoint} metadata field.
@@ -66,8 +66,8 @@ public class TrustMarkIssuerMetadata {
 	public URI getFederationStatusEndpointURI() {
 		return federationStatusEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this trust mark issuer
 	 * metadata.
@@ -83,15 +83,15 @@ public class TrustMarkIssuerMetadata {
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		if (getFederationStatusEndpointURI() != null) {
 			o.put("federation_status_endpoint", getFederationStatusEndpointURI().toString());
 		}
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark issuer metadata from the specified JSON object.
 	 *
@@ -111,13 +111,13 @@ public class TrustMarkIssuerMetadata {
 	 */
 	public static TrustMarkIssuerMetadata parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		return new TrustMarkIssuerMetadata(
 			JSONObjectUtils.getURI(jsonObject, "federation_status_endpoint", null)
 		);
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark issuer metadata from the specified JSON object
 	 * string.
@@ -138,7 +138,7 @@ public class TrustMarkIssuerMetadata {
 	 */
 	public static TrustMarkIssuerMetadata parse(final String json)
 		throws ParseException {
-		
+
 		return parse(JSONObjectUtils.parse(json));
 	}
 }

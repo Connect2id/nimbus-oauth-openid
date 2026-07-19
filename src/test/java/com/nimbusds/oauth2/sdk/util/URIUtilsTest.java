@@ -61,154 +61,154 @@ public class URIUtilsTest extends TestCase {
 
 		assertEquals("http://client.example.com:8080/endpoints/openid/connect/cb", baseURI.toString());
 	}
-	
-	
+
+
 	public void testRemoveTrailingSlash() {
-		
+
 		URI uri = URI.create("https://example.com/");
-		
+
 		assertEquals("https://example.com", URIUtils.removeTrailingSlash(uri).toString());
 	}
-	
-	
+
+
 	public void testRemoveTrailingSlash_notFound() {
-		
+
 		URI uri = URI.create("https://example.com");
-		
+
 		assertEquals("https://example.com", URIUtils.removeTrailingSlash(uri).toString());
 	}
-	
-	
+
+
 	public void testStripQueryString() {
-		
+
 		// Null safe
 		assertNull(URIUtils.stripQueryString(null));
-		
+
 		URI out = URIUtils.stripQueryString(URI.create("https://client.example.com:8080/endpoints/openid/connect/cb?param1=one&param2=two#fragment"));
 		assertEquals("https://client.example.com:8080/endpoints/openid/connect/cb#fragment", out.toString());
-		
+
 		out = URIUtils.stripQueryString(URI.create("https://c2id.com:8080/login?param1=one&param2=two"));
 		assertEquals("https://c2id.com:8080/login", out.toString());
 	}
-	
-	
+
+
 	public void testPrependSlashIfMissing() {
-		
+
 		assertNull(URIUtils.prependLeadingSlashIfMissing(null));
-		
+
 		assertEquals("/", URIUtils.prependLeadingSlashIfMissing(""));
 		assertEquals("/ ", URIUtils.prependLeadingSlashIfMissing(" "));
 		assertEquals("/  ", URIUtils.prependLeadingSlashIfMissing("  "));
-		
+
 		assertEquals("/abc", URIUtils.prependLeadingSlashIfMissing("abc"));
 		assertEquals("/abc/def", URIUtils.prependLeadingSlashIfMissing("abc/def"));
-		
+
 		assertEquals("/abc", URIUtils.prependLeadingSlashIfMissing("/abc"));
 		assertEquals("/abc/def", URIUtils.prependLeadingSlashIfMissing("/abc/def"));
 	}
-	
-	
+
+
 	public void testStringLeadingSlashIfPresent() {
-		
+
 		assertNull(URIUtils.stripLeadingSlashIfPresent(null));
-		
+
 		assertEquals("", URIUtils.stripLeadingSlashIfPresent(""));
 		assertEquals(" ", URIUtils.stripLeadingSlashIfPresent(" "));
 		assertEquals("  ", URIUtils.stripLeadingSlashIfPresent("  "));
-		
+
 		assertEquals("", URIUtils.stripLeadingSlashIfPresent("/"));
 		assertEquals(" ", URIUtils.stripLeadingSlashIfPresent("/ "));
 		assertEquals("  ", URIUtils.stripLeadingSlashIfPresent("/  "));
-		
+
 		assertEquals("abc", URIUtils.stripLeadingSlashIfPresent("/abc"));
 		assertEquals("abc/def", URIUtils.stripLeadingSlashIfPresent("/abc/def"));
-		
+
 		assertEquals("abc", URIUtils.stripLeadingSlashIfPresent("//abc"));
 		assertEquals("abc/def", URIUtils.stripLeadingSlashIfPresent("//abc/def"));
-		
+
 		assertEquals("abc", URIUtils.stripLeadingSlashIfPresent("///abc"));
 		assertEquals("abc/def", URIUtils.stripLeadingSlashIfPresent("///abc/def"));
-		
+
 		assertEquals("abc", URIUtils.stripLeadingSlashIfPresent("abc"));
 		assertEquals("abc/def", URIUtils.stripLeadingSlashIfPresent("abc/def"));
 	}
-	
-	
+
+
 	public void testJoinPathComponents() {
-		
+
 		assertNull(URIUtils.joinPathComponents(null, null));
-		
+
 		assertEquals("/", URIUtils.joinPathComponents("/", "/"));
 		assertEquals("/", URIUtils.joinPathComponents("/", null));
 		assertEquals("/", URIUtils.joinPathComponents(null, "/"));
-		
+
 		assertEquals("/abc", URIUtils.joinPathComponents("/abc", ""));
 		assertEquals("abc", URIUtils.joinPathComponents("abc", ""));
-		
+
 		assertEquals("def/", URIUtils.joinPathComponents("", "def/"));
 		assertEquals("def", URIUtils.joinPathComponents("", "def"));
-		
+
 		assertEquals("/abc/def", URIUtils.joinPathComponents("/abc", "/def"));
 		assertEquals("abc/def", URIUtils.joinPathComponents("abc", "/def"));
 		assertEquals("/abc/def", URIUtils.joinPathComponents("/abc", "def"));
 		assertEquals("abc/def", URIUtils.joinPathComponents("abc", "def"));
-		
+
 		assertEquals("/abc/def/ghi", URIUtils.joinPathComponents("/abc", "/def/ghi"));
 		assertEquals("abc/def/ghi", URIUtils.joinPathComponents("abc", "/def/ghi"));
 		assertEquals("/abc/def/ghi", URIUtils.joinPathComponents("/abc", "def/ghi"));
 		assertEquals("abc/def/ghi", URIUtils.joinPathComponents("abc", "def/ghi"));
 	}
-	
-	
+
+
 	public void testPrependPath() {
-	
+
 		assertNull(URIUtils.prependPath(null, "/"));
 		assertNull(URIUtils.prependPath(null, null));
-		
+
 		URI uri = URI.create("https://c2id.com/abc/def");
-		
+
 		assertEquals(uri, URIUtils.prependPath(uri, null));
-		
+
 		assertEquals(uri, URIUtils.prependPath(uri, ""));
 		assertEquals(uri, URIUtils.prependPath(uri, " "));
 		assertEquals(uri, URIUtils.prependPath(uri, "  "));
 		assertEquals(uri, URIUtils.prependPath(uri, "   "));
-		
+
 		assertEquals(uri, URIUtils.prependPath(uri, "/"));
-		
+
 		assertEquals(
 			URI.create("https://c2id.com/abc/def"),
 			URIUtils.prependPath(uri, "/")
 		);
-		
+
 		assertEquals(
 			URI.create("https://c2id.com/xyz/abc/def"),
 			URIUtils.prependPath(uri, "/xyz/")
 		);
-		
+
 		assertEquals(
 			URI.create("https://c2id.com/xyz/abc/def"),
 			URIUtils.prependPath(uri, "/xyz")
 		);
-		
+
 		assertEquals(
 			URI.create("https://c2id.com/xyz/abc/def"),
 			URIUtils.prependPath(uri, "xyz")
 		);
-		
+
 		assertEquals(
 			URI.create("https://c2id.com/.well-known/oauth-authorization-server/abc/def"),
 			URIUtils.prependPath(uri, "/.well-known/oauth-authorization-server")
 		);
-		
+
 		assertEquals(
 			URI.create("https://c2id.com/.well-known/oauth-authorization-server/abc/def"),
 			URIUtils.prependPath(uri, ".well-known/oauth-authorization-server")
 		);
-		
+
 		// special cases
-		
-		
+
+
 		assertEquals(
 			URI.create("https://c2id.com/.well-known/oauth-authorization-server"),
 			URIUtils.prependPath(URI.create("https://c2id.com"),
@@ -220,30 +220,30 @@ public class URIUtilsTest extends TestCase {
 				"/.well-known/oauth-authorization-server")
 		);
 	}
-	
-	
+
+
 	public void testEnsureSchemeIsHTTPS() {
-	
+
 		URIUtils.ensureSchemeIsHTTPS(null);
 		URIUtils.ensureSchemeIsHTTPS(URI.create("https://example.com"));
 		URIUtils.ensureSchemeIsHTTPS(URI.create("HTTPS://example.com"));
-		
+
 		String exceptionMessage = "The URI scheme must be https";
-		
+
 		try {
 			URIUtils.ensureSchemeIsHTTPS(URI.create("/about/profile"));
 			fail("Absolute URI");
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		try {
 			URIUtils.ensureSchemeIsHTTPS(URI.create("http://about/profile"));
 			fail("Scheme is http");
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		try {
 			URIUtils.ensureSchemeIsHTTPS(URI.create("ftp://about/profile"));
 			fail("Scheme is ftp");
@@ -251,25 +251,25 @@ public class URIUtilsTest extends TestCase {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testEnsureSchemeIsHTTPSorHTTP() {
-	
+
 		URIUtils.ensureSchemeIsHTTPSorHTTP(null);
 		URIUtils.ensureSchemeIsHTTPSorHTTP(URI.create("https://example.com"));
 		URIUtils.ensureSchemeIsHTTPSorHTTP(URI.create("http://example.com"));
 		URIUtils.ensureSchemeIsHTTPSorHTTP(URI.create("HTTPS://example.com"));
 		URIUtils.ensureSchemeIsHTTPSorHTTP(URI.create("HTTP://example.com"));
-		
+
 		String exceptionMessage = "The URI scheme must be https or http";
-		
+
 		try {
 			URIUtils.ensureSchemeIsHTTPSorHTTP(URI.create("/about/profile"));
 			fail("Absolute URI");
 		} catch (IllegalArgumentException e) {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
-		
+
 		try {
 			URIUtils.ensureSchemeIsHTTPSorHTTP(URI.create("ftp://about/profile"));
 			fail("Scheme is ftp");
@@ -277,18 +277,18 @@ public class URIUtilsTest extends TestCase {
 			assertEquals(exceptionMessage, e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testEnsureSchemeIsNotProhibited() {
-		
+
 		URIUtils.ensureSchemeIsNotProhibited(null, null);
 		URIUtils.ensureSchemeIsNotProhibited(null, new HashSet<String>());
 		URIUtils.ensureSchemeIsNotProhibited(URI.create("/about/profile"), null);
 		URIUtils.ensureSchemeIsNotProhibited(URI.create("/about/profile"), new HashSet<String>());
-		
+
 		URIUtils.ensureSchemeIsNotProhibited(URI.create("https://example.com/about/profile"), Collections.singleton("data"));
 		URIUtils.ensureSchemeIsNotProhibited(URI.create("https://example.com/about/profile"), new HashSet<>(Arrays.asList("data", "javascript")));
-		
+
 		try {
 			URIUtils.ensureSchemeIsNotProhibited(URI.create("data://example.com/about/profile"), new HashSet<>(Arrays.asList("data", "javascript")));
 			fail();
@@ -315,18 +315,18 @@ public class URIUtilsTest extends TestCase {
 			assertEquals("The query parameter state is prohibited", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testToStringList() {
-		
+
 		assertNull(URIUtils.toStringList(null));
 		assertNull(URIUtils.toStringList(null, true));
 		assertNull(URIUtils.toStringList(null, false));
-		
+
 		assertTrue(URIUtils.toStringList(Collections.<URI>emptyList()).isEmpty());
 		assertTrue(URIUtils.toStringList(Collections.<URI>emptyList(), true).isEmpty());
 		assertTrue(URIUtils.toStringList(Collections.<URI>emptyList(), false).isEmpty());
-		
+
 		assertEquals(
 			Arrays.asList("https://one.example.com", "https://two.example.com"),
 			URIUtils.toStringList(
@@ -347,14 +347,14 @@ public class URIUtilsTest extends TestCase {
 				false
 			)
 		);
-		
+
 		assertEquals(
 			Collections.singletonList("https://one.example.com"),
 			URIUtils.toStringList(
 				Arrays.asList(URI.create("https://one.example.com"), null)
 			)
 		);
-		
+
 		assertEquals(
 			Collections.singletonList("https://one.example.com"),
 			URIUtils.toStringList(

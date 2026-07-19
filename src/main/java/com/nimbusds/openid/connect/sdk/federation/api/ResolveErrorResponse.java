@@ -35,14 +35,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class ResolveErrorResponse extends ResolveResponse {
-	
-	
+
+
 	/**
 	 * The federation API error.
 	 */
 	private final FederationAPIError error;
-	
-	
+
+
 	/**
 	 * Creates a new resolve entity statement error response.
 	 *
@@ -54,8 +54,8 @@ public class ResolveErrorResponse extends ResolveResponse {
 		}
 		this.error = error;
 	}
-	
-	
+
+
 	/**
 	 * Returns the federation API error.
 	 *
@@ -64,20 +64,20 @@ public class ResolveErrorResponse extends ResolveResponse {
 	public FederationAPIError getErrorObject() {
 		return error;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return false;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		return error.toHTTPResponse();
 	}
-	
-	
+
+
 	/**
 	 * Parses a resolve entity statement error response from the specified
 	 * HTTP response.

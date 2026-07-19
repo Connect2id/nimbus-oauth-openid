@@ -30,11 +30,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public class DPoPIssuer extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 2801103134383988309L;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP issuer identifier.
 	 *
@@ -44,8 +44,8 @@ public class DPoPIssuer extends Identifier {
 	public DPoPIssuer(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new DPoP issuer identifier from the specified client ID.
 	 *
@@ -54,8 +54,8 @@ public class DPoPIssuer extends Identifier {
 	public DPoPIssuer(final ClientID clientID) {
 		super(clientID.getValue());
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object o) {
 		return o instanceof DPoPIssuer && this.toString().equals(o.toString());

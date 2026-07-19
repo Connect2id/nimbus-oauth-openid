@@ -36,9 +36,9 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
 /**
- * OpenID Connect client information. Encapsulates the registration and 
+ * OpenID Connect client information. Encapsulates the registration and
  * metadata details of an OpenID Connect client:
- * 
+ *
  * <ul>
  *     <li>The client identifier.
  *     <li>The client OpenID Connect metadata.
@@ -105,12 +105,12 @@ public final class OIDCClientInformation extends ClientInformation {
 		this(id, issueDate, metadata, secret, null, null);
 	}
 
-	
+
 	/**
 	 * Creates a new OpenID Connect client information instance permitting
 	 * dynamic client registration management.
-	 * 
-	 * @param id              The client identifier. Must not be 
+	 *
+	 * @param id              The client identifier. Must not be
 	 *                        {@code null}.
 	 * @param issueDate       The issue date of the client identifier,
 	 *                        {@code null} if not specified.
@@ -129,7 +129,7 @@ public final class OIDCClientInformation extends ClientInformation {
 				     final Secret secret,
 				     final URI registrationURI,
 				     final BearerAccessToken accessToken) {
-		
+
 		super(id, issueDate, metadata, secret, registrationURI, accessToken);
 	}
 
@@ -143,24 +143,24 @@ public final class OIDCClientInformation extends ClientInformation {
 
 		return REGISTERED_PARAMETER_NAMES;
 	}
-	
-	
+
+
 	/**
 	 * Gets the OpenID Connect client metadata.
-	 * 
+	 *
 	 * @return The OpenID Connect client metadata.
 	 */
 	public OIDCClientMetadata getOIDCMetadata() {
-		
+
 		return (OIDCClientMetadata) getMetadata();
 	}
-	
-	
+
+
 	/**
-	 * Parses an OpenID Connect client information instance from the 
+	 * Parses an OpenID Connect client information instance from the
 	 * specified JSON object.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The client information.

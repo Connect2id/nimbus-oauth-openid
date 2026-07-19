@@ -39,38 +39,38 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
  * </ul>
  */
 public class Voucher {
-	
-	
+
+
 	/**
 	 * The name.
 	 */
 	private final Name name;
-	
-	
+
+
 	/**
 	 * The birthdate.
 	 */
 	private final String birthdateString;
-	
-	
+
+
 	/**
 	 * The address.
 	 */
 	private final Address address;
-	
-	
+
+
 	/**
 	 * The occupation.
 	 */
 	private final Occupation occupation;
-	
-	
+
+
 	/**
 	 * The organisation.
 	 */
 	private final Organization organization;
-	
-	
+
+
 	/**
 	 * Creates a new voucher.
 	 *
@@ -89,15 +89,15 @@ public class Voucher {
 		       final Address address,
 		       final Occupation occupation,
 		       final Organization organization) {
-		
+
 		this.name = name;
 		this.birthdateString = birthdateString;
 		this.address = address;
 		this.occupation = occupation;
 		this.organization = organization;
 	}
-	
-	
+
+
 	/**
 	 * Returns the name.
 	 *
@@ -106,8 +106,8 @@ public class Voucher {
 	public Name getName() {
 		return name;
 	}
-	
-	
+
+
 	/**
 	 * Returns the birthdate string.
 	 *
@@ -116,8 +116,8 @@ public class Voucher {
 	public String getBirthdateString() {
 		return birthdateString;
 	}
-	
-	
+
+
 	/**
 	 * Returns the address elements.
 	 *
@@ -126,8 +126,8 @@ public class Voucher {
 	public Address getAddress() {
 		return address;
 	}
-	
-	
+
+
 	/**
 	 * Returns the occupation.
 	 *
@@ -136,8 +136,8 @@ public class Voucher {
 	public Occupation getOccupation() {
 		return occupation;
 	}
-	
-	
+
+
 	/**
 	 * Returns the organisation.
 	 *
@@ -146,15 +146,15 @@ public class Voucher {
 	public Organization getOrganization() {
 		return organization;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this voucher.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		if (getName() != null) {
 			o.put("name", getName().getValue());
@@ -173,8 +173,8 @@ public class Voucher {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -186,8 +186,8 @@ public class Voucher {
 			Objects.equals(getOccupation(), voucher.getOccupation()) &&
 			Objects.equals(getOrganization(), voucher.getOrganization());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(
@@ -198,8 +198,8 @@ public class Voucher {
 			getOrganization()
 		);
 	}
-	
-	
+
+
 	/**
 	 * Parses a voucher from the specified JSON objecassertEquals("Equality", voucher, Voucher.parse(jsonObject));
 		assertEquals("Hash code", voucher.hashCode(), Voucher.parse(jsonObject).hashCode());t.
@@ -212,28 +212,28 @@ public class Voucher {
 	 */
 	public static Voucher parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		try {
 			Name name = null;
 			if (jsonObject.get("name") != null) {
 				name = new Name(JSONObjectUtils.getNonBlankString(jsonObject, "name"));
 			}
-			
+
 			String birthdateString = JSONObjectUtils.getString(jsonObject, "birthdate", null);
-			
+
 			Occupation occupation = null;
 			if (jsonObject.get("occupation") != null) {
 				occupation = new Occupation(JSONObjectUtils.getNonBlankString(jsonObject, "occupation"));
 			}
-			
+
 			Organization organization = null;
 			if (jsonObject.get("organization") != null) {
 				organization = new Organization(JSONObjectUtils.getNonBlankString(jsonObject, "organization"));
 			}
-			
+
 			Address address = null;
 			if (CollectionUtils.intersect(Address.getStandardClaimNames(), jsonObject.keySet())) {
-				
+
 				JSONObject addressSpecific = new JSONObject(jsonObject);
 				addressSpecific.remove("name");
 				addressSpecific.remove("birthdate");
@@ -241,9 +241,9 @@ public class Voucher {
 				addressSpecific.remove("organization");
 				address = new Address(addressSpecific);
 			}
-			
+
 			return new Voucher(name, birthdateString, address, occupation, organization);
-			
+
 		} catch (Exception e) {
 			throw new ParseException(e.getMessage(), e);
 		}

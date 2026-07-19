@@ -97,7 +97,7 @@ public class SAML2AssertionTest extends TestCase {
 		assertNull(details.getClientInetAddress());
 		assertNull(details.getAttributeStatement());
 
-		
+
 		Pair<RSAPublicKey,RSAPrivateKey> keyPair = generateRSAKeyPair();
 		BasicCredential credential = new BasicCredential(keyPair.getFirst(), keyPair.getSecond());
 		credential.setUsageType(UsageType.SIGNING);

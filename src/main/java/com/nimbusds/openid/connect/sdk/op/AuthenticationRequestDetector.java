@@ -31,7 +31,7 @@ import com.nimbusds.openid.connect.sdk.OIDCScopeValue;
  * OpenID authentication request detector.
  */
 public class AuthenticationRequestDetector {
-	
+
 	/**
 	 * Returns {@code true} if the specified authorisation request is
 	 * likely an OpenID authentication request.
@@ -42,11 +42,11 @@ public class AuthenticationRequestDetector {
 	 *         else {@code false}.
 	 */
 	public static boolean isLikelyOpenID(final AuthorizationRequest request) {
-		
+
 		return request.getScope() != null && request.getScope().contains(OIDCScopeValue.OPENID);
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified query parameters are likely
 	 * for an OpenID authentication request.
@@ -57,17 +57,17 @@ public class AuthenticationRequestDetector {
 	 *         else {@code false}.
 	 */
 	public static boolean isLikelyOpenID(final Map<String, List<String>> queryParams) {
-		
+
 		Scope scope = Scope.parse(MultivaluedMapUtils.getFirstValue(queryParams, ("scope")));
-		
+
 		if (scope == null) {
 			return false;
 		}
-		
+
 		return scope.contains(OIDCScopeValue.OPENID);
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

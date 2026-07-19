@@ -35,7 +35,7 @@ public interface Response extends Message {
 	 */
 	boolean indicatesSuccess();
 
-	
+
 	/**
 	 * Returns the matching HTTP response.
 	 *

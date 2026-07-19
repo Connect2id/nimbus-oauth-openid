@@ -71,25 +71,25 @@ public class JakartaServletUtils {
 		sb.append("://");
 
 		String localAddress = request.getLocalAddr();
-		
+
 		if (localAddress == null || localAddress.trim().isEmpty()) {
 			// Unknown local address (hostname / IP address)
 		} else if (localAddress.contains(".")) {
 			// IPv3 address
 			sb.append(localAddress);
 		} else if (localAddress.contains(":")) {
-			
+
 			// IPv6 address, see RFC 2732
-			
+
 			// Handle non-compliant "Jetty" formatting of IPv6 address:
 			// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/376/
-			
+
 			if (! localAddress.startsWith("[")) {
 				sb.append('[');
 			}
-			
+
 			sb.append(localAddress);
-			
+
 			if (! localAddress.endsWith("]")) {
 				sb.append(']');
 			}
@@ -195,19 +195,19 @@ public class JakartaServletUtils {
 		Enumeration<String> headerNames = sr.getHeaderNames();
 
 		while (headerNames.hasMoreElements()) {
-			
+
 			final String headerName = headerNames.nextElement();
-			
+
 			Enumeration<String> headerValues = sr.getHeaders(headerName);
-			
+
 			if (headerValues == null || ! headerValues.hasMoreElements())
 				continue;
-			
+
 			List<String> headerValuesList = new LinkedList<>();
 			while (headerValues.hasMoreElements()) {
 				headerValuesList.add(headerValues.nextElement());
 			}
-			
+
 			request.setHeader(headerName, headerValuesList.toArray(new String[0]));
 		}
 
@@ -248,20 +248,20 @@ public class JakartaServletUtils {
 				request.setBody(body.toString());
 			}
 		}
-		
+
 		// Extract validated client X.509 if we have mutual TLS
 		X509Certificate cert = extractClientX509Certificate(sr);
 		if (cert != null) {
 			request.setClientX509Certificate(cert);
 			request.setClientX509CertificateSubjectDN(cert.getSubjectDN() != null ? cert.getSubjectDN().getName() : null);
-			
+
 			// The root DN cannot be reliably set for a CA-signed
 			// client cert from a servlet request, unless self-issued
 			if (X509CertificateUtils.hasMatchingIssuerAndSubject(cert)) {
 				request.setClientX509CertificateRootDN(cert.getIssuerDN() != null ? cert.getIssuerDN().getName() : null);
 			}
 		}
-		
+
 		// Extract client IP address, X-Forwarded-For not checked
 		request.setClientIPAddress(sr.getRemoteAddr());
 
@@ -305,8 +305,8 @@ public class JakartaServletUtils {
 			writer.close();
 		}
 	}
-	
-	
+
+
 	/**
 	 * Extracts the client's X.509 certificate from the specified servlet
 	 * request. The first found certificate is returned, if any.
@@ -318,13 +318,13 @@ public class JakartaServletUtils {
 	 *         found.
 	 */
 	public static X509Certificate extractClientX509Certificate(final ServletRequest servletRequest) {
-		
+
 		X509Certificate[] certs = (X509Certificate[]) servletRequest.getAttribute("jakarta.servlet.request.X509Certificate");
 
 		if (certs == null || certs.length == 0) {
 			return null;
 		}
-		
+
 		return certs[0];
 	}
 

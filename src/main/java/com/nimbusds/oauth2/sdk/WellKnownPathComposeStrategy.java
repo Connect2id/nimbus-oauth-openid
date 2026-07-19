@@ -22,14 +22,14 @@ package com.nimbusds.oauth2.sdk;
  * The strategy for composing a well-known URI path.
  */
 public enum WellKnownPathComposeStrategy {
-	
+
 	/**
 	 * As infix, the well-known path before any present path in the
 	 * URI.
 	 */
 	INFIX,
-	
-	
+
+
 	/**
 	 * As postfix, the well-known path appended to any present path
 	 * in the URI.

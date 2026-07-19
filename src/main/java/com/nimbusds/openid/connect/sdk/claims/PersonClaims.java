@@ -158,77 +158,77 @@ public class PersonClaims extends ClaimsSet {
 	 * The updated at claim name.
 	 */
 	public static final String UPDATED_AT_CLAIM_NAME = "updated_at";
-	
-	
+
+
 	/**
 	 * The birthplace claim name (OpenID Connect for Identity Assurance
 	 * 1.0). Alternative for {@link #PLACE_OF_BIRTH_CLAIM_NAME}.
 	 */
 	@Deprecated
 	public static final String BIRTHPLACE_CLAIM_NAME = "birthplace";
-	
-	
+
+
 	/**
 	 * The place of birth claim name (OpenID Connect for Identity Assurance
 	 * 1.0). Alternative for {@link #BIRTHPLACE_CLAIM_NAME}.
 	 */
 	public static final String PLACE_OF_BIRTH_CLAIM_NAME = "place_of_birth";
-	
-	
+
+
 	/**
 	 * The nationalities claim name (OpenID Connect for Identity Assurance
 	 * 1.0).
 	 */
 	public static final String NATIONALITIES_CLAIM_NAME = "nationalities";
-	
-	
+
+
 	/**
 	 * The birth family name claim name (OpenID Connect for Identity
 	 * Assurance 1.0).
 	 */
 	public static final String BIRTH_FAMILY_NAME_CLAIM_NAME = "birth_family_name";
-	
-	
+
+
 	/**
 	 * The birth given name claim name (OpenID Connect for Identity
 	 * Assurance 1.0).
 	 */
 	public static final String BIRTH_GIVEN_NAME_CLAIM_NAME = "birth_given_name";
-	
-	
+
+
 	/**
 	 * The birth middle name claim name (OpenID Connect for Identity
 	 * Assurance 1.0).
 	 */
 	public static final String BIRTH_MIDDLE_NAME_CLAIM_NAME = "birth_middle_name";
-	
-	
+
+
 	/**
 	 * The salutation claim name (OpenID Connect for Identity Assurance
 	 * 1.0).
 	 */
 	public static final String SALUTATION_CLAIM_NAME = "salutation";
-	
-	
+
+
 	/**
 	 * The title claim name (OpenID Connect for Identity Assurance 1.0).
 	 */
 	public static final String TITLE_CLAIM_NAME = "title";
-	
-	
+
+
 	/**
 	 * The MSISDN claim name (OpenID Connect for Identity Assurance 1.0).
 	 */
 	public static final String MSISDN_CLAIM_NAME = "msisdn";
-	
-	
+
+
 	/**
 	 * The also known as claim name (OpenID Connect for Identity Assurance
 	 * 1.0).
 	 */
 	public static final String ALSO_KNOWN_AS = "also_known_as";
-	
-	
+
+
 	/**
 	 * Gets the names of the standard top-level UserInfo claims.
 	 *
@@ -236,7 +236,7 @@ public class PersonClaims extends ClaimsSet {
 	 *         (read-only set).
 	 */
 	public static Set<String> getStandardClaimNames() {
-	
+
 		Set<String> names = new HashSet<>(ClaimsSet.getStandardClaimNames());
 		names.addAll(Arrays.asList(
 			NAME_CLAIM_NAME,
@@ -271,8 +271,8 @@ public class PersonClaims extends ClaimsSet {
 		));
 		return Collections.unmodifiableSet(names);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new empty person-specific claims set.
 	 */
@@ -291,11 +291,11 @@ public class PersonClaims extends ClaimsSet {
 
 		super(jsonObject);
 	}
-	
-	
+
+
 	// name
 
-	
+
 	/**
 	 * Gets the full name. Corresponds to the {@code name} claim, with no
 	 * language tag.
@@ -303,33 +303,33 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The full name, {@code null} if not specified.
 	 */
 	public String getName() {
-	
+
 		return getStringClaim(NAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Gets the full name. Corresponds to the {@code name} claim, with an
 	 * optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The full name, {@code null} if not specified.
 	 */
 	public String getName(final LangTag langTag) {
-	
+
 		return getStringClaim(NAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
 	 * Gets the full name entries. Correspond to the {@code name} claim.
 	 *
 	 * @return The full name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getNameEntries() {
-	
+
 		return getLangTaggedClaim(NAME_CLAIM_NAME, String.class);
 	}
 
@@ -338,197 +338,197 @@ public class PersonClaims extends ClaimsSet {
 	 * Sets the full name. Corresponds to the {@code name} claim, with no
 	 * language tag.
 	 *
-	 * @param name The full name. If {@code null} the claim will be 
+	 * @param name The full name. If {@code null} the claim will be
 	 *             removed.
 	 */
 	public void setName(final String name) {
-	
+
 		setClaim(NAME_CLAIM_NAME, name);
 	}
-	
-	
+
+
 	/**
 	 * Sets the full name. Corresponds to the {@code name} claim, with an
 	 * optional language tag.
 	 *
-	 * @param name    The full name. If {@code null} the claim will be 
+	 * @param name    The full name. If {@code null} the claim will be
 	 *                removed.
 	 * @param langTag The language tag, {@code null} if not specified.
 	 */
 	public void setName(final String name, final LangTag langTag) {
-	
+
 		setClaim(NAME_CLAIM_NAME, name, langTag);
 	}
-	
-	
+
+
 	// given_name
-	
-	
+
+
 	/**
-	 * Gets the given or first name. Corresponds to the {@code given_name} 
+	 * Gets the given or first name. Corresponds to the {@code given_name}
 	 * claim, with no language tag.
 	 *
 	 * @return The given or first name, {@code null} if not specified.
 	 */
 	public String getGivenName() {
-	
+
 		return getStringClaim(GIVEN_NAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Gets the given or first name. Corresponds to the {@code given_name} 
+	 * Gets the given or first name. Corresponds to the {@code given_name}
 	 * claim, with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The given or first name, {@code null} if not specified.
 	 */
 	public String getGivenName(final LangTag langTag) {
-	
+
 		return getStringClaim(GIVEN_NAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
-	 * Gets the given or first name entries. Correspond to the 
+	 * Gets the given or first name entries. Correspond to the
 	 * {@code given_name} claim.
 	 *
 	 * @return The given or first name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getGivenNameEntries() {
-	
+
 		return getLangTaggedClaim(GIVEN_NAME_CLAIM_NAME, String.class);
 	}
 
 
 	/**
-	 * Sets the given or first name. Corresponds to the {@code given_name} 
+	 * Sets the given or first name. Corresponds to the {@code given_name}
 	 * claim, with no language tag.
 	 *
 	 * @param givenName The given or first name. If {@code null} the claim
 	 *                  will be removed.
 	 */
 	public void setGivenName(final String givenName) {
-	
+
 		setClaim(GIVEN_NAME_CLAIM_NAME, givenName);
 	}
-	
-	
+
+
 	/**
 	 * Sets the given or first name. Corresponds to the {@code given_name}
 	 * claim, with an optional language tag.
 	 *
-	 * @param givenName The given or first full name. If {@code null} the 
+	 * @param givenName The given or first full name. If {@code null} the
 	 *                  claim will be removed.
 	 * @param langTag   The language tag, {@code null} if not specified.
 	 */
 	public void setGivenName(final String givenName, final LangTag langTag) {
-	
+
 		setClaim(GIVEN_NAME_CLAIM_NAME, givenName, langTag);
 	}
-	
-	
+
+
 	// family_name
 
-	
+
 	/**
-	 * Gets the surname or last name. Corresponds to the 
+	 * Gets the surname or last name. Corresponds to the
 	 * {@code family_name} claim, with no language tag.
 	 *
 	 * @return The surname or last name, {@code null} if not specified.
 	 */
 	public String getFamilyName() {
-	
+
 		return getStringClaim(FAMILY_NAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Gets the surname or last name. Corresponds to the 
+	 * Gets the surname or last name. Corresponds to the
 	 * {@code family_name} claim, with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The surname or last name, {@code null} if not specified.
 	 */
 	public String getFamilyName(final LangTag langTag) {
-	
+
 		return getStringClaim(FAMILY_NAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
-	 * Gets the surname or last name entries. Correspond to the 
+	 * Gets the surname or last name entries. Correspond to the
 	 * {@code family_name} claim.
 	 *
 	 * @return The surname or last name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getFamilyNameEntries() {
-	
+
 		return getLangTaggedClaim(FAMILY_NAME_CLAIM_NAME, String.class);
 	}
 
 
 	/**
-	 * Sets the surname or last name. Corresponds to the 
+	 * Sets the surname or last name. Corresponds to the
 	 * {@code family_name} claim, with no language tag.
 	 *
-	 * @param familyName The surname or last name. If {@code null} the 
+	 * @param familyName The surname or last name. If {@code null} the
 	 *                   claim will be removed.
 	 */
 	public void setFamilyName(final String familyName) {
-	
+
 		setClaim(FAMILY_NAME_CLAIM_NAME, familyName);
 	}
-	
-	
+
+
 	/**
-	 * Sets the surname or last name. Corresponds to the 
+	 * Sets the surname or last name. Corresponds to the
 	 * {@code family_name} claim, with an optional language tag.
 	 *
-	 * @param familyName The surname or last name. If {@code null} the 
+	 * @param familyName The surname or last name. If {@code null} the
 	 *                   claim will be removed.
 	 * @param langTag    The language tag, {@code null} if not specified.
 	 */
 	public void setFamilyName(final String familyName, final LangTag langTag) {
-	
+
 		setClaim(FAMILY_NAME_CLAIM_NAME, familyName, langTag);
 	}
-	
-	
+
+
 	// middle_name
 
-	
+
 	/**
-	 * Gets the middle name. Corresponds to the {@code middle_name} claim, 
+	 * Gets the middle name. Corresponds to the {@code middle_name} claim,
 	 * with no language tag.
 	 *
 	 * @return The middle name, {@code null} if not specified.
 	 */
 	public String getMiddleName() {
-	
+
 		return getStringClaim(MIDDLE_NAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Gets the middle name. Corresponds to the {@code middle_name} claim,
 	 * with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The middle name, {@code null} if not specified.
 	 */
 	public String getMiddleName(final LangTag langTag) {
-	
+
 		return getStringClaim(MIDDLE_NAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
 	 * Gets the middle name entries. Correspond to the {@code middle_name}
 	 * claim.
@@ -536,7 +536,7 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The middle name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getMiddleNameEntries() {
-	
+
 		return getLangTaggedClaim(MIDDLE_NAME_CLAIM_NAME, String.class);
 	}
 
@@ -549,13 +549,13 @@ public class PersonClaims extends ClaimsSet {
 	 *                   removed.
 	 */
 	public void setMiddleName(final String middleName) {
-	
+
 		setClaim(MIDDLE_NAME_CLAIM_NAME, middleName);
 	}
-	
-	
+
+
 	/**
-	 * Sets the middle name. Corresponds to the {@code middle_name} claim, 
+	 * Sets the middle name. Corresponds to the {@code middle_name} claim,
 	 * with an optional language tag.
 	 *
 	 * @param middleName The middle name. If {@code null} the claim will be
@@ -563,68 +563,68 @@ public class PersonClaims extends ClaimsSet {
 	 * @param langTag    The language tag, {@code null} if not specified.
 	 */
 	public void setMiddleName(final String middleName, final LangTag langTag) {
-	
+
 		setClaim(MIDDLE_NAME_CLAIM_NAME, middleName, langTag);
 	}
-	
-	
+
+
 	// nickname
-	
-	
+
+
 	/**
-	 * Gets the casual name. Corresponds to the {@code nickname} claim, 
+	 * Gets the casual name. Corresponds to the {@code nickname} claim,
 	 * with no language tag.
 	 *
 	 * @return The casual name, {@code null} if not specified.
 	 */
 	public String getNickname() {
-	
+
 		return getStringClaim(NICKNAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Gets the casual name. Corresponds to the {@code nickname} claim, 
+	 * Gets the casual name. Corresponds to the {@code nickname} claim,
 	 * with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The casual name, {@code null} if not specified.
 	 */
 	public String getNickname(final LangTag langTag) {
-	
+
 		return getStringClaim(NICKNAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
-	 * Gets the casual name entries. Correspond to the {@code nickname} 
+	 * Gets the casual name entries. Correspond to the {@code nickname}
 	 * claim.
 	 *
 	 * @return The casual name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getNicknameEntries() {
-	
+
 		return getLangTaggedClaim(NICKNAME_CLAIM_NAME, String.class);
 	}
 
 
 	/**
-	 * Sets the casual name. Corresponds to the {@code nickname} claim, 
+	 * Sets the casual name. Corresponds to the {@code nickname} claim,
 	 * with no language tag.
 	 *
 	 * @param nickname The casual name. If {@code null} the claim will be
 	 *                 removed.
 	 */
 	public void setNickname(final String nickname) {
-	
+
 		setClaim(NICKNAME_CLAIM_NAME, nickname);
 	}
-	
-	
+
+
 	/**
-	 * Sets the casual name. Corresponds to the {@code nickname} claim, 
+	 * Sets the casual name. Corresponds to the {@code nickname} claim,
 	 * with an optional language tag.
 	 *
 	 * @param nickname The casual name. If {@code null} the claim will be
@@ -632,53 +632,53 @@ public class PersonClaims extends ClaimsSet {
 	 * @param langTag  The language tag, {@code null} if not specified.
 	 */
 	public void setNickname(final String nickname, final LangTag langTag) {
-	
+
 		setClaim(NICKNAME_CLAIM_NAME, nickname, langTag);
 	}
-	
-	
+
+
 	// preferred_username
-	
-	
+
+
 	/**
-	 * Gets the preferred username. Corresponds to the 
+	 * Gets the preferred username. Corresponds to the
 	 * {@code preferred_username} claim.
 	 *
 	 * @return The preferred username, {@code null} if not specified.
 	 */
 	public String getPreferredUsername() {
-	
+
 		return getStringClaim(PREFERRED_USERNAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Sets the preferred username. Corresponds to the 
+	 * Sets the preferred username. Corresponds to the
 	 * {@code preferred_username} claim.
 	 *
 	 * @param preferredUsername The preferred username. If {@code null} the
 	 *                          claim will be removed.
 	 */
 	public void setPreferredUsername(final String preferredUsername) {
-	
+
 		setClaim(PREFERRED_USERNAME_CLAIM_NAME, preferredUsername);
 	}
-	
-	
+
+
 	// profile
-	
-	
+
+
 	/**
 	 * Gets the profile page. Corresponds to the {@code profile} claim.
 	 *
 	 * @return The profile page URI, {@code null} if not specified.
 	 */
 	public URI getProfile() {
-	
+
 		return getURIClaim(PROFILE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the profile page. Corresponds to the {@code profile} claim.
 	 *
@@ -686,25 +686,25 @@ public class PersonClaims extends ClaimsSet {
 	 *                be removed.
 	 */
 	public void setProfile(final URI profile) {
-	
+
 		setURIClaim(PROFILE_CLAIM_NAME, profile);
 	}
-	
-	
+
+
 	// picture
-	
-	
+
+
 	/**
 	 * Gets the picture. Corresponds to the {@code picture} claim.
 	 *
 	 * @return The picture URI, {@code null} if not specified.
 	 */
 	public URI getPicture() {
-	
+
 		return getURIClaim(PICTURE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the picture. Corresponds to the {@code picture} claim.
 	 *
@@ -712,25 +712,25 @@ public class PersonClaims extends ClaimsSet {
 	 *                removed.
 	 */
 	public void setPicture(final URI picture) {
-	
+
 		setURIClaim(PICTURE_CLAIM_NAME, picture);
 	}
-	
-	
+
+
 	// website
-	
-	
+
+
 	/**
 	 * Gets the web page or blog. Corresponds to the {@code website} claim.
 	 *
 	 * @return The web page or blog URI, {@code null} if not specified.
 	 */
 	public URI getWebsite() {
-	
+
 		return getURIClaim(WEBSITE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the web page or blog. Corresponds to the {@code website} claim.
 	 *
@@ -738,14 +738,14 @@ public class PersonClaims extends ClaimsSet {
 	 *                will be removed.
 	 */
 	public void setWebsite(final URI website) {
-	
+
 		setURIClaim(WEBSITE_CLAIM_NAME, website);
 	}
-	
-	
+
+
 	// email
-	
-	
+
+
 	/**
 	 * Gets the preferred email address. Corresponds to the {@code email}
 	 * claim.
@@ -753,11 +753,11 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The preferred email address, {@code null} if not specified.
 	 */
 	public String getEmailAddress() {
-	
+
 		return getStringClaim(EMAIL_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the preferred email address. Corresponds to the {@code email}
 	 * claim.
@@ -766,87 +766,87 @@ public class PersonClaims extends ClaimsSet {
 	 *              will be removed.
 	 */
 	public void setEmailAddress(final String email) {
-	
+
 		setClaim(EMAIL_CLAIM_NAME, email);
 	}
-	
-	
+
+
 	// email_verified
-	
-	
+
+
 	/**
-	 * Gets the email verification status. Corresponds to the 
+	 * Gets the email verification status. Corresponds to the
 	 * {@code email_verified} claim.
 	 *
-	 * @return The email verification status, {@code null} if not 
+	 * @return The email verification status, {@code null} if not
 	 *         specified.
 	 */
 	public Boolean getEmailVerified() {
-	
+
 		return getBooleanClaim(EMAIL_VERIFIED_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the email verification status. Corresponds to the
 	 * {@code email_verified} claim.
 	 *
-	 * @param emailVerified The email verification status. If {@code null} 
+	 * @param emailVerified The email verification status. If {@code null}
 	 *                      the claim will be removed.
 	 */
 	public void setEmailVerified(final Boolean emailVerified) {
-	
+
 		setClaim(EMAIL_VERIFIED_CLAIM_NAME, emailVerified);
 	}
-	
-	
+
+
 	// gender
-	
-	
+
+
 	/**
 	 * Gets the gender. Corresponds to the {@code gender} claim.
 	 *
 	 * @return The gender, {@code null} if not specified.
 	 */
 	public Gender getGender() {
-	
+
 		String value = getStringClaim(GENDER_CLAIM_NAME);
-		
+
 		if (value == null)
 			return null;
 
 		return new Gender(value);
 	}
-	
-	
+
+
 	/**
 	 * Sets the gender. Corresponds to the {@code gender} claim.
 	 *
 	 * @param gender The gender. If {@code null} the claim will be removed.
 	 */
 	public void setGender(final Gender gender) {
-	
+
 		if (gender != null)
 			setClaim(GENDER_CLAIM_NAME, gender.getValue());
 		else
 			setClaim(GENDER_CLAIM_NAME, null);
 	}
-	
-	
+
+
 	// birthdate
-	
-	
+
+
 	/**
 	 * Gets the date of birth. Corresponds to the {@code birthdate} claim.
 	 *
 	 * @return The date of birth, {@code null} if not specified.
 	 */
 	public String getBirthdate() {
-	
+
 		return getStringClaim(BIRTHDATE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the date of birth. Corresponds to the {@code birthdate} claim.
 	 *
@@ -854,147 +854,147 @@ public class PersonClaims extends ClaimsSet {
 	 *                  be removed.
 	 */
 	public void setBirthdate(final String birthdate) {
-	
+
 		setClaim(BIRTHDATE_CLAIM_NAME, birthdate);
 	}
-	
-	
+
+
 	// zoneinfo
-	
-	
+
+
 	/**
 	 * Gets the zoneinfo. Corresponds to the {@code zoneinfo} claim.
 	 *
 	 * @return The zoneinfo, {@code null} if not specified.
 	 */
 	public String getZoneinfo() {
-	
+
 		return getStringClaim(ZONEINFO_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the zoneinfo. Corresponds to the {@code zoneinfo} claim.
 	 *
-	 * @param zoneinfo The zoneinfo. If {@code null} the claim will be 
+	 * @param zoneinfo The zoneinfo. If {@code null} the claim will be
 	 *                 removed.
 	 */
 	public void setZoneinfo(final String zoneinfo) {
-	
+
 		setClaim(ZONEINFO_CLAIM_NAME, zoneinfo);
 	}
-	
-	
+
+
 	// locale
-	
-	
+
+
 	/**
 	 * Gets the locale. Corresponds to the {@code locale} claim.
 	 *
 	 * @return The locale, {@code null} if not specified.
 	 */
 	public String getLocale() {
-	
+
 		return getStringClaim(LOCALE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the locale. Corresponds to the {@code locale} claim.
 	 *
-	 * @param locale The locale. If {@code null} the claim will be 
+	 * @param locale The locale. If {@code null} the claim will be
 	 *               removed.
 	 */
 	public void setLocale(final String locale) {
-	
+
 		setClaim(LOCALE_CLAIM_NAME, locale);
 	}
-	
-	
+
+
 	// phone_number
-	
-	
+
+
 	/**
-	 * Gets the preferred telephone number. Corresponds to the 
+	 * Gets the preferred telephone number. Corresponds to the
 	 * {@code phone_number} claim.
 	 *
-	 * @return The preferred telephone number, {@code null} if not 
+	 * @return The preferred telephone number, {@code null} if not
 	 *         specified.
 	 */
 	public String getPhoneNumber() {
-	
+
 		return getStringClaim(PHONE_NUMBER_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Sets the preferred telephone number. Corresponds to the 
+	 * Sets the preferred telephone number. Corresponds to the
 	 * {@code phone_number} claim.
 	 *
-	 * @param phoneNumber The preferred telephone number. If {@code null} 
+	 * @param phoneNumber The preferred telephone number. If {@code null}
 	 *                    the claim will be removed.
 	 */
 	public void setPhoneNumber(final String phoneNumber) {
-	
+
 		setClaim(PHONE_NUMBER_CLAIM_NAME, phoneNumber);
 	}
-	
-	
+
+
 	// phone_number_verified
-	
-	
+
+
 	/**
-	 * Gets the phone number verification status. Corresponds to the 
+	 * Gets the phone number verification status. Corresponds to the
 	 * {@code phone_number_verified} claim.
 	 *
-	 * @return The phone number verification status, {@code null} if not 
+	 * @return The phone number verification status, {@code null} if not
 	 *         specified.
 	 */
 	public Boolean getPhoneNumberVerified() {
-	
+
 		return getBooleanClaim(PHONE_NUMBER_VERIFIED_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the email verification status. Corresponds to the
 	 * {@code phone_number_verified} claim.
 	 *
-	 * @param phoneNumberVerified The phone number verification status. If 
+	 * @param phoneNumberVerified The phone number verification status. If
 	 *                            {@code null} the claim will be removed.
 	 */
 	public void setPhoneNumberVerified(final Boolean phoneNumberVerified) {
-	
+
 		setClaim(PHONE_NUMBER_VERIFIED_CLAIM_NAME, phoneNumberVerified);
 	}
-	
-	
+
+
 	// address
 
 
 	/**
-	 * Gets the preferred address. Corresponds to the {@code address} 
+	 * Gets the preferred address. Corresponds to the {@code address}
 	 * claim, with no language tag.
 	 *
 	 * @return The preferred address, {@code null} if not specified.
 	 */
 	public Address getAddress() {
-	
+
 		return getAddress(null);
 	}
-	
-	
+
+
 	/**
-	 * Gets the preferred address. Corresponds to the {@code address} 
+	 * Gets the preferred address. Corresponds to the {@code address}
 	 * claim, with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The preferred address, {@code null} if not specified.
 	 */
 	public Address getAddress(final LangTag langTag) {
-	
+
 		String name;
 
 		if (langTag!= null)
@@ -1009,16 +1009,16 @@ public class PersonClaims extends ClaimsSet {
 
 		return new Address(jsonObject);
 	}
-	
-	
+
+
 	/**
-	 * Gets the preferred address entries. Correspond to the 
+	 * Gets the preferred address entries. Correspond to the
 	 * {@code address} claim.
 	 *
 	 * @return The preferred address entries, empty map if none.
 	 */
 	public Map<LangTag,Address> getAddressEntries() {
-	
+
 		Map<LangTag,JSONObject> entriesIn = getLangTaggedClaim(ADDRESS_CLAIM_NAME, JSONObject.class);
 
 		Map<LangTag,Address> entriesOut = new HashMap<>();
@@ -1031,26 +1031,26 @@ public class PersonClaims extends ClaimsSet {
 
 
 	/**
-	 * Sets the preferred address. Corresponds to the {@code address} 
+	 * Sets the preferred address. Corresponds to the {@code address}
 	 * claim, with no language tag.
 	 *
 	 * @param address The preferred address. If {@code null} the claim will
 	 *                be removed.
 	 */
 	public void setAddress(final Address address) {
-	
+
 		if (address != null)
 			setClaim(ADDRESS_CLAIM_NAME, address.toJSONObject());
 		else
 			setClaim(ADDRESS_CLAIM_NAME, null);
 	}
-	
-	
+
+
 	/**
 	 * Sets the preferred address. Corresponds to the {@code address}
 	 * claim, with an optional language tag.
 	 *
-	 * @param address  The preferred address. If {@code null} the claim 
+	 * @param address  The preferred address. If {@code null} the claim
 	 *                 will be removed.
 	 * @param langTag The language tag, {@code null} if not specified.
 	 */
@@ -1063,41 +1063,41 @@ public class PersonClaims extends ClaimsSet {
 		else
 			setClaim(key, null);
 	}
-	
-	
+
+
 	// updated_at
-	
-	
+
+
 	/**
-	 * Gets the time the end-user information was last updated. Corresponds 
+	 * Gets the time the end-user information was last updated. Corresponds
 	 * to the {@code updated_at} claim.
 	 *
-	 * @return The time the end-user information was last updated, 
+	 * @return The time the end-user information was last updated,
 	 *         {@code null} if not specified.
 	 */
 	public Date getUpdatedTime() {
-	
+
 		return getDateClaim(UPDATED_AT_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Sets the time the end-user information was last updated. Corresponds
 	 * to the {@code updated_at} claim.
 	 *
-	 * @param updatedTime The time the end-user information was last 
-	 *                    updated. If {@code null} the claim will be 
+	 * @param updatedTime The time the end-user information was last
+	 *                    updated. If {@code null} the claim will be
 	 *                    removed.
 	 */
 	public void setUpdatedTime(final Date updatedTime) {
-	
+
 		setDateClaim(UPDATED_AT_CLAIM_NAME, updatedTime);
 	}
-	
-	
+
+
 	// birthplace
-	
-	
+
+
 	/**
 	 * Gets the birthplace. Corresponds to the {@code birthplace} claim.
 	 *
@@ -1107,17 +1107,17 @@ public class PersonClaims extends ClaimsSet {
 	 */
 	@Deprecated
 	public Birthplace getBirthplace() {
-		
+
 		JSONObject jsonObject = getClaim(BIRTHPLACE_CLAIM_NAME, JSONObject.class);
-		
+
 		if (jsonObject == null) {
 			return null;
 		}
-		
+
 		return new Birthplace(jsonObject);
 	}
-	
-	
+
+
 	/**
 	 * Sets the birthplace. Corresponds to the {@code birthplace} claim.
 	 *
@@ -1127,16 +1127,16 @@ public class PersonClaims extends ClaimsSet {
 	 */
 	@Deprecated
 	public void setBirthplace(final Birthplace birthplace) {
-		
+
 		if (birthplace != null) {
 			setClaim(BIRTHPLACE_CLAIM_NAME, birthplace.toJSONObject());
 		}
 	}
-	
-	
+
+
 	// place_of_birth
-	
-	
+
+
 	/**
 	 * Gets the birthplace. Corresponds to the {@code place_of_birth} claim
 	 * from OpenID Connect for Identity Assurance 1.0.
@@ -1144,17 +1144,17 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The birthplace, {@code null} if not specified.
 	 */
 	public Birthplace getPlaceOfBirth() {
-		
+
 		JSONObject jsonObject = getClaim(PLACE_OF_BIRTH_CLAIM_NAME, JSONObject.class);
-		
+
 		if (jsonObject == null) {
 			return null;
 		}
-		
+
 		return new Birthplace(jsonObject);
 	}
-	
-	
+
+
 	/**
 	 * Sets the birthplace. Corresponds to the {@code place_of_birth} claim
 	 * from OpenID Connect for Identity Assurance 1.0.
@@ -1162,15 +1162,15 @@ public class PersonClaims extends ClaimsSet {
 	 * @param birthplace The birthplace, {@code null} if not specified.
 	 */
 	public void setPlaceOfBirth(final Birthplace birthplace) {
-		
+
 		if (birthplace != null) {
 			setClaim(PLACE_OF_BIRTH_CLAIM_NAME, birthplace.toJSONObject());
 		}
 	}
-	
-	
+
+
 	// nationalities
-	
+
 	/**
 	 * Gets the user's nationalities. Corresponds to the
 	 * {@code nationalities} claim from OpenID Connect for Identity
@@ -1180,13 +1180,13 @@ public class PersonClaims extends ClaimsSet {
 	 *         failed.
 	 */
 	public List<CountryCode> getNationalities() {
-	
+
 		List<String> values = getStringListClaim(NATIONALITIES_CLAIM_NAME);
-		
+
 		if (values == null) {
 			return null;
 		}
-		
+
 		List<CountryCode> codes = new LinkedList<>();
 		for (String v: values) {
 			if (v != null) {
@@ -1199,8 +1199,8 @@ public class PersonClaims extends ClaimsSet {
 		}
 		return codes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the user's nationalities. Corresponds to the
 	 * {@code nationalities} claim from OpenID Connect for Identity
@@ -1210,9 +1210,9 @@ public class PersonClaims extends ClaimsSet {
 	 *                      specified.
 	 */
 	public void setNationalities(final List<CountryCode> nationalities) {
-	
+
 		List<String> values = null;
-		
+
 		if (nationalities != null) {
 			values = new LinkedList<>();
 			for (CountryCode code: nationalities) {
@@ -1221,13 +1221,13 @@ public class PersonClaims extends ClaimsSet {
 				}
 			}
 		}
-		
+
 		setClaim(NATIONALITIES_CLAIM_NAME, values);
 	}
-	
-	
+
+
 	// birth_family_name
-	
+
 	/**
 	 * Gets the birth family name. Corresponds to the
 	 * {@code birth_family_name} claim from OpenID Connect for Identity
@@ -1236,40 +1236,40 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The birth family name, {@code null} if not specified.
 	 */
 	public String getBirthFamilyName() {
-		
+
 		return getStringClaim(BIRTH_FAMILY_NAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Gets the birth family name. Corresponds to the 
-	 * {@code birth_family_name} claim from OpenID Connect for Identity 
+	 * Gets the birth family name. Corresponds to the
+	 * {@code birth_family_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0, with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The birth family name, {@code null} if not specified.
 	 */
 	public String getBirthFamilyName(final LangTag langTag) {
-		
+
 		return getStringClaim(BIRTH_FAMILY_NAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
-	 * Gets the birth family name entries. Correspond to the 
-	 * {@code birth_family_name} claim from OpenID Connect for Identity 
+	 * Gets the birth family name entries. Correspond to the
+	 * {@code birth_family_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0.
 	 *
 	 * @return The birth family name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getBirthFamilyNameEntries() {
-		
+
 		return getLangTaggedClaim(BIRTH_FAMILY_NAME_CLAIM_NAME, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Sets the birth family name. Corresponds to the
 	 * {@code birth_family_name} claim from OpenID Connect for Identity
@@ -1279,28 +1279,28 @@ public class PersonClaims extends ClaimsSet {
 	 *                        specified.
 	 */
 	public void setBirthFamilyName(final String birthFamilyName) {
-		
+
 		setClaim(BIRTH_FAMILY_NAME_CLAIM_NAME, birthFamilyName);
 	}
-	
-	
+
+
 	/**
-	 * Sets the birth family name. Corresponds to the 
+	 * Sets the birth family name. Corresponds to the
 	 * {@code birth_family_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0, with an optional language tag.
 	 *
-	 * @param birthFamilyName The birth family name. If {@code null} the 
+	 * @param birthFamilyName The birth family name. If {@code null} the
 	 *                        claim will be removed.
-	 * @param langTag         The language tag, {@code null} if not 
+	 * @param langTag         The language tag, {@code null} if not
 	 *                        specified.
 	 */
 	public void setBirthFamilyName(final String birthFamilyName, final LangTag langTag) {
-		
+
 		setClaim(BIRTH_FAMILY_NAME_CLAIM_NAME, birthFamilyName, langTag);
 	}
-	
+
 	// birth_given_name
-	
+
 	/**
 	 * Gets the birth given name. Corresponds to the
 	 * {@code birth_given_name} claim from OpenID Connect for Identity
@@ -1309,40 +1309,40 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The birth given name, {@code null} if not specified.
 	 */
 	public String getBirthGivenName() {
-		
+
 		return getStringClaim(BIRTH_GIVEN_NAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Gets the birth given name. Corresponds to the 
-	 * {@code birth_given_name} claim from OpenID Connect for Identity 
+	 * Gets the birth given name. Corresponds to the
+	 * {@code birth_given_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0, with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The birth given name, {@code null} if not specified.
 	 */
 	public String getBirthGivenName(final LangTag langTag) {
-		
+
 		return getStringClaim(BIRTH_GIVEN_NAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
-	 * Gets the birth given name entries. Correspond to the 
-	 * {@code birth_given_name} claim from OpenID Connect for Identity 
+	 * Gets the birth given name entries. Correspond to the
+	 * {@code birth_given_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0.
 	 *
 	 * @return The birth given name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getBirthGivenNameEntries() {
-		
+
 		return getLangTaggedClaim(BIRTH_GIVEN_NAME_CLAIM_NAME, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Sets the birth given name. Corresponds to the
 	 * {@code birth_given_name} claim from OpenID Connect for Identity
@@ -1352,30 +1352,30 @@ public class PersonClaims extends ClaimsSet {
 	 *                       specified.
 	 */
 	public void setBirthGivenName(final String birthGivenName) {
-		
+
 		setClaim(BIRTH_GIVEN_NAME_CLAIM_NAME, birthGivenName);
 	}
-	
-	
+
+
 	/**
-	 * Sets the birth given name. Corresponds to the 
+	 * Sets the birth given name. Corresponds to the
 	 * {@code birth_given_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0, with an optional language tag.
 	 *
-	 * @param birthGivenName The birth given name. If {@code null} the 
+	 * @param birthGivenName The birth given name. If {@code null} the
 	 *                       claim will be removed.
-	 * @param langTag        The language tag, {@code null} if not 
+	 * @param langTag        The language tag, {@code null} if not
 	 *                       specified.
 	 */
 	public void setBirthGivenName(final String birthGivenName, final LangTag langTag) {
-		
+
 		setClaim(BIRTH_GIVEN_NAME_CLAIM_NAME, birthGivenName, langTag);
 	}
-	
-	
+
+
 	// birth_middle_name
-	
-	
+
+
 	/**
 	 * Gets the birth middle name. Corresponds to the
 	 * {@code birth_middle_name} claim from OpenID Connect for Identity
@@ -1384,40 +1384,40 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The birth middle name, {@code null} if not specified.
 	 */
 	public String getBirthMiddleName() {
-		
+
 		return getStringClaim(BIRTH_MIDDLE_NAME_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Gets the birth middle name. Corresponds to the 
-	 * {@code birth_middle_name} claim from OpenID Connect for Identity 
+	 * Gets the birth middle name. Corresponds to the
+	 * {@code birth_middle_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0, with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The birth middle name, {@code null} if not specified.
 	 */
 	public String getBirthMiddleName(final LangTag langTag) {
-		
+
 		return getStringClaim(BIRTH_MIDDLE_NAME_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
-	 * Gets the birth middle name entries. Correspond to the 
-	 * {@code birth_middle_name} claim from OpenID Connect for Identity 
+	 * Gets the birth middle name entries. Correspond to the
+	 * {@code birth_middle_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0.
 	 *
 	 * @return The birth middle name entries, empty map if none.
 	 */
 	public Map<LangTag,String> getBirthMiddleNameEntries() {
-		
+
 		return getLangTaggedClaim(BIRTH_MIDDLE_NAME_CLAIM_NAME, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Sets the birth middle name. Corresponds to the
 	 * {@code birth_middle_name} claim from OpenID Connect for Identity
@@ -1427,59 +1427,59 @@ public class PersonClaims extends ClaimsSet {
 	 *                        specified.
 	 */
 	public void setBirthMiddleName(final String birthMiddleName) {
-		
+
 		setClaim(BIRTH_MIDDLE_NAME_CLAIM_NAME, birthMiddleName);
 	}
-	
-	
+
+
 	/**
-	 * Sets the birth middle name. Corresponds to the 
+	 * Sets the birth middle name. Corresponds to the
 	 * {@code birth_middle_name} claim from OpenID Connect for Identity
 	 * Assurance 1.0, with an optional language tag.
 	 *
-	 * @param birthMiddleName The birth middle name. If {@code null} the 
+	 * @param birthMiddleName The birth middle name. If {@code null} the
 	 *                        claim will be removed.
 	 * @param langTag         The language tag, {@code null} if not
 	 *                        specified.
 	 */
 	public void setBirthMiddleName(final String birthMiddleName, final LangTag langTag) {
-		
+
 		setClaim(BIRTH_MIDDLE_NAME_CLAIM_NAME, birthMiddleName, langTag);
 	}
-	
-	
+
+
 	// salutation
-	
-	
+
+
 	/**
 	 * Gets the salutation. Corresponds to the {@code salutation} claim
-	 * from OpenID Connect for Identity Assurance 1.0, with no language 
+	 * from OpenID Connect for Identity Assurance 1.0, with no language
 	 * tag.
 	 *
 	 * @return The salutation, {@code null} if not specified.
 	 */
 	public String getSalutation() {
-		
+
 		return getStringClaim(SALUTATION_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
 	 * Gets the salutation. Corresponds to the {@code salutation} claim
 	 * from OpenID Connect for Identity Assurance 1.0, with an optional
 	 * language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The salutation, {@code null} if not specified.
 	 */
 	public String getSalutation(final LangTag langTag) {
-		
+
 		return getStringClaim(SALUTATION_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
 	 * Gets the salutation entries. Correspond to the {@code salutation}
 	 * claim from OpenID Connect for Identity Assurance 1.0.
@@ -1487,11 +1487,11 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The salutation entries, empty map if none.
 	 */
 	public Map<LangTag,String> getSalutationEntries() {
-		
+
 		return getLangTaggedClaim(SALUTATION_CLAIM_NAME, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Sets the salutation. Corresponds to the {@code salutation} claim
 	 * from OpenID Connect for Identity Assurance 1.0.
@@ -1499,11 +1499,11 @@ public class PersonClaims extends ClaimsSet {
 	 * @param salutation The salutation, {@code null} if not specified.
 	 */
 	public void setSalutation(final String salutation) {
-		
+
 		setClaim(SALUTATION_CLAIM_NAME, salutation);
 	}
-	
-	
+
+
 	/**
 	 * Sets the salutation. Corresponds to the {@code salutation} claim
 	 * from OpenID Connect for Identity Assurance 1.0, with an optional
@@ -1514,14 +1514,14 @@ public class PersonClaims extends ClaimsSet {
 	 * @param langTag    The language tag, {@code null} if not specified.
 	 */
 	public void setSalutation(final String salutation, final LangTag langTag) {
-		
+
 		setClaim(SALUTATION_CLAIM_NAME, salutation, langTag);
 	}
-	
-	
+
+
 	// title
-	
-	
+
+
 	/**
 	 * Gets the title. Corresponds to the {@code title} claim from OpenID
 	 * Connect for Identity Assurance 1.0, with no language tag.
@@ -1529,38 +1529,38 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The salutation, {@code null} if not specified.
 	 */
 	public String getTitle() {
-		
+
 		return getStringClaim(TITLE_CLAIM_NAME);
 	}
-	
-	
+
+
 	/**
-	 * Gets the title. Corresponds to the {@code title} claim from OpenID 
+	 * Gets the title. Corresponds to the {@code title} claim from OpenID
 	 * Connect for Identity Assurance 1.0, with an optional language tag.
 	 *
-	 * @param langTag The language tag of the entry, {@code null} to get 
+	 * @param langTag The language tag of the entry, {@code null} to get
 	 *                the non-tagged entry.
 	 *
 	 * @return The title, {@code null} if not specified.
 	 */
 	public String getTitle(final LangTag langTag) {
-		
+
 		return getStringClaim(TITLE_CLAIM_NAME, langTag);
 	}
-	
-	
+
+
 	/**
-	 * Gets the title entries. Correspond to the {@code title} claim from 
+	 * Gets the title entries. Correspond to the {@code title} claim from
 	 * OpenID Connect for Identity Assurance 1.0.
 	 *
 	 * @return The title entries, empty map if none.
 	 */
 	public Map<LangTag,String> getTitleEntries() {
-		
+
 		return getLangTaggedClaim(TITLE_CLAIM_NAME, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Sets the title. Corresponds to the {@code title} claim from OpenID
 	 * Connect for Identity Assurance 1.0.
@@ -1568,27 +1568,27 @@ public class PersonClaims extends ClaimsSet {
 	 * @param title The title, {@code null} if not specified.
 	 */
 	public void setTitle(final String title) {
-		
+
 		setClaim(TITLE_CLAIM_NAME, title);
 	}
-	
-	
+
+
 	/**
-	 * Sets the title. Corresponds to the {@code title} claim from OpenID 
+	 * Sets the title. Corresponds to the {@code title} claim from OpenID
 	 * Connect for Identity Assurance 1.0, with an optional language tag.
 	 *
 	 * @param title   The title. If {@code null} the claim will be removed.
 	 * @param langTag The language tag, {@code null} if not specified.
 	 */
 	public void setTitle(final String title, final LangTag langTag) {
-		
+
 		setClaim(TITLE_CLAIM_NAME, title, langTag);
 	}
-	
-	
+
+
 	// msisdn
-	
-	
+
+
 	/**
 	 * Gets the mobile subscriber ISDN number. Corresponds to the
 	 * {@code msisdn} claim.
@@ -1597,21 +1597,21 @@ public class PersonClaims extends ClaimsSet {
 	 *         specified.
 	 */
 	public MSISDN getMSISDN() {
-		
+
 		String value = getStringClaim(MSISDN_CLAIM_NAME);
-		
+
 		if (value == null) {
 			return null;
 		}
-		
+
 		try {
 			return MSISDN.parse(value);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets the mobile subscriber ISDN number. Corresponds to the
 	 * {@code msisdn} claim.
@@ -1620,15 +1620,15 @@ public class PersonClaims extends ClaimsSet {
 	 *              claim will be removed.
 	 */
 	public void setMSISDN(final MSISDN msisdn) {
-		
+
 		String value = msisdn != null ? msisdn.getValue() : null;
 		setClaim(MSISDN_CLAIM_NAME, value);
 	}
-	
-	
+
+
 	// also_known_as
-	
-	
+
+
 	/**
 	 * Gets the also known as. Corresponds to the {@code also_known_as}
 	 * claim from OpenID Connect for Identity Assurance 1.0, with no
@@ -1637,11 +1637,11 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The also_known_as, {@code null} if not specified.
 	 */
 	public String getAlsoKnownAs() {
-		
+
 		return getStringClaim(ALSO_KNOWN_AS);
 	}
-	
-	
+
+
 	/**
 	 * Gets the also known as. Corresponds to the {@code also_known_as}
 	 * claim from OpenID Connect for Identity Assurance 1.0, with an
@@ -1653,11 +1653,11 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The also known as, {@code null} if not specified.
 	 */
 	public String getAlsoKnownAs(final LangTag langTag) {
-		
+
 		return getStringClaim(ALSO_KNOWN_AS, langTag);
 	}
-	
-	
+
+
 	/**
 	 * Gets the also known as entries. Correspond to the
 	 * {@code also_known_as} claim from OpenID Connect for Identity
@@ -1666,11 +1666,11 @@ public class PersonClaims extends ClaimsSet {
 	 * @return The also known as entries, empty map if none.
 	 */
 	public Map<LangTag,String> getAlsoKnownAsEntries() {
-		
+
 		return getLangTaggedClaim(ALSO_KNOWN_AS, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Sets the also known as. Corresponds to the {@code also_known_as}
 	 * claim from OpenID Connect for Identity Assurance 1.0.
@@ -1678,11 +1678,11 @@ public class PersonClaims extends ClaimsSet {
 	 * @param alsoKnownAs The also known as, {@code null} if not specified.
 	 */
 	public void setAlsoKnownAs(final String alsoKnownAs) {
-		
+
 		setClaim(ALSO_KNOWN_AS, alsoKnownAs);
 	}
-	
-	
+
+
 	/**
 	 * Sets the also known as. Corresponds to the {@code also_known_as}
 	 * claim from OpenID Connect for Identity Assurance 1.0, with an
@@ -1693,7 +1693,7 @@ public class PersonClaims extends ClaimsSet {
 	 * @param langTag     The language tag, {@code null} if not specified.
 	 */
 	public void setAlsoKnownAs(final String alsoKnownAs, final LangTag langTag) {
-		
+
 		setClaim(ALSO_KNOWN_AS, alsoKnownAs, langTag);
 	}
 }

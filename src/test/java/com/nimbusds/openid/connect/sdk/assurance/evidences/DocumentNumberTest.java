@@ -25,21 +25,21 @@ public class DocumentNumberTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new DocumentNumber("123"), new DocumentNumber("123"));
 		assertEquals(new DocumentNumber("123").hashCode(), new DocumentNumber("123").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new DocumentNumber("123"), new DocumentNumber("456"));
 		assertNotSame(new DocumentNumber("123").hashCode(), new DocumentNumber("456").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new DocumentNumber(null);
 			fail();

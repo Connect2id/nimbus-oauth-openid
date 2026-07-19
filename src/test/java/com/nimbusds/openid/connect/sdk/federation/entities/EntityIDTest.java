@@ -29,19 +29,19 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 
 
 public class EntityIDTest extends TestCase {
-	
-	
+
+
 	public void testURIConstructor() {
-		
+
 		URI uri = URI.create("https://c2id.com");
 		EntityID entityID = new EntityID(uri);
 		assertEquals(uri.toString(), entityID.getValue());
 		assertEquals(uri, entityID.toURI());
 	}
-	
-	
+
+
 	public void testIssuerConstructor() {
-		
+
 		URI uri = URI.create("https://c2id.com");
 		Issuer issuer = new Issuer(uri);
 		EntityID entityID = new EntityID(issuer);
@@ -49,10 +49,10 @@ public class EntityIDTest extends TestCase {
 		assertEquals(uri, entityID.toURI());
 		assertEquals(issuer, entityID.toIssuer());
 	}
-	
-	
+
+
 	public void testSubjectConstructor() {
-		
+
 		URI uri = URI.create("https://c2id.com");
 		Subject subject = new Subject(uri.toString());
 		EntityID entityID = new EntityID(subject);
@@ -60,33 +60,33 @@ public class EntityIDTest extends TestCase {
 		assertEquals(uri, entityID.toURI());
 		assertEquals(subject, entityID.toSubject());
 	}
-	
-	
+
+
 	public void testClientIDConstructor() {
-		
+
 		ClientID clientID = new ClientID("https://c2id.com");
 		EntityID entityID = new EntityID(clientID);
 		assertEquals(clientID, entityID.toClientID());
 	}
-	
-	
+
+
 	public void testStringConstructor() {
-		
+
 		String value = "https://c2id.com";
-		
+
 		EntityID id = new EntityID(value);
 		assertEquals(value, id.getValue());
 		assertEquals(value, id.toURI().toString());
-		
+
 		assertEquals(id, new EntityID(value));
 		assertEquals(id.hashCode(), new EntityID(value).hashCode());
-		
+
 		assertNotSame(id, new EntityID("https://op.example.com"));
 	}
-	
-	
+
+
 	public void testNotURI() {
-		
+
 		try {
 			new EntityID("a b c");
 			fail();
@@ -94,10 +94,10 @@ public class EntityIDTest extends TestCase {
 			assertEquals("The entity ID must be an URI: Illegal character in path at index 1: a b c", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testURISchemeNotHTTPS_HTTP() {
-		
+
 		try {
 			new EntityID("ftp://example.com");
 			fail();
@@ -105,10 +105,10 @@ public class EntityIDTest extends TestCase {
 			assertEquals("The entity ID must be an URI with https or http scheme", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testURISchemeMissingAuthority() {
-		
+
 		try {
 			new EntityID("https:///");
 			fail();
@@ -116,10 +116,10 @@ public class EntityIDTest extends TestCase {
 			assertEquals("The entity ID must be an URI with authority (hostname)", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseFromStringNotURI() {
-		
+
 		try {
 			EntityID.parse("a b c");
 			fail();
@@ -127,36 +127,36 @@ public class EntityIDTest extends TestCase {
 			assertEquals("The entity ID must be an URI: Illegal character in path at index 1: a b c", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseFromString() throws ParseException {
-		
+
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(value).getValue());
 	}
-	
-	
+
+
 	public void testParseFromIssuer() throws ParseException {
-		
+
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(new Issuer(value)).getValue());
 	}
-	
-	
+
+
 	public void testParseFromSubject() throws ParseException {
-		
+
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(new Subject(value)).getValue());
 	}
-	
-	
+
+
 	public void testParseFromClientID() throws ParseException {
-		
+
 		String value = "https://c2id.com";
-		
+
 		assertEquals(value, EntityID.parse(new ClientID(value)).getValue());
 	}
 }

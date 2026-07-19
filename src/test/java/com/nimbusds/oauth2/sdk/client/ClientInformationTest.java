@@ -91,17 +91,17 @@ public class ClientInformationTest extends TestCase {
 
 		assertEquals(46, paramNames.size());
 	}
-	
-	
+
+
 	public void testSuperMinimalConstructor()
 		throws Exception {
-		
+
 		ClientID clientID = new ClientID("123");
 		ClientMetadata metadata = new ClientMetadata();
 		metadata.setName("Example app");
-		
+
 		ClientInformation info = new ClientInformation(clientID, metadata);
-		
+
 		assertEquals(clientID, info.getID());
 		assertNull(info.getIDIssueDate());
 		assertEquals(metadata, info.getMetadata());
@@ -109,11 +109,11 @@ public class ClientInformationTest extends TestCase {
 		assertNull(info.getSecret());
 		assertNull(info.getRegistrationURI());
 		assertNull(info.getRegistrationAccessToken());
-		
+
 		String json = info.toJSONObject().toJSONString();
-		
+
 		info = ClientInformation.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals(clientID, info.getID());
 		assertNull(info.getIDIssueDate());
 		assertEquals("Example app", info.getMetadata().getName());

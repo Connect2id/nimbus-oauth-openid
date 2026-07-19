@@ -36,50 +36,50 @@ import java.util.Objects;
  * </ul>
  */
 public class DocumentDetails {
-	
-	
+
+
 	/**
 	 * The document type.
 	 */
 	private final DocumentType type;
-	
-	
+
+
 	/**
 	 * The document number.
 	 */
 	private final DocumentNumber documentNumber;
-	
-	
+
+
 	/**
 	 * The personal number.
 	 */
 	private final PersonalNumber personalNumber;
-	
-	
+
+
 	/**
 	 * The serial number.
 	 */
 	private final SerialNumber serialNumber;
-	
-	
+
+
 	/**
 	 * The date of issuance.
 	 */
 	private final SimpleDate dateOfIssuance;
-	
-	
+
+
 	/**
 	 * The date of expiry.
 	 */
 	private final SimpleDate dateOfExpiry;
-	
-	
+
+
 	/**
 	 * The document issuer information.
 	 */
 	private final DocumentIssuer issuer;
-	
-	
+
+
 	/**
 	 * Creates a new document details instance.
 	 *
@@ -113,8 +113,8 @@ public class DocumentDetails {
 		this.dateOfExpiry = dateOfExpiry;
 		this.issuer = issuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document type.
 	 *
@@ -123,8 +123,8 @@ public class DocumentDetails {
 	public DocumentType getType() {
 		return type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document number.
 	 *
@@ -133,8 +133,8 @@ public class DocumentDetails {
 	public DocumentNumber getDocumentNumber() {
 		return documentNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns the personal number.
 	 *
@@ -143,8 +143,8 @@ public class DocumentDetails {
 	public PersonalNumber getPersonalNumber() {
 		return personalNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns the serial number.
 	 *
@@ -153,8 +153,8 @@ public class DocumentDetails {
 	public SerialNumber getSerialNumber() {
 		return serialNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns the date of issuance.
 	 *
@@ -163,8 +163,8 @@ public class DocumentDetails {
 	public SimpleDate getDateOfIssuance() {
 		return dateOfIssuance;
 	}
-	
-	
+
+
 	/**
 	 * Returns the date of expiry.
 	 *
@@ -173,8 +173,8 @@ public class DocumentDetails {
 	public SimpleDate getDateOfExpiry() {
 		return dateOfExpiry;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document issuer information.
 	 *
@@ -184,8 +184,8 @@ public class DocumentDetails {
 	public DocumentIssuer getIssuer() {
 		return issuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this document details
 	 * instance.
@@ -218,8 +218,8 @@ public class DocumentDetails {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -233,8 +233,8 @@ public class DocumentDetails {
 			Objects.equals(getDateOfExpiry(), that.getDateOfExpiry()) &&
 			Objects.equals(getIssuer(), that.getIssuer());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(
@@ -247,8 +247,8 @@ public class DocumentDetails {
 			getIssuer()
 		);
 	}
-	
-	
+
+
 	/**
 	 * Parses a document details instance from the specified JSON object.
 	 *

@@ -25,24 +25,24 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class IdentityAssuranceProcessTest extends TestCase {
-	
-	
+
+
 	public void testConstructor_allSet() throws ParseException {
-		
+
 		Policy policy = new Policy("some-policy");
 		Procedure procedure = new Procedure("some-procedure");
 		Status status = new Status("some-status");
-		
+
 		IdentityAssuranceProcess process = new IdentityAssuranceProcess(
 			policy,
 			procedure,
 			status
 		);
-		
+
 		assertEquals(policy, process.getPolicy());
 		assertEquals(procedure, process.getProcedure());
 		assertEquals(status, process.getStatus());
-		
+
 		assertEquals(
 			process,
 			new IdentityAssuranceProcess(
@@ -51,7 +51,7 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				status
 			)
 		);
-		
+
 		assertEquals(
 			process.hashCode(),
 			new IdentityAssuranceProcess(
@@ -60,34 +60,34 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				status
 			).hashCode()
 		);
-		
+
 		JSONObject jsonObject = process.toJSONObject();
 		assertEquals(policy.getValue(), jsonObject.get("policy"));
 		assertEquals(procedure.getValue(), jsonObject.get("procedure"));
 		assertEquals(status.getValue(), jsonObject.get("status"));
 		assertEquals(3, jsonObject.size());
-		
+
 		process = IdentityAssuranceProcess.parse(jsonObject);
 		assertEquals(policy, process.getPolicy());
 		assertEquals(procedure, process.getProcedure());
 		assertEquals(status, process.getStatus());
 	}
-	
-	
+
+
 	public void testConstructor_policyOnly() throws ParseException {
-		
+
 		Policy policy = new Policy("some-policy");
-		
+
 		IdentityAssuranceProcess process = new IdentityAssuranceProcess(
 			policy,
 			null,
 			null
 		);
-		
+
 		assertEquals(policy, process.getPolicy());
 		assertNull(process.getProcedure());
 		assertNull(process.getStatus());
-		
+
 		assertEquals(
 			process,
 			new IdentityAssuranceProcess(
@@ -96,7 +96,7 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				null
 			)
 		);
-		
+
 		assertEquals(
 			process.hashCode(),
 			new IdentityAssuranceProcess(
@@ -105,34 +105,34 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				null
 			).hashCode()
 		);
-		
+
 		JSONObject jsonObject = process.toJSONObject();
 		assertEquals(policy.getValue(), jsonObject.get("policy"));
 		assertEquals(1, jsonObject.size());
-		
+
 		process = IdentityAssuranceProcess.parse(jsonObject);
 		assertEquals(policy, process.getPolicy());
 		assertNull(process.getProcedure());
 		assertNull(process.getStatus());
 	}
-	
-	
+
+
 	public void testConstructor_procedureOnly() throws ParseException {
-		
+
 		Policy policy = null;
 		Procedure procedure = new Procedure("some-procedure");
 		Status status = null;
-		
+
 		IdentityAssuranceProcess process = new IdentityAssuranceProcess(
 			null,
 			procedure,
 			null
 		);
-		
+
 		assertNull(process.getPolicy());
 		assertEquals(procedure, process.getProcedure());
 		assertNull(process.getStatus());
-		
+
 		assertEquals(
 			process,
 			new IdentityAssuranceProcess(
@@ -141,7 +141,7 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				null
 			)
 		);
-		
+
 		assertEquals(
 			process.hashCode(),
 			new IdentityAssuranceProcess(
@@ -150,32 +150,32 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				null
 			).hashCode()
 		);
-		
+
 		JSONObject jsonObject = process.toJSONObject();
 		assertEquals(procedure.getValue(), jsonObject.get("procedure"));
 		assertEquals(1, jsonObject.size());
-		
+
 		process = IdentityAssuranceProcess.parse(jsonObject);
 		assertNull(process.getPolicy());
 		assertEquals(procedure, process.getProcedure());
 		assertNull(process.getStatus());
 	}
-	
-	
+
+
 	public void testConstructor_statusOnly() throws ParseException {
-		
+
 		Status status = new Status("some-status");
-		
+
 		IdentityAssuranceProcess process = new IdentityAssuranceProcess(
 			null,
 			null,
 			status
 		);
-		
+
 		assertNull(process.getPolicy());
 		assertNull(process.getProcedure());
 		assertEquals(status, process.getStatus());
-		
+
 		assertEquals(
 			process,
 			new IdentityAssuranceProcess(
@@ -184,7 +184,7 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				status
 			)
 		);
-		
+
 		assertEquals(
 			process.hashCode(),
 			new IdentityAssuranceProcess(
@@ -193,27 +193,27 @@ public class IdentityAssuranceProcessTest extends TestCase {
 				status
 			).hashCode()
 		);
-		
+
 		JSONObject jsonObject = process.toJSONObject();
 		assertEquals(status.getValue(), jsonObject.get("status"));
 		assertEquals(1, jsonObject.size());
-		
+
 		process = IdentityAssuranceProcess.parse(jsonObject);
 		assertNull(process.getPolicy());
 		assertNull(process.getProcedure());
 		assertEquals(status, process.getStatus());
 	}
-	
-	
+
+
 	public void testRejectNoneSet() {
-		
+
 		try {
 			new IdentityAssuranceProcess(null, null, null);
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("At least one assurance process element must be specified", e.getMessage());
 		}
-		
+
 		try {
 			IdentityAssuranceProcess.parse(new JSONObject());
 			fail();
@@ -221,15 +221,15 @@ public class IdentityAssuranceProcessTest extends TestCase {
 			assertEquals("At least one assurance process element must be specified", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseEmptyElements() throws ParseException {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("policy", "");
 		jsonObject.put("procedure", "");
 		jsonObject.put("status", "some-status");
-		
+
 		IdentityAssuranceProcess process = IdentityAssuranceProcess.parse(jsonObject);
 		assertNull(process.getPolicy());
 		assertNull(process.getProcedure());

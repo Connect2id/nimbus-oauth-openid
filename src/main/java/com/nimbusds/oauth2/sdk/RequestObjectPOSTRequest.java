@@ -63,22 +63,22 @@ import java.util.Objects;
 @Deprecated
 @Immutable
 public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthenticatedRequest {
-	
-	
+
+
 	/**
 	 * The request object as JWT, {@code null} for a
 	 * {@link #requestJSONObject plain JSON object}.
 	 */
 	private final JWT requestObject;
-	
-	
+
+
 	/**
 	 * The request parameters as plain JSON object, {@code null} for
 	 * {@link #requestObject JWT}.
 	 */
 	private final JSONObject requestJSONObject;
-	
-	
+
+
 	/**
 	 * Creates a new request object POST request.
 	 *
@@ -89,19 +89,19 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 	 */
 	public RequestObjectPOSTRequest(final URI endpoint,
 					final JWT requestObject) {
-		
+
 		super(endpoint, (ClientAuthentication) null);
-		
+
 		this.requestObject = Objects.requireNonNull(requestObject);
 
 		if (requestObject instanceof PlainJWT) {
 			throw new IllegalArgumentException("The request object must not be an unsecured JWT (alg=none)");
 		}
-		
+
 		requestJSONObject = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new request object POST request where the parameters are
 	 * submitted as plain JSON object, and the client authenticates by
@@ -121,13 +121,13 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 	public RequestObjectPOSTRequest(final URI endpoint,
 					final TLSClientAuthentication tlsClientAuth,
 					final JSONObject requestJSONObject) {
-		
+
 		super(endpoint, Objects.requireNonNull(tlsClientAuth));
 		this.requestJSONObject = Objects.requireNonNull(requestJSONObject);
 		requestObject = null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the request object as JWT.
 	 *
@@ -136,11 +136,11 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 	 *         plain JSON object} instead.
 	 */
 	public JWT getRequestObject() {
-		
+
 		return requestObject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the request object as plain JSON object.
 	 *
@@ -149,30 +149,30 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 	 *         {@link #getRequestObject() JWT}.
 	 */
 	public JSONObject getRequestJSONObject() {
-		
+
 		return requestJSONObject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the mutual TLS client authentication.
 	 *
 	 * @return The mutual TLS client authentication.
 	 */
 	public TLSClientAuthentication getTLSClientAuthentication() {
-		
+
 		return (TLSClientAuthentication) getClientAuthentication();
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-		
+
 		if (getRequestObject() != null) {
 			httpRequest.setEntityContentType(ContentType.APPLICATION_JWT);
 			httpRequest.setBody(getRequestObject().serialize());
@@ -181,11 +181,11 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 			httpRequest.setBody(getRequestJSONObject().toJSONString());
 			getTLSClientAuthentication().applyTo(httpRequest);
 		}
-		
+
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a request object POST request from the specified HTTP
 	 * request.
@@ -199,43 +199,43 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 	 */
 	public static RequestObjectPOSTRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		// Only HTTP POST accepted
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
-		
+
 		if (httpRequest.getEntityContentType() == null) {
 			throw new ParseException("Missing Content-Type");
 		}
-		
+
 		if (
 			ContentType.APPLICATION_JOSE.matches(httpRequest.getEntityContentType()) ||
 			ContentType.APPLICATION_JWT.matches(httpRequest.getEntityContentType())) {
-			
+
 			// Signed or signed and encrypted request object
-			
+
 			JWT requestObject;
 			try {
 				requestObject = JWTParser.parse(httpRequest.getQuery());
 			} catch (java.text.ParseException e) {
 				throw new ParseException("Invalid request object JWT: " + e.getMessage());
 			}
-			
+
 			if (requestObject instanceof PlainJWT) {
 				throw new ParseException("The request object is an unsecured JWT (alg=none)");
 			}
-			
+
 			return new RequestObjectPOSTRequest(httpRequest.getURI(), requestObject);
-			
+
 		} else if (ContentType.APPLICATION_JSON.matches(httpRequest.getEntityContentType())) {
-			
+
 			JSONObject jsonObject = httpRequest.getQueryAsJSONObject();
-			
+
 			if (jsonObject.get("client_id") == null) {
 				throw new ParseException("Missing client_id in JSON object");
 			}
-			
+
 			ClientID clientID = new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
-			
+
 			TLSClientAuthentication tlsClientAuth;
 			if (httpRequest.getClientX509Certificate() != null && httpRequest.getClientX509CertificateSubjectDN() != null &&
 					httpRequest.getClientX509CertificateSubjectDN().equals(httpRequest.getClientX509CertificateRootDN())) {
@@ -245,11 +245,11 @@ public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthentica
 			} else {
 				throw new ParseException("Missing mutual TLS client authentication");
 			}
-			
+
 			return new RequestObjectPOSTRequest(httpRequest.getURI(), tlsClientAuth, jsonObject);
-			
+
 		} else {
-			
+
 			throw new ParseException("Unexpected Content-Type: " + httpRequest.getEntityContentType());
 		}
 	}

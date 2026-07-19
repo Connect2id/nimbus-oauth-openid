@@ -30,59 +30,59 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class CIBAGrantTest extends TestCase {
-	
-	
+
+
 	public void testGrantTypeConstant() {
-		
+
 		assertEquals(GrantType.CIBA, CIBAGrant.GRANT_TYPE);
 	}
-	
-	
+
+
 	public void testConstructParseLifeCycle() throws ParseException {
-		
+
 		AuthRequestID authRequestID = new AuthRequestID();
-		
+
 		CIBAGrant cibaGrant = new CIBAGrant(authRequestID);
 		assertEquals(GrantType.CIBA, cibaGrant.getType());
 		assertEquals(authRequestID, cibaGrant.getAuthRequestID());
-		
+
 		Map<String, List<String>> params = cibaGrant.toParameters();
 		assertEquals(Collections.singletonList(GrantType.CIBA.getValue()), params.get("grant_type"));
 		assertEquals(Collections.singletonList(authRequestID.getValue()), params.get("auth_req_id"));
 		assertEquals(2, params.size());
-		
+
 		CIBAGrant parsed = CIBAGrant.parse(params);
 		assertEquals(GrantType.CIBA, parsed.getType());
 		assertEquals(authRequestID, parsed.getAuthRequestID());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		AuthRequestID authRequestID = new AuthRequestID();
-		
+
 		CIBAGrant cg1 = new CIBAGrant(authRequestID);
 		CIBAGrant cg2 = new CIBAGrant(authRequestID);
-		
+
 		assertEquals(cg1, cg2);
 		assertEquals(cg1.hashCode(), cg2.hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		CIBAGrant cg1 = new CIBAGrant(new AuthRequestID());
 		CIBAGrant cg2 = new CIBAGrant(new AuthRequestID());
-		
+
 		assertNotSame(cg1, cg2);
 		assertNotSame(cg1.hashCode(), cg2.hashCode());
 	}
-	
-	
+
+
 	public void testParse_missingGrantType() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
-		
+
 		try {
 			CIBAGrant.parse(params);
 			fail();

@@ -110,11 +110,11 @@ public class SAML2AssertionValidator {
 		throws ParseException {
 
 		DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-		
+
 		// Disable access to external entities in XML parsing
 		documentBuilderFactory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalDTD", "");
 		documentBuilderFactory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalSchema", "");
-		
+
 		documentBuilderFactory.setNamespaceAware(true);
 
 		XMLObject xmlObject;
@@ -166,7 +166,7 @@ public class SAML2AssertionValidator {
 		} catch (SignatureException e) {
 			throw new BadSAML2AssertionException("Invalid SAML 2.0 signature format: " + e.getMessage(), e);
 		}
-		
+
 		final BasicCredential credential;
 		if (key instanceof SecretKey) {
 			credential = new BasicCredential((SecretKey)key);

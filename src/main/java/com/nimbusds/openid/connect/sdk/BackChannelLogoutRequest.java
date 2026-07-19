@@ -56,14 +56,14 @@ import java.util.*;
  */
 @Immutable
 public class BackChannelLogoutRequest extends AbstractRequest {
-	
-	
+
+
 	/**
 	 * The logout token.
 	 */
 	private final JWT logoutToken;
-	
-	
+
+
 	/**
 	 * Creates a new back-channel logout request.
 	 *
@@ -75,28 +75,28 @@ public class BackChannelLogoutRequest extends AbstractRequest {
 	 */
 	public BackChannelLogoutRequest(final URI uri,
 					final JWT logoutToken) {
-		
+
 		super(uri);
-		
+
 		this.logoutToken = Objects.requireNonNull(logoutToken);
 
 		if (logoutToken instanceof PlainJWT) {
 			throw new IllegalArgumentException("The logout token must not be unsecured (plain)");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the logout token.
 	 *
 	 * @return The logout token.
 	 */
 	public JWT getLogoutToken() {
-		
+
 		return logoutToken;
 	}
-	
-	
+
+
 	/**
 	 * Returns the parameters for this back-channel logout request.
 	 *
@@ -109,33 +109,33 @@ public class BackChannelLogoutRequest extends AbstractRequest {
 	 * @return The parameters.
 	 */
 	public Map<String,List<String>> toParameters() {
-		
+
 		Map <String,List<String>> params = new LinkedHashMap<>();
-		
+
 		try {
 			params.put("logout_token", Collections.singletonList(logoutToken.serialize()));
 		} catch (IllegalStateException e) {
 			throw new SerializeException("Couldn't serialize logout token: " + e.getMessage(), e);
 		}
-		
+
 		return params;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
-		
+
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a back-channel logout request from the specified request body
 	 * parameters.
@@ -155,11 +155,11 @@ public class BackChannelLogoutRequest extends AbstractRequest {
 	 */
 	public static BackChannelLogoutRequest parse(final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		return parse(null, params);
 	}
-	
-	
+
+
 	/**
 	 * Parses a back-channel logout request from the specified URI and
 	 * request body parameters.
@@ -181,29 +181,29 @@ public class BackChannelLogoutRequest extends AbstractRequest {
 	 */
 	public static BackChannelLogoutRequest parse(final URI uri, Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		String logoutTokenString = MultivaluedMapUtils.getFirstValue(params, "logout_token");
-		
+
 		if (logoutTokenString == null) {
 			throw new ParseException("Missing logout_token parameter");
 		}
-		
+
 		JWT logoutToken;
-		
+
 		try {
 			logoutToken = JWTParser.parse(logoutTokenString);
 		} catch (java.text.ParseException e) {
 			throw new ParseException("Invalid logout token: " + e.getMessage(), e);
 		}
-		
+
 		try {
 			return new BackChannelLogoutRequest(uri, logoutToken);
 		} catch (IllegalArgumentException e) {
 			throw new ParseException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses a back-channel logout request from the specified HTTP request.
 	 *
@@ -226,20 +226,20 @@ public class BackChannelLogoutRequest extends AbstractRequest {
 	 */
 	public static BackChannelLogoutRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		if (! HTTPRequest.Method.POST.equals(httpRequest.getMethod())) {
 			throw new ParseException("HTTP POST required");
 		}
-		
+
 		// Lenient on content-type
-		
+
 		String query = httpRequest.getQuery();
-		
+
 		if (query == null)
 			throw new ParseException("Missing URI query string");
-		
+
 		Map<String,List<String>> params = URLUtils.parseParameters(query);
-		
+
 		return parse(URIUtils.getBaseURI(httpRequest.getURI()), params);
 	}
 }

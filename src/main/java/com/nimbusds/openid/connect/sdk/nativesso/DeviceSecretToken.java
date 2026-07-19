@@ -50,7 +50,7 @@ public final class DeviceSecretToken extends Token {
 	 * @param deviceSecret The device secret. Must not be {@code null}.
 	 */
 	public DeviceSecretToken(final DeviceSecret deviceSecret) {
-	
+
 		super(deviceSecret.getValue());
 	}
 
@@ -89,7 +89,7 @@ public final class DeviceSecretToken extends Token {
 	 * Parses a device secret token from a JSON object access token
 	 * response.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The device secret token, {@code null} if not found.
@@ -101,7 +101,7 @@ public final class DeviceSecretToken extends Token {
 		throws ParseException {
 
 		String value = JSONObjectUtils.getString(jsonObject, "device_secret", null);
-		
+
 		if (value == null) return null;
 
 		try {
@@ -114,7 +114,7 @@ public final class DeviceSecretToken extends Token {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof DeviceSecretToken &&
 		       this.toString().equals(object.toString());
 	}

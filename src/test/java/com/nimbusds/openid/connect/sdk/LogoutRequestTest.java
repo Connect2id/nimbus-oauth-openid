@@ -67,10 +67,10 @@ public class LogoutRequestTest extends TestCase {
 		}
 		return idToken;
 	}
-	
-	
+
+
 	public void testMinimal() {
-		
+
 		URI endpoint = URI.create("https://c2id.com/logout");
 		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
 		assertNull(logoutRequest.getIDTokenHint());
@@ -80,10 +80,10 @@ public class LogoutRequestTest extends TestCase {
 		assertNull(logoutRequest.getState());
 		assertNull(logoutRequest.getUILocales());
 		assertEquals(endpoint, logoutRequest.getEndpointURI());
-		
+
 		String query = logoutRequest.toQueryString();
 		assertEquals("", query);
-		
+
 		URI request = logoutRequest.toURI();
 		assertEquals("https://c2id.com/logout", request.toString());
 	}
@@ -105,7 +105,7 @@ public class LogoutRequestTest extends TestCase {
 		assertNull(request.getPostLogoutRedirectionURI());
 		assertNull(request.getState());
 		assertNull(request.getUILocales());
-		
+
 		assertEquals(endpoint + "?id_token_hint=" + idToken.serialize(), request.toURI().toString());
 
 		HTTPRequest httpRequest = request.toHTTPRequest();
@@ -132,14 +132,14 @@ public class LogoutRequestTest extends TestCase {
 		throws Exception {
 
 		JWT idToken = createIDTokenHint();
-		
+
 		String logoutHint = "alice@example.com";
-		
+
 		ClientID clientID = new ClientID("123");
-		
+
 		URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
 		State state = new State();
-		
+
 		List<LangTag> uiLocales = Arrays.asList(new LangTag("bg"), new LangTag("en"));
 
 		URI endpoint = new URI("https://c2id.com/logout");
@@ -250,8 +250,8 @@ public class LogoutRequestTest extends TestCase {
 		assertNotNull(request.getIDTokenHint());
 		assertEquals("https://server.example.com/logout", request.getEndpointURI().toString());
 	}
-	
-	
+
+
 	public void testParseWithInvalidIDTokenHint() {
 
 		URI requestURI = URI.create("https://server.example.com/logout?id_token_hint=XXX");
@@ -263,8 +263,8 @@ public class LogoutRequestTest extends TestCase {
 			assertEquals("Invalid id_token_hint: Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseWithInvalidUILocalesLangTag() {
 
 		URI requestURI = URI.create("https://server.example.com/logout?ui_locales=ZZZZ");
@@ -369,23 +369,23 @@ public class LogoutRequestTest extends TestCase {
 			assertEquals("The HTTP request method must be POST or GET", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNullParseNullQueryString()
 		throws Exception {
-		
+
 		LogoutRequest request = LogoutRequest.parse((String)null);
 		assertNull(request.getIDTokenHint());
 		assertNull(request.getPostLogoutRedirectionURI());
 		assertNull(request.getState());
-		
+
 		request = LogoutRequest.parse((URI)null, (String)null);
 		assertNull(request.getIDTokenHint());
 		assertNull(request.getPostLogoutRedirectionURI());
 		assertNull(request.getState());
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
 	public void testToHTTPRequest_endpointWithQueryParams_minimal() throws UnsupportedEncodingException {
 
@@ -393,19 +393,19 @@ public class LogoutRequestTest extends TestCase {
 		String encodedQuery = URLEncoder.encode(query, "utf-8");;
 		URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?" + encodedQuery);
 		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
-		
+
 		assertTrue(logoutRequest.toParameters().isEmpty());
-		
+
 		URI finalURI = logoutRequest.toURI();
 		assertEquals(URIUtils.getBaseURI(endpoint), URIUtils.getBaseURI(finalURI));
 		Map<String,List<String>> queryParams = URLUtils.parseParameters(finalURI.getRawQuery());
-		
+
 		assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
 		assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
 		assertEquals(2, queryParams.size());
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
 	public void testToHTTPRequest_endpointWithQueryParams_withParam() throws Exception {
 
@@ -416,13 +416,13 @@ public class LogoutRequestTest extends TestCase {
 		URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
 		State state = new State();
 		LogoutRequest logoutRequest = new LogoutRequest(endpoint, idToken, postLogoutRedirectURI, state);
-		
+
 		assertEquals(3, logoutRequest.toParameters().size());
 
 		URI finalURI = logoutRequest.toURI();
 		assertEquals(URIUtils.getBaseURI(endpoint), URIUtils.getBaseURI(finalURI));
 		Map<String,List<String>> queryParams = URLUtils.parseParameters(finalURI.getRawQuery());
-		
+
 		assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
 		assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
 		assertEquals(Collections.singletonList(idToken.serialize()), queryParams.get("id_token_hint"));

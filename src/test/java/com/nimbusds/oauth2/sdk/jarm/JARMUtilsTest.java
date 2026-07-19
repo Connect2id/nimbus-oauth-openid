@@ -46,17 +46,17 @@ import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
 public class JARMUtilsTest extends TestCase {
-	
-	
+
+
 	private static final Issuer ISSUER = new Issuer("https://c2id.com");
-	
+
 	private static final URI JWKS_URI = URI.create("https://c2id.com/jwks.json");
-	
+
 	private static final RSAPrivateKey RSA_PRIVATE_KEY;
-	
+
 	private static final RSAPublicKey RSA_PUBLIC_KEY;
-	
-	
+
+
 	static {
 		try {
 			KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
@@ -68,37 +68,37 @@ public class JARMUtilsTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	public void testResponseModes() {
-		
+
 		assertTrue(JARMUtils.RESPONSE_MODES.contains(ResponseMode.JWT));
 		assertTrue(JARMUtils.RESPONSE_MODES.contains(ResponseMode.QUERY_JWT));
 		assertTrue(JARMUtils.RESPONSE_MODES.contains(ResponseMode.FRAGMENT_JWT));
 		assertTrue(JARMUtils.RESPONSE_MODES.contains(ResponseMode.FORM_POST_JWT));
 		assertEquals(4, JARMUtils.RESPONSE_MODES.size());
 	}
-	
-	
+
+
 	public void testSupportsJARM() {
-		
+
 		OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(ISSUER, Collections.singletonList(SubjectType.PAIRWISE), JWKS_URI);
 		opMetadata.applyDefaults();
-		
+
 		assertFalse("Default OP metadata", JARMUtils.supportsJARM(opMetadata));
-		
+
 		opMetadata.setAuthorizationJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
-		
+
 		assertFalse(JARMUtils.supportsJARM(opMetadata));
-		
+
 		opMetadata.setResponseModes(Arrays.asList(ResponseMode.QUERY, ResponseMode.QUERY_JWT));
-		
+
 		assertTrue(JARMUtils.supportsJARM(opMetadata));
 	}
-	
-	
+
+
 	public void testToJWTClaimsSet_successResponse() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
 		Date exp = new Date(); // now
@@ -109,27 +109,27 @@ public class JARMUtilsTest extends TestCase {
 			new State(),
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
 			issuer,
 			clientID,
 			exp,
 			response
 		);
-		
+
 		assertEquals(issuer.getValue(), jwtClaimsSet.getIssuer());
 		assertEquals(clientID.getValue(), jwtClaimsSet.getAudience().get(0));
 		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(jwtClaimsSet.getExpirationTime()));
-		
+
 		assertEquals(response.getAuthorizationCode().getValue(), jwtClaimsSet.getStringClaim("code"));
 		assertEquals(response.getState().getValue(), jwtClaimsSet.getStringClaim("state"));
-		
+
 		assertEquals(5, jwtClaimsSet.getClaims().size());
 	}
-	
-	
+
+
 	public void testToJWTClaimsSet_oidcAuthSuccessResponse() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
 		Date exp = new Date(); // now
@@ -142,28 +142,28 @@ public class JARMUtilsTest extends TestCase {
 			new State(), // session_state
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
 			issuer,
 			clientID,
 			exp,
 			response
 		);
-		
+
 		assertEquals(issuer.getValue(), jwtClaimsSet.getIssuer());
 		assertEquals(clientID.getValue(), jwtClaimsSet.getAudience().get(0));
 		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(jwtClaimsSet.getExpirationTime()));
-		
+
 		assertEquals(response.getAuthorizationCode().getValue(), jwtClaimsSet.getStringClaim("code"));
 		assertEquals(response.getState().getValue(), jwtClaimsSet.getStringClaim("state"));
 		assertEquals(response.getSessionState().getValue(), jwtClaimsSet.getStringClaim("session_state"));
-		
+
 		assertEquals(6, jwtClaimsSet.getClaims().size());
 	}
-	
-	
+
+
 	public void testToJWTClaimsSet_errorResponse() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
 		Date exp = new Date(); // now
@@ -173,29 +173,29 @@ public class JARMUtilsTest extends TestCase {
 			new State(),
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
 			issuer,
 			clientID,
 			exp,
 			response
 		);
-		
+
 		assertEquals(issuer.getValue(), jwtClaimsSet.getIssuer());
 		assertEquals(clientID.getValue(), jwtClaimsSet.getAudience().get(0));
 		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(jwtClaimsSet.getExpirationTime()));
-		
-		
+
+
 		assertEquals(response.getState().getValue(), jwtClaimsSet.getStringClaim("state"));
 		assertEquals(OAuth2Error.ACCESS_DENIED.getCode(), jwtClaimsSet.getStringClaim("error"));
 		assertEquals(OAuth2Error.ACCESS_DENIED.getDescription(), jwtClaimsSet.getStringClaim("error_description"));
 		assertEquals(6, jwtClaimsSet.getClaims().size());
 	}
-	
-	
+
+
 	// OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
 	public void testToJWTClaimsSet_issuerInResponse() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
 		Date exp = new Date(); // now
@@ -207,28 +207,28 @@ public class JARMUtilsTest extends TestCase {
 			issuer, //
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
 			issuer,
 			clientID,
 			exp,
 			response
 		);
-		
+
 		assertEquals(issuer.getValue(), jwtClaimsSet.getIssuer());
 		assertEquals(clientID.getValue(), jwtClaimsSet.getAudience().get(0));
 		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(jwtClaimsSet.getExpirationTime()));
-		
+
 		assertEquals(response.getAuthorizationCode().getValue(), jwtClaimsSet.getStringClaim("code"));
 		assertEquals(response.getState().getValue(), jwtClaimsSet.getStringClaim("state"));
-		
+
 		assertEquals(5, jwtClaimsSet.getClaims().size());
 	}
-	
-	
+
+
 	// OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
 	public void testToJWTClaimsSet_issuerInResponseMustMatch() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
 		Date exp = new Date(); // now
@@ -240,7 +240,7 @@ public class JARMUtilsTest extends TestCase {
 			new Issuer("https://example.com/login"), // no match
 			null
 		);
-		
+
 		IllegalArgumentException ex = null;
 		try {
 			JARMUtils.toJWTClaimsSet(
@@ -255,10 +255,10 @@ public class JARMUtilsTest extends TestCase {
 		}
 		assertEquals("Authorization response iss doesn't match JWT iss claim: " + response.getIssuer(), ex.getMessage());
 	}
-	
-	
+
+
 	public void testToJWTClaimsSet_issNotNull() {
-		
+
 		try {
 			JARMUtils.toJWTClaimsSet(
 				null,
@@ -276,10 +276,10 @@ public class JARMUtilsTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testToJWTClaimsSet_audNotNull() {
-		
+
 		try {
 			JARMUtils.toJWTClaimsSet(
 				new Issuer("https://c2id.com"),
@@ -297,10 +297,10 @@ public class JARMUtilsTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testToJWTClaimsSet_expNotNull() {
-		
+
 		try {
 			JARMUtils.toJWTClaimsSet(
 				new Issuer("https://c2id.com"),
@@ -318,49 +318,49 @@ public class JARMUtilsTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testImpliesAuthorizationErrorResponse_positive()
 		throws Exception {
-		
+
 		AuthorizationErrorResponse response = new AuthorizationErrorResponse(
 			URI.create("https://example.com?cb"),
 			OAuth2Error.ACCESS_DENIED,
 			new State(),
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(new Issuer("https://c2id.com"), new ClientID("123"), new Date(), response);
 		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
 		jwt.sign(new RSASSASigner(RSA_PRIVATE_KEY));
-		
+
 		assertTrue(JARMUtils.impliesAuthorizationErrorResponse((JWT)jwt));
 	}
-	
-	
+
+
 	public void testImpliesAuthorizationErrorResponse_negative()
 		throws Exception {
-		
+
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder().build(); // simply no "error" claim
 		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
 		jwt.sign(new RSASSASigner(RSA_PRIVATE_KEY));
-		
+
 		assertFalse(JARMUtils.impliesAuthorizationErrorResponse((JWT)jwt));
 	}
-	
-	
+
+
 	public void testImpliesAuthorizationErrorResponse_rejectPlain() {
-		
+
 		AuthorizationErrorResponse response = new AuthorizationErrorResponse(
 			URI.create("https://example.com?cb"),
 			OAuth2Error.ACCESS_DENIED,
 			new State(),
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(new Issuer("https://c2id.com"), new ClientID("123"), new Date(), response);
 		JWT jwt = new PlainJWT(jwtClaimsSet);
-		
+
 		try {
 			JARMUtils.impliesAuthorizationErrorResponse(jwt);
 			fail();
@@ -368,27 +368,27 @@ public class JARMUtilsTest extends TestCase {
 			assertEquals("Invalid JWT-secured authorization response: The JWT must not be plain (unsecured)", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testImpliesAuthorizationErrorResponse_encryptedJWTAlwaysAssumesSuccessfulResponse()
 		throws Exception {
-		
+
 		AuthorizationErrorResponse response = new AuthorizationErrorResponse(
 			URI.create("https://example.com?cb"),
 			OAuth2Error.ACCESS_DENIED,
 			new State(),
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(new Issuer("https://c2id.com"), new ClientID("123"), new Date(), response);
 		SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
 		signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
-		
+
 		JWEObject jweObject = new JWEObject(new JWEHeader(JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A128GCM), new Payload(signedJWT));
 		jweObject.encrypt(new RSAEncrypter(RSA_PUBLIC_KEY));
-		
+
 		JWT jwt = JWTParser.parse(jweObject.serialize());
-		
+
 		assertFalse(JARMUtils.impliesAuthorizationErrorResponse(jwt));
 	}
 }

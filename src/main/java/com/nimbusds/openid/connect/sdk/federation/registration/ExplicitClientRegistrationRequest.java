@@ -43,14 +43,14 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
  */
 @Immutable
 public class ExplicitClientRegistrationRequest extends AbstractRequest {
-	
-	
+
+
 	/**
 	 * The entity statement.
 	 */
 	private final EntityStatement entityStatement;
-	
-	
+
+
 	/**
 	 * Creates a new explicit client registration request for a federation
 	 * entity.
@@ -66,8 +66,8 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 		super(uri);
 		this.entityStatement = entityStatement;
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity statement.
 	 *
@@ -76,22 +76,22 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 	public EntityStatement getEntityStatement() {
 		return entityStatement;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null) {
 			throw new SerializeException("The endpoint URI is not specified");
 		}
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JOSE);
 		httpRequest.setBody(getEntityStatement().getSignedStatement().serialize());
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses an explicit client registration request from the specified
 	 * HTTP request.
@@ -105,24 +105,24 @@ public class ExplicitClientRegistrationRequest extends AbstractRequest {
 	 */
 	public static ExplicitClientRegistrationRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		// Only HTTP POST accepted
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_JOSE);
-		
+
 		String jwtString = httpRequest.getQuery();
 		if (StringUtils.isBlank(jwtString)) {
 			throw new ParseException("Missing entity body");
 		}
-		
+
 		SignedJWT signedJWT;
 		try {
 			signedJWT = SignedJWT.parse(jwtString);
 		} catch (java.text.ParseException e) {
 			throw new ParseException("Invalid entity statement: " + e.getMessage(), e);
 		}
-		
+
 		return new ExplicitClientRegistrationRequest(uri, EntityStatement.parse(signedJWT));
 	}
 }

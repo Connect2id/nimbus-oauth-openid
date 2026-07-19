@@ -1,5 +1,5 @@
 /*
- * oauth2-oidc-sdk 
+ * oauth2-oidc-sdk
  *
  * Copyright 2012-2016, Connect2id Ltd and contributors.
  *
@@ -41,29 +41,29 @@ import static org.junit.Assert.fail;
 
 
 public class AuthorizationServerMetadataResolveTest {
-	
-	
+
+
 	@Before
 	public void setUp() {
 		initJadler();
 	}
-	
-	
+
+
 	@After
 	public void tearDown() {
 		closeJadler();
 	}
-	
-	
+
+
 	@Test
 	public void testResolveOK()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
 		metadata.applyDefaults();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/.well-known/oauth-authorization-server")
@@ -71,22 +71,22 @@ public class AuthorizationServerMetadataResolveTest {
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(metadata.toJSONObject().toJSONString());
-		
+
 		AuthorizationServerMetadata result = AuthorizationServerMetadata.resolve(issuer);
-		
+
 		assertEquals(issuer, result.getIssuer());
 	}
-	
-	
+
+
 	@Test
 	public void testResolveWithPathOK()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1");
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
 		metadata.applyDefaults();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/tenant-1/.well-known/oauth-authorization-server")
@@ -94,22 +94,22 @@ public class AuthorizationServerMetadataResolveTest {
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(metadata.toJSONObject().toJSONString());
-		
+
 		AuthorizationServerMetadata result = AuthorizationServerMetadata.resolve(issuer);
-		
+
 		assertEquals(issuer, result.getIssuer());
 	}
-	
-	
+
+
 	@Test
 	public void testResolveWithPathTrailingSlashOK()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1/");
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
 		metadata.applyDefaults();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/tenant-1/.well-known/oauth-authorization-server")
@@ -117,9 +117,9 @@ public class AuthorizationServerMetadataResolveTest {
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(metadata.toJSONObject().toJSONString());
-		
+
 		AuthorizationServerMetadata result = AuthorizationServerMetadata.resolve(issuer);
-		
+
 		assertEquals(issuer, result.getIssuer());
 	}
 
@@ -182,17 +182,17 @@ public class AuthorizationServerMetadataResolveTest {
 
 		assertEquals(metadata.toJSONObject(), resolvedMetadata.toJSONObject());
 	}
-	
-	
+
+
 	@Test
 	public void testResolveWithConfigurator()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(issuer);
 		metadata.applyDefaults();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/.well-known/oauth-authorization-server")
@@ -201,7 +201,7 @@ public class AuthorizationServerMetadataResolveTest {
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(metadata.toJSONObject().toJSONString());
-		
+
 		AuthorizationServerMetadata result = AuthorizationServerMetadata.resolve(
 			issuer,
 			new HTTPRequestConfigurator() {
@@ -210,17 +210,17 @@ public class AuthorizationServerMetadataResolveTest {
 					httpRequest.setAccept("application/json");
 				}
 			});
-		
+
 		assertEquals(issuer, result.getIssuer());
 	}
-	
-	
+
+
 	@Test
 	public void testResolveInvalidMetadata()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/.well-known/oauth-authorization-server")
@@ -228,7 +228,7 @@ public class AuthorizationServerMetadataResolveTest {
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody("{}");
-		
+
 		try {
 			AuthorizationServerMetadata.resolve(issuer);
 			fail();
@@ -236,14 +236,14 @@ public class AuthorizationServerMetadataResolveTest {
 			assertEquals("Missing JSON object member with key issuer", e.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void testResolveNotFound404()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/.well-known/oauth-authorization-server")
@@ -251,7 +251,7 @@ public class AuthorizationServerMetadataResolveTest {
 			.withStatus(404)
 			.withContentType("text/plain")
 			.withBody("Not Found");
-		
+
 		try {
 			AuthorizationServerMetadata.resolve(issuer);
 			fail();
@@ -259,17 +259,17 @@ public class AuthorizationServerMetadataResolveTest {
 			assertEquals("Couldn't download OAuth 2.0 Authorization Server metadata from http://localhost:"+port()+"/.well-known/oauth-authorization-server: Status code 404", e.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void testIssuerMismatch()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("http://localhost:" + port());
-		
+
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("http://localhost/abcdef"));
 		metadata.applyDefaults();
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo("/.well-known/oauth-authorization-server")
@@ -277,7 +277,7 @@ public class AuthorizationServerMetadataResolveTest {
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(metadata.toJSONObject().toJSONString());
-		
+
 		try {
 			AuthorizationServerMetadata.resolve(issuer);
 			fail();

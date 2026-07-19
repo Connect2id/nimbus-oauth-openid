@@ -62,8 +62,8 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 * Builder for constructing token introspection success responses.
 	 */
 	public static class Builder {
-		
-		
+
+
 		/**
 		 * The parameters.
 		 */
@@ -77,11 +77,11 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		 *               {@code false}.
 		 */
 		public Builder(final boolean active) {
-			
+
 			params.put("active", active);
 		}
-		
-		
+
+
 		/**
 		 * Creates a new token introspection success response builder
 		 * with the parameters of the specified response.
@@ -90,7 +90,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		 *                 {@code null}.
 		 */
 		public Builder(final TokenIntrospectionSuccessResponse response) {
-			
+
 			params.putAll(response.params);
 		}
 
@@ -265,8 +265,8 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 			else params.remove("jti");
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the client X.509 certificate SHA-256 thumbprint, for a
 		 * mutual TLS client certificate bound access token.
@@ -279,7 +279,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		 */
 		@Deprecated
 		public Builder x509CertificateSHA256Thumbprint(final Base64URL x5t) {
-			
+
 			if (x5t != null) {
 				JSONObject cnf;
 				if (params.containsKey("cnf")) {
@@ -296,11 +296,11 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 					params.remove("cnf");
 				}
 			}
-			
+
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the client X.509 certificate confirmation, for a mutual
 		 * TLS client certificate bound access token. Corresponds to
@@ -312,7 +312,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		 * @return This builder.
 		 */
 		public Builder x509CertificateConfirmation(final X509CertificateConfirmation cnf) {
-			
+
 			if (cnf != null) {
 				Map.Entry<String, JSONObject> param = cnf.toJWTClaim();
 				params.put(param.getKey(), param.getValue());
@@ -321,8 +321,8 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 			}
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the JSON Web Key (JWK) SHA-256 thumbprint confirmation,
 		 * for OAuth 2.0 DPoP. Corresponds to the {@code cnf.jkt}
@@ -334,7 +334,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		 * @return This builder.
 		 */
 		public Builder jwkThumbprintConfirmation(final JWKThumbprintConfirmation cnf) {
-			
+
 			if (cnf != null) {
 				Map.Entry<String, JSONObject> param = cnf.toJWTClaim();
 				params.put(param.getKey(), param.getValue());
@@ -642,8 +642,8 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the client X.509 certificate SHA-256 thumbprint, for a
 	 * mutual TLS client certificate bound access token. Corresponds to the
@@ -654,24 +654,24 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 */
 	@Deprecated
 	public Base64URL getX509CertificateSHA256Thumbprint() {
-	
+
 		try {
 			JSONObject cnf = JSONObjectUtils.getJSONObject(params, "cnf", null);
-			
+
 			if (cnf == null) return null;
-			
+
 			String x5t = JSONObjectUtils.getString(cnf, "x5t#S256", null);
-			
+
 			if (x5t == null) return null;
-			
+
 			return new Base64URL(x5t);
-			
+
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the client X.509 certificate confirmation, for a mutual TLS
 	 * client certificate bound access token. Corresponds to the
@@ -681,11 +681,11 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 *         not specified.
 	 */
 	public X509CertificateConfirmation getX509CertificateConfirmation() {
-		
+
 		return X509CertificateConfirmation.parse(params);
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON Web Key (JWK) SHA-256 thumbprint confirmation, for
 	 * OAuth 2.0 DPoP. Corresponds to the {@code cnf.jkt} parameter.
@@ -694,7 +694,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 *         specified.
 	 */
 	public JWKThumbprintConfirmation getJWKThumbprintConfirmation() {
-		
+
 		return JWKThumbprintConfirmation.parse(params);
 	}
 
@@ -752,7 +752,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 		}
 	}
 
-	
+
 	/**
 	 * Returns the string parameter with the specified name.
 	 *
@@ -762,15 +762,15 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 *         parsing failed.
 	 */
 	public String getStringParameter(final String name) {
-		
+
 		try {
 			return JSONObjectUtils.getString(params, name, null);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the boolean parameter with the specified name.
 	 *
@@ -783,11 +783,11 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 */
 	public boolean getBooleanParameter(final String name)
 		throws ParseException {
-		
+
 		return JSONObjectUtils.getBoolean(params, name);
 	}
-	
-	
+
+
 	/**
 	 * Returns the number parameter with the specified name.
 	 *
@@ -797,15 +797,15 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 *         parsing failed.
 	 */
 	public Number getNumberParameter(final String name) {
-		
+
 		try {
 			return JSONObjectUtils.getNumber(params, name, null);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the string list parameter with the specified name.
 	 *
@@ -815,15 +815,15 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 *         parsing failed.
 	 */
 	public List<String> getStringListParameter(final String name) {
-		
+
 		try {
 			return JSONObjectUtils.getStringList(params, name, null);
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON object parameter with the specified name.
 	 *
@@ -833,7 +833,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 	 *         parsing failed.
 	 */
 	public JSONObject getJSONObjectParameter(final String name) {
-		
+
 		try {
 			return JSONObjectUtils.getJSONObject(params, name, null);
 		} catch (ParseException e) {
@@ -858,15 +858,15 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the underlying parameters.
 	 *
 	 * @return The parameters, as JSON object.
 	 */
 	public JSONObject getParameters() {
-		
+
 		return params;
 	}
 
@@ -898,7 +898,7 @@ public class TokenIntrospectionSuccessResponse extends TokenIntrospectionRespons
 
 		return new JSONObject(params);
 	}
-	
+
 
 	@Override
 	public boolean indicatesSuccess() {

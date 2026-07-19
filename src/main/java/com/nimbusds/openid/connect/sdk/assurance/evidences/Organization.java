@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class Organization extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 148331421245095519L;
-	
-	
+
+
 	/**
 	 * Creates a new organisation.
 	 *
@@ -48,11 +48,11 @@ public final class Organization extends Identifier {
 	public Organization(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof Organization &&
 			this.toString().equals(object.toString());
 	}

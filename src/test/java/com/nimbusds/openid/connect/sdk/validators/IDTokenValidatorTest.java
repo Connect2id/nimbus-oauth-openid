@@ -132,7 +132,7 @@ public class IDTokenValidatorTest extends TestCase {
 
 	public void testVerifySigned()
 		throws Exception {
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID("1")
 			.keyUse(KeyUse.SIGNATURE)
@@ -169,9 +169,9 @@ public class IDTokenValidatorTest extends TestCase {
 
 	public void testVerifySignedWithExplicitTyping()
 		throws Exception {
-		
+
 		JOSEObjectType jwtType = new JOSEObjectType("id_token+jwt");
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID("1")
 			.keyUse(KeyUse.SIGNATURE)
@@ -194,7 +194,7 @@ public class IDTokenValidatorTest extends TestCase {
 		idToken.sign(new RSASSASigner(rsaJWK));
 
 		JWSKeySelector<?> jwsKeySelector = new JWSVerificationKeySelector<>(JWSAlgorithm.RS256, new ImmutableJWKSet<>(jwkSet));
-		
+
 		IDTokenValidator idTokenValidator = new IDTokenValidator(jwtType, iss, clientID, jwsKeySelector,null);
 		assertEquals(jwtType, idTokenValidator.getExpectedJWTType());
 		assertEquals(iss, idTokenValidator.getExpectedIssuer());
@@ -213,7 +213,7 @@ public class IDTokenValidatorTest extends TestCase {
 
 	public void testVerifyBadSigned()
 		throws Exception {
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID("1")
 			.keyUse(KeyUse.SIGNATURE)
@@ -245,21 +245,21 @@ public class IDTokenValidatorTest extends TestCase {
 			assertEquals("Signed JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testVerify_rejectType()
 		throws Exception {
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID("1")
 			.keyUse(KeyUse.SIGNATURE)
 			.generate();
 		JWKSet jwkSet = new JWKSet(rsaJWK);
-		
+
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
 		Date now = new Date();
-		
+
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.issuer(iss.getValue())
 			.subject("alice")
@@ -268,17 +268,17 @@ public class IDTokenValidatorTest extends TestCase {
 			.issueTime(now)
 			.claim("scope", "openid")
 			.build();
-		
+
 		SignedJWT idToken = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256)
 			.type(new JOSEObjectType("at+jwt"))
 			.build(),
 			claimsSet);
 		idToken.sign(new RSASSASigner(rsaJWK));
-		
+
 		IDTokenValidator idTokenValidator = new IDTokenValidator(iss, clientID, JWSAlgorithm.RS256, jwkSet);
 		assertNotNull(idTokenValidator.getJWSKeySelector());
 		assertNull(idTokenValidator.getJWEKeySelector());
-		
+
 		try {
 			idTokenValidator.validate(idToken, null);
 			fail();
@@ -290,7 +290,7 @@ public class IDTokenValidatorTest extends TestCase {
 
 	public void testVerifySignedWithNonce()
 		throws Exception {
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID("1")
 			.keyUse(KeyUse.SIGNATURE)
@@ -455,7 +455,7 @@ public class IDTokenValidatorTest extends TestCase {
 		IDTokenValidator idTokenValidator = new IDTokenValidator(iss, clientID, JWSAlgorithm.HS256, jwkSet);
 		assertNotNull(idTokenValidator.getJWSKeySelector());
 		assertNull(idTokenValidator.getJWEKeySelector());
-		
+
 		IDTokenClaimsSet idTokenClaimsSet = idTokenValidator.validate(idToken, null);
 		assertEquals(iss, idTokenClaimsSet.getIssuer());
 		assertEquals(new Subject("alice"), idTokenClaimsSet.getSubject());
@@ -527,17 +527,17 @@ public class IDTokenValidatorTest extends TestCase {
 			assertEquals("The secret length must be at least 256 bits", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testVerifyRS256WhenHmacIsExpected()
 		throws Exception {
-		
+
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
-		
+
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
 		Date now = new Date();
-		
+
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.issuer(iss.getValue())
 			.subject("alice")
@@ -546,17 +546,17 @@ public class IDTokenValidatorTest extends TestCase {
 			.issueTime(now)
 			.claim("nonce", "xyz")
 			.build();
-		
+
 		SignedJWT idToken = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), claimsSet);
 		KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
 		gen.initialize(2048);
 		RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)gen.generateKeyPair().getPrivate();
 		idToken.sign(new RSASSASigner(rsaPrivateKey));
-		
+
 		IDTokenValidator idTokenValidator = new IDTokenValidator(iss, clientID, JWSAlgorithm.HS256, clientSecret);
 		assertNotNull(idTokenValidator.getJWSKeySelector());
 		assertNull(idTokenValidator.getJWEKeySelector());
-		
+
 		try {
 			idTokenValidator.validate(idToken, new Nonce("xyz"));
 			fail();

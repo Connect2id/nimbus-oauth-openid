@@ -106,14 +106,14 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 	 * The RAR details (optional).
 	 */
 	private final List<AuthorizationDetail> authorizationDetails;
-	
-	
+
+
 	/**
 	 * The resource URI(s) (optional).
 	 */
 	private final List<URI> resources;
-	
-	
+
+
 	/**
 	 * Existing refresh token for incremental authorisation of a public
 	 * client (optional).
@@ -926,8 +926,8 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 
 		return authorizationDetails;
 	}
-	
-	
+
+
 	/**
 	 * Returns the resource server URI. Corresponds to the {@code resource}
 	 * parameter.
@@ -935,11 +935,11 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 	 * @return The resource URI(s), {@code null} if not specified.
 	 */
 	public List<URI> getResources() {
-		
+
 		return resources;
 	}
-	
-	
+
+
 	/**
 	 * Returns the existing refresh token for incremental authorisation of
 	 * a public client. Corresponds to the {@code existing_grant}
@@ -948,7 +948,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 	 * @return The existing grant, {@code null} if not specified.
 	 */
 	public RefreshToken getExistingGrant() {
-		
+
 		return existingGrant;
 	}
 
@@ -1038,7 +1038,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 		if (getAuthorizationDetails() != null) {
 			params.put("authorization_details", Collections.singletonList(AuthorizationDetail.toJSONString(getAuthorizationDetails())));
 		}
-		
+
 		if (getResources() != null) {
 			List<String> values = new LinkedList<>();
 			for (URI uri: getResources()) {
@@ -1048,7 +1048,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 			}
 			params.put("resource", values);
 		}
-		
+
 		if (getExistingGrant() != null) {
 			params.put("existing_grant", Collections.singletonList(getExistingGrant().getValue()));
 		}
@@ -1095,7 +1095,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 
 		// No fragment! May use query component!
 		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
-		
+
 		Set<String> repeatParams = MultivaluedMapUtils.getKeysWithMoreThanOneValue(params, ALLOWED_REPEATED_PARAMS);
 		if (! repeatParams.isEmpty()) {
 			String msg = "Parameter(s) present more than once: " + repeatParams;
@@ -1146,38 +1146,38 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 		if (json != null) {
 			authorizationDetails = AuthorizationDetail.parseList(json);
 		}
-		
+
 		// Parse optional resource URIs
 		List<URI> resources = null;
-		
+
 		List<String> vList = params.get("resource");
-		
+
 		if (vList != null) {
-			
+
 			resources = new LinkedList<>();
-			
+
 			for (String uriValue: vList) {
-				
+
 				if (uriValue == null)
 					continue;
-				
+
 				String errMsg = "Illegal resource parameter: Must be an absolute URI without a fragment: " + uriValue;
-				
+
 				URI resourceURI;
 				try {
 					resourceURI = new URI(uriValue);
 				} catch (URISyntaxException e) {
 					throw new ParseException(errMsg, OAuth2Error.INVALID_TARGET.setDescription(errMsg));
 				}
-				
+
 				if (! ResourceUtils.isLegalResourceURI(resourceURI)) {
 					throw new ParseException(errMsg, OAuth2Error.INVALID_TARGET.setDescription(errMsg));
 				}
-				
+
 				resources.add(resourceURI);
 			}
 		}
-		
+
 		String rt = MultivaluedMapUtils.getFirstValue(params, "existing_grant");
 		RefreshToken existingGrant = StringUtils.isNotBlank(rt) ? new RefreshToken(rt) : null;
 

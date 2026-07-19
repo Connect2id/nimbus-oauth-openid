@@ -22,10 +22,10 @@ import junit.framework.TestCase;
 
 
 public class SignatureTypeTest extends TestCase {
-	
-	
+
+
 	public void testRequireNonNull() {
-		
+
 		try {
 			new SignatureType(null);
 			fail();
@@ -33,10 +33,10 @@ public class SignatureTypeTest extends TestCase {
 			assertEquals("The value must not be null or empty string", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testValue() {
-		
+
 		String value = "abc";
 		assertEquals(value, new SignatureType(value).getValue());
 		assertEquals(new SignatureType(value), new SignatureType(value));

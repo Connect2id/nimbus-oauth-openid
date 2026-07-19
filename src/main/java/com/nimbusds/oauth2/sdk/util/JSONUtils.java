@@ -96,8 +96,8 @@ public final class JSONUtils {
 			throw new ParseException("Unexpected error: " + e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Casts an object.
 	 *
@@ -112,14 +112,14 @@ public final class JSONUtils {
 	@SuppressWarnings("unchecked")
 	public static <T> T to(final Object o, final Class<T> clazz)
 		throws ParseException {
-		
+
 		if (! clazz.isAssignableFrom(o.getClass()))
 			throw new ParseException("Unexpected type: " + o.getClass());
-		
+
 		return (T)o;
 	}
-	
-	
+
+
 	/**
 	 * Casts an object to a boolean.
 	 *
@@ -131,11 +131,11 @@ public final class JSONUtils {
 	 */
 	public static boolean toBoolean(final Object o)
 		throws ParseException {
-		
+
 		return to(o, Boolean.class);
 	}
-	
-	
+
+
 	/**
 	 * Casts an object to a number.
 	 *
@@ -147,11 +147,11 @@ public final class JSONUtils {
 	 */
 	public static Number toNumber(final Object o)
 		throws ParseException {
-		
+
 		return to(o, Number.class);
 	}
-	
-	
+
+
 	/**
 	 * Casts an object to a string.
 	 *
@@ -163,11 +163,11 @@ public final class JSONUtils {
 	 */
 	public static String toString(final Object o)
 		throws ParseException {
-		
+
 		return to(o, String.class);
 	}
-	
-	
+
+
 	/**
 	 * Casts an object to a list.
 	 *
@@ -179,11 +179,11 @@ public final class JSONUtils {
 	 */
 	public static List<?> toList(final Object o)
 		throws ParseException {
-		
+
 		return to(o, List.class);
 	}
-	
-	
+
+
 	/**
 	 * Casts an object to a list then returns a string list copy of it
 	 * casting each item to a string.
@@ -196,7 +196,7 @@ public final class JSONUtils {
 	 */
 	public static List<String> toStringList(final Object o)
 		throws ParseException {
-		
+
 		List<String> stringList = new LinkedList<>();
 		try {
 			for (Object item: toList(o)) {
@@ -207,8 +207,8 @@ public final class JSONUtils {
 		}
 		return stringList;
 	}
-	
-	
+
+
 	/**
 	 * Prevents instantiation.
 	 */

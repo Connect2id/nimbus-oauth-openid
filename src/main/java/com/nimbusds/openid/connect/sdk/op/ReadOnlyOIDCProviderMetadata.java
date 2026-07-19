@@ -60,12 +60,12 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimType;
  * </ul>
  */
 public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServerMetadata, ReadOnlyOIDCProviderEndpointMetadata {
-	
-	
+
+
 	@Override
 	ReadOnlyOIDCProviderEndpointMetadata getReadOnlyMtlsEndpointAliases();
-	
-	
+
+
 	/**
 	 * Gets the supported Authentication Context Class References (ACRs).
 	 * Corresponds to the {@code acr_values_supported} metadata field.
@@ -73,8 +73,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported ACRs, {@code null} if not specified.
 	 */
 	List<ACR> getACRs();
-	
-	
+
+
 	/**
 	 * Gets the supported subject types. Corresponds to the
 	 * {@code subject_types_supported} metadata field.
@@ -82,8 +82,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported subject types.
 	 */
 	List<SubjectType> getSubjectTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for ID tokens. Corresponds to the
 	 * {@code id_token_signing_alg_values_supported} metadata field.
@@ -91,8 +91,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getIDTokenJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported JWE algorithms for ID tokens. Corresponds to the
 	 * {@code id_token_encryption_alg_values_supported} metadata field.
@@ -100,8 +100,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported JWE algorithms, {@code null} if not specified.
 	 */
 	List<JWEAlgorithm> getIDTokenJWEAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported encryption methods for ID tokens. Corresponds to
 	 * the {@code id_token_encryption_enc_values_supported} metadata field.
@@ -110,8 +110,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<EncryptionMethod> getIDTokenJWEEncs();
-	
-	
+
+
 	/**
 	 * Gets the supported JWS algorithms for UserInfo JWTs. Corresponds to
 	 * the {@code userinfo_signing_alg_values_supported} metadata field.
@@ -119,8 +119,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */
 	List<JWSAlgorithm> getUserInfoJWSAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported JWE algorithms for UserInfo JWTs. Corresponds to
 	 * the {@code userinfo_encryption_alg_values_supported} metadata field.
@@ -128,8 +128,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported JWE algorithms, {@code null} if not specified.
 	 */
 	List<JWEAlgorithm> getUserInfoJWEAlgs();
-	
-	
+
+
 	/**
 	 * Gets the supported encryption methods for UserInfo JWTs. Corresponds
 	 * to the {@code userinfo_encryption_enc_values_supported} metadata
@@ -139,8 +139,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<EncryptionMethod> getUserInfoJWEEncs();
-	
-	
+
+
 	/**
 	 * Gets the supported displays. Corresponds to the
 	 * {@code display_values_supported} metadata field.
@@ -148,8 +148,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported displays, {@code null} if not specified.
 	 */
 	List<Display> getDisplays();
-	
-	
+
+
 	/**
 	 * Gets the supported claim types. Corresponds to the
 	 * {@code claim_types_supported} metadata field.
@@ -157,8 +157,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported claim types, {@code null} if not specified.
 	 */
 	List<ClaimType> getClaimTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported claims names. Corresponds to the
 	 * {@code claims_supported} metadata field.
@@ -166,8 +166,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported claims names, {@code null} if not specified.
 	 */
 	List<String> getClaims();
-	
-	
+
+
 	/**
 	 * Gets the supported claims locales. Corresponds to the
 	 * {@code claims_locales_supported} metadata field.
@@ -175,8 +175,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return The supported claims locales, {@code null} if not specified.
 	 */
 	List<LangTag> getClaimsLocales();
-	
-	
+
+
 	/**
 	 * Gets the support for the {@code claims} authorisation request
 	 * parameter. Corresponds to the {@code claims_parameter_supported}
@@ -186,8 +186,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * else {@code false}.
 	 */
 	boolean supportsClaimsParam();
-	
-	
+
+
 	/**
 	 * Gets the support for front-channel logout. Corresponds to the
 	 * {@code frontchannel_logout_supported} metadata field.
@@ -196,8 +196,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * {@code false}.
 	 */
 	boolean supportsFrontChannelLogout();
-	
-	
+
+
 	/**
 	 * Gets the support for front-channel logout with a session ID.
 	 * Corresponds to the {@code frontchannel_logout_session_supported}
@@ -207,8 +207,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * supported, else {@code false}.
 	 */
 	boolean supportsFrontChannelLogoutSession();
-	
-	
+
+
 	/**
 	 * Gets the support for back-channel logout. Corresponds to the
 	 * {@code backchannel_logout_supported} metadata field.
@@ -217,8 +217,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * {@code false}.
 	 */
 	boolean supportsBackChannelLogout();
-	
-	
+
+
 	/**
 	 * Gets the support for back-channel logout with a session ID.
 	 * Corresponds to the {@code backchannel_logout_session_supported}
@@ -237,8 +237,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * @return {@code true} if native SSO is supported, else {@code false}.
 	 */
 	boolean supportsNativeSSO();
-	
-	
+
+
 	/**
 	 * Gets support for verified claims. Corresponds to the
 	 * {@code verified_claims_supported} metadata field.
@@ -247,8 +247,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * {@code false}.
 	 */
 	boolean supportsVerifiedClaims();
-	
-	
+
+
 	/**
 	 * Gets the supported identity trust frameworks. Corresponds to the
 	 * {@code trust_frameworks_supported} metadata field.
@@ -257,8 +257,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<IdentityTrustFramework> getIdentityTrustFrameworks();
-	
-	
+
+
 	/**
 	 * Gets the supported identity evidence types. Corresponds to the
 	 * {@code evidence_supported} metadata field.
@@ -267,8 +267,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<IdentityEvidenceType> getIdentityEvidenceTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported identity document types. Corresponds to the
 	 * {@code documents_supported} metadata field.
@@ -277,8 +277,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<DocumentType> getDocumentTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported identity document types. Corresponds to the
 	 * {@code id_documents_supported} metadata field.
@@ -289,8 +289,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 */
 	@Deprecated
 	List<IDDocumentType> getIdentityDocumentTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported coarse identity verification methods for
 	 * evidences of type document. Corresponds to the
@@ -300,8 +300,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * evidences, {@code null} if not specified.
 	 */
 	List<IdentityVerificationMethod> getDocumentMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported validation methods for evidences of type
 	 * document. Corresponds to the
@@ -311,8 +311,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * if not specified.
 	 */
 	List<ValidationMethodType> getDocumentValidationMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported verification methods for evidences of type
 	 * document. Corresponds to the
@@ -322,8 +322,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * if not specified.
 	 */
 	List<VerificationMethodType> getDocumentVerificationMethods();
-	
-	
+
+
 	/**
 	 * Gets the supported electronic record types. Corresponds to the
 	 * {@code electronic_records_supported} metadata field.
@@ -332,8 +332,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<ElectronicRecordType> getElectronicRecordTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported identity verification methods. Corresponds to the
 	 * {@code id_documents_verification_methods_supported} metadata field.
@@ -343,8 +343,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 */
 	@Deprecated
 	List<IdentityVerificationMethod> getIdentityVerificationMethods();
-	
-	
+
+
 	/**
 	 * Gets the names of the supported verified claims. Corresponds to the
 	 * {@code claims_in_verified_claims_supported} metadata field.
@@ -353,8 +353,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<String> getVerifiedClaims();
-	
-	
+
+
 	/**
 	 * Gets the supported evidence attachment types. Corresponds to the
 	 * {@code attachments_supported} metadata field.
@@ -364,8 +364,8 @@ public interface ReadOnlyOIDCProviderMetadata extends ReadOnlyAuthorizationServe
 	 * specified.
 	 */
 	List<AttachmentType> getAttachmentTypes();
-	
-	
+
+
 	/**
 	 * Gets the supported digest algorithms for the external evidence
 	 * attachments. Corresponds to the {@code digest_algorithms_supported}

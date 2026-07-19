@@ -37,68 +37,68 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  * </ul>
  */
 public class FederationEntityMetadata {
-	
-	
+
+
 	/**
 	 * The federation fetch endpoint.
 	 */
 	private URI federationFetchEndpoint;
-	
-	
+
+
 	/**
 	 * The federation list endpoint.
 	 */
 	private URI federationListEndpoint;
-	
-	
+
+
 	/**
 	 * The federation resolve endpoint.
 	 */
 	private URI federationResolveEndpoint;
-	
-	
+
+
 	/**
 	 * The federation trust mark status endpoint.
 	 */
 	private URI federationTrustMarkStatusEndpoint;
-	
-	
+
+
 	/**
 	 * The organisation name.
 	 */
 	private String organizationName;
-	
-	
+
+
 	/**
 	 * The contacts.
 	 */
 	private List<String> contacts;
-	
-	
+
+
 	/**
 	 * The logo URI.
 	 */
 	private URI logoURI;
-	
-	
+
+
 	/**
 	 * The policy URI.
 	 */
 	private URI policyURI;
-	
-	
+
+
 	/**
 	 * The homepage URI.
 	 */
 	private URI homepageURI;
-	
-	
+
+
 	/**
 	 * Creates a new federation entity metadata.
 	 */
 	public FederationEntityMetadata() {}
-	
-	
+
+
 	/**
 	 * Creates a new federation entity metadata.
 	 *
@@ -110,8 +110,8 @@ public class FederationEntityMetadata {
 	public FederationEntityMetadata(final URI federationFetchEndpoint) {
 		this.federationFetchEndpoint = federationFetchEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the federation fetch endpoint. Corresponds to the
 	 * {@code federation_fetch_endpoint} metadata field.
@@ -122,8 +122,8 @@ public class FederationEntityMetadata {
 	public URI getFederationFetchEndpointURI() {
 		return federationFetchEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the federation fetch endpoint. Corresponds to the
 	 * {@code federation_fetch_endpoint} metadata field.
@@ -134,8 +134,8 @@ public class FederationEntityMetadata {
 	public void setFederationFetchEndpointURI(final URI federationFetchEndpoint) {
 		this.federationFetchEndpoint = federationFetchEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the federation list endpoint. Corresponds to the
 	 * {@code federation_list_endpoint} metadata field.
@@ -145,8 +145,8 @@ public class FederationEntityMetadata {
 	public URI getFederationListEndpointURI() {
 		return federationListEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the federation list endpoint. Corresponds to the
 	 * {@code federation_list_endpoint} metadata field.
@@ -157,8 +157,8 @@ public class FederationEntityMetadata {
 	public void setFederationListEndpointURI(final URI federationListEndpoint) {
 		this.federationListEndpoint = federationListEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the federation resolve endpoint. Corresponds to the
 	 * {@code federation_resolve_endpoint} metadata field.
@@ -169,8 +169,8 @@ public class FederationEntityMetadata {
 	public URI getFederationResolveEndpointURI() {
 		return federationResolveEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the federation resolve endpoint. Corresponds to the
 	 * {@code federation_resolve_endpoint} metadata field.
@@ -181,8 +181,8 @@ public class FederationEntityMetadata {
 	public void setFederationResolveEndpointURI(final URI federationResolveEndpoint) {
 		this.federationResolveEndpoint = federationResolveEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the federation trust mark status endpoint.
 	 *
@@ -192,8 +192,8 @@ public class FederationEntityMetadata {
 	public URI getFederationTrustMarkStatusEndpointURI() {
 		return federationTrustMarkStatusEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the federation trust mark status endpoint.
 	 *
@@ -205,8 +205,8 @@ public class FederationEntityMetadata {
 	public void setFederationTrustMarkStatusEndpointURI(final URI federationTrustMarkStatusEndpoint) {
 		this.federationTrustMarkStatusEndpoint = federationTrustMarkStatusEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the organisation name. Corresponds to the
 	 * {@code organization_name} metadata field.
@@ -216,8 +216,8 @@ public class FederationEntityMetadata {
 	public String getOrganizationName() {
 		return organizationName;
 	}
-	
-	
+
+
 	/**
 	 * Sets the organisation name. Corresponds to the
 	 * {@code organization_name} metadata field.
@@ -228,8 +228,8 @@ public class FederationEntityMetadata {
 	public void setOrganizationName(final String organizationName) {
 		this.organizationName = organizationName;
 	}
-	
-	
+
+
 	/**
 	 * Gets the entity contacts. Corresponds to the {@code contacts}
 	 * metadata field.
@@ -240,8 +240,8 @@ public class FederationEntityMetadata {
 	public List<String> getContacts() {
 		return contacts;
 	}
-	
-	
+
+
 	/**
 	 * Sets the entity contacts. Corresponds to the {@code contacts}
 	 * metadata field.
@@ -252,8 +252,8 @@ public class FederationEntityMetadata {
 	public void setContacts(final List<String> contacts) {
 		this.contacts = contacts;
 	}
-	
-	
+
+
 	/**
 	 * Gets the logo URI. Corresponds to the {@code logo_uri} metadata
 	 * field.
@@ -263,8 +263,8 @@ public class FederationEntityMetadata {
 	public URI getLogoURI() {
 		return logoURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the logo URI. Corresponds to the {@code logo_uri} metadata
 	 * field.
@@ -274,8 +274,8 @@ public class FederationEntityMetadata {
 	public void setLogoURI(final URI logoURI) {
 		this.logoURI = logoURI;
 	}
-	
-	
+
+
 	/**
 	 * Gets the conditions and policies documentation URI. Corresponds to
 	 * the {@code policy_uri} metadata field.
@@ -285,8 +285,8 @@ public class FederationEntityMetadata {
 	public URI getPolicyURI() {
 		return policyURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the conditions and policies documentation URI. Corresponds to
 	 * the {@code policy_uri} metadata field.
@@ -296,8 +296,8 @@ public class FederationEntityMetadata {
 	public void setPolicyURI(final URI policyURI) {
 		this.policyURI = policyURI;
 	}
-	
-	
+
+
 	/**
 	 * Gets the homepage URI. Corresponds to the {@code homepage_uri}
 	 * metadata field.
@@ -307,8 +307,8 @@ public class FederationEntityMetadata {
 	public URI getHomepageURI() {
 		return homepageURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the homepage URI. Corresponds to the {@code homepage_uri}
 	 * metadata field.
@@ -318,8 +318,8 @@ public class FederationEntityMetadata {
 	public void setHomepageURI(final URI homepageURI) {
 		this.homepageURI = homepageURI;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this federation entity
 	 * metadata.
@@ -339,7 +339,7 @@ public class FederationEntityMetadata {
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		if (getFederationFetchEndpointURI() != null) {
 			o.put("federation_fetch_endpoint", getFederationFetchEndpointURI().toString());
@@ -370,8 +370,8 @@ public class FederationEntityMetadata {
 		}
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation entity metadata from the specified a JSON
 	 * object.
@@ -395,7 +395,7 @@ public class FederationEntityMetadata {
 	 */
 	public static FederationEntityMetadata parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		FederationEntityMetadata metadata = new FederationEntityMetadata(JSONObjectUtils.getURI(jsonObject, "federation_fetch_endpoint", null));
 		metadata.setFederationListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_list_endpoint", null));
 		metadata.setFederationResolveEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_resolve_endpoint", null));
@@ -407,8 +407,8 @@ public class FederationEntityMetadata {
 		metadata.setHomepageURI(JSONObjectUtils.getURI(jsonObject, "homepage_uri", null));
 		return metadata;
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation entity metadata from the specified JSON object
 	 * string.
@@ -433,7 +433,7 @@ public class FederationEntityMetadata {
 	 */
 	public static FederationEntityMetadata parse(final String json)
 		throws ParseException {
-		
+
 		return parse(JSONObjectUtils.parse(json));
 	}
 }

@@ -56,44 +56,44 @@ import java.util.*;
  * </ul>
  */
 public class CIBASignedRequestClaimsSet extends ClaimsSet {
-	
-	
+
+
 	/**
 	 * The request claim name.
 	 */
 	public static final String REQUEST_CLAIM_NAME = "request";
-	
-	
+
+
 	/**
 	 * The issue time claim name.
 	 */
 	public static final String IAT_CLAIM_NAME = "iat";
-	
-	
+
+
 	/**
 	 * The not-before time claim name.
 	 */
 	public static final String NBF_CLAIM_NAME = "nbf";
-	
-	
+
+
 	/**
 	 * The expiration time claim name.
 	 */
 	public static final String EXP_CLAIM_NAME = "exp";
-	
-	
+
+
 	/**
 	 * The JWT ID claim name.
 	 */
 	public static final String JTI_CLAIM_NAME = "jti";
-	
-	
+
+
 	/**
 	 * The names of the standard top-level claims.
 	 */
 	private static final Set<String> STD_CLAIM_NAMES;
-	
-	
+
+
 	static {
 		Set<String> claimNames = new HashSet<>(ClaimsSet.getStandardClaimNames());
 		claimNames.add(REQUEST_CLAIM_NAME);
@@ -105,19 +105,19 @@ public class CIBASignedRequestClaimsSet extends ClaimsSet {
 		claimNames.add(JTI_CLAIM_NAME);
 		STD_CLAIM_NAMES = Collections.unmodifiableSet(claimNames);
 	}
-	
-	
+
+
 	/**
 	 * Gets the names of the standard top-level claims.
 	 *
 	 * @return The names of the standard top-level claims (read-only set).
 	 */
 	public static Set<String> getStandardClaimNames() {
-		
+
 		return STD_CLAIM_NAMES;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new CIBA signed request claims set.
 	 *
@@ -143,15 +143,15 @@ public class CIBASignedRequestClaimsSet extends ClaimsSet {
 		final Date nbf,
 		final Date exp,
 		final JWTID jti) {
-		
+
 		if (cibaPlainRequest.isSigned()) {
 			throw new IllegalArgumentException("The CIBA request must be plain");
 		}
-		
+
 		for (Map.Entry<String,Object> claim: cibaPlainRequest.toJWTClaimsSet().getClaims().entrySet()) {
 			setClaim(claim.getKey(), claim.getValue());
 		}
-		
+
 		setIssuer(Objects.requireNonNull(iss));
 		setAudience(Objects.requireNonNull(aud));
 		setDateClaim(IAT_CLAIM_NAME, Objects.requireNonNull(iat));

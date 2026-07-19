@@ -78,7 +78,7 @@ import java.util.Set;
  * </ul>
  */
 @Immutable
-public class ClientRegistrationErrorResponse 
+public class ClientRegistrationErrorResponse
 	extends ClientRegistrationResponse
 	implements ErrorResponse {
 
@@ -89,7 +89,7 @@ public class ClientRegistrationErrorResponse
 	 * @return The standard errors, as a read-only set.
 	 */
 	public static Set<ErrorObject> getStandardErrors() {
-		
+
 		Set<ErrorObject> stdErrors = new HashSet<>();
 		stdErrors.add(BearerTokenError.MISSING_TOKEN);
 		stdErrors.add(BearerTokenError.INVALID_REQUEST);
@@ -113,7 +113,7 @@ public class ClientRegistrationErrorResponse
 	/**
 	 * Creates a new client registration error response.
 	 *
-	 * @param error The error. Should match one of the 
+	 * @param error The error. Should match one of the
 	 *              {@link #getStandardErrors standard errors} for a client
 	 *              registration error response. Must not be {@code null}.
 	 */
@@ -138,7 +138,7 @@ public class ClientRegistrationErrorResponse
 
 
 	/**
-	 * Returns the HTTP response for this client registration error 
+	 * Returns the HTTP response for this client registration error
 	 * response.
 	 *
 	 * <p>Example HTTP response:
@@ -188,7 +188,7 @@ public class ClientRegistrationErrorResponse
 
 			httpResponse.setBody(jsonObject.toString());
 		}
-		
+
 		httpResponse.setCacheControl("no-store");
 		httpResponse.setPragma("no-cache");
 
@@ -197,7 +197,7 @@ public class ClientRegistrationErrorResponse
 
 
 	/**
-	 * Parses a client registration error response from the specified HTTP 
+	 * Parses a client registration error response from the specified HTTP
 	 * response.
 	 *
 	 * <p>Note: The HTTP status code is not checked for matching the error
@@ -213,13 +213,13 @@ public class ClientRegistrationErrorResponse
 	 */
 	public static ClientRegistrationErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCodeNotOK();
 
 		ErrorObject error;
 
 		String wwwAuth = httpResponse.getWWWAuthenticate();
-		
+
 		if (StringUtils.isNotBlank(wwwAuth)) {
 			error = BearerTokenError.parse(wwwAuth);
 		} else {

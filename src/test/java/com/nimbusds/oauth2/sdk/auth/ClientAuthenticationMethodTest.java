@@ -25,7 +25,7 @@ public class ClientAuthenticationMethodTest extends TestCase {
 
 
 	public void testConstants() {
-	
+
 		assertEquals("client_secret_basic", ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue());
 		assertEquals("client_secret_post", ClientAuthenticationMethod.CLIENT_SECRET_POST.getValue());
 		assertEquals("client_secret_jwt", ClientAuthenticationMethod.CLIENT_SECRET_JWT.getValue());
@@ -39,7 +39,7 @@ public class ClientAuthenticationMethodTest extends TestCase {
 
 	public void testGetDefault() {
 
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, 
+		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC,
 		             ClientAuthenticationMethod.getDefault());
 	}
 

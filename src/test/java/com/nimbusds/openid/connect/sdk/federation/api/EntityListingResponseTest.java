@@ -28,51 +28,51 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class EntityListingResponseTest extends TestCase {
-	
-	
+
+
 	public void testParseSuccess() throws ParseException {
-		
+
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = EntityListingResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(ENTITY_IDS, response.getEntityListing());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testUnsupportedParameterError() throws ParseException {
-		
+
 		FederationAPIError error = new FederationAPIError(
 			"unsupported_parameter",
 			"Unsupported parameter")
 			.withStatusCode(400);
-		
+
 		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		assertEquals(OAuth2Error.UNSUPPORTED_PARAMETER, response.getErrorObject());
 	}
-	
-	
+
+
 	public void testParseError() throws ParseException {
-		
+
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
-		
+
 		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = EntityListingErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		assertEquals(OAuth2Error.INVALID_REQUEST, response.getErrorObject());
 	}
 }

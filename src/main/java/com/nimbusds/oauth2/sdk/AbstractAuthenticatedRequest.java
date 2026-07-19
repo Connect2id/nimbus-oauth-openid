@@ -39,7 +39,7 @@ import java.util.Objects;
  * </ul>
  */
 public abstract class AbstractAuthenticatedRequest extends AbstractRequest {
-	
+
 
 	/**
 	 * The client authentication.

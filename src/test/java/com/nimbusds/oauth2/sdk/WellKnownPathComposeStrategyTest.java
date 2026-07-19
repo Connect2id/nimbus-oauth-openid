@@ -22,10 +22,10 @@ import junit.framework.TestCase;
 
 
 public class WellKnownPathComposeStrategyTest extends TestCase {
-	
-	
+
+
 	public void testWellKnownPathStrategy() {
-		
+
 		assertEquals("INFIX", WellKnownPathComposeStrategy.INFIX.name());
 		assertEquals("POSTFIX", WellKnownPathComposeStrategy.POSTFIX.name());
 		assertEquals(2, WellKnownPathComposeStrategy.values().length);

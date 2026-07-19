@@ -28,27 +28,27 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class CIBAErrorResponseTest extends TestCase {
-	
-	
+
+
 	public void testStandardErrors() {
-		
+
 		// General OAuth
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_SCOPE));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_CLIENT));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.UNAUTHORIZED_CLIENT));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.ACCESS_DENIED));
-		
+
 		// CIBA specific
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(CIBAError.EXPIRED_LOGIN_HINT_TOKEN));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(CIBAError.UNKNOWN_USER_ID));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(CIBAError.MISSING_USER_CODE));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(CIBAError.INVALID_USER_CODE));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(CIBAError.INVALID_BINDING_MESSAGE));
-		
+
 		assertEquals(10, CIBAErrorResponse.getStandardErrors().size());
 	}
-	
+
 	
 	public void testConstructParseLifeCycle() {
 		

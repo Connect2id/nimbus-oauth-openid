@@ -33,32 +33,32 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class ClientRegistrationResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a client information response.
 	 *
 	 * @return The client information response.
 	 */
 	public ClientInformationResponse toSuccessResponse() {
-		
+
 		return (ClientInformationResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a client registration error response.
 	 *
 	 * @return The client registration error response.
 	 */
 	public ClientRegistrationErrorResponse toErrorResponse() {
-		
+
 		return (ClientRegistrationErrorResponse) this;
 	}
 
 
 	/**
-	 * Parses a client registration response from the specified HTTP 
+	 * Parses a client registration response from the specified HTTP
 	 * response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
@@ -70,7 +70,7 @@ public abstract class ClientRegistrationResponse implements Response {
 	 */
 	public static ClientRegistrationResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() == HTTPResponse.SC_CREATED ||
 		    httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
 

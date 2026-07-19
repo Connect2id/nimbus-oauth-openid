@@ -30,11 +30,11 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
 public class OIDCClientInformationResponseTest extends TestCase {
-	
-	
-	
+
+
+
 	private static OIDCClientInformation createSampleClientInformation() {
-		
+
 		ClientID id = new ClientID("123");
 		Date issueDate = new Date(new Date().getTime() / 1000 * 1000);
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
@@ -43,13 +43,13 @@ public class OIDCClientInformationResponseTest extends TestCase {
 		Secret secret = new Secret();
 		BearerAccessToken accessToken = new BearerAccessToken();
 		URI uri = URI.create("https://c2id.com/client-reg/123");
-		
+
 		return new OIDCClientInformation(id, issueDate, metadata, secret, uri, accessToken);
 	}
-	
-	
+
+
 	private static void validate(OIDCClientInformation info, OIDCClientInformationResponse response) {
-		
+
 		assertTrue(response.indicatesSuccess());
 		assertEquals(info.getID(), response.getClientInformation().getID());
 		assertEquals(info.getIDIssueDate(), response.getClientInformation().getIDIssueDate());
@@ -77,7 +77,7 @@ public class OIDCClientInformationResponseTest extends TestCase {
 
 		response = OIDCClientInformationResponse.parse(httpResponse);
 		assertEquals(forNewClient, response.isForNewClient());
-		
+
 		validate(info, response);
 	}
 
@@ -99,7 +99,7 @@ public class OIDCClientInformationResponseTest extends TestCase {
 
 		response = OIDCClientInformationResponse.parse(httpResponse);
 		assertEquals(forNewClient, response.isForNewClient());
-		
+
 		validate(info, response);
 	}
 }

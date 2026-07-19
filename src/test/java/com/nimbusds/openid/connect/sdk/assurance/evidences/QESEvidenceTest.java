@@ -29,58 +29,58 @@ import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
 
 
 public class QESEvidenceTest extends TestCase {
-	
-	
+
+
 	public void testMinimal() throws ParseException {
-		
+
 		QESEvidence evidence = new QESEvidence(null, null, null);
-		
+
 		assertNull(evidence.getQESIssuer());
 		assertNull(evidence.getQESSerialNumberString());
 		assertNull(evidence.getQESCreationTime());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals(IdentityEvidenceType.QES.getValue(), jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		evidence = QESEvidence.parse(jsonObject);
-		
+
 		assertNull(evidence.getQESIssuer());
 		assertNull(evidence.getQESSerialNumberString());
 		assertNull(evidence.getQESCreationTime());
-		
+
 		assertEquals("Equality", evidence, QESEvidence.parse(jsonObject));
 		assertEquals("Hash code", evidence.hashCode(), QESEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testMethods() throws ParseException {
-		
+
 		Issuer issuer = new Issuer("QES issuer");
 		String number = "6efe7fa4-91d8-4821-9859-eaab40f321b6";
 		DateWithTimeZoneOffset ts = new DateWithTimeZoneOffset(new Date(), 120);
-		
+
 		QESEvidence evidence = new QESEvidence(issuer, number, ts);
-		
+
 		assertEquals(IdentityEvidenceType.QES, evidence.getEvidenceType());
 		assertEquals(issuer, evidence.getQESIssuer());
 		assertEquals(number, evidence.getQESSerialNumberString());
 		assertEquals(ts, evidence.getQESCreationTime());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals(IdentityEvidenceType.QES.getValue(), jsonObject.get("type"));
 		assertEquals(issuer.getValue(), jsonObject.get("issuer"));
 		assertEquals(number, jsonObject.get("serial_number"));
 		assertEquals(ts.toISO8601String(), jsonObject.get("created_at"));
 		assertEquals(4, jsonObject.size());
-		
+
 		evidence = QESEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.QES, evidence.getEvidenceType());
 		assertEquals(issuer, evidence.getQESIssuer());
 		assertEquals(number, evidence.getQESSerialNumberString());
 		assertEquals(ts.toISO8601String(), evidence.getQESCreationTime().toISO8601String());
-		
+
 		assertEquals("Equality", evidence, QESEvidence.parse(jsonObject));
 		assertEquals("Hash code", evidence.hashCode(), QESEvidence.parse(jsonObject).hashCode());
 	}

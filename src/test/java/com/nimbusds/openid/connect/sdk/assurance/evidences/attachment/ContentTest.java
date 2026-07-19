@@ -25,11 +25,11 @@ import com.nimbusds.jose.util.Base64;
 
 
 public class ContentTest extends TestCase {
-	
-	
+
+
 	public static final ContentType IMAGE_JPG = new ContentType("image", "jpg");
-	
-	
+
+
 	public static final Base64 SAMPLE_ID_CARD_JPEG = new Base64(
 		"/9j/4AAQSkZJRgABAQEBLAEsAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIf" +
 		"IiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7" +
@@ -67,47 +67,47 @@ public class ContentTest extends TestCase {
 		"bZ5xhiiEsvtyMmSp94oWGNEmDfaweOObhSBAkQIB09/MCYAQlDgJLRPWWwky5vKZyC2wOWSfnbiS" +
 		"qkINd3Ij0FbW3XL8XKDYxER8uLySGIYIprsw402geTl38YTCAnnmfwfTAoIAOMUKmmi4+c5oJcis" +
 		"6YCRcdmMSWy9t/OIU5BgBAESxyQQFyQG4T7ObEZ6xiSAYmjCm8//2Q==");
-	
-	
+
+
 	public void testWithoutDescription() {
-		
+
 		Content content = new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, null);
-		
+
 		assertEquals(IMAGE_JPG, content.getType());
 		assertEquals(SAMPLE_ID_CARD_JPEG, content.getBase64());
 		assertNull(content.getDescription());
-		
+
 		assertEquals(content, new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, null));
 		assertEquals(content.hashCode(), new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, null).hashCode());
 	}
-	
-	
+
+
 	public void testWithDescription() {
-		
+
 		String description = "Some description";
-		
+
 		Content content = new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, description);
 		assertEquals(IMAGE_JPG, content.getType());
 		assertEquals(SAMPLE_ID_CARD_JPEG, content.getBase64());
 		assertEquals(description, content.getDescription());
-		
+
 		assertEquals(content, new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, description));
 		assertEquals(content.hashCode(), new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, description).hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		Content a = new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, null);
 		Content b = new Content(IMAGE_JPG, new Base64("abc"), null);
-		
+
 		assertNotSame(a, b);
 		assertNotSame(a.hashCode(), b.hashCode());
 	}
-	
-	
+
+
 	public void testRequireType() {
-		
+
 		try {
 			new Content(null, SAMPLE_ID_CARD_JPEG, null);
 			fail();
@@ -115,10 +115,10 @@ public class ContentTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRequireBase64() {
-		
+
 		try {
 			new Content(IMAGE_JPG, null, null);
 			fail();

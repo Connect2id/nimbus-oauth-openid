@@ -66,7 +66,7 @@ public final class ClientSecretJWT extends JWTAuthentication {
 	 * @return The supported JSON Web Algorithms (JWAs).
 	 */
 	public static Set<JWSAlgorithm> supportedJWAs() {
-		
+
 		return Collections.unmodifiableSet(new HashSet<>(JWSAlgorithm.Family.HMAC_SHA));
 	}
 
@@ -152,29 +152,29 @@ public final class ClientSecretJWT extends JWTAuthentication {
 		if (! JWSAlgorithm.Family.HMAC_SHA.contains(clientAssertion.getHeader().getAlgorithm()))
 			throw new IllegalArgumentException("The client assertion JWT must be HMAC-signed (HS256, HS384 or HS512)");
 	}
-	
-	
+
+
 	/**
-	 * Parses the specified parameters map for a client secret JSON Web 
+	 * Parses the specified parameters map for a client secret JSON Web
 	 * Token (JWT) authentication. Note that the parameters must not be
 	 * {@code application/x-www-form-urlencoded} encoded.
 	 *
 	 * @param params The parameters map to parse. The client secret JSON
-	 *               Web Token (JWT) parameters must be keyed under 
-	 *               "client_assertion" and "client_assertion_type". The 
+	 *               Web Token (JWT) parameters must be keyed under
+	 *               "client_assertion" and "client_assertion_type". The
 	 *               map must not be {@code null}.
 	 *
 	 * @return The client secret JSON Web Token (JWT) authentication.
 	 *
-	 * @throws ParseException If the parameters map couldn't be parsed to a 
-	 *                        client secret JSON Web Token (JWT) 
+	 * @throws ParseException If the parameters map couldn't be parsed to a
+	 *                        client secret JSON Web Token (JWT)
 	 *                        authentication.
 	 */
 	public static ClientSecretJWT parse(final Map<String,List<String>> params)
 		throws ParseException {
-	
+
 		JWTAuthentication.ensureClientAssertionType(params);
-		
+
 		SignedJWT clientAssertion = JWTAuthentication.parseClientAssertion(params);
 
 		ClientSecretJWT clientSecretJWT;
@@ -185,7 +185,7 @@ public final class ClientSecretJWT extends JWTAuthentication {
 		}
 
 		// Check that the top level client_id matches the assertion subject + issuer
-		
+
 		ClientID clientID = JWTAuthentication.parseClientID(params);
 
 		if (clientID != null && ! clientID.equals(clientSecretJWT.getClientID())) {
@@ -194,58 +194,58 @@ public final class ClientSecretJWT extends JWTAuthentication {
 
 		return clientSecretJWT;
 	}
-	
-	
+
+
 	/**
-	 * Parses a client secret JSON Web Token (JWT) authentication from the 
-	 * specified {@code application/x-www-form-urlencoded} encoded 
+	 * Parses a client secret JSON Web Token (JWT) authentication from the
+	 * specified {@code application/x-www-form-urlencoded} encoded
 	 * parameters string.
 	 *
 	 * @param paramsString The parameters string to parse. The client secret
-	 *                     JSON Web Token (JWT) parameters must be keyed 
-	 *                     under "client_assertion" and 
-	 *                     "client_assertion_type". The string must not be 
+	 *                     JSON Web Token (JWT) parameters must be keyed
+	 *                     under "client_assertion" and
+	 *                     "client_assertion_type". The string must not be
 	 *                     {@code null}.
 	 *
 	 * @return The client secret JSON Web Token (JWT) authentication.
 	 *
-	 * @throws ParseException If the parameters string couldn't be parsed 
-	 *                        to a client secret JSON Web Token (JWT) 
+	 * @throws ParseException If the parameters string couldn't be parsed
+	 *                        to a client secret JSON Web Token (JWT)
 	 *                        authentication.
 	 */
 	public static ClientSecretJWT parse(final String paramsString)
 		throws ParseException {
-		
+
 		Map<String,List<String>> params = URLUtils.parseParameters(paramsString);
-		
+
 		return parse(params);
 	}
-	
-	
+
+
 	/**
-	 * Parses the specified HTTP POST request for a client secret JSON Web 
+	 * Parses the specified HTTP POST request for a client secret JSON Web
 	 * Token (JWT) authentication.
 	 *
-	 * @param httpRequest The HTTP POST request to parse. Must not be 
-	 *                    {@code null} and must contain a valid 
-	 *                    {@code application/x-www-form-urlencoded} encoded 
-	 *                    parameters string in the entity body. The client 
-	 *                    secret JSON Web Token (JWT) parameters must be 
-	 *                    keyed under "client_assertion" and 
+	 * @param httpRequest The HTTP POST request to parse. Must not be
+	 *                    {@code null} and must contain a valid
+	 *                    {@code application/x-www-form-urlencoded} encoded
+	 *                    parameters string in the entity body. The client
+	 *                    secret JSON Web Token (JWT) parameters must be
+	 *                    keyed under "client_assertion" and
 	 *                    "client_assertion_type".
 	 *
 	 * @return The client secret JSON Web Token (JWT) authentication.
 	 *
 	 * @throws ParseException If the HTTP request header couldn't be parsed
-	 *                        to a client secret JSON Web Token (JWT) 
+	 *                        to a client secret JSON Web Token (JWT)
 	 *                        authentication.
 	 */
 	public static ClientSecretJWT parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		return parse(httpRequest.getBodyAsFormParameters());
 	}
 }

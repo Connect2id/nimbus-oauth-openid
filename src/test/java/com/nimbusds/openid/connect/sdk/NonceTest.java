@@ -74,7 +74,7 @@ public class NonceTest extends TestCase {
 
 		Nonce n1 = new Nonce("abc");
 		Nonce n2 = new Nonce("abc");
-		
+
 		assertEquals(n1, n2);
 	}
 
@@ -83,21 +83,21 @@ public class NonceTest extends TestCase {
 
 		Nonce n1 = new Nonce("abc");
 		Nonce n2 = new Nonce("xyz");
-		
+
 		assertNotEquals(n1, n2);
 	}
-	
-	
+
+
 	public void testNonceRequirement() {
-		
+
 		// code flow
 		assertFalse(Nonce.isRequired(ResponseType.CODE));
-		
+
 		// implicit
 		assertTrue(Nonce.isRequired(ResponseType.IDTOKEN));
 		assertTrue(Nonce.isRequired(ResponseType.IDTOKEN_TOKEN));
 		assertFalse(Nonce.isRequired(ResponseType.TOKEN)); // OAuth 2.0 only
-		
+
 		// hybrid
 		assertTrue(Nonce.isRequired(ResponseType.CODE_IDTOKEN));
 		assertTrue(Nonce.isRequired(ResponseType.CODE_IDTOKEN_TOKEN));

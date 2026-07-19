@@ -35,8 +35,8 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyOperatio
  * </ul>
  */
 public interface PolicyOperationFactory {
-	
-	
+
+
 	/**
 	 * Creates a policy operation for the specified name.
 	 *

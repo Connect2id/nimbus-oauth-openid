@@ -22,11 +22,11 @@ package com.nimbusds.oauth2.sdk.util.singleuse;
  * Already used exception.
  */
 public class AlreadyUsedException extends Exception {
-	
-	
+
+
 	private static final long serialVersionUID = -496592623903335352L;
-	
-	
+
+
 	/**
 	 * Creates a new already used exception.
 	 *

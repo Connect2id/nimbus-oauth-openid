@@ -36,27 +36,27 @@ public class EmbeddedAttachmentRetrievalTest {
 
 	@Before
 	public void setUp() {
-		
+
 		initJadler();
 	}
-	
-	
+
+
 	@After
 	public void tearDown() {
 		closeJadler();
 	}
-	
-	
+
+
 	@Test
 	public void retrieveWithToken_200()
 		throws Exception {
-		
+
 		String path = "/Gu1ail4a";
 		URI url = new URI("http://localhost:" + port() + path);
 		final BearerAccessToken accessToken = new BearerAccessToken("ahVoechohtu9bohzaici9ieph5feaf6o");
 		Digest digest = Digest.compute(HashAlgorithm.SHA_256, ContentTest.SAMPLE_ID_CARD_JPEG);
 		String description = "Front of document";
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			accessToken,
@@ -64,7 +64,7 @@ public class EmbeddedAttachmentRetrievalTest {
 			digest,
 			description
 		);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(path)
@@ -73,23 +73,23 @@ public class EmbeddedAttachmentRetrievalTest {
 			.withStatus(200)
 			.withHeader("Content-Type", ContentTest.IMAGE_JPG.toString())
 			.withBody(ContentTest.SAMPLE_ID_CARD_JPEG.toString());
-		
+
 		Content content = attachment.retrieveContent(250, 250);
-		
+
 		assertEquals(ContentTest.IMAGE_JPG, content.getType());
 		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, content.getBase64());
 		assertEquals(description, content.getDescription());
 	}
-	
-	
+
+
 	@Test
 	public void retrieveNoTokenNoDescription_200()
 		throws Exception {
-		
+
 		String path = "/ahVoechohtu9bohzaici9ieph5feaf6o";
 		URI url = new URI("http://localhost:" + port() + path);
 		Digest digest = Digest.compute(HashAlgorithm.SHA_256, ContentTest.SAMPLE_ID_CARD_JPEG);
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			null,
@@ -97,7 +97,7 @@ public class EmbeddedAttachmentRetrievalTest {
 			digest,
 			null
 		);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(path)
@@ -105,23 +105,23 @@ public class EmbeddedAttachmentRetrievalTest {
 			.withStatus(200)
 			.withHeader("Content-Type", ContentTest.IMAGE_JPG.toString())
 			.withBody(ContentTest.SAMPLE_ID_CARD_JPEG.toString());
-		
+
 		Content content = attachment.retrieveContent(250, 250);
-		
+
 		assertEquals(ContentTest.IMAGE_JPG, content.getType());
 		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, content.getBase64());
 		assertNull(content.getDescription());
 	}
-	
-	
+
+
 	@Test
 	public void retrieve_missingContentInResponse()
 		throws Exception {
-		
+
 		String path = "/ahVoechohtu9bohzaici9ieph5feaf6o";
 		URI url = new URI("http://localhost:" + port() + path);
 		Digest digest = Digest.compute(HashAlgorithm.SHA_256, ContentTest.SAMPLE_ID_CARD_JPEG);
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			null,
@@ -129,7 +129,7 @@ public class EmbeddedAttachmentRetrievalTest {
 			digest,
 			null
 		);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(path)
@@ -137,7 +137,7 @@ public class EmbeddedAttachmentRetrievalTest {
 			.withStatus(200)
 			.withHeader("Content-Type", ContentTest.IMAGE_JPG.toString())
 			.withBody("");
-		
+
 		try {
 			attachment.retrieveContent(250, 250);
 			fail();
@@ -145,16 +145,16 @@ public class EmbeddedAttachmentRetrievalTest {
 			assertEquals("The HTTP response has no content: " + url, e.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void retrieve_missingContentTypeInResponse()
 		throws Exception {
-		
+
 		String path = "/ahVoechohtu9bohzaici9ieph5feaf6o";
 		URI url = new URI("http://localhost:" + port() + path);
 		Digest digest = Digest.compute(HashAlgorithm.SHA_256, ContentTest.SAMPLE_ID_CARD_JPEG);
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			null,
@@ -162,14 +162,14 @@ public class EmbeddedAttachmentRetrievalTest {
 			digest,
 			null
 		);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(path)
 			.respond()
 			.withStatus(200)
 			.withBody(ContentTest.SAMPLE_ID_CARD_JPEG.toString());
-		
+
 		try {
 			attachment.retrieveContent(250, 250);
 			fail();
@@ -177,18 +177,18 @@ public class EmbeddedAttachmentRetrievalTest {
 			assertEquals("Missing Content-Type header in HTTP response: " + url, e.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void retrieve_404()
 		throws Exception {
-		
+
 		String path = "/Gu1ail4a";
 		URI url = new URI("http://localhost:" + port() + path);
 		final BearerAccessToken accessToken = new BearerAccessToken("ahVoechohtu9bohzaici9ieph5feaf6o");
 		Digest digest = Digest.compute(HashAlgorithm.SHA_256, ContentTest.SAMPLE_ID_CARD_JPEG);
 		String description = "Front of document";
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			accessToken,
@@ -196,11 +196,11 @@ public class EmbeddedAttachmentRetrievalTest {
 			digest,
 			description
 		);
-		
+
 		onRequest()
 			.respond()
 			.withStatus(404);
-		
+
 		try{
 			attachment.retrieveContent(250, 250);
 			fail();
@@ -208,18 +208,18 @@ public class EmbeddedAttachmentRetrievalTest {
 			assertEquals("Unexpected HTTP status code 404, must be [200]", e.getMessage());
 		}
 	}
-	
-	
+
+
 	@Test
 	public void retrieve_digestMismatch()
 		throws Exception {
-		
+
 		String path = "/Gu1ail4a";
 		URI url = new URI("http://localhost:" + port() + path);
 		final BearerAccessToken accessToken = new BearerAccessToken("ahVoechohtu9bohzaici9ieph5feaf6o");
 		Digest digest = Digest.compute(HashAlgorithm.SHA_256, ContentTest.SAMPLE_ID_CARD_JPEG);
 		String description = "Front of document";
-		
+
 		ExternalAttachment attachment = new ExternalAttachment(
 			url,
 			accessToken,
@@ -227,7 +227,7 @@ public class EmbeddedAttachmentRetrievalTest {
 			digest,
 			description
 		);
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.havingPathEqualTo(path)
@@ -236,7 +236,7 @@ public class EmbeddedAttachmentRetrievalTest {
 			.withStatus(200)
 			.withHeader("Content-Type", ContentTest.IMAGE_JPG.toString())
 			.withBody("abc"); // invalid content
-		
+
 		try {
 			attachment.retrieveContent(250, 250);
 			fail();

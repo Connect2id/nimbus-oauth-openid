@@ -42,7 +42,7 @@ public final class ContentTypeUtils {
 	 */
 	public static void ensureContentType(final ContentType expected, final ContentType found)
 		throws ParseException {
-	
+
 		ensureContentType(expected, null, found);
 	}
 
@@ -94,7 +94,7 @@ public final class ContentTypeUtils {
 				"received " + found.getType());
 		}
 	}
-	
+
 
 	/**
 	 * Prevents public instantiation.

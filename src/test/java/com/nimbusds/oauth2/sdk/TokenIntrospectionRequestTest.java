@@ -38,7 +38,7 @@ import java.util.*;
  * Tests the token introspection request.
  */
 public class TokenIntrospectionRequestTest extends TestCase {
-	
+
 
 	public void testRFCExample_bearerTokenAuth()
 		throws Exception {
@@ -278,26 +278,26 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals(Collections.singletonList("10.20.30.40"), request.getCustomParameters().get("ip"));
 		assertEquals(1, request.getCustomParameters().size());
 	}
-	
-	
+
+
 	public void testMTLSBearerTokenAuthorized() throws Exception {
-		
+
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
 		AccessToken mtlsClientAuthz = new BearerAccessToken();
 		AccessToken introspectedToken = new BearerAccessToken();
-		
+
 		TokenIntrospectionRequest request = new TokenIntrospectionRequest(
 			endpoint,
 			mtlsClientAuthz,
 			introspectedToken);
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		httpRequest.setClientX509Certificate(clientCert);
-		
+
 		request = TokenIntrospectionRequest.parse(httpRequest);
-		
+
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(introspectedToken.getValue(), request.getToken().getValue());
 		assertEquals(mtlsClientAuthz.getValue(), request.getClientAuthorization().getValue());

@@ -106,13 +106,13 @@ public class ClientRegistrationRequest extends ProtectedResourceRequest {
 	 * @param endpoint    The URI of the client registration endpoint. May
 	 *                    be {@code null} if the {@link #toHTTPRequest()}
 	 *                    method is not going to be used.
-	 * @param metadata    The client metadata. Must not be {@code null} and 
+	 * @param metadata    The client metadata. Must not be {@code null} and
 	 *                    must specify one or more redirection URIs.
-	 * @param accessToken An OAuth 2.0 Bearer access token for the request, 
+	 * @param accessToken An OAuth 2.0 Bearer access token for the request,
 	 *                    {@code null} if none.
 	 */
 	public ClientRegistrationRequest(final URI endpoint,
-		                         final ClientMetadata metadata, 
+		                         final ClientMetadata metadata,
 		                         final BearerAccessToken accessToken) {
 
 		this(endpoint, metadata, null, accessToken);
@@ -198,7 +198,7 @@ public class ClientRegistrationRequest extends ProtectedResourceRequest {
 
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
 
@@ -225,14 +225,14 @@ public class ClientRegistrationRequest extends ProtectedResourceRequest {
 
 
 	/**
-	 * Parses a client registration request from the specified HTTP POST 
+	 * Parses a client registration request from the specified HTTP POST
 	 * request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
 	 *
 	 * @return The client registration request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a 
+	 * @throws ParseException If the HTTP request couldn't be parsed to a
 	 *                        client registration request.
 	 */
 	public static ClientRegistrationRequest parse(final HTTPRequest httpRequest)
@@ -265,12 +265,12 @@ public class ClientRegistrationRequest extends ProtectedResourceRequest {
 
 		// Parse the optional bearer access token
 		BearerAccessToken accessToken = null;
-		
+
 		String authzHeaderValue = httpRequest.getAuthorization();
-		
+
 		if (StringUtils.isNotBlank(authzHeaderValue))
 			accessToken = BearerAccessToken.parse(authzHeaderValue);
-		
+
 		try {
 			return new ClientRegistrationRequest(httpRequest.getURI(), metadata, stmt, accessToken);
 		} catch (IllegalArgumentException e) {

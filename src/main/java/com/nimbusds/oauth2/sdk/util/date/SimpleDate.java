@@ -29,26 +29,26 @@ import com.nimbusds.oauth2.sdk.ParseException;
  * Simple date. Supports ISO 8601 formatting and parsing.
  */
 public class SimpleDate {
-	
-	
+
+
 	/**
 	 * The year.
 	 */
 	private final int year;
-	
-	
+
+
 	/**
 	 * The month.
 	 */
 	private final int month;
-	
-	
+
+
 	/**
 	 * The day of the month.
 	 */
 	private final int day;
-	
-	
+
+
 	/**
 	 * Creates a new simple date. No validation of month and day is
 	 * performed.
@@ -62,8 +62,8 @@ public class SimpleDate {
 		this.month = month;
 		this.day = day;
 	}
-	
-	
+
+
 	/**
 	 * Returns the year.
 	 *
@@ -72,8 +72,8 @@ public class SimpleDate {
 	public int getYear() {
 		return year;
 	}
-	
-	
+
+
 	/**
 	 * Returns the month.
 	 *
@@ -82,8 +82,8 @@ public class SimpleDate {
 	public int getMonth() {
 		return month;
 	}
-	
-	
+
+
 	/**
 	 * Returns the day of the month.
 	 *
@@ -92,8 +92,8 @@ public class SimpleDate {
 	public int getDay() {
 		return day;
 	}
-	
-	
+
+
 	/**
 	 * Returns an ISO 8601 representation in {@code YYYY-MM-DD} format.
 	 *
@@ -102,17 +102,17 @@ public class SimpleDate {
 	 * @return The ISO 8601 representation.
 	 */
 	public String toISO8601String() {
-		
+
 		return getYear() + "-" + (getMonth() < 10 ? "0" : "") + getMonth() + "-" + (getDay() < 10 ? "0" : "") + getDay();
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toISO8601String();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -122,14 +122,14 @@ public class SimpleDate {
 			getMonth() == that.getMonth() &&
 			getDay() == that.getDay();
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getYear(), getMonth(), getDay());
 	}
-	
-	
+
+
 	/**
 	 * Parses an ISO 8601 representation in {@code YYYY-MM-DD} format.
 	 *
@@ -143,7 +143,7 @@ public class SimpleDate {
 	 */
 	public static SimpleDate parseISO8601String(final String s)
 		throws ParseException {
-		
+
 		Pattern p = Pattern.compile("(\\d{4})-(\\d{2})-(\\d{2})");
 		Matcher m = p.matcher(s);
 		if (! m.matches()) {

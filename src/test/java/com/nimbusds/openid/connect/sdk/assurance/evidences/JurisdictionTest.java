@@ -25,21 +25,21 @@ public class JurisdictionTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new Jurisdiction("Mars"), new Jurisdiction("Mars"));
 		assertEquals(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Mars").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new Jurisdiction("Mars"), new Jurisdiction("Venus"));
 		assertNotSame(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Venus").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new Jurisdiction(null);
 			fail();

@@ -27,8 +27,8 @@ import java.net.URI;
 
 
 /**
- * OAuth 2.0 bearer token error. Used to indicate that access to a resource 
- * protected by a Bearer access token is denied, due to the request or token 
+ * OAuth 2.0 bearer token error. Used to indicate that access to a resource
+ * protected by a Bearer access token is denied, due to the request or token
  * being invalid, or due to the access token having insufficient scope.
  *
  * <p>Standard bearer access token errors:
@@ -58,10 +58,10 @@ import java.net.URI;
  */
 @Immutable
 public class BearerTokenError extends TokenSchemeError {
-	
-	
+
+
 	private static final long serialVersionUID = -5209789923955060584L;
-	
+
 	/**
 	 * The request does not contain an access token. No error code or
 	 * description is specified for this error, just the HTTP status code
@@ -76,8 +76,8 @@ public class BearerTokenError extends TokenSchemeError {
 	 */
 	public static final BearerTokenError MISSING_TOKEN =
 		new BearerTokenError(null, null, HTTPResponse.SC_UNAUTHORIZED);
-	
-	
+
+
 	/**
 	 * The request is missing a required parameter, includes an unsupported
 	 * parameter or parameter value, repeats the same parameter, uses more
@@ -87,8 +87,8 @@ public class BearerTokenError extends TokenSchemeError {
 	public static final BearerTokenError INVALID_REQUEST =
 		new BearerTokenError("invalid_request", "Invalid request",
 			             HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The access token provided is expired, revoked, malformed, or invalid
 	 * for other reasons.  The HTTP status code is set to 401
@@ -97,8 +97,8 @@ public class BearerTokenError extends TokenSchemeError {
 	public static final BearerTokenError INVALID_TOKEN =
 		new BearerTokenError("invalid_token", "Invalid access token",
 			             HTTPResponse.SC_UNAUTHORIZED);
-	
-	
+
+
 	/**
 	 * The request requires higher privileges than provided by the access
 	 * token. The HTTP status code is set to 403 (Forbidden).
@@ -106,8 +106,8 @@ public class BearerTokenError extends TokenSchemeError {
 	public static final BearerTokenError INSUFFICIENT_SCOPE =
 		new BearerTokenError("insufficient_scope", "Insufficient scope",
 			             HTTPResponse.SC_FORBIDDEN);
-	
-	
+
+
 	/**
 	 * Creates a new OAuth 2.0 bearer token error with the specified code
 	 * and description.
@@ -117,7 +117,7 @@ public class BearerTokenError extends TokenSchemeError {
 	 *                    specified.
 	 */
 	public BearerTokenError(final String code, final String description) {
-	
+
 		this(code, description, 0, null, null, null);
 	}
 
@@ -132,7 +132,7 @@ public class BearerTokenError extends TokenSchemeError {
 	 * @param httpStatusCode The HTTP status code, zero if not specified.
 	 */
 	public BearerTokenError(final String code, final String description, final int httpStatusCode) {
-	
+
 		this(code, description, httpStatusCode, null, null, null);
 	}
 
@@ -148,16 +148,16 @@ public class BearerTokenError extends TokenSchemeError {
 	 * @param uri            The error page URI, {@code null} if not
 	 *                       specified.
 	 * @param realm          The realm, {@code null} if not specified.
-	 * @param scope          The required scope, {@code null} if not 
+	 * @param scope          The required scope, {@code null} if not
 	 *                       specified.
 	 */
-	public BearerTokenError(final String code, 
-		                final String description, 
-		                final int httpStatusCode, 
+	public BearerTokenError(final String code,
+		                final String description,
+		                final int httpStatusCode,
 		                final URI uri,
 		                final String realm,
 		                final Scope scope) {
-	
+
 		super(AccessTokenType.BEARER, code, description, httpStatusCode, uri, realm, scope);
 	}
 
@@ -200,11 +200,11 @@ public class BearerTokenError extends TokenSchemeError {
 	@Override
 	public BearerTokenError setRealm(final String realm) {
 
-		return new BearerTokenError(getCode(), 
-			                    getDescription(), 
-			                    getHTTPStatusCode(), 
-			                    getURI(), 
-			                    realm, 
+		return new BearerTokenError(getCode(),
+			                    getDescription(),
+			                    getHTTPStatusCode(),
+			                    getURI(),
+			                    realm,
 			                    getScope());
 	}
 
@@ -225,19 +225,19 @@ public class BearerTokenError extends TokenSchemeError {
 	 * Parses an OAuth 2.0 bearer token error from the specified HTTP
 	 * response {@code WWW-Authenticate} header.
 	 *
-	 * @param wwwAuth The {@code WWW-Authenticate} header value to parse. 
+	 * @param wwwAuth The {@code WWW-Authenticate} header value to parse.
 	 *                Must not be {@code null}.
 	 *
 	 * @return The bearer token error.
 	 *
-	 * @throws ParseException If the {@code WWW-Authenticate} header value 
+	 * @throws ParseException If the {@code WWW-Authenticate} header value
 	 *                        couldn't be parsed to a Bearer token error.
 	 */
 	public static BearerTokenError parse(final String wwwAuth)
 		throws ParseException {
-		
+
 		TokenSchemeError genericError = TokenSchemeError.parse(wwwAuth, AccessTokenType.BEARER);
-		
+
 		return new BearerTokenError(
 			genericError.getCode(),
 			genericError.getDescription(),

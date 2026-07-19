@@ -40,14 +40,14 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
  */
 @Immutable
 public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
-	
-	
+
+
 	private final String scheme;
-	
-	
+
+
 	private final String hostNameAndRemainderPattern;
-	
-	
+
+
 	/**
 	 * Creates a new subtree entity ID constraint.
 	 *
@@ -55,7 +55,7 @@ public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
 	 *                        {@code null}.
 	 */
 	public SubtreeEntityIDConstraint(final String entityIDPattern) {
-		
+
 		if (entityIDPattern.startsWith("https://")) {
 			scheme = "https://";
 		} else if (entityIDPattern.startsWith("http://")) {
@@ -63,20 +63,20 @@ public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
 		} else {
 			throw new IllegalArgumentException("The entity ID pattern must be an URI with https or http scheme");
 		}
-		
+
 		hostNameAndRemainderPattern = entityIDPattern.substring(scheme.length());
-		
+
 		if (! hostNameAndRemainderPattern.startsWith(".")) {
 			throw new IllegalArgumentException("The host part of the entity ID pattern must start with dot (.)");
 		}
 	}
-	
-	
+
+
 	@Override
 	public boolean matches(final EntityID entityID) {
-		
+
 		String schemeIN;
-		
+
 		if (entityID.getValue().startsWith("https://")) {
 			schemeIN = "https://";
 		} else if (entityID.getValue().startsWith("http://")) {
@@ -84,23 +84,23 @@ public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
 		} else {
 			return false;
 		}
-		
+
 		if (! schemeIN.equals(scheme)) {
 			return false;
 		}
-		
+
 		String patternIN = entityID.getValue().substring(schemeIN.length());
-		
+
 		return patternIN.endsWith(hostNameAndRemainderPattern);
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return scheme + hostNameAndRemainderPattern;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -109,8 +109,8 @@ public final class SubtreeEntityIDConstraint extends EntityIDConstraint {
 		return scheme.equals(that.scheme) &&
 			hostNameAndRemainderPattern.equals(that.hostNameAndRemainderPattern);
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(scheme, hostNameAndRemainderPattern);

@@ -88,16 +88,16 @@ public interface AuthenticationResponse extends Response {
 	 * @return The implied response mode.
 	 */
 	ResponseMode impliedResponseMode();
-	
-	
+
+
 	/**
 	 * Casts this response to an authentication success response.
 	 *
 	 * @return The authentication success response.
 	 */
 	AuthenticationSuccessResponse toSuccessResponse();
-	
-	
+
+
 	/**
 	 * Casts this response to an authentication error response.
 	 *

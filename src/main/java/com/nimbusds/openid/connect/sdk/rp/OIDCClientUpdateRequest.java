@@ -33,10 +33,10 @@ import java.net.URI;
 
 /**
  * OpenID Connect client registration request.
- * 
+ *
  * <p>Note that the update operation is not specified in OpenID Connect Dynamic
  * Client Registration.
- * 
+ *
  * <p>Example HTTP request:
  *
  * <pre>
@@ -70,8 +70,8 @@ import java.net.URI;
  */
 @Immutable
 public class OIDCClientUpdateRequest extends ClientUpdateRequest {
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect client update request.
 	 *
@@ -81,7 +81,7 @@ public class OIDCClientUpdateRequest extends ClientUpdateRequest {
 	 * @param id          The client ID. Must not be {@code null}.
 	 * @param accessToken The client registration access token. Must not be
 	 *                    {@code null}.
-	 * @param metadata    The client metadata. Must not be {@code null} and 
+	 * @param metadata    The client metadata. Must not be {@code null} and
 	 *                    must specify one or more redirection URIs.
 	 * @param secret      The optional client secret, {@code null} if not
 	 *                    specified.
@@ -91,24 +91,24 @@ public class OIDCClientUpdateRequest extends ClientUpdateRequest {
 		                       final BearerAccessToken accessToken,
 				       final OIDCClientMetadata metadata,
 				       final Secret secret) {
-		
+
 		super(endpoint, id, accessToken, metadata, secret);
 	}
-	
-	
+
+
 	/**
 	 * Gets the associated OpenID Connect client metadata.
 	 *
 	 * @return The OpenID Connect client metadata.
 	 */
 	public OIDCClientMetadata getOIDCClientMetadata() {
-		
+
 		return (OIDCClientMetadata)getClientMetadata();
 	}
-	
-	
+
+
 	/**
-	 * Parses an OpenID Connect client update request from the specified 
+	 * Parses an OpenID Connect client update request from the specified
 	 * HTTP PUT request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
@@ -122,23 +122,23 @@ public class OIDCClientUpdateRequest extends ClientUpdateRequest {
 		throws ParseException {
 
 		httpRequest.ensureMethod(HTTPRequest.Method.PUT);
-		
+
 		BearerAccessToken accessToken = BearerAccessToken.parse(httpRequest.getAuthorization());
-		
+
 		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		
+
 		ClientID id = new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
 
 		OIDCClientMetadata metadata = OIDCClientMetadata.parse(jsonObject);
-		
+
 		Secret clientSecret = null;
-		
+
 		if (jsonObject.get("client_secret") != null)
 			clientSecret = new Secret(JSONObjectUtils.getNonBlankString(jsonObject, "client_secret"));
 
 
 		URI endpointURI = httpRequest.getURI();
-		
+
 		return new OIDCClientUpdateRequest(endpointURI, id, accessToken, metadata, clientSecret);
 	}
 }

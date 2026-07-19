@@ -24,10 +24,10 @@ import junit.framework.TestCase;
 
 
 public class IdentityEvidenceTypeTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("document", IdentityEvidenceType.DOCUMENT.getValue());
 		assertEquals("id_document", IdentityEvidenceType.ID_DOCUMENT.getValue());
 		assertEquals("electronic_record", IdentityEvidenceType.ELECTRONIC_RECORD.getValue());
@@ -36,26 +36,26 @@ public class IdentityEvidenceTypeTest extends TestCase {
 		assertEquals("electronic_signature", IdentityEvidenceType.ELECTRONIC_SIGNATURE.getValue());
 		assertEquals("qes", IdentityEvidenceType.QES.getValue());
 	}
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = "dna";
 		assertEquals(value, new IdentityEvidenceType(value).getValue());
-		
+
 		assertEquals(new IdentityEvidenceType(value), new IdentityEvidenceType(value));
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, new IdentityEvidenceType("utility_bill"));
 		assertEquals(IdentityEvidenceType.UTILITY_BILL.hashCode(), new IdentityEvidenceType("utility_bill").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotEquals(IdentityEvidenceType.UTILITY_BILL, IdentityEvidenceType.ELECTRONIC_SIGNATURE);
 		assertNotEquals(IdentityEvidenceType.UTILITY_BILL.hashCode(), IdentityEvidenceType.ELECTRONIC_SIGNATURE.hashCode());
 	}

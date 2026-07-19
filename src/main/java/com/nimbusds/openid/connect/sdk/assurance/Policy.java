@@ -28,11 +28,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class Policy extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 3002588396846440098L;
-	
-	
+
+
 	/**
 	 * Creates a new policy.
 	 *
@@ -42,11 +42,11 @@ public final class Policy extends Identifier {
 	public Policy(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof Policy &&
 			this.toString().equals(object.toString());
 	}

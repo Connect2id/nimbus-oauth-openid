@@ -38,10 +38,10 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class OIDCClientRegistrationResponseParser {
-	
-	
+
+
 	/**
-	 * Parses an OpenID Connect client registration response from the 
+	 * Parses an OpenID Connect client registration response from the
 	 * specified HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.
@@ -62,8 +62,8 @@ public class OIDCClientRegistrationResponseParser {
 			return ClientRegistrationErrorResponse.parse(httpResponse);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

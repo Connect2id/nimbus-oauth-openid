@@ -28,7 +28,7 @@ public class JSONUtilsTest extends TestCase {
 
 	// https://github.com/netplex/json-smart-v1/issues/7
 	public void testCatchNumberFormatException() {
-	
+
 		String json = "2e+";
 		try {
 			JSONUtils.parseJSON(json);
@@ -38,10 +38,10 @@ public class JSONUtilsTest extends TestCase {
 			assertTrue(e.getCause() instanceof net.minidev.json.parser.ParseException);
 		}
 	}
-	
-	
+
+
 	public void testNull() {
-		
+
 		try {
 			JSONUtils.parseJSON(null);
 			fail();

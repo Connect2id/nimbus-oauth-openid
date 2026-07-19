@@ -41,18 +41,18 @@ import com.nimbusds.oauth2.sdk.device.DeviceCodeGrant;
  * Tests the abstract authorisation grant class.
  */
 public class AuthorizationGrantTest extends TestCase {
-	
-	
+
+
 	public void testParseCode()
 		throws Exception {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
 		params.put("code", Collections.singletonList("abc"));
 		params.put("redirect_uri", Collections.singletonList("https://client.com/in"));
-		
+
 		AuthorizationCodeGrant grant = (AuthorizationCodeGrant)AuthorizationGrant.parse(params);
-		
+
 		assertEquals(GrantType.AUTHORIZATION_CODE, grant.getType());
 		assertEquals("abc", grant.getAuthorizationCode().getValue());
 		assertEquals("https://client.com/in", grant.getRedirectionURI().toString());
@@ -138,7 +138,7 @@ public class AuthorizationGrantTest extends TestCase {
 		assertEquals("abc", grant.getSAML2Assertion().toString());
 	}
 
-	
+
 	public void testParseDeviceCode()
 		throws Exception {
 
@@ -151,7 +151,7 @@ public class AuthorizationGrantTest extends TestCase {
 		assertEquals(GrantType.DEVICE_CODE, grant.getType());
 		assertEquals("abc", grant.getDeviceCode().getValue());
 	}
-	
+
 
 	public void testParseCIBA()
 		throws Exception {
@@ -185,12 +185,12 @@ public class AuthorizationGrantTest extends TestCase {
 		assertEquals("actorToken", grant.getActorToken().getValue());
 		assertEquals("actorTokenType", grant.getActorTokenType().getURI().toString());
 	}
-	
-	
+
+
 	public void testParseException_missingGrantTypeParameter() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
-		
+
 		try {
 			AuthorizationGrant.parse(params);
 			fail();
@@ -198,13 +198,13 @@ public class AuthorizationGrantTest extends TestCase {
 			assertEquals("Missing grant_type parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseException_unsupportedGrant() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("no-such-grant"));
-		
+
 		try {
 			AuthorizationGrant.parse(params);
 			fail();

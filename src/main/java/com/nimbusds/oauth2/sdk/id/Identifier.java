@@ -38,17 +38,17 @@ import java.util.List;
  * <p>Extending classes must override the {@link #equals} method.
  */
 public class Identifier implements Serializable, Comparable<Identifier>, JSONAware {
-	
-	
+
+
 	private static final long serialVersionUID = 365052911829193101L;
-	
-	
+
+
 	/**
 	 * The default byte length of generated identifiers.
 	 */
 	public static final int DEFAULT_BYTE_LENGTH = 32;
-	
-	
+
+
 	/**
 	 * Returns a string list representation of the specified identifier
 	 * collection. Omits {@code null} items in the collection.
@@ -69,8 +69,8 @@ public class Identifier implements Serializable, Comparable<Identifier>, JSONAwa
 		}
 		return stringList;
 	}
-	
-	
+
+
 	/**
 	 * The secure random generator.
 	 */
@@ -98,27 +98,27 @@ public class Identifier implements Serializable, Comparable<Identifier>, JSONAwa
 
 
 	/**
-	 * Creates a new identifier with a randomly generated value of the 
+	 * Creates a new identifier with a randomly generated value of the
 	 * specified byte length, Base64URL-encoded.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	public Identifier(final int byteLength) {
-		
+
 		if (byteLength < 1)
 			throw new IllegalArgumentException("The byte length must be a positive integer");
-		
+
 		byte[] n = new byte[byteLength];
-		
+
 		secureRandom.nextBytes(n);
 
 		value = Base64URL.encode(n).toString();
 	}
-	
-	
+
+
 	/**
-	 * Creates a new identifier with a randomly generated 256-bit 
+	 * Creates a new identifier with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded.
 	 */
 	public Identifier() {
@@ -145,17 +145,17 @@ public class Identifier implements Serializable, Comparable<Identifier>, JSONAwa
 	 */
 	@Override
 	public String toJSONString() {
-		
+
 		return  "\"" + JSONValue.escape(value) + '"';
 	}
-	
-	
+
+
 	/**
 	 * @see #getValue
 	 */
 	@Override
 	public String toString() {
-	
+
 		return getValue();
 	}
 

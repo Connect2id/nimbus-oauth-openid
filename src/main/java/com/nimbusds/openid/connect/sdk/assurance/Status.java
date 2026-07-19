@@ -28,11 +28,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class Status extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 3002588396846440098L;
-	
-	
+
+
 	/**
 	 * Creates a new status.
 	 *
@@ -42,11 +42,11 @@ public final class Status extends Identifier {
 	public Status(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof Status &&
 			this.toString().equals(object.toString());
 	}

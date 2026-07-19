@@ -27,8 +27,8 @@ import java.util.Arrays;
 
 
 public class AccessTokenParseUtilsTest extends TestCase {
-	
-	
+
+
 	public void testDetermineAccessTokenType_Bearer()
 		throws ParseException {
 
@@ -39,8 +39,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 			assertEquals(AccessTokenType.BEARER, AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader(header));
 		}
 	}
-	
-	
+
+
 	public void testDetermineAccessTokenType_DPoP()
 		throws ParseException {
 

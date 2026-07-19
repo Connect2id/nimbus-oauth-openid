@@ -24,9 +24,9 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 
 
 /**
- * OAuth 2.0 client authorized to use the ID Token as an OAuth access token, 
- * if different than the client that requested the ID Token ({@code azp}). It 
- * must contain the {@link com.nimbusds.oauth2.sdk.id.ClientID client 
+ * OAuth 2.0 client authorized to use the ID Token as an OAuth access token,
+ * if different than the client that requested the ID Token ({@code azp}). It
+ * must contain the {@link com.nimbusds.oauth2.sdk.id.ClientID client
  * identifier} of the authorised party.
  *
  * <p>The client identifier can be a URI or an arbitrary string.
@@ -42,26 +42,26 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class AuthorizedParty extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 3112051874363693975L;
-	
-	
+
+
 	/**
 	 * Creates a new authorised party identifier with the specified value.
 	 *
-	 * @param value The authorised party identifier value. Must not be 
+	 * @param value The authorised party identifier value. Must not be
 	 *              {@code null}.
 	 */
 	public AuthorizedParty(final String value) {
-	
+
 		super(value);
 	}
 
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof AuthorizedParty &&
 		       this.toString().equals(object.toString());
 	}

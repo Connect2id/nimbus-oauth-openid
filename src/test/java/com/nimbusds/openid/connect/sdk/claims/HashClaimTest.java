@@ -31,53 +31,53 @@ public class HashClaimTest extends TestCase {
 
 
 	public void testGetMessageDigestInstance_SHA_256() {
-		
+
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS256,
 			JWSAlgorithm.RS256,
 			JWSAlgorithm.PS256,
 			JWSAlgorithm.ES256,
 			JWSAlgorithm.ES256K)) {
-			
+
 			MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
-			
+
 			assertEquals("SHA-256", md.getAlgorithm());
 		}
 	}
 
 
 	public void testGetMessageDigestInstance_SHA_384() {
-		
+
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS384,
 			JWSAlgorithm.RS384,
 			JWSAlgorithm.PS384,
 			JWSAlgorithm.ES384)) {
-			
+
 			MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
-			
+
 			assertEquals("SHA-384", md.getAlgorithm());
 		}
 	}
 
 
 	public void testGetMessageDigestInstance_SHA_512() {
-		
+
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS512,
 			JWSAlgorithm.RS512,
 			JWSAlgorithm.PS512,
 			JWSAlgorithm.ES512)) {
-			
+
 			MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
-			
+
 			assertEquals("SHA-512", md.getAlgorithm());
 		}
 	}
 
 
 	public void testGetMessageDigestInstance_SHA_512_EdDSA() {
-		
+
 		MessageDigest md = HashClaim.getMessageDigestInstance(JWSAlgorithm.EdDSA, Curve.Ed25519);
 		assertEquals("SHA-512", md.getAlgorithm());
 	}

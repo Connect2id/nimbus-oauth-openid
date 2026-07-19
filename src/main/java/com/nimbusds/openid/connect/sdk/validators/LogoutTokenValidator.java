@@ -69,14 +69,14 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
  */
 @ThreadSafe
 public class LogoutTokenValidator extends AbstractJWTValidator {
-	
-	
+
+
 	/**
 	 * The recommended logout token JWT (typ) type.
 	 */
 	public static final JOSEObjectType TYPE = new JOSEObjectType("logout+jwt");
-	
-	
+
+
 	/**
 	 * {@code true} to require logout tokens to be explicitly
 	 * {@link #TYPE typed}, {@code false} to accept untyped tokens.
@@ -199,7 +199,7 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
 				    final ClientID clientID,
 				    final JWSKeySelector<?> jwsKeySelector,
 				    final JWEKeySelector<?> jweKeySelector) {
-		
+
 		this(expectedIssuer, clientID, false, jwsKeySelector, jweKeySelector);
 	}
 
@@ -225,7 +225,7 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
 				    final boolean requireTypedToken,
 				    final JWSKeySelector<?> jwsKeySelector,
 				    final JWEKeySelector<?> jweKeySelector) {
-		
+
 		super(TYPE, expectedIssuer, clientID, jwsKeySelector, jweKeySelector);
 		this.requireTypedTokens = requireTypedToken;
 	}
@@ -314,23 +314,23 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
 
 		return toLogoutTokenClaimsSet(jwtClaimsSet);
 	}
-	
-	
+
+
 	private static class TypeVerifier implements JOSEObjectTypeVerifier {
-		
-		
+
+
 		private final boolean requireTypedTokens;
-		
-		
+
+
 		public TypeVerifier(final boolean requireTypedTokens) {
 			this.requireTypedTokens = requireTypedTokens;
 		}
-		
-		
+
+
 		@Override
 		public void verify(final JOSEObjectType type, final SecurityContext context)
 			throws BadJOSEException {
-		
+
 			if (requireTypedTokens) {
 				if (! TYPE.equals(type)) {
 					throw new BadJOSEException("Invalid / missing logout token typ (type) header, must be " + TYPE);
@@ -388,7 +388,7 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
 						  final OIDCClientInformation clientInfo,
 						  final JWKSource<?> clientJWKSource)
 		throws GeneralException {
-		
+
 		// Logout tokens verified according to registered ID token algorithms!
 		// http://openid.net/specs/openid-connect-backchannel-1_0-ID1.html#Validation
 

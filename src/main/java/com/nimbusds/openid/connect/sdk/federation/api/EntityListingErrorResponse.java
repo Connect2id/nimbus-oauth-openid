@@ -35,14 +35,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class EntityListingErrorResponse extends EntityListingResponse {
-	
-	
+
+
 	/**
 	 * The federation API error.
 	 */
 	private final FederationAPIError error;
-	
-	
+
+
 	/**
 	 * Creates a new entity listing error response.
 	 *
@@ -54,8 +54,8 @@ public class EntityListingErrorResponse extends EntityListingResponse {
 		}
 		this.error = error;
 	}
-	
-	
+
+
 	/**
 	 * Returns the federation API error.
 	 *
@@ -64,20 +64,20 @@ public class EntityListingErrorResponse extends EntityListingResponse {
 	public FederationAPIError getErrorObject() {
 		return error;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return false;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		return error.toHTTPResponse();
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity listing error response from the specified HTTP response.
 	 *

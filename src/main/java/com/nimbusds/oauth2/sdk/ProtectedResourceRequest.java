@@ -40,19 +40,19 @@ import java.net.URI;
 	 * The access token (optional).
 	 */
 	private final AccessToken accessToken;
-	
-	
+
+
 	/**
 	 * Creates a new protected resource request.
-	 * 
-	 * @param uri         The URI of the protected resource. May be 
+	 *
+	 * @param uri         The URI of the protected resource. May be
 	 *                    {@code null} if the {@link #toHTTPRequest()}
 	 *                    method is not going to be used.
 	 * @param accessToken An access token for the request, {@code null} if
 	 *                    none.
 	 */
 	protected ProtectedResourceRequest(final URI uri, final AccessToken accessToken) {
-		
+
 		super(uri);
 
 		this.accessToken = accessToken;

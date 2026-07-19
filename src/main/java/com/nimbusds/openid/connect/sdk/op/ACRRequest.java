@@ -41,7 +41,7 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 /**
  * Resolved authentication Context Class Reference (ACR) request.
  */
-@Immutable 
+@Immutable
 public final class ACRRequest {
 
 
@@ -70,36 +70,36 @@ public final class ACRRequest {
 		this.essentialACRs = essentialACRs;
 		this.voluntaryACRs = voluntaryACRs;
 	}
-	
+
 
 	/**
 	 * Gets the requested essential ACR values.
-	 * 
-	 * @return The essential ACR values, by order of preference, 
+	 *
+	 * @return The essential ACR values, by order of preference,
 	 *         {@code null} if not specified.
 	 */
 	public List<ACR> getEssentialACRs() {
-		
+
 		return essentialACRs;
 	}
-	
-	
+
+
 	/**
 	 * Gets the requested voluntary ACR values.
-	 * 
-	 * @return The voluntary ACR values, by order of preference, 
+	 *
+	 * @return The voluntary ACR values, by order of preference,
 	 *         {@code null} if not specified.
 	 */
 	public List<ACR> getVoluntaryACRs() {
-		
+
 		return voluntaryACRs;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if no essential and voluntary ACR values are
 	 * requested.
-	 * 
+	 *
 	 * @return {@code true} if no essential and voluntary ACR values are
 	 *         requested, else {@code false}.
 	 */
@@ -108,8 +108,8 @@ public final class ACRRequest {
 		return !(essentialACRs != null && !essentialACRs.isEmpty()) &&
 		       !(voluntaryACRs != null && !voluntaryACRs.isEmpty());
 	}
-	
-	
+
+
 	/**
 	 * Applies any default requested ACR values (as voluntary values) from
 	 * the registered client information.
@@ -120,7 +120,7 @@ public final class ACRRequest {
 	 * @return The ACR request, updated if default ACR values are applied.
 	 */
 	public ACRRequest applyDefaultACRs(final OIDCClientInformation clientInfo) {
-		
+
 		return applyDefaultACRs(clientInfo, null);
 	}
 
@@ -155,8 +155,8 @@ public final class ACRRequest {
 
 		return this;
 	}
-	
-	
+
+
 	/**
 	 * Ensures all requested essential ACR values are supported by the
 	 * OpenID provider.
@@ -172,20 +172,20 @@ public final class ACRRequest {
 	 */
 	public void ensureACRSupport(final AuthorizationRequest authzRequest, final List<ACR> supportedACRs)
 		throws GeneralException {
-		
+
 		// Ensure any requested essential ACR is supported
 		if (getEssentialACRs() != null) {
-			
+
 			boolean foundSupportedEssentialACR = false;
-			
+
 			for (ACR acr: getEssentialACRs()) {
-				
+
 				if (supportedACRs != null && supportedACRs.contains(acr)) {
 					foundSupportedEssentialACR = true;
 					break;
 				}
 			}
-			
+
 			if (! foundSupportedEssentialACR) {
 				String msg = "Requested essential ACR(s) not supported";
 				throw new GeneralException(msg,
@@ -197,8 +197,8 @@ public final class ACRRequest {
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Ensures all requested essential ACR values are supported by the
 	 * OpenID provider.
@@ -214,37 +214,37 @@ public final class ACRRequest {
 	@Deprecated
 	public void ensureACRSupport(final AuthenticationRequest authRequest, final OIDCProviderMetadata opMetadata)
 		throws GeneralException {
-		
+
 		ensureACRSupport(authRequest, opMetadata.getACRs());
 	}
-	
-	
+
+
 	/**
 	 * Resolves the requested essential and voluntary ACR values from the
 	 * specified OAuth 2.0 authorisation request / OpenID authentication
 	 * request.
-	 * 
+	 *
 	 * @param authzRequest The OAuth 2.0 authorisation request / OpenID
 	 *                     authentication request. Should be resolved. Must
 	 *                     not be {@code null}.
-	 * 
+	 *
 	 * @return The resolved ACR request.
 	 */
 	public static ACRRequest resolve(final AuthorizationRequest authzRequest) {
-		
+
 		if (! (authzRequest instanceof AuthenticationRequest)) {
 			// Plain OAuth 2.0
 			return new ACRRequest(null, null);
 		}
-		
+
 		// OpenID
 		AuthenticationRequest authRequest = (AuthenticationRequest) authzRequest;
-		
+
 		// OpenID
 		return resolve(authRequest.getACRValues(), authRequest.getOIDCClaims());
 	}
-	
-	
+
+
 	/**
 	 * Resolves the requested essential and voluntary ACR values from the
 	 * specified CIBA request.
@@ -255,34 +255,34 @@ public final class ACRRequest {
 	 * @return The resolved ACR request.
 	 */
 	public static ACRRequest resolve(final CIBARequest cibaRequest) {
-		
+
 		if (cibaRequest.isSigned()) {
 			throw new IllegalArgumentException("The CIBA request must be resolved (not signed)");
 		}
-		
+
 		if (cibaRequest.getScope() != null && ! cibaRequest.getScope().contains(OIDCScopeValue.OPENID)) {
 			// Plain OAuth 2.0
 			return new ACRRequest(null, null);
 		}
-		
+
 		// OpenID
 		return resolve(cibaRequest.getACRValues(), cibaRequest.getOIDCClaims());
 	}
-	
-	
-	
+
+
+
 	private static ClaimsSetRequest.Entry getACRClaimRequest(final OIDCClaimsRequest claimsRequest) {
-		
+
 		if (claimsRequest == null) {
 			return null;
 		}
-		
+
 		ClaimsSetRequest idTokenClaimsRequest = claimsRequest.getIDTokenClaimsRequest();
-		
+
 		if (idTokenClaimsRequest == null) {
 			return null;
 		}
-		
+
 		for (ClaimsSetRequest.Entry en: idTokenClaimsRequest.getEntries()) {
 			if ("acr".equals(en.getClaimName())) {
 				return en;
@@ -290,8 +290,8 @@ public final class ACRRequest {
 		}
 		return null;
 	}
-	
-	
+
+
 	/**
 	 * Resolves the requested essential and voluntary ACR values from the
 	 * specified top-level {@code acr_values} request parameter and
@@ -305,46 +305,46 @@ public final class ACRRequest {
 	 * @return The resolved ACR request.
 	 */
 	public static ACRRequest resolve(final List<ACR> acrValues, final OIDCClaimsRequest claimsRequest) {
-		
+
 		List<ACR> essentialACRs = null;
 		List<ACR> voluntaryACRs = null;
-		
+
 		ClaimsSetRequest.Entry en = getACRClaimRequest(claimsRequest);
-		
+
 		if (en != null) {
 			if (en.getClaimRequirement().equals(ClaimRequirement.ESSENTIAL)) {
-				
+
 				essentialACRs = new ArrayList<>();
-				
+
 				if (en.getValueAsString() != null)
 					essentialACRs.add(new ACR(en.getValueAsString()));
-				
+
 				if (en.getValuesAsListOfStrings() != null) {
 					for (String v: en.getValuesAsListOfStrings())
 						essentialACRs.add(new ACR(v));
 				}
 			} else {
 				voluntaryACRs = new ArrayList<>();
-				
+
 				if (en.getValueAsString() != null)
 					voluntaryACRs.add(new ACR(en.getValueAsString()));
-				
+
 				if (en.getValuesAsListOfStrings() != null) {
-					
+
 					for (String v: en.getValuesAsListOfStrings())
 						voluntaryACRs.add(new ACR(v));
 				}
 			}
 		}
-		
+
 		if (acrValues != null) {
-			
+
 			if (voluntaryACRs == null)
 				voluntaryACRs = new ArrayList<>();
-			
+
 			voluntaryACRs.addAll(acrValues);
 		}
-		
+
 		return new ACRRequest(essentialACRs, voluntaryACRs);
 	}
 }

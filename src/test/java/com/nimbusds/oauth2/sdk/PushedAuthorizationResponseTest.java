@@ -26,50 +26,50 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class PushedAuthorizationResponseTest extends TestCase {
-	
-	
+
+
 	public void testParseSuccess() throws ParseException {
-		
+
 		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
 		long lifetime = 3600L;
-		
+
 		PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(201, httpResponse.getStatusCode());
-		
+
 		response = PushedAuthorizationResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(lifetime, response.getLifetime());
 	}
-	
+
 	// Be lenient on HTTP 200
 	public void testParseSuccess200() throws ParseException {
-		
+
 		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
 		long lifetime = 3600L;
-		
+
 		PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(201, httpResponse.getStatusCode());
-		
+
 		HTTPResponse modifiedHTTPResponse = new HTTPResponse(200);
 		modifiedHTTPResponse.setEntityContentType(httpResponse.getEntityContentType());
 		modifiedHTTPResponse.setContent(httpResponse.getContent());
-		
+
 		response = PushedAuthorizationResponse.parse(modifiedHTTPResponse).toSuccessResponse();
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(lifetime, response.getLifetime());
 	}
-	
-	
+
+
 	public void testParseError() throws ParseException {
-		
+
 		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(new ErrorObject(null, null, 400));
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = PushedAuthorizationResponse.parse(httpResponse).toErrorResponse();
 		assertFalse(response.indicatesSuccess());
 		assertTrue(response.getErrorObject().toParameters().isEmpty());

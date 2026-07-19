@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class VerificationProcess extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -6981905244217816233L;
-	
-	
+
+
 	/**
 	 * Creates a new verification process identifier.
 	 *
@@ -48,11 +48,11 @@ public final class VerificationProcess extends Identifier {
 	public VerificationProcess(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof VerificationProcess &&
 			this.toString().equals(object.toString());
 	}

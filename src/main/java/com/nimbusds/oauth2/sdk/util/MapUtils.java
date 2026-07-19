@@ -25,8 +25,8 @@ import java.util.Map;
  * Map utilities. Replicates Apache Commons Collections.
  */
 public final class MapUtils {
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified map is {@code null} or empty.
 	 *
@@ -36,11 +36,11 @@ public final class MapUtils {
 	 *         {@code false}.
 	 */
 	public static boolean isEmpty(final Map<?,?> map) {
-		
+
 		return map == null || map.isEmpty();
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified map is not {@code null} and
 	 * not empty.
@@ -51,11 +51,11 @@ public final class MapUtils {
 	 *         else {@code false}.
 	 */
 	public static boolean isNotEmpty(final Map<?,?> map) {
-		
+
 		return map != null && ! map.isEmpty();
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

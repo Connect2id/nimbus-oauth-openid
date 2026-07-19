@@ -37,8 +37,8 @@ import com.nimbusds.oauth2.sdk.auth.Secret;
  * Connect Core 1.0, section 10.2</a>.
  */
 public class SecretKeyDerivation {
-	
-	
+
+
 	/**
 	 * Derives a secret encryption key from the specified client secret.
 	 *
@@ -55,19 +55,19 @@ public class SecretKeyDerivation {
 						final JWEAlgorithm alg,
 						final EncryptionMethod enc)
 		throws JOSEException {
-		
+
 		if (JWEAlgorithm.DIR.equals(alg)) {
-			
+
 			int cekBitLength = enc.cekBitLength();
-			
+
 			if (cekBitLength == 0) {
 				throw new JOSEException("Unsupported JWE method: enc=" + enc);
 			}
-			
+
 			return deriveSecretKey(clientSecret, enc.cekBitLength());
-			
+
 		} else if (JWEAlgorithm.Family.AES_KW.contains(alg)) {
-			
+
 			if (JWEAlgorithm.A128KW.equals(alg)) {
 				return deriveSecretKey(clientSecret, 128);
 			} else if (JWEAlgorithm.A192KW.equals(alg)) {
@@ -75,9 +75,9 @@ public class SecretKeyDerivation {
 			} else if (JWEAlgorithm.A256KW.equals(alg)) {
 				return deriveSecretKey(clientSecret, 256);
 			}
-			
+
 		} else if (JWEAlgorithm.Family.AES_GCM_KW.contains(alg)) {
-			
+
 			if (JWEAlgorithm.A128GCMKW.equals(alg)) {
 				return deriveSecretKey(clientSecret, 128);
 			} else if (JWEAlgorithm.A192GCMKW.equals(alg)) {
@@ -86,11 +86,11 @@ public class SecretKeyDerivation {
 				return deriveSecretKey(clientSecret, 256);
 			}
 		}
-		
+
 		throw new JOSEException("Unsupported JWE algorithm / method: alg=" + alg + " enc=" + enc);
 	}
-	
-	
+
+
 	/**
 	 * Derives a secret encryption key from the specified client secret.
 	 *
@@ -103,9 +103,9 @@ public class SecretKeyDerivation {
 	 */
 	public static SecretKey deriveSecretKey(final Secret clientSecret, final int bits)
 		throws JOSEException {
-		
+
 		final int hashBitLength;
-		
+
 		switch (bits) {
 			case 128:
 			case 192:
@@ -121,17 +121,17 @@ public class SecretKeyDerivation {
 			default:
 				throw new JOSEException("Unsupported secret key length: " + bits + " bits");
 		}
-		
+
 		final byte[] hash;
-		
+
 		try {
 			hash = MessageDigest.getInstance("SHA-" + hashBitLength).digest(clientSecret.getValueBytes());
 		} catch (NoSuchAlgorithmException e) {
 			throw new JOSEException(e.getMessage(), e);
 		}
-		
+
 		final byte[] keyBytes;
-		
+
 		// If necessary remove right-most bits to fit AES key length
 		// https://bitbucket.org/openid/connect/commits/15668505dbe66b290c7e84ecc2e7bff70d942012
 		switch (bits) {
@@ -149,11 +149,11 @@ public class SecretKeyDerivation {
 			default:
 				throw new JOSEException("Unsupported secret key length: " + bits + " bits");
 		}
-		
+
 		return new SecretKeySpec(keyBytes, "AES");
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

@@ -33,8 +33,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class ResolveResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a resolve entity statement success response.
 	 *
@@ -43,8 +43,8 @@ public abstract class ResolveResponse implements Response {
 	public ResolveSuccessResponse toSuccessResponse() {
 		return (ResolveSuccessResponse)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a resolve entity statement error response.
 	 *
@@ -53,8 +53,8 @@ public abstract class ResolveResponse implements Response {
 	public ResolveErrorResponse toErrorResponse() {
 		return (ResolveErrorResponse)this;
 	}
-	
-	
+
+
 	/**
 	 * Parses a resolve entity statement response from the specified HTTP
 	 * response.

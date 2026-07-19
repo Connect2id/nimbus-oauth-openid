@@ -31,8 +31,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public final class CIBAError {
-	
-	
+
+
 	/**
 	 * The {@code login_hint_token} provided in the CIBA request is not
 	 * valid because it has expired.
@@ -41,8 +41,8 @@ public final class CIBAError {
 		"expired_login_hint_token",
 		"Expired login_hint_token",
 		HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The OpenID provider / OAuth 2.0 authorisation server is not able to
 	 * identify the end-user by means of the {@code login_hint_token},
@@ -53,8 +53,8 @@ public final class CIBAError {
 		"unknown_user_id",
 		"Unknown user ID",
 		HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * A secret {@code user_code} is required but was missing from the
 	 * request.
@@ -63,8 +63,8 @@ public final class CIBAError {
 		"missing_user_code",
 		"Required user_code is missing",
 		HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The secret {@code user_code} was invalid.
 	 */
@@ -72,8 +72,8 @@ public final class CIBAError {
 		"invalid_user_code",
 		"Invalid user_code",
 		HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The binding message ({@code binding_message}) is invalid or
 	 * unacceptable in the given request context.
@@ -82,8 +82,8 @@ public final class CIBAError {
 		"invalid_binding_message",
 		"Invalid or unacceptable binding_message",
 		HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The {@code auth_req_id} has expired.
 	 */
@@ -91,8 +91,8 @@ public final class CIBAError {
 		"expired_token",
 		"The auth_req_id has expired",
 		0);
-	
-	
+
+
 	/**
 	 * The transaction failed due to an unexpected condition.
 	 */
@@ -100,8 +100,8 @@ public final class CIBAError {
 		"transaction_failed",
 		"The transaction failed due to an unexpected condition",
 		0);
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

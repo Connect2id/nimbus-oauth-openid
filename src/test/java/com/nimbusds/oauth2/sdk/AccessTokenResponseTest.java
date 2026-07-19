@@ -93,7 +93,7 @@ public class AccessTokenResponseTest extends TestCase {
 			new Scope("read", "write"),
 			TokenTypeURI.ACCESS_TOKEN
 		);
-		
+
 		Tokens tokens = new Tokens(accessToken, null);
 
 		AccessTokenResponse response = new AccessTokenResponse(tokens, null);
@@ -106,7 +106,7 @@ public class AccessTokenResponseTest extends TestCase {
 		assertTrue(response.getCustomParams().isEmpty());
 
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		assertEquals(accessToken.getType().getValue(), jsonObject.get("token_type"));
 		assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
@@ -114,7 +114,7 @@ public class AccessTokenResponseTest extends TestCase {
 		assertEquals(accessToken.getScope().toString(), jsonObject.get("scope"));
 		assertEquals(accessToken.getIssuedTokenType().toString(), jsonObject.get("issued_token_type"));
 		assertEquals(5, jsonObject.size());
-		
+
 		response = AccessTokenResponse.parse(httpResponse);
 
 		assertTrue(response.indicatesSuccess());
@@ -132,14 +132,14 @@ public class AccessTokenResponseTest extends TestCase {
 
 	public void testTokenExchange_withTokenTypeNotApplicable()
 		throws ParseException {
-		
+
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, TokenTypeURI.JWT);
-		
+
 		assertEquals(AccessTokenType.N_A, naToken.getType());
 		assertEquals(tokenValue, naToken.getValue());
 		assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
-		
+
 		Tokens tokens = new Tokens(naToken, null);
 
 		AccessTokenResponse response = new AccessTokenResponse(tokens, null);
@@ -153,13 +153,13 @@ public class AccessTokenResponseTest extends TestCase {
 		assertTrue(response.getCustomParams().isEmpty());
 
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		assertEquals(naToken.getType().getValue(), jsonObject.get("token_type"));
 		assertEquals(naToken.getValue(), jsonObject.get("access_token"));
 		assertEquals(naToken.getIssuedTokenType().toString(), jsonObject.get("issued_token_type"));
 		assertEquals(3, jsonObject.size());
-		
+
 		response = AccessTokenResponse.parse(httpResponse);
 
 		assertTrue(response.indicatesSuccess());
@@ -375,11 +375,11 @@ public class AccessTokenResponseTest extends TestCase {
 		assertEquals(AuthorizationDetail.toJSONArray(authorizationDetails), o.get("authorization_details"));
 		assertEquals(3, o.size());
 	}
-	
-	
+
+
 	public void testParseJSONObjectNoSideEffects()
 		throws Exception {
-		
+
 		// {
 		//   "access_token":"2YotnFZFEjr1zCsicMWpAA",
 		//   "token_type":"Bearer",
@@ -387,7 +387,7 @@ public class AccessTokenResponseTest extends TestCase {
 		//   "refresh_token":"tGzv3JOkF0XG5Qx2TlKWIA",
 		//   "example_parameter":"example_value"
 		// }
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("access_token", "2YotnFZFEjr1zCsicMWpAA");
 		jsonObject.put("token_type", "Bearer");
@@ -396,25 +396,25 @@ public class AccessTokenResponseTest extends TestCase {
 		jsonObject.put("example_parameter", "example_value");
 
                 Set<String> keys = jsonObject.keySet();
-		
+
 		AccessTokenResponse response = AccessTokenResponse.parse(jsonObject);
 		assertEquals("2YotnFZFEjr1zCsicMWpAA", response.getTokens().getBearerAccessToken().getValue());
 		assertEquals(3600L, response.getTokens().getBearerAccessToken().getLifetime());
 		assertEquals("tGzv3JOkF0XG5Qx2TlKWIA", response.getTokens().getRefreshToken().getValue());
 		assertEquals("example_value", response.getCustomParameters().get(("example_parameter")));
 		assertEquals(1, response.getCustomParameters().size());
-		
+
 		assertEquals(keys, jsonObject.keySet());
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/281/json-object-member-with-key-scope-has-null
 	public void testParseScopeNull()
 		throws Exception {
-		
+
 		String json = "{\"access_token\":\"valid access token with a lot of characters\",\"expires_in\":1800,\"" +
 			"token_type\":\"bearer\",\"scope\":null,\"refresh_token\":\"valid refresh token\"}";
-		
+
 		AccessTokenResponse response = AccessTokenResponse.parse(JSONObjectUtils.parse(json));
 		assertEquals("valid access token with a lot of characters", response.getTokens().getBearerAccessToken().getValue());
 		assertEquals(1800L, response.getTokens().getBearerAccessToken().getLifetime());

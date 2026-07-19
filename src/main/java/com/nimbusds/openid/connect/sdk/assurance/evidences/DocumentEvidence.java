@@ -39,45 +39,45 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * </ul>
  */
 public class DocumentEvidence extends IdentityEvidence {
-	
-	
+
+
 	/**
 	 * The document validation method.
 	 */
 	private final ValidationMethod validationMethod;
-	
-	
+
+
 	/**
 	 * The person verification method.
 	 */
 	private final VerificationMethod verificationMethod;
-	
-	
+
+
 	/**
 	 * The verification method.
 	 */
 	@Deprecated
 	private final IdentityVerificationMethod method;
-	
-	
+
+
 	/**
 	 * The identity verifier if not the OpenID provider itself.
 	 */
 	private final IdentityVerifier verifier;
-	
-	
+
+
 	/**
 	 * The document verification timestamp.
 	 */
 	private final DateWithTimeZoneOffset time;
-	
-	
+
+
 	/**
 	 * The document details.
 	 */
 	private final DocumentDetails documentDetails;
-	
-	
+
+
 	/**
 	 * Creates a new document evidence.
 	 *
@@ -112,8 +112,8 @@ public class DocumentEvidence extends IdentityEvidence {
 		this.verifier = verifier;
 		this.documentDetails = documentDetails;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document validation method.
 	 *
@@ -123,8 +123,8 @@ public class DocumentEvidence extends IdentityEvidence {
 	public ValidationMethod getValidationMethod() {
 		return validationMethod;
 	}
-	
-	
+
+
 	/**
 	 * Returns the person verification method.
 	 *
@@ -134,8 +134,8 @@ public class DocumentEvidence extends IdentityEvidence {
 	public VerificationMethod getVerificationMethod() {
 		return verificationMethod;
 	}
-	
-	
+
+
 	/**
 	 * Returns the alternative coarse identity verification method.
 	 *
@@ -146,8 +146,8 @@ public class DocumentEvidence extends IdentityEvidence {
 	public IdentityVerificationMethod getMethod() {
 		return method;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional verifier if not the OpenID provider itself.
 	 *
@@ -157,8 +157,8 @@ public class DocumentEvidence extends IdentityEvidence {
 	public IdentityVerifier getVerifier() {
 		return verifier;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document verification timestamp.
 	 *
@@ -168,8 +168,8 @@ public class DocumentEvidence extends IdentityEvidence {
 	public DateWithTimeZoneOffset getVerificationTime() {
 		return time;
 	}
-	
-	
+
+
 	/**
 	 * Returns the document details.
 	 *
@@ -178,8 +178,8 @@ public class DocumentEvidence extends IdentityEvidence {
 	public DocumentDetails getDocumentDetails() {
 		return documentDetails;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		JSONObject o = super.toJSONObject();
@@ -203,8 +203,8 @@ public class DocumentEvidence extends IdentityEvidence {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -217,14 +217,14 @@ public class DocumentEvidence extends IdentityEvidence {
 			Objects.equals(getVerificationTime(), that.getVerificationTime()) &&
 			Objects.equals(getDocumentDetails(), that.getDocumentDetails());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getValidationMethod(), getVerificationMethod(), getMethod(), getVerifier(), getVerificationTime(), getDocumentDetails());
 	}
-	
-	
+
+
 	/**
 	 * Parses a document evidence from the specified JSON object.
 	 *
@@ -236,14 +236,14 @@ public class DocumentEvidence extends IdentityEvidence {
 	 */
 	public static DocumentEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ensureType(IdentityEvidenceType.DOCUMENT, jsonObject);
-		
+
 		ValidationMethod validationMethod = null;
 		if (jsonObject.get("validation_method") != null) {
 			validationMethod = ValidationMethod.parse(JSONObjectUtils.getJSONObject(jsonObject, "validation_method"));
 		}
-		
+
 		VerificationMethod verificationMethod = null;
 		if (jsonObject.get("verification_method") != null) {
 			verificationMethod = VerificationMethod.parse(JSONObjectUtils.getJSONObject(jsonObject, "verification_method"));
@@ -260,17 +260,17 @@ public class DocumentEvidence extends IdentityEvidence {
 		if (jsonObject.get("time") != null) {
 			dtz = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "time"));
 		}
-		
+
 		DocumentDetails documentDetails = null;
 		if (jsonObject.get("document_details") != null) {
 			documentDetails = DocumentDetails.parse(JSONObjectUtils.getJSONObject(jsonObject, "document_details"));
 		}
-		
+
 		List<Attachment> attachments = null;
 		if (jsonObject.get("attachments") != null) {
 			attachments = Attachment.parseList(JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
 		}
-		
+
 		return new DocumentEvidence(validationMethod, verificationMethod, method, verifier, dtz, documentDetails, attachments);
 	}
 }

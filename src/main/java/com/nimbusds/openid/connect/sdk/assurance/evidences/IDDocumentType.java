@@ -35,18 +35,18 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 @Deprecated
 @Immutable
 public final class IDDocumentType extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -6631671451012338520L;
-	
-	
+
+
 	/**
 	 * An identity document issued by a country's government for the
 	 * purpose of identifying a citizen.
 	 */
 	public static final IDDocumentType IDCARD = new IDDocumentType("idcard");
-	
-	
+
+
 	/**
 	 * A passport is a travel document, usually issued by a country's
 	 * government, that certifies the identity and nationality of its
@@ -54,71 +54,71 @@ public final class IDDocumentType extends Identifier {
 	 * travel.
 	 */
 	public static final IDDocumentType PASSPORT = new IDDocumentType("passport");
-	
-	
+
+
 	/**
 	 * Official document permitting an individual to operate motorized
 	 * vehicles. In the absence of a formal identity document, a driver's
 	 * license may be accepted in many countries for identity verification.
 	 */
 	public static final IDDocumentType DRIVING_PERMIT = new IDDocumentType("driving_permit");
-	
-	
+
+
 	/**
 	 * ID Card issued by the German government to foreign nationals.
 	 */
 	public static final IDDocumentType DE_IDCARD_FOREIGNERS = new IDDocumentType("de_idcard_foreigners");
-	
-	
+
+
 	/**
 	 * ID Card issued by the German government to foreign nationals as
 	 * passports replacement.
 	 */
 	public static final IDDocumentType DE_EMERGENCY_IDCARD = new IDDocumentType("de_emergency_idcard");
-	
-	
+
+
 	/**
 	 * Electronic Resident Permit issued by the German government to
 	 * foreign nationals.
 	 */
 	public static final IDDocumentType DE_ERP = new IDDocumentType("de_erp");
-	
-	
+
+
 	/**
 	 * Electronic Resident Permit issued by the German government to
 	 * foreign nationals as replacement for another identity document.
 	 */
 	public static final IDDocumentType DE_ERP_REPLACEMENT_IDCARD = new IDDocumentType("de_erp_replacement_idcard");
-	
-	
+
+
 	/**
 	 * ID Card issued by the German government to refugees as passports
 	 * replacement.
 	 */
 	public static final IDDocumentType DE_IDCARD_REFUGEES = new IDDocumentType("de_idcard_refugees");
-	
-	
+
+
 	/**
 	 * ID Card issued by the German government to apatrids as passports
 	 * replacement.
 	 */
 	public static final IDDocumentType DE_IDCARD_APATRIDS = new IDDocumentType("de_idcard_apatrids");
-	
-	
+
+
 	/**
 	 * Identity document issued to refugees in case of suspension of
 	 * deportation that are marked as "id card replacement".
 	 */
 	public static final IDDocumentType DE_CERTIFICATE_OF_SUSPENSION_OF_DEPORTATION = new IDDocumentType("de_certificate_of_suspension_of_deportation");
-	
-	
+
+
 	/**
 	 * Permission to reside issued by the German government to foreign
 	 * nationals applying for asylum.
 	 */
 	public static final IDDocumentType DE_PERMISSION_TO_RESIDE = new IDDocumentType("de_permission_to_reside");
-	
-	
+
+
 	/**
 	 * ID Card replacement document issued by the German government to
 	 * foreign nationals (see Act on the Residence, Economic Activity and
@@ -127,45 +127,45 @@ public final class IDDocumentType extends Identifier {
 	 * 78a Abs. 4).
 	 */
 	public static final IDDocumentType DE_REPLACEMENT_IDCARD = new IDDocumentType("de_replacement_idcard");
-	
-	
+
+
 	/**
 	 * Japanese drivers license.
 	 */
 	public static final IDDocumentType JP_DRIVERS_LICENSE = new IDDocumentType("jp_drivers_license");
-	
-	
+
+
 	/**
 	 * Japanese residence card for foreigners.
 	 */
 	public static final IDDocumentType JP_RESIDENCY_CARD_FOR_FOREIGNER = new IDDocumentType("jp_residency_card_for_foreigner");
-	
-	
+
+
 	/**
 	 * Japanese national ID card.
 	 */
 	public static final IDDocumentType JP_INDIVIDUAL_NUMBER_CARD = new IDDocumentType("jp_individual_number_card");
-	
-	
+
+
 	/**
 	 * Japanese special residency card for foreigners to permit permanent
 	 * residence.
 	 */
 	public static final IDDocumentType JP_PERMANENT_RESIDENCY_CARD_FOR_FOREIGNER = new IDDocumentType("jp_permanent_residency_card_for_foreigner");
-	
-	
+
+
 	/**
 	 * Japanese health insurance card.
 	 */
 	public static final IDDocumentType JP_HEALTH_INSURANCE_CARD = new IDDocumentType("jp_health_insurance_card");
-	
-	
+
+
 	/**
 	 * Japanese residency card.
 	 */
 	public static final IDDocumentType JP_RESIDENCY_CARD = new IDDocumentType("jp_residency_card");
-	
-	
+
+
 	/**
 	 * Creates a new identity document type.
 	 *
@@ -175,11 +175,11 @@ public final class IDDocumentType extends Identifier {
 	public IDDocumentType(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof IDDocumentType &&
 			this.toString().equals(object.toString());
 	}

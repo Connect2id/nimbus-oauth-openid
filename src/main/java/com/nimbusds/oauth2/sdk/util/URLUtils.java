@@ -28,32 +28,32 @@ import java.util.*;
  */
 public final class URLUtils {
 
-	
+
 	/**
 	 * The default UTF-8 character set.
 	 */
 	public static final String CHARSET = "utf-8";
-	
-	
+
+
 	/**
 	 * Gets the base part (protocol, host, port and path) of the specified
 	 * URL.
 	 *
 	 * @param url The URL. May be {@code null}.
 	 *
-	 * @return The base part of the URL, {@code null} if the original URL 
+	 * @return The base part of the URL, {@code null} if the original URL
 	 *         is {@code null} or doesn't specify a protocol.
 	 */
 	public static URL getBaseURL(final URL url) {
-	
+
 		if (url == null)
 			return null;
-		
+
 		try {
 			return new URL(url.getProtocol(), url.getHost(), url.getPort(), url.getPath());
-			
+
 		} catch (MalformedURLException e) {
-		
+
 			return null;
 		}
 	}
@@ -174,11 +174,11 @@ public final class URLUtils {
 
 		return out;
 	}
-	
-	
+
+
 	/**
-	 * Serialises the specified map of parameters into a URL query string. 
-	 * The parameter keys and values are 
+	 * Serialises the specified map of parameters into a URL query string.
+	 * The parameter keys and values are
 	 * {@code application/x-www-form-urlencoded} encoded.
 	 *
 	 * <p>Parameters with {@code null} keys or values are ignored and not
@@ -204,25 +204,25 @@ public final class URLUtils {
 	 * @return The serialised URL query string, empty if no parameters.
 	 */
 	public static String serializeParameters(final Map<String,List<String>> params) {
-	
+
 		if (params == null || params.isEmpty())
 			return "";
 
 		Map<String,List<String>> encodedParams = urlEncodeParameters(params);
-		
+
 		StringBuilder sb = new StringBuilder();
-		
+
 		for (Map.Entry<String,List<String>> entry: encodedParams.entrySet()) {
-			
+
 			if (entry.getKey() == null || entry.getValue() == null)
 				continue;
 
 			for (String value: entry.getValue()) {
-				
+
 				if (value == null) {
 					value = "";
 				}
-				
+
 				if (sb.length() > 0)
 					sb.append('&');
 
@@ -231,7 +231,7 @@ public final class URLUtils {
 				sb.append(value);
 			}
 		}
-		
+
 		return sb.toString();
 	}
 
@@ -265,13 +265,13 @@ public final class URLUtils {
 	 * @return The serialised URL query string, empty if no parameters.
 	 */
 	public static String serializeParametersAlt(final Map<String,String[]> params) {
-		
+
 		if (params == null) {
 			return serializeParameters(null);
 		}
 
 		Map<String,List<String>> out = new HashMap<>();
-		
+
 		for (Map.Entry<String,String[]> entry: params.entrySet()) {
 			if (entry.getValue() == null) {
 				out.put(entry.getKey(), null);
@@ -279,15 +279,15 @@ public final class URLUtils {
 				out.put(entry.getKey(), Arrays.asList(entry.getValue()));
 			}
 		}
-		
+
 		return serializeParameters(out);
 	}
 
 
 	/**
-	 * Parses the specified URL query string into a parameter map. If a 
+	 * Parses the specified URL query string into a parameter map. If a
 	 * parameter has multiple values only the first one will be saved. The
-	 * parameter keys and values are 
+	 * parameter keys and values are
 	 * {@code application/x-www-form-urlencoded} decoded.
 	 *
 	 * <p>Note that the '?' character preceding the query string in GET
@@ -309,13 +309,13 @@ public final class URLUtils {
 	 * @return A map of the URL query parameters, empty if none are found.
 	 */
 	public static Map<String,List<String>> parseParameters(final String query) {
-		
+
 		Map<String,List<String>> params = new LinkedHashMap<>();
-		
+
 		if (StringUtils.isBlank(query)) {
 			return params; // empty map
 		}
-		
+
 
 		StringTokenizer st = new StringTokenizer(query.trim(), "&");
 
@@ -346,11 +346,11 @@ public final class URLUtils {
 				params.put(key, Collections.singletonList(value));
 			}
 		}
-		
+
 		return params;
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

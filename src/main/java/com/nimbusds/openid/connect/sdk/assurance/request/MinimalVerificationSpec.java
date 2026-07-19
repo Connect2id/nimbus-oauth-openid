@@ -71,14 +71,14 @@ import com.nimbusds.openid.connect.sdk.assurance.IdentityTrustFramework;
  */
 @Immutable
 public class MinimalVerificationSpec implements VerificationSpec {
-	
-	
+
+
 	/**
 	 * The underlying JSON object.
 	 */
 	protected final JSONObject jsonObject;
-	
-	
+
+
 	/**
 	 * Creates a new minimal verification spec with the specified JSON
 	 * object.
@@ -89,8 +89,8 @@ public class MinimalVerificationSpec implements VerificationSpec {
 		Objects.requireNonNull(jsonObject);
 		this.jsonObject = jsonObject;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimal verification spec.
 	 */
@@ -98,8 +98,8 @@ public class MinimalVerificationSpec implements VerificationSpec {
 		this(new JSONObject());
 		jsonObject.put("trust_framework", null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimal verification spec with a preferred trust
 	 * framework.
@@ -115,8 +115,8 @@ public class MinimalVerificationSpec implements VerificationSpec {
 			jsonObject.put("trust_framework", tfSpec);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimal verification spec with a list of preferred
 	 * trust frameworks.
@@ -138,17 +138,17 @@ public class MinimalVerificationSpec implements VerificationSpec {
 			jsonObject.put("trust_framework", tfSpec);
 		}
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		o.putAll(jsonObject);
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses a verification spec from the specified JSON object
 	 * representation.
@@ -161,27 +161,27 @@ public class MinimalVerificationSpec implements VerificationSpec {
 	 */
 	public static MinimalVerificationSpec parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		// Verify the trust_framework element
 		if (! jsonObject.containsKey("trust_framework")) {
 			throw new ParseException("Missing required trust_framework key");
 		}
-		
+
 		if (jsonObject.get("trust_framework") != null) {
-			
+
 			JSONObject tfSpec = JSONObjectUtils.getJSONObject(jsonObject, "trust_framework");
-			
+
 			try {
 				validateTrustFrameworkSpec(tfSpec);
 			} catch (ParseException e) {
 				throw new ParseException("Invalid trust_framework spec: " + e.getMessage(), e);
 			}
 		}
-		
+
 		return new MinimalVerificationSpec(jsonObject);
 	}
-	
-	
+
+
 	/**
 	 * Validates the {@code trust_framework} JSON object.
 	 *
@@ -191,12 +191,12 @@ public class MinimalVerificationSpec implements VerificationSpec {
 	 */
 	private static void validateTrustFrameworkSpec(final JSONObject tfSpec)
 		throws ParseException {
-		
+
 		String value = null;
 		if (tfSpec.containsKey("value")) {
 			value = JSONObjectUtils.getNonBlankString(tfSpec, "value");
 		}
-		
+
 		List<String> values = null;
 		if (tfSpec.containsKey("values")) {
 			values = JSONObjectUtils.getStringList(tfSpec, "values");
@@ -205,7 +205,7 @@ public class MinimalVerificationSpec implements VerificationSpec {
 				throw new ParseException("The values JSON array must not be empty");
 			}
 		}
-		
+
 		if (value != null && values != null) {
 			// Value or values must not be set together
 			throw new ParseException("Value and values must not be set together");

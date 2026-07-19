@@ -22,24 +22,24 @@ import junit.framework.TestCase;
 
 
 public class TokenIntrospectionResponseTests extends TestCase {
-	
-	
+
+
 	public void testCastToSuccess() {
-		
+
 		TokenIntrospectionSuccessResponse successResponse = new TokenIntrospectionSuccessResponse.Builder(true).build();
-		
+
 		TokenIntrospectionResponse response = successResponse;
-		
+
 		assertEquals(successResponse, response.toSuccessResponse());
 	}
-	
-	
+
+
 	public void testCastToError() {
-		
+
 		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(OAuth2Error.SERVER_ERROR);
-		
+
 		TokenIntrospectionResponse response = errorResponse;
-		
+
 		assertEquals(errorResponse, response.toErrorResponse());
 	}
 }

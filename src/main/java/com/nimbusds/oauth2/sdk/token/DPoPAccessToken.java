@@ -61,11 +61,11 @@ import java.util.Map;
  */
 @Immutable
 public class DPoPAccessToken extends AccessToken {
-	
-	
+
+
 	private static final long serialVersionUID = 7745184045632691024L;
-	
-	
+
+
 	/**
 	 * Creates a new minimal DPoP access token with the specified value.
 	 * The optional lifetime, scope and token type URI are left
@@ -75,11 +75,11 @@ public class DPoPAccessToken extends AccessToken {
 	 *              empty string.
 	 */
 	public DPoPAccessToken(final String value) {
-	
+
 		this(value, 0L, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new DPoP access token with the specified value. The
 	 * optional token type URI is left unspecified.
@@ -90,7 +90,7 @@ public class DPoPAccessToken extends AccessToken {
 	 * @param scope    The scope, {@code null} if not specified.
 	 */
 	public DPoPAccessToken(final String value, final long lifetime, final Scope scope) {
-	
+
 		this(value, lifetime, scope, null);
 	}
 
@@ -135,8 +135,8 @@ public class DPoPAccessToken extends AccessToken {
 
 		super(AccessTokenType.DPOP, value, lifetime, scope, authorizationDetails, issuedTokenType);
 	}
-	
-	
+
+
 	/**
 	 * Returns the HTTP Authorization header value for this DPoP access
 	 * token.
@@ -151,14 +151,14 @@ public class DPoPAccessToken extends AccessToken {
 	 */
 	@Override
 	public String toAuthorizationHeader(){
-	
+
 		return "DPoP " + getValue();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof DPoPAccessToken &&
 		       this.toString().equals(object.toString());
 	}
@@ -168,7 +168,7 @@ public class DPoPAccessToken extends AccessToken {
 	 * Parses a DPoP access token from a JSON object access token
 	 * response.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The DPoP access token.
@@ -187,8 +187,8 @@ public class DPoPAccessToken extends AccessToken {
 		TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
 		return new DPoPAccessToken(accessTokenValue, lifetime, scope, authorizationDetails, issuedTokenType);
 	}
-	
-	
+
+
 	/**
 	 * Parses an HTTP Authorization header for a DPoP access token.
 	 *
@@ -198,16 +198,16 @@ public class DPoPAccessToken extends AccessToken {
 	 *
 	 * @return The DPoP access token.
 	 *
-	 * @throws ParseException If the HTTP Authorization header value 
+	 * @throws ParseException If the HTTP Authorization header value
 	 *                        couldn't be parsed to a DPoP access token.
 	 */
 	public static DPoPAccessToken parse(final String header)
 		throws ParseException {
-		
+
 		return new DPoPAccessToken(AccessTokenParseUtils.parseValueFromAuthorizationHeader(header, AccessTokenType.DPOP));
 	}
-	
-	
+
+
 	/**
 	 * Parses a query or form parameters map for a DPoP access token.
 	 *
@@ -220,18 +220,18 @@ public class DPoPAccessToken extends AccessToken {
 	 */
 	public static DPoPAccessToken parse(final Map<String,List<String>> parameters)
 		throws ParseException {
-		
+
 		return new DPoPAccessToken(AccessTokenParseUtils.parseValueFromQueryParameters(parameters, AccessTokenType.DPOP));
 	}
-	
-	
+
+
 	/**
 	 * Parses an HTTP request for a DPoP access token.
-	 * 
+	 *
 	 * @param request The HTTP request to parse. Must not be {@code null}.
-	 * 
+	 *
 	 * @return The DPoP access token.
-	 * 
+	 *
 	 * @throws ParseException If a DPoP access token wasn't found in the
 	 *                        HTTP request.
 	 */

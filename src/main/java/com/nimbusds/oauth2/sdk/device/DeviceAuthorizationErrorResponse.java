@@ -52,7 +52,7 @@ import java.util.Set;
  * Content-Type: application/json
  * Cache-Control: no-store
  * Pragma: no-cache
- * 
+ *
  * {
  *  "error" : "invalid_request"
  * }
@@ -67,7 +67,7 @@ import java.util.Set;
 @Immutable
 public class DeviceAuthorizationErrorResponse extends DeviceAuthorizationResponse implements ErrorResponse {
 
-	
+
 	/**
 	 * The standard OAuth 2.0 errors for a device authorization error response.
 	 */

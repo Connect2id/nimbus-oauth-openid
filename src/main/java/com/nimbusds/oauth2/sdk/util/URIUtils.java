@@ -51,8 +51,8 @@ public final class URIUtils {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Prepends the specified path component to a URI. The prepended and
 	 * any existing path component are always joined with a single slash
@@ -66,22 +66,22 @@ public final class URIUtils {
 	 *         original URI wasn't specified.
 	 */
 	public static URI prependPath(final URI uri, final String pathComponent) {
-		
+
 		if (uri == null) {
 			return null;
 		}
-		
+
 		if (StringUtils.isBlank(pathComponent)) {
 			return uri;
 		}
-		
+
 		String origPath = uri.getPath();
 		if (origPath == null || origPath.isEmpty() || origPath.equals("/")) {
 			origPath = null;
 		}
 		String joinedPath = joinPathComponents(pathComponent, origPath);
 		joinedPath = prependLeadingSlashIfMissing(joinedPath);
-		
+
 		try {
 			return new URI(
 				uri.getScheme(), null, uri.getHost(), uri.getPort(),
@@ -92,8 +92,8 @@ public final class URIUtils {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Prepends a leading slash `/` if missing to the specified string.
 	 *
@@ -111,8 +111,8 @@ public final class URIUtils {
 		}
 		return "/" + s;
 	}
-	
-	
+
+
 	/**
 	 * Strips any leading slashes '/' if present from the specified string.
 	 *
@@ -134,8 +134,8 @@ public final class URIUtils {
 		}
 		return s;
 	}
-	
-	
+
+
 	/**
 	 * Joins two path components. If the two path components are not
 	 * {@code null} or empty they are joined so that there is only a single
@@ -148,19 +148,19 @@ public final class URIUtils {
 	 *         specified, or if one is {@code null} the other unmodified.
 	 */
 	public static String joinPathComponents(final String c1, final String c2) {
-		
+
 		if (c1 == null && c2 == null) {
 			return null;
 		}
-		
+
 		if (c1 == null || c1.isEmpty()) {
 			return c2;
 		}
-		
+
 		if (c2 == null || c2.isEmpty()) {
 			return c1;
 		}
-		
+
 		if (c1.endsWith("/") && ! c2.startsWith("/")) {
 			return c1 + c2;
 		}
@@ -172,8 +172,8 @@ public final class URIUtils {
 		}
 		return c1 + "/" + c2;
 	}
-	
-	
+
+
 	/**
 	 * Strips the query string from the specified URI.
 	 *
@@ -183,19 +183,19 @@ public final class URIUtils {
 	 *         original URI is {@code null} or doesn't specify a protocol.
 	 */
 	public static URI stripQueryString(final URI uri) {
-		
+
 		if (uri == null)
 			return null;
-		
+
 		try {
 			return new URI(uri.getScheme(), null, uri.getHost(), uri.getPort(), uri.getPath(), null, uri.getFragment());
-			
+
 		} catch (URISyntaxException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Removes the trailing slash ("/") from the specified URI, if present.
 	 *
@@ -205,20 +205,20 @@ public final class URIUtils {
 	 *         URI is {@code null}.
 	 */
 	public static URI removeTrailingSlash(final URI uri) {
-		
+
 		if (uri == null)
 			return null;
-		
+
 		String uriString = uri.toString();
-		
+
 		if (uriString.charAt(uriString.length() - 1 ) == '/') {
 			return URI.create(uriString.substring(0, uriString.length() - 1));
 		}
-		
+
 		return uri;
 	}
-	
-	
+
+
 	/**
 	 * Ensures the scheme of the specified URI is https.
 	 *
@@ -228,17 +228,17 @@ public final class URIUtils {
 	 *                                  scheme is not https.
 	 */
 	public static void ensureSchemeIsHTTPS(final URI uri) {
-		
+
 		if (uri == null) {
 			return;
 		}
-		
+
 		if (uri.getScheme() == null || ! "https".equalsIgnoreCase(uri.getScheme())) {
 			throw new IllegalArgumentException("The URI scheme must be https");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Ensures the scheme of the specified URI is https or http.
 	 *
@@ -248,17 +248,17 @@ public final class URIUtils {
 	 *                                  scheme is not https or http.
 	 */
 	public static void ensureSchemeIsHTTPSorHTTP(final URI uri) {
-		
+
 		if (uri == null) {
 			return;
 		}
-		
+
 		if (uri.getScheme() == null || ! Arrays.asList("http", "https").contains(uri.getScheme().toLowerCase())) {
 			throw new IllegalArgumentException("The URI scheme must be https or http");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Ensures the scheme of the specified URI is not prohibited.
 	 *
@@ -272,11 +272,11 @@ public final class URIUtils {
 	 *                                  scheme is prohibited.
 	 */
 	public static void ensureSchemeIsNotProhibited(final URI uri, final Set<String> prohibitedURISchemes) {
-		
+
 		if (uri == null || uri.getScheme() == null || prohibitedURISchemes == null || prohibitedURISchemes.isEmpty()) {
 			return;
 		}
-		
+
 		if (prohibitedURISchemes.contains(uri.getScheme().toLowerCase())) {
 			throw new IllegalArgumentException("The URI scheme " + uri.getScheme() + " is prohibited");
 		}
@@ -310,8 +310,8 @@ public final class URIUtils {
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns a string list representation of the specified URI
 	 * collection. Collection items that are {@code null} are not returned.
@@ -321,11 +321,11 @@ public final class URIUtils {
 	 * @return The string list, {@code null} if not specified.
 	 */
 	public static List<String> toStringList(final Collection<URI> uriList) {
-		
+
 		return toStringList(uriList, true);
 	}
-	
-	
+
+
 	/**
 	 * Returns a string list representation of the specified URI
 	 * collection.
@@ -337,15 +337,15 @@ public final class URIUtils {
 	 * @return The string list, {@code null} if not specified.
 	 */
 	public static List<String> toStringList(final Collection<URI> uriList, final boolean ignoreNulls) {
-		
+
 		if (uriList == null) {
 			return null;
 		}
-		
+
 		if (uriList.isEmpty()) {
 			return Collections.emptyList();
 		}
-		
+
 		List<String> out = new LinkedList<>();
 		for (URI uri: uriList) {
 			if (uri != null) {

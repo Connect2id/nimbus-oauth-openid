@@ -25,21 +25,21 @@ public class VouchTypeTest extends TestCase {
 
 
 	public void testConstants() {
-		
+
 		assertEquals("written_attestation", VouchType.WRITTEN_ATTESTATION.getValue());
 		assertEquals("digital_attestation", VouchType.DIGITAL_ATTESTATION.getValue());
 	}
-	
-	
+
+
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new VouchType("written_attestation"), VouchType.WRITTEN_ATTESTATION);
 		assertEquals(new VouchType("written_attestation").hashCode(), VouchType.WRITTEN_ATTESTATION.hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(VouchType.WRITTEN_ATTESTATION, VouchType.DIGITAL_ATTESTATION);
 		assertNotSame(VouchType.WRITTEN_ATTESTATION.hashCode(), VouchType.DIGITAL_ATTESTATION.hashCode());
 	}

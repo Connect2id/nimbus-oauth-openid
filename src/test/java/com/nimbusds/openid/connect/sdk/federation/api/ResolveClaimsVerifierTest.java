@@ -28,7 +28,7 @@ public class ResolveClaimsVerifierTest  extends TestCase {
 
 
 	public void testConfig() {
-		
+
 		ResolveClaimsVerifier verifier = new ResolveClaimsVerifier();
 		assertEquals(new HashSet<>(Arrays.asList("iss", "sub", "iat", "exp", "metadata")), verifier.getRequiredClaims());
 		assertTrue(verifier.getExactMatchClaims().toJSONObject().isEmpty());

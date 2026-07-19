@@ -48,14 +48,14 @@ import java.util.Objects;
  */
 @Immutable
 public class PKITLSClientAuthentication extends TLSClientAuthentication {
-	
-	
+
+
 	/**
 	 * The client X.509 certificate subject DN.
 	 */
 	private final String certSubjectDN;
-	
-	
+
+
 	/**
 	 * Creates a new PKI mutual TLS client authentication. This constructor
 	 * is intended for an outgoing token request.
@@ -69,12 +69,12 @@ public class PKITLSClientAuthentication extends TLSClientAuthentication {
 	 */
 	public PKITLSClientAuthentication(final ClientID clientID,
 					  final SSLSocketFactory sslSocketFactory) {
-		
+
 		super(ClientAuthenticationMethod.TLS_CLIENT_AUTH, clientID, sslSocketFactory);
 		certSubjectDN = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new PKI mutual TLS client authentication. This constructor
 	 * is intended for a received token request.
@@ -88,12 +88,12 @@ public class PKITLSClientAuthentication extends TLSClientAuthentication {
 	@Deprecated
 	public PKITLSClientAuthentication(final ClientID clientID,
 					  final String certSubjectDN) {
-		
+
 		super(ClientAuthenticationMethod.TLS_CLIENT_AUTH, clientID, (X509Certificate) null);
 		this.certSubjectDN = Objects.requireNonNull(certSubjectDN);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new PKI mutual TLS client authentication. This constructor
 	 * is intended for a received token request.
@@ -104,12 +104,12 @@ public class PKITLSClientAuthentication extends TLSClientAuthentication {
 	 */
 	public PKITLSClientAuthentication(final ClientID clientID,
 					  final X509Certificate certificate) {
-		
+
 		super(ClientAuthenticationMethod.TLS_CLIENT_AUTH, clientID, certificate);
 		this.certSubjectDN = certificate.getSubjectX500Principal().getName();
 	}
-	
-	
+
+
 	/**
 	 * Gets the subject DN of the received validated client X.509
 	 * certificate.
@@ -117,11 +117,11 @@ public class PKITLSClientAuthentication extends TLSClientAuthentication {
 	 * @return The subject DN.
 	 */
 	public String getClientX509CertificateSubjectDN() {
-		
+
 		return certSubjectDN;
 	}
-	
-	
+
+
 	/**
 	 * Parses a PKI mutual TLS client authentication from the specified
 	 * HTTP request.
@@ -137,19 +137,19 @@ public class PKITLSClientAuthentication extends TLSClientAuthentication {
 	 */
 	public static PKITLSClientAuthentication parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
-		
+
 		String clientIDString = MultivaluedMapUtils.getFirstValue(params, "client_id");
-		
+
 		if (StringUtils.isBlank(clientIDString)) {
 			throw new ParseException("Missing client_id parameter");
 		}
-		
+
 		if (httpRequest.getClientX509Certificate() == null) {
 			throw new ParseException("Missing client X.509 certificate");
 		}
-		
+
 		return new PKITLSClientAuthentication(
 			new ClientID(clientIDString),
 			httpRequest.getClientX509Certificate()

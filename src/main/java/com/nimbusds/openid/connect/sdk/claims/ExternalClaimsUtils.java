@@ -27,8 +27,8 @@ import net.minidev.json.JSONObject;
  * Aggregated and distributed claims utilities.
  */
 class ExternalClaimsUtils {
-	
-	
+
+
 	/**
 	 * Gets the {@code _claim_sources} JSON objects from the specified
 	 * claims set JSON object.
@@ -39,43 +39,43 @@ class ExternalClaimsUtils {
 	 *         ID, {@code null} if none.
 	 */
 	static Map<String,JSONObject> getExternalClaimSources(final JSONObject claims) {
-		
+
 		Object o = claims.get("_claim_sources");
-		
+
 		if (! (o instanceof JSONObject)) {
 			return null;
 		}
-		
+
 		JSONObject claimSources = (JSONObject) o;
-		
+
 		if (claimSources.isEmpty()) {
 			return null;
 		}
-		
+
 		Map<String,JSONObject> out = new HashMap<>();
-		
+
 		for (Map.Entry<String,Object> en: claimSources.entrySet()) {
-			
+
 			String sourceID = en.getKey();
-			
+
 			Object v = en.getValue();
 			if (! (v instanceof JSONObject)) {
 				continue; // invalid source spec, skip
 			}
-			
+
 			JSONObject sourceSpec = (JSONObject) v;
-			
+
 			out.put(sourceID, sourceSpec);
 		}
-		
+
 		if (out.isEmpty()) {
 			return null;
 		}
-		
+
 		return out;
 	}
-	
-	
+
+
 	/**
 	 * Returns the external claim names (aggregated or distributed) for the
 	 * specified source.
@@ -86,23 +86,23 @@ class ExternalClaimsUtils {
 	 * @return The claim names, empty set if none are found.
 	 */
 	static Set<String> getExternalClaimNamesForSource(final JSONObject claims, final String sourceID) {
-		
+
 		if (claims == null || sourceID == null) {
 			return Collections.emptySet();
 		}
-		
+
 		Object claimNamesObject = claims.get("_claim_names");
-		
+
 		if (! (claimNamesObject instanceof JSONObject)) {
 			return Collections.emptySet();
 		}
-		
+
 		JSONObject claimNamesJSONObject = (JSONObject)claimNamesObject;
-		
+
 		Set<String> claimNames = new HashSet<>();
-		
+
 		for (Map.Entry<String,Object> en: claimNamesJSONObject.entrySet()) {
-			
+
 			if (sourceID.equals(en.getValue())) {
 				// "_claim_names": {
 				//     "address": "src1",
@@ -110,7 +110,7 @@ class ExternalClaimsUtils {
 				// }
 				claimNames.add(en.getKey());
 			}
-			
+
 			if (en.getValue() instanceof List) {
 				// "_claim_names": {
 				//    "verified_claims": [ "src1", "src2" ]
@@ -122,11 +122,11 @@ class ExternalClaimsUtils {
 				}
 			}
 		}
-		
+
 		return claimNames;
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

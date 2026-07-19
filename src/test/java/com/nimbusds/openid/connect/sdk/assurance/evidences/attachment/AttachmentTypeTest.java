@@ -27,30 +27,30 @@ public class AttachmentTypeTest extends TestCase {
 
 
 	public void testEnum() {
-		
+
 		assertEquals("EMBEDDED", AttachmentType.EMBEDDED.name());
 		assertEquals("embedded", AttachmentType.EMBEDDED.toString());
-		
+
 		assertEquals("EXTERNAL", AttachmentType.EXTERNAL.name());
 		assertEquals("external", AttachmentType.EXTERNAL.toString());
-		
+
 		assertEquals(2, AttachmentType.values().length);
 	}
-	
-	
+
+
 	public void testParse()
 		throws ParseException {
-		
+
 		assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("embedded"));
 		assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("EMBEDDED"));
-		
+
 		assertEquals(AttachmentType.EXTERNAL, AttachmentType.parse("external"));
 		assertEquals(AttachmentType.EXTERNAL, AttachmentType.parse("EXTERNAL"));
 	}
-	
-	
+
+
 	public void testParse_null() {
-		
+
 		try {
 			AttachmentType.parse(null);
 			fail();
@@ -58,10 +58,10 @@ public class AttachmentTypeTest extends TestCase {
 			assertEquals("Null or blank attachment type", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_empty() {
-		
+
 		try {
 			AttachmentType.parse("");
 			fail();
@@ -69,10 +69,10 @@ public class AttachmentTypeTest extends TestCase {
 			assertEquals("Null or blank attachment type", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_blank() {
-		
+
 		try {
 			AttachmentType.parse(" ");
 			fail();
@@ -80,10 +80,10 @@ public class AttachmentTypeTest extends TestCase {
 			assertEquals("Null or blank attachment type", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_invalid() {
-		
+
 		try {
 			AttachmentType.parse("xxx");
 			fail();

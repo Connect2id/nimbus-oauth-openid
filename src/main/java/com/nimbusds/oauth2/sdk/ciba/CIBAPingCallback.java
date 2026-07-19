@@ -55,14 +55,14 @@ import java.util.Objects;
  */
 @Immutable
 public class CIBAPingCallback extends ProtectedResourceRequest {
-	
-	
+
+
 	/**
 	 * The CIBA request ID.
 	 */
 	private final AuthRequestID authRequestID;
-	
-	
+
+
 	/**
 	 * Creates a new CIBA ping callback.
 	 *
@@ -78,8 +78,8 @@ public class CIBAPingCallback extends ProtectedResourceRequest {
 		super(endpoint, accessToken);
 		this.authRequestID = Objects.requireNonNull(authRequestID);
 	}
-	
-	
+
+
 	/**
 	 * Returns the CIBA request ID.
 	 *
@@ -88,11 +88,11 @@ public class CIBAPingCallback extends ProtectedResourceRequest {
 	public AuthRequestID getAuthRequestID() {
 		return authRequestID;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 		httpRequest.setFollowRedirects(false);
 		httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
@@ -102,8 +102,8 @@ public class CIBAPingCallback extends ProtectedResourceRequest {
 		httpRequest.setBody(jsonObject.toJSONString());
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a CIBA ping callback from the specified HTTP request.
 	 *
@@ -115,19 +115,19 @@ public class CIBAPingCallback extends ProtectedResourceRequest {
 	 */
 	public static CIBAPingCallback parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		BearerAccessToken accessToken = BearerAccessToken.parse(httpRequest);
-		
+
 		AuthRequestID authRequestID = new AuthRequestID(
 			JSONObjectUtils.getNonBlankString(
 			httpRequest.getBodyAsJSONObject(),
 			"auth_req_id")
 		);
-		
+
 		return new CIBAPingCallback(uri, accessToken, authRequestID);
 	}
 }

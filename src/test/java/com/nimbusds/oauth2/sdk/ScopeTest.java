@@ -84,7 +84,7 @@ public class ScopeTest extends TestCase {
 		String out = scope.toString();
 
 //		System.out.println("Scope: " + out);
-		
+
 		assertEquals("read write", out);
 
 		Scope scopeParsed = Scope.parse(out);
@@ -92,21 +92,21 @@ public class ScopeTest extends TestCase {
 		assertTrue(scope.contains(new Scope.Value("read")));
 		assertTrue(scope.contains(new Scope.Value("write")));
 		assertEquals(2, scopeParsed.size());
-		
+
 		assertEquals(scope, scopeParsed);
 	}
-	
-	
+
+
 	public void testListSerializationAndParsing() {
-		
+
 		Scope scope = Scope.parse("read write");
-		
+
 		List<String> list = scope.toStringList();
-		
+
 		assertEquals("read", list.get(0));
 		assertEquals("write", list.get(1));
 		assertEquals(2, list.size());
-		
+
 		assertEquals("read write", Scope.parse(list).toString());
 	}
 
@@ -115,7 +115,7 @@ public class ScopeTest extends TestCase {
 
 		Scope s1 = Scope.parse("read");
 		Scope s2 = Scope.parse("write");
-		
+
 		assertNotEquals(s1, s2);
 	}
 
@@ -124,8 +124,8 @@ public class ScopeTest extends TestCase {
 
 		assertNull(Scope.parse((String)null));
 	}
-	
-	
+
+
 	public void testParseNullCollection() {
 
 		assertNull(Scope.parse((Collection<String>)null));

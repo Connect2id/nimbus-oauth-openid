@@ -37,7 +37,7 @@ import net.jcip.annotations.ThreadSafe;
  */
 @ThreadSafe
 public class AccessTokenValidator {
-	
+
 
 	/**
 	 * Validates the specified access token.

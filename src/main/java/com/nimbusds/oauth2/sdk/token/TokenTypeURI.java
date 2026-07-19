@@ -26,17 +26,17 @@ import java.util.Objects;
  */
 @Immutable
 public final class TokenTypeURI implements Serializable {
-	
-	
+
+
 	private static final long serialVersionUID = 1371197657238309877L;
-	
-	
+
+
 	/**
 	 * The token type URI for an OAuth 2.0 access token.
 	 */
 	public static final TokenTypeURI ACCESS_TOKEN = new TokenTypeURI(URI.create("urn:ietf:params:oauth:token-type:access_token"));
-	
-	
+
+
 	/**
 	 * The token type URI for an OAuth 2.0 refresh token.
 	 */
@@ -72,10 +72,10 @@ public final class TokenTypeURI implements Serializable {
 	 * native SSO.
 	 */
 	public static final TokenTypeURI DEVICE_SECRET = new TokenTypeURI(URI.create("urn:openid:params:token-type:device-secret"));
-	
-	
+
+
 	private static final Map<String, TokenTypeURI> KNOWN_TOKEN_TYPE_URIS;
-	
+
 	static {
 		Map<String, TokenTypeURI> knownTokenTypeUris = new HashMap<>();
 		knownTokenTypeUris.put(ACCESS_TOKEN.getURI().toString(), ACCESS_TOKEN);
@@ -87,10 +87,10 @@ public final class TokenTypeURI implements Serializable {
 		knownTokenTypeUris.put(DEVICE_SECRET.getURI().toString(), DEVICE_SECRET);
 		KNOWN_TOKEN_TYPE_URIS = Collections.unmodifiableMap(knownTokenTypeUris);
 	}
-	
+
 	private final URI uri;
-	
-	
+
+
 	/**
 	 * Creates a new token type URI with the specified value.
 	 *
@@ -99,8 +99,8 @@ public final class TokenTypeURI implements Serializable {
 	private TokenTypeURI(final URI uri) {
 		this.uri = Objects.requireNonNull(uri);
 	}
-	
-	
+
+
 	/**
 	 * Returns the URI for this token type.
 	 *
@@ -109,8 +109,8 @@ public final class TokenTypeURI implements Serializable {
 	public URI getURI() {
 		return uri;
 	}
-	
-	
+
+
 	/**
 	 * Parses a token type URI from the specified string.
 	 *
@@ -122,42 +122,42 @@ public final class TokenTypeURI implements Serializable {
 	 */
 	public static TokenTypeURI parse(final String uriValue)
 		throws ParseException {
-		
+
 		if (uriValue == null) {
 			throw new IllegalArgumentException("The URI value must not be null");
 		}
-		
+
 		TokenTypeURI knownURI = KNOWN_TOKEN_TYPE_URIS.get(uriValue);
-		
+
 		if (knownURI != null) {
 			return knownURI;
 		}
-		
+
 		try {
 			return new TokenTypeURI(new URI(uriValue));
 		} catch (URISyntaxException e) {
 			throw new ParseException("Illegal token type URI: " + uriValue);
 		}
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return getURI().toString();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object o) {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
-		
+
 		TokenTypeURI that = (TokenTypeURI) o;
-		
+
 		return uri.equals(that.getURI());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return uri.hashCode();

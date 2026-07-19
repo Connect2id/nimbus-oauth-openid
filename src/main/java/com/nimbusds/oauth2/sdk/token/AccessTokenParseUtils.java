@@ -38,8 +38,8 @@ import java.util.Map;
  * Access token parse utilities.
  */
 public class AccessTokenParseUtils {
-	
-	
+
+
 	/**
 	 * Parses a {@code token_type} from a JSON object and ensures it
 	 * matches the specified.
@@ -51,13 +51,13 @@ public class AccessTokenParseUtils {
 	 */
 	public static void parseAndEnsureTypeFromJSONObject(final JSONObject jsonObject, final AccessTokenType type)
 		throws ParseException {
-		
+
 		if (! new AccessTokenType(JSONObjectUtils.getNonBlankString(jsonObject, "token_type")).equals(type)) {
 			throw new ParseException("The token type must be " + type);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses an {@code access_token} value from a JSON object.
 	 *
@@ -69,11 +69,11 @@ public class AccessTokenParseUtils {
 	 */
 	public static String parseValueFromJSONObject(final JSONObject params)
 		throws ParseException {
-		
+
 		return JSONObjectUtils.getNonBlankString(params, "access_token");
 	}
-	
-	
+
+
 	/**
 	 * Parses an access token {@code expires_in} parameter from a JSON
 	 * object.
@@ -87,7 +87,7 @@ public class AccessTokenParseUtils {
 	 */
 	public static long parseLifetimeFromJSONObject(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		if (jsonObject.containsKey("expires_in")) {
 			// Lifetime can be a JSON number or string
 			if (jsonObject.get("expires_in") instanceof Number) {
@@ -105,11 +105,11 @@ public class AccessTokenParseUtils {
 				}
 			}
 		}
-		
+
 		return 0L;
 	}
-	
-	
+
+
 	/**
 	 * Parses a {@code scope} parameter from a JSON object.
 	 *
@@ -121,7 +121,7 @@ public class AccessTokenParseUtils {
 	 */
 	public static Scope parseScopeFromJSONObject(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		return Scope.parse(JSONObjectUtils.getString(jsonObject, "scope", null));
 	}
 
@@ -148,7 +148,7 @@ public class AccessTokenParseUtils {
 		return AuthorizationDetail.parseList(JSONArrayUtils.toJSONObjectList(jsonArray));
 	}
 
-	
+
 	/**
 	 * Parses an {@code issued_token_type} parameter from a JSON object.
 	 *
@@ -160,7 +160,7 @@ public class AccessTokenParseUtils {
 	 */
 	public static TokenTypeURI parseIssuedTokenTypeFromJSONObject(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		String issuedTokenTypeString = JSONObjectUtils.getString(jsonObject, "issued_token_type", null);
 
 		if (issuedTokenTypeString == null) {
@@ -238,8 +238,8 @@ public class AccessTokenParseUtils {
 			return new GenericTokenSchemeError(type, "invalid_request", "Invalid request", HTTPResponse.SC_BAD_REQUEST);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses an access token value from an {@code Authorization} HTTP
 	 * request header.
@@ -258,33 +258,33 @@ public class AccessTokenParseUtils {
 	public static String parseValueFromAuthorizationHeader(final String header,
 							       final AccessTokenType type)
 		throws ParseException {
-		
+
 		if (StringUtils.isBlank(header)) {
 			TokenSchemeError schemeError = getTypedMissingTokenError(type);
 			throw new ParseException("Missing HTTP Authorization header", schemeError);
 		}
-		
+
 		String[] parts = header.split("\\s", 2);
-		
+
 		if (parts.length != 2) {
 			TokenSchemeError schemeError = getTypedInvalidRequestError(type);
 			throw new ParseException("Invalid HTTP Authorization header value", schemeError);
 		}
-		
+
 		if (! parts[0].equalsIgnoreCase(type.getValue())) {
 			TokenSchemeError schemeError = getTypedInvalidRequestError(type);
 			throw new ParseException("Token type must be " + type, schemeError);
 		}
-		
+
 		if (StringUtils.isBlank(parts[1])) {
 			TokenSchemeError schemeError = getTypedInvalidRequestError(type);
 			throw new ParseException("Invalid HTTP Authorization header value: Missing token", schemeError);
 		}
-		
+
 		return parts[1].trim();
 	}
-	
-	
+
+
 	/**
 	 * Parses an {@code access_token} values from a query or form
 	 * parameters.
@@ -302,23 +302,23 @@ public class AccessTokenParseUtils {
 	public static String parseValueFromQueryParameters(final Map<String, List<String>> parameters,
 							   final AccessTokenType type)
 		throws ParseException {
-		
+
 		if (! parameters.containsKey("access_token")) {
 			TokenSchemeError schemeError = getTypedMissingTokenError(type);
 			throw new ParseException("Missing access token parameter", schemeError);
 		}
-		
+
 		String accessTokenValue = MultivaluedMapUtils.getFirstValue(parameters, "access_token");
-		
+
 		if (StringUtils.isBlank(accessTokenValue)) {
 			TokenSchemeError schemeError = getTypedInvalidRequestError(type);
 			throw new ParseException("Blank / empty access token", schemeError);
 		}
-		
+
 		return accessTokenValue;
 	}
-	
-	
+
+
 	/**
 	 * Parses an {@code access_token} value from a query or form
 	 * parameters.
@@ -331,17 +331,17 @@ public class AccessTokenParseUtils {
 	 */
 	public static String parseValueFromQueryParameters(final Map<String, List<String>> parameters)
 		throws ParseException {
-		
+
 		String accessTokenValue = MultivaluedMapUtils.getFirstValue(parameters, "access_token");
-		
+
 		if (StringUtils.isBlank(accessTokenValue)) {
 			throw new ParseException("Missing access token");
 		}
-		
+
 		return accessTokenValue;
 	}
-	
-	
+
+
 	/**
 	 * Determines the access token type from an {@code Authorization} HTTP
 	 * request header.
@@ -372,7 +372,7 @@ public class AccessTokenParseUtils {
 
 		return new AccessTokenType(parts[0]);
 	}
-	
-	
+
+
 	private AccessTokenParseUtils() {}
 }

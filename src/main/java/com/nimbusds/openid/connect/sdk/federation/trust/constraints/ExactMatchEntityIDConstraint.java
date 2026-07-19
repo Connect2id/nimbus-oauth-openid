@@ -37,14 +37,14 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
  */
 @Immutable
 public final class ExactMatchEntityIDConstraint extends EntityIDConstraint {
-	
-	
+
+
 	/**
 	 * The exact entity ID to match.
 	 */
 	private final EntityID entityID;
-	
-	
+
+
 	/**
 	 * Creates a new exact match entity ID constraint.
 	 *
@@ -57,20 +57,20 @@ public final class ExactMatchEntityIDConstraint extends EntityIDConstraint {
 		}
 		this.entityID = entityID;
 	}
-	
-	
+
+
 	@Override
 	public boolean matches(final EntityID entityID) {
 		return this.entityID.equals(entityID);
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return entityID.getValue();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -78,8 +78,8 @@ public final class ExactMatchEntityIDConstraint extends EntityIDConstraint {
 		ExactMatchEntityIDConstraint that = (ExactMatchEntityIDConstraint) o;
 		return entityID.equals(that.entityID);
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(entityID);

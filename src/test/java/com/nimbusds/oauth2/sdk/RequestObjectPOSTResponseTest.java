@@ -30,56 +30,56 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 
 
 public class RequestObjectPOSTResponseTest extends TestCase {
-	
-	
+
+
 	public void testParseSuccess()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
 		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
 		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
 		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
-		
+
 		RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
-		
+
 		assertEquals(issuer, response.getIssuer());
 		assertEquals(audience, response.getAudience());
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(exp, response.getExpirationTime());
-		
+
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = RequestObjectPOSTResponse.parse(httpResponse).toSuccessResponse();
-		
+
 		assertEquals(issuer, response.getIssuer());
 		assertEquals(audience, response.getAudience());
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(exp, response.getExpirationTime());
-		
+
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testParseError()
 		throws Exception {
-		
+
 		RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);
-		
+
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
-		
+
 		assertNull(errorResponse.getErrorObject().getCode());
 		assertNull(errorResponse.getErrorObject().getDescription());
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
-		
+
 		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
-		
+
 		errorResponse = RequestObjectPOSTResponse.parse(httpResponse).toErrorResponse();
-		
+
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
-		
+
 		assertNull(errorResponse.getErrorObject().getCode());
 		assertNull(errorResponse.getErrorObject().getDescription());
 		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());

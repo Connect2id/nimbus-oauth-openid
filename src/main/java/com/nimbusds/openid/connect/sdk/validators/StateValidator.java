@@ -38,8 +38,8 @@ import net.jcip.annotations.ThreadSafe;
  */
 @ThreadSafe
 public class StateValidator {
-	
-	
+
+
 	/**
 	 * Validates the specified state.
 	 *
@@ -57,13 +57,13 @@ public class StateValidator {
 				    final JWSAlgorithm jwsAlgorithm,
 				    final StateHash stateHash)
 		throws InvalidHashException {
-		
+
 		StateHash expectedHash = StateHash.compute(state, jwsAlgorithm);
-		
+
 		if (expectedHash == null) {
 			throw InvalidHashException.INVALID_STATE_HASH_EXCEPTION;
 		}
-		
+
 		if (! expectedHash.equals(stateHash)) {
 			throw InvalidHashException.INVALID_STATE_HASH_EXCEPTION;
 		}

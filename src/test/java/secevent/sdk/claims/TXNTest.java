@@ -26,26 +26,26 @@ import com.nimbusds.secevent.sdk.claims.TXN;
 
 
 public class TXNTest extends TestCase {
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = "abc";
-		
+
 		TXN txn = new TXN(value);
-		
+
 		assertEquals(value, txn.getValue());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(new TXN("abc"), new TXN("abc"));
 	}
-	
-	
+
+
 	public void testInEquality() {
-		
+
 		assertNotEquals(new TXN("abc"), new TXN("ABC"));
 		assertNotEquals(new TXN("abc"), new TXN("123"));
 	}

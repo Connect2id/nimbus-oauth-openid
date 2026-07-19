@@ -37,24 +37,24 @@ import java.util.Map;
 
 
 public class BearerAccessTokenTest extends TestCase {
-	
-	
+
+
 	public void testGenerateConstructor() {
-		
+
 		AccessToken token = new BearerAccessToken();
-		
+
 		assertNotNull(token);
-		
+
 		assertEquals(32, new Base64(token.getValue()).decode().length);
 		assertEquals(0L, token.getLifetime());
 		assertNull(token.getScope());
 		assertNull(token.getIssuedTokenType());
-		
+
 		String header = token.toAuthorizationHeader();
 		assertEquals("Bearer " + token.getValue(), header);
 	}
-	
-	
+
+
 	public void testGenerateConstructor_bytes() {
 
 		AccessToken token = new BearerAccessToken(12);
@@ -70,10 +70,10 @@ public class BearerAccessTokenTest extends TestCase {
 		assertTrue(header.startsWith("Bearer "));
 		assertEquals(token.getValue(), header.substring("Bearer ".length()));
 	}
-	
-	
+
+
 	public void testGenerateConstructor_lifetime_scope() {
-		
+
 		Scope scope = Scope.parse("read write");
 
 		AccessToken token = new BearerAccessToken(1500, scope);
@@ -89,10 +89,10 @@ public class BearerAccessTokenTest extends TestCase {
 		assertTrue(header.startsWith("Bearer "));
 		assertEquals(token.getValue(), header.substring("Bearer ".length()));
 	}
-	
-	
+
+
 	public void testGenerateConstructor_bytes_lifetime_scope() {
-		
+
 		Scope scope = Scope.parse("read write");
 
 		AccessToken token = new BearerAccessToken(12, 1500, scope);
@@ -108,33 +108,33 @@ public class BearerAccessTokenTest extends TestCase {
 		assertTrue(header.startsWith("Bearer "));
 		assertEquals(token.getValue(), header.substring("Bearer ".length()));
 	}
-	
-	
+
+
 	public void testValueConstructor()
 		throws Exception {
-		
+
 		AccessToken token = new BearerAccessToken("abc");
-		
+
 		assertEquals("abc", token.getValue());
 		assertEquals(0L, token.getLifetime());
 		assertNull(token.getScope());
 		assertNull(token.getIssuedTokenType());
-		
+
 		assertEquals("Bearer abc", token.toAuthorizationHeader());
-		
+
 		JSONObject jsonObject = token.toJSONObject();
-		
+
 		assertEquals("abc", jsonObject.get("access_token"));
 		assertEquals("Bearer", jsonObject.get("token_type"));
 		assertEquals(2, jsonObject.size());
-		
+
 		token = BearerAccessToken.parse(jsonObject);
-		
+
 		assertEquals("abc", token.getValue());
 		assertEquals(0L, token.getLifetime());
 		assertNull(token.getScope());
 		assertNull(token.getIssuedTokenType());
-		
+
 		assertTrue(token.getParameterNames().contains("access_token"));
 		assertTrue(token.getParameterNames().contains("token_type"));
 		assertEquals(2, token.getParameterNames().size());
@@ -143,16 +143,16 @@ public class BearerAccessTokenTest extends TestCase {
 
 	public void testValueConstructor_lifetime_scope()
 		throws Exception {
-		
+
 		Scope scope = Scope.parse("read write");
 
 		AccessToken token = new BearerAccessToken("abc", 1500, scope);
-		
+
 		assertEquals("abc", token.getValue());
 		assertEquals(1500L, token.getLifetime());
 		assertEquals(scope, token.getScope());
 		assertNull(token.getIssuedTokenType());
-		
+
 		assertEquals("Bearer abc", token.toAuthorizationHeader());
 
 		JSONObject jsonObject = token.toJSONObject();
@@ -164,7 +164,7 @@ public class BearerAccessTokenTest extends TestCase {
 		assertEquals(4, jsonObject.size());
 
 		token = BearerAccessToken.parse(jsonObject);
-		
+
 		assertEquals("abc", token.getValue());
 		assertEquals(1500L, token.getLifetime());
 		assertEquals(scope, token.getScope());
@@ -180,16 +180,16 @@ public class BearerAccessTokenTest extends TestCase {
 
 	public void testValueConstructor_lifetime_scope_uri()
 		throws Exception {
-		
+
 		Scope scope = Scope.parse("read write");
 
 		AccessToken token = new BearerAccessToken("abc", 1500, scope, TokenTypeURI.ACCESS_TOKEN);
-		
+
 		assertEquals("abc", token.getValue());
 		assertEquals(1500L, token.getLifetime());
 		assertEquals(scope, token.getScope());
 		assertEquals(TokenTypeURI.ACCESS_TOKEN, token.getIssuedTokenType());
-		
+
 		assertEquals("Bearer abc", token.toAuthorizationHeader());
 
 		JSONObject jsonObject = token.toJSONObject();
@@ -202,7 +202,7 @@ public class BearerAccessTokenTest extends TestCase {
 		assertEquals(5, jsonObject.size());
 
 		token = BearerAccessToken.parse(jsonObject);
-		
+
 		assertEquals("abc", token.getValue());
 		assertEquals(1500L, token.getLifetime());
 		assertEquals(scope, token.getScope());
@@ -260,13 +260,13 @@ public class BearerAccessTokenTest extends TestCase {
 		assertTrue(token.getParameterNames().contains("issued_token_type"));
 		assertEquals(6, token.getParameterNames().size());
 	}
-	
-	
+
+
 	public void testParseFromHeader()
 		throws ParseException {
-	
+
 		AccessToken token = AccessToken.parse("Bearer abc");
-		
+
 		assertEquals("abc", token.getValue());
 		assertEquals(0L, token.getLifetime());
 		assertNull(token.getScope());
@@ -302,10 +302,10 @@ public class BearerAccessTokenTest extends TestCase {
 			assertEquals(BearerTokenError.MISSING_TOKEN.getCode(), e.getErrorObject().getCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromHeader_missingName() {
-	
+
 		try {
 			AccessToken.parse("abc");
 			fail();
@@ -314,10 +314,10 @@ public class BearerAccessTokenTest extends TestCase {
 			assertEquals(BearerTokenError.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromHeader_missingValue() {
-	
+
 		try {
 			AccessToken.parse("Bearer ", AccessTokenType.BEARER);
 			fail();
@@ -327,7 +327,7 @@ public class BearerAccessTokenTest extends TestCase {
 			assertEquals(BearerTokenError.INVALID_REQUEST.getDescription(), e.getErrorObject().getDescription());
 			assertEquals(BearerTokenError.INVALID_REQUEST.getHTTPStatusCode(), e.getErrorObject().getHTTPStatusCode());
 		}
-	
+
 		try {
 			AccessToken.parse("DPoP ", AccessTokenType.DPOP);
 			fail();
@@ -338,23 +338,23 @@ public class BearerAccessTokenTest extends TestCase {
 			assertEquals(DPoPTokenError.INVALID_REQUEST.getHTTPStatusCode(), e.getErrorObject().getHTTPStatusCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromQueryParameters()
 		throws Exception {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("access_token", Collections.singletonList("abc"));
-		
+
 		assertEquals("abc", BearerAccessToken.parse(params).getValue());
 	}
-	
-	
+
+
 	public void testParseFromQueryParameters_missing() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("some_param", Collections.singletonList("abc"));
-		
+
 		try {
 			BearerAccessToken.parse(params);
 			fail();
@@ -364,13 +364,13 @@ public class BearerAccessTokenTest extends TestCase {
 			assertEquals(BearerTokenError.MISSING_TOKEN.getCode(), e.getErrorObject().getCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromQueryParameters_empty() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("access_token", Collections.singletonList(""));
-		
+
 		try {
 			BearerAccessToken.parse(params);
 			fail();
@@ -426,7 +426,7 @@ public class BearerAccessTokenTest extends TestCase {
 
 
 	public void testParseFromJSONObject_invalidAuthorizationDetails() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("access_token", "abc");
 		jsonObject.put("token_type", "Bearer");

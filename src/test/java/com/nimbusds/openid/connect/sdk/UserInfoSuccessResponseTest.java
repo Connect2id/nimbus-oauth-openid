@@ -98,7 +98,7 @@ public class UserInfoSuccessResponseTest extends TestCase {
 		assertNull(response.getUserInfo());
 
 		jwt = (SignedJWT)response.getUserInfoJWT();
-		
+
 		assertEquals(jwt.getState(), JWSObject.State.SIGNED);
 
 		claims = new UserInfo(response.getUserInfoJWT().getJWTClaimsSet());

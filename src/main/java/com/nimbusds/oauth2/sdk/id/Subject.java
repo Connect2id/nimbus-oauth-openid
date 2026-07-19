@@ -26,11 +26,11 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public final class Subject extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 4305952346483638353L;
-	
-	
+
+
 	/**
 	 * Creates a new subject identifier with the specified value.
 	 *
@@ -44,20 +44,20 @@ public final class Subject extends Identifier {
 
 
 	/**
-	 * Creates a new subject identifier with a randomly generated value of 
+	 * Creates a new subject identifier with a randomly generated value of
 	 * the specified byte length, Base64URL-encoded.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	public Subject(final int byteLength) {
-	
+
 		super(byteLength);
 	}
-	
-	
+
+
 	/**
-	 * Creates a new subject identifier with a randomly generated 256-bit 
+	 * Creates a new subject identifier with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded.
 	 */
 	public Subject() {
@@ -68,7 +68,7 @@ public final class Subject extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof Subject &&
 		       this.toString().equals(object.toString());
 	}

@@ -57,7 +57,7 @@ public class ClientDeleteRequest extends ProtectedResourceRequest {
 	 * @param endpoint    The URI of the client configuration endpoint. May
 	 *                    be {@code null} if the {@link #toHTTPRequest()}
 	 *                    method is not going to be used.
-	 * @param accessToken An OAuth 2.0 Bearer access token for the request, 
+	 * @param accessToken An OAuth 2.0 Bearer access token for the request,
 	 *                    {@code null} if none.
 	 */
 	public ClientDeleteRequest(final URI endpoint, final BearerAccessToken accessToken) {
@@ -68,7 +68,7 @@ public class ClientDeleteRequest extends ProtectedResourceRequest {
 
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
 
@@ -79,14 +79,14 @@ public class ClientDeleteRequest extends ProtectedResourceRequest {
 
 
 	/**
-	 * Parses a client delete request from the specified HTTP DELETE 
+	 * Parses a client delete request from the specified HTTP DELETE
 	 * request.
 	 *
 	 * @param httpRequest The HTTP request. Must not be {@code null}.
 	 *
 	 * @return The client add (register) request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a 
+	 * @throws ParseException If the HTTP request couldn't be parsed to a
 	 *                        client delete request.
 	 */
 	public static ClientDeleteRequest parse(final HTTPRequest httpRequest)

@@ -25,21 +25,21 @@ public class PersonalNumberTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new PersonalNumber("123"), new PersonalNumber("123"));
 		assertEquals(new PersonalNumber("123").hashCode(), new PersonalNumber("123").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new PersonalNumber("123"), new PersonalNumber("456"));
 		assertNotSame(new PersonalNumber("123").hashCode(), new PersonalNumber("456").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new PersonalNumber(null);
 			fail();

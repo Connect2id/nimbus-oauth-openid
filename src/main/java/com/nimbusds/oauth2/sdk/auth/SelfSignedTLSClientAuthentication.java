@@ -48,8 +48,8 @@ import java.util.Objects;
  */
 @Immutable
 public class SelfSignedTLSClientAuthentication extends TLSClientAuthentication {
-	
-	
+
+
 	/**
 	 * Creates a new self-signed certificate mutual TLS client
 	 * authentication. This constructor is intended for an outgoing token
@@ -64,11 +64,11 @@ public class SelfSignedTLSClientAuthentication extends TLSClientAuthentication {
 	 */
 	public SelfSignedTLSClientAuthentication(final ClientID clientID,
 						 final SSLSocketFactory sslSocketFactory) {
-		
+
 		super(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, clientID, sslSocketFactory);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new self-signed certificate mutual TLS client
 	 * authentication. This constructor is intended for a received token
@@ -80,11 +80,11 @@ public class SelfSignedTLSClientAuthentication extends TLSClientAuthentication {
 	 */
 	public SelfSignedTLSClientAuthentication(final ClientID clientID,
 						 final X509Certificate certificate) {
-		
+
 		super(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, clientID, Objects.requireNonNull(certificate));
 	}
-	
-	
+
+
 	/**
 	 * Parses a self-signed certificate mutual TLS client authentication
 	 * from the specified HTTP request.
@@ -101,21 +101,21 @@ public class SelfSignedTLSClientAuthentication extends TLSClientAuthentication {
 	 */
 	public static SelfSignedTLSClientAuthentication parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
-		
+
 		String clientIDString = MultivaluedMapUtils.getFirstValue(params, "client_id");
-		
+
 		if (StringUtils.isBlank(clientIDString)) {
 			throw new ParseException("Missing client_id parameter");
 		}
-		
+
 		X509Certificate cert = httpRequest.getClientX509Certificate();
-		
+
 		if (cert == null) {
 			throw new ParseException("Missing client X.509 certificate");
 		}
-		
+
 		return new SelfSignedTLSClientAuthentication(new ClientID(clientIDString), cert);
 	}
 }

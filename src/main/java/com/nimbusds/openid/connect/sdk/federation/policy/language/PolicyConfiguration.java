@@ -22,6 +22,6 @@ package com.nimbusds.openid.connect.sdk.federation.policy.language;
  * Marker interface for policy configurations.
  */
 public interface PolicyConfiguration {
-	
-	
+
+
 }

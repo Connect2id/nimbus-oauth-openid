@@ -138,7 +138,7 @@ public class JWTAssertionFactory {
 				.x509CertSHA256Thumbprint(x5t256)
 				.build(),
 			details.toJWTClaimsSet());
-		
+
 		final JWSSigner signer;
 		if (RSASSASigner.SUPPORTED_ALGORITHMS.contains(jwsAlgorithm)) {
 			signer = new RSASSASigner(privateKey);
@@ -151,13 +151,13 @@ public class JWTAssertionFactory {
 		} else {
 			throw new JOSEException("Unsupported JWS algorithm: " + jwsAlgorithm);
 		}
-		
+
 		if (jcaProvider != null) {
 			signer.getJCAContext().setProvider(jcaProvider);
 		}
-		
+
 		signedJWT.sign(signer);
-		
+
 		return signedJWT;
 	}
 

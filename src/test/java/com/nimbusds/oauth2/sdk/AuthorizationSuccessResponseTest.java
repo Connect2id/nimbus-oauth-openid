@@ -48,8 +48,8 @@ import java.util.Map;
 
 
 public class AuthorizationSuccessResponseTest extends TestCase {
-	
-	
+
+
 	private static final URI ABS_REDIRECT_URI = URI.create("https://client.example.org/cb");
 
 
@@ -60,17 +60,17 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 
 	private static final State STATE = new State();
-	
-	
+
+
 	private static final Issuer ISSUER = new Issuer("https://login.c2id.com");
-	
-	
+
+
 	private static final ClientID CLIENT_ID = new ClientID("123");
-	
-	
+
+
 	public void testCodeFlow()
 		throws Exception {
-	
+
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(ABS_REDIRECT_URI, CODE, null, STATE, null);
 
 		assertTrue(resp.indicatesSuccess());
@@ -109,11 +109,11 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 		assertEquals(ResponseMode.QUERY, resp.impliedResponseMode());
 	}
-	
-	
+
+
 	public void testCodeFlowWithIssuer()
 		throws Exception {
-	
+
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(ABS_REDIRECT_URI, CODE, null, STATE, ISSUER, null);
 
 		assertTrue(resp.indicatesSuccess());
@@ -157,7 +157,7 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 	public void testImplicitFlow()
 		throws Exception {
-	
+
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(ABS_REDIRECT_URI, null, TOKEN, STATE, null);
 
 		assertTrue(resp.indicatesSuccess());
@@ -235,15 +235,15 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 		assertEquals(4, httpRequest.getQueryStringParameters().size());
 	}
 
-	
+
 	// JARM with form_post.jwt
 	public void testResponseModeJWTFormPost()
 		throws Exception {
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID("1")
 			.generate();
-		
+
 		AuthorizationSuccessResponse origResponse = new AuthorizationSuccessResponse(
 			ABS_REDIRECT_URI,
 			null,
@@ -251,14 +251,14 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 			STATE,
 			null
 		);
-		
+
 		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
 			ISSUER,
 			CLIENT_ID,
 			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(new Date()) + 60),
 			origResponse
 		);
-		
+
 		SignedJWT jwt = new SignedJWT(
 			new JWSHeader(JWSAlgorithm.RS256),
 			jwtClaimsSet
@@ -272,7 +272,7 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 		assertEquals(ResponseMode.FORM_POST_JWT, resp.getResponseMode());
 		assertEquals(ResponseMode.FORM_POST_JWT, resp.impliedResponseMode());
-		
+
 		try {
 			resp.toURI();
 			fail();
@@ -356,7 +356,7 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 	public void testParseCodeResponse()
 		throws Exception {
-		
+
 		String RESPONSE_CODE = "https://client.example.org/cb?code=SplxlOBeZQQYbYS6WxSbIA&state=xyz";
 		URI redirectionURI = new URI(RESPONSE_CODE);
 
@@ -371,7 +371,7 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 	public void testParseTokenResponse()
 		throws Exception {
-		
+
 		String responseToken = "https://client.example.org/cb#" +
 			"&access_token=2YotnFZFEjr1zCsicMWpAA" +
 			"&token_type=Bearer" +
@@ -388,17 +388,17 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 		assertEquals("2YotnFZFEjr1zCsicMWpAA", accessToken.getValue());
 		assertEquals(3600L, accessToken.getLifetime());
 	}
-	
-	
+
+
 	public void testParseWithIssuer_example()
 		throws Exception {
-		
+
 		String responseWithIssuer = "https://client.example/cb?" +
 			"code=x1848ZT64p4IirMPT0R-X3141MFPTuBX-VFL_cvaplMH58" +
 			"&state=ZWVlNDBlYzA1NjdkMDNhYjg3ZjUxZjAyNGQzMTM2NzI" +
 			"&iss=https://honest.as.example";
 		URI redirectionURI = new URI(responseWithIssuer);
-		
+
 		AuthorizationSuccessResponse response = AuthorizationSuccessResponse.parse(redirectionURI);
 		assertTrue(response.indicatesSuccess());
 		assertEquals("https://client.example/cb", response.getRedirectionURI().toString());
@@ -406,8 +406,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 		assertEquals(new State("ZWVlNDBlYzA1NjdkMDNhYjg3ZjUxZjAyNGQzMTM2NzI"), response.getState());
 		assertEquals(new Issuer("https://honest.as.example"), response.getIssuer());
 	}
-	
-	
+
+
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
 	public void testRedirectionURIWithQueryString() {
 
@@ -453,8 +453,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 		assertEquals(state, response.getState());
 		assertNull(response.getAccessToken());
 	}
-	
-	
+
+
 	// See https://bitbucket.org/connect2id/openid-connect-dev-client/issues/5/stripping-equal-sign-from-access_code-in
 	public void testParseWithEncodedEqualsCharAlt()
 		throws Exception {

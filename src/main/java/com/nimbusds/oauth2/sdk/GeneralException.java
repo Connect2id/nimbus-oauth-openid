@@ -28,11 +28,11 @@ import com.nimbusds.oauth2.sdk.id.State;
  * The base class for checked exceptions defined in this SDK.
  */
 public class GeneralException extends Exception {
-	
-	
+
+
 	private static final long serialVersionUID = -1641787397301043615L;
-	
-	
+
+
 	/**
 	 * The associated error, {@code null} if not specified.
 	 */
@@ -70,11 +70,11 @@ public class GeneralException extends Exception {
 	 * @param message The exception message. May be {@code null}.
 	 */
 	public GeneralException(final String message) {
-	
+
 		this(message, null, null, null, null, null, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new general exception.
 	 *
@@ -82,7 +82,7 @@ public class GeneralException extends Exception {
 	 * @param cause   The exception cause, {@code null} if not specified.
 	 */
 	public GeneralException(final String message, final Throwable cause) {
-	
+
 		this(message, null, null, null, null, null, cause);
 	}
 
@@ -120,14 +120,14 @@ public class GeneralException extends Exception {
 	 * @param error   The associated error, {@code null} if not specified.
 	 * @param cause   The exception cause, {@code null} if not specified.
 	 */
-	public GeneralException(final String message, 
+	public GeneralException(final String message,
 		                final ErrorObject error,
 		                final Throwable cause) {
-	
+
 		this(message, error, null, null, null, null, cause);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new general exception.
 	 *
@@ -143,13 +143,13 @@ public class GeneralException extends Exception {
 	 * @param state        The optional associated state parameter,
 	 *                     {@code null} if not specified.
 	 */
-	public GeneralException(final String message, 
+	public GeneralException(final String message,
 		                final ErrorObject error,
 				final ClientID clientID,
 		                final URI redirectURI,
 				final ResponseMode responseMode,
 		                final State state) {
-	
+
 		this(message, error, clientID, redirectURI, responseMode, state, null);
 	}
 
@@ -171,14 +171,14 @@ public class GeneralException extends Exception {
 	 * @param cause        The exception cause, {@code null} if not
 	 *                     specified.
 	 */
-	public GeneralException(final String message, 
+	public GeneralException(final String message,
 		                final ErrorObject error,
 				final ClientID clientID,
 		                final URI redirectURI,
 				final ResponseMode responseMode,
 		                final State state,
 		                final Throwable cause) {
-	
+
 		super(message, cause);
 
 		this.error = error;
@@ -237,7 +237,7 @@ public class GeneralException extends Exception {
 	/**
 	 * Gets the optional associated state parameter.
 	 *
-	 * @return The optional state parameter, {@code null} if not specified 
+	 * @return The optional state parameter, {@code null} if not specified
 	 *         or redirection is not to be performed.
 	 */
 	public State getState() {

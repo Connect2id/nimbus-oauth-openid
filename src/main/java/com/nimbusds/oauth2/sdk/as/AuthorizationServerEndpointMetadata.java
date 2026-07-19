@@ -46,13 +46,13 @@ import java.util.Set;
  * </ul>
  */
 public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizationServerEndpointMetadata {
-	
+
 	/**
 	 * The registered parameter names.
 	 */
 	private static final Set<String> REGISTERED_PARAMETER_NAMES;
-	
-	
+
+
 	static {
 		Set<String> p = new HashSet<>();
 		p.add("authorization_endpoint");
@@ -67,8 +67,8 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 		p.add("federation_registration_endpoint");
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
-	
-	
+
+
 	/**
 	 * Gets the registered provider metadata parameter names for endpoints.
 	 *
@@ -76,85 +76,85 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	 *         endpoints, as an unmodifiable set.
 	 */
 	public static Set<String> getRegisteredParameterNames() {
-		
+
 		return REGISTERED_PARAMETER_NAMES;
 	}
-	
-	
+
+
 	/**
 	 * The authorisation endpoint.
 	 */
 	private URI authzEndpoint;
-	
-	
+
+
 	/**
 	 * The token endpoint.
 	 */
 	private URI tokenEndpoint;
-	
-	
+
+
 	/**
 	 * The registration endpoint.
 	 */
 	private URI regEndpoint;
-	
-	
+
+
 	/**
 	 * The token introspection endpoint.
 	 */
 	private URI introspectionEndpoint;
-	
-	
+
+
 	/**
 	 * The token revocation endpoint.
 	 */
 	private URI revocationEndpoint;
-	
-	
+
+
 	/**
 	 * The request object endpoint.
 	 */
 	private URI requestObjectEndpoint;
-	
-	
+
+
 	/**
 	 * The pushed request object endpoint.
 	 */
 	private URI parEndpoint;
-	
-	
+
+
 	/**
 	 * The device authorization endpoint.
 	 */
 	private URI deviceAuthzEndpoint;
-	
-	
+
+
 	/**
 	 * The back-channel authentication endpoint.
 	 */
 	private URI backChannelAuthEndpoint;
-	
-	
+
+
 	/**
 	 * The federation registration endpoint.
 	 */
 	private URI federationRegistrationEndpoint;
-	
-	
+
+
 	/**
 	 * Creates a new OAuth 2.0 Authorisation Server (AS) endpoint metadata
 	 * instance.
 	 */
 	public AuthorizationServerEndpointMetadata() {
 	}
-	
-	
+
+
 	@Override
 	public URI getAuthorizationEndpointURI() {
 		return authzEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the authorisation endpoint URI. Corresponds the
 	 * {@code authorization_endpoint} metadata field.
@@ -165,14 +165,14 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setAuthorizationEndpointURI(final URI authzEndpoint) {
 		this.authzEndpoint = authzEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getTokenEndpointURI() {
 		return tokenEndpoint;
 	}
 
-	
+
 	/**
 	 * Sts the token endpoint URI. Corresponds the {@code token_endpoint}
 	 * metadata field.
@@ -183,14 +183,14 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setTokenEndpointURI(final URI tokenEndpoint) {
 		this.tokenEndpoint = tokenEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getRegistrationEndpointURI() {
 		return regEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the client registration endpoint URI. Corresponds to the
 	 * {@code registration_endpoint} metadata field.
@@ -201,14 +201,14 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setRegistrationEndpointURI(final URI regEndpoint) {
 		this.regEndpoint = regEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getIntrospectionEndpointURI() {
 		return introspectionEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the token introspection endpoint URI. Corresponds to the
 	 * {@code introspection_endpoint} metadata field.
@@ -219,14 +219,14 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setIntrospectionEndpointURI(final URI introspectionEndpoint) {
 		this.introspectionEndpoint = introspectionEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getRevocationEndpointURI() {
 		return revocationEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the token revocation endpoint URI. Corresponds to the
 	 * {@code revocation_endpoint} metadata field.
@@ -237,15 +237,15 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setRevocationEndpointURI(final URI revocationEndpoint) {
 		this.revocationEndpoint = revocationEndpoint;
 	}
-	
-	
+
+
 	@Override
 	@Deprecated
 	public URI getRequestObjectEndpoint() {
 		return requestObjectEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the request object endpoint. Corresponds to the
 	 * {@code request_object_endpoint} metadata field.
@@ -257,14 +257,14 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setRequestObjectEndpoint(final URI requestObjectEndpoint) {
 		this.requestObjectEndpoint = requestObjectEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getPushedAuthorizationRequestEndpointURI() {
 		return parEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the pushed authorisation request endpoint. Corresponds to the
 	 * {@code pushed_authorization_request_endpoint} metadata field.
@@ -275,14 +275,14 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setPushedAuthorizationRequestEndpointURI(final URI parEndpoint) {
 		this.parEndpoint = parEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getDeviceAuthorizationEndpointURI() {
 		return deviceAuthzEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the device authorization endpoint URI. Corresponds the
 	 * {@code device_authorization_endpoint} metadata field.
@@ -293,21 +293,21 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setDeviceAuthorizationEndpointURI(final URI deviceAuthzEndpoint) {
 		this.deviceAuthzEndpoint = deviceAuthzEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getBackChannelAuthenticationEndpointURI() {
 		return backChannelAuthEndpoint;
 	}
-	
-	
+
+
 	@Deprecated
 	@Override
 	public URI getBackChannelAuthenticationEndpoint() {
 		return getBackChannelAuthenticationEndpointURI();
 	}
-	
-	
+
+
 	/**
 	 * Sets the back-channel authentication endpoint URI. Corresponds the
 	 * {@code backchannel_authentication_endpoint} metadata field.
@@ -319,8 +319,8 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setBackChannelAuthenticationEndpointURI(final URI backChannelAuthEndpoint) {
 		this.backChannelAuthEndpoint = backChannelAuthEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the back-channel authentication endpoint URI. Corresponds the
 	 * {@code backchannel_authentication_endpoint} metadata field.
@@ -336,14 +336,14 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setBackChannelAuthenticationEndpoint(final URI backChannelAuthEndpoint) {
 		setBackChannelAuthenticationEndpointURI(backChannelAuthEndpoint);
 	}
-	
-	
+
+
 	@Override
 	public URI getFederationRegistrationEndpointURI() {
 		return federationRegistrationEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the federation registration endpoint URI. Corresponds to the
 	 * {@code federation_registration_endpoint} metadata field.
@@ -355,8 +355,8 @@ public class AuthorizationServerEndpointMetadata implements ReadOnlyAuthorizatio
 	public void setFederationRegistrationEndpointURI(final URI federationRegistrationEndpoint) {
 		this.federationRegistrationEndpoint = federationRegistrationEndpoint;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		

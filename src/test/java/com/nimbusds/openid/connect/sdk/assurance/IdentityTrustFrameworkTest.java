@@ -24,10 +24,10 @@ import junit.framework.TestCase;
 
 
 public class IdentityTrustFrameworkTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-	
+
 		assertEquals("de_aml", IdentityTrustFramework.DE_AML.getValue());
 		assertEquals("eidas", IdentityTrustFramework.EIDAS.getValue());
 		assertEquals("nist_800_63A", IdentityTrustFramework.NIST_800_63A.getValue());
@@ -41,28 +41,28 @@ public class IdentityTrustFrameworkTest extends TestCase {
 		assertEquals("nl_eHerkenning", IdentityTrustFramework.NL_EHERKENNING.getValue());
 		assertEquals("uk_tfida", IdentityTrustFramework.UK_TFIDA.getValue());
 		assertEquals("au_tdif", IdentityTrustFramework.AU_TDIF.getValue());
-		
+
 		// deprecated
 		assertEquals("eidas_ial_substantial", IdentityTrustFramework.EIDAS_IAL_SUBSTANTIAL.getValue());
 		assertEquals("eidas_ial_high", IdentityTrustFramework.EIDAS_IAL_HIGH.getValue());
-		
+
 		assertEquals("nist_800_63A_ial_2", IdentityTrustFramework.NIST_800_63A_IAL_2.getValue());
 		assertEquals("nist_800_63A_ial_3", IdentityTrustFramework.NIST_800_63A_IAL_3.getValue());
 	}
-	
-	
+
+
 	public void testValue() {
-		
+
 		String value = "tf0001";
 		IdentityTrustFramework tf = new IdentityTrustFramework(value);
 		assertEquals(value, tf.getValue());
-		
+
 		assertEquals(tf, new IdentityTrustFramework(value));
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotEquals(new IdentityTrustFramework("tf01"), new IdentityTrustFramework("TF01"));
 	}
 }

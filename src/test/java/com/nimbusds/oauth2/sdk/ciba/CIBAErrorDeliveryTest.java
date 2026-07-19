@@ -31,23 +31,23 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
 public class CIBAErrorDeliveryTest  extends TestCase {
-	
-	
+
+
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
-	
+
 	private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken();
-	
+
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
 
 
 	public void testStandardErrors() {
-		
+
 		assertTrue(CIBAErrorDelivery.getStandardErrors().contains(OAuth2Error.ACCESS_DENIED));
 		assertTrue(CIBAErrorDelivery.getStandardErrors().contains(CIBAError.EXPIRED_TOKEN));
 		assertTrue(CIBAErrorDelivery.getStandardErrors().contains(CIBAError.TRANSACTION_FAILED));
 		assertEquals(3, CIBAErrorDelivery.getStandardErrors().size());
 	}
-	
+
 	
 	public void testLifeCycle()
 		throws ParseException {

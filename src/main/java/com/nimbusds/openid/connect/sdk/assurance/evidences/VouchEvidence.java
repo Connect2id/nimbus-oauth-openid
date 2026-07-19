@@ -39,42 +39,42 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * </ul>
  */
 public class VouchEvidence extends IdentityEvidence {
-	
-	
+
+
 	/**
 	 * The vouch validation method.
 	 */
 	private final ValidationMethod validationMethod;
-	
-	
+
+
 	/**
 	 * The person verification method.
 	 */
 	private final VerificationMethod verificationMethod;
-	
-	
+
+
 	/**
 	 * The identity verifier if not the OpenID provider itself.
 	 */
 	private final IdentityVerifier verifier;
-	
-	
+
+
 	/**
 	 * The vouch verification timestamp.
 	 */
 	private final DateWithTimeZoneOffset time;
-	
-	
+
+
 	/**
 	 * The attestation details.
 	 */
 	private final Attestation attestation;
-	
-	
+
+
 	/**
 	 * Creates a new vouch evidence.
 	 *
-	 * @param validationMethod   The vouch validation method, {@code null} 
+	 * @param validationMethod   The vouch validation method, {@code null}
 	 *                           if not specified.
 	 * @param verificationMethod The person verification method,
 	 *                           {@code null} if not specified.
@@ -100,8 +100,8 @@ public class VouchEvidence extends IdentityEvidence {
 		this.verifier = verifier;
 		this.attestation = attestation;
 	}
-	
-	
+
+
 	/**
 	 * Returns the vouch validation method.
 	 *
@@ -111,8 +111,8 @@ public class VouchEvidence extends IdentityEvidence {
 	public ValidationMethod getValidationMethod() {
 		return validationMethod;
 	}
-	
-	
+
+
 	/**
 	 * Returns the person verification method.
 	 *
@@ -122,8 +122,8 @@ public class VouchEvidence extends IdentityEvidence {
 	public VerificationMethod getVerificationMethod() {
 		return verificationMethod;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional verifier if not the OpenID provider itself.
 	 *
@@ -133,8 +133,8 @@ public class VouchEvidence extends IdentityEvidence {
 	public IdentityVerifier getVerifier() {
 		return verifier;
 	}
-	
-	
+
+
 	/**
 	 * Returns the vouch verification timestamp.
 	 *
@@ -144,8 +144,8 @@ public class VouchEvidence extends IdentityEvidence {
 	public DateWithTimeZoneOffset getVerificationTime() {
 		return time;
 	}
-	
-	
+
+
 	/**
 	 * Returns the attestation.
 	 *
@@ -154,8 +154,8 @@ public class VouchEvidence extends IdentityEvidence {
 	public Attestation getAttestation() {
 		return attestation;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		JSONObject o = super.toJSONObject();
@@ -176,8 +176,8 @@ public class VouchEvidence extends IdentityEvidence {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -189,8 +189,8 @@ public class VouchEvidence extends IdentityEvidence {
 			Objects.equals(getVerificationTime(), that.getVerificationTime()) &&
 			Objects.equals(getAttestation(), that.getAttestation());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(
@@ -201,8 +201,8 @@ public class VouchEvidence extends IdentityEvidence {
 			getAttestation()
 		);
 	}
-	
-	
+
+
 	/**
 	 * Parses a vouch evidence from the specified JSON object.
 	 *
@@ -214,39 +214,39 @@ public class VouchEvidence extends IdentityEvidence {
 	 */
 	public static VouchEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ensureType(IdentityEvidenceType.VOUCH, jsonObject);
-		
+
 		ValidationMethod validationMethod = null;
 		if (jsonObject.get("validation_method") != null) {
 			validationMethod = ValidationMethod.parse(JSONObjectUtils.getJSONObject(jsonObject, "validation_method"));
 		}
-		
+
 		VerificationMethod verificationMethod = null;
 		if (jsonObject.get("verification_method") != null) {
 			verificationMethod = VerificationMethod.parse(JSONObjectUtils.getJSONObject(jsonObject, "verification_method"));
 		}
-		
+
 		IdentityVerifier verifier = null;
 		if (jsonObject.get("verifier") != null) {
 			verifier = IdentityVerifier.parse(JSONObjectUtils.getJSONObject(jsonObject, "verifier"));
 		}
-		
+
 		DateWithTimeZoneOffset time = null;
 		if (jsonObject.get("time") != null) {
 			time = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "time"));
 		}
-		
+
 		Attestation attestation = null;
 		if (jsonObject.get("attestation") != null) {
 			attestation = Attestation.parse(JSONObjectUtils.getJSONObject(jsonObject, "attestation"));
 		}
-		
+
 		List<Attachment> attachments = null;
 		if (jsonObject.get("attachments") != null) {
 			attachments = Attachment.parseList(JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
 		}
-		
+
 		return new VouchEvidence(validationMethod, verificationMethod, verifier, time, attestation, attachments);
 	}
 }

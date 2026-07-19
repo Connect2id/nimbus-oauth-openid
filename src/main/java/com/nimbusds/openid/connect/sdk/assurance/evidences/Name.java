@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class Name extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 5685882782032397432L;
-	
-	
+
+
 	/**
 	 * Creates a new name.
 	 *
@@ -48,11 +48,11 @@ public final class Name extends Identifier {
 	public Name(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof Name &&
 			this.toString().equals(object.toString());
 	}

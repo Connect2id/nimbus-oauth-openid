@@ -30,36 +30,36 @@ import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCo
 
 
 public class IDDocumentEvidenceTest {
-	
-	
+
+
 	@Test
 	public void minimal() throws ParseException {
-		
+
 		IDDocumentEvidence evidence = new IDDocumentEvidence(null, null, null, null);
-		
+
 		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
 		assertNull(evidence.getVerificationMethod());
 		assertNull(evidence.getVerifier());
 		assertNull(evidence.getVerificationTime());
 		assertNull(evidence.getIdentityDocument());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals("id_document", jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		evidence = IDDocumentEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
 		assertNull(evidence.getVerificationMethod());
 		assertNull(evidence.getVerifier());
 		assertNull(evidence.getVerificationTime());
 		assertNull(evidence.getIdentityDocument());
 	}
-	
-	
+
+
 	@Test
 	public void someVariant() throws ParseException {
-		
+
 		IDDocumentDescription idDoc = new IDDocumentDescription(
 			IDDocumentType.IDCARD,
 			"123456",
@@ -68,19 +68,19 @@ public class IDDocumentEvidenceTest {
 			new SimpleDate(2019, 12, 1),
 			new SimpleDate(2029, 11, 30)
 		);
-		
+
 		IDDocumentEvidence evidence = new IDDocumentEvidence(IdentityVerificationMethod.PIPP, null, null, idDoc);
-		
+
 		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
 		assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
 		assertNull(evidence.getVerifier());
 		assertNull(evidence.getVerificationTime());
 		assertEquals(idDoc, evidence.getIdentityDocument());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
-		
+
 		evidence = IDDocumentEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
 		assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
 		assertNull(evidence.getVerifier());

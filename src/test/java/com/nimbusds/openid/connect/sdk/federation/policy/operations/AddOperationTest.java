@@ -31,20 +31,20 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolatio
 
 
 public class AddOperationTest extends TestCase {
-	
+
 
 	public void testStringParam() {
-		
+
 		AddOperation addOperation = new AddOperation();
 		assertEquals(new OperationName("add"), addOperation.getOperationName());
-		
+
 		String stringParam = "support@federation.example.com";
-		
+
 		addOperation.configure(stringParam);
-		
+
 		assertEquals(addOperation.getOperationName().getValue(), addOperation.toJSONObjectEntry().getKey());
 		assertEquals(stringParam, addOperation.toJSONObjectEntry().getValue());
-		
+
 		assertEquals(Collections.singletonList(stringParam), addOperation.apply(null));
 		assertEquals(Collections.singletonList(stringParam), addOperation.apply(Collections.<String>emptyList()));
 		assertEquals(Arrays.asList("support@example.com", stringParam), addOperation.apply(Collections.singletonList("support@example.com")));
@@ -53,20 +53,20 @@ public class AddOperationTest extends TestCase {
 		// Must not add value already present
 		assertEquals(Collections.singletonList(stringParam), addOperation.apply(Collections.singletonList(stringParam)));
 	}
-	
+
 
 	public void testStringListParam() {
-		
+
 		AddOperation addOperation = new AddOperation();
 		assertEquals(new OperationName("add"), addOperation.getOperationName());
-		
+
 		List<String> stringListParam = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
-		
+
 		addOperation.configure(stringListParam);
-		
+
 		assertEquals(addOperation.getOperationName().getValue(), addOperation.toJSONObjectEntry().getKey());
 		assertEquals(stringListParam, addOperation.toJSONObjectEntry().getValue());
-		
+
 		assertEquals(stringListParam, addOperation.apply(null));
 		assertEquals(stringListParam, addOperation.apply(Collections.<String>emptyList()));
 		assertEquals(Arrays.asList("support@example.com", stringListParam.get(0), stringListParam.get(1)), addOperation.apply(Collections.singletonList("support@example.com")));
@@ -91,10 +91,10 @@ public class AddOperationTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testIllegalState() {
-		
+
 		try {
 			new AddOperation().apply(null);
 			fail();
@@ -102,29 +102,29 @@ public class AddOperationTest extends TestCase {
 			assertEquals("The policy is not initialized", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseConfig_string()
 		throws ParseException {
-		
+
 		AddOperation addOperation = new AddOperation();
 		addOperation.parseConfiguration("support@federation.example.com");
 		assertEquals("support@federation.example.com", addOperation.getStringConfiguration());
 	}
-	
-	
+
+
 	public void testParseConfig_stringList()
 		throws ParseException {
-		
+
 		AddOperation addOperation = new AddOperation();
 		String json = "[\"support@federation.example.com\", \"admin@federation.example.com\"]";
 		addOperation.parseConfiguration(JSONArrayUtils.parse(json));
 		assertEquals(Arrays.asList("support@federation.example.com", "admin@federation.example.com"), addOperation.getStringListConfiguration());
 	}
-	
-	
+
+
 	public void testParseConfig_stringList_itemNotString() {
-		
+
 		AddOperation addOperation = new AddOperation();
 		String json = "[\"support@federation.example.com\", 1]";
 		try {
@@ -134,40 +134,40 @@ public class AddOperationTest extends TestCase {
 			assertEquals("Item not a string", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testMerge_string_string() throws PolicyViolationException {
-		
+
 		AddOperation o1 = new AddOperation();
 		o1.configure("a");
-		
+
 		AddOperation o2 = new AddOperation();
 		o2.configure("b");
-		
+
 		assertEquals(Arrays.asList("a", "b"), ((AddOperation)o1.merge(o2)).getStringListConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_string_stringList() throws PolicyViolationException {
-		
+
 		AddOperation o1 = new AddOperation();
 		o1.configure("a");
-		
+
 		AddOperation o2 = new AddOperation();
 		o2.configure(Arrays.asList("b", "c"));
-		
+
 		assertEquals(Arrays.asList("a", "b", "c"), ((AddOperation)o1.merge(o2)).getStringListConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_stringList_stringList() throws PolicyViolationException {
-		
+
 		AddOperation o1 = new AddOperation();
 		o1.configure(Arrays.asList("a", "b"));
-		
+
 		AddOperation o2 = new AddOperation();
 		o2.configure(Arrays.asList("c", "d"));
-		
+
 		assertEquals(Arrays.asList("a", "b", "c", "d"), ((AddOperation)o1.merge(o2)).getStringListConfiguration());
 	}
 }

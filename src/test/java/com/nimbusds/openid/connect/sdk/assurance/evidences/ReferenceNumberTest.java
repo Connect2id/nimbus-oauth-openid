@@ -25,21 +25,21 @@ public class ReferenceNumberTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new ReferenceNumber("123"), new ReferenceNumber("123"));
 		assertEquals(new ReferenceNumber("123").hashCode(), new ReferenceNumber("123").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new ReferenceNumber("123"), new ReferenceNumber("456"));
 		assertNotSame(new ReferenceNumber("123").hashCode(), new ReferenceNumber("456").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new ReferenceNumber(null);
 			fail();

@@ -38,38 +38,38 @@ import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
  * </ul>
  */
 public class ElectronicRecordDetails {
-	
-	
+
+
 	/**
 	 * The electronic record type.
 	 */
 	private final ElectronicRecordType type;
-	
-	
+
+
 	/**
 	 * The personal number.
 	 */
 	private final PersonalNumber personalNumber;
-	
-	
+
+
 	/**
 	 * The time of creation.
 	 */
 	private final DateWithTimeZoneOffset createdAt;
-	
-	
+
+
 	/**
 	 * The date of expiry.
 	 */
 	private final SimpleDate dateOfExpiry;
-	
-	
+
+
 	/**
 	 * The electronic record source.
 	 */
 	private final ElectronicRecordSource source;
-	
-	
+
+
 	/**
 	 * Creates a new electronic record details instance.
 	 *
@@ -96,8 +96,8 @@ public class ElectronicRecordDetails {
 		this.dateOfExpiry = dateOfExpiry;
 		this.source = source;
 	}
-	
-	
+
+
 	/**
 	 * Returns the electronic record type.
 	 *
@@ -106,8 +106,8 @@ public class ElectronicRecordDetails {
 	public ElectronicRecordType getType() {
 		return type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the personal number.
 	 *
@@ -116,8 +116,8 @@ public class ElectronicRecordDetails {
 	public PersonalNumber getPersonalNumber() {
 		return personalNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns the time of creation.
 	 *
@@ -126,8 +126,8 @@ public class ElectronicRecordDetails {
 	public DateWithTimeZoneOffset getCreatedAt() {
 		return createdAt;
 	}
-	
-	
+
+
 	/**
 	 * Returns the date of expiry.
 	 *
@@ -136,8 +136,8 @@ public class ElectronicRecordDetails {
 	public SimpleDate getDateOfExpiry() {
 		return dateOfExpiry;
 	}
-	
-	
+
+
 	/**
 	 * Returns the electronic record source.
 	 *
@@ -146,8 +146,8 @@ public class ElectronicRecordDetails {
 	public ElectronicRecordSource getSource() {
 		return source;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this electronic record
 	 * details instance.
@@ -174,8 +174,8 @@ public class ElectronicRecordDetails {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -187,14 +187,14 @@ public class ElectronicRecordDetails {
 			Objects.equals(getDateOfExpiry(), that.getDateOfExpiry()) &&
 			Objects.equals(getSource(), that.getSource());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getType(), getPersonalNumber(), getCreatedAt(), getDateOfExpiry(), getSource());
 	}
-	
-	
+
+
 	/**
 	 * Parses an electronic record details instance from the specified JSON
 	 * object.
@@ -207,32 +207,32 @@ public class ElectronicRecordDetails {
 	 */
 	public static ElectronicRecordDetails parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		try {
 			ElectronicRecordType type = new ElectronicRecordType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
-			
+
 			PersonalNumber personalNumber = null;
 			if (jsonObject.get("personal_number") != null) {
 				personalNumber = new PersonalNumber(JSONObjectUtils.getNonBlankString(jsonObject, "personal_number"));
 			}
-			
+
 			DateWithTimeZoneOffset createdAt = null;
 			if (jsonObject.get("created_at") != null) {
 				createdAt = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "created_at"));
 			}
-			
+
 			SimpleDate dateOfExpiry = null;
 			if (jsonObject.get("date_of_expiry") != null) {
 				dateOfExpiry = SimpleDate.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "date_of_expiry"));
 			}
-			
+
 			ElectronicRecordSource source = null;
 			if (jsonObject.get("source") != null) {
 				source = ElectronicRecordSource.parse(JSONObjectUtils.getJSONObject(jsonObject, "source"));
 			}
-			
+
 			return new ElectronicRecordDetails(type, personalNumber, createdAt, dateOfExpiry, source);
-			
+
 		} catch (Exception e) {
 			throw new ParseException(e.getMessage(), e);
 		}

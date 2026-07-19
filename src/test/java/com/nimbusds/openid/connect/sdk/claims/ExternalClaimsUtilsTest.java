@@ -27,13 +27,13 @@ import net.minidev.json.JSONObject;
 
 
 public class ExternalClaimsUtilsTest extends TestCase {
-	
+
 	// getExternalClaimSources
-	
+
 	public void testGetExternalClaimSources_specAggregatedExample()
 		throws Exception {
-		
-		String json = 
+
+		String json =
 			"{" +
 			"   \"name\": \"Jane Doe\"," +
 			"   \"given_name\": \"Jane\"," +
@@ -49,22 +49,22 @@ public class ExternalClaimsUtilsTest extends TestCase {
 			"     \"src1\": {\"JWT\": \"jwt_header.jwt_part2.jwt_part3\"}" +
 			"   }" +
 			"  }";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		Map<String,JSONObject> ext = ExternalClaimsUtils.getExternalClaimSources(jsonObject);
-		
+
 		JSONObject sourceSpec = ext.get("src1");
 		assertEquals("jwt_header.jwt_part2.jwt_part3", sourceSpec.get("JWT"));
 		assertEquals(1, sourceSpec.size());
-		
+
 		assertEquals(1, ext.size());
 	}
-	
-	
+
+
 	public void testGetExternalClaimSources_specDistributedExample()
 		throws Exception {
-		
+
 		String json =
 			"{\n" +
 			"   \"name\": \"Jane Doe\",\n" +
@@ -86,55 +86,55 @@ public class ExternalClaimsUtilsTest extends TestCase {
 			"              \"access_token\": \"ksj3n283dke\"}\n" +
 			"   }\n" +
 			"  }";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		Map<String,JSONObject> ext = ExternalClaimsUtils.getExternalClaimSources(jsonObject);
-		
+
 		JSONObject sourceSpec1 = ext.get("src1");
 		assertEquals("https://bank.example.com/claim_source", sourceSpec1.get("endpoint"));
 		assertEquals(1, sourceSpec1.size());
-		
+
 		JSONObject sourceSpec2 = ext.get("src2");
 		assertEquals("https://creditagency.example.com/claims_here", sourceSpec2.get("endpoint"));
 		assertEquals("ksj3n283dke", sourceSpec2.get("access_token"));
-		
+
 		assertEquals(2, ext.size());
 	}
-	
-	
+
+
 	public void testGetExternalClaimSources_none() {
-		
+
 		assertNull(ExternalClaimsUtils.getExternalClaimSources(new JSONObject()));
 	}
-	
-	
+
+
 	public void testGetExternalClaimSources_empty() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("_claim_sources", new JSONObject());
-		
+
 		assertNull(ExternalClaimsUtils.getExternalClaimSources(jsonObject));
 	}
-	
-	
+
+
 	public void testGetExternalClaimSources_invalidSpec() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		JSONObject spec = new JSONObject();
 		JSONObject claimSources = new JSONObject();
 		claimSources.put("src1", "invalid");
 		jsonObject.put("_claim_sources", claimSources);
-		
+
 		assertNull(ExternalClaimsUtils.getExternalClaimSources(jsonObject));
 	}
-	
-	
+
+
 	// getExternalClaimNamesForSource
-	
+
 	public void testGetExternalClaimNamesForSource_specAggregatedExample()
 		throws Exception {
-		
+
 		String json =
 			"{" +
 			"   \"name\": \"Jane Doe\"," +
@@ -151,19 +151,19 @@ public class ExternalClaimsUtilsTest extends TestCase {
 			"     \"src1\": {\"JWT\": \"jwt_header.jwt_part2.jwt_part3\"}" +
 			"   }" +
 			"  }";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		Set<String> names = ExternalClaimsUtils.getExternalClaimNamesForSource(jsonObject, "src1");
 		assertTrue(names.contains("address"));
 		assertTrue(names.contains("phone_number"));
 		assertEquals(2, names.size());
 	}
-	
-	
+
+
 	public void testGetExternalClaimNamesForSource_specDistributedExample()
 		throws Exception {
-		
+
 		String json =
 			"{\n" +
 			"   \"name\": \"Jane Doe\",\n" +
@@ -185,14 +185,14 @@ public class ExternalClaimsUtilsTest extends TestCase {
 			"              \"access_token\": \"ksj3n283dke\"}\n" +
 			"   }\n" +
 			"  }";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		Set<String> names = ExternalClaimsUtils.getExternalClaimNamesForSource(jsonObject, "src1");
 		assertTrue(names.contains("payment_info"));
 		assertTrue(names.contains("shipping_address"));
 		assertEquals(2, names.size());
-		
+
 		names = ExternalClaimsUtils.getExternalClaimNamesForSource(jsonObject, "src2");
 		assertTrue(names.contains("credit_score"));
 		assertEquals(1, names.size());
@@ -200,32 +200,32 @@ public class ExternalClaimsUtilsTest extends TestCase {
 		// Source not present
 		assertTrue(ExternalClaimsUtils.getExternalClaimNamesForSource(jsonObject, "no-such-source").isEmpty());
 	}
-	
-	
+
+
 	public void testGetExternalClaimNamesForSource_none() {
-		
+
 		assertTrue(ExternalClaimsUtils.getExternalClaimNamesForSource(new JSONObject(), "src1").isEmpty());
 	}
-	
-	
+
+
 	public void testGetExternalClaimNamesForSource_ignoreNullSourceID() {
-		
+
 		JSONObject claims = new JSONObject();
 		JSONObject extClaimNames = new JSONObject();
 		extClaimNames.put("payment_info", null);
 		claims.put("_claim_names", extClaimNames);
-		
+
 		assertTrue(ExternalClaimsUtils.getExternalClaimNamesForSource(claims, "src1").isEmpty());
 	}
-	
-	
+
+
 	public void testGetExternalClaimNamesForSource_ignoreNonStringSourceID() {
-		
+
 		JSONObject claims = new JSONObject();
 		JSONObject extClaimNames = new JSONObject();
 		extClaimNames.put("payment_info", 100);
 		claims.put("_claim_names", extClaimNames);
-		
+
 		assertTrue(ExternalClaimsUtils.getExternalClaimNamesForSource(claims, "src1").isEmpty());
 	}
 }

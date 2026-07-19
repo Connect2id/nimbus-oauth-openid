@@ -31,19 +31,19 @@ import javax.naming.NoPermissionException;
 
 
 public class PushedAuthorizationErrorResponseTest extends TestCase {
-	
-	
+
+
 	public void testLifeCycle_withParams() throws ParseException {
-		
+
 		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(OAuth2Error.INVALID_REQUEST);
 		assertEquals(OAuth2Error.INVALID_REQUEST, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		Map<String, Object> params = response.getErrorObject().toJSONObject();
 		assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), params.get("error"));
 		assertEquals(OAuth2Error.INVALID_REQUEST.getDescription(), params.get("error_description"));
 		assertEquals(2, params.size());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
@@ -51,36 +51,36 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 		assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), params.get("error"));
 		assertEquals(OAuth2Error.INVALID_REQUEST.getDescription(), params.get("error_description"));
 		assertEquals(2, params.size());
-		
+
 		response = PushedAuthorizationErrorResponse.parse(httpResponse);
 		assertEquals(400, response.getErrorObject().getHTTPStatusCode());
 		assertEquals(OAuth2Error.INVALID_REQUEST, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		params = response.getErrorObject().toJSONObject();
 		assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), params.get("error"));
 		assertEquals(OAuth2Error.INVALID_REQUEST.getDescription(), params.get("error_description"));
 		assertEquals(2, params.size());
 	}
-	
-	
+
+
 	public void testLifeCycle_withCustomParams() throws ParseException {
-		
+
 		Map<String,String> customParams = new HashMap<>();
 		customParams.put("client_auth_id", UUID.randomUUID().toString());
-		
+
 		ErrorObject errorObject = OAuth2Error.INVALID_CLIENT.setCustomParams(customParams);
-		
+
 		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(errorObject);
 		assertEquals(errorObject, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		Map<String, Object> params = response.getErrorObject().toJSONObject();
 		assertEquals(errorObject.getCode(), params.get("error"));
 		assertEquals(errorObject.getDescription(), params.get("error_description"));
 		assertEquals(customParams.get("client_auth_id"), params.get("client_auth_id"));
 		assertEquals(3, params.size());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(401, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
@@ -89,7 +89,7 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 		assertEquals(errorObject.getDescription(), params.get("error_description"));
 		assertEquals(customParams.get("client_auth_id"), params.get("client_auth_id"));
 		assertEquals(3, params.size());
-		
+
 		response = PushedAuthorizationErrorResponse.parse(httpResponse);
 		assertEquals(401, response.getErrorObject().getHTTPStatusCode());
 		assertEquals(errorObject.getCode(), params.get("error"));
@@ -97,35 +97,35 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 		assertEquals(customParams.get("client_auth_id"), params.get("client_auth_id"));
 		assertEquals(3, params.size());
 		assertFalse(response.indicatesSuccess());
-		
+
 		params = response.getErrorObject().toJSONObject();
 		assertEquals(errorObject.getCode(), params.get("error"));
 		assertEquals(errorObject.getDescription(), params.get("error_description"));
 		assertEquals(customParams.get("client_auth_id"), params.get("client_auth_id"));
 		assertEquals(3, params.size());
 	}
-	
-	
+
+
 	public void testLifeCycle_noParams() throws ParseException {
-		
+
 		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(new ErrorObject(null, null, 400));
 		assertFalse(response.indicatesSuccess());
 		assertTrue(response.getErrorObject().toParameters().isEmpty());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertNull(httpResponse.getEntityContentType());
 		assertNull(httpResponse.getContent());
-		
+
 		response = PushedAuthorizationErrorResponse.parse(httpResponse);
 		assertFalse(response.indicatesSuccess());
 		assertEquals(400, response.getErrorObject().getHTTPStatusCode());
 		assertTrue(response.getErrorObject().toParameters().isEmpty());
 	}
-	
-	
+
+
 	public void testRejectNullErrorObject() {
-		
+
 		try {
 			new PushedAuthorizationErrorResponse(null);
 			fail();
@@ -133,17 +133,17 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_rejectStatusCodes201_200() {
-	
+
 		try {
 			PushedAuthorizationErrorResponse.parse(new HTTPResponse(201));
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The HTTP status code must be other than 201 and 200", e.getMessage());
 		}
-	
+
 		try {
 			PushedAuthorizationErrorResponse.parse(new HTTPResponse(200));
 			fail();

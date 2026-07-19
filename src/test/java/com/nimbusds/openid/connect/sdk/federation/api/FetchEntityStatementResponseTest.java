@@ -25,29 +25,29 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
 
 
 public class FetchEntityStatementResponseTest extends TestCase {
-	
-	
+
+
 	public void testParseSuccess() throws Exception {
-		
+
 		EntityStatement signedStmt = FetchEntityStatementSuccessResponseTest.createSignedEntityStatement();
 		FetchEntityStatementSuccessResponse response = new FetchEntityStatementSuccessResponse(signedStmt);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = FetchEntityStatementResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(signedStmt.getSignedStatement().serialize(), response.getEntityStatement().getSignedStatement().serialize());
 	}
-	
-	
+
+
 	public void testParseError() throws Exception {
-		
+
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
-		
+
 		FetchEntityStatementErrorResponse response = new FetchEntityStatementErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = FetchEntityStatementResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());

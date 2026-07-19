@@ -26,94 +26,94 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class ISO3166_3CountryCodeTest extends TestCase {
-	
+
 
 	public void testConstructor_withSuccessor() throws ParseException {
-		
+
 		ISO3166_3CountryCode code = new ISO3166_3CountryCode("BUMM");
 		assertEquals("BUMM", code.getValue());
-		
+
 		assertEquals(new ISO3166_1Alpha2CountryCode("BU"), code.getFormerCode());
 		assertEquals(new ISO3166_1Alpha2CountryCode("MM"), code.getNewCode());
-		
+
 		assertEquals("BU", code.getFirstComponentString());
 		assertEquals("MM", code.getSecondComponentString());
-		
+
 		assertEquals("Burma", code.getCountryName());
-		
+
 		code = ISO3166_3CountryCode.parse(code.getValue());
 		assertEquals("BUMM", code.getValue());
-		
+
 		assertEquals(code, new ISO3166_3CountryCode("BUMM"));
 		assertEquals(code, new ISO3166_3CountryCode("bumm"));
 	}
-	
+
 
 	public void testConstructor_noSuccessor() throws ParseException {
-		
+
 		ISO3166_3CountryCode code = new ISO3166_3CountryCode("CSHH");
 		assertEquals("CSHH", code.getValue());
-		
+
 		assertEquals(new ISO3166_1Alpha2CountryCode("CS"), code.getFormerCode());
 		assertNull(code.getNewCode());
-		
+
 		assertEquals("CS", code.getFirstComponentString());
 		assertEquals("HH", code.getSecondComponentString());
-		
+
 		assertEquals("Czechoslovakia", code.getCountryName());
-		
+
 		code = ISO3166_3CountryCode.parse(code.getValue());
 		assertEquals("CSHH", code.getValue());
-		
+
 		assertEquals(code, new ISO3166_3CountryCode("CSHH"));
 		assertEquals(code, new ISO3166_3CountryCode("cshh"));
 	}
-	
+
 
 	public void testConstructor_noSuccessor_specialCase() throws ParseException {
-		
+
 		ISO3166_3CountryCode code = new ISO3166_3CountryCode("CSXX");
 		assertEquals("CSXX", code.getValue());
-		
+
 		assertEquals(new ISO3166_1Alpha2CountryCode("CS"), code.getFormerCode());
 		assertNull(code.getNewCode());
-		
+
 		assertEquals("CS", code.getFirstComponentString());
 		assertEquals("XX", code.getSecondComponentString());
-		
+
 		assertEquals("Serbia and Montenegro", code.getCountryName());
-		
+
 		code = ISO3166_3CountryCode.parse(code.getValue());
 		assertEquals("CSXX", code.getValue());
-		
+
 		assertEquals(code, new ISO3166_3CountryCode("CSXX"));
 		assertEquals(code, new ISO3166_3CountryCode("csxx"));
 	}
-	
-	
+
+
 	public void testLength() {
-		
+
 		try {
 			new ISO3166_3CountryCode("A");
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The ISO 3166-3 country code must be 4 letters", e.getMessage());
 		}
-		
+
 		try {
 			new ISO3166_3CountryCode("AB");
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The ISO 3166-3 country code must be 4 letters", e.getMessage());
 		}
-		
+
 		try {
 			new ISO3166_3CountryCode("ABC");
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The ISO 3166-3 country code must be 4 letters", e.getMessage());
 		}
-		
+
 		try {
 			new ISO3166_3CountryCode("ABCDE");
 			fail();
@@ -121,10 +121,10 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 			assertEquals("The ISO 3166-3 country code must be 4 letters", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseException_incorrectLength() {
-		
+
 		try {
 			ISO3166_3CountryCode.parse("ABC");
 			fail();
@@ -132,10 +132,10 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 			assertEquals("The ISO 3166-3 country code must be 4 letters", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseException_notLetters() {
-		
+
 		try {
 			ISO3166_3CountryCode.parse("A1");
 			fail();
@@ -143,16 +143,16 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 			assertEquals("The ISO 3166-3 country code must be 4 letters", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNormalization() {
-		
+
 		assertEquals("CSHH", new ISO3166_3CountryCode("cshh").getValue());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotEquals(new ISO3166_3CountryCode("CSHH"), new ISO3166_3CountryCode("BUMM"));
 	}
 }

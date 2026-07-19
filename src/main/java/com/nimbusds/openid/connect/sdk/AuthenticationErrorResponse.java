@@ -105,8 +105,8 @@ public class AuthenticationErrorResponse
 	 * response.
 	 */
 	private static final Set<ErrorObject> stdErrors = new HashSet<>();
-	
-	
+
+
 	static {
 		stdErrors.addAll(AuthorizationErrorResponse.getStandardErrors());
 
@@ -126,7 +126,7 @@ public class AuthenticationErrorResponse
 	 * @return The standard errors, as a read-only set.
 	 */
 	public static Set<ErrorObject> getStandardErrors() {
-	
+
 		return Collections.unmodifiableSet(stdErrors);
 	}
 
@@ -136,8 +136,8 @@ public class AuthenticationErrorResponse
 	 *
 	 * @param redirectURI The base redirection URI. Must not be
 	 *                    {@code null}.
-	 * @param error       The error. Should match one of the 
-	 *                    {@link #getStandardErrors standard errors} for an 
+	 * @param error       The error. Should match one of the
+	 *                    {@link #getStandardErrors standard errors} for an
 	 *                    OpenID Connect authentication error response.
 	 *                    Must not be {@code null}.
 	 * @param state       The state, {@code null} if not requested.
@@ -148,7 +148,7 @@ public class AuthenticationErrorResponse
 					   final ErrorObject error,
 					   final State state,
 					   final ResponseMode rm) {
-					  
+
 		this(redirectURI, error, state, null, rm);
 	}
 
@@ -172,7 +172,7 @@ public class AuthenticationErrorResponse
 					   final State state,
 					   final Issuer issuer,
 					   final ResponseMode rm) {
-					  
+
 		super(redirectURI, error, state, issuer, rm);
 	}
 
@@ -191,23 +191,23 @@ public class AuthenticationErrorResponse
 	public AuthenticationErrorResponse(final URI redirectURI,
 					   final JWT jwtResponse,
 					   final ResponseMode rm) {
-					  
+
 		super(redirectURI, jwtResponse, rm);
 	}
-	
-	
+
+
 	@Override
 	public AuthenticationSuccessResponse toSuccessResponse() {
 		throw new ClassCastException("Cannot cast to AuthenticationSuccessResponse");
 	}
-	
-	
+
+
 	@Override
 	public AuthenticationErrorResponse toErrorResponse() {
 		return this;
 	}
-	
-	
+
+
 	/**
 	 * Converts the specified general OAuth 2.0 authorisation error
 	 * response instance to an OpenID authentication error instance.
@@ -218,7 +218,7 @@ public class AuthenticationErrorResponse
 	 * @return The OpenID authentication error instance.
 	 */
 	private static AuthenticationErrorResponse toAuthenticationErrorResponse(final AuthorizationErrorResponse errorResponse) {
-		
+
 		if (errorResponse.getJWTResponse() != null) {
 			// JARM
 			return new AuthenticationErrorResponse(
@@ -226,7 +226,7 @@ public class AuthenticationErrorResponse
 				errorResponse.getJWTResponse(),
 				errorResponse.getResponseMode());
 		}
-		
+
 		return new AuthenticationErrorResponse(
 			errorResponse.getRedirectionURI(),
 			errorResponse.getErrorObject(),
@@ -234,14 +234,14 @@ public class AuthenticationErrorResponse
 			errorResponse.getIssuer(),
 			errorResponse.getResponseMode());
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect authentication error response.
 	 *
 	 * @param redirectURI The base redirection URI. Must not be
 	 *                    {@code null}.
-	 * @param params      The response parameters to parse. Must not be 
+	 * @param params      The response parameters to parse. Must not be
 	 *                    {@code null}.
 	 *
 	 * @return The OpenID Connect authentication error response.
@@ -304,12 +304,12 @@ public class AuthenticationErrorResponse
 	 * Location: https://client.example.com/cb?error=invalid_request&amp;state=af0ifjsldkj
 	 * </pre>
 	 *
-	 * @param httpResponse The HTTP response to parse. Must not be 
+	 * @param httpResponse The HTTP response to parse. Must not be
 	 *                     {@code null}.
 	 *
 	 * @return The OpenID Connect authentication error response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an 
+	 * @throws ParseException If the HTTP response couldn't be parsed to an
 	 *                        OpenID Connect authentication error response.
 	 */
 	public static AuthenticationErrorResponse parse(final HTTPResponse httpResponse)

@@ -35,14 +35,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class FetchEntityStatementErrorResponse extends FetchEntityStatementResponse {
-	
-	
+
+
 	/**
 	 * The federation API error.
 	 */
 	private final FederationAPIError error;
-	
-	
+
+
 	/**
 	 * Creates a new fetch entity statement error response.
 	 *
@@ -54,8 +54,8 @@ public class FetchEntityStatementErrorResponse extends FetchEntityStatementRespo
 		}
 		this.error = error;
 	}
-	
-	
+
+
 	/**
 	 * Returns the federation API error.
 	 *
@@ -64,20 +64,20 @@ public class FetchEntityStatementErrorResponse extends FetchEntityStatementRespo
 	public FederationAPIError getErrorObject() {
 		return error;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return false;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		return error.toHTTPResponse();
 	}
-	
-	
+
+
 	/**
 	 * Parses a fetch entity statement error response from the specified
 	 * HTTP response.

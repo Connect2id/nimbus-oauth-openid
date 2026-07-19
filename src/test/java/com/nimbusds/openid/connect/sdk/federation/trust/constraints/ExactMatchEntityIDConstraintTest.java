@@ -24,22 +24,22 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 
 
 public class ExactMatchEntityIDConstraintTest extends TestCase {
-	
-	
+
+
 	public void testMatch() {
-		
+
 		assertTrue(new ExactMatchEntityIDConstraint(new EntityID("https://example.com")).matches(new EntityID("https://example.com")));
 	}
-	
-	
+
+
 	public void testNoMatch() {
-		
+
 		assertFalse(new ExactMatchEntityIDConstraint(new EntityID("https://example.com")).matches(new EntityID("https://example.org")));
 	}
-	
-	
+
+
 	public void testNotNull() {
-		
+
 		try {
 			new ExactMatchEntityIDConstraint(null);
 			fail();

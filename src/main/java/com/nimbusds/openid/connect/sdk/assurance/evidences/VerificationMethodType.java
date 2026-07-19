@@ -36,43 +36,43 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class VerificationMethodType extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 93318875234167356L;
-	
-	
+
+
 	/**
 	 * Verifying the user is the owner of the claims by use of an
 	 * electronic authentication process that is linked to the owner of the
 	 * claims.
 	 */
 	public static final VerificationMethodType AUTH = new VerificationMethodType("auth");
-	
-	
+
+
 	/**
 	 * Verifying the user is the owner of the claims by use of an
 	 * electronic authentication token such as hardware token or smartcard
 	 * that is linked and issued to the owner of the claims.
 	 */
 	public static final VerificationMethodType TOKEN= new VerificationMethodType("token");
-	
-	
+
+
 	/**
 	 * Verifying the user is the owner of the claims by knowledge based
 	 * challenges / questions that only the owner of the claims should know
 	 * how to answer.
 	 */
 	public static final VerificationMethodType KBV = new VerificationMethodType("kbv");
-	
-	
+
+
 	/**
 	 * Physical verification in person by a qualified / authorised person,
 	 * the comparison of a physical characteristic (such as face) of the
 	 * user with a known image / template of the owner of the claims.
 	 */
 	public static final VerificationMethodType PVP = new VerificationMethodType("pvp");
-	
-	
+
+
 	/**
 	 * Physical verification by a qualified / authorised person when the
 	 * user is remote, the comparison of a physical characteristic (such as
@@ -80,8 +80,8 @@ public final class VerificationMethodType extends Identifier {
 	 * template of the owner of the claims.
 	 */
 	public static final VerificationMethodType PVR = new VerificationMethodType("pvr");
-	
-	
+
+
 	/**
 	 * Biometric verification by an automated system with the user
 	 * physically present to the system and the verifier, the use of a
@@ -89,8 +89,8 @@ public final class VerificationMethodType extends Identifier {
 	 * template of the owner of the claims.
 	 */
 	public static final VerificationMethodType BVP = new VerificationMethodType("bvp");
-	
-	
+
+
 	/**
 	 * Biometric verification by an automated system where the user and
 	 * capture device is remote to the verifier, the use of a biometric
@@ -98,8 +98,8 @@ public final class VerificationMethodType extends Identifier {
 	 * the owner of the claims.
 	 */
 	public static final VerificationMethodType BVR = new VerificationMethodType("bvr");
-	
-	
+
+
 	/**
 	 * Creates a new verification method type.
 	 *
@@ -109,11 +109,11 @@ public final class VerificationMethodType extends Identifier {
 	public VerificationMethodType(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof VerificationMethodType &&
 			this.toString().equals(object.toString());
 	}

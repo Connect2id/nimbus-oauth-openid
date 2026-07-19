@@ -30,11 +30,11 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
 
 
 public class ElectronicRecordDetailsTest extends TestCase {
-	
-	
+
+
 	public void testMinimal()
 		throws ParseException {
-		
+
 		ElectronicRecordType type = ElectronicRecordType.POPULATION_REGISTER;
 		ElectronicRecordDetails details = new ElectronicRecordDetails(type, null, null, null, null);
 		assertEquals(type, details.getType());
@@ -42,18 +42,18 @@ public class ElectronicRecordDetailsTest extends TestCase {
 		assertNull(details.getCreatedAt());
 		assertNull(details.getDateOfExpiry());
 		assertNull(details.getSource());
-		
+
 		JSONObject jsonObject = details.toJSONObject();
 		assertEquals(type.getValue(), jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		details = ElectronicRecordDetails.parse(jsonObject);
 		assertEquals(type, details.getType());
 		assertNull(details.getPersonalNumber());
 		assertNull(details.getCreatedAt());
 		assertNull(details.getDateOfExpiry());
 		assertNull(details.getSource());
-		
+
 		assertEquals("Equality", details, ElectronicRecordDetails.parse(jsonObject));
 		assertEquals("Hash code", details.hashCode(), ElectronicRecordDetails.parse(jsonObject).hashCode());
 	}
@@ -61,7 +61,7 @@ public class ElectronicRecordDetailsTest extends TestCase {
 
 	public void testFullySet()
 		throws ParseException {
-	
+
 		ElectronicRecordType type = ElectronicRecordType.POPULATION_REGISTER;
 		PersonalNumber personalNumber = new PersonalNumber("4901224131");
 		DateWithTimeZoneOffset createdAt = DateWithTimeZoneOffset.parseISO8601String("1979-01-22T12:15Z");
@@ -81,13 +81,13 @@ public class ElectronicRecordDetailsTest extends TestCase {
 			dateOfExpiry,
 			source
 		);
-		
+
 		assertEquals(type, details.getType());
 		assertEquals(personalNumber, details.getPersonalNumber());
 		assertEquals(createdAt, details.getCreatedAt());
 		assertEquals(dateOfExpiry, details.getDateOfExpiry());
 		assertEquals(source, details.getSource());
-		
+
 		JSONObject jsonObject = details.toJSONObject();
 		assertEquals(type.getValue(), jsonObject.get("type"));
 		assertEquals(personalNumber.getValue(), jsonObject.get("personal_number"));
@@ -99,22 +99,22 @@ public class ElectronicRecordDetailsTest extends TestCase {
 		assertEquals(source.getCountryCode().getValue(), sourceObject.get("country_code"));
 		assertEquals(3, sourceObject.size());
 		assertEquals(5, jsonObject.size());
-		
+
 		details = ElectronicRecordDetails.parse(jsonObject);
-		
+
 		assertEquals(type, details.getType());
 		assertEquals(personalNumber, details.getPersonalNumber());
 		assertEquals(createdAt, details.getCreatedAt());
 		assertEquals(dateOfExpiry, details.getDateOfExpiry());
 		assertEquals(source, details.getSource());
-		
+
 		assertEquals(details, ElectronicRecordDetails.parse(jsonObject));
 		assertEquals(details.hashCode(), ElectronicRecordDetails.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testRequireType() {
-		
+
 		try {
 			new ElectronicRecordDetails(null, null, null, null, null);
 			fail();
@@ -122,11 +122,11 @@ public class ElectronicRecordDetailsTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseExample()
 		throws ParseException {
-		
+
 		String json = "{" +
 			"  \"type\": \"population_register\"," +
 			"  \"source\": {" +
@@ -137,9 +137,9 @@ public class ElectronicRecordDetailsTest extends TestCase {
 			"  \"personal_number\": \"4901224131\"," +
 			"  \"created_at\": \"1979-01-22T12:15Z\"" +
 			"}";
-		
+
 		ElectronicRecordDetails details = ElectronicRecordDetails.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals(ElectronicRecordType.POPULATION_REGISTER, details.getType());
 		assertEquals(new PersonalNumber("4901224131"), details.getPersonalNumber());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("1979-01-22T12:15Z"), details.getCreatedAt());
@@ -147,10 +147,10 @@ public class ElectronicRecordDetailsTest extends TestCase {
 		assertEquals("Sverige", details.getSource().getAddress().getCountry());
 		assertEquals(new ISO3166_1Alpha3CountryCode("SWE"), details.getSource().getCountryCode());
 	}
-	
-	
+
+
 	public void testParseEmpty() {
-		
+
 		try {
 			ElectronicRecordDetails.parse(new JSONObject());
 			fail();

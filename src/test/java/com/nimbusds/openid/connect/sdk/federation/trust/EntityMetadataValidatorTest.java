@@ -34,43 +34,43 @@ public class EntityMetadataValidatorTest extends TestCase {
 
 
 	public static class RPMetadataMustBePresentValidator implements EntityMetadataValidator {
-		
-		
+
+
 		@Override
 		public EntityType getType() {
 			return EntityType.OPENID_RELYING_PARTY;
 		}
-		
-		
+
+
 		@Override
 		public void validate(final EntityID entityID, final JSONObject metadata) throws InvalidEntityMetadataException {
-		
+
 			if (metadata == null || metadata.isEmpty()) {
 				throw new InvalidEntityMetadataException("Missing required RP metadata for " + entityID);
 			}
 		}
 	}
-	
-	
+
+
 	public void testRPMetadataMustBePresentValidator() throws InvalidEntityMetadataException {
-		
+
 		RPMetadataMustBePresentValidator validator = new RPMetadataMustBePresentValidator();
 		assertEquals(EntityType.OPENID_RELYING_PARTY, validator.getType());
-		
+
 		EntityID entityID = new EntityID("https://rp.example.com");
-		
+
 		try {
 			validator.validate(entityID, null);
 			fail();
 		} catch (InvalidEntityMetadataException e) {
 			assertEquals("Missing required RP metadata for " + entityID, e.getMessage());
 		}
-		
+
 		OIDCClientMetadata rpMetadata = new OIDCClientMetadata();
 		rpMetadata.setRedirectionURI(URI.create("https://rp.example.com/cb"));
 		rpMetadata.applyDefaults();
 		rpMetadata.setClientRegistrationTypes(Arrays.asList(ClientRegistrationType.EXPLICIT, ClientRegistrationType.AUTOMATIC));
-		
+
 		// Pass
 		validator.validate(entityID, rpMetadata.toJSONObject());
 	}

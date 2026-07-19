@@ -174,13 +174,13 @@ public class AuthenticationSuccessResponse
 		idToken = null;
 		sessionState = null;
 	}
-	
-	
+
+
 	@Override
 	public ResponseType impliedResponseType() {
-	
+
 		ResponseType rt = new ResponseType();
-		
+
 		if (getAuthorizationCode() != null) {
 			rt.add(ResponseType.Value.CODE);
 		}
@@ -188,18 +188,18 @@ public class AuthenticationSuccessResponse
 		if (getIDToken() != null) {
 			rt.add(OIDCResponseTypeValue.ID_TOKEN);
 		}
-		
+
 		if (getAccessToken() != null) {
 			rt.add(ResponseType.Value.TOKEN);
 		}
-		
+
 		return rt;
 	}
 
 
 	@Override
 	public ResponseMode impliedResponseMode() {
-		
+
 		if (getResponseMode() != null) {
 			return getResponseMode();
 		} else {
@@ -213,16 +213,16 @@ public class AuthenticationSuccessResponse
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the requested ID token.
 	 *
-	 * @return The ID token (ready for output), {@code null} if not 
+	 * @return The ID token (ready for output), {@code null} if not
 	 *         requested.
 	 */
 	public JWT getIDToken() {
-	
+
 		return idToken;
 	}
 
@@ -237,13 +237,13 @@ public class AuthenticationSuccessResponse
 
 		return sessionState;
 	}
-	
-	
+
+
 	@Override
 	public Map<String,List<String>> toParameters() {
-	
+
 		Map<String,List<String>> params = super.toParameters();
-		
+
 		if (getJWTResponse() != null) {
 			// JARM, no other top-level parameters
 			return params;
@@ -253,7 +253,7 @@ public class AuthenticationSuccessResponse
 
 			try {
 				params.put("id_token", Collections.singletonList(idToken.serialize()));
-				
+
 			} catch (IllegalStateException e) {
 				throw new SerializeException("Couldn't serialize ID token: " + e.getMessage(), e);
 			}
@@ -266,26 +266,26 @@ public class AuthenticationSuccessResponse
 
 		return params;
 	}
-	
-	
+
+
 	@Override
 	public AuthenticationSuccessResponse toSuccessResponse() {
 		return this;
 	}
-	
-	
+
+
 	@Override
 	public AuthenticationErrorResponse toErrorResponse() {
 		throw new ClassCastException("Cannot cast to AuthenticationErrorResponse");
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect authentication success response.
 	 *
 	 * @param redirectURI The base redirection URI. Must not be
 	 *                    {@code null}.
-	 * @param params      The response parameters to parse. Must not be 
+	 * @param params      The response parameters to parse. Must not be
 	 *                    {@code null}.
 	 *
 	 * @return The OpenID Connect authentication success response.
@@ -299,7 +299,7 @@ public class AuthenticationSuccessResponse
 		throws ParseException {
 
 		AuthorizationSuccessResponse asr = AuthorizationSuccessResponse.parse(redirectURI, params);
-		
+
 		// JARM, ignore other top level params
 		if (asr.getJWTResponse() != null) {
 			return new AuthenticationSuccessResponse(redirectURI, asr.getJWTResponse(), asr.getResponseMode());
@@ -309,12 +309,12 @@ public class AuthenticationSuccessResponse
 		String idTokenString = MultivaluedMapUtils.getFirstValue(params, "id_token");
 		JWT idToken = null;
 		if (idTokenString != null) {
-			
+
 			try {
 				idToken = JWTParser.parse(idTokenString);
-				
+
 			} catch (java.text.ParseException e) {
-			
+
 				throw new ParseException("Invalid ID Token JWT: " + e.getMessage(), e);
 			}
 		}
@@ -337,8 +337,8 @@ public class AuthenticationSuccessResponse
 			asr.getIssuer(),
 			null);
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect authentication success response.
 	 *
@@ -386,20 +386,20 @@ public class AuthenticationSuccessResponse
 	 *
 	 * @see #parse(HTTPRequest)
 	 *
-	 * @param httpResponse The HTTP response to parse. Must not be 
+	 * @param httpResponse The HTTP response to parse. Must not be
 	 *                     {@code null}.
 	 *
 	 * @return The OpenID Connect authentication success response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an 
+	 * @throws ParseException If the HTTP response couldn't be parsed to an
 	 *                        OpenID Connect authentication success
 	 *                        response.
 	 */
 	public static AuthenticationSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		URI location = httpResponse.getLocation();
-		
+
 		if (location == null)
 			throw new ParseException("Missing redirection URI / HTTP Location header");
 

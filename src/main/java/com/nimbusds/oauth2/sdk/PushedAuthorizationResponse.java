@@ -31,30 +31,30 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class PushedAuthorizationResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a pushed authorisation success response.
 	 *
 	 * @return The pushed authorisation success response.
 	 */
 	public PushedAuthorizationSuccessResponse toSuccessResponse() {
-		
+
 		return (PushedAuthorizationSuccessResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a pushed authorisation error response.
 	 *
 	 * @return The pushed authorisation error response.
 	 */
 	public PushedAuthorizationErrorResponse toErrorResponse() {
-		
+
 		return (PushedAuthorizationErrorResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Parses a pushed authorisation response from the specified HTTP
 	 * response.
@@ -68,7 +68,7 @@ public abstract class PushedAuthorizationResponse implements Response {
 	 */
 	public static PushedAuthorizationResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() == HTTPResponse.SC_CREATED || httpResponse.getStatusCode() == HTTPResponse.SC_OK)
 			return PushedAuthorizationSuccessResponse.parse(httpResponse);
 		else

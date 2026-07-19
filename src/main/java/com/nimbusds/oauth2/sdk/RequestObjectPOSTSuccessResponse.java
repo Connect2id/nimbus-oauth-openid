@@ -61,32 +61,32 @@ import java.util.Objects;
 @Deprecated
 @Immutable
 public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTResponse implements SuccessResponse {
-	
-	
+
+
 	/**
 	 * The issuer.
 	 */
 	private final Issuer iss;
-	
-	
+
+
 	/**
 	 * The audience (client ID).
 	 */
 	private final Audience aud;
-	
-	
+
+
 	/**
 	 * The request URI.
 	 */
 	private final URI requestURI;
-	
-	
+
+
 	/**
 	 * The request URI expiration time.
 	 */
 	private final Date exp;
-	
-	
+
+
 	/**
 	 * Creates a new request object POST success response.
 	 *
@@ -106,8 +106,8 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 		this.requestURI = Objects.requireNonNull(requestURI);
 		this.exp = Objects.requireNonNull(exp);
 	}
-	
-	
+
+
 	/**
 	 * Returns the issuer.
 	 *
@@ -116,8 +116,8 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 	public Issuer getIssuer() {
 		return iss;
 	}
-	
-	
+
+
 	/**
 	 * Returns the audience (the intended client ID).
 	 *
@@ -126,8 +126,8 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 	public Audience getAudience() {
 		return aud;
 	}
-	
-	
+
+
 	/**
 	 * Returns the request URI.
 	 *
@@ -136,8 +136,8 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 	public URI getRequestURI() {
 		return requestURI;
 	}
-	
-	
+
+
 	/**
 	 * Returns the expiration time.
 	 *
@@ -146,14 +146,14 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 	public Date getExpirationTime() {
 		return exp;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this request object POST
 	 * success response.
@@ -161,28 +161,28 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject jsonObject = new JSONObject();
-		
+
 		jsonObject.put("iss", iss.getValue());
 		jsonObject.put("aud", aud.getValue());
 		jsonObject.put("request_uri", requestURI.toString());
 		jsonObject.put("exp", DateUtils.toSecondsSinceEpoch(exp));
-		
+
 		return jsonObject;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_CREATED);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpResponse.setContent(toJSONObject().toJSONString());
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses a request object POST success response from the specified
 	 * JSON object.
@@ -196,15 +196,15 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 	 */
 	public static RequestObjectPOSTSuccessResponse parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		return new RequestObjectPOSTSuccessResponse(
 			new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "iss")),
 			new Audience(JSONObjectUtils.getNonBlankString(jsonObject, "aud")),
 			JSONObjectUtils.getURI(jsonObject, "request_uri"),
 			DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "exp")));
 	}
-	
-	
+
+
 	/**
 	 * Parses a request object POST success response from the specified
 	 * HTTP response.
@@ -218,7 +218,7 @@ public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTRes
 	 */
 	public static RequestObjectPOSTSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_CREATED, HTTPResponse.SC_OK);
 		return parse(httpResponse.getContentAsJSONObject());
 	}

@@ -39,13 +39,13 @@ import com.nimbusds.oauth2.sdk.token.BearerTokenError;
  * Tests the client update request class.
  */
 public class ClientUpdateRequestTest extends TestCase {
-	
+
 
 	public void testParse()
 		throws Exception {
-		
+
 		URI regURI = new URI("https://server.example.com/register/s6BhdRkqt3");
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, regURI.toURL());
 		httpRequest.setAuthorization("Bearer reg-23410913-abewfq.123483");
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -64,47 +64,47 @@ public class ClientUpdateRequestTest extends TestCase {
 			+ "   }";
 
 		httpRequest.setBody(json);
-		
+
 		ClientUpdateRequest request = ClientUpdateRequest.parse(httpRequest);
-		
+
 		assertEquals(regURI, request.getEndpointURI());
-		
+
 		assertEquals("reg-23410913-abewfq.123483", request.getAccessToken().getValue());
-		
+
 		assertEquals("s6BhdRkqt3", request.getClientID().getValue());
-		
+
 		assertEquals("cf136dc3c1fc93f31185e5885805d", request.getClientSecret().getValue());
-		
+
 		ClientMetadata metadata = request.getClientMetadata();
-		
+
 		Set<URI> redirectURIs = metadata.getRedirectionURIs();
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/callback")));
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/alt")));
 		assertEquals(2, redirectURIs.size());
-		
+
 		assertEquals(Scope.parse("read write dolphin"), metadata.getScope());
-		
+
 		Set<GrantType> grantTypes = metadata.getGrantTypes();
 		assertTrue(grantTypes.contains(GrantType.AUTHORIZATION_CODE));
 		assertTrue(grantTypes.contains(GrantType.REFRESH_TOKEN));
 		assertEquals(2, grantTypes.size());
-		
+
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, metadata.getTokenEndpointAuthMethod());
-		
+
 		assertEquals(new URI("https://client.example.org/my_public_keys.jwks"), metadata.getJWKSetURI());
-		
+
 		assertEquals("My New Example", metadata.getName());
 		assertEquals("My New Example", metadata.getName(null));
-		
+
 		assertEquals("Mon Nouvel Exemple", metadata.getName(LangTag.parse("fr")));
-		
+
 		assertEquals(2, metadata.getNameEntries().size());
-		
+
 		assertEquals(new URI("https://client.example.org/newlogo.png"), metadata.getLogoURI());
 		assertEquals(new URI("https://client.example.org/newlogo.png"), metadata.getLogoURI(null));
-		
+
 		assertEquals(new URI("https://client.example.org/fr/newlogo.png"), metadata.getLogoURI(LangTag.parse("fr")));
-		
+
 		assertEquals(2, metadata.getLogoURIEntries().size());
 	}
 

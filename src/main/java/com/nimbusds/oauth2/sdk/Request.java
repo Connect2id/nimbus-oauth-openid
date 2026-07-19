@@ -30,14 +30,14 @@ public interface Request extends Message {
 
 
 	/**
-	 * Gets the URI of the endpoint (HTTP or HTTPS) for which the request 
+	 * Gets the URI of the endpoint (HTTP or HTTPS) for which the request
 	 * is intended.
-	 * 
+	 *
 	 * @return The endpoint URI, {@code null} if not specified.
 	 */
 	URI getEndpointURI();
-	
-	
+
+
 	/**
 	 * Returns the matching HTTP request.
 	 *

@@ -28,8 +28,8 @@ import org.opensaml.core.xml.config.XMLObjectProviderRegistrySupport;
  * OpenSAML 3.0 utilities.
  */
 final class SAML2Utils {
-	
-	
+
+
 	/**
 	 * Builds a new OpenSAML object.
 	 *
@@ -38,20 +38,20 @@ final class SAML2Utils {
 	 * @return The OpenSAML object.
 	 */
 	public static <T> T buildSAMLObject(final Class<T> clazz) {
-		
+
 		try {
 			XMLObjectBuilderFactory builderFactory = XMLObjectProviderRegistrySupport.getBuilderFactory();
-			
+
 			QName defaultElementName = (QName)clazz.getDeclaredField("DEFAULT_ELEMENT_NAME").get(null);
-			
+
 			return (T)builderFactory.getBuilder(defaultElementName).buildObject(defaultElementName);
-			
+
 		} catch (IllegalAccessException | NoSuchFieldException e) {
 			throw new IllegalArgumentException("Couldn't create SAML object with class " + clazz.getCanonicalName() + ": " + e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

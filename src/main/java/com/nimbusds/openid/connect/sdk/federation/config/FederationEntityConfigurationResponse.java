@@ -33,8 +33,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public abstract class FederationEntityConfigurationResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a federation entity configuration success
 	 * response.
@@ -42,11 +42,11 @@ public abstract class FederationEntityConfigurationResponse implements Response 
 	 * @return The federation entity configuration success response.
 	 */
 	public FederationEntityConfigurationSuccessResponse toSuccessResponse() {
-		
+
 		return (FederationEntityConfigurationSuccessResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a federation entity configuration error
 	 * response.
@@ -54,11 +54,11 @@ public abstract class FederationEntityConfigurationResponse implements Response 
 	 * @return The federation entity configuration error response.
 	 */
 	public FederationEntityConfigurationErrorResponse toErrorResponse() {
-		
+
 		return (FederationEntityConfigurationErrorResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation entity configuration response from the specified
 	 * HTTP response.
@@ -73,7 +73,7 @@ public abstract class FederationEntityConfigurationResponse implements Response 
 	 */
 	public static FederationEntityConfigurationResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
 			return FederationEntityConfigurationSuccessResponse.parse(httpResponse);
 		} else {

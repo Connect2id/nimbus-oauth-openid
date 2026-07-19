@@ -29,22 +29,22 @@ public class NAAccessTokenTest extends TestCase {
 
 	public void testConstructAndParse()
 		throws ParseException {
-		
+
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 		long lifetime = 60L;
 		Scope scope = new Scope("read", "write");
 		NAAccessToken naToken = new NAAccessToken(tokenValue, lifetime, scope, TokenTypeURI.JWT);
-		
+
 		assertEquals(AccessTokenType.N_A, naToken.getType());
 		assertEquals(tokenValue, naToken.getValue());
 		assertEquals(lifetime, naToken.getLifetime());
 		assertEquals(scope, naToken.getScope());
 		assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
-		
+
 		JSONObject jsonObject = naToken.toJSONObject();
-		
+
 		naToken = NAAccessToken.parse(jsonObject);
-		
+
 		assertEquals(AccessTokenType.N_A, naToken.getType());
 		assertEquals(tokenValue, naToken.getValue());
 		assertEquals(lifetime, naToken.getLifetime());
@@ -55,34 +55,34 @@ public class NAAccessTokenTest extends TestCase {
 
 	public void testConstructAndParseMinimal()
 		throws ParseException {
-		
+
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, null);
-		
+
 		assertEquals(AccessTokenType.N_A, naToken.getType());
 		assertEquals(tokenValue, naToken.getValue());
 		assertEquals(0L, naToken.getLifetime());
 		assertNull(naToken.getScope());
 		assertNull(naToken.getIssuedTokenType());
-		
+
 		JSONObject jsonObject = naToken.toJSONObject();
-		
+
 		naToken = NAAccessToken.parse(jsonObject);
-		
+
 		assertEquals(AccessTokenType.N_A, naToken.getType());
 		assertEquals(tokenValue, naToken.getValue());
 		assertEquals(0L, naToken.getLifetime());
 		assertNull(naToken.getScope());
 		assertNull(naToken.getIssuedTokenType());
 	}
-	
-	
+
+
 	public void testToAuthorizationHeaderNotSupported() {
-		
+
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
-		
+
 		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, null);
-		
+
 		Exception exception = null;
 		try {
 			naToken.toAuthorizationHeader();

@@ -35,14 +35,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class ResolveSuccessResponse extends ResolveResponse {
-	
-	
+
+
 	/**
 	 * The resolve statement.
 	 */
 	private final ResolveStatement resolveStatement;
-	
-	
+
+
 	/**
 	 * Creates a new trust negotiation success response.
 	 *
@@ -55,8 +55,8 @@ public class ResolveSuccessResponse extends ResolveResponse {
 		}
 		this.resolveStatement = resolveStatement;
 	}
-	
-	
+
+
 	/**
 	 * Returns the resolve statement. No signature or expiration validation
 	 * is performed.
@@ -66,14 +66,14 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	public ResolveStatement getResolveStatement() {
 		return resolveStatement;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
@@ -81,8 +81,8 @@ public class ResolveSuccessResponse extends ResolveResponse {
 		httpResponse.setContent(getResolveStatement().getSignedStatement().serialize());
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses a resolve success response from the specified HTTP response.
 	 *
@@ -94,7 +94,7 @@ public class ResolveSuccessResponse extends ResolveResponse {
 	 */
 	public static ResolveSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		httpResponse.ensureEntityContentType(ResolveStatement.CONTENT_TYPE);
 		return new ResolveSuccessResponse(ResolveStatement.parse(httpResponse.getContent()));

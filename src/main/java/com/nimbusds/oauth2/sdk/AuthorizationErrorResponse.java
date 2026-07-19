@@ -87,8 +87,8 @@ public class AuthorizationErrorResponse
 	 * The standard OAuth 2.0 errors for an Authorisation error response.
 	 */
 	private static final Set<ErrorObject> stdErrors = new HashSet<>();
-	
-	
+
+
 	static {
 		stdErrors.add(OAuth2Error.INVALID_REQUEST);
 		stdErrors.add(OAuth2Error.UNAUTHORIZED_CLIENT);
@@ -98,20 +98,20 @@ public class AuthorizationErrorResponse
 		stdErrors.add(OAuth2Error.SERVER_ERROR);
 		stdErrors.add(OAuth2Error.TEMPORARILY_UNAVAILABLE);
 	}
-	
-	
+
+
 	/**
-	 * Gets the standard OAuth 2.0 errors for an Authorisation error 
+	 * Gets the standard OAuth 2.0 errors for an Authorisation error
 	 * response.
 	 *
 	 * @return The standard errors, as a read-only set.
 	 */
 	public static Set<ErrorObject> getStandardErrors() {
-	
+
 		return Collections.unmodifiableSet(stdErrors);
 	}
-	
-	
+
+
 	/**
 	 * The error.
 	 */
@@ -195,11 +195,11 @@ public class AuthorizationErrorResponse
 
 		return false;
 	}
-	
+
 
 	@Override
 	public ErrorObject getErrorObject() {
-	
+
 		return error;
 	}
 
@@ -216,7 +216,7 @@ public class AuthorizationErrorResponse
 	public Map<String,List<String>> toParameters() {
 
 		Map<String,List<String>> params = new HashMap<>();
-		
+
 		if (getJWTResponse() != null) {
 			// JARM, no other top-level parameters
 			params.put("response", Collections.singletonList(getJWTResponse().serialize()));
@@ -227,7 +227,7 @@ public class AuthorizationErrorResponse
 
 		if (getState() != null)
 			params.put("state", Collections.singletonList(getState().getValue()));
-		
+
 		if (getIssuer() != null)
 			params.put("iss", Collections.singletonList(getIssuer().getValue()));
 
@@ -240,7 +240,7 @@ public class AuthorizationErrorResponse
 	 *
 	 * @param redirectURI The base redirection URI. Must not be
 	 *                    {@code null}.
-	 * @param params      The response parameters to parse. Must not be 
+	 * @param params      The response parameters to parse. Must not be
 	 *                    {@code null}.
 	 *
 	 * @return The authorisation error response.
@@ -251,7 +251,7 @@ public class AuthorizationErrorResponse
 	public static AuthorizationErrorResponse parse(final URI redirectURI,
 		                                       final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		// JARM, ignore other top level params
 		String responseString = MultivaluedMapUtils.getFirstValue(params, "response");
 		if (responseString != null) {
@@ -261,28 +261,28 @@ public class AuthorizationErrorResponse
 			} catch (java.text.ParseException e) {
 				throw new ParseException("Invalid JWT response: " + e.getMessage(), e);
 			}
-			
+
 			return new AuthorizationErrorResponse(redirectURI, jwtResponse, ResponseMode.JWT);
 		}
 
 		// Parse the error
 		ErrorObject error = ErrorObject.parse(params);
-		
+
 		if (StringUtils.isBlank(error.getCode())) {
 			throw new ParseException("Missing error code");
 		}
 		error = error.setHTTPStatusCode(HTTPResponse.SC_FOUND); // need a status code
-		
+
 		// State
 		State state = State.parse(MultivaluedMapUtils.getFirstValue(params, "state"));
-		
+
 		// Parse optional issuer, OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
 		Issuer issuer = Issuer.parse(MultivaluedMapUtils.getFirstValue(params, "iss"));
-		
+
 		return new AuthorizationErrorResponse(redirectURI, error, state, issuer, null);
 	}
-	
-	
+
+
 	/**
 	 * Parses an authorisation error response.
 	 *
@@ -313,11 +313,11 @@ public class AuthorizationErrorResponse
 	 */
 	public static AuthorizationErrorResponse parse(final URI uri)
 		throws ParseException {
-		
+
 		return parse(URIUtils.getBaseURI(uri), parseResponseParameters(uri));
 	}
-	
-	
+
+
 	/**
 	 * Parses an authorisation error response from the specified initial
 	 * HTTP 302 redirect response generated at the authorisation endpoint.
@@ -331,12 +331,12 @@ public class AuthorizationErrorResponse
 	 *
 	 * @see #parse(HTTPRequest)
 	 *
-	 * @param httpResponse The HTTP response to parse. Must not be 
+	 * @param httpResponse The HTTP response to parse. Must not be
 	 *                     {@code null}.
 	 *
 	 * @return The authorisation error response.
 	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an 
+	 * @throws ParseException If the HTTP response couldn't be parsed to an
 	 *                        authorisation error response.
 	 */
 	public static AuthorizationErrorResponse parse(final HTTPResponse httpResponse)

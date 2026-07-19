@@ -37,7 +37,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 public abstract class DeviceAuthorizationResponse implements Response {
 
-	
+
 	/**
 	 * Casts this response to an authorization success response.
 	 *

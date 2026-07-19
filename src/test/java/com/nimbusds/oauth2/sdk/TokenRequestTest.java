@@ -65,7 +65,7 @@ public class TokenRequestTest extends TestCase {
 	private static final ClientID CLIENT_ID = new ClientID("123");
 
 	private static final Secret CLIENT_SECRET = new Secret();
-	
+
 	private static final AuthorizationCode CODE = new AuthorizationCode();
 
 	private static final RefreshToken REFRESH_TOKEN = new RefreshToken();
@@ -77,7 +77,7 @@ public class TokenRequestTest extends TestCase {
 	private static final DeviceSecret DEVICE_SECRET = new DeviceSecret("iecohw6aek2cohchoh5Uicheexe9eemu");
 
 	private static final Scope SCOPE = new Scope("openid", "email");
-	
+
 
 
 	public void testBuilderWithClientAuthentication_minimal() {
@@ -434,7 +434,7 @@ public class TokenRequestTest extends TestCase {
 
 	public void testConstructorWithClientAuthentication_minimal()
 		throws Exception {
-		
+
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
 
@@ -641,9 +641,9 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(Collections.singletonList(CLIENT_ID.getValue()), params.get("client_id"));
 		assertEquals(Collections.singletonList("http://example.com/in"), params.get("redirect_uri"));
 		assertEquals(4, params.size());
-		
+
 		request = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertNull(request.getClientAuthentication());
 		assertEquals(CLIENT_ID, request.getClientID());
@@ -698,9 +698,9 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(Collections.singletonList("100"), params.get("x"));
 		assertEquals(Collections.singletonList("200"), params.get("y"));
 		assertEquals(10, params.size());
-		
+
 		request = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, request.getEndpointURI());
 		assertNull(request.getClientAuthentication());
 		assertEquals(CLIENT_ID, request.getClientID());
@@ -852,26 +852,26 @@ public class TokenRequestTest extends TestCase {
 			assertEquals("Resource URI must be absolute and with no query or fragment: https://api.example.com/data#fragment", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testCodeGrantWithBasicSecret()
 		throws Exception {
-	
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		String authBasicString = "czZCaGRSa3F0MzpnWDFmQmF0M2JW";
 		httpRequest.setAuthorization("Basic " + authBasicString);
-		
-		String postBody = 
+
+		String postBody =
 			"grant_type=authorization_code" +
 			"&code=SplxlOBeZQQYbYS6WxSbIA" +
 			"&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb";
-		
+
 		httpRequest.setBody(postBody);
-		
+
 		TokenRequest tr = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, tr.getEndpointURI());
 
 		ClientSecretBasic authBasic = (ClientSecretBasic)tr.getClientAuthentication();
@@ -887,9 +887,9 @@ public class TokenRequestTest extends TestCase {
 		assertNull(tr.getClientID());
 		assertNull(tr.getScope());
 		assertNull(tr.getResources());
-		
+
 		httpRequest = tr.toHTTPRequest();
-		
+
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertEquals("Basic " + authBasicString, httpRequest.getAuthorization());
@@ -898,26 +898,26 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(Collections.singletonList("https://client.example.com/cb"), httpRequest.getBodyAsFormParameters().get("redirect_uri"));
 		assertEquals(3, httpRequest.getBodyAsFormParameters().size());
 	}
-	
-	
+
+
 	public void testCodeGrantWithPKCE() throws ParseException {
-		
+
 		AuthorizationCode code = new AuthorizationCode();
 		URI redirectURI = URI.create("app://oauth-callback");
 		CodeVerifier pkceVerifier = new CodeVerifier();
-		
+
 		TokenRequest request = new TokenRequest(
 			ENDPOINT,
 			CLIENT_ID,
 			new AuthorizationCodeGrant(code, redirectURI, pkceVerifier),
 			null);
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		assertNull(httpRequest.getAuthorization()); // no client auth here
-		
+
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
-		
+
 		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
 		assertEquals(Collections.singletonList(GrantType.AUTHORIZATION_CODE.getValue()), params.get("grant_type"));
 		assertEquals(Collections.singletonList(code.getValue()), params.get("code"));
@@ -944,7 +944,7 @@ public class TokenRequestTest extends TestCase {
 		httpRequest.setBody(postBody);
 
 		TokenRequest tr = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, tr.getEndpointURI());
 
 		assertNull(tr.getClientAuthentication());
@@ -957,7 +957,7 @@ public class TokenRequestTest extends TestCase {
 		assertEquals("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk", codeGrant.getCodeVerifier().getValue());
 
 		httpRequest = tr.toHTTPRequest();
-		
+
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertNull(httpRequest.getAuthorization());
@@ -994,21 +994,21 @@ public class TokenRequestTest extends TestCase {
 
 	public void testParseRefreshTokenGrantWithBasicSecret()
 		throws Exception {
-	
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		final String authBasicString = "czZCaGRSa3F0MzpnWDFmQmF0M2JW";
 		httpRequest.setAuthorization("Basic " + authBasicString);
-		
-		final String postBody = 
+
+		final String postBody =
 			"grant_type=refresh_token" +
 			"&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA";
-		
+
 		httpRequest.setBody(postBody);
-		
+
 		TokenRequest tr = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, tr.getEndpointURI());
 
 		ClientSecretBasic authBasic = (ClientSecretBasic)tr.getClientAuthentication();
@@ -1019,9 +1019,9 @@ public class TokenRequestTest extends TestCase {
 		RefreshTokenGrant rtGrant = (RefreshTokenGrant)tr.getAuthorizationGrant();
 		assertEquals(GrantType.REFRESH_TOKEN, rtGrant.getType());
 		assertEquals("tGzv3JOkF0XG5Qx2TlKWIA", rtGrant.getRefreshToken().getValue());
-		
+
 		httpRequest = tr.toHTTPRequest();
-		
+
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertEquals("Basic " + authBasicString, httpRequest.getAuthorization());
@@ -1040,7 +1040,7 @@ public class TokenRequestTest extends TestCase {
 		httpRequest.setBody(postBody);
 
 		TokenRequest tr = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, tr.getEndpointURI());
 
 		assertNull(tr.getClientAuthentication());
@@ -1054,7 +1054,7 @@ public class TokenRequestTest extends TestCase {
 		assertNull(tr.getScope());
 
 		httpRequest = tr.toHTTPRequest();
-		
+
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertNull(httpRequest.getAuthorization());
@@ -1079,7 +1079,7 @@ public class TokenRequestTest extends TestCase {
 		httpRequest.setBody(postBody);
 
 		TokenRequest tr = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, tr.getEndpointURI());
 
 		ClientSecretBasic authBasic = (ClientSecretBasic)tr.getClientAuthentication();
@@ -1095,7 +1095,7 @@ public class TokenRequestTest extends TestCase {
 		assertNull(tr.getScope());
 
 		httpRequest = tr.toHTTPRequest();
-		
+
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertEquals("Basic " + authBasicString, httpRequest.getAuthorization());
@@ -1120,7 +1120,7 @@ public class TokenRequestTest extends TestCase {
 		httpRequest.setBody(postBody);
 
 		TokenRequest tr = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(ENDPOINT, tr.getEndpointURI());
 
 		ClientSecretBasic authBasic = (ClientSecretBasic)tr.getClientAuthentication();
@@ -1134,7 +1134,7 @@ public class TokenRequestTest extends TestCase {
 		assertNull(tr.getScope());
 
 		httpRequest = tr.toHTTPRequest();
-		
+
 		assertEquals(ENDPOINT, httpRequest.getURI());
 		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 		assertEquals("Basic " + authBasicString, httpRequest.getAuthorization());
@@ -1170,7 +1170,7 @@ public class TokenRequestTest extends TestCase {
 
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		TokenRequest reconstructedRequest = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(CLIENT_ID, reconstructedRequest.getClientAuthentication().getClientID());
 		assertEquals(CLIENT_SECRET, ((ClientSecretPost) reconstructedRequest.getClientAuthentication()).getClientSecret());
 		assertEquals(code, ((AuthorizationCodeGrant) reconstructedRequest.getAuthorizationGrant()).getAuthorizationCode());
@@ -1933,54 +1933,54 @@ public class TokenRequestTest extends TestCase {
 //		System.out.println(request.getCustomParameters());
 		assertEquals(1, request.getCustomParameters().size());
 	}
-	
-	
+
+
 	public void testCodeGrantWithBasicSecret_parseMalformedBasicAuth_missingDelimiter()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		httpRequest.setAuthorization("Basic " + Base64.encode("alice"));
-		
+
 		String postBody =
 			"grant_type=authorization_code" +
 				"&code=SplxlOBeZQQYbYS6WxSbIA" +
 				"&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcb";
-		
+
 		httpRequest.setBody(postBody);
-		
+
 		try {
 			TokenRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Malformed client secret basic authentication (see RFC 6749, section 2.3.1): Missing credentials delimiter (:)", e.getMessage());
-			
+
 			assertEquals(OAuth2Error.INVALID_REQUEST.toString(), e.getErrorObject().getCode());
 			assertEquals("Invalid request: Malformed client secret basic authentication (see RFC 6749, section 2.3.1): Missing credentials delimiter (:)", e.getErrorObject().getDescription());
 		}
 	}
-	
+
 
 	public void testAllowCombination_clientSecretBasic_clientSecretJWT()
 		throws Exception {
-		
+
 		Secret clientSecret = new Secret();
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 
 		ClientSecretBasic clientSecretBasic = new ClientSecretBasic(CLIENT_ID, clientSecret);
 		httpRequest.setAuthorization(clientSecretBasic.toHTTPAuthorizationHeader());
-		
+
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(new AuthorizationCode(), URI.create("https://example.com/cb"));
-		
+
 		ClientSecretJWT clientSecretJWT = new ClientSecretJWT(CLIENT_ID, ENDPOINT, JWSAlgorithm.HS256, clientSecret);
-		
+
 		Map<String,List<String>> bodyParams = new HashMap<>();
 		bodyParams.putAll(grant.toParameters());
 		bodyParams.putAll(clientSecretJWT.toParameters());
-		
+
 		httpRequest.setBody(URLUtils.serializeParameters(bodyParams));
 
 		TokenRequest tokenRequest = TokenRequest.parse(httpRequest);
@@ -2276,12 +2276,12 @@ public class TokenRequestTest extends TestCase {
 			assertEquals("The client authentication methods have different client_id values", e.getMessage());
 		}
 	}
-	
-	
+
+
 	// iss208
 	public void testClientSecretBasicDecodingException()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setAuthorization("Basic KVQdqB25zeFg4duoJf7ZYo4wDMXtQjqlpxWdgFm06vc");
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -2291,7 +2291,7 @@ public class TokenRequestTest extends TestCase {
 			"&redirect_uri=dufryred%3A%2F%2Foauth.callback" +
 			"&code_verifier=VjdnvRw3_nTdhoWLcwYBjVt2wQnklP-gcXRmFXvQcM6OhMqDQOXWhXQvqHeCbgOlJHsu8xDVyRU0vRaMzuEKbQ" +
 			"&client_id=47ub27skbkcf2");
-		
+
 		try {
 			TokenRequest.parse(httpRequest);
 			fail();
@@ -2320,11 +2320,11 @@ public class TokenRequestTest extends TestCase {
 			assertEquals("Invalid authorization details: Invalid authorization detail at position 0: Illegal or missing type", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseResourceIndicatorsExample()
 		throws Exception {
-		
+
 		// POST /as/token.oauth2 HTTP/1.1
 		// Host: authorization-server.example.com
 		// Authorization: Basic czZCaGRSa3F0Mzpoc3FFelFsVW9IQUU5cHg0RlNyNHlJ
@@ -2333,33 +2333,33 @@ public class TokenRequestTest extends TestCase {
 		// grant_type=refresh_token
 		// &refresh_token=4LTC8lb0acc6Oy4esc1Nk9BWC0imAwH
 		// &resource=https%3A%2F%2Frs.example.com%2F
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://authorization-server.example.com/as/token.oauth2"));
 		httpRequest.setAuthorization("Basic czZCaGRSa3F0Mzpoc3FFelFsVW9IQUU5cHg0RlNyNHlJ");
 		httpRequest.setContentType("application/x-www-form-urlencoded");
 		httpRequest.setBody("grant_type=refresh_token&refresh_token=4LTC8lb0acc6Oy4esc1Nk9BWC0imAwH&resource=https%3A%2F%2Frs.example.com%2F");
-		
+
 		TokenRequest request = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(httpRequest.getURL().toURI(), request.getEndpointURI());
 		assertTrue(request.getClientAuthentication() instanceof ClientSecretBasic);
 		ClientSecretBasic clientSecretBasic = (ClientSecretBasic) request.getClientAuthentication();
 		assertEquals("s6BhdRkqt3", clientSecretBasic.getClientID().getValue());
 		assertEquals("hsqEzQlUoHAE9px4FSr4yI", clientSecretBasic.getClientSecret().getValue());
-		
+
 		assertEquals(new RefreshToken("4LTC8lb0acc6Oy4esc1Nk9BWC0imAwH"), ((RefreshTokenGrant) request.getAuthorizationGrant()).getRefreshToken());
 		assertEquals(Collections.singletonList(URI.create("https://rs.example.com/")), request.getResources());
 	}
-	
-	
+
+
 	public void testParseResource_rejectNonAbsoluteURI()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://authorization-server.example.com/as/token.oauth2"));
 		httpRequest.setAuthorization("Basic czZCaGRSa3F0Mzpoc3FFelFsVW9IQUU5cHg0RlNyNHlJ");
 		httpRequest.setContentType("application/x-www-form-urlencoded");
 		httpRequest.setBody("grant_type=refresh_token&refresh_token=4LTC8lb0acc6Oy4esc1Nk9BWC0imAwH&resource=/api/v1");
-		
+
 		try {
 			TokenRequest.parse(httpRequest);
 			fail();
@@ -2368,16 +2368,16 @@ public class TokenRequestTest extends TestCase {
 			assertEquals("Illegal resource parameter: Must be an absolute URI without a fragment: /api/v1", e.getErrorObject().getDescription());
 		}
 	}
-	
-	
+
+
 	public void testParseResource_rejectURIWithFragment()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://authorization-server.example.com/as/token.oauth2"));
 		httpRequest.setAuthorization("Basic czZCaGRSa3F0Mzpoc3FFelFsVW9IQUU5cHg0RlNyNHlJ");
 		httpRequest.setContentType("application/x-www-form-urlencoded");
 		httpRequest.setBody("grant_type=refresh_token&refresh_token=4LTC8lb0acc6Oy4esc1Nk9BWC0imAwH&resource=https%3A%2F%2Frs.example.com%2F#fragment");
-		
+
 		try {
 			TokenRequest.parse(httpRequest);
 			fail();
@@ -2386,12 +2386,12 @@ public class TokenRequestTest extends TestCase {
 			assertEquals("Illegal resource parameter: Must be an absolute URI without a fragment: https://rs.example.com/#fragment", e.getErrorObject().getDescription());
 		}
 	}
-	
-	
+
+
 	// https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0-03.html#rfc.section.10.1
 	public void testParseCIBAExample()
 		throws MalformedURLException, ParseException {
-	
+
 		URL endpoint = new URL("https://server.example.com/token");
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -2404,9 +2404,9 @@ public class TokenRequestTest extends TestCase {
 			"aVhvMzE3aHZaMzEyYyIsImlhdCI6MTUzNzgxOTQ5MSwiZXhwIjoxNTM3ODE5Nzg" +
 			"yfQ.BjaEoqZb-81gE5zz4UYwNpC3QVSeX5XhH176vg35zjkbq3Zmv_UpHB2ZugR" +
 			"Va344WchTQVpaSSShLbvha4yziA");
-		
+
 		TokenRequest request = TokenRequest.parse(httpRequest);
-		
+
 		PrivateKeyJWT privateKeyJWT = (PrivateKeyJWT) request.getClientAuthentication();
 		assertEquals(new ClientID("s6BhdRkqt3"), privateKeyJWT.getClientID());
 		assertEquals(new ClientID("s6BhdRkqt3"), privateKeyJWT.getJWTAuthenticationClaimsSet().getClientID());
@@ -2419,28 +2419,28 @@ public class TokenRequestTest extends TestCase {
 		CIBAGrant cibaGrant = (CIBAGrant) request.getAuthorizationGrant();
 		assertEquals(new AuthRequestID("1c266114-a1be-4252-8ad1-04986c5b9ac1"), cibaGrant.getAuthRequestID());
 	}
-	
-	
+
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/345/token-and-authz-request-must-fail-with-400
 	public void testParse_repeatedParameter()
 		throws Exception {
-		
+
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
 		Scope scope = new Scope("openid", "email");
 
 		TokenRequest request = new TokenRequest(ENDPOINT, clientAuth, grant, scope);
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
-		
+
 		// Duplicate param
 		for (String paramName: Arrays.asList("grant_type", "code")) {
 			Map<String, List<String>> paramsCopy = new HashMap<>(params);
 			String value = MultivaluedMapUtils.getFirstValue(params, paramName);
 			paramsCopy.put(paramName, Arrays.asList("injected", value));
 			httpRequest.setBody(URLUtils.serializeParameters(paramsCopy));
-			
+
 			try {
 				TokenRequest.parse(httpRequest);
 				fail();
@@ -2452,16 +2452,16 @@ public class TokenRequestTest extends TestCase {
 			}
 		}
 	}
-	
-	
+
+
 	public void testBasicTokenExchange()
 		throws URISyntaxException, MalformedURLException, ParseException {
-		
+
 		URI endpoint = new URI("https://c2id.com/token");
-		
+
 		Secret clientSecret = new Secret("eef7cheemooPhohp2aihaesah7ohzais");
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, clientSecret);
-		
+
 		TypelessToken subjectToken = new TypelessToken("aexo7OMaiphivoot");
 		TokenTypeURI subjectTokenType = TokenTypeURI.ACCESS_TOKEN;
 		AuthorizationGrant grant = new TokenExchangeGrant(
@@ -2472,31 +2472,31 @@ public class TokenRequestTest extends TestCase {
 			null,
 			null
 		);
-		
+
 		Scope scope = new Scope("read", "write");
-		
+
 		TokenRequest request = new TokenRequest(endpoint, basicAuth, grant, scope);
-		
+
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(basicAuth, request.getClientAuthentication());
 		assertEquals(grant, request.getAuthorizationGrant());
 		assertEquals(scope, request.getScope());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(endpoint.toURL(), httpRequest.getURL());
 		assertEquals(basicAuth.toHTTPAuthorizationHeader(), httpRequest.getAuthorization());
 		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
-		
+
 		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
 		assertEquals(Collections.singletonList(GrantType.TOKEN_EXCHANGE.getValue()), params.get("grant_type"));
 		assertEquals(Collections.singletonList(subjectToken.getValue()), params.get("subject_token"));
 		assertEquals(Collections.singletonList(subjectTokenType.toString()), params.get("subject_token_type"));
 		assertEquals(Collections.singletonList(scope.toString()), params.get("scope"));
 		assertEquals(4, params.size());
-		
+
 		request = TokenRequest.parse(httpRequest);
-		
+
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(basicAuth.getClientID(), request.getClientAuthentication().getClientID());
 		assertEquals(basicAuth.getClientSecret(), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
@@ -2508,7 +2508,7 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(scope, request.getScope());
 	}
 
-	
+
 	public void testParseTokenExchangeExample() throws MalformedURLException, ParseException {
 
 		URL endpoint = new URL("https://server.example.com/token");
@@ -2540,7 +2540,7 @@ public class TokenRequestTest extends TestCase {
 		assertNull(tokenExchangeGrant.getActorToken());
 		assertNull(tokenExchangeGrant.getActorTokenType());
 	}
-	
+
 
 	public void testParseTokenExchangeWithMultipleAudience()
 			throws MalformedURLException, ParseException, URISyntaxException {
@@ -2568,23 +2568,23 @@ public class TokenRequestTest extends TestCase {
 		assertNull(tokenExchangeGrant.getActorToken());
 		assertNull(tokenExchangeGrant.getActorTokenType());
 	}
-	
-	
+
+
 	public void _testTokenExchangeDocExample() throws Exception {
-	
+
 		// The client credentials for a basic authentication
 		ClientID clientID = new ClientID("rs08");
 		Secret clientSecret = new Secret("eij8teegie3aequuQu9quahp7Vea7ohf");
 		ClientSecretBasic clientSecretBasic = new ClientSecretBasic(clientID, clientSecret);
-		
+
 		// The upstream access token (must have been validated)
 		AccessToken accessToken = new BearerAccessToken("accVkjcJyb4BWCxGsndESCJQbdFMogUC5PbRDqceLTC");
-		
+
 		// Compose the token exchange request
 		URI tokenEndpoint = new URI("https://as.example.com/as/token.oauth2");
 		List<URI> resources = Collections.singletonList(new URI("https://backend.example.com/api"));
 		Scope scope = null; // default scope for resource
-		
+
 		TokenRequest tokenRequest = new TokenRequest(
 			tokenEndpoint,
 			clientSecretBasic,
@@ -2594,36 +2594,36 @@ public class TokenRequestTest extends TestCase {
 			scope,
 			resources,
 			null);
-		
+
 		// Send the token request
 		HTTPRequest httpRequest = tokenRequest.toHTTPRequest();
 		HTTPResponse httpResponse = httpRequest.send();
-		
+
 		// Parse the token response
 		TokenResponse tokenResponse = TokenResponse.parse(httpResponse);
-		
+
 		if (! tokenResponse.indicatesSuccess()) {
 			// The token request failed
 			ErrorObject errorObject = tokenResponse.toErrorResponse().getErrorObject();
 			System.out.println(errorObject.getHTTPStatusCode());
 			return;
 		}
-		
+
 		AccessTokenResponse tokenSuccessResponse = tokenResponse.toSuccessResponse();
-		
+
 		// Expecting access token of type Bearer
 		AccessToken downstreamToken = tokenSuccessResponse.getTokens().getAccessToken();
-		
+
 		if (! AccessTokenType.BEARER.equals(downstreamToken.getType()) &&
 		    ! TokenTypeURI.ACCESS_TOKEN.equals(downstreamToken.getIssuedTokenType())) {
 			// Unexpected token type
 			System.out.println("Received unexpected token:" + downstreamToken.getIssuedTokenType());
 			return;
 		}
-		
+
 		// Use the downstream token...
 	}
-	
+
 
 	public void testParseTokenExchange_missingSubjectToken() {
 

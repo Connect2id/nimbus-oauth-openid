@@ -26,34 +26,34 @@ import junit.framework.TestCase;
 
 
 public class ListUtilsTest extends TestCase {
-	
-	
+
+
 	public void testRemoveNullItems_null() {
-		
+
 		assertNull(ListUtils.removeNullItems(null));
 	}
-	
-	
+
+
 	public void testRemoveNullItems_empty() {
-		
+
 		List<String> list = Collections.emptyList();
-		
+
 		assertEquals(list, ListUtils.removeNullItems(list));
 	}
-	
-	
+
+
 	public void testRemoveNullItems_noneRemoved() {
-		
+
 		List<String> list = Arrays.asList("a", "b", "c");
-		
+
 		assertEquals(list, ListUtils.removeNullItems(list));
 	}
-	
-	
+
+
 	public void testRemoveNullItems_oneRemoved() {
-		
+
 		List<String> list = Arrays.asList("a", "b", null, "d");
-		
+
 		assertEquals(Arrays.asList("a", "b", "d"), ListUtils.removeNullItems(list));
 	}
 }

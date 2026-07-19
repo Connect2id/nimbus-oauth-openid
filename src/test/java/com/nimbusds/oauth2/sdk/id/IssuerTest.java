@@ -192,21 +192,21 @@ public class IssuerTest extends TestCase {
 		Issuer issuer2 = new Issuer(httpClientID);
 		assertFalse(issuer2.isValid());
 	}
-	
-	
+
+
 	public void testParse() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
 		assertEquals(issuer, Issuer.parse(issuer.getValue()));
 	}
-	
-	
+
+
 	public void testParseNull() {
-		
+
 		assertNull(Issuer.parse(null));
 	}
-	
-	
+
+
 	public void testParseWithWhitespace() {
 
 		assertNull(Issuer.parse(""));
@@ -218,17 +218,17 @@ public class IssuerTest extends TestCase {
 		Issuer issuer = Issuer.parse("  https://example.com  ");
 		assertEquals("https://example.com", issuer.getValue());
 	}
-	
-	
+
+
 	public void testEqualityAndHashCode() {
-		
+
 		Issuer a = new Issuer("https://c2id.com");
 		Issuer b = new Issuer("https://c2id.com");
 		Issuer c = new Issuer("https://example.com");
-		
+
 		assertEquals(a, b);
 		assertEquals(a.hashCode(), b.hashCode());
-		
+
 		assertNotSame(a, c);
 		assertNotSame(b, c);
 		assertNotSame(a.hashCode(), c.hashCode());

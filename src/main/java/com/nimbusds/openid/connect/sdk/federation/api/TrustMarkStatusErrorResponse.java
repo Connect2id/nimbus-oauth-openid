@@ -35,14 +35,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
-	
-	
+
+
 	/**
 	 * The federation API error.
 	 */
 	private final FederationAPIError error;
-	
-	
+
+
 	/**
 	 * Creates a new trust mark status error response.
 	 *
@@ -54,8 +54,8 @@ public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
 		}
 		this.error = error;
 	}
-	
-	
+
+
 	/**
 	 * Returns the federation API error.
 	 *
@@ -64,20 +64,20 @@ public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
 	public FederationAPIError getErrorObject() {
 		return error;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return false;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		return error.toHTTPResponse();
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark status error response from the specified HTTP
 	 * response.

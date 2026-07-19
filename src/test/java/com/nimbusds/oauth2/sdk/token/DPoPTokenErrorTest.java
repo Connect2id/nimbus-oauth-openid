@@ -40,32 +40,32 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(DPoPTokenError.MISSING_TOKEN.getDescription());
 		assertEquals(401, DPoPTokenError.MISSING_TOKEN.getHTTPStatusCode());
 		assertNull(DPoPTokenError.MISSING_TOKEN.getJWSAlgorithms());
-		
+
 		assertEquals("invalid_request", DPoPTokenError.INVALID_REQUEST.getCode());
 		assertEquals("Invalid request", DPoPTokenError.INVALID_REQUEST.getDescription());
 		assertEquals(400, DPoPTokenError.INVALID_REQUEST.getHTTPStatusCode());
-		
+
 		assertEquals("invalid_token", DPoPTokenError.INVALID_TOKEN.getCode());
 		assertEquals("Invalid access token", DPoPTokenError.INVALID_TOKEN.getDescription());
 		assertEquals(401, DPoPTokenError.INVALID_TOKEN.getHTTPStatusCode());
-		
+
 		assertEquals("insufficient_scope", DPoPTokenError.INSUFFICIENT_SCOPE.getCode());
 		assertEquals("Insufficient scope", DPoPTokenError.INSUFFICIENT_SCOPE.getDescription());
 		assertEquals(403, DPoPTokenError.INSUFFICIENT_SCOPE.getHTTPStatusCode());
-		
+
 		assertEquals("invalid_dpop_proof", DPoPTokenError.INVALID_DPOP_PROOF.getCode());
 		assertEquals("Invalid DPoP proof", DPoPTokenError.INVALID_DPOP_PROOF.getDescription());
 		assertEquals(401, DPoPTokenError.INVALID_DPOP_PROOF.getHTTPStatusCode());
-		
+
 		assertEquals("use_dpop_nonce", DPoPTokenError.USE_DPOP_NONCE.getCode());
 		assertEquals("Use of DPoP nonce required", DPoPTokenError.USE_DPOP_NONCE.getDescription());
 		assertEquals(401, DPoPTokenError.INVALID_DPOP_PROOF.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testMinimalConstructor()
 		throws ParseException {
-		
+
 		String code = "invalid_request";
 		String description = "Invalid request";
 		DPoPTokenError error = new DPoPTokenError(code, description);
@@ -77,12 +77,12 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getRealm());
 		assertNull(error.getScope());
 		assertNull(error.getJWSAlgorithms());
-		
+
 		String wwwHeader = error.toWWWAuthenticateHeader();
 		assertEquals("DPoP error=\"invalid_request\", error_description=\"Invalid request\"", wwwHeader);
-		
+
 		error = DPoPTokenError.parse(wwwHeader);
-		
+
 		assertEquals(AccessTokenType.DPOP, error.getScheme());
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
@@ -92,11 +92,11 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getScope());
 		assertNull(error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testPartConstructor()
 		throws ParseException {
-		
+
 		String code = "invalid_request";
 		String description = "Invalid request";
 		int statusCode = 400;
@@ -109,10 +109,10 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getRealm());
 		assertNull(error.getScope());
 		assertNull(error.getJWSAlgorithms());
-		
+
 		String wwwHeader = error.toWWWAuthenticateHeader();
 		assertEquals("DPoP error=\"invalid_request\", error_description=\"Invalid request\"", wwwHeader);
-		
+
 		error = DPoPTokenError.parse(wwwHeader);
 		assertEquals(AccessTokenType.DPOP, error.getScheme());
 		assertEquals(code, error.getCode());
@@ -123,11 +123,11 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getScope());
 		assertNull(error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testFullConstructor()
 		throws ParseException {
-		
+
 		String code = "invalid_request";
 		String description = "Invalid request";
 		int statusCode = 400;
@@ -144,12 +144,12 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertEquals(realm, error.getRealm());
 		assertEquals(scope, error.getScope());
 		assertEquals(jwsAlgs, error.getJWSAlgorithms());
-		
+
 		String wwwHeader = error.toWWWAuthenticateHeader();
 		assertEquals("DPoP realm=\"c2id.com\", error=\"invalid_request\", error_description=\"Invalid request\", error_uri=\"https://c2id.com/errors/invalid_request\", scope=\"read write\", algs=\"ES256 RS256\"", wwwHeader);
-		
+
 		error = DPoPTokenError.parse(wwwHeader);
-		
+
 		assertEquals(AccessTokenType.DPOP, error.getScheme());
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
@@ -235,7 +235,7 @@ public class DPoPTokenErrorTest extends TestCase {
 		for (int i=0; i < 256; i++) {
 			sb.append('x');
 		}
-		
+
 		String wwwAuth = "DPoP realm=\"" + sb + "\"";
 
 		DPoPTokenError error = DPoPTokenError.parse(wwwAuth);
@@ -254,7 +254,7 @@ public class DPoPTokenErrorTest extends TestCase {
 		for (int i=0; i < 256 + 1; i++) {
 			sb.append('x');
 		}
-		
+
 		String wwwAuth = "DPoP realm=\"" + sb + "\"";
 
 		DPoPTokenError error = DPoPTokenError.parse(wwwAuth);
@@ -304,18 +304,18 @@ public class DPoPTokenErrorTest extends TestCase {
 
 		assertEquals(uri, DPoPTokenError.INSUFFICIENT_SCOPE.setURI(uri).getURI());
 	}
-	
-	
+
+
 	public void testSetJWSAlgorithms() {
-		
+
 		Set<JWSAlgorithm> jwsAlgorithms = new HashSet<>(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.ES256));
-		
+
 		assertEquals(jwsAlgorithms, DPoPTokenError.INVALID_TOKEN.setJWSAlgorithms(jwsAlgorithms).getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testSetJWSAlgorithms_null() {
-		
+
 		assertNull(DPoPTokenError.INVALID_TOKEN.setJWSAlgorithms(null).getJWSAlgorithms());
 	}
 
@@ -332,14 +332,14 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getURI());
 		assertNull(error.getRealm());
 	}
-	
-	
+
+
 	// see https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/197/userinfo-error-response-by-google-not
 	public void testParseGoogleDPoPTokenError()
 		throws Exception {
-		
+
 		String header = "DPoP realm=\"https://acounts.google.com/\", error=invalid_token";
-		
+
 		DPoPTokenError error = DPoPTokenError.parse(header);
 		assertEquals(DPoPTokenError.INVALID_TOKEN, error);
 		assertEquals("invalid_token", error.getCode());
@@ -347,14 +347,14 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getURI());
 		assertEquals("https://acounts.google.com/", error.getRealm());
 	}
-	
-	
+
+
 	// see https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/197/userinfo-error-response-by-google-not
 	public void testParseGoogleDPoPTokenError_extended()
 		throws Exception {
-		
+
 		String header = "DPoP realm=\"https://acounts.google.com/\", error=invalid_token, error_description=\"Invalid access token\"";
-		
+
 		DPoPTokenError error = DPoPTokenError.parse(header);
 		assertEquals(DPoPTokenError.INVALID_TOKEN, error);
 		assertEquals("invalid_token", error.getCode());
@@ -362,27 +362,27 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getURI());
 		assertEquals("https://acounts.google.com/", error.getRealm());
 	}
-	
-	
+
+
 	public void testRealmWithEscapeDoubleQuotes()
 		throws Exception {
-		
+
 		DPoPTokenError error = DPoPTokenError.INVALID_TOKEN.setRealm("\"my-realm\"");
-		
+
 		assertEquals("\"my-realm\"", error.getRealm());
-		
+
 		String wwwAuthHeader = error.toWWWAuthenticateHeader();
-		
+
 		assertEquals("DPoP realm=\"\\\"my-realm\\\"\", error=\"invalid_token\", error_description=\"Invalid access token\"", wwwAuthHeader);
-		
+
 		DPoPTokenError parsed = DPoPTokenError.parse(wwwAuthHeader);
-		
+
 		assertEquals(error.getRealm(), parsed.getRealm());
 	}
-	
-	
+
+
 	public void testInvalidCharsInErrorCode() {
-		
+
 		try {
 			new DPoPTokenError("\"invalid_token\"", null);
 			fail();
@@ -390,10 +390,10 @@ public class DPoPTokenErrorTest extends TestCase {
 			assertEquals("Illegal char(s) in code, see RFC 6749, section 5.2", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testInvalidCharsInErrorDescription() {
-		
+
 		try {
 			new DPoPTokenError("invalid_token", "Invalid token: \"abc\"");
 			fail();
@@ -401,10 +401,10 @@ public class DPoPTokenErrorTest extends TestCase {
 			assertEquals("Illegal char(s) in description, see RFC 6749, section 5.2", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testInvalidCharsInScope() {
-		
+
 		try {
 			DPoPTokenError.INSUFFICIENT_SCOPE.setScope(new Scope("read", "\"write\""));
 			fail();
@@ -412,30 +412,30 @@ public class DPoPTokenErrorTest extends TestCase {
 			assertEquals("The scope contains illegal characters, see RFC 6750, section 3", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseWWWAuthenticateHeader_invalidCharsInErrorCode()
 		throws ParseException {
-		
+
 		// skip invalid error code
 		assertNull(DPoPTokenError.parse("DPoP error=\"\"invalid token\"").getCode());
 	}
-	
-	
+
+
 	public void testIgnoreParseInvalidErrorURI()
 		throws ParseException {
-		
+
 		DPoPTokenError error = DPoPTokenError.parse("DPoP error=invalid_token, error_uri=\"a b c\"");
-		
+
 		assertEquals(DPoPTokenError.INVALID_TOKEN.getCode(), error.getCode());
 		assertNull(error.getURI());
 	}
-	
-	
+
+
 	// Test lenient parsing with comma after DPoP
 	//  https://tools.ietf.org/html/rfc6750#section-3.1
 	public void testParseWithCommaAfterBearer() throws ParseException {
-		
+
 		DPoPTokenError error = DPoPTokenError.parse("DPoP, error=\"invalid_token\", error_description=\"The Token was expired\"");
 		assertEquals("invalid_token", error.getCode());
 		assertEquals("The Token was expired", error.getDescription());
@@ -443,29 +443,29 @@ public class DPoPTokenErrorTest extends TestCase {
 		assertNull(error.getScope());
 		assertEquals("HTTP status code not known", 0, error.getHTTPStatusCode()); // Not known
 	}
-	
-	
+
+
 	public void testParse_emptyAlgs() throws ParseException {
-		
+
 		DPoPTokenError error = DPoPTokenError.parse("DPoP algs=\"\"");
 		assertNull(error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testParse_oneAlg() throws ParseException {
-		
+
 		DPoPTokenError error = DPoPTokenError.parse("DPoP algs=\"RS256\"");
 		assertEquals(Collections.singleton(JWSAlgorithm.RS256), error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testParse_twoAlgs() throws ParseException {
-		
+
 		DPoPTokenError error = DPoPTokenError.parse("DPoP algs=\"RS256 ES256\"");
 		assertEquals(new HashSet<>(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.ES256)), error.getJWSAlgorithms());
 	}
-	
-	
+
+
 	public void testRFCExample() throws ParseException {
 		
 		String wwwHeader = "DPoP error=\"invalid_token\", error_description=\"Invalid DPoP key binding\", algs=\"ES256\"";

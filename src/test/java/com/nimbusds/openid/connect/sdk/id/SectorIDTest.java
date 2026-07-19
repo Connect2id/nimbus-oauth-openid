@@ -27,16 +27,16 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 
 
 public class SectorIDTest extends TestCase {
-	
-	
+
+
 	public void testEnsureHTTPScheme_pass() {
-		
+
 		SectorID.ensureHTTPScheme(URI.create("https://example.com/callbacks.json"));
 	}
-	
-	
+
+
 	public void testEnsureHTTPScheme_fail() {
-		
+
 		String msg = null;
 		try {
 			SectorID.ensureHTTPScheme(URI.create("http://example.com/callbacks.json"));
@@ -45,7 +45,7 @@ public class SectorIDTest extends TestCase {
 			msg = e.getMessage();
 		}
 		assertEquals("The URI must have a https scheme", msg);
-		
+
 		try {
 			SectorID.ensureHTTPScheme(URI.create("urn:c2id:sector_id:cae3Otae"));
 			fail();
@@ -54,16 +54,16 @@ public class SectorIDTest extends TestCase {
 		}
 		assertEquals("The URI must have a https scheme", msg);
 	}
-	
-	
+
+
 	public void testEnsureHostComponent_pass() {
-		
+
 		assertEquals("example.com", SectorID.ensureHostComponent(URI.create("https://example.com/callback")));
 	}
-	
-	
+
+
 	public void testEnsureHostComponent_fail() {
-		
+
 		String msg = null;
 		try {
 			SectorID.ensureHostComponent(URI.create("https:///callback"));
@@ -72,7 +72,7 @@ public class SectorIDTest extends TestCase {
 			msg = e.getMessage();
 		}
 		assertEquals("The URI must contain a host component", msg);
-		
+
 		try {
 			SectorID.ensureHostComponent(URI.create("urn:c2id:sector_id:cae3Otae"));
 			fail();
@@ -81,32 +81,32 @@ public class SectorIDTest extends TestCase {
 		}
 		assertEquals("The URI must contain a host component", msg);
 	}
-	
-	
+
+
 	public void testStringConstructor() {
 
 		String host = "example.com";
 		SectorID sectorID = new SectorID(host);
 		assertEquals(host, sectorID.getValue());
 	}
-	
-	
+
+
 	public void testURIConstructor_https() {
 
 		URI url = URI.create("https://example.com/sector.json");
 		SectorID sectorID = new SectorID(url);
 		assertEquals("example.com", sectorID.getValue());
 	}
-	
-	
+
+
 	public void testURIConstructor_http() {
 
 		URI url = URI.create("http://example.com/sector.json");
 		SectorID sectorID = new SectorID(url);
 		assertEquals("example.com", sectorID.getValue());
 	}
-	
-	
+
+
 	public void testURIConstructor_missingHost() {
 
 		try {
@@ -116,39 +116,39 @@ public class SectorIDTest extends TestCase {
 			assertEquals("The URI must contain a host component", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testAudienceConstructor() {
-		
+
 		Audience audience = new Audience("3f7951a7-0aa4-43cd-835a-1d3f6d024c24");
 		SectorID sectorID = new SectorID(audience);
 		assertEquals(audience.getValue(), sectorID.getValue());
 	}
-	
-	
+
+
 	public void testIdentifierConstructor() {
-		
+
 		Identifier identifier = new Identifier("cae3Otae");
 		SectorID sectorID = new SectorID(identifier);
 		assertEquals(identifier.getValue(), sectorID.getValue());
 	}
-	
-	
+
+
 	public void testEqualityAndHashCode() {
-		
+
 		SectorID a = new SectorID("https://rp.example.com/a/b/c");
 		SectorID b = new SectorID("https://rp.example.com/a/b/c");
-		
+
 		assertEquals(a, b);
 		assertEquals(a.hashCode(), b.hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		SectorID a = new SectorID("https://rp.example.com/b");
 		SectorID b = new SectorID("https://rp.example.com/a");
-		
+
 		assertNotSame(a, b);
 		assertNotSame(a.hashCode(), b.hashCode());
 	}

@@ -22,8 +22,8 @@ package com.nimbusds.openid.connect.sdk.federation.policy.language;
  * Untyped operation.
  */
 public interface UntypedOperation extends PolicyOperation {
-	
-	
+
+
 	/**
 	 * Applies an untyped operation.
 	 *

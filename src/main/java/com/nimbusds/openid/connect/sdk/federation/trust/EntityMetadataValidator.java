@@ -28,16 +28,16 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
  * Federation entity metadata validator.
  */
 public interface EntityMetadataValidator {
-	
-	
+
+
 	/**
 	 * Returns the entity type of the metadata that is validated.
 	 *
 	 * @return The federation entity type.
 	 */
 	EntityType getType();
-	
-	
+
+
 	/**
 	 * Validates the specified metadata.
 	 *

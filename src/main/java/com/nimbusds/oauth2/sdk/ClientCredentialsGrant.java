@@ -85,7 +85,7 @@ public class ClientCredentialsGrant extends AuthorizationGrant {
 	 */
 	public static ClientCredentialsGrant parse(final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		GrantType.ensure(GRANT_TYPE, params);
 
 		return new ClientCredentialsGrant();

@@ -25,40 +25,40 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class TrustMarkStatusResponseTest extends TestCase {
-	
-	
+
+
 	public void testParseSuccess_active() throws ParseException {
-		
+
 		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(true);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = TrustMarkStatusSuccessResponse.parse(httpResponse).toSuccessResponse();
 		assertTrue(response.isActive());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testParseSuccess_notActive() throws ParseException {
-		
+
 		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(false);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = TrustMarkStatusSuccessResponse.parse(httpResponse).toSuccessResponse();
 		assertFalse(response.isActive());
 		assertTrue(response.indicatesSuccess());
 	}
-	
+
 
 	public void testParseError() throws ParseException {
-		
+
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
 			"Missing required sub (subject) request parameter")
 			.withStatusCode(400);
-		
+
 		TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = TrustMarkStatusErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());

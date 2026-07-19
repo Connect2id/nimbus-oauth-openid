@@ -332,38 +332,38 @@ public class OIDCTokensTest extends TestCase {
 			assertTrue(e.getMessage().startsWith("Couldn't parse ID token: Invalid unsecured/JWS/JWE header:"));
 		}
 	}
-	
-	
+
+
 	public void testParseNullIDToken()
 		throws ParseException {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("id_token", null); // invalid
 		jsonObject.put("token_type", "Bearer");
 		jsonObject.put("access_token", "abc123");
 		jsonObject.put("expires_in", 60L);
-		
+
 		OIDCTokens oidcTokens = OIDCTokens.parse(jsonObject);
-		
+
 		assertNull(oidcTokens.getIDToken());
 		assertNull(oidcTokens.getIDTokenString());
-		
+
 		assertEquals("abc123", oidcTokens.getAccessToken().getValue());
 		assertEquals(60L, oidcTokens.getAccessToken().getLifetime());
 		assertEquals(AccessTokenType.BEARER, oidcTokens.getAccessToken().getType());
 	}
-	
-	
+
+
 	public void testCastFromTokens() {
-		
+
 		Tokens tokens = new OIDCTokens(ID_TOKEN, BEARER_ACCESS_TOKEN_ALL_SET, REFRESH_TOKEN);
-		
+
 		OIDCTokens oidcTokens = tokens.toOIDCTokens();
-		
+
 		assertEquals(tokens, oidcTokens);
 	}
-	
-	
+
+
 	public void testMetadata() {
 		OIDCTokens tokens = new OIDCTokens(new BearerAccessToken(), new RefreshToken());
 		assertTrue(tokens.getMetadata().isEmpty());
@@ -372,11 +372,11 @@ public class OIDCTokensTest extends TestCase {
 		tokens.getMetadata().clear();
 		assertTrue(tokens.getMetadata().isEmpty());
 	}
-	
-	
+
+
 	public void testParseDeviceSecretExample() throws ParseException {
-		
-		String json = 
+
+		String json =
 			"{" +
 			"  \"access_token\":\"2YotnFZFEjr1zCsicMWpAA\"," +
 			"  \"issued_token_type\": \"urn:ietf:params:oauth:token-type:access_token\"," +

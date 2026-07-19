@@ -26,76 +26,76 @@ import junit.framework.TestCase;
 
 
 public class OIDCProviderConfigurationRequestTest extends TestCase {
-	
-	
+
+
 	public void testWellKnownPath() {
-		
+
 		assertEquals("/.well-known/openid-configuration", OIDCProviderConfigurationRequest.OPENID_PROVIDER_WELL_KNOWN_PATH);
 	}
-	
-	
+
+
 	public void testConstruct() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
-		
+
 		OIDCProviderConfigurationRequest request = new OIDCProviderConfigurationRequest(issuer);
-		
+
 		assertEquals("https://c2id.com/.well-known/openid-configuration", request.getEndpointURI().toString());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://c2id.com/.well-known/openid-configuration", httpRequest.getURL().toString());
 		assertTrue(httpRequest.getHeaderMap().isEmpty());
 	}
-	
-	
+
+
 	public void testConstruct_defaultPostfix() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com/op");
-		
+
 		OIDCProviderConfigurationRequest request = new OIDCProviderConfigurationRequest(issuer);
-		
+
 		assertEquals("https://c2id.com/op/.well-known/openid-configuration", request.getEndpointURI().toString());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://c2id.com/op/.well-known/openid-configuration", httpRequest.getURL().toString());
 		assertTrue(httpRequest.getHeaderMap().isEmpty());
 	}
-	
-	
+
+
 	public void testConstruct_postfix() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com/op");
-		
+
 		OIDCProviderConfigurationRequest request = new OIDCProviderConfigurationRequest(issuer, WellKnownPathComposeStrategy.POSTFIX);
-		
+
 		assertEquals("https://c2id.com/op/.well-known/openid-configuration", request.getEndpointURI().toString());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://c2id.com/op/.well-known/openid-configuration", httpRequest.getURL().toString());
 		assertTrue(httpRequest.getHeaderMap().isEmpty());
 	}
-	
-	
+
+
 	public void testConstruct_infix() {
-		
+
 		Issuer issuer = new Issuer("https://c2id.com/op");
-		
+
 		OIDCProviderConfigurationRequest request = new OIDCProviderConfigurationRequest(issuer, WellKnownPathComposeStrategy.INFIX);
-		
+
 		assertEquals("https://c2id.com/.well-known/openid-configuration/op", request.getEndpointURI().toString());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
 		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
 		assertEquals("https://c2id.com/.well-known/openid-configuration/op", httpRequest.getURL().toString());
 		assertTrue(httpRequest.getHeaderMap().isEmpty());
 	}
-	
-	
+
+
 	public void testConstructFromInvalidIssuer() {
-		
+
 		try {
 			new OIDCProviderConfigurationRequest(new Issuer("c2id.com")).toHTTPRequest();
 			fail();

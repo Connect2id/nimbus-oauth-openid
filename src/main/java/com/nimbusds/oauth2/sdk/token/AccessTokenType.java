@@ -28,31 +28,31 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class AccessTokenType extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 5636341646710940413L;
-	
-	
+
+
 	/**
 	 * Bearer, see OAuth 2.0 Bearer Token Usage (RFC 6750).
 	 */
 	public static final AccessTokenType BEARER = new AccessTokenType("Bearer");
-	
-	
+
+
 	/**
 	 * DPoP, see OAuth 2.0 Demonstrating Proof-of-Possession at the
 	 * Application Layer (DPoP) (RFC 9449).
 	 */
 	public static final AccessTokenType DPOP = new AccessTokenType("DPoP");
-	
-	
+
+
 	/**
 	 * MAC, see OAuth 2.0 Message Authentication Code (MAC) Tokens
 	 * (draft-ietf-oauth-v2-http-mac-05).
 	 */
 	public static final AccessTokenType MAC = new AccessTokenType("mac");
-	
-	
+
+
 	/**
 	 * Unknown.
 	 */
@@ -63,12 +63,12 @@ public final class AccessTokenType extends Identifier {
 	 * Not applicable (N/A), see OAuth 2.0 Token Exchange (RFC 8693).
 	 */
 	public static final AccessTokenType N_A = new AccessTokenType("N_A");
-	
-	
+
+
 	/**
 	 * Creates a new access token type with the specified value.
 	 *
-	 * @param value The access token type value. Must not be {@code null} 
+	 * @param value The access token type value. Must not be {@code null}
 	 *              or empty string.
 	 */
 	public AccessTokenType(final String value) {
@@ -79,7 +79,7 @@ public final class AccessTokenType extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof AccessTokenType &&
 		       this.toString().equalsIgnoreCase(object.toString());
 	}

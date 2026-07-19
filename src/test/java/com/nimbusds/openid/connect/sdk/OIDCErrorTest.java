@@ -29,21 +29,21 @@ import com.nimbusds.oauth2.sdk.ErrorObject;
 
 
 public class OIDCErrorTest extends TestCase {
-	
+
 
 	public void testCodes() throws IllegalAccessException {
-		
+
 		assertEquals("interaction_required", OIDCError.INTERACTION_REQUIRED.getCode());
 		assertEquals("login_required", OIDCError.LOGIN_REQUIRED.getCode());
 		assertEquals("account_selection_required", OIDCError.ACCOUNT_SELECTION_REQUIRED.getCode());
 		assertEquals("consent_required", OIDCError.CONSENT_REQUIRED.getCode());
 		assertEquals("unmet_authentication_requirements", OIDCError.UNMET_AUTHENTICATION_REQUIREMENTS.getCode());
 		assertEquals("registration_not_supported", OIDCError.REGISTRATION_NOT_SUPPORTED.getCode());
-		
+
 		assertEquals(6, getErrorObjectConstants().size());
 	}
-	
-	
+
+
 	public void testErrorCodeStringConstantsAreProvided() throws IllegalAccessException {
 		Set<String> errorCodeStringConstants = getErrorCodeStringConstants();
 		Set<ErrorObject> errorObjectConstants = getErrorObjectConstants();
@@ -51,8 +51,8 @@ public class OIDCErrorTest extends TestCase {
 			assertTrue(errorCodeStringConstants.contains(eo.getCode()));
 		}
 	}
-	
-	
+
+
 	private Set<String> getErrorCodeStringConstants() throws IllegalAccessException {
 		Field[] oidcErrorFields = OIDCError.class.getDeclaredFields();
 		Set<String> errorCodeStringConstants = new HashSet<>();
@@ -66,8 +66,8 @@ public class OIDCErrorTest extends TestCase {
 		}
 		return errorCodeStringConstants;
 	}
-	
-	
+
+
 	private Set<ErrorObject> getErrorObjectConstants() throws IllegalAccessException {
 		Field[] oidcErrorFields = OIDCError.class.getDeclaredFields();
 		Set<ErrorObject> errorObjectConstants = new HashSet<>();

@@ -40,32 +40,32 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * </ul>
  */
 public class ElectronicSignatureEvidence extends IdentityEvidence {
-	
-	
+
+
 	/**
 	 * The signature type.
 	 */
 	private final SignatureType signatureType;
-	
-	
+
+
 	/**
 	 * The signature issuer.
 	 */
 	private final Issuer issuer;
-	
-	
+
+
 	/**
 	 * The certificate serial number.
 	 */
 	private final SerialNumber certificateSerialNumber;
-	
-	
+
+
 	/**
 	 * The signature creation time.
 	 */
 	private final DateWithTimeZoneOffset createdAt;
-	
-	
+
+
 	/**
 	 * Creates a new signature used as identity evidence.
 	 *
@@ -85,7 +85,7 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 					   final SerialNumber certificateSerialNumber,
 					   final DateWithTimeZoneOffset createdAt,
 					   final List<Attachment> attachments) {
-		
+
 		super(IdentityEvidenceType.ELECTRONIC_SIGNATURE, attachments);
 		Objects.requireNonNull(signatureType);
 		this.signatureType = signatureType;
@@ -93,8 +93,8 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 		this.certificateSerialNumber = certificateSerialNumber;
 		this.createdAt = createdAt;
 	}
-	
-	
+
+
 	/**
 	 * Returns the signature type.
 	 *
@@ -103,8 +103,8 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 	public SignatureType getSignatureType() {
 		return signatureType;
 	}
-	
-	
+
+
 	/**
 	 * Returns the signature issuer.
 	 *
@@ -113,8 +113,8 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 	public Issuer getIssuer() {
 		return issuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the certificate serial number.
 	 *
@@ -124,8 +124,8 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 	public SerialNumber getCertificateSerialNumber() {
 		return certificateSerialNumber;
 	}
-	
-	
+
+
 	/**
 	 * Returns The signature creation time.
 	 *
@@ -134,15 +134,15 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 	public DateWithTimeZoneOffset getCreationTime() {
 		return createdAt;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = super.toJSONObject();
-		
+
 		o.put("signature_type", getSignatureType().getValue());
-		
+
 		if (getIssuer() != null) {
 			o.put("issuer", getIssuer().getValue());
 		}
@@ -154,8 +154,8 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -166,14 +166,14 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 			Objects.equals(getCertificateSerialNumber(), evidence.getCertificateSerialNumber()) &&
 			Objects.equals(createdAt, evidence.createdAt);
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getSignatureType(), getIssuer(), getCertificateSerialNumber(), createdAt);
 	}
-	
-	
+
+
 	/**
 	 * Parses a new signature evidence from the specified JSON object.
 	 *
@@ -185,31 +185,31 @@ public class ElectronicSignatureEvidence extends IdentityEvidence {
 	 */
 	public static ElectronicSignatureEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ensureType(IdentityEvidenceType.ELECTRONIC_SIGNATURE, jsonObject);
-		
+
 		SignatureType signatureType = new SignatureType(JSONObjectUtils.getNonBlankString(jsonObject, "signature_type"));
-		
+
 		Issuer issuer = null;
 		if (jsonObject.get("issuer") != null) {
 			issuer = new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "issuer"));
 		}
-		
+
 		SerialNumber serialNumber = null;
 		if (jsonObject.get("serial_number") != null) {
 			serialNumber = new SerialNumber(JSONObjectUtils.getString(jsonObject, "serial_number", null));
 		}
-		
+
 		DateWithTimeZoneOffset createdAt = null;
 		if (jsonObject.get("created_at") != null) {
 			createdAt = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "created_at"));
 		}
-		
+
 		List<Attachment> attachments = null;
 		if (jsonObject.get("attachments") != null) {
 			attachments = Attachment.parseList(JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
 		}
-		
+
 		return new ElectronicSignatureEvidence(signatureType, issuer, serialNumber, createdAt, attachments);
 	}
 }

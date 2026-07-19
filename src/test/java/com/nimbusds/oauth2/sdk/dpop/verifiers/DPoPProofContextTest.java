@@ -34,7 +34,7 @@ public class DPoPProofContextTest {
 
         @Test
         public void testConstructor() {
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		DPoPProofContext context = new DPoPProofContext(issuer);
 		assertEquals(issuer, context.getIssuer());
@@ -45,7 +45,7 @@ public class DPoPProofContextTest {
 
         @Test
         public void testWithAccessToken() throws JOSEException {
-		
+
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		AccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
 		Base64URL ath = DPoPUtils.computeSHA256(accessToken);
@@ -87,7 +87,7 @@ public class DPoPProofContextTest {
 
         @Test
         public void testConstructor_rejectNullIssuer() {
-		
+
 		NullPointerException exception = null;
 		try {
 			new DPoPProofContext(null);

@@ -22,10 +22,10 @@ import junit.framework.TestCase;
 
 
 public class IdentityAssuranceLevelTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-	
+
 		assertEquals("very_low", IdentityAssuranceLevel.VERY_LOW.getValue());
 		assertEquals("low", IdentityAssuranceLevel.LOW.getValue());
 		assertEquals("medium", IdentityAssuranceLevel.MEDIUM.getValue());
@@ -38,25 +38,25 @@ public class IdentityAssuranceLevelTest extends TestCase {
 		assertEquals("al2", IdentityAssuranceLevel.AL2.getValue());
 		assertEquals("al3", IdentityAssuranceLevel.AL3.getValue());
 	}
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = "level-x";
 		IdentityAssuranceLevel level = new IdentityAssuranceLevel(value);
 		assertEquals(value, level.getValue());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-x"));
 		assertEquals(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-x").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-y"));
 		assertNotSame(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-y").hashCode());
 	}

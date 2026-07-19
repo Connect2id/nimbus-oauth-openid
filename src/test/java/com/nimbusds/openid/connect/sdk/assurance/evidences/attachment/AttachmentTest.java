@@ -35,29 +35,29 @@ public class AttachmentTest extends TestCase {
 
 	public void testParse_embedded()
 		throws ParseException {
-		
+
 		String json = "{" +
 			"  \"desc\": \"Front of id document\"," +
 			"  \"content_type\": \"image/png\"," +
 			"  \"content\": \"Wkd0bWFtVnlhWFI2Wlc0Mk16VER2RFUyY0RRMWFUbDBNelJ1TlRjd31dzdaM1pTQXJaWGRsTXpNZ2RETmxDZwo=\"" +
 			"}";
-		
+
 		Attachment attachment = Attachment.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals(AttachmentType.EMBEDDED, attachment.getType());
-		
+
 		assertEquals("Front of id document", attachment.getDescriptionString());
-		
+
 		EmbeddedAttachment embeddedAttachment = attachment.toEmbeddedAttachment();
-		
+
 		assertEquals(ContentType.IMAGE_PNG, embeddedAttachment.getContent().getType());
 		assertEquals(new Base64("Wkd0bWFtVnlhWFI2Wlc0Mk16VER2RFUyY0RRMWFUbDBNelJ1TlRjd31dzdaM1pTQXJaWGRsTXpNZ2RETmxDZwo="), embeddedAttachment.getContent().getBase64());
 	}
-	
-	
+
+
 	public void testParse_external()
 		throws ParseException, URISyntaxException {
-		
+
 		String json = "{" +
 			"  \"desc\": \"Signed document\"," +
 			"  \"digest\": {" +
@@ -68,27 +68,27 @@ public class AttachmentTest extends TestCase {
 			"  \"access_token\": null," +
 			"  \"expires_in\": 30" +
 			"}";
-		
+
 		Attachment attachment = Attachment.parse(JSONObjectUtils.parse(json));
-		
+
 		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
-		
+
 		assertEquals("Signed document", attachment.getDescriptionString());
-		
+
 		ExternalAttachment externalAttachment = attachment.toExternalAttachment();
-		
+
 		Digest digest = externalAttachment.getDigest();
 		assertEquals(HashAlgorithm.SHA_256, digest.getHashAlgorithm());
 		assertEquals(new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"), digest.getValue());
-		
+
 		assertEquals(new URI("https://example.com/attachments/4Ag8IpOf95"), externalAttachment.getURL());
 		assertNull(externalAttachment.getBearerAccessToken());
 		assertEquals(30L, externalAttachment.getExpiresIn());
 	}
-	
-	
+
+
 	public void testParse_missingParams() {
-		
+
 		try {
 			Attachment.parse(new JSONObject());
 			fail();

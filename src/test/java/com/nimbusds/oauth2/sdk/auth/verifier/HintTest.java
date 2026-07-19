@@ -22,7 +22,7 @@ import junit.framework.TestCase;
 
 
 public class HintTest extends TestCase {
-	
+
 
 	public void testConstants() {
 

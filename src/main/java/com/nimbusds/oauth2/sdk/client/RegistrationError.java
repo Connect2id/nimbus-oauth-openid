@@ -26,20 +26,20 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * OAuth 2.0 client registration errors.
  */
 public final class RegistrationError {
-	
-	
+
+
 	/**
-	 * Client registration: The value of one or more {@code redirect_uris} 
-	 * is invalid. 
+	 * Client registration: The value of one or more {@code redirect_uris}
+	 * is invalid.
 	 */
 	public static final ErrorObject INVALID_REDIRECT_URI =
 		new ErrorObject("invalid_redirect_uri", "Invalid redirection URI(s)", HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * Client registration: The value of one of the client metadata fields
-	 * is invalid and the server has rejected this request. Note that an 
-	 * authorisation server may choose to substitute a valid value for any 
+	 * is invalid and the server has rejected this request. Note that an
+	 * authorisation server may choose to substitute a valid value for any
 	 * requested parameter of a client's metadata.
 	 */
 	public static final ErrorObject	INVALID_CLIENT_METADATA =
@@ -60,7 +60,7 @@ public final class RegistrationError {
 	public static final ErrorObject UNAPPROVED_SOFTWARE_STATEMENT =
 		new ErrorObject("unapproved_software_statement", "Unapproved software statement", HTTPResponse.SC_BAD_REQUEST);
 
-	
+
 	/**
 	 * Prevents public instantiation.
 	 */

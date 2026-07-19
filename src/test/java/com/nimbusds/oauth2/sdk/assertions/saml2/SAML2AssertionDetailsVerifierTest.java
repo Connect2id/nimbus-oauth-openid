@@ -34,7 +34,7 @@ import junit.framework.TestCase;
  * Tests the SAML 2.0 assertion details verifier.
  */
 public class SAML2AssertionDetailsVerifierTest extends TestCase{
-	
+
 
 	public void testClockSkewSettings() {
 

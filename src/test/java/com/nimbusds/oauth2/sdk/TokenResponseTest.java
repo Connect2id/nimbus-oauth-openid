@@ -29,51 +29,51 @@ import net.minidev.json.JSONObject;
 
 
 public class TokenResponseTest extends TestCase {
-	
-	
+
+
 	public void testToSuccessResponse()
 		throws Exception {
-		
+
 		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
 		AccessTokenResponse accessTokenResponse = new AccessTokenResponse(tokens);
-		
+
 		HTTPResponse httpResponse = accessTokenResponse.toHTTPResponse();
-		
+
 		accessTokenResponse = TokenResponse.parse(httpResponse).toSuccessResponse();
-		
+
 		assertEquals(tokens.getAccessToken(), accessTokenResponse.getTokens().getAccessToken());
 		assertEquals(tokens.getRefreshToken(), accessTokenResponse.getTokens().getRefreshToken());
 	}
-	
-	
+
+
 	public void testToErrorResponse()
 		throws Exception {
-		
+
 		TokenErrorResponse tokenErrorResponse = new TokenErrorResponse(BearerTokenError.INVALID_TOKEN);
-		
+
 		HTTPResponse httpResponse = tokenErrorResponse.toHTTPResponse();
-		
+
 		tokenErrorResponse = TokenResponse.parse(httpResponse).toErrorResponse();
-		
+
 		assertEquals(BearerTokenError.INVALID_TOKEN, tokenErrorResponse.getErrorObject());
 	}
-	
-	
+
+
 	public void testParse_errorDescriptionWithIllegalChars()
 		throws Exception {
-		
+
 		String errorDescription = "\"Client authentication failed\r\nInvalid client_id\"";
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(401);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("error", OAuth2Error.INVALID_CLIENT.getCode());
 		jsonObject.put("error_description", errorDescription);
 		httpResponse.setContent(jsonObject.toJSONString());
-		
+
 		TokenErrorResponse errorResponse = TokenResponse.parse(httpResponse).toErrorResponse();
-		
+
 		assertFalse(errorResponse.indicatesSuccess());
 		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), errorResponse.getErrorObject().getCode());
 		assertEquals(ErrorObject.removeIllegalChars(errorDescription), errorResponse.getErrorObject().getDescription());

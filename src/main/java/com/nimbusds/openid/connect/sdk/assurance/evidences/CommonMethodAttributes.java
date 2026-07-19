@@ -30,26 +30,26 @@ import com.nimbusds.openid.connect.sdk.assurance.Status;
  * {@link VerificationMethod}.
  */
 class CommonMethodAttributes {
-	
-	
+
+
 	/**
 	 * The policy.
 	 */
 	private final Policy policy;
-	
-	
+
+
 	/**
 	 * The procedure.
 	 */
 	private final Procedure procedure;
-	
-	
+
+
 	/**
 	 * The status.
 	 */
 	private final Status status;
-	
-	
+
+
 	/**
 	 * Creates the common attributes for a validation or verification
 	 * method.
@@ -63,8 +63,8 @@ class CommonMethodAttributes {
 		this.procedure = procedure;
 		this.status = status;
 	}
-	
-	
+
+
 	/**
 	 * Returns the policy.
 	 *
@@ -73,8 +73,8 @@ class CommonMethodAttributes {
 	public Policy getPolicy() {
 		return policy;
 	}
-	
-	
+
+
 	/**
 	 * Returns the procedure.
 	 *
@@ -83,8 +83,8 @@ class CommonMethodAttributes {
 	public Procedure getProcedure() {
 		return procedure;
 	}
-	
-	
+
+
 	/**
 	 * Returns the status.
 	 *
@@ -93,15 +93,15 @@ class CommonMethodAttributes {
 	public Status getStatus() {
 		return status;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of the attributes.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		if (getPolicy() != null) {
 			o.put("policy", getPolicy().getValue());

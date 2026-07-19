@@ -33,7 +33,7 @@ public class DocumentDetailsTest extends TestCase {
 
 
 	public void testMinimal() throws ParseException {
-		
+
 		DocumentDetails details = new DocumentDetails(
 			DocumentType.IDCARD,
 			null,
@@ -43,7 +43,7 @@ public class DocumentDetailsTest extends TestCase {
 			null,
 			null
 		);
-		
+
 		assertEquals(DocumentType.IDCARD, details.getType());
 		assertNull(details.getDocumentNumber());
 		assertNull(details.getPersonalNumber());
@@ -51,14 +51,14 @@ public class DocumentDetailsTest extends TestCase {
 		assertNull(details.getDateOfIssuance());
 		assertNull(details.getDateOfExpiry());
 		assertNull(details.getIssuer());
-		
+
 		JSONObject jsonObject = details.toJSONObject();
-		
+
 		assertEquals(DocumentType.IDCARD.getValue(), jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		details = DocumentDetails.parse(jsonObject);
-		
+
 		assertEquals(DocumentType.IDCARD, details.getType());
 		assertNull(details.getDocumentNumber());
 		assertNull(details.getPersonalNumber());
@@ -66,20 +66,20 @@ public class DocumentDetailsTest extends TestCase {
 		assertNull(details.getDateOfIssuance());
 		assertNull(details.getDateOfExpiry());
 		assertNull(details.getIssuer());
-		
+
 		assertEquals(details, DocumentDetails.parse(jsonObject));
 		assertEquals(details.hashCode(), DocumentDetails.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testFullySet() throws ParseException {
-		
+
 		DocumentNumber documentNumber = new DocumentNumber("123");
 		PersonalNumber personalNumber = new PersonalNumber("456");
 		SerialNumber serialNumber = new SerialNumber("789");
 		SimpleDate issueDate = new SimpleDate(2021, 12, 25);
 		SimpleDate expirationDate = new SimpleDate(2031, 12, 25);
-		
+
 		Name name = new Name("Wonderland");
 		Address address = new Address();
 		address.setPostalCode("4000");
@@ -91,7 +91,7 @@ public class DocumentDetailsTest extends TestCase {
 			countryCode,
 			jurisdiction
 		);
-		
+
 		DocumentDetails details = new DocumentDetails(
 			DocumentType.IDCARD,
 			documentNumber,
@@ -101,7 +101,7 @@ public class DocumentDetailsTest extends TestCase {
 			expirationDate,
 			documentIssuer
 		);
-		
+
 		assertEquals(DocumentType.IDCARD, details.getType());
 		assertEquals(documentNumber, details.getDocumentNumber());
 		assertEquals(personalNumber, details.getPersonalNumber());
@@ -109,7 +109,7 @@ public class DocumentDetailsTest extends TestCase {
 		assertEquals(issueDate, details.getDateOfIssuance());
 		assertEquals(expirationDate, details.getDateOfExpiry());
 		assertEquals(documentIssuer, details.getIssuer());
-		
+
 		JSONObject jsonObject = details.toJSONObject();
 		assertEquals(DocumentType.IDCARD.getValue(), jsonObject.get("type"));
 		assertEquals(documentNumber.getValue(), jsonObject.get("document_number"));
@@ -117,18 +117,18 @@ public class DocumentDetailsTest extends TestCase {
 		assertEquals(serialNumber.getValue(), jsonObject.get("serial_number"));
 		assertEquals(issueDate.toISO8601String(), jsonObject.get("date_of_issuance"));
 		assertEquals(expirationDate.toISO8601String(), jsonObject.get("date_of_expiry"));
-		
+
 		JSONObject issuerObject = JSONObjectUtils.getJSONObject(jsonObject, "issuer");
 		assertEquals(name.getValue(), issuerObject.get("name"));
 		assertEquals(address.getPostalCode(), issuerObject.get("postal_code"));
 		assertEquals(countryCode.getValue(), issuerObject.get("country_code"));
 		assertEquals(jurisdiction.getValue(), issuerObject.get("jurisdiction"));
 		assertEquals(4, issuerObject.size());
-		
+
 		assertEquals(7, jsonObject.size());
-		
+
 		details = DocumentDetails.parse(jsonObject);
-		
+
 		assertEquals(DocumentType.IDCARD, details.getType());
 		assertEquals(documentNumber, details.getDocumentNumber());
 		assertEquals(personalNumber, details.getPersonalNumber());
@@ -136,14 +136,14 @@ public class DocumentDetailsTest extends TestCase {
 		assertEquals(issueDate, details.getDateOfIssuance());
 		assertEquals(expirationDate, details.getDateOfExpiry());
 		assertEquals(documentIssuer, details.getIssuer());
-		
+
 		assertEquals(details, DocumentDetails.parse(jsonObject));
 		assertEquals(details.hashCode(), DocumentDetails.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testParse_missingRequiredType() {
-		
+
 		try {
 			DocumentDetails.parse(new JSONObject());
 			fail();
@@ -151,13 +151,13 @@ public class DocumentDetailsTest extends TestCase {
 			assertEquals("Missing JSON object member with key type", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_requiredTypeEmpty() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("type", "");
-		
+
 		try {
 			DocumentDetails.parse(jsonObject);
 			fail();

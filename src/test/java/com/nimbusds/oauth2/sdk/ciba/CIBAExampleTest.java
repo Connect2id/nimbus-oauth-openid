@@ -48,13 +48,13 @@ public class CIBAExampleTest {
 	// https://connect2id.com/products/nimbus-oauth-openid-connect-sdk/examples/openid-connect/ciba
 	public void example()
 		throws IOException, ParseException {
-		
+
 		// The OP / AS client registration endpoint
 		URI clientRegEndpoint = URI.create("https://demo.c2id.com/clients/");
-		
+
 		// The initial registration access token
 		BearerAccessToken clientRegToken = new BearerAccessToken("...");
-		
+
 		// Prepare the client metadata for CIBA with push token delivery,
 		// the client is going to authenticate with a self-signed certificate (mTLS)
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
@@ -65,41 +65,41 @@ public class CIBAExampleTest {
 		clientMetadata.setBackChannelClientNotificationEndpoint(URI.create("https://client.example.com/ciba"));
 		clientMetadata.setSupportsBackChannelUserCodeParam(true);
 		clientMetadata.setScope(new Scope("openid", "email", "profile", "phone"));
-		
+
 		// Send the registration request
 		HTTPResponse httpResponse = new OIDCClientRegistrationRequest(
 			clientRegEndpoint, clientMetadata, clientRegToken)
 			.toHTTPRequest()
 			.send();
-		
+
 		ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
-		
+
 		if (! regResponse.indicatesSuccess()) {
 			// Registration failed
 			System.err.println(regResponse.toErrorResponse().getErrorObject());
 			return;
 		}
-		
+
 		// Successful registration
 		OIDCClientInformation clientInfo = (OIDCClientInformation) regResponse.toSuccessResponse().getClientInformation();
 //		System.out.println("Client ID: " + clientInfo.getID());
 //		System.out.println("Client registration token: " + clientInfo.getRegistrationAccessToken());
 //		System.out.println("Client metadata: " + clientInfo.getOIDCMetadata());
-		
-		
+
+
 		// CIBA request
-		
+
 		// The OP / AS endpoint for back-channel authN and authZ requests
 		URI cibaEndpoint = URI.create("https://demo.c2id.com/ciba");
-		
+
 		// Custom SSL factory for mTLS with the client's certificate
 		SSLSocketFactory sslSocketFactory = null;
 		ClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(clientInfo.getID(), sslSocketFactory);
-		
+
 		// Generate a bearer token to authorise the callback with the
 		// token delivery at the client notification endpoint
 		BearerAccessToken clientNotifyToken = new BearerAccessToken();
-		
+
 		// Make the CIBA request for an ID token, using a caller ID
 		// as login hint
 		HTTPResponse httpResponse1 = new CIBARequest.Builder(
@@ -111,50 +111,50 @@ public class CIBAExampleTest {
 			.build()
 			.toHTTPRequest()
 			.send();
-		
+
 		CIBAResponse cibaResponse = CIBAResponse.parse(httpResponse);
-		
+
 		if (! cibaResponse.indicatesSuccess()) {
 			// CIBA request failed
 			System.err.println(cibaResponse.toErrorResponse().getErrorObject());
 			return;
 		}
-		
+
 		// Get the request acknowledgement
 		CIBARequestAcknowledgement acknowledgement = cibaResponse.toRequestAcknowledgement();
 		AuthRequestID cibaRequestID = acknowledgement.getAuthRequestID();
 		int expiresInSeconds = acknowledgement.getExpiresIn();
-		
+
 		// Store the request context (with the client callback token
 		// and other necessary details), keyed by the auth_req_id and
 		// set to expire according to the received expires_in value in
 		// seconds
 		// ...
-		
+
 		// CIBA push token delivery
 		HTTPRequest httpRequest = null;
-		
+
 		// Parse the callback
 		CIBATokenDelivery tokenDelivery = CIBATokenDelivery.parse(httpRequest);
-		
+
 		cibaRequestID = acknowledgement.getAuthRequestID();
-		
+
 		// Get the request context previously stored by auth_req_id,
 		// if expired abort
 		// ...
-		
+
 		// Verify the callback access token with the stored one
 		if (! clientNotifyToken.equals(tokenDelivery.getAccessToken())) {
 			System.err.println("Invalid access token");
 			return;
 		}
-		
+
 		if (! tokenDelivery.indicatesSuccess()) {
 			// Error delivered
 			System.err.println(tokenDelivery.toErrorDelivery().getErrorObject());
 			return;
 		}
-		
+
 		// Get the delivered token(s)
 		CIBATokenDelivery successfulTokenDelivery = tokenDelivery.toTokenDelivery();
 		JWT idToken = successfulTokenDelivery.getOIDCTokens().getIDToken();

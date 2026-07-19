@@ -38,14 +38,14 @@ import com.nimbusds.oauth2.sdk.util.CollectionUtils;
  * DPoP key selector based on the "jwk" JWS header parameter.
  */
 class DPoPKeySelector implements JWSKeySelector<DPoPProofContext> {
-	
-	
+
+
 	/**
 	 * The accepted JWS algorithms.
 	 */
 	private final Set<JWSAlgorithm> acceptedJWSAlgs;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP key selector.
 	 *
@@ -58,24 +58,24 @@ class DPoPKeySelector implements JWSKeySelector<DPoPProofContext> {
 		}
 		this.acceptedJWSAlgs = acceptedJWSAlgs;
 	}
-	
-	
+
+
 	@Override
 	public List<Key> selectJWSKeys(final JWSHeader header, final DPoPProofContext context)
 		throws KeySourceException {
-		
+
 		JWSAlgorithm alg = header.getAlgorithm();
-		
+
 		if (! acceptedJWSAlgs.contains(alg)) {
 			throw new KeySourceException("JWS header algorithm not accepted: " + alg);
 		}
-		
+
 		JWK jwk = header.getJWK();
-		
+
 		if (jwk == null) {
 			throw new KeySourceException("Missing JWS jwk header parameter");
 		}
-		
+
 		List<Key> candidates = new LinkedList<>();
 		if (JWSAlgorithm.Family.RSA.contains(alg) && jwk instanceof RSAKey) {
 			try {
@@ -92,7 +92,7 @@ class DPoPKeySelector implements JWSKeySelector<DPoPProofContext> {
 		} else {
 			throw new KeySourceException("JWS header alg / jwk mismatch: alg=" + alg + " jwk.kty=" + jwk.getKeyType());
 		}
-		
+
 		return candidates;
 	}
 }

@@ -26,11 +26,11 @@ import com.nimbusds.oauth2.sdk.client.RegistrationError;
  * Invalid software statement exception.
  */
 public class InvalidSoftwareStatementException extends Exception {
-	
-	
+
+
 	private static final long serialVersionUID = -3170931736329757864L;
-	
-	
+
+
 	/**
 	 * Creates a new invalid software statement exception.
 	 *
@@ -39,8 +39,8 @@ public class InvalidSoftwareStatementException extends Exception {
 	public InvalidSoftwareStatementException(final String message) {
 		this(message, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new invalid software statement exception.
 	 *
@@ -50,8 +50,8 @@ public class InvalidSoftwareStatementException extends Exception {
 	public InvalidSoftwareStatementException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
-	
-	
+
+
 	/**
 	 * Returns the error object to return, an instance of a
 	 * {@link RegistrationError#INVALID_SOFTWARE_STATEMENT}.

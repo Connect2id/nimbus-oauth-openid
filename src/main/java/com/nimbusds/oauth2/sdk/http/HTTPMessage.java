@@ -45,14 +45,14 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 	 * The HTTP message body.
 	 */
 	private String body;
-	
-	
+
+
 	/**
 	 * The client IP address.
 	 */
 	private String clientIPAddress;
-	
-	
+
+
 	/**
 	 * Gets the {@code Content-Type} header value.
 	 *
@@ -60,22 +60,22 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 	 *         specified or parsing failed.
 	 */
 	public ContentType getEntityContentType() {
-		
+
 		final String value = getHeaderValue("Content-Type");
-		
+
 		if (value == null) {
 			return null;
 		}
-		
+
 		try {
 			return ContentType.parse(value);
-			
+
 		} catch (java.text.ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets the {@code Content-Type} header value.
 	 *
@@ -83,11 +83,11 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 	 *           specified.
 	 */
 	public void setEntityContentType(final ContentType ct) {
-		
+
 		setHeader("Content-Type", ct != null ? ct.toString() : null);
 	}
-	
-	
+
+
 	/**
 	 * Sets the {@code Content-Type} header value.
 	 *
@@ -99,26 +99,26 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 	 */
 	public void setContentType(final String ct)
 		throws ParseException {
-		
+
 		try {
 			setHeader("Content-Type", ct != null ? ContentType.parse(ct).toString() : null);
-			
+
 		} catch (java.text.ParseException e) {
-			
+
 			throw new ParseException("Invalid Content-Type value: " + e.getMessage());
 		}
 	}
-	
-	
+
+
 	/**
 	 * Ensures this HTTP message has a {@code Content-Type} header value.
 	 *
-	 * @throws ParseException If the {@code Content-Type} header is 
+	 * @throws ParseException If the {@code Content-Type} header is
 	 *                        missing.
 	 */
 	public void ensureEntityContentType()
 		throws ParseException {
-	
+
 		if (getEntityContentType() == null) {
 			throw new ParseException("Missing HTTP Content-Type header");
 		}
@@ -126,12 +126,12 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 
 
 	/**
-	 * Ensures this HTTP message has the specified {@code Content-Type} 
-	 * header value. This method compares only the primary type and 
+	 * Ensures this HTTP message has the specified {@code Content-Type}
+	 * header value. This method compares only the primary type and
 	 * subtype; any content type parameters, such as {@code charset}, are
 	 * ignored.
 	 *
-	 * @param contentType The expected content type. Must not be 
+	 * @param contentType The expected content type. Must not be
 	 *                    {@code null}.
 	 *
 	 * @throws ParseException If the {@code Content-Type} header is missing
@@ -139,7 +139,7 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 	 */
 	public void ensureEntityContentType(final ContentType contentType)
 		throws ParseException {
-		
+
 		ContentTypeUtils.ensureContentType(contentType, getEntityContentType());
 	}
 
@@ -340,19 +340,19 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 			throw new ParseException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the client IP address.
 	 *
 	 * @return The client IP address, {@code null} if not specified.
 	 */
 	public String getClientIPAddress() {
-		
+
 		return clientIPAddress;
 	}
-	
-	
+
+
 	/**
 	 * Sets the client IP address.
 	 *
@@ -360,7 +360,7 @@ abstract class HTTPMessage implements ReadOnlyHTTPMessage {
 	 *                        specified.
 	 */
 	public void setClientIPAddress(final String clientIPAddress) {
-		
+
 		this.clientIPAddress = clientIPAddress;
 	}
 }

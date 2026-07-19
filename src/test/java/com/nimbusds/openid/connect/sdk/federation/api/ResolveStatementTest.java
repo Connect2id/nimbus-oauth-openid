@@ -46,7 +46,7 @@ import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
 public class ResolveStatementTest extends TestCase {
-	
+
 	public static final RSAKey RSA_JWK;
 	public static final JWKSet SIMPLE_JWK_SET;
 	private static final Issuer ISS = new Issuer("https://abc-federation.c2id.com");
@@ -54,7 +54,7 @@ public class ResolveStatementTest extends TestCase {
 	private static final Date NOW = new Date();
 	private static final Date IAT = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(NOW));
 	private static final Date EXP = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(NOW) + 3600);
-	
+
 	private static final OIDCProviderMetadata OP_METADATA = new OIDCProviderMetadata(
 		new Issuer(SUB),
 		Collections.singletonList(SubjectType.PAIRWISE),
@@ -62,9 +62,9 @@ public class ResolveStatementTest extends TestCase {
 		null,
 		URI.create("https://op.c2id.com/jwks.jwt"),
 		null);
-	
+
 	private static final JSONObject METADATA = new JSONObject();
-	
+
 	static {
 		try {
 			RSA_JWK = new RSAKeyGenerator(2048)
@@ -77,78 +77,78 @@ public class ResolveStatementTest extends TestCase {
 		}
 		METADATA.put(EntityType.OPENID_PROVIDER.getValue(), OP_METADATA.toJSONObject());
 	}
-	
-	
+
+
 	public void testTypeConstant() {
-		
+
 		assertEquals(new JOSEObjectType("resolve-response+jwt"), ResolveStatement.JOSE_OBJECT_TYPE);
 		assertEquals(new ContentType("application", "resolve-response+jwt"), ResolveStatement.CONTENT_TYPE);
 	}
-	
+
 
 	public void testLifeCycle_defaultJWSAlg() throws JOSEException, BadJOSEException, ParseException, com.nimbusds.oauth2.sdk.ParseException {
-		
+
 		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
-		
+
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK);
-		
+
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
-		
+
 		SignedJWT jwt = resolveStatement.getSignedStatement();
 		assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
 		assertEquals(ResolveStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
 		assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
 		assertEquals(3, jwt.getHeader().toJSONObject().size());
-		
+
 		assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
-		
+
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
-		
+
 		resolveStatement = ResolveStatement.parse(jwt.serialize());
-		
+
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
-		
+
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
 	}
-	
+
 
 	public void testLifeCycle_explicitJWSAlg() throws JOSEException, BadJOSEException, ParseException, com.nimbusds.oauth2.sdk.ParseException {
-		
+
 		JWSAlgorithm alg = JWSAlgorithm.PS256;
-		
+
 		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
-		
+
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK, alg);
-		
+
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
-		
+
 		SignedJWT jwt = resolveStatement.getSignedStatement();
 		assertEquals(alg, jwt.getHeader().getAlgorithm());
 		assertEquals(ResolveStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
 		assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
 		assertEquals(3, jwt.getHeader().toJSONObject().size());
-		
+
 		assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
-		
+
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
-		
+
 		resolveStatement = ResolveStatement.parse(jwt.serialize());
-		
+
 		assertEquals(claimsSet, resolveStatement.getClaimsSet());
-		
+
 		assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET));
 	}
-	
-	
+
+
 	public void testExpired() throws Exception {
-		
+
 		Date iat = new Date(0); // in the past
 		Date exp = new Date(1000); // in the past
-		
+
 		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, iat, exp, METADATA);
-		
+
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, RSA_JWK);
-		
+
 		try {
 			ResolveStatement.parse(resolveStatement.getSignedStatement()).verifySignature(SIMPLE_JWK_SET);
 			fail();
@@ -156,18 +156,18 @@ public class ResolveStatementTest extends TestCase {
 			assertEquals("Expired JWT", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testInvalidSignature_signature() throws Exception {
-		
+
 		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
-		
+
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyID(RSA_JWK.getKeyID()) // copy kid
 			.generate();
-		
+
 		ResolveStatement resolveStatement = ResolveStatement.sign(claimsSet, rsaJWK); // sign with non-registered key
-		
+
 		try {
 			ResolveStatement.parse(resolveStatement.getSignedStatement().serialize()).verifySignature(SIMPLE_JWK_SET);
 			fail();
@@ -175,10 +175,10 @@ public class ResolveStatementTest extends TestCase {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseNotJWT() {
-		
+
 		try {
 			ResolveStatement.parse("invalid-jwt");
 			fail();

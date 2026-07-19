@@ -52,20 +52,20 @@ import java.util.Objects;
  */
 @Immutable
 public class PushedAuthorizationSuccessResponse extends PushedAuthorizationResponse {
-	
-	
+
+
 	/**
 	 * The request URI.
 	 */
 	private final URI requestURI;
-	
-	
+
+
 	/**
 	 * Lifetime, in seconds.
 	 */
 	private final long lifetime;
-	
-	
+
+
 	/**
 	 * Creates a new pushed authorisation success response.
 	 *
@@ -80,8 +80,8 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 		}
 		this.lifetime = lifetime;
 	}
-	
-	
+
+
 	/**
 	 * Returns the request URI.
 	 *
@@ -90,8 +90,8 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 	public URI getRequestURI() {
 		return requestURI;
 	}
-	
-	
+
+
 	/**
 	 * Returns the request lifetime.
 	 *
@@ -100,14 +100,14 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 	public long getLifetime() {
 		return lifetime;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this pushed authorisation
 	 * success response.
@@ -124,24 +124,24 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		o.put("request_uri", getRequestURI().toString());
 		o.put("expires_in", getLifetime());
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_CREATED);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpResponse.setBody(toJSONObject().toString());
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses pushed authorisation success response from the specified JSON
 	 * object.
@@ -156,7 +156,7 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 	 */
 	public static PushedAuthorizationSuccessResponse parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		URI requestURI = JSONObjectUtils.getURI(jsonObject, "request_uri");
 		long lifetime = JSONObjectUtils.getNonNegativeLong(jsonObject, "expires_in");
 		try {
@@ -165,8 +165,8 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 			throw new ParseException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses a pushed authorisation success response from the specified
 	 * HTTP response.
@@ -180,7 +180,7 @@ public class PushedAuthorizationSuccessResponse extends PushedAuthorizationRespo
 	 */
 	public static PushedAuthorizationSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_CREATED, HTTPResponse.SC_OK);
 		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
 		return parse(jsonObject);

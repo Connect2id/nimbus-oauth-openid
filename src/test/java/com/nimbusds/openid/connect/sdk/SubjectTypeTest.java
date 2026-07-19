@@ -39,7 +39,7 @@ public class SubjectTypeTest {
         @Test
         public void testParse()
 		throws ParseException {
-		
+
 		assertEquals(SubjectType.PAIRWISE, SubjectType.parse("pairwise"));
 		assertEquals(SubjectType.PUBLIC, SubjectType.parse("public"));
 		assertEquals(SubjectType.EPHEMERAL, SubjectType.parse("ephemeral"));

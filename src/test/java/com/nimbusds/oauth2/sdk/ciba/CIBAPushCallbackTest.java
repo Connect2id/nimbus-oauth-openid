@@ -31,16 +31,16 @@ import com.nimbusds.oauth2.sdk.token.Tokens;
 
 
 public class CIBAPushCallbackTest extends TestCase {
-	
-	
+
+
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
-	
+
 	private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken();
-	
+
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
-	
+
 	private static final AccessToken ACCESS_TOKEN = new BearerAccessToken(16, 120, new Scope("openid", "email"));
-	
+
 	
 	public void testParseTokenDelivery()
 		throws ParseException {

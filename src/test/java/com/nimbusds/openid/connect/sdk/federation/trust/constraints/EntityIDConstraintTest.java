@@ -24,30 +24,30 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class EntityIDConstraintTest extends TestCase {
-	
-	
+
+
 	public void testParseExactMatch() throws ParseException {
-		
+
 		EntityIDConstraint c = EntityIDConstraint.parse("https://example.com/federation");
-		
+
 		assertTrue(c instanceof ExactMatchEntityIDConstraint);
 		ExactMatchEntityIDConstraint exact = (ExactMatchEntityIDConstraint)c;
 		assertEquals("https://example.com/federation", exact.toString());
 	}
-	
-	
+
+
 	public void testParseSubtreeMatch() throws ParseException {
-		
+
 		EntityIDConstraint c = EntityIDConstraint.parse("https://.example.com/federation");
-		
+
 		assertTrue(c instanceof SubtreeEntityIDConstraint);
 		SubtreeEntityIDConstraint subtree = (SubtreeEntityIDConstraint) c;
 		assertEquals("https://.example.com/federation", subtree.toString());
 	}
-	
-	
+
+
 	public void testParseException_scheme() {
-		
+
 		try {
 			EntityIDConstraint.parse("ftp://example.com");
 			fail();
@@ -55,10 +55,10 @@ public class EntityIDConstraintTest extends TestCase {
 			assertEquals("The entity ID must be an URI with https or http scheme", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseException_noHost() {
-		
+
 		try {
 			EntityIDConstraint.parse("https:///");
 			fail();

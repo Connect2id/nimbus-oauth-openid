@@ -36,16 +36,16 @@ import com.nimbusds.openid.connect.sdk.token.OIDCTokens;
 
 
 public class CIBATokenDeliveryTest extends TestCase {
-	
-	
+
+
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
-	
+
 	private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken();
-	
+
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
-	
+
 	private static final AccessToken ACCESS_TOKEN = new BearerAccessToken(16, 120, new Scope("openid", "email"));
-	
+
 	private static final RefreshToken REFRESH_TOKEN = new RefreshToken();
 	
 	private static final JWT ID_TOKEN;

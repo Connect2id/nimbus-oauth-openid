@@ -22,11 +22,11 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
  * Invalid DPoP proof exception.
  */
 public class InvalidDPoPProofException extends Exception {
-	
-	
+
+
 	private static final long serialVersionUID = -379875576526526089L;
-	
-	
+
+
 	/**
 	 * Creates a new invalid DPoP proof exception.
 	 *
@@ -35,8 +35,8 @@ public class InvalidDPoPProofException extends Exception {
 	public InvalidDPoPProofException(final String message) {
 		super(message);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new invalid DPoP proof exception.
 	 *

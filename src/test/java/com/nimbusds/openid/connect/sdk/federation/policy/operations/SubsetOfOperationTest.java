@@ -29,19 +29,19 @@ import java.util.List;
 
 
 public class SubsetOfOperationTest extends TestCase {
-	
-	
+
+
 	public void testSubset() {
-		
+
 		List<String> param = Arrays.asList("code", "code token", "code id_token");
-		
+
 		SubsetOfOperation operation = new SubsetOfOperation();
 		assertEquals(new OperationName("subset_of"), operation.getOperationName());
 		operation.configure(param);
 		assertEquals(param, operation.getStringListConfiguration());
-		
+
 		List<String> stringList = Arrays.asList("code", "code id_token token", "code id_token");
-		
+
 		assertEquals(Arrays.asList("code", "code id_token"), operation.apply(stringList));
 	}
 
@@ -59,8 +59,8 @@ public class SubsetOfOperationTest extends TestCase {
 
 		assertEquals(Collections.singletonList("code"), operation.apply(stringList));
 	}
-	
-	
+
+
 	public void testSubset_emptyIntersection() {
 
 		List<String> param = Arrays.asList("code", "code id_token");
@@ -87,36 +87,36 @@ public class SubsetOfOperationTest extends TestCase {
 
 		assertEquals(param, operation.apply(param));
 	}
-	
-	
+
+
 	public void testSubsetEmptyValue() {
-		
+
 		List<String> param = Arrays.asList("code", "code token", "code id_token");
-		
+
 		SubsetOfOperation operation = new SubsetOfOperation();
 		assertEquals(new OperationName("subset_of"), operation.getOperationName());
 		operation.configure(param);
 		assertEquals(param, operation.getStringListConfiguration());
-		
+
 		assertNull(operation.apply(Collections.<String>emptyList()));
 	}
-	
-	
+
+
 	public void testSubsetNullValue() {
-		
+
 		List<String> param = Arrays.asList("code", "code token", "code id_token");
-		
+
 		SubsetOfOperation operation = new SubsetOfOperation();
 		assertEquals(new OperationName("subset_of"), operation.getOperationName());
 		operation.configure(param);
 		assertEquals(param, operation.getStringListConfiguration());
-		
+
 		assertNull(operation.apply(null));
 	}
-	
-	
+
+
 	public void testNotInit() {
-		
+
 		try {
 			new SubsetOfOperation().apply(null);
 			fail();
@@ -124,46 +124,46 @@ public class SubsetOfOperationTest extends TestCase {
 			assertEquals("The policy is not initialized", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseConfiguration()
 		throws ParseException {
-		
+
 		List<String> param = Arrays.asList("code", "code token", "code id_token");
-		
+
 		SubsetOfOperation operation = new SubsetOfOperation();
 		operation.parseConfiguration((Object)param);
 		assertEquals(param, operation.getStringListConfiguration());
-		
+
 		assertEquals(operation.getOperationName().getValue(), operation.toJSONObjectEntry().getKey());
 		assertEquals(param, operation.toJSONObjectEntry().getValue());
 	}
-	
-	
+
+
 	public void testMerge() throws PolicyViolationException {
-		
+
 		List<String> p1 = Arrays.asList("openid", "eduperson", "phone");
 		List<String> p2 = Arrays.asList("openid", "eduperson", "address");
-		
+
 		SubsetOfOperation o1 = new SubsetOfOperation();
 		o1.configure(p1);
 		SubsetOfOperation o2 = new SubsetOfOperation();
 		o2.configure(p2);
-		
+
 		assertEquals(Arrays.asList("openid", "eduperson"), ((SubsetOfOperation)o1.merge(o2)).getStringListConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_noIntersection() throws PolicyViolationException {
-		
+
 		List<String> p1 = Arrays.asList("openid", "eduperson", "phone");
 		List<String> p2 = Arrays.asList("email", "address");
-		
+
 		SubsetOfOperation o1 = new SubsetOfOperation();
 		o1.configure(p1);
 		SubsetOfOperation o2 = new SubsetOfOperation();
 		o2.configure(p2);
-		
+
 		assertEquals(Collections.emptyList(), ((SubsetOfOperation)o1.merge(o2)).getStringListConfiguration());
 	}
 }

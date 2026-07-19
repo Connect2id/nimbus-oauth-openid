@@ -41,8 +41,8 @@ import java.util.*;
  */
 @ThreadSafe
 class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofContext> {
-	
-	
+
+
 	private final long maxClockSkewSeconds;
 
 	private final long maxAgeSeconds;
@@ -156,8 +156,8 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		this.singleUseChecker = null;
 		this.deprecatedSingleUseChecker = singleUseChecker;
 	}
-	
-	
+
+
 	private static JWTClaimsSet composeExactMatchClaims(final URI uri, final String method) {
 		JWTClaimsSet.Builder b = new JWTClaimsSet.Builder()
 			.claim("htm", method)
@@ -176,13 +176,13 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 		}
 		return Collections.unmodifiableSet(claimNames);
 	}
-	
-	
+
+
 	private static Set<String> composeProhibitedClaims(final boolean prohibitNonce) {
 		return prohibitNonce ? Collections.singleton("nonce") : null;
 	}
-	
-	
+
+
 	@Override
 	public void verify(final JWTClaimsSet claimsSet,
 			   final DPoPProofContext context)

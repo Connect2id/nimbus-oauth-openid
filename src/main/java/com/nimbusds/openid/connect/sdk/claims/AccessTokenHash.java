@@ -37,11 +37,11 @@ import com.nimbusds.oauth2.sdk.token.AccessToken;
  */
 @Immutable
 public final class AccessTokenHash extends HashClaim {
-	
-	
+
+
 	private static final long serialVersionUID = -2260085393906006318L;
-	
-	
+
+
 	/**
 	 * Checks if an access token hash claim must be included in ID tokens
 	 * for the specified response type.
@@ -68,7 +68,7 @@ public final class AccessTokenHash extends HashClaim {
 	 * @param value The access token hash value. Must not be {@code null}.
 	 */
 	public AccessTokenHash(final String value) {
-	
+
 		super(value);
 	}
 
@@ -127,7 +127,7 @@ public final class AccessTokenHash extends HashClaim {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof AccessTokenHash &&
 		       this.toString().equals(object.toString());
 	}

@@ -26,8 +26,8 @@ import javax.net.ssl.*;
  * TLS / SSL utilities.
  */
 public final class TLSUtils {
-	
-	
+
+
 	/**
 	 * Creates a new SSL socket factory with with a custom trust store for
 	 * server or CA root X.509 certificates / certificate chains.
@@ -49,11 +49,11 @@ public final class TLSUtils {
 	 */
 	public static SSLSocketFactory createSSLSocketFactory(final KeyStore trustStore)
 		throws NoSuchAlgorithmException, KeyStoreException, KeyManagementException, UnrecoverableKeyException {
-		
+
 		return createSSLSocketFactory(trustStore, null, null, TLSVersion.TLS_1_3);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new SSL socket factory with with a custom trust store for
 	 * server or CA root X.509 certificates / certificate chains.
@@ -77,11 +77,11 @@ public final class TLSUtils {
 	 */
 	public static SSLSocketFactory createSSLSocketFactory(final KeyStore trustStore, final TLSVersion tlsVersion)
 		throws NoSuchAlgorithmException, KeyStoreException, KeyManagementException, UnrecoverableKeyException {
-		
+
 		return createSSLSocketFactory(trustStore, null, null, tlsVersion);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new SSL socket factory with with a custom trust store for
 	 * server (or CA) certificates and / or custom key store for client
@@ -121,29 +121,29 @@ public final class TLSUtils {
 							      final char[] keyPw,
 							      final TLSVersion tlsVersion)
 		throws NoSuchAlgorithmException, KeyStoreException, KeyManagementException, UnrecoverableKeyException {
-		
+
 		final SSLContext sslContext = SSLContext.getInstance(tlsVersion.toString());
-		
+
 		TrustManager[] trustManagers = null;
 		if (trustStore != null) {
 			TrustManagerFactory tmf = TrustManagerFactory.getInstance("PKIX");
 			tmf.init(trustStore);
 			trustManagers = tmf.getTrustManagers();
 		}
-		
+
 		KeyManager[] keyManagers = null;
 		if (keyStore != null) {
 			KeyManagerFactory kmf = KeyManagerFactory.getInstance("PKIX");
 			kmf.init(keyStore, keyPw);
 			keyManagers = kmf.getKeyManagers();
 		}
-		
+
 		sslContext.init(keyManagers, trustManagers, null);
-		
+
 		return sslContext.getSocketFactory();
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

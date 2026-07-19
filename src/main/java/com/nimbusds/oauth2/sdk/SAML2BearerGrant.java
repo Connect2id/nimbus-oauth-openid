@@ -134,7 +134,7 @@ public class SAML2BearerGrant extends AssertionGrant {
 	 */
 	public static SAML2BearerGrant parse(final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		GrantType.ensure(GRANT_TYPE, params);
 
 		// Parse JWT assertion

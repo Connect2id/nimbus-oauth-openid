@@ -37,14 +37,14 @@ import com.nimbusds.oauth2.sdk.id.Audience;
 
 
 public class EntityStatementClaimsVerifierTest extends TestCase {
-	
-	
+
+
 	private static final RSAKey RSA_JWK;
-	
-	
+
+
 	private static final JWKSet SIMPLE_JWK_SET;
-	
-	
+
+
 	static {
 		try {
 			RSA_JWK = new RSAKeyGenerator(2048)
@@ -56,16 +56,16 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	public void testForSelfIssued() throws BadJWTException {
-		
+
 		EntityStatementClaimsVerifier verifier = new EntityStatementClaimsVerifier();
 		assertNull(verifier.getAcceptedAudienceValues());
 		assertEquals(new HashSet<>(Arrays.asList("iss", "sub", "iat", "exp", "jwks")), verifier.getRequiredClaims());
 		assertTrue(verifier.getProhibitedClaims().isEmpty());
 		assertTrue(verifier.getExactMatchClaims().getClaims().isEmpty());
-		
+
 		// pass
 		long nowTs = new Date().getTime() / 1000;
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
@@ -75,9 +75,9 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.expirationTime(DateUtils.fromSecondsSinceEpoch(nowTs + 3600))
 			.claim("jwks", SIMPLE_JWK_SET.toJSONObject())
 			.build();
-		
+
 		new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
-		
+
 		// fail due to not-self issued
 		jwtClaimsSet = new JWTClaimsSet.Builder()
 			.issuer("https://op.c2id.com")
@@ -86,14 +86,14 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.expirationTime(DateUtils.fromSecondsSinceEpoch(nowTs + 3600))
 			.claim("jwks", SIMPLE_JWK_SET.toJSONObject())
 			.build();
-		
+
 		try {
 			new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
 			assertEquals("JWT not self-issued", e.getMessage());
 		}
-		
+
 		// fail due to expired
 		jwtClaimsSet = new JWTClaimsSet.Builder()
 			.issuer("https://op.c2id.com")
@@ -102,14 +102,14 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.expirationTime(DateUtils.fromSecondsSinceEpoch(nowTs - 1800))
 			.claim("jwks", SIMPLE_JWK_SET.toJSONObject())
 			.build();
-		
+
 		try {
 			new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
 			fail();
 		} catch (BadJWTException e) {
 			assertEquals("Expired JWT", e.getMessage());
 		}
-		
+
 		// fail due to iat in future
 		jwtClaimsSet = new JWTClaimsSet.Builder()
 			.issuer("https://op.c2id.com")
@@ -118,7 +118,7 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			.expirationTime(DateUtils.fromSecondsSinceEpoch(nowTs + 3600))
 			.claim("jwks", SIMPLE_JWK_SET.toJSONObject())
 			.build();
-		
+
 		try {
 			new EntityStatementClaimsVerifier().verify(jwtClaimsSet, null);
 			fail();
@@ -126,10 +126,10 @@ public class EntityStatementClaimsVerifierTest extends TestCase {
 			assertEquals("JWT issue time after current time", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testWithExpectedAudience() {
-		
+
 		EntityStatementClaimsVerifier verifier = new EntityStatementClaimsVerifier(new Audience("https://c2id.com"));
 		assertEquals(Collections.singleton("https://c2id.com"), verifier.getAcceptedAudienceValues());
 		assertEquals(new HashSet<>(Arrays.asList("aud", "iss", "sub", "iat", "exp")), verifier.getRequiredClaims());

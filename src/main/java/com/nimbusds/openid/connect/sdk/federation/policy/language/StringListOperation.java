@@ -25,8 +25,8 @@ import java.util.List;
  * String list operation.
  */
 public interface StringListOperation extends PolicyOperation {
-	
-	
+
+
 	/**
 	 * Applies a string list operation.
 	 *

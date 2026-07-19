@@ -60,38 +60,38 @@ import java.util.Map;
  */
 @Immutable
 public class BearerAccessToken extends AccessToken {
-	
-	
+
+
 	private static final long serialVersionUID = 2387121016151061194L;
-	
-	
+
+
 	/**
-	 * Creates a new minimal bearer access token with a randomly generated 
+	 * Creates a new minimal bearer access token with a randomly generated
 	 * 256-bit (32-byte) value, Base64URL-encoded. The optional lifetime,
 	 * scope and token type URI are left unspecified.
 	 */
 	public BearerAccessToken() {
-	
+
 		this(32);
-	}	
+	}
 
 
 	/**
-	 * Creates a new minimal bearer access token with a randomly generated 
-	 * value of the specified byte length, Base64URL-encoded. The optional 
+	 * Creates a new minimal bearer access token with a randomly generated
+	 * value of the specified byte length, Base64URL-encoded. The optional
 	 * lifetime, scope and token type URI are left unspecified.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	public BearerAccessToken(final int byteLength) {
-	
+
 		this(byteLength, 0L, null);
 	}
 
 
 	/**
-	 * Creates a new bearer access token with a randomly generated 256-bit 
+	 * Creates a new bearer access token with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded. The optional token type URI is
 	 * left unspecified.
 	 *
@@ -99,13 +99,13 @@ public class BearerAccessToken extends AccessToken {
 	 * @param scope    The scope, {@code null} if not specified.
 	 */
 	public BearerAccessToken(final long lifetime, final Scope scope) {
-	
+
 		this(32, lifetime, scope);
 	}
 
 
 	/**
-	 * Creates a new bearer access token with a randomly generated value of 
+	 * Creates a new bearer access token with a randomly generated value of
 	 * the specified byte length, Base64URL-encoded. The optional token
 	 * type URI is left unspecified.
 	 *
@@ -115,11 +115,11 @@ public class BearerAccessToken extends AccessToken {
 	 * @param scope      The scope, {@code null} if not specified.
 	 */
 	public BearerAccessToken(final int byteLength, final long lifetime, final Scope scope) {
-	
+
 		super(AccessTokenType.BEARER, byteLength, lifetime, scope);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimal bearer access token with the specified value.
 	 * The optional lifetime, scope and token type URI are left
@@ -129,11 +129,11 @@ public class BearerAccessToken extends AccessToken {
 	 *              empty string.
 	 */
 	public BearerAccessToken(final String value) {
-	
+
 		this(value, 0L, null, null);
 	}
 
-	
+
 	/**
 	 * Creates a new bearer access token with the specified value. The
 	 * token type URI is left unspecified.
@@ -147,8 +147,8 @@ public class BearerAccessToken extends AccessToken {
 
 		this(value, lifetime, scope, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new bearer access token with the specified value.
 	 *
@@ -163,7 +163,7 @@ public class BearerAccessToken extends AccessToken {
 				 final long lifetime,
 				 final Scope scope,
 				 final TokenTypeURI issuedTokenType) {
-	
+
 		super(AccessTokenType.BEARER, value, lifetime, scope, null, issuedTokenType);
 	}
 
@@ -190,10 +190,10 @@ public class BearerAccessToken extends AccessToken {
 
 		super(AccessTokenType.BEARER, value, lifetime, scope, authorizationDetails, issuedTokenType);
 	}
-	
-	
+
+
 	/**
-	 * Returns the HTTP Authorization header value for this bearer access 
+	 * Returns the HTTP Authorization header value for this bearer access
 	 * token.
 	 *
 	 * <p>Example:
@@ -206,24 +206,24 @@ public class BearerAccessToken extends AccessToken {
 	 */
 	@Override
 	public String toAuthorizationHeader(){
-	
+
 		return "Bearer " + getValue();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof BearerAccessToken &&
 		       this.toString().equals(object.toString());
 	}
 
 
 	/**
-	 * Parses a bearer access token from a JSON object access token 
+	 * Parses a bearer access token from a JSON object access token
 	 * response.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The bearer access token.
@@ -233,7 +233,7 @@ public class BearerAccessToken extends AccessToken {
 	 */
 	public static BearerAccessToken parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.BEARER);
 		String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
 		long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
@@ -242,8 +242,8 @@ public class BearerAccessToken extends AccessToken {
 		TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
 		return new BearerAccessToken(accessTokenValue, lifetime, scope, authorizationDetails, issuedTokenType);
 	}
-	
-	
+
+
 	/**
 	 * Parses an HTTP Authorization header for a bearer access token.
 	 *
@@ -253,16 +253,16 @@ public class BearerAccessToken extends AccessToken {
 	 *
 	 * @return The bearer access token.
 	 *
-	 * @throws ParseException If the HTTP Authorization header value 
+	 * @throws ParseException If the HTTP Authorization header value
 	 *                        couldn't be parsed to a bearer access token.
 	 */
 	public static BearerAccessToken parse(final String header)
 		throws ParseException {
-		
+
 		return new BearerAccessToken(AccessTokenParseUtils.parseValueFromAuthorizationHeader(header, AccessTokenType.BEARER));
 	}
-	
-	
+
+
 	/**
 	 * Parses a query or form parameters map for a bearer access token.
 	 *
@@ -275,19 +275,19 @@ public class BearerAccessToken extends AccessToken {
 	 */
 	public static BearerAccessToken parse(final Map<String,List<String>> parameters)
 		throws ParseException {
-		
+
 		return new BearerAccessToken(AccessTokenParseUtils.parseValueFromQueryParameters(parameters, AccessTokenType.BEARER));
 	}
-	
-	
-	
+
+
+
 	/**
 	 * Parses an HTTP request for a bearer access token.
-	 * 
+	 *
 	 * @param request The HTTP request to parse. Must not be {@code null}.
-	 * 
+	 *
 	 * @return The bearer access token.
-	 * 
+	 *
 	 * @throws ParseException If a bearer access token wasn't found in the
 	 *                        HTTP request.
 	 */

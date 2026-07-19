@@ -135,8 +135,8 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		p.add("federation_registration_endpoint");
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
-	
-	
+
+
 	/**
 	 * Gets the registered OpenID Connect provider metadata parameter
 	 * names.
@@ -145,119 +145,119 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 *         names, as an unmodifiable set.
 	 */
 	public static Set<String> getRegisteredParameterNames() {
-		
+
 		return REGISTERED_PARAMETER_NAMES;
 	}
-	
-	
+
+
 	/**
 	 * The issuer.
 	 */
 	private final Issuer issuer;
-	
-	
+
+
 	/**
 	 * The JWK set URI.
 	 */
 	private URI jwkSetURI;
-	
-	
+
+
 	/**
 	 * The supported scope values.
 	 */
 	private Scope scope;
-	
-	
+
+
 	/**
 	 * The supported response types.
 	 */
 	private List<ResponseType> rts;
-	
-	
+
+
 	/**
 	 * The supported response modes.
 	 */
 	private List<ResponseMode> rms;
-	
-	
+
+
 	/**
 	 * The supported grant types.
 	 */
 	private List<GrantType> gts;
-	
-	
+
+
 	/**
 	 * The supported code challenge methods for PKCE.
 	 */
 	private List<CodeChallengeMethod> codeChallengeMethods;
-	
-	
+
+
 	/**
 	 * The supported token endpoint authentication methods.
 	 */
 	private List<ClientAuthenticationMethod> tokenEndpointAuthMethods;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for the {@code private_key_jwt} and
 	 * {@code client_secret_jwt} token endpoint authentication methods.
 	 */
 	private List<JWSAlgorithm> tokenEndpointJWSAlgs;
-	
-	
+
+
 	/**
 	 * The supported introspection endpoint authentication methods.
 	 */
 	private List<ClientAuthenticationMethod> introspectionEndpointAuthMethods;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for the {@code private_key_jwt} and
 	 * {@code client_secret_jwt} introspection endpoint authentication
 	 * methods.
 	 */
 	private List<JWSAlgorithm> introspectionEndpointJWSAlgs;
-	
-	
+
+
 	/**
 	 * The supported revocation endpoint authentication methods.
 	 */
 	private List<ClientAuthenticationMethod> revocationEndpointAuthMethods;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for the {@code private_key_jwt} and
 	 * {@code client_secret_jwt} revocation endpoint authentication
 	 * methods.
 	 */
 	private List<JWSAlgorithm> revocationEndpointJWSAlgs;
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for request objects.
 	 */
 	private List<JWSAlgorithm> requestObjectJWSAlgs;
-	
-	
+
+
 	/**
 	 * The supported JWE algorithms for request objects.
 	 */
 	private List<JWEAlgorithm> requestObjectJWEAlgs;
-	
-	
+
+
 	/**
 	 * The supported encryption methods for request objects.
 	 */
 	private List<EncryptionMethod> requestObjectJWEEncs;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code request} parameter is supported, else
 	 * not.
 	 */
 	private boolean requestParamSupported = false;
-	
-	
+
+
 	/**
 	 * If {@code true} the {@code request_uri} parameter is supported, else
 	 * not.
@@ -270,7 +270,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 	 * request object, else not.
 	 */
 	private boolean requireSignedRequestObject = false;
-	
+
 	
 	/**
 	 * If {@code true} the {@code request_uri} parameters must be

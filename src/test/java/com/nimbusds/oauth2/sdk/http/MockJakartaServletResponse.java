@@ -282,10 +282,10 @@ class MockJakartaServletResponse implements HttpServletResponse {
 	public Locale getLocale() {
 		return null;
 	}
-	
-	
+
+
 	@Override
 	public void setContentLengthLong(long l) {
-	
+
 	}
 }

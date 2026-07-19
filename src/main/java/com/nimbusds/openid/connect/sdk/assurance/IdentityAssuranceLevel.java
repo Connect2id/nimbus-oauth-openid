@@ -34,85 +34,85 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class IdentityAssuranceLevel extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 378614456182831323L;
-	
-	
+
+
 	/**
 	 * Very low confidence/assurance in the identity.
 	 */
 	public static final IdentityAssuranceLevel VERY_LOW = new IdentityAssuranceLevel("very_low");
-	
-	
+
+
 	/**
 	 * Low confidence/assurance in the identity. Used in eIDAS &amp; UK
 	 * TFIDA.
 	 */
 	public static final IdentityAssuranceLevel LOW = new IdentityAssuranceLevel("low");
-	
-	
+
+
 	/**
 	 * Medium confidence/assurance in the identity. Used in UK TFIDA.
 	 */
 	public static final IdentityAssuranceLevel MEDIUM = new IdentityAssuranceLevel("medium");
-	
-	
+
+
 	/**
 	 * Substantial confidence/assurance in the identity. Used in eIDAS.
 	 */
 	public static final IdentityAssuranceLevel SUBSTANTIAL = new IdentityAssuranceLevel("substantial");
-	
-	
+
+
 	/**
 	 * High confidence/assurance in the identity. Used in eIDAS &amp; UK
 	 * TFIDA.
 	 */
 	public static final IdentityAssuranceLevel HIGH = new IdentityAssuranceLevel("high");
-	
-	
+
+
 	/**
 	 * Very high confidence/assurance in the identity. Used in UK TFIDA.
 	 */
 	public static final IdentityAssuranceLevel VERY_HIGH = new IdentityAssuranceLevel("very_high");
-	
-	
+
+
 	/**
 	 * No link between the user and a specific real-life identity. Used in US NIST-800-63-3.
 	 */
 	public static final IdentityAssuranceLevel IAL1 = new IdentityAssuranceLevel("ial1");
-	
-	
+
+
 	/**
 	 * A real-world existence of the claimed identity and verifies that the
 	 * user is appropriately associated with it. Used in US NIST-800-63-3.
 	 */
 	public static final IdentityAssuranceLevel IAL2 = new IdentityAssuranceLevel("ial2");
-	
-	
+
+
 	/**
 	 * Identity of the user proven by physical presence by an authorized
 	 * and trained representative. Used in US NIST-800-63-3.
 	 */
 	public static final IdentityAssuranceLevel IAL3 = new IdentityAssuranceLevel("ial3");
-	
-	
+
+
 	/**
 	 * An assurance level that is, or equivalent to, a one-time code sent
 	 * via mail to the address of the owner of the claims. Used in SE
 	 * BankID.
 	 */
 	public static final IdentityAssuranceLevel AL2 = new IdentityAssuranceLevel("al2");
-	
-	
+
+
 	/**
 	 * An assurance level that is, or equivalent to, a in person
 	 * verification with an ID document, but provided remotely. Used in SE
 	 * BankID.
 	 */
 	public static final IdentityAssuranceLevel AL3 = new IdentityAssuranceLevel("al3");
-	
-	
+
+
 	/**
 	 * Creates a new identity assurance level.
 	 *
@@ -122,11 +122,11 @@ public final class IdentityAssuranceLevel extends Identifier {
 	public IdentityAssuranceLevel(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof IdentityAssuranceLevel &&
 			this.toString().equals(object.toString());
 	}

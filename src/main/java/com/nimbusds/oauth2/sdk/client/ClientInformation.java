@@ -31,9 +31,9 @@ import java.util.*;
 
 
 /**
- * Client information. Encapsulates the registration and metadata details of 
+ * Client information. Encapsulates the registration and metadata details of
  * an OAuth 2.0 client:
- * 
+ *
  * <ul>
  *     <li>The client identifier.
  *     <li>The client metadata.
@@ -107,8 +107,8 @@ public class ClientInformation {
 	 * The client registration access token.
 	 */
 	private final BearerAccessToken accessToken;
-	
-	
+
+
 	/**
 	 * Creates a new minimal client information instance without a client
 	 * secret.
@@ -143,8 +143,8 @@ public class ClientInformation {
 	/**
 	 * Creates a new client information instance permitting dynamic client
 	 * registration management.
-	 * 
-	 * @param id              The client identifier. Must not be 
+	 *
+	 * @param id              The client identifier. Must not be
 	 *                        {@code null}.
 	 * @param issueDate       The issue date of the client identifier,
 	 *                        {@code null} if not specified.
@@ -206,15 +206,15 @@ public class ClientInformation {
 
 		return issueDate;
 	}
-	
-	
+
+
 	/**
 	 * Gets the client metadata.
-	 * 
+	 *
 	 * @return The client metadata.
 	 */
 	public ClientMetadata getMetadata() {
-		
+
 		return metadata;
 	}
 
@@ -274,7 +274,7 @@ public class ClientInformation {
 
 
 	/**
-	 * Returns the JSON object representation of this client information 
+	 * Returns the JSON object representation of this client information
 	 * instance.
 	 *
 	 * @return The JSON object.
@@ -317,7 +317,7 @@ public class ClientInformation {
 	/**
 	 * Parses a client information instance from the specified JSON object.
 	 *
-	 * @param jsonObject The JSON object to parse. Must not be 
+	 * @param jsonObject The JSON object to parse. Must not be
 	 *                   {@code null}.
 	 *
 	 * @return The client information.
@@ -327,7 +327,7 @@ public class ClientInformation {
 	 */
 	public static ClientInformation parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		return new ClientInformation(
 			ClientCredentialsParser.parseID(jsonObject),
 			ClientCredentialsParser.parseIDIssueDate(jsonObject),

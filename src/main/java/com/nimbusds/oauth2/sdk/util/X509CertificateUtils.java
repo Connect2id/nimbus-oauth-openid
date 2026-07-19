@@ -43,8 +43,8 @@ import com.nimbusds.oauth2.sdk.id.Subject;
  * X.509 certificate utilities.
  */
 public final class X509CertificateUtils {
-	
-	
+
+
 	/**
 	 * Checks if the issuer DN and the subject DN of the specified X.509
 	 * certificate match. The matched DNs are not normalised.
@@ -55,14 +55,14 @@ public final class X509CertificateUtils {
 	 *         {@code false}.
 	 */
 	public static boolean hasMatchingIssuerAndSubject(final X509Certificate cert) {
-		
+
 		Principal issuer = cert.getIssuerDN();
 		Principal subject = cert.getSubjectDN();
-		
+
 		return issuer != null && issuer.equals(subject);
 	}
-	
-	
+
+
 	/**
 	 * Checks if the specified X.509 certificate is self-issued, i.e. it
 	 * has a matching issuer and subject, and the public key can be used to
@@ -74,11 +74,11 @@ public final class X509CertificateUtils {
 	 *         {@code false}.
 	 */
 	public static boolean isSelfIssued(final X509Certificate cert) {
-		
+
 		return hasMatchingIssuerAndSubject(cert) && isSelfSigned(cert);
 	}
-	
-	
+
+
 	/**
 	 * Checks if the specified X.509 certificate is self-signed, i.e. the
 	 * public key can be used to successfully validate the certificate's
@@ -90,13 +90,13 @@ public final class X509CertificateUtils {
 	 *         {@code false}.
 	 */
 	public static boolean isSelfSigned(final X509Certificate cert) {
-		
+
 		PublicKey publicKey = cert.getPublicKey();
-		
+
 		return hasValidSignature(cert, publicKey);
 	}
-	
-	
+
+
 	/**
 	 * Validates the signature of a X.509 certificate with the specified
 	 * public key.
@@ -109,17 +109,17 @@ public final class X509CertificateUtils {
 	 */
 	public static boolean hasValidSignature(final X509Certificate cert,
 						final PublicKey pubKey) {
-		
+
 		try {
 			cert.verify(pubKey);
 		} catch (Exception e) {
 			return false;
 		}
-		
+
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the public key of the X.509 certificate
 	 * matches the specified public key.
@@ -132,13 +132,13 @@ public final class X509CertificateUtils {
 	 */
 	public static boolean publicKeyMatches(final X509Certificate cert,
 					       final PublicKey pubKey) {
-		
+
 		PublicKey certPubKey = cert.getPublicKey();
-		
+
 		return Arrays.equals(certPubKey.getEncoded(), pubKey.getEncoded());
 	}
-	
-	
+
+
 	/**
 	 * Generates a new X.509 certificate. The certificate is provisioned
 	 * with a 64-bit random serial number.
@@ -176,9 +176,9 @@ public final class X509CertificateUtils {
 					       final PublicKey certKey,
 					       final PrivateKey signingKey)
 		throws OperatorCreationException, IOException {
-		
+
 		BigInteger serialNumber = new BigInteger(64, new SecureRandom());
-		
+
 		final String signingAlg;
 		if ("RSA".equalsIgnoreCase(signingKey.getAlgorithm())) {
 			signingAlg = "SHA256withRSA";
@@ -187,7 +187,7 @@ public final class X509CertificateUtils {
 		} else {
 			throw new OperatorCreationException("Unsupported signing key algorithm: " + signingKey.getAlgorithm());
 		}
-		
+
 		X509CertificateHolder certHolder = new JcaX509v3CertificateBuilder(
 			issuer,
 			serialNumber,
@@ -196,11 +196,11 @@ public final class X509CertificateUtils {
 			subject,
 			certKey)
 			.build(new JcaContentSignerBuilder(signingAlg).build(signingKey));
-		
+
 		return X509CertUtils.parse(certHolder.getEncoded());
 	}
-	
-	
+
+
 	/**
 	 * Generates a new X.509 certificate. The certificate is provisioned
 	 * with a 64-bit random serial number.
@@ -238,11 +238,11 @@ public final class X509CertificateUtils {
 					       final PublicKey certKey,
 					       final PrivateKey signingKey)
 		throws OperatorCreationException, IOException {
-		
+
 		return generate(new X500Principal("cn=" + issuer), new X500Principal("cn=" + subject), nbf, exp, certKey, signingKey);
 	}
-	
-	
+
+
 	/**
 	 * Generates a new self-signed and self-issued X.509 certificate. The
 	 * certificate is provisioned with a 64-bit random serial number.
@@ -277,11 +277,11 @@ public final class X509CertificateUtils {
 							 final PublicKey certKey,
 							 final PrivateKey signingKey)
 		throws OperatorCreationException, IOException {
-		
+
 		return generate(issuer, new Subject(issuer.getValue()), nbf, exp, certKey, signingKey);
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

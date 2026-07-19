@@ -58,9 +58,9 @@ public class InMemoryDPoPSingleUseChecker implements SingleUseChecker<DPoPProofU
 	 */
 	public InMemoryDPoPSingleUseChecker(final long lifetimeSeconds,
 					    final long purgeIntervalSeconds) {
-		
+
 		timer = new Timer("dpop-single-use-jti-cache-purge-task", true);
-		
+
 		timer.schedule(
 			new TimerTask() {
 				@Override
@@ -77,8 +77,8 @@ public class InMemoryDPoPSingleUseChecker implements SingleUseChecker<DPoPProofU
 			purgeIntervalSeconds * 1000,
 			purgeIntervalSeconds * 1000);
 	}
-	
-	
+
+
 	/**
 	 * Computes the SHA-256 hash for the specified access token.
 	 *
@@ -89,7 +89,7 @@ public class InMemoryDPoPSingleUseChecker implements SingleUseChecker<DPoPProofU
 	 * @throws RuntimeException If hashing failed.
 	 */
 	static Base64URL computeSHA256(final JWTID jti) {
-		
+
 		byte[] hash;
 		try {
 			MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -97,11 +97,11 @@ public class InMemoryDPoPSingleUseChecker implements SingleUseChecker<DPoPProofU
 		} catch (NoSuchAlgorithmException e) {
 			throw new RuntimeException(e.getMessage(), e);
 		}
-		
+
 		return Base64URL.encode(hash);
 	}
-	
-	
+
+
 	@Override
 	public void markAsUsed(final DPoPProofUse dPoPProofUse)
 		throws AlreadyUsedException {

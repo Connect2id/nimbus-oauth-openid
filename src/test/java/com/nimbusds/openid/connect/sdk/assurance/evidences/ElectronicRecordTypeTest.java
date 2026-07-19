@@ -22,11 +22,11 @@ import junit.framework.TestCase;
 
 
 public class ElectronicRecordTypeTest extends TestCase {
-	
-	
-	
+
+
+
 	public void testConstants() {
-		
+
 		assertEquals("birth_register", ElectronicRecordType.BIRTH_REGISTER.getValue());
 		assertEquals("population_register", ElectronicRecordType.POPULATION_REGISTER.getValue());
 		assertEquals("voter_register", ElectronicRecordType.VOTER_REGISTER.getValue());
@@ -45,21 +45,21 @@ public class ElectronicRecordTypeTest extends TestCase {
 
 
 	public void testConstructor() {
-		
+
 		String value = "some_register";
 		ElectronicRecordType type = new ElectronicRecordType(value);
 		assertEquals(value, type.getValue());
-		
+
 		assertEquals(type, new ElectronicRecordType(value));
 		assertEquals(type.hashCode(), new ElectronicRecordType(value).hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		ElectronicRecordType a = new ElectronicRecordType("a");
 		ElectronicRecordType b = new ElectronicRecordType("b");
-		
+
 		assertNotSame(a, b);
 		assertNotSame(a.hashCode(), b.hashCode());
 	}

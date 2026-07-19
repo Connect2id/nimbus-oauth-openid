@@ -16,7 +16,7 @@
  */
 
 /**
- * Implementations of OAuth 2.0 client authentication methods at the Token 
+ * Implementations of OAuth 2.0 client authentication methods at the Token
  * endpoint.
  *
  * <p>The following authentication methods are supported:

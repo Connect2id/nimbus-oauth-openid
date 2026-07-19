@@ -44,21 +44,21 @@ import com.nimbusds.jwt.util.DateUtils;
  */
 @Immutable
 public class ResolveClaimsVerifier extends DefaultJWTClaimsVerifier {
-	
-	
+
+
 	/**
 	 * Creates a new resolve claims verifier.
 	 */
 	public ResolveClaimsVerifier() {
 		super(null, new HashSet<>(Arrays.asList("iss", "sub", "iat", "exp", "metadata")));
 	}
-	
-	
+
+
 	@Override
 	public void verify(final JWTClaimsSet claimsSet, final SecurityContext context) throws BadJWTException {
-		
+
 		super.verify(claimsSet, context);
-		
+
 		// Add iat check
 		Date now = new Date();
 		if (! DateUtils.isBefore(claimsSet.getIssueTime(), now, getMaxClockSkew())) {

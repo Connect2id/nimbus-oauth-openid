@@ -28,11 +28,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class ClientRegistrationType extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 1L;
-	
-	
+
+
 	/**
 	 * Automatic federation. No negotiation between the RP and the OP is
 	 * made regarding what features the client should use in future
@@ -41,8 +41,8 @@ public final class ClientRegistrationType extends Identifier {
 	 * to be used.
 	 */
 	public static final ClientRegistrationType AUTOMATIC = new ClientRegistrationType("automatic");
-	
-	
+
+
 	/**
 	 * Explicit federation. The RP will access the
 	 * {@code federation_registration_endpoint}, which provides the
@@ -51,8 +51,8 @@ public final class ClientRegistrationType extends Identifier {
 	 * defined.
 	 */
 	public static final ClientRegistrationType EXPLICIT = new ClientRegistrationType("explicit");
-	
-	
+
+
 	/**
 	 * Creates a new federation type with the specified identifier value.
 	 *
@@ -61,11 +61,11 @@ public final class ClientRegistrationType extends Identifier {
 	public ClientRegistrationType(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof ClientRegistrationType &&
 			this.toString().equals(object.toString());
 	}

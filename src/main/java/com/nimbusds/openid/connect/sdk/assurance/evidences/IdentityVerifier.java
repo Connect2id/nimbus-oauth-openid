@@ -39,20 +39,20 @@ import com.nimbusds.secevent.sdk.claims.TXN;
  * </ul>
  */
 public class IdentityVerifier implements JSONAware {
-	
-	
+
+
 	/**
 	 * The organisation.
 	 */
 	private final Organization organization;
-	
-	
+
+
 	/**
 	 * Identifier for the identity verification transaction.
 	 */
 	private final TXN txn;
-	
-	
+
+
 	/**
 	 * Creates a new verifier.
 	 *
@@ -64,8 +64,8 @@ public class IdentityVerifier implements JSONAware {
 		this.organization = organization;
 		this.txn = txn;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new verifier.
 	 *
@@ -80,8 +80,8 @@ public class IdentityVerifier implements JSONAware {
 		this.organization = organizationString != null ? new Organization(organizationString) : null;
 		this.txn = txn;
 	}
-	
-	
+
+
 	/**
 	 * Returns the organisation.
 	 *
@@ -90,8 +90,8 @@ public class IdentityVerifier implements JSONAware {
 	public Organization getOrganizationEntity() {
 		return organization;
 	}
-	
-	
+
+
 	/**
 	 * Returns the organisation string.
 	 *
@@ -100,8 +100,8 @@ public class IdentityVerifier implements JSONAware {
 	public String getOrganizationString() {
 		return getOrganizationEntity() != null ? getOrganizationEntity().getValue() : null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the organisation string.
 	 *
@@ -114,8 +114,8 @@ public class IdentityVerifier implements JSONAware {
 		// Deprecated to allow for strongly typed Organization in future
 		return getOrganizationString();
 	}
-	
-	
+
+
 	/**
 	 * Returns the identifier for the identity verification transaction.
 	 *
@@ -125,8 +125,8 @@ public class IdentityVerifier implements JSONAware {
 	public TXN getTXN() {
 		return txn;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation os this verifier.
 	 *
@@ -142,14 +142,14 @@ public class IdentityVerifier implements JSONAware {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -157,14 +157,14 @@ public class IdentityVerifier implements JSONAware {
 		IdentityVerifier verifier = (IdentityVerifier) o;
 		return Objects.equals(getOrganizationEntity(), verifier.getOrganizationEntity()) && Objects.equals(getTXN(), verifier.getTXN());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getOrganizationEntity(), getTXN());
 	}
-	
-	
+
+
 	/**
 	 * Parses a verifier from the specified JSON object.
 	 *
@@ -176,17 +176,17 @@ public class IdentityVerifier implements JSONAware {
 	 */
 	public static IdentityVerifier parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		Organization org = null;
 		if (jsonObject.get("organization") != null) {
 			org = new Organization(JSONObjectUtils.getNonBlankString(jsonObject, "organization"));
 		}
-		
+
 		TXN txn = null;
 		if (jsonObject.get("txn") != null) {
 			txn = new TXN(JSONObjectUtils.getNonBlankString(jsonObject, "txn"));
 		}
-		
+
 		return new IdentityVerifier(org, txn);
 	}
 }

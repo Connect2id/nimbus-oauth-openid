@@ -29,8 +29,8 @@ import java.util.Objects;
  * DPoP proof JWT verification context.
  */
 public class DPoPProofContext implements SecurityContext {
-	
-	
+
+
 	/**
 	 * The DPoP issuer.
 	 */
@@ -41,14 +41,14 @@ public class DPoPProofContext implements SecurityContext {
 	 * The JWT claims set, {@code null} if not available.
 	 */
 	private JWTClaimsSet claimsSet;
-	
-	
+
+
 	/**
 	 * The "ath" (access token hash) claim, {@code null} if not applicable.
 	 */
 	private Base64URL ath;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof JWT verification context.
 	 *
@@ -57,8 +57,8 @@ public class DPoPProofContext implements SecurityContext {
 	public DPoPProofContext(final DPoPIssuer issuer) {
 		this.issuer = Objects.requireNonNull(issuer);
 	}
-	
-	
+
+
 	/**
 	 * Returns the DPoP proof issuer.
 	 *
@@ -67,8 +67,8 @@ public class DPoPProofContext implements SecurityContext {
 	public DPoPIssuer getIssuer() {
 		return issuer;
 	}
-	
-	
+
+
 	/**
 	 * Sets the "ath" (access token hash) claim.
 	 *
@@ -77,8 +77,8 @@ public class DPoPProofContext implements SecurityContext {
 	public void setAccessTokenHash(final Base64URL ath) {
 		this.ath = ath;
 	}
-	
-	
+
+
 	/**
 	 * Gets the "ath" (access token hash) claim.
 	 *

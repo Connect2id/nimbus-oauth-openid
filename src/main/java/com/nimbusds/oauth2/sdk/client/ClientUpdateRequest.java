@@ -36,7 +36,7 @@ import java.util.Objects;
 
 /**
  * Client registration request.
- * 
+ *
  * <p>Example HTTP request:
  *
  * <pre>
@@ -71,26 +71,26 @@ import java.util.Objects;
  */
 @Immutable
 public class ClientUpdateRequest extends ProtectedResourceRequest {
-	
-	
+
+
 	/**
 	 * The registered client ID.
 	 */
 	private final ClientID id;
-	
-	
+
+
 	/**
 	 * The client metadata.
 	 */
 	private final ClientMetadata metadata;
-	
-	
+
+
 	/**
 	 * The optional client secret.
 	 */
 	private final Secret secret;
-	
-	
+
+
 	/**
 	 * Creates a new client update request.
 	 *
@@ -100,7 +100,7 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 	 * @param id          The client ID. Must not be {@code null}.
 	 * @param accessToken The client registration access token. Must not be
 	 *                    {@code null}.
-	 * @param metadata    The client metadata. Must not be {@code null} and 
+	 * @param metadata    The client metadata. Must not be {@code null} and
 	 *                    must specify one or more redirection URIs.
 	 * @param secret      The optional client secret, {@code null} if not
 	 *                    specified.
@@ -108,7 +108,7 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 	public ClientUpdateRequest(final URI endpoint,
 		                   final ClientID id,
 		                   final BearerAccessToken accessToken,
-				   final ClientMetadata metadata, 
+				   final ClientMetadata metadata,
 				   final Secret secret) {
 
 		super(endpoint, accessToken);
@@ -116,8 +116,8 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 		this.metadata = Objects.requireNonNull(metadata);
 		this.secret = secret;
 	}
-	
-	
+
+
 	/**
 	 * Gets the client ID. Corresponds to the {@code client_id} client
 	 * registration parameter.
@@ -128,8 +128,8 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 
 		return id;
 	}
-	
-	
+
+
 	/**
 	 * Gets the associated client metadata.
 	 *
@@ -139,10 +139,10 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 
 		return metadata;
 	}
-	
-	
+
+
 	/**
-	 * Gets the client secret. Corresponds to the {@code client_secret} 
+	 * Gets the client secret. Corresponds to the {@code client_secret}
 	 * registration parameters.
 	 *
 	 * @return The client secret, {@code null} if not specified.
@@ -151,11 +151,11 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 
 		return secret;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
 
@@ -164,11 +164,11 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 		httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
 
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-		
+
 		JSONObject jsonObject = metadata.toJSONObject();
-		
+
 		jsonObject.put("client_id", id.getValue());
-		
+
 		if (secret != null)
 			jsonObject.put("client_secret", secret.getValue());
 
@@ -176,8 +176,8 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a client update request from the specified HTTP PUT request.
 	 *
@@ -185,27 +185,27 @@ public class ClientUpdateRequest extends ProtectedResourceRequest {
 	 *
 	 * @return The client update request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a 
+	 * @throws ParseException If the HTTP request couldn't be parsed to a
 	 *                        client update request.
 	 */
 	public static ClientUpdateRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
 
 		httpRequest.ensureMethod(HTTPRequest.Method.PUT);
-		
+
 		BearerAccessToken accessToken = BearerAccessToken.parse(httpRequest.getAuthorization());
-		
+
 		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		
+
 		ClientID id = new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
 
 		ClientMetadata metadata = ClientMetadata.parse(jsonObject);
-		
+
 		Secret clientSecret = null;
-		
+
 		if (jsonObject.get("client_secret") != null)
 			clientSecret = new Secret(JSONObjectUtils.getNonBlankString(jsonObject, "client_secret"));
-			
+
 		return new ClientUpdateRequest(httpRequest.getURI(), id, accessToken, metadata, clientSecret);
 	}
 }

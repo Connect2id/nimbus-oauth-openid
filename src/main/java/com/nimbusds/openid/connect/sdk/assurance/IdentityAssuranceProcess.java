@@ -33,26 +33,26 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  */
 @Immutable
 public final class IdentityAssuranceProcess {
-	
-	
+
+
 	/**
 	 * The policy.
 	 */
 	private final Policy policy;
-	
-	
+
+
 	/**
 	 * The procedure.
 	 */
 	private final Procedure procedure;
-	
-	
+
+
 	/**
 	 * The status.
 	 */
 	private final Status status;
-	
-	
+
+
 	/**
 	 * Creates a new identity assurance process. At least one assurance
 	 * process element must be specified.
@@ -64,17 +64,17 @@ public final class IdentityAssuranceProcess {
 	public IdentityAssuranceProcess(final Policy policy,
 					final Procedure procedure,
 					final Status status) {
-		
+
 		if (policy == null && procedure == null && status == null) {
 			throw new IllegalArgumentException("At least one assurance process element must be specified");
 		}
-		
+
 		this.policy = policy;
 		this.procedure = procedure;
 		this.status = status;
 	}
-	
-	
+
+
 	/**
 	 * Returns the policy.
 	 *
@@ -83,8 +83,8 @@ public final class IdentityAssuranceProcess {
 	public Policy getPolicy() {
 		return policy;
 	}
-	
-	
+
+
 	/**
 	 * Returns the procedure.
 	 *
@@ -93,8 +93,8 @@ public final class IdentityAssuranceProcess {
 	public Procedure getProcedure() {
 		return procedure;
 	}
-	
-	
+
+
 	/**
 	 * Returns the status.
 	 *
@@ -103,8 +103,8 @@ public final class IdentityAssuranceProcess {
 	public Status getStatus() {
 		return status;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -112,14 +112,14 @@ public final class IdentityAssuranceProcess {
 		IdentityAssuranceProcess that = (IdentityAssuranceProcess) o;
 		return Objects.equals(getPolicy(), that.getPolicy()) && Objects.equals(getProcedure(), that.getProcedure()) && Objects.equals(getStatus(), that.getStatus());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getPolicy(), getProcedure(), getStatus());
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this identity assurance
 	 * process.
@@ -127,7 +127,7 @@ public final class IdentityAssuranceProcess {
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		if (policy != null) {
 			o.put("policy", policy.getValue());
@@ -140,8 +140,8 @@ public final class IdentityAssuranceProcess {
 		}
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses an identity assurance process from the specified JSON object.
 	 *
@@ -153,25 +153,25 @@ public final class IdentityAssuranceProcess {
 	 */
 	public static IdentityAssuranceProcess parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		Policy policy = null;
 		String value = JSONObjectUtils.getString(jsonObject, "policy", null);
 		if (StringUtils.isNotBlank(value)) {
 			policy = new Policy(value);
 		}
-		
+
 		Procedure procedure = null;
 		value = JSONObjectUtils.getString(jsonObject, "procedure", null);
 		if (StringUtils.isNotBlank(value)) {
 			procedure = new Procedure(value);
 		}
-		
+
 		Status status = null;
 		value = JSONObjectUtils.getString(jsonObject, "status", null);
 		if (StringUtils.isNotBlank(value)) {
 			status = new Status(value);
 		}
-		
+
 		try {
 			return new IdentityAssuranceProcess(policy, procedure, status);
 		} catch (IllegalArgumentException e) {

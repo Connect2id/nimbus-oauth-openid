@@ -26,7 +26,7 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 
 
 /**
- * Nonce. This is a random, unique string value to associate a user-session 
+ * Nonce. This is a random, unique string value to associate a user-session
  * with an ID Token and to mitigate replay attacks.
  *
  * <p>Example generation of a 16 byte random nonce:
@@ -43,19 +43,19 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  */
 @Immutable
 public final class Nonce extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 1484679928325180239L;
-	
-	
+
+
 	/**
 	 * Creates a new nonce with the specified value.
 	 *
-	 * @param value The nonce value. Must not be {@code null} or empty 
+	 * @param value The nonce value. Must not be {@code null} or empty
 	 *              string.
 	 */
 	public Nonce(final String value) {
-	
+
 		super(value);
 	}
 
@@ -68,47 +68,47 @@ public final class Nonce extends Identifier {
 	 *                   greater than one.
 	 */
 	public Nonce(final int byteLength) {
-	
+
 		super(byteLength);
 	}
-	
-	
+
+
 	/**
-	 * Creates a new nonce with a randomly generated 256-bit (32-byte) 
+	 * Creates a new nonce with a randomly generated 256-bit (32-byte)
 	 * value, Base64URL-encoded.
 	 */
 	public Nonce() {
 
 		super();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof Nonce &&
 		       this.toString().equals(object.toString());
 	}
-	
-	
+
+
 	/**
 	 * Parses a nonce from the specified string.
 	 *
 	 * @param s The string to parse, {@code null} or empty if no nonce is
 	 *          specified.
 	 *
-	 * @return The nonce, {@code null} if the parsed string was 
+	 * @return The nonce, {@code null} if the parsed string was
 	 *         {@code null} or empty.
 	 */
 	public static Nonce parse(final String s) {
-	
+
 		if (StringUtils.isBlank(s))
 			return null;
-		
+
 		return new Nonce(s);
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified OAuth 2.0 response type
 	 * requires a nonce.
@@ -118,13 +118,13 @@ public final class Nonce extends Identifier {
 	 * @return {@code true} if a nonce is required, {@code false} if not.
 	 */
 	public static boolean isRequired(final ResponseType responseType) {
-		
+
 		return
 			// implicit https://openid.net/specs/openid-connect-core-1_0-27.html#ImplicitAuthRequest
 			responseType.equals(ResponseType.IDTOKEN) || responseType.equals(ResponseType.IDTOKEN_TOKEN)
-			
+
 			||
-			
+
 			// hybrid https://openid.net/specs/openid-connect-core-1_0-27.html#HybridAuthRequest
 			responseType.equals(ResponseType.CODE_IDTOKEN) || responseType.equals(ResponseType.CODE_IDTOKEN_TOKEN);
 	}

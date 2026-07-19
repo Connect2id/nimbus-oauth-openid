@@ -39,38 +39,38 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * </ul>
  */
 public class ElectronicRecordEvidence extends IdentityEvidence {
-	
-	
+
+
 	/**
 	 * The electronic record validation method.
 	 */
 	private final ValidationMethod validationMethod;
-	
-	
+
+
 	/**
 	 * The person verification method.
 	 */
 	private final VerificationMethod verificationMethod;
-	
-	
+
+
 	/**
 	 * The identity verifier if not the OpenID provider itself.
 	 */
 	private final IdentityVerifier verifier;
-	
-	
+
+
 	/**
 	 * The electronic record verification timestamp.
 	 */
 	private final DateWithTimeZoneOffset time;
-	
-	
+
+
 	/**
 	 * The electronic record details.
 	 */
 	private final ElectronicRecordDetails recordDetails;
-	
-	
+
+
 	/**
 	 * Creates a new electronic record evidence.
 	 *
@@ -100,8 +100,8 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 		this.verifier = verifier;
 		this.recordDetails = recordDetails;
 	}
-	
-	
+
+
 	/**
 	 * Returns the electronic record validation method.
 	 *
@@ -111,8 +111,8 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 	public ValidationMethod getValidationMethod() {
 		return validationMethod;
 	}
-	
-	
+
+
 	/**
 	 * Returns the person verification method.
 	 *
@@ -122,8 +122,8 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 	public VerificationMethod getVerificationMethod() {
 		return verificationMethod;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional verifier if not the OpenID provider itself.
 	 *
@@ -133,8 +133,8 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 	public IdentityVerifier getVerifier() {
 		return verifier;
 	}
-	
-	
+
+
 	/**
 	 * Returns the electronic record verification timestamp.
 	 *
@@ -144,8 +144,8 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 	public DateWithTimeZoneOffset getVerificationTime() {
 		return time;
 	}
-	
-	
+
+
 	/**
 	 * Returns the electronic record details.
 	 *
@@ -155,8 +155,8 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 	public ElectronicRecordDetails getRecordDetails() {
 		return recordDetails;
 	}
-	
-	
+
+
 	@Override
 	public JSONObject toJSONObject() {
 		JSONObject o = super.toJSONObject();
@@ -177,8 +177,8 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -190,14 +190,14 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 			Objects.equals(getVerificationTime(), that.getVerificationTime()) &&
 			Objects.equals(getRecordDetails(), that.getRecordDetails());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getValidationMethod(), getVerificationMethod(), getVerifier(), getVerificationTime(), getRecordDetails());
 	}
-	
-	
+
+
 	/**
 	 * Parses an electronic record evidence from the specified JSON object.
 	 *
@@ -209,14 +209,14 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 	 */
 	public static ElectronicRecordEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		ensureType(IdentityEvidenceType.ELECTRONIC_RECORD, jsonObject);
-		
+
 		ValidationMethod validationMethod = null;
 		if (jsonObject.get("validation_method") != null) {
 			validationMethod = ValidationMethod.parse(JSONObjectUtils.getJSONObject(jsonObject, "validation_method"));
 		}
-		
+
 		VerificationMethod verificationMethod = null;
 		if (jsonObject.get("verification_method") != null) {
 			verificationMethod = VerificationMethod.parse(JSONObjectUtils.getJSONObject(jsonObject, "verification_method"));
@@ -229,17 +229,17 @@ public class ElectronicRecordEvidence extends IdentityEvidence {
 		if (jsonObject.get("time") != null) {
 			dtz = DateWithTimeZoneOffset.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "time"));
 		}
-		
+
 		ElectronicRecordDetails recordDetails = null;
 		if (jsonObject.get("record") != null) {
 			recordDetails = ElectronicRecordDetails.parse(JSONObjectUtils.getJSONObject(jsonObject, "record"));
 		}
-		
+
 		List<Attachment> attachments = null;
 		if (jsonObject.get("attachments") != null) {
 			attachments = Attachment.parseList(JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
 		}
-		
+
 		return new ElectronicRecordEvidence(validationMethod, verificationMethod, verifier, dtz, recordDetails, attachments);
 	}
 }

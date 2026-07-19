@@ -22,8 +22,8 @@ package com.nimbusds.oauth2.sdk.util;
  * String utilities. Replicates Apache Commons Lang 3.
  */
 public final class StringUtils {
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified char sequence is all blank,
 	 * empty or {@code null}.
@@ -34,7 +34,7 @@ public final class StringUtils {
 	 *         empty or {@code null}, else {@code false}.
 	 */
 	public static boolean isBlank(final CharSequence cs) {
-		
+
 		int strLen;
 		if (cs != null && (strLen = cs.length()) != 0) {
 			for(int i = 0; i < strLen; ++i) {
@@ -42,12 +42,12 @@ public final class StringUtils {
 					return false;
 				}
 			}
-			
+
 		}
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified char sequence is not all
 	 * blank, not empty and not {@code null}.
@@ -58,11 +58,11 @@ public final class StringUtils {
 	 *         blank, not empty and not {@code null}, else {@code false}.
 	 */
 	public static boolean isNotBlank(final CharSequence cs) {
-		
+
 		return !isBlank(cs);
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified char sequence is all
 	 * alphabetic letters.
@@ -74,7 +74,7 @@ public final class StringUtils {
 	 *         {@code false}.
 	 */
 	public static boolean isAlpha(final CharSequence cs) {
-		
+
 		int strLen;
 		if (cs != null && (strLen = cs.length()) != 0) {
 			for(int i = 0; i < strLen; ++i) {
@@ -82,12 +82,12 @@ public final class StringUtils {
 					return false;
 				}
 			}
-			
+
 		}
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified char sequence is all numeric
 	 * letters.
@@ -98,7 +98,7 @@ public final class StringUtils {
 	 *         letters, empty or {@code null}, else {@code false}.
 	 */
 	public static boolean isNumeric(final CharSequence cs) {
-		
+
 		int strLen;
 		if (cs != null && (strLen = cs.length()) != 0) {
 			for(int i = 0; i < strLen; ++i) {
@@ -106,12 +106,12 @@ public final class StringUtils {
 					return false;
 				}
 			}
-			
+
 		}
 		return true;
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

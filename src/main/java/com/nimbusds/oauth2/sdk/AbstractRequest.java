@@ -25,14 +25,14 @@ import java.net.URI;
  * The base abstract class for requests.
  */
 public abstract class AbstractRequest implements Request {
-	
-	
+
+
 	/**
 	 * The request endpoint.
 	 */
 	private final URI endpoint;
-	
-	
+
+
 	/**
 	 * Creates a new base abstract request.
 	 *
@@ -43,8 +43,8 @@ public abstract class AbstractRequest implements Request {
 	protected AbstractRequest(final URI endpoint) {
 		this.endpoint = endpoint;
 	}
-	
-	
+
+
 	@Override
 	public URI getEndpointURI() {
 		return endpoint;

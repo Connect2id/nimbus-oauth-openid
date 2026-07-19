@@ -45,38 +45,38 @@ import java.util.*;
 
 
 public class CIBARequestTest extends TestCase {
-	
+
 	private static final URI ENDPOINT_URI = URI.create("https://c2id.com/ciba/");
-	
+
 	private static final URL ENDPOINT_URL;
-	
+
 	private static final ClientAuthentication CLIENT_AUTH = new ClientSecretBasic(new ClientID("123"), new Secret());
-	
+
 	private static final Scope SCOPE = new Scope("openid");
-	
+
 	private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken("iexi7ahziT1eiCei2eengei6lai3meeg");
-	
+
 	private static final List<ACR> ACR_VALUES = Collections.singletonList(new ACR("0"));
 
 	private static final String LOGIN_HINT_TOKEN_STRING = "jue7zi8Fah6siem2Eengail1ue1chu9k";
 
 	private static final LoginHintToken LOGIN_HINT_TOKEN = new LoginHintToken(LOGIN_HINT_TOKEN_STRING);
-	
+
 	private static final SignedJWT ID_TOKEN;
-	
+
 	private static final String LOGIN_HINT = "alice@wonderland.net";
-	
+
 	private static final String BINDING_MESSAGE = "W4SCT";
-	
+
 	private static final Secret USER_CODE = new Secret("8364");
-	
+
 	private static final Integer REQUESTED_EXPIRY = 60;
-	
+
 	private static final OIDCClaimsRequest CLAIMS = new OIDCClaimsRequest()
 		.withIDTokenClaimsRequest(new ClaimsSetRequest().add("email"));
-	
+
 	private static final List<LangTag> CLAIMS_LOCALES;
-	
+
 	private static final String PURPOSE = "Account holder verification";
 
 	private static final List<AuthorizationDetail> RAR_DETAILS = Collections.singletonList(new AuthorizationDetail.Builder(new AuthorizationType("api_1")).build());

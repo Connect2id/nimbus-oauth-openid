@@ -22,10 +22,10 @@ import junit.framework.TestCase;
 
 
 public class ACRTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("phr", ACR.PHR.getValue());
 		assertEquals("phrh", ACR.PHRH.getValue());
 	}

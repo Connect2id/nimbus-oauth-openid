@@ -30,7 +30,7 @@ public class DPoPIssuerTest {
 
         @Test
         public void testStringConstructor() {
-		
+
 		String value = "123";
 		DPoPIssuer issuer = new DPoPIssuer(value);
 		assertEquals(value, issuer.getValue());
@@ -39,7 +39,7 @@ public class DPoPIssuerTest {
 
         @Test
         public void testClientIDConstructor() {
-		
+
 		ClientID clientID = new ClientID("123");
 		DPoPIssuer issuer = new DPoPIssuer(clientID);
 		assertEquals(clientID.getValue(), issuer.getValue());
@@ -48,7 +48,7 @@ public class DPoPIssuerTest {
 
         @Test
         public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new DPoPIssuer("123"), new DPoPIssuer("123"));
 		assertEquals(new DPoPIssuer("123").hashCode(), new DPoPIssuer("123").hashCode());
 	}
@@ -56,7 +56,7 @@ public class DPoPIssuerTest {
 
         @Test
         public void testInequalityAndHashCode() {
-		
+
 		assertNotSame(new DPoPIssuer("123"), new DPoPIssuer("abc"));
 		assertNotSame(new DPoPIssuer("123").hashCode(), new DPoPIssuer("abc").hashCode());
 	}

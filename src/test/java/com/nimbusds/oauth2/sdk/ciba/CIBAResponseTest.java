@@ -29,10 +29,10 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 public class CIBAResponseTest extends TestCase {
 
-	
+
 	public void testParseRequestAcknowledgement()
 		throws ParseException {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
 		JSONObject jsonObject = new JSONObject();
@@ -40,20 +40,20 @@ public class CIBAResponseTest extends TestCase {
 		jsonObject.put("expires_in",  120);
 		jsonObject.put("interval",  2);
 		httpResponse.setContent(jsonObject.toJSONString());
-		
+
 		CIBAResponse response = CIBAResponse.parse(httpResponse);
-		
+
 		CIBARequestAcknowledgement successResponse = response.toRequestAcknowledgement();
-		
+
 		assertEquals(new AuthRequestID("1c266114-a1be-4252-8ad1-04986c5b9ac1"), successResponse.getAuthRequestID());
 		assertEquals(120, successResponse.getExpiresIn());
 		assertEquals(2, successResponse.getMinWaitInterval().intValue());
 	}
-	
+
 
 	public void testParseErrorResponse_asJSONObject()
 		throws ParseException {
-		
+
 		CIBAResponse response = CIBAResponse.parse(OAuth2Error.INVALID_REQUEST.toJSONObject());
 		CIBAErrorResponse errorResponse = response.toErrorResponse();
 		assertEquals(OAuth2Error.INVALID_REQUEST, errorResponse.getErrorObject());

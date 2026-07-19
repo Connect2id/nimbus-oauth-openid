@@ -29,34 +29,34 @@ public class VoucherTest extends TestCase {
 
 	public void testMinimal()
 		throws ParseException {
-		
+
 		Voucher voucher = new Voucher(null, null, null, null, null);
-		
+
 		assertNull(voucher.getName());
 		assertNull(voucher.getBirthdateString());
 		assertNull(voucher.getAddress());
 		assertNull(voucher.getOccupation());
 		assertNull(voucher.getOrganization());
-		
+
 		JSONObject jsonObject = voucher.toJSONObject();
 		assertTrue(jsonObject.isEmpty());
-		
+
 		voucher = Voucher.parse(jsonObject);
-		
+
 		assertNull(voucher.getName());
 		assertNull(voucher.getBirthdateString());
 		assertNull(voucher.getAddress());
 		assertNull(voucher.getOccupation());
 		assertNull(voucher.getOrganization());
-		
+
 		assertEquals("Equality", voucher, Voucher.parse(jsonObject));
 		assertEquals("Hash code", voucher.hashCode(), Voucher.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testFullySet()
 		throws ParseException {
-		
+
 		Name name = new Name("Some Name");
 		String birthdate = "1950-12-31";
 		Address address = new Address();
@@ -64,15 +64,15 @@ public class VoucherTest extends TestCase {
 		address.setCountry("Bulgaria");
 		Occupation occupation = new Occupation("Some occupation");
 		Organization organization = new Organization("Some organization");
-		
+
 		Voucher voucher = new Voucher(name, birthdate, address, occupation, organization);
-		
+
 		assertEquals(name, voucher.getName());
 		assertEquals(birthdate, voucher.getBirthdateString());
 		assertEquals(address, voucher.getAddress());
 		assertEquals(occupation, voucher.getOccupation());
 		assertEquals(organization, voucher.getOrganization());
-		
+
 		JSONObject jsonObject = voucher.toJSONObject();
 		assertEquals(name.getValue(), jsonObject.get("name"));
 		assertEquals(birthdate, jsonObject.get("birthdate"));
@@ -81,15 +81,15 @@ public class VoucherTest extends TestCase {
 		assertEquals(occupation.getValue(), jsonObject.get("occupation"));
 		assertEquals(organization.getValue(), jsonObject.get("organization"));
 		assertEquals(6, jsonObject.size());
-		
+
 		voucher = Voucher.parse(jsonObject);
-		
+
 		assertEquals(name, voucher.getName());
 		assertEquals(birthdate, voucher.getBirthdateString());
 		assertEquals(address, voucher.getAddress());
 		assertEquals(occupation, voucher.getOccupation());
 		assertEquals(organization, voucher.getOrganization());
-		
+
 		assertEquals("Equality", voucher, Voucher.parse(jsonObject));
 		assertEquals("Hash code", voucher.hashCode(), Voucher.parse(jsonObject).hashCode());
 	}

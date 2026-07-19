@@ -97,7 +97,7 @@ public class ServletUtilsTest extends TestCase {
 		assertEquals(1, jsonObject.size());
 	}
 
-	
+
 	public void testConstructFromServletRequestWithClientIPAddress()
 		throws Exception {
 
@@ -119,11 +119,11 @@ public class ServletUtilsTest extends TestCase {
 		assertEquals("192.168.0.1", httpRequest.getClientIPAddress());
 	}
 
-	
+
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/376/servletutilscreatehttprequest-issue-with
 	public void testConstructFromServletRequestWithJettyStyleIPv6AddressFormatting()
 		throws Exception {
-		
+
 		String localIPv6Address = "FE80:0000:0000:0000:0202:B3FF:FE1E:8329";
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -147,7 +147,7 @@ public class ServletUtilsTest extends TestCase {
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();
-		
+
 		MockServletRequest servletRequest = new MockServletRequest();
 		servletRequest.setMethod("POST");
 		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
@@ -158,7 +158,7 @@ public class ServletUtilsTest extends TestCase {
 		String entityBody = "{\"grant_types\":[\"code\"]}";
 		servletRequest.setEntityBody(entityBody);
 		servletRequest.setAttribute("javax.servlet.request.X509Certificate", new X509Certificate[]{cert});
-		
+
 
 		HTTPRequest httpRequest = ServletUtils.createHTTPRequest(servletRequest);
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
@@ -184,7 +184,7 @@ public class ServletUtilsTest extends TestCase {
 			X509CertificateUtilsTest.RSA_PUBLIC_KEY,
 			X509CertificateUtilsTest.RSA_PRIVATE_KEY
 		);
-		
+
 		MockServletRequest servletRequest = new MockServletRequest();
 		servletRequest.setMethod("POST");
 		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
@@ -195,7 +195,7 @@ public class ServletUtilsTest extends TestCase {
 		String entityBody = "{\"grant_types\":[\"code\"]}";
 		servletRequest.setEntityBody(entityBody);
 		servletRequest.setAttribute("javax.servlet.request.X509Certificate", new X509Certificate[]{cert});
-		
+
 
 		HTTPRequest httpRequest = ServletUtils.createHTTPRequest(servletRequest);
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
@@ -343,12 +343,12 @@ public class ServletUtilsTest extends TestCase {
 		assertEquals("no-cache", servletResponse.getHeader("Pragma"));
 		assertEquals("{\"apples\":\"123\"}", servletResponse.getContent());
 	}
-	
-	
+
+
 	// iss #211
 	public void testRequestWithNullLocalAddress()
 		throws Exception {
-		
+
 		MockServletRequest servletRequest = new MockServletRequest();
 		servletRequest.setMethod("POST");
 		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
@@ -358,7 +358,7 @@ public class ServletUtilsTest extends TestCase {
 		servletRequest.setQueryString(null);
 		String entityBody = "{\"grant_types\":[\"code\"]}";
 		servletRequest.setEntityBody(entityBody);
-		
+
 		HTTPRequest httpRequest = ServletUtils.createHTTPRequest(servletRequest);
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
@@ -369,33 +369,33 @@ public class ServletUtilsTest extends TestCase {
 		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
 		assertEquals(1, jsonObject.size());
 	}
-	
-	
+
+
 	public void testExtractClientCertificate_none() {
-		
+
 		assertNull(ServletUtils.extractClientX509Certificate(new MockServletRequest()));
 	}
-	
-	
+
+
 	public void testExtractClientCertificate_emptyArray() {
-		
+
 		MockServletRequest servletRequest = new MockServletRequest();
 		servletRequest.setAttribute("javax.servlet.request.X509Certificate", new X509Certificate[]{});
-		
+
 		assertNull(ServletUtils.extractClientX509Certificate(servletRequest));
 	}
-	
-	
+
+
 	public void testExtractClientCertificate_onePresent()
 		throws Exception {
-		
+
 		X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();
-		
+
 		X509Certificate[] certArray = new X509Certificate[]{cert};
-		
+
 		MockServletRequest servletRequest = new MockServletRequest();
 		servletRequest.setAttribute("javax.servlet.request.X509Certificate", certArray);
-		
+
 		assertEquals(cert, ServletUtils.extractClientX509Certificate(servletRequest));
 	}
 }

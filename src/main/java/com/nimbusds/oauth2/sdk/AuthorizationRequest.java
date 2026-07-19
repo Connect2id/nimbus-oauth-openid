@@ -50,7 +50,7 @@ import java.util.*;
  * end-user's consent to grant the client access to a protected resource.
  * Supports custom request parameters.
  *
- * <p>Extending classes may define additional request parameters as well as 
+ * <p>Extending classes may define additional request parameters as well as
  * enforce tighter requirements on the base parameters.
  *
  * <p>Example HTTP request:
@@ -115,8 +115,8 @@ public class AuthorizationRequest extends AbstractRequest {
 
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
-	
-	
+
+
 	/**
 	 * The response type (required unless in JAR).
 	 */
@@ -130,19 +130,19 @@ public class AuthorizationRequest extends AbstractRequest {
 
 
 	/**
-	 * The redirection URI where the response will be sent (optional). 
+	 * The redirection URI where the response will be sent (optional).
 	 */
 	private final URI redirectURI;
-	
-	
+
+
 	/**
 	 * The scope (optional).
 	 */
 	private final Scope scope;
-	
-	
+
+
 	/**
-	 * The opaque value to maintain state between the request and the 
+	 * The opaque value to maintain state between the request and the
 	 * callback (recommended).
 	 */
 	private final State state;
@@ -170,44 +170,44 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * The RAR details (optional).
 	 */
 	private final List<AuthorizationDetail> authorizationDetails;
-	
-	
+
+
 	/**
 	 * The resource URI(s) (optional).
 	 */
 	private final List<URI> resources;
-	
-	
+
+
 	/**
 	 * Indicates incremental authorisation (optional).
 	 */
 	private final boolean includeGrantedScopes;
-	
-	
+
+
 	/**
 	 * Request object (optional).
 	 */
 	private final JWT requestObject;
-	
-	
+
+
 	/**
 	 * Request object URI (optional).
 	 */
 	private final URI requestURI;
-	
-	
+
+
 	/**
 	 * The requested prompt (optional).
 	 */
 	protected final Prompt prompt;
-	
-	
+
+
 	/**
 	 * The DPoP JWK SHA-256 thumbprint (optional).
 	 */
 	private final JWKThumbprintConfirmation dpopJKT;
-	
-	
+
+
 	/**
 	 * The OpenID Connect Federation 1.0 trust chain (optional).
 	 */
@@ -304,26 +304,26 @@ public class AuthorizationRequest extends AbstractRequest {
 		 * Request object (optional).
 		 */
 		private JWT requestObject;
-		
-		
+
+
 		/**
 		 * Request object URI (optional).
 		 */
 		private URI requestURI;
-		
-		
+
+
 		/**
 		 * The requested prompt (optional).
 		 */
 		private Prompt prompt;
-		
-		
+
+
 		/**
 		 * The DPoP JWK SHA-256 thumbprint (optional).
 		 */
 		private JWKThumbprintConfirmation dpopJKT;
-		
-		
+
+
 		/**
 		 * The OpenID Connect Federation 1.0 trust chain (optional).
 		 */
@@ -350,8 +350,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.rt = Objects.requireNonNull(rt);
 			this.clientID = Objects.requireNonNull(clientID);
 		}
-		
-		
+
+
 		/**
 		 * Creates a new JWT secured authorisation request (JAR)
 		 * builder.
@@ -365,8 +365,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.requestObject = Objects.requireNonNull(requestObject);
 			this.clientID = Objects.requireNonNull(clientID);
 		}
-		
-		
+
+
 		/**
 		 * Creates a new JWT secured authorisation request (JAR)
 		 * builder.
@@ -379,8 +379,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.requestURI = Objects.requireNonNull(requestURI);
 			this.clientID = Objects.requireNonNull(clientID);
 		}
-		
-		
+
+
 		/**
 		 * Creates a new authorisation request builder from the
 		 * specified request.
@@ -389,7 +389,7 @@ public class AuthorizationRequest extends AbstractRequest {
 		 *                {@code null}.
 		 */
 		public Builder(final AuthorizationRequest request) {
-			
+
 			endpoint = request.getEndpointURI();
 			scope = request.getScope();
 			rt = request.getResponseType();
@@ -407,7 +407,7 @@ public class AuthorizationRequest extends AbstractRequest {
 			prompt = request.getPrompt();
 			dpopJKT = request.getDPoPJWKThumbprintConfirmation();
 			trustChain = request.getTrustChain();
-			
+
 			if (request instanceof AuthenticationRequest) {
 				AuthenticationRequest oidcRequest = (AuthenticationRequest) request;
 				for (Map.Entry<String,List<String>> oidcParam: oidcRequest.toParameters().entrySet()) {
@@ -419,8 +419,8 @@ public class AuthorizationRequest extends AbstractRequest {
 				customParams.putAll(request.getCustomParameters());
 			}
 		}
-		
-		
+
+
 		/**
 		 * Sets the response type. Corresponds to the
 		 * {@code response_type} parameter.
@@ -556,8 +556,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.authorizationDetails = authorizationDetails;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the resource server URI.
 		 *
@@ -574,8 +574,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			}
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the resource server URI(s).
 		 *
@@ -592,8 +592,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			}
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Requests incremental authorisation.
 		 *
@@ -606,8 +606,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.includeGrantedScopes = includeGrantedScopes;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the request object. Corresponds to the optional
 		 * {@code request} parameter. Must not be specified together
@@ -622,8 +622,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.requestObject = requestObject;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the request object URI. Corresponds to the optional
 		 * {@code request_uri} parameter. Must not be specified
@@ -638,8 +638,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.requestURI = requestURI;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the requested prompt. Corresponds to the optional
 		 * {@code prompt} parameter.
@@ -653,8 +653,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.prompt = prompt;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the requested prompt. Corresponds to the optional
 		 * {@code prompt} parameter.
@@ -671,8 +671,8 @@ public class AuthorizationRequest extends AbstractRequest {
 				return prompt(new Prompt(promptType));
 			}
 		}
-		
-		
+
+
 		/**
 		 * Sets the DPoP JWK SHA-256 thumbprint. Corresponds to the
 		 * optional {@code dpop_jkt} parameter.
@@ -686,8 +686,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.dpopJKT = dpopJKT;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the OpenID Connect Federation 1.0 trust chain.
 		 * Corresponds to the optional {@code trust_chain} parameter.
@@ -701,8 +701,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			this.trustChain = trustChain;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets a custom parameter.
 		 *
@@ -965,7 +965,7 @@ public class AuthorizationRequest extends AbstractRequest {
 				    final Prompt prompt,
 				    final JWKThumbprintConfirmation dpopJKT,
 				    final Map<String, List<String>> customParams) {
-		
+
 		this(endpoint, rt, rm, clientID, redirectURI, scope, state,
 			codeChallenge, codeChallengeMethod,
 			resources, includeGrantedScopes,
@@ -1276,8 +1276,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public URI getRedirectionURI() {
 		return redirectURI;
 	}
-	
-	
+
+
 	/**
 	 * Returns the scope. Corresponds to the optional {@code scope}
 	 * parameter.
@@ -1287,8 +1287,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public Scope getScope() {
 		return scope;
 	}
-	
-	
+
+
 	/**
 	 * Returns the state. Corresponds to the recommended {@code state}
 	 * parameter.
@@ -1328,8 +1328,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public List<AuthorizationDetail> getAuthorizationDetails() {
 		return authorizationDetails;
 	}
-	
-	
+
+
 	/**
 	 * Returns the resource server URI.
 	 *
@@ -1338,8 +1338,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public List<URI> getResources() {
 		return resources;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if incremental authorisation is requested.
 	 *
@@ -1349,8 +1349,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public boolean includeGrantedScopes() {
 		return includeGrantedScopes;
 	}
-	
-	
+
+
 	/**
 	 * Returns the request object. Corresponds to the optional
 	 * {@code request} parameter.
@@ -1360,8 +1360,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public JWT getRequestObject() {
 		return requestObject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the request object URI. Corresponds to the optional
 	 * {@code request_uri} parameter.
@@ -1371,8 +1371,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public URI getRequestURI() {
 		return requestURI;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if this is a JWT secured authentication
 	 * request.
@@ -1384,8 +1384,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public boolean specifiesRequestObject() {
 		return requestObject != null || requestURI != null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the requested prompt. Corresponds to the optional
 	 * {@code prompt} parameter.
@@ -1395,8 +1395,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public Prompt getPrompt() {
 		return prompt;
 	}
-	
-	
+
+
 	/**
 	 * Returns the DPoP JWK SHA-256 thumbprint.
 	 *
@@ -1406,8 +1406,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public JWKThumbprintConfirmation getDPoPJWKThumbprintConfirmation() {
 		return dpopJKT;
 	}
-	
-	
+
+
 	/**
 	 * Returns the OpenID Connect Federation 1.0 trust chain.
 	 *
@@ -1416,8 +1416,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public TrustChain getTrustChain() {
 		return trustChain;
 	}
-	
-	
+
+
 	/**
 	 * Returns the additional custom parameters.
 	 *
@@ -1427,8 +1427,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public Map<String,List<String>> getCustomParameters () {
 		return customParams;
 	}
-	
-	
+
+
 	/**
 	 * Returns the specified custom parameter.
 	 *
@@ -1439,8 +1439,8 @@ public class AuthorizationRequest extends AbstractRequest {
 	public List<String> getCustomParameter(final String name) {
 		return customParams.get(name);
 	}
-	
-	
+
+
 	/**
 	 * Returns the URI query parameters for this authorisation request.
 	 * Query parameters which are part of the authorisation endpoint are
@@ -1454,16 +1454,16 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * state         = xyz
 	 * redirect_uri  = https://client.example.com/cb
 	 * </pre>
-	 * 
+	 *
 	 * @return The parameters.
 	 */
 	public Map<String,List<String>> toParameters() {
-		
+
 		// Put custom params first, so they may be overwritten by std params
 		Map<String, List<String>> params = new LinkedHashMap<>(customParams);
-		
+
 		params.put("client_id", Collections.singletonList(getClientID().getValue()));
-		
+
 		if (getResponseType() != null)
 			params.put("response_type", Collections.singletonList(getResponseType().toString()));
 
@@ -1475,7 +1475,7 @@ public class AuthorizationRequest extends AbstractRequest {
 
 		if (getScope() != null)
 			params.put("scope", Collections.singletonList(getScope().toString()));
-		
+
 		if (getState() != null)
 			params.put("state", Collections.singletonList(getState().getValue()));
 
@@ -1490,13 +1490,13 @@ public class AuthorizationRequest extends AbstractRequest {
 		if (getAuthorizationDetails() != null) {
 			params.put("authorization_details", Collections.singletonList(AuthorizationDetail.toJSONString(getAuthorizationDetails())));
 		}
-		
+
 		if (includeGrantedScopes())
 			params.put("include_granted_scopes", Collections.singletonList("true"));
-		
+
 		if (getResources() != null)
 			params.put("resource", URIUtils.toStringList(getResources()));
-		
+
 		if (getRequestObject() != null) {
 			try {
 				params.put("request", Collections.singletonList(getRequestObject().serialize()));
@@ -1504,16 +1504,16 @@ public class AuthorizationRequest extends AbstractRequest {
 				throw new SerializeException("Couldn't serialize request object to JWT: " + e.getMessage(), e);
 			}
 		}
-		
+
 		if (getRequestURI() != null)
 			params.put("request_uri", Collections.singletonList(getRequestURI().toString()));
-		
+
 		if (getPrompt() != null)
 			params.put("prompt", Collections.singletonList(getPrompt().toString()));
-		
+
 		if (getDPoPJWKThumbprintConfirmation() != null)
 			params.put("dpop_jkt", Collections.singletonList(getDPoPJWKThumbprintConfirmation().getValue().toString()));
-		
+
 		if (getTrustChain() != null) {
 			JSONArray jsonArray = new JSONArray();
 			jsonArray.addAll(getTrustChain().toSerializedJWTs());
@@ -1522,8 +1522,8 @@ public class AuthorizationRequest extends AbstractRequest {
 
 		return params;
 	}
-	
-	
+
+
 	/**
 	 * Returns the parameters for this authorisation request as a JSON Web
 	 * Token (JWT) claims set. Intended for creating a request object.
@@ -1531,26 +1531,26 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * @return The parameters as JWT claim set.
 	 */
 	public JWTClaimsSet toJWTClaimsSet() {
-		
+
 		if (specifiesRequestObject()) {
 			throw new IllegalStateException("Cannot create nested JWT secured authorization request");
 		}
-		
+
 		Map<String, List<String>> params = toParameters();
-		
+
 		JWTClaimsSet jwtClaimsSet = JWTClaimsSetUtils.toJWTClaimsSet(params);
-		
+
 		if (params.containsKey("trust_chain")) {
 			// JWT claim value must be a JSON array
 			jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
 				.claim("trust_chain", getTrustChain().toSerializedJWTs())
 				.build();
 		}
-		
+
 		return jwtClaimsSet;
 	}
-	
-	
+
+
 	/**
 	 * Returns the URI query string for this authorisation request.
 	 *
@@ -1565,17 +1565,17 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * &amp;state=xyz
 	 * &amp;redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb
 	 * </pre>
-	 * 
+	 *
 	 * @return The URI query string.
 	 */
 	public String toQueryString() {
-		
+
 		Map<String, List<String>> params = new HashMap<>();
 		if (getEndpointURI() != null) {
 			params.putAll(URLUtils.parseParameters(getEndpointURI().getQuery()));
 		}
 		params.putAll(toParameters());
-		
+
 		return URLUtils.serializeParameters(params);
 	}
 
@@ -1601,7 +1601,7 @@ public class AuthorizationRequest extends AbstractRequest {
 
 		if (getEndpointURI() == null)
 			throw new SerializeException("The authorization endpoint URI is not specified");
-		
+
 		StringBuilder sb = new StringBuilder(URIUtils.stripQueryString(getEndpointURI()).toString());
 		sb.append('?');
 		sb.append(toQueryString());
@@ -1611,8 +1611,8 @@ public class AuthorizationRequest extends AbstractRequest {
 			throw new SerializeException("Couldn't append query string: " + e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the matching HTTP request.
 	 *
@@ -1622,10 +1622,10 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * @return The HTTP request.
 	 */
 	public HTTPRequest toHTTPRequest(final HTTPRequest.Method method) {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
-		
+
 		HTTPRequest httpRequest;
 		if (method.equals(HTTPRequest.Method.GET)) {
 			httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
@@ -1637,14 +1637,14 @@ public class AuthorizationRequest extends AbstractRequest {
 		} else {
 			throw new IllegalArgumentException("HTTP GET or POST expected");
 		}
-		
+
 		return httpRequest;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-	
+
 		return toHTTPRequest(HTTPRequest.Method.GET);
 	}
 
@@ -1701,9 +1701,9 @@ public class AuthorizationRequest extends AbstractRequest {
 	 */
 	public static AuthorizationRequest parse(final URI uri, final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		Set<String> repeatParams = MultivaluedMapUtils.getKeysWithMoreThanOneValue(params, Collections.singleton("resource"));
-		
+
 		if (! repeatParams.isEmpty()) {
 			// Always result in non-redirecting error. Technically
 			// only duplicate client_id, state, redirect_uri,
@@ -1711,7 +1711,7 @@ public class AuthorizationRequest extends AbstractRequest {
 			String msg = "Parameter(s) present more than once: " + repeatParams;
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.setDescription(msg));
 		}
-		
+
 		// Parse response_mode, response_type, client_id, redirect_uri and state first,
 		// needed if parsing results in an error response
 		final ClientID clientID;
@@ -1719,13 +1719,13 @@ public class AuthorizationRequest extends AbstractRequest {
 		State state = State.parse(MultivaluedMapUtils.getFirstValue(params, "state"));
 		ResponseMode rm = null;
 		ResponseType rt = null;
-		
+
 		// Optional response_mode
 		String v = MultivaluedMapUtils.getFirstValue(params, "response_mode");
 		if (StringUtils.isNotBlank(v)) {
 			rm = new ResponseMode(v);
 		}
-		
+
 		// Mandatory client_id
 		v = MultivaluedMapUtils.getFirstValue(params, "client_id");
 		if (StringUtils.isBlank(v)) {
@@ -1734,7 +1734,7 @@ public class AuthorizationRequest extends AbstractRequest {
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
 		}
 		clientID = new ClientID(v);
-		
+
 		// Optional redirect_uri
 		v = MultivaluedMapUtils.getFirstValue(params, "redirect_uri");
 		if (StringUtils.isNotBlank(v)) {
@@ -1749,7 +1749,7 @@ public class AuthorizationRequest extends AbstractRequest {
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
 			}
 		}
-		
+
 		// Mandatory response_type, unless in JAR
 		v = MultivaluedMapUtils.getFirstValue(params, "response_type");
 		if (StringUtils.isNotBlank(v)) {
@@ -1762,7 +1762,7 @@ public class AuthorizationRequest extends AbstractRequest {
 					clientID, redirectURI, rm, state, e);
 			}
 		}
-		
+
 		// Check for a JAR in request or request_uri parameters
 		v = MultivaluedMapUtils.getFirstValue(params, "request_uri");
 		URI requestURI = null;
@@ -1775,23 +1775,23 @@ public class AuthorizationRequest extends AbstractRequest {
 					clientID, redirectURI, ResponseMode.resolve(rm, rt), state, e);
 			}
 		}
-		
+
 		v = MultivaluedMapUtils.getFirstValue(params, "request");
-		
+
 		JWT requestObject = null;
-		
+
 		if (StringUtils.isNotBlank(v)) {
-			
+
 			// request_object and request_uri must not be present at the same time
 			if (requestURI != null) {
 				String msg = "Invalid request: Found mutually exclusive request and request_uri parameters";
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
 					clientID, redirectURI, ResponseMode.resolve(rm, rt), state, null);
 			}
-			
+
 			try {
 				requestObject = JWTParser.parse(v);
-				
+
 				if (requestObject instanceof SignedJWT) {
 					// Make sure the "sub" claim is not set to the client_id value
 					// https://tools.ietf.org/html/draft-ietf-oauth-jwsreq-29#section-10.8
@@ -1800,7 +1800,7 @@ public class AuthorizationRequest extends AbstractRequest {
 						throw new java.text.ParseException("The JWT sub (subject) claim must not equal the client_id", 0);
 					}
 				}
-				
+
 			} catch (java.text.ParseException e) {
 				String msg = "Invalid request parameter: " + e.getMessage();
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
@@ -1848,8 +1848,8 @@ public class AuthorizationRequest extends AbstractRequest {
 		if (StringUtils.isNotBlank(v)) {
 			authorizationDetails = AuthorizationDetail.parseList(v);
 		}
-		
-		
+
+
 		List<URI> resources;
 		try {
 			resources = ResourceUtils.parseResourceURIs(params.get("resource"));
@@ -1857,36 +1857,36 @@ public class AuthorizationRequest extends AbstractRequest {
 			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_TARGET.setDescription(e.getMessage()),
 				clientID, redirectURI, ResponseMode.resolve(rm, rt), state, e);
 		}
-		
+
 		boolean includeGrantedScopes = false;
 		v = MultivaluedMapUtils.getFirstValue(params, "include_granted_scopes");
 		if ("true".equals(v)) {
 			includeGrantedScopes = true;
 		}
-		
+
 		Prompt prompt;
 		try {
 			prompt = Prompt.parse(MultivaluedMapUtils.getFirstValue(params, "prompt"));
-			
+
 		} catch (ParseException e) {
 			String msg = "Invalid prompt parameter: " + e.getMessage();
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
 				clientID, redirectURI, ResponseMode.resolve(rm, rt), state, e);
 		}
-		
+
 		JWKThumbprintConfirmation dpopJKT = null;
 		v = MultivaluedMapUtils.getFirstValue(params, "dpop_jkt");
 		if (StringUtils.isNotBlank(v)) {
 			dpopJKT = new JWKThumbprintConfirmation(new Base64URL(v));
 		}
-		
+
 		TrustChain trustChain = null;
 		v = MultivaluedMapUtils.getFirstValue(params, "trust_chain");
 		if (StringUtils.isNotBlank(v)) {
 			JSONArray jsonArray = JSONArrayUtils.parse(v);
 			trustChain = TrustChain.parseSerialized(JSONArrayUtils.toStringList(jsonArray));
 		}
-		
+
 		// Parse custom parameters
 		Map<String,List<String>> customParams = null;
 
@@ -1935,8 +1935,8 @@ public class AuthorizationRequest extends AbstractRequest {
 
 		return parse(null, URLUtils.parseParameters(query));
 	}
-	
-	
+
+
 	/**
 	 * Parses an authorisation request from the specified URI and query
 	 * string.
@@ -1950,19 +1950,19 @@ public class AuthorizationRequest extends AbstractRequest {
 	 * &amp;redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb
 	 * </pre>
 	 *
-	 * @param uri   The URI of the authorisation endpoint. May be 
+	 * @param uri   The URI of the authorisation endpoint. May be
 	 *              {@code null} if the {@link #toHTTPRequest()} method
 	 *              will not be used.
 	 * @param query The URI query string. Must not be {@code null}.
 	 *
 	 * @return The authorisation request.
 	 *
-	 * @throws ParseException If the query string couldn't be parsed to an 
+	 * @throws ParseException If the query string couldn't be parsed to an
 	 *                        authorisation request.
 	 */
 	public static AuthorizationRequest parse(final URI uri, final String query)
 		throws ParseException {
-	
+
 		return parse(uri, URLUtils.parseParameters(query));
 	}
 
@@ -1992,8 +1992,8 @@ public class AuthorizationRequest extends AbstractRequest {
 
 		return parse(URIUtils.getBaseURI(uri), URLUtils.parseParameters(uri.getRawQuery()));
 	}
-	
-	
+
+
 	/**
 	 * Parses an authorisation request from the specified HTTP GET or POST
 	 * request.
@@ -2012,10 +2012,10 @@ public class AuthorizationRequest extends AbstractRequest {
 	 *
 	 * @return The authorisation request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to an 
+	 * @throws ParseException If the HTTP request couldn't be parsed to an
 	 *                        authorisation request.
 	 */
-	public static AuthorizationRequest parse(final HTTPRequest httpRequest) 
+	public static AuthorizationRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
 
 		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {

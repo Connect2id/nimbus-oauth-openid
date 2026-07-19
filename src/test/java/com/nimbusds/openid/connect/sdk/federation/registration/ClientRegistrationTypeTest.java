@@ -24,19 +24,19 @@ import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistratio
 
 
 public class ClientRegistrationTypeTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("automatic", ClientRegistrationType.AUTOMATIC.getValue());
 		assertEquals("explicit", ClientRegistrationType.EXPLICIT.getValue());
 	}
-	
+
 	public void testConstructor() {
-		
+
 		ClientRegistrationType federationType = new ClientRegistrationType("automatic");
 		assertEquals("automatic", federationType.getValue());
-		
+
 		assertEquals(ClientRegistrationType.AUTOMATIC, federationType);
 		assertEquals(ClientRegistrationType.AUTOMATIC.hashCode(), federationType.hashCode());
 	}

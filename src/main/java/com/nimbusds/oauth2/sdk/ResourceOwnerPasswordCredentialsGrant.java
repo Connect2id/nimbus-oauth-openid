@@ -145,7 +145,7 @@ public class ResourceOwnerPasswordCredentialsGrant extends AuthorizationGrant {
 	 */
 	public static ResourceOwnerPasswordCredentialsGrant parse(final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		GrantType.ensure(GRANT_TYPE, params);
 
 		// Parse the username

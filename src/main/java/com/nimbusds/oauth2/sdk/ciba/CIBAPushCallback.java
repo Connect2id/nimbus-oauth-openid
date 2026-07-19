@@ -38,14 +38,14 @@ import java.util.Objects;
  * </ul>
  */
 public abstract class CIBAPushCallback extends ProtectedResourceRequest {
-	
-	
+
+
 	/**
 	 * The CIBA request ID.
 	 */
 	private final AuthRequestID authRequestID;
-	
-	
+
+
 	/**
 	 * Creates a new CIBA push callback.
 	 *
@@ -61,8 +61,8 @@ public abstract class CIBAPushCallback extends ProtectedResourceRequest {
 		super(endpoint, accessToken);
 		this.authRequestID = Objects.requireNonNull(authRequestID);
 	}
-	
-	
+
+
 	/**
 	 * Checks if the callback indicates success.
 	 *
@@ -70,41 +70,41 @@ public abstract class CIBAPushCallback extends ProtectedResourceRequest {
 	 *         {@code false}.
 	 */
 	public abstract boolean indicatesSuccess();
-	
-	
+
+
 	/**
 	 * Returns the CIBA request ID.
 	 *
 	 * @return The CIBA request ID.
 	 */
 	public AuthRequestID getAuthRequestID() {
-		
+
 		return authRequestID;
 	}
-	
-	
+
+
 	/**
 	 * Casts this CIBA push callback to token delivery.
 	 *
 	 * @return The CIBA token push delivery.
 	 */
 	public CIBATokenDelivery toTokenDelivery() {
-		
+
 		return (CIBATokenDelivery) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this CIBA push callback to an error delivery.
 	 *
 	 * @return The CIBA error push delivery.
 	 */
 	public CIBAErrorDelivery toErrorDelivery() {
-		
+
 		return (CIBAErrorDelivery) this;
 	}
-	
-	
+
+
 	/**
 	 * Parses a CIBA push callback from the specified HTTP request.
 	 *
@@ -117,9 +117,9 @@ public abstract class CIBAPushCallback extends ProtectedResourceRequest {
 	 */
 	public static CIBAPushCallback parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		
+
 		if (jsonObject.containsKey("error")) {
 			return CIBAErrorDelivery.parse(httpRequest);
 		} else {

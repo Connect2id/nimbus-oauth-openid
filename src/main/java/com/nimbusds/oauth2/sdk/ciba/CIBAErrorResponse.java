@@ -73,7 +73,7 @@ import java.util.Set;
 @Immutable
 public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 
-	
+
 	/**
 	 * The standard OAuth 2.0 errors for a CIBA error response.
 	 */
@@ -94,7 +94,7 @@ public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 		STANDARD_ERRORS = Collections.unmodifiableSet(errors);
 	}
 
-	
+
 	/**
 	 * Gets the standard OAuth 2.0 errors for a CIBA error response.
 	 *
@@ -110,7 +110,7 @@ public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 	 */
 	private final ErrorObject error;
 
-	
+
 	/**
 	 * Creates a new CIBA error response. No OAuth 2.0 error is specified.
 	 */
@@ -119,7 +119,7 @@ public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 		error = null;
 	}
 
-	
+
 	/**
 	 * Creates a new CIBA error response.
 	 *
@@ -131,21 +131,21 @@ public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 		this.error = Objects.requireNonNull(error);
 	}
 
-	
+
 	@Override
 	public boolean indicatesSuccess() {
 
 		return false;
 	}
 
-	
+
 	@Override
 	public ErrorObject getErrorObject() {
 
 		return error;
 	}
 
-	
+
 	/**
 	 * Returns the JSON object for this CIBA error response.
 	 *
@@ -159,7 +159,7 @@ public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 			return new JSONObject();
 		}
 	}
-	
+
 
 	@Override
 	public HTTPResponse toHTTPResponse() {
@@ -199,7 +199,7 @@ public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 
 		return new CIBAErrorResponse(ErrorObject.parse(jsonObject));
 	}
-	
+
 
 	/**
 	 * Parses a CIBA error response from the specified HTTP response.

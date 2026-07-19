@@ -29,15 +29,15 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolatio
 
 
 public class EssentialOperationTest extends TestCase {
-	
-	
+
+
 	public void testPolicyViolationException() {
-		
+
 		EssentialOperation operation = new EssentialOperation();
 		assertEquals(new OperationName("essential"), operation.getOperationName());
 		operation.configure(true);
 		assertTrue(operation.getBooleanConfiguration());
-		
+
 		try {
 			operation.apply(null);
 			fail();
@@ -45,8 +45,8 @@ public class EssentialOperationTest extends TestCase {
 			assertEquals("Essential parameter not present", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testBooleanParam() throws PolicyViolationException {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
@@ -62,7 +62,7 @@ public class EssentialOperationTest extends TestCase {
 			assertFalse((Boolean) operation.apply(false));
 		}
 	}
-	
+
 
 	public void testStringParam() throws PolicyViolationException {
 
@@ -78,7 +78,7 @@ public class EssentialOperationTest extends TestCase {
 			assertEquals("abc", operation.apply("abc"));
 		}
 	}
-	
+
 
 	public void testStringListParam() throws PolicyViolationException {
 
@@ -94,45 +94,45 @@ public class EssentialOperationTest extends TestCase {
 			assertEquals(Collections.singletonList("abc"), operation.apply(Collections.singletonList("abc")));
 		}
 	}
-	
-	
+
+
 	public void testParseConfiguration() throws ParseException {
-		
+
 		EssentialOperation operation = new EssentialOperation();
 		operation.parseConfiguration((Object)true);
 		assertTrue(operation.getBooleanConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_true() throws PolicyViolationException {
-		
+
 		EssentialOperation o1 = new EssentialOperation();
 		o1.configure(true);
 		EssentialOperation o2 = new EssentialOperation();
 		o2.configure(true);
-		
+
 		assertTrue(((EssentialOperation)o1.merge(o2)).getBooleanConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_false() throws PolicyViolationException {
-		
+
 		EssentialOperation o1 = new EssentialOperation();
 		o1.configure(false);
 		EssentialOperation o2 = new EssentialOperation();
 		o2.configure(false);
-		
+
 		assertFalse(((EssentialOperation)o1.merge(o2)).getBooleanConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_valueMismatch() {
-		
+
 		EssentialOperation o1 = new EssentialOperation();
 		o1.configure(true);
 		EssentialOperation o2 = new EssentialOperation();
 		o2.configure(false);
-		
+
 		try {
 			o1.merge(o2);
 			fail();

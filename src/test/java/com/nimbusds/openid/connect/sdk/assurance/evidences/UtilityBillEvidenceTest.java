@@ -34,45 +34,45 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
 
 
 public class UtilityBillEvidenceTest extends TestCase {
-	
-	
+
+
 	public void testMinimal_deprecatedConstructor() throws ParseException {
-		
+
 		UtilityBillEvidence evidence = new UtilityBillEvidence(null, null, null);
-		
+
 		assertNull(evidence.getUtilityProviderName());
 		assertNull(evidence.getUtilityProviderAddress());
 		assertNull(evidence.getUtilityBillDate());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals(IdentityEvidenceType.UTILITY_BILL.getValue(), jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		evidence = UtilityBillEvidence.parse(jsonObject);
-		
+
 		assertNull(evidence.getUtilityProviderName());
 		assertNull(evidence.getUtilityProviderAddress());
 		assertNull(evidence.getUtilityBillDate());
-		
+
 		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
 		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testMethods_deprecatedConstructor() throws ParseException {
-		
+
 		String name = "My Provider";
 		Address address = new Address();
 		address.setLocality("Sofia");
 		SimpleDate ts = new SimpleDate(2019, 12, 1);
-		
+
 		UtilityBillEvidence evidence = new UtilityBillEvidence(name, address, ts);
-		
+
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
 		assertEquals(name, evidence.getUtilityProviderName());
 		assertEquals(address, evidence.getUtilityProviderAddress());
 		assertEquals(ts, evidence.getUtilityBillDate());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals("utility_bill", jsonObject.get("type"));
 		JSONObject providerObject = JSONObjectUtils.getJSONObject(jsonObject, "provider");
@@ -81,55 +81,55 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertEquals(2, providerObject.size());
 		assertEquals(ts.toISO8601String(), jsonObject.get("date"));
 		assertEquals(3, jsonObject.size());
-		
+
 		evidence = UtilityBillEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
 		assertEquals(name, evidence.getUtilityProviderName());
 		assertEquals(address.toJSONObject(), evidence.getUtilityProviderAddress().toJSONObject());
 		assertEquals(ts, evidence.getUtilityBillDate());
-		
+
 		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
 		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testMinimal() throws ParseException {
-		
+
 		UtilityBillEvidence evidence = new UtilityBillEvidence(null, null, null, null, null, null);
-		
+
 		assertNull(evidence.getUtilityProviderName());
 		assertNull(evidence.getUtilityProviderAddress());
 		assertNull(evidence.getUtilityBillDate());
 		assertNull(evidence.getVerificationTime());
 		assertNull(evidence.getVerificationMethod());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals(IdentityEvidenceType.UTILITY_BILL.getValue(), jsonObject.get("type"));
 		assertEquals(1, jsonObject.size());
-		
+
 		evidence = UtilityBillEvidence.parse(jsonObject);
-		
+
 		assertNull(evidence.getUtilityProviderName());
 		assertNull(evidence.getUtilityProviderAddress());
 		assertNull(evidence.getUtilityBillDate());
 		assertNull(evidence.getVerificationTime());
 		assertNull(evidence.getVerificationMethod());
-		
+
 		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
 		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	public void testMethods() throws ParseException {
-		
+
 		String name = "My Provider";
 		Address address = new Address();
 		address.setLocality("Sofia");
 		SimpleDate ts = new SimpleDate(2019, 12, 1);
 		DateWithTimeZoneOffset dtz = DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z");
 		IdentityVerificationMethod method = IdentityVerificationMethod.ONSITE;
-		
+
 		Attachment attachment = new EmbeddedAttachment(
 			new Content(
 				ContentTest.IMAGE_JPG,
@@ -138,9 +138,9 @@ public class UtilityBillEvidenceTest extends TestCase {
 			)
 		);
 		List<Attachment> attachments = Collections.singletonList(attachment);
-		
+
 		UtilityBillEvidence evidence = new UtilityBillEvidence(name, address, ts, dtz, method, attachments);;
-		
+
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
 		assertEquals(name, evidence.getUtilityProviderName());
 		assertEquals(address, evidence.getUtilityProviderAddress());
@@ -148,7 +148,7 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertEquals(dtz, evidence.getVerificationTime());
 		assertEquals(method, evidence.getVerificationMethod());
 		assertEquals(attachments, evidence.getAttachments());
-		
+
 		JSONObject jsonObject = evidence.toJSONObject();
 		assertEquals("utility_bill", jsonObject.get("type"));
 		JSONObject providerObject = JSONObjectUtils.getJSONObject(jsonObject, "provider");
@@ -162,9 +162,9 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertEquals(attachments, Attachment.parseList(attachmentArray));
 		assertEquals(1, attachmentArray.size());
 		assertEquals(6, jsonObject.size());
-		
+
 		evidence = UtilityBillEvidence.parse(jsonObject);
-		
+
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
 		assertEquals(name, evidence.getUtilityProviderName());
 		assertEquals(address.toJSONObject(), evidence.getUtilityProviderAddress().toJSONObject());
@@ -172,15 +172,15 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertEquals(dtz, evidence.getVerificationTime());
 		assertEquals(method, evidence.getVerificationMethod());
 		assertEquals(attachments, evidence.getAttachments());
-		
+
 		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
 		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.8
 	public void testParseExample() throws ParseException {
-	
+
 		String json = "{" +
 			"  \"type\": \"utility_bill\"," +
 			"  \"provider\": {" +
@@ -191,7 +191,7 @@ public class UtilityBillEvidenceTest extends TestCase {
 			"  }," +
 			"  \"date\": \"2013-01-31\"" +
 			"}";
-		
+
 		UtilityBillEvidence evidence = UtilityBillEvidence.parse(JSONObjectUtils.parse(json));
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
 		assertEquals("Stadtwerke Musterstadt", evidence.getUtilityProviderName());

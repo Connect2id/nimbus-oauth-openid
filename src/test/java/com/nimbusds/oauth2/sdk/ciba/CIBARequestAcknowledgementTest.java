@@ -10,17 +10,17 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class CIBARequestAcknowledgementTest extends TestCase {
-	
-	
+
+
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
-	
-	
+
+
 	public void testDefaultMinWaitIntervalConstant() {
-		
+
 		assertEquals(5, CIBARequestAcknowledgement.DEFAULT_MIN_WAIT_INTERVAL);
 	}
 
-	
+
 	public void testLifeCycle_noMinWaitInterval() throws ParseException {
 		
 		int expiresIn = 10;

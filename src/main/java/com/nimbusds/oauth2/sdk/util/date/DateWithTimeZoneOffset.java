@@ -34,26 +34,26 @@ import com.nimbusds.oauth2.sdk.ParseException;
  * parsing.
  */
 public class DateWithTimeZoneOffset {
-	
-	
+
+
 	/**
 	 * The date.
 	 */
 	private final Date date;
-	
-	
+
+
 	/**
 	 * The time zone offset in minutes relative to UTC.
 	 */
 	private final int tzOffsetMinutes;
-	
-	
+
+
 	/**
 	 * {@code true} if the date is in UTC.
 	 */
 	private final boolean isUTC;
-	
-	
+
+
 	/**
 	 * Creates a new date in UTC, to be {@link #toISO8601String() output}
 	 * with {@code Z} timezone designation.
@@ -68,8 +68,8 @@ public class DateWithTimeZoneOffset {
 		tzOffsetMinutes = 0;
 		isUTC = true;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new date with timezone offset.
 	 *
@@ -89,8 +89,8 @@ public class DateWithTimeZoneOffset {
 		this.tzOffsetMinutes = tzOffsetMinutes;
 		isUTC = false;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new date with timezone offset.
 	 *
@@ -100,8 +100,8 @@ public class DateWithTimeZoneOffset {
 	public DateWithTimeZoneOffset(final Date date, final TimeZone tz) {
 		this(date, tz.getOffset(date.getTime()) / 60_000);
 	}
-	
-	
+
+
 	/**
 	 * Returns the date.
 	 *
@@ -110,8 +110,8 @@ public class DateWithTimeZoneOffset {
 	public Date getDate() {
 		return date;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the date is in UTC.
 	 *
@@ -121,8 +121,8 @@ public class DateWithTimeZoneOffset {
 	public boolean isUTC() {
 		return isUTC;
 	}
-	
-	
+
+
 	/**
 	 * Returns the time zone offset in minutes relative to UTC.
 	 *
@@ -132,8 +132,8 @@ public class DateWithTimeZoneOffset {
 	public int getTimeZoneOffsetMinutes() {
 		return tzOffsetMinutes;
 	}
-	
-	
+
+
 	/**
 	 * Returns an ISO 8601 representation in
 	 * {@code YYYY-MM-DDThh:mm:ssZ} or {@code YYYY-MM-DDThh:mm:ss±hh:mm}
@@ -144,22 +144,22 @@ public class DateWithTimeZoneOffset {
 	 * @return The ISO 8601 representation.
 	 */
 	public String toISO8601String() {
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
-		
+
 		// Hack to format date/time with TZ offset
 		TimeZone tz = TimeZone.getTimeZone("UTC");
 		sdf.setTimeZone(tz);
-		
+
 		long localTimeSeconds = DateUtils.toSecondsSinceEpoch(date);
 		localTimeSeconds = localTimeSeconds + (tzOffsetMinutes * 60L);
-		
+
 		String out = sdf.format(DateUtils.fromSecondsSinceEpoch(localTimeSeconds));
-		
+
 		if (isUTC()) {
 			return out + "Z";
 		}
-		
+
 		// Append TZ offset
 		int tzOffsetWholeHours = tzOffsetMinutes / 60;
 		int tzOffsetRemainderMinutes = tzOffsetMinutes - (tzOffsetWholeHours * 60);
@@ -189,17 +189,17 @@ public class DateWithTimeZoneOffset {
 		} else {
 			out += "00";
 		}
-		
+
 		return out;
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toISO8601String();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -208,14 +208,14 @@ public class DateWithTimeZoneOffset {
 		return tzOffsetMinutes == that.tzOffsetMinutes &&
 			getDate().equals(that.getDate());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getDate(), tzOffsetMinutes);
 	}
-	
-	
+
+
 	/**
 	 * Parses an ISO 8601 representation in
 	 * {@code YYYY-MM-DDThh:mm:ss±hh:mm} format.
@@ -230,28 +230,28 @@ public class DateWithTimeZoneOffset {
 	 */
 	public static DateWithTimeZoneOffset parseISO8601String(final String s)
 		throws ParseException  {
-		
+
 		String stringToParse = s;
-		
+
 		if (Pattern.compile(".*[\\+\\-][\\d]{2}$").matcher(s).matches()) {
 			// append minutes to hour resolution offset TZ
 			stringToParse += ":00";
 		}
-		
+
 		Matcher m = Pattern.compile("(.*[\\+\\-][\\d]{2})(\\d{2})$").matcher(stringToParse);
 		if (m.matches()) {
 			// insert colon between hh and mm offset
 			stringToParse = m.group(1) + ":" + m.group(2);
 		}
-		
+
 		m = Pattern.compile("(.*\\d{2}:\\d{2}:\\d{2})([\\+\\-Z].*)$").matcher(stringToParse);
 		if (m.matches()) {
 			// insert zero milliseconds
 			stringToParse = m.group(1) + ".000" + m.group(2);
 		}
-		
+
 		int colonCount = stringToParse.length() - stringToParse.replace(":", "").length();
-		
+
 		Date date;
 		try {
 			if (colonCount == 1) {
@@ -262,11 +262,11 @@ public class DateWithTimeZoneOffset {
 		} catch (java.text.ParseException e) {
 			throw new ParseException(e.getMessage());
 		}
-		
+
 		if (stringToParse.trim().endsWith("Z") || stringToParse.trim().endsWith("z")) {
 			return new DateWithTimeZoneOffset(date); // UTC
 		}
-		
+
 		int tzOffsetMinutes;
 		try {
 			// E.g. +03:00
@@ -282,7 +282,7 @@ public class DateWithTimeZoneOffset {
 		} catch (Exception e) {
 			throw new ParseException("Unexpected timezone offset: " + s);
 		}
-		
+
 		return new DateWithTimeZoneOffset(date, tzOffsetMinutes);
 	}
 }

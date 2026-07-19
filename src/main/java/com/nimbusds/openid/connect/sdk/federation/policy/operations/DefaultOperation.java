@@ -45,50 +45,50 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.*;
 public class DefaultOperation implements PolicyOperation,
 	BooleanConfiguration, StringConfiguration, StringListConfiguration,
 	UntypedOperation {
-	
-	
+
+
 	public static final OperationName NAME = new OperationName("default");
-	
-	
+
+
 	private ConfigurationType configType;
-	
-	
+
+
 	private boolean booleanValue;
-	
-	
+
+
 	private String stringValue;
-	
-	
+
+
 	private List<String> stringListValue;
-	
-	
+
+
 	@Override
 	public OperationName getOperationName() {
 		return NAME;
 	}
-	
-	
+
+
 	@Override
 	public void configure(final boolean parameter) {
 		configType = ConfigurationType.BOOLEAN;
 		this.booleanValue = parameter;
 	}
-	
-	
+
+
 	@Override
 	public void configure(final String parameter) {
 		configType = ConfigurationType.STRING;
 		this.stringValue = parameter;
 	}
-	
-	
+
+
 	@Override
 	public void configure(final List<String> parameter) {
 		configType = ConfigurationType.STRING_LIST;
 		this.stringListValue = parameter;
 	}
-	
-	
+
+
 	@Override
 	public void parseConfiguration(final Object jsonEntity) throws ParseException {
 		if (jsonEntity instanceof Boolean) {
@@ -99,8 +99,8 @@ public class DefaultOperation implements PolicyOperation,
 			configure(JSONUtils.toStringList(jsonEntity));
 		}
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<String,Object> toJSONObjectEntry() {
 		if (configType == null) {
@@ -118,81 +118,81 @@ public class DefaultOperation implements PolicyOperation,
 		}
 		return new AbstractMap.SimpleImmutableEntry<>(getOperationName().getValue(), value);
 	}
-	
-	
+
+
 	@Override
 	public boolean getBooleanConfiguration() {
 		return booleanValue;
 	}
-	
-	
+
+
 	@Override
 	public String getStringConfiguration() {
 		return stringValue;
 	}
-	
-	
+
+
 	@Override
 	public List<String> getStringListConfiguration() {
 		return stringListValue;
 	}
-	
-	
+
+
 	@Override
 	public PolicyOperation merge(final PolicyOperation other)
 		throws PolicyViolationException {
-		
+
 		DefaultOperation otherTyped = Utils.castForMerge(other, DefaultOperation.class);
-		
+
 		if (configType == null || otherTyped.configType == null) {
 			throw new PolicyViolationException("The default operation is not initialized");
 		}
-		
+
 		if (configType.equals(ConfigurationType.STRING_LIST)) {
-			
+
 			if (getStringListConfiguration() != null && getStringListConfiguration().equals(otherTyped.getStringListConfiguration())) {
 				DefaultOperation copy = new DefaultOperation();
 				copy.configure(getStringListConfiguration());
 				return copy;
 			}
 		}
-		
+
 		if (configType.equals(ConfigurationType.STRING)) {
-			
+
 			if (getStringConfiguration() != null && getStringConfiguration().equals(otherTyped.getStringConfiguration())) {
 				DefaultOperation copy = new DefaultOperation();
 				copy.configure(getStringConfiguration());
 				return copy;
 			}
-			
+
 		}
-		
+
 		if (configType.equals(ConfigurationType.BOOLEAN)) {
-			
+
 			if (getBooleanConfiguration() == otherTyped.getBooleanConfiguration()) {
 				DefaultOperation copy = new DefaultOperation();
 				copy.configure(getBooleanConfiguration());
 				return copy;
 			}
 		}
-		
+
 		throw new PolicyViolationException("Default value mismatch");
 	}
-	
-	
+
+
 	@Override
 	public Object apply(final Object value) {
-		
+
 		if (configType == null) {
 			throw new IllegalStateException("The policy is not initialized");
 		}
-		
+
 		if (value != null) {
 			return value;
 		}
-		
+
 		// Return default value
-		
+
 		if (stringListValue != null) {
 			return stringListValue;
 		}

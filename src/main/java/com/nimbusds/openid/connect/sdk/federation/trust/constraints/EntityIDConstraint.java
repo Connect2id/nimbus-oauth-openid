@@ -33,8 +33,8 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
  * </ul>
  */
 public abstract class EntityIDConstraint {
-	
-	
+
+
 	/**
 	 * Matches an entity ID with this constraint.
 	 *
@@ -44,16 +44,16 @@ public abstract class EntityIDConstraint {
 	 *         ID, else {@code false}.
 	 */
 	public abstract boolean matches(final EntityID entityID);
-	
-	
+
+
 	@Override
 	public abstract String toString();
-	
-	
+
+
 	@Override
 	public abstract boolean equals(final Object other);
-	
-	
+
+
 	/**
 	 * Parses an entity ID constraint.
 	 *
@@ -66,7 +66,7 @@ public abstract class EntityIDConstraint {
 	 */
 	public static EntityIDConstraint parse(final String value)
 		throws ParseException {
-		
+
 		try {
 			return new SubtreeEntityIDConstraint(value);
 		} catch (IllegalArgumentException e) {

@@ -22,8 +22,8 @@ package com.nimbusds.openid.connect.sdk.federation.policy.language;
  * Boolean operation.
  */
 public interface BooleanOperation extends PolicyOperation {
-	
-	
+
+
 	/**
 	 * Applies a boolean operation.
 	 *

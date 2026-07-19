@@ -38,8 +38,8 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
  * <p>Implementations must be tread-safe.
  */
 public interface PKIClientX509CertificateBindingVerifier<T> {
-	
-	
+
+
 	/**
 	 * Verifies that the specified X.509 certificate binds to
 	 * the claimed client ID.

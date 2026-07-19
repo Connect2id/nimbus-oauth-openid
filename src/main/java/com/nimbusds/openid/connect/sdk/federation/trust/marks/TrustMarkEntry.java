@@ -41,20 +41,20 @@ import java.util.Objects;
  */
 @Immutable
 public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
-	
-	
+
+
 	/**
 	 * The trust mark identifier.
 	 */
 	private final Identifier id;
-	
-	
+
+
 	/**
 	 * The trust mark.
 	 */
 	private final SignedJWT trustMark;
-	
-	
+
+
 	/**
 	 * Creates a new trust mark entry.
 	 *
@@ -70,8 +70,8 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 		}
 		this.trustMark = trustMark;
 	}
-	
-	
+
+
 	/**
 	 * Returns the identifier.
 	 *
@@ -80,8 +80,8 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 	public Identifier getID() {
 		return id;
 	}
-	
-	
+
+
 	/**
 	 * Returns the trust mark.
 	 *
@@ -90,26 +90,26 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 	public SignedJWT getTrustMark() {
 		return trustMark;
 	}
-	
-	
+
+
 	@Override
 	public Identifier getKey() {
 		return getID();
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT getValue() {
 		return getTrustMark();
 	}
-	
-	
+
+
 	@Override
 	public SignedJWT setValue(SignedJWT signedJWT) {
 		throw new UnsupportedOperationException();
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this entry.
 	 *
@@ -121,8 +121,8 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 		o.put("trust_mark", getTrustMark().serialize());
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses a trust mark entry from the specified JSON object.
 	 *
@@ -134,7 +134,7 @@ public final class TrustMarkEntry implements Map.Entry<Identifier, SignedJWT> {
 	 */
 	public static TrustMarkEntry parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		String idString = JSONObjectUtils.getNonBlankString(jsonObject, "id");
 		String jwtString = JSONObjectUtils.getNonBlankString(jsonObject, "trust_mark");
 		try {

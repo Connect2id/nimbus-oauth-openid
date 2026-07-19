@@ -22,22 +22,22 @@ import junit.framework.TestCase;
 
 
 public class EndpointNameTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
 		assertEquals("authorization_endpoint", EndpointName.AUTHORIZATION.getValue());
 		assertEquals("ar", EndpointName.AR.getValue());
 		assertEquals("pushed_authorization_request_endpoint", EndpointName.PAR.getValue());
 	}
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String name = "authorization_endpoint";
 		EndpointName endpointName = new EndpointName("authorization_endpoint");
 		assertEquals(name, endpointName.getValue());
 		assertEquals(name, endpointName.toString());
-		
+
 		assertEquals(endpointName, EndpointName.AUTHORIZATION);
 		assertEquals(endpointName.hashCode(), EndpointName.AUTHORIZATION.hashCode());
 	}

@@ -39,8 +39,8 @@ public enum SubjectType {
          * Pairwise.
          */
         PAIRWISE,
-        
-        
+
+
         /**
          * Public.
          */
@@ -51,10 +51,10 @@ public enum SubjectType {
          * Ephemeral.
          */
         EPHEMERAL;
-        
-        
+
+
         /**
-         * Returns the string representation of this subject identifier 
+         * Returns the string representation of this subject identifier
          * type.
          *
          * @return The string representation of this subject identifier

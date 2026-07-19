@@ -48,17 +48,17 @@ import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
 public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
-	
-	
+
+
 	private static final RSAKey RSA_JWK;
-	
-	
+
+
 	private static final JWKSet SIMPLE_JWK_SET;
-	
-	
+
+
 	private static final OIDCProviderMetadata OP_METADATA;
-	
-	
+
+
 	static {
 		try {
 			RSA_JWK = new RSAKeyGenerator(2048)
@@ -69,7 +69,7 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		} catch (JOSEException e) {
 			throw new RuntimeException(e);
 		}
-		
+
 		OP_METADATA = new OIDCProviderMetadata(
 			new Issuer("https://op.c2id.com"),
 			Collections.singletonList(SubjectType.PAIRWISE),
@@ -78,19 +78,19 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 		OP_METADATA.setTokenEndpointURI(URI.create("https://op.c2id.com/token"));
 		OP_METADATA.applyDefaults();
 	}
-	
-	
+
+
 	public void testLifeCycle()
 		throws Exception {
-		
+
 		Issuer iss = OP_METADATA.getIssuer();
 		Subject sub = new Subject(OP_METADATA.getIssuer().getValue());
-		
+
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-		
+
 		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
 			iss,
 			sub,
@@ -98,43 +98,43 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			exp,
 			SIMPLE_JWK_SET);
 		stmt.setOPMetadata(OP_METADATA);
-		
+
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
-		
+
 		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
-		
+
 		SignedJWT signedJWT = response.getEntityStatement().getSignedStatement();
 		assertEquals(JWSAlgorithm.RS256, signedJWT.getHeader().getAlgorithm());
 		assertEquals(stmt.toJWTClaimsSet().getClaims(), signedJWT.getJWTClaimsSet().getClaims());
-		
+
 		response.getEntityStatement().verifySignatureOfSelfStatement();
 		assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getEntityStatement().getClaimsSet().toJWTClaimsSet().getClaims());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals(EntityStatement.CONTENT_TYPE.toString(), httpResponse.getEntityContentType().toString());
 		assertEquals(signedJWT.serialize(), httpResponse.getContent());
-		
+
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
-		
+
 		assertEquals(signedJWT.serialize(), response.getEntityStatement().getSignedStatement().getParsedString());
-		
+
 		response.getEntityStatement().verifySignatureOfSelfStatement();
 		assertEquals(stmt.toJWTClaimsSet().getClaims(), response.getEntityStatement().getClaimsSet().toJWTClaimsSet().getClaims());
 	}
-	
-	
+
+
 	public void testInvalidSignature()
 		throws Exception {
-		
+
 		Issuer iss = OP_METADATA.getIssuer();
 		Subject sub = new Subject(OP_METADATA.getIssuer().getValue());
-		
+
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 60);
-		
+
 		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
 			iss,
 			sub,
@@ -142,12 +142,12 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			exp,
 			SIMPLE_JWK_SET);
 		stmt.setOPMetadata(OP_METADATA);
-		
+
 		Audience audience = new Audience("https://rp.example.com");
 		stmt.setAudience(audience);
-		
+
 		RSAKey signingJWK = new RSAKeyGenerator(2048).generate();
-		
+
 		SignedJWT signedStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256)
 				.type(EntityStatement.JOSE_OBJECT_TYPE)
@@ -155,11 +155,11 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 				.build(),
 			stmt.toJWTClaimsSet());
 		signedStatement.sign(new RSASSASigner(signingJWK));
-		
+
 		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(EntityStatement.parse(signedStatement));
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
-		
+
 		try {
 			response.getEntityStatement().verifySignatureOfSelfStatement();
 			fail();
@@ -167,19 +167,19 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			assertEquals("JWT rejected: Invalid signature", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNotSelfIssued()
 		throws Exception {
-		
+
 		Issuer iss = OP_METADATA.getIssuer();
 		Subject sub = new Subject("https://some-host.example.com");
-		
+
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 3600);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
-		
+
 		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
 			iss,
 			sub,
@@ -187,16 +187,16 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			exp,
 			SIMPLE_JWK_SET);
 		stmt.setOPMetadata(OP_METADATA);
-		
+
 		Audience audience = new Audience("https://rp.example.com");
 		stmt.setAudience(audience);
-		
+
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
-		
+
 		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
-		
+
 		try {
 			response.getEntityStatement().verifySignatureOfSelfStatement();
 			fail();
@@ -204,19 +204,19 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			assertEquals("Entity statement not self-issued", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testExpired()
 		throws Exception {
-		
+
 		Issuer iss = OP_METADATA.getIssuer();
 		Subject sub = new Subject(OP_METADATA.getIssuer().getValue());
-		
+
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 3600);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS - 1800);
-		
+
 		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
 			iss,
 			sub,
@@ -224,16 +224,16 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			exp,
 			SIMPLE_JWK_SET);
 		stmt.setOPMetadata(OP_METADATA);
-		
+
 		Audience audience = new Audience("https://rp.example.com");
 		stmt.setAudience(audience);
-		
+
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
-		
+
 		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
-		
+
 		try {
 			response.getEntityStatement().verifySignatureOfSelfStatement();
 			fail();
@@ -241,19 +241,19 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			assertEquals("Expired JWT", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testIssueTimeInFuture()
 		throws Exception {
-		
+
 		Issuer iss = OP_METADATA.getIssuer();
 		Subject sub = new Subject(OP_METADATA.getIssuer().getValue());
-		
+
 		Date now = new Date();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS + 1800);
 		Date exp = DateUtils.fromSecondsSinceEpoch(nowTS + 3600);
-		
+
 		EntityStatementClaimsSet stmt = new EntityStatementClaimsSet(
 			iss,
 			sub,
@@ -261,16 +261,16 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			exp,
 			SIMPLE_JWK_SET);
 		stmt.setOPMetadata(OP_METADATA);
-		
+
 		Audience audience = new Audience("https://rp.example.com");
 		stmt.setAudience(audience);
-		
+
 		EntityStatement entityStatement = EntityStatement.sign(stmt, RSA_JWK);
-		
+
 		FederationEntityConfigurationSuccessResponse response = new FederationEntityConfigurationSuccessResponse(entityStatement);
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		response = FederationEntityConfigurationResponse.parse(httpResponse).toSuccessResponse();
-		
+
 		try {
 			response.getEntityStatement().verifySignatureOfSelfStatement();
 			fail();
@@ -278,13 +278,13 @@ public class FederationEntityConfigurationSuccessResponseTest extends TestCase {
 			assertEquals("JWT issue time after current time", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseEmptyEntityBody() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		
+
 		try {
 			FederationEntityConfigurationSuccessResponse.parse(httpResponse);
 			fail();

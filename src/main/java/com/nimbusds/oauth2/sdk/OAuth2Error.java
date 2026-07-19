@@ -40,10 +40,10 @@ public final class OAuth2Error {
 	public static final String INVALID_REQUEST_CODE = "invalid_request";
 
 	/**
-	 * The request is missing a required parameter, includes an invalid 
+	 * The request is missing a required parameter, includes an invalid
 	 * parameter, or is otherwise malformed.
 	 */
-	public static final ErrorObject INVALID_REQUEST = 
+	public static final ErrorObject INVALID_REQUEST =
 		new ErrorObject(INVALID_REQUEST_CODE, "Invalid request", HTTPResponse.SC_BAD_REQUEST);
 
 	/**
@@ -52,7 +52,7 @@ public final class OAuth2Error {
 	public static final String UNAUTHORIZED_CLIENT_CODE = "unauthorized_client";
 
 	/**
-	 * The client is not authorised to request an authorisation code using 
+	 * The client is not authorised to request an authorisation code using
 	 * this method.
 	 */
 	public static final ErrorObject UNAUTHORIZED_CLIENT =
@@ -75,7 +75,7 @@ public final class OAuth2Error {
 	public static final String UNSUPPORTED_RESPONSE_TYPE_CODE = "unsupported_response_type";
 
 	/**
-	 * The authorisation server does not support obtaining an authorisation 
+	 * The authorisation server does not support obtaining an authorisation
 	 * code using this method.
 	 */
 	public static final ErrorObject UNSUPPORTED_RESPONSE_TYPE =
@@ -111,7 +111,7 @@ public final class OAuth2Error {
 	public static final String SERVER_ERROR_CODE = "server_error";
 
 	/**
-	 * The authorisation server encountered an unexpected condition which 
+	 * The authorisation server encountered an unexpected condition which
 	 * prevented it from fulfilling the request.
 	 */
 	public static final ErrorObject SERVER_ERROR =
@@ -123,13 +123,13 @@ public final class OAuth2Error {
 	public static final String TEMPORARILY_UNAVAILABLE_CODE = "temporarily_unavailable";
 
 	/**
-	 * The authorisation server is currently unable to handle the request 
+	 * The authorisation server is currently unable to handle the request
 	 * due to a temporary overloading or maintenance of the server.
 	 */
 	public static final ErrorObject TEMPORARILY_UNAVAILABLE =
 		new ErrorObject(TEMPORARILY_UNAVAILABLE_CODE, "The authorization server is temporarily unavailable", HTTPResponse.SC_SERVICE_UNAVAILABLE);
-	
-	
+
+
 	// Token, Base OAuth 2.0 authorisation errors, section 5.2
 	/**
 	 * The {@link OAuth2Error#INVALID_CLIENT} error code string.
@@ -137,7 +137,7 @@ public final class OAuth2Error {
 	public static final String INVALID_CLIENT_CODE = "invalid_client";
 
 	/**
-	 * Client authentication failed (e.g. unknown client, no client 
+	 * Client authentication failed (e.g. unknown client, no client
 	 * authentication included, or unsupported authentication method).
 	 */
 	public static final ErrorObject INVALID_CLIENT =
@@ -149,8 +149,8 @@ public final class OAuth2Error {
 	public static final String INVALID_GRANT_CODE = "invalid_grant";
 
 	/**
-	 * The provided authorisation grant (e.g. authorisation code, resource 
-	 * owner credentials) or refresh token is invalid, expired, revoked, 
+	 * The provided authorisation grant (e.g. authorisation code, resource
+	 * owner credentials) or refresh token is invalid, expired, revoked,
 	 * does not match the redirection URI used in the authorization request,
 	 * or was issued to another client.
 	 */
@@ -163,7 +163,7 @@ public final class OAuth2Error {
 	public static final String UNSUPPORTED_GRANT_TYPE_CODE = "unsupported_grant_type";
 
 	/**
-	 * The authorisation grant type is not supported by the authorisation 
+	 * The authorisation grant type is not supported by the authorisation
 	 * server.
 	 */
 	public static final ErrorObject UNSUPPORTED_GRANT_TYPE =
@@ -237,7 +237,7 @@ public final class OAuth2Error {
 	 */
 	public static final String INVALID_TARGET_CODE = "invalid_target";
 
-	
+
 	/**
 	 * The specified resource server URI is not valid or accepted by the
 	 * authorisation server.
@@ -256,34 +256,34 @@ public final class OAuth2Error {
 	 */
 	public static final ErrorObject OVERBROAD_SCOPE =
 		new ErrorObject(OVERBROAD_SCOPE_CODE, "Overbroad scope", HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The {@link OAuth2Error#USE_DPOP_NONCE} error code string.
 	 */
 	public static final String INVALID_DPOP_PROOF_CODE = "invalid_dpop_proof";
-	
-	
+
+
 	/**
 	 * The DPoP proof received by the authorisation server is invalid.
 	 */
 	public static final ErrorObject INVALID_DPOP_PROOF =
 		new ErrorObject(INVALID_DPOP_PROOF_CODE, "Invalid DPoP proof", HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The {@link OAuth2Error#USE_DPOP_NONCE} error code string.
 	 */
 	public static final String USE_DPOP_NONCE_CODE = "use_dpop_nonce";
-	
-	
+
+
 	/**
 	 * Use of DPoP nonce required.
 	 */
 	public static final ErrorObject USE_DPOP_NONCE =
 		new ErrorObject(USE_DPOP_NONCE_CODE, "Use of DPoP nonce required");
-	
-	
+
+
 	// OpenID Connect Federation 1.0
 
 	/**
@@ -310,21 +310,21 @@ public final class OAuth2Error {
 	 */
 	public static final ErrorObject VALIDATION_FAILED =
 		new ErrorObject(VALIDATION_FAILED_CODE, "Trust chain validation failed", HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The {@link OAuth2Error#UNSUPPORTED_PARAMETER} error code string.
 	 */
 	public static final String UNSUPPORTED_PARAMETER_CODE = "unsupported_parameter";
-	
-	
+
+
 	/**
 	 * Unsupported parameter.
 	 */
 	public static final ErrorObject UNSUPPORTED_PARAMETER =
 		new ErrorObject(UNSUPPORTED_PARAMETER_CODE, "Unsupported parameter", HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

@@ -118,7 +118,7 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 
 	public void testMinimalConstructorWithDifferentIssuer()
 		throws Exception {
-		
+
 		Issuer iss = new Issuer("https://sts.c2id.com");
 		ClientID clientID = new ClientID("123");
 		Audience aud = new Audience("https://server.c2id.com");
@@ -303,10 +303,10 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
 		assertNull(jwtClaimsSet.getJWTID());
 	}
-	
-	
+
+
 	public void testParseEmpty() {
-		
+
 		try {
 			JWTAuthenticationClaimsSet.parse(new JWTClaimsSet.Builder().build());
 			fail();

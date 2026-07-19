@@ -33,11 +33,11 @@ import java.util.Objects;
  */
 @Immutable
 public final class Actor implements Serializable, Comparable<Actor>, JSONAware {
-	
-	
+
+
 	private static final long serialVersionUID = 4171395610729169757L;
-	
-	
+
+
 	/**
 	 * The actor subject.
 	 */
@@ -162,14 +162,14 @@ public final class Actor implements Serializable, Comparable<Actor>, JSONAware {
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toJSONString();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -177,14 +177,14 @@ public final class Actor implements Serializable, Comparable<Actor>, JSONAware {
 		Actor actor = (Actor) o;
 		return getSubject().equals(actor.getSubject()) && Objects.equals(getIssuer(), actor.getIssuer()) && Objects.equals(getParent(), actor.getParent());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getSubject(), getIssuer(), getParent());
 	}
-	
-	
+
+
 	/**
 	 * Parses an actor from the specified JSON object representation.
 	 *
@@ -272,7 +272,7 @@ public final class Actor implements Serializable, Comparable<Actor>, JSONAware {
 		throws ParseException {
 
 		JSONObject actSpec = JSONObjectUtils.getJSONObject(jsonObject, "act", null);
-		
+
 		if (actSpec == null) return null;
 
 		return parse(actSpec);

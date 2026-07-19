@@ -38,24 +38,24 @@ public enum Display {
 	 * Full user-agent page view (default).
 	 */
 	PAGE,
-	
-	
+
+
 	/**
 	 * Popup user-agent window. The popup User Agent window should be of an
 	 * appropriate size for a login-focused dialog and should not obscure
 	 * the entire window that it is popping up over.
 	 */
 	POPUP,
-	
-	
+
+
 	/**
-	 * Device that leverages a touch interface. The authorisation server 
-	 * may attempt to detect the touch device and further customise the 
+	 * Device that leverages a touch interface. The authorisation server
+	 * may attempt to detect the touch device and further customise the
 	 * interface.
 	 */
 	TOUCH,
-	
-	
+
+
 	/**
 	 * Feature phone.
 	 */
@@ -68,11 +68,11 @@ public enum Display {
 	 * @return The default display type ({@link #PAGE}).
 	 */
 	public static Display getDefault() {
-	
+
 		return PAGE;
 	}
-	
-	
+
+
 	/**
 	 * Returns the string identifier of this display type.
 	 *
@@ -80,11 +80,11 @@ public enum Display {
 	 */
 	@Override
 	public String toString() {
-	
+
 		return super.toString().toLowerCase();
 	}
-	
-	
+
+
 	/**
 	 * Parses a display type.
 	 *
@@ -93,27 +93,27 @@ public enum Display {
 	 *
 	 * @return The display type.
 	 *
-	 * @throws ParseException If the parsed string doesn't match a display 
+	 * @throws ParseException If the parsed string doesn't match a display
 	 *                        type.
 	 */
 	public static Display parse(final String s)
 		throws ParseException {
-	
+
 		if (StringUtils.isBlank(s))
 			return getDefault();
-		
+
 		if (s.equals("page"))
 			return PAGE;
-			
+
 		if (s.equals("popup"))
 			return POPUP;
-			
+
 		if (s.equals("touch"))
 			return TOUCH;
-			
+
 		if (s.equals("wap"))
 			return WAP;
-			
+
 		throw new ParseException("Unknown display type");
 	}
 }

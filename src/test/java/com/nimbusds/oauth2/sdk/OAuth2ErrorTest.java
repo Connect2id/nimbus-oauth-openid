@@ -30,10 +30,10 @@ import junit.framework.TestCase;
  * Tests the OAuth 2.0 error constants.
  */
 public class OAuth2ErrorTest extends TestCase {
-	
-	
+
+
 	public void testHTTPStatusCodes() {
-		
+
 		assertEquals(403, OAuth2Error.ACCESS_DENIED.getHTTPStatusCode());
 		assertEquals(401, OAuth2Error.INVALID_CLIENT.getHTTPStatusCode());
 		assertEquals(400, OAuth2Error.INVALID_GRANT.getHTTPStatusCode());
@@ -54,25 +54,25 @@ public class OAuth2ErrorTest extends TestCase {
 		assertEquals(400, OAuth2Error.VALIDATION_FAILED.getHTTPStatusCode());
 		assertEquals(400, OAuth2Error.UNSUPPORTED_PARAMETER.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testJARErrors() {
-		
+
 		assertEquals("invalid_request_uri", OAuth2Error.INVALID_REQUEST_URI.getCode());
 		assertEquals("Invalid request URI", OAuth2Error.INVALID_REQUEST_URI.getDescription());
 		assertNull(OAuth2Error.INVALID_REQUEST_URI.getURI());
 		assertEquals(302, OAuth2Error.INVALID_REQUEST_URI.getHTTPStatusCode());
-		
+
 		assertEquals("invalid_request_object", OAuth2Error.INVALID_REQUEST_OBJECT.getCode());
 		assertEquals("Invalid request JWT", OAuth2Error.INVALID_REQUEST_OBJECT.getDescription());
 		assertNull(OAuth2Error.INVALID_REQUEST_OBJECT.getURI());
 		assertEquals(302, OAuth2Error.INVALID_REQUEST_OBJECT.getHTTPStatusCode());
-		
+
 		assertEquals("request_uri_not_supported", OAuth2Error.REQUEST_URI_NOT_SUPPORTED.getCode());
 		assertEquals("Request URI parameter not supported", OAuth2Error.REQUEST_URI_NOT_SUPPORTED.getDescription());
 		assertNull(OAuth2Error.REQUEST_URI_NOT_SUPPORTED.getURI());
 		assertEquals(302, OAuth2Error.REQUEST_URI_NOT_SUPPORTED.getHTTPStatusCode());
-		
+
 		assertEquals("request_not_supported", OAuth2Error.REQUEST_NOT_SUPPORTED.getCode());
 		assertEquals("Request parameter not supported", OAuth2Error.REQUEST_NOT_SUPPORTED.getDescription());
 		assertNull(OAuth2Error.REQUEST_NOT_SUPPORTED.getURI());
@@ -86,64 +86,64 @@ public class OAuth2ErrorTest extends TestCase {
 		assertEquals("Invalid, unknown or malformed authorization details", OAuth2Error.INVALID_AUTHORIZATION_DETAILS.getDescription());
 		assertEquals(400, OAuth2Error.INVALID_AUTHORIZATION_DETAILS.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testInvalidResourceError() {
-		
+
 		assertEquals("invalid_resource", OAuth2Error.INVALID_RESOURCE.getCode());
 		assertEquals("Invalid or unaccepted resource", OAuth2Error.INVALID_RESOURCE.getDescription());
 		assertEquals(400, OAuth2Error.INVALID_RESOURCE.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testInvalidTargetError() {
-		
+
 		assertEquals("invalid_target", OAuth2Error.INVALID_TARGET.getCode());
 		assertEquals("Invalid or unaccepted resource", OAuth2Error.INVALID_TARGET.getDescription());
 		assertEquals(400, OAuth2Error.INVALID_TARGET.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testIncrementalAuthorization_overbroadScopeError() {
-		
+
 		assertEquals("overbroad_scope", OAuth2Error.OVERBROAD_SCOPE.getCode());
 		assertEquals("Overbroad scope", OAuth2Error.OVERBROAD_SCOPE.getDescription());
 		assertEquals(400, OAuth2Error.OVERBROAD_SCOPE.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testDPoPError() {
-		
+
 		assertEquals("invalid_dpop_proof", OAuth2Error.INVALID_DPOP_PROOF.getCode());
 		assertEquals("Invalid DPoP proof", OAuth2Error.INVALID_DPOP_PROOF.getDescription());
 		assertEquals(400, OAuth2Error.INVALID_DPOP_PROOF.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testDPoPNonce() {
-		
+
 		assertEquals("use_dpop_nonce", OAuth2Error.USE_DPOP_NONCE.getCode());
 		assertEquals("Use of DPoP nonce required", OAuth2Error.USE_DPOP_NONCE.getDescription());
 		assertEquals(0, OAuth2Error.USE_DPOP_NONCE.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testOpenIDConnectFederationErrors() {
-		
+
 		assertEquals("missing_trust_anchor", OAuth2Error.MISSING_TRUST_ANCHOR.getCode());
 		assertEquals("No trusted anchor could be found", OAuth2Error.MISSING_TRUST_ANCHOR.getDescription());
 		assertEquals(400, OAuth2Error.MISSING_TRUST_ANCHOR.getHTTPStatusCode());
-		
+
 		assertEquals("validation_failed", OAuth2Error.VALIDATION_FAILED.getCode());
 		assertEquals("Trust chain validation failed", OAuth2Error.VALIDATION_FAILED.getDescription());
 		assertEquals(400, OAuth2Error.VALIDATION_FAILED.getHTTPStatusCode());
-		
+
 		assertEquals("unsupported_parameter", OAuth2Error.UNSUPPORTED_PARAMETER.getCode());
 		assertEquals("Unsupported parameter", OAuth2Error.UNSUPPORTED_PARAMETER.getDescription());
 		assertEquals(400, OAuth2Error.UNSUPPORTED_PARAMETER.getHTTPStatusCode());
 	}
-	
-	
+
+
 	public void testErrorCodeStringConstantsAreProvided() throws IllegalAccessException {
 		Set<String> errorCodeStringConstants = getErrorCodeStringConstants();
 		Set<ErrorObject> errorObjectConstants = getErrorObjectsConstants();
@@ -151,8 +151,8 @@ public class OAuth2ErrorTest extends TestCase {
 			assertTrue(errorCodeStringConstants.contains(eo.getCode()));
 		}
 	}
-	
-	
+
+
 	private Set<String> getErrorCodeStringConstants() throws IllegalAccessException {
 		Field[] oAuth2ErrorFields = OAuth2Error.class.getDeclaredFields();
 		Set<String> errorCodeStringConstants = new HashSet<>();
@@ -166,8 +166,8 @@ public class OAuth2ErrorTest extends TestCase {
 		}
 		return errorCodeStringConstants;
 	}
-	
-	
+
+
 	private Set<ErrorObject> getErrorObjectsConstants() throws IllegalAccessException {
 		Field[] oAuth2ErrorFields = OAuth2Error.class.getDeclaredFields();
 		Set<ErrorObject> errorObjectConstants = new HashSet<>();

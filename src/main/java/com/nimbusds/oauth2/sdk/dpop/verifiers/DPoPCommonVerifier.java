@@ -51,31 +51,31 @@ import java.util.Set;
  */
 @ThreadSafe
 class DPoPCommonVerifier {
-	
-	
+
+
 	/**
 	 * The supported JWS algorithms for the DPoP proof JWTs.
 	 */
 	public static final Set<JWSAlgorithm> SUPPORTED_JWS_ALGORITHMS;
-	
+
 	static {
 		Set<JWSAlgorithm> supported = new HashSet<>();
 		supported.addAll(JWSAlgorithm.Family.EC);
 		supported.addAll(JWSAlgorithm.Family.RSA);
 		SUPPORTED_JWS_ALGORITHMS = Collections.unmodifiableSet(supported);
 	}
-	
+
 	private final Set<JWSAlgorithm> acceptedJWSAlgs;
-	
+
 	private final long maxClockSkewSeconds;
 
 	private final long maxAgeSeconds;
-	
+
 	private final SingleUseChecker<DPoPProofUse> singleUseChecker;
 
 	private final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> deprecatedSingleUseChecker;
 
-	
+
 	/**
 	 * Creates a new DPoP proof JWT verifier.
 	 *
@@ -100,12 +100,12 @@ class DPoPCommonVerifier {
 			   final long maxClockSkewSeconds,
 			   final long maxAgeSeconds,
 			   final SingleUseChecker<DPoPProofUse> singleUseChecker) {
-		
+
 		if (! SUPPORTED_JWS_ALGORITHMS.containsAll(acceptedJWSAlgs)) {
 			throw new IllegalArgumentException("Unsupported JWS algorithms: " + acceptedJWSAlgs.retainAll(SUPPORTED_JWS_ALGORITHMS));
 		}
 		this.acceptedJWSAlgs = acceptedJWSAlgs;
-		
+
 		this.maxClockSkewSeconds = maxClockSkewSeconds;
 		this.maxAgeSeconds = maxAgeSeconds;
 
@@ -143,8 +143,8 @@ class DPoPCommonVerifier {
 		this.deprecatedSingleUseChecker = singleUseChecker;
 		this.singleUseChecker = null;
 	}
-	
-	
+
+
 	/**
 	 * Verifies the specified DPoP proof for a token or protected resource
 	 * request.
@@ -188,23 +188,23 @@ class DPoPCommonVerifier {
 		InvalidDPoPProofException,
 		AccessTokenValidationException,
 		JOSEException {
-		
+
 		if (StringUtils.isBlank(method)) {
 			throw new IllegalArgumentException("The HTTP request method must not be null or blank");
 		}
-		
+
 		if (uri == null) {
 			throw new IllegalArgumentException("The HTTP URI must not be null");
 		}
-		
+
 		DefaultJWTProcessor<DPoPProofContext> proc = new DefaultJWTProcessor<>();
-		
+
 		// Check JWS header "typ"
 		proc.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<DPoPProofContext>(DPoPProofFactory.TYPE));
-		
+
 		// Use the JWK embedded into the header to validate the JWT signature
 		proc.setJWSKeySelector(new DPoPKeySelector(acceptedJWSAlgs));
-		
+
 		// Validate the JWT claims
 		JWTClaimsSetVerifier<DPoPProofContext> claimsSetVerifier;
 		if (singleUseChecker != null || deprecatedSingleUseChecker == null) {
@@ -229,7 +229,7 @@ class DPoPCommonVerifier {
 			);
 		}
 		proc.setJWTClaimsSetVerifier(claimsSetVerifier);
-		
+
 		DPoPProofContext ctx = new DPoPProofContext(issuer);
 		try {
 			proc.process(proof, ctx);
@@ -249,9 +249,9 @@ class DPoPCommonVerifier {
 			// The context can be received now
 			ctxReceiver.receive(ctx);
 		}
-		
+
 		if (accessToken != null) {
-			
+
 			// Protected resource request
 			
 			Base64URL accessTokenHash = DPoPUtils.computeSHA256(accessToken);

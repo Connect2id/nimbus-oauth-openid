@@ -54,7 +54,7 @@ public class SAML2AssertionDetailsVerifier implements ClockSkewAware {
 	 * The default maximum acceptable clock skew, in seconds (60).
 	 */
 	public static final int DEFAULT_MAX_CLOCK_SKEW_SECONDS = 60;
-	
+
 
 	// Cache SAML exceptions to speed up processing
 

@@ -34,40 +34,40 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 public class VerifiedClaimsSetRequestTest extends TestCase {
 
 
-	public void testDefaultConstructor() 
+	public void testDefaultConstructor()
 		throws ParseException {
-		
+
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest();
 		assertTrue(request.getEntries().isEmpty());
 		assertEquals("{\"trust_framework\":null}", request.getVerification().toJSONObject().toJSONString());
-		
+
 		request = request.add(new ClaimsSetRequest.Entry("name"));
 		ClaimsSetRequest.Entry en = request.get("name", null);
 		assertEquals("name", en.getClaimName());
-		
+
 		VerificationSpec verification = new MinimalVerificationSpec(IdentityTrustFramework.EIDAS);
-		
+
 		request = request.withVerification(verification);
 		assertEquals(verification, request.getVerification());
-		
+
 		JSONObject jsonObject = request.toJSONObject();
 		assertEquals(2, jsonObject.size());
-		
+
 		JSONObject verificationJSONObject = JSONObjectUtils.getJSONObject(jsonObject, "verification");
 		assertEquals(verification.toJSONObject(), verificationJSONObject);
-		
+
 		JSONObject claimsJSONObject = JSONObjectUtils.getJSONObject(jsonObject, "claims");
 		assertTrue(claimsJSONObject.containsKey("name"));
 		assertNull(claimsJSONObject.get("name"));
 		assertEquals(1, claimsJSONObject.size());
-		
+
 		VerifiedClaimsSetRequest parsed = VerifiedClaimsSetRequest.parse(jsonObject.toJSONString());
 		assertEquals(jsonObject, parsed.toJSONObject());
 	}
 
 
 	public void testToJSONObject_illegalStateExceptionOnMissingClaims() {
-		
+
 		try {
 			new VerifiedClaimsSetRequest().toJSONObject();
 			fail();
@@ -75,10 +75,10 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 			assertEquals("Empty verified claims object", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParamConstructor_entriesNotNull() {
-		
+
 		boolean exceptionDetected = false;
 		try {
 			new VerifiedClaimsSetRequest(null, new MinimalVerificationSpec());
@@ -89,10 +89,10 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 		}
 		assertTrue(exceptionDetected);
 	}
-	
-	
+
+
 	public void testParamConstructor_verificationNotNull() {
-		
+
 		boolean exceptionDetected = false;
 		try {
 			new VerifiedClaimsSetRequest(Collections.singletonList(new ClaimsSetRequest.Entry("name")), null);
@@ -103,79 +103,79 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 		}
 		assertTrue(exceptionDetected);
 	}
-	
-	
-	public void testParamConstructor() 
+
+
+	public void testParamConstructor()
 		throws ParseException {
-		
+
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name");
 		Collection<ClaimsSetRequest.Entry> collection = Collections.singletonList(entry);
-		
+
 		VerificationSpec verificationRequest = new MinimalVerificationSpec();
-		
+
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest(collection, verificationRequest);
-		
+
 		assertEquals("name", request.get("name", null).getClaimName());
 		assertEquals(1, request.getEntries().size());
-		
+
 		assertEquals(verificationRequest, request.getVerification());
-		
+
 		JSONObject jsonObject = request.toJSONObject();
 		assertEquals(2, jsonObject.size());
-		
+
 		JSONObject claimsJSONObject = JSONObjectUtils.getJSONObject(jsonObject, "claims");
 		assertTrue(claimsJSONObject.containsKey("name"));
 		assertNull(claimsJSONObject.get("name"));
 		assertEquals(1, claimsJSONObject.size());
-		
+
 		VerifiedClaimsSetRequest parsed = VerifiedClaimsSetRequest.parse(jsonObject.toJSONString());
 		assertEquals(request.toJSONObject(), parsed.toJSONObject());
 	}
-	
-	
+
+
 	public void testDelete_langTagArg() {
-		
+
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest()
 			.add(new ClaimsSetRequest.Entry("email"));
-		
+
 		assertEquals(1, request.getEntries().size());
-		
+
 		request = request.delete("email", null);
-		
+
 		assertTrue(request.getEntries().isEmpty());
 	}
-	
-	
+
+
 	public void testDelete_forAllLangTags() {
-		
+
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest()
 			.add(new ClaimsSetRequest.Entry("email"));
-		
+
 		assertEquals(1, request.getEntries().size());
-		
+
 		request = request.delete("email");
-		
+
 		assertTrue(request.getEntries().isEmpty());
 	}
-	
-	
+
+
 	public void testShorthandAdd() {
-		
+
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest()
 			.add("email");
-		
+
 		assertEquals("email", request.get("email", null).getClaimName());
 		assertEquals(ClaimRequirement.VOLUNTARY, request.get("email", null).getClaimRequirement());
 		assertNull(request.get("email", null).getRawValue());
 		assertNull(request.get("email", null).getPurpose());
 		assertNull(request.get("email", null).getAdditionalInformation());
-		
+
 		assertEquals(1, request.getEntries().size());
 	}
-	
-	
+
+
 	public void testParse_rejectEmptyClaimsObject() {
-		
+
 		String json =
 			"{" +
 			"   \"verification\": {" +
@@ -183,7 +183,7 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 			"   }," +
 			"   \"claims\":{}" +
 			"}";
-		
+
 		try {
 			VerifiedClaimsSetRequest.parse(json);
 			fail();
@@ -192,10 +192,10 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 			assertNull(e.getErrorObject());
 		}
 	}
-	
-	
+
+
 	public void testParseExample() throws ParseException {
-		
+
 		String json =
 			"{" +
 			"   \"verification\": {" +
@@ -207,13 +207,13 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 			"      \"birthdate\":null" +
 			"   }" +
 			"}";
-		
+
 		VerifiedClaimsSetRequest request = VerifiedClaimsSetRequest.parse(json);
-		
+
 		assertTrue(request.getVerification().toJSONObject().containsKey("trust_framework"));
 		assertNull(request.getVerification().toJSONObject().get("trust_framework"));
 		assertEquals(1, request.getVerification().toJSONObject().size());
-		
+
 		assertNotNull(request.get("given_name", null));
 		assertNotNull(request.get("family_name", null));
 		assertNotNull(request.get("birthdate", null));

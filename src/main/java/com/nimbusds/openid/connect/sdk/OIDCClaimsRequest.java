@@ -70,54 +70,54 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
  */
 @Immutable
 public class OIDCClaimsRequest implements JSONAware {
-	
-	
+
+
 	/**
 	 * Claims requested in the ID token, {@code null} if not specified.
 	 */
 	private final ClaimsSetRequest idToken;
-	
-	
+
+
 	/**
 	 * Claims requested at the UserInfo endpoint, {@code null} if not
 	 * specified.
 	 */
 	private final ClaimsSetRequest userInfo;
-	
-	
+
+
 	/**
 	 * Verified claims requested in the ID token, empty list if none.
 	 */
 	private final List<VerifiedClaimsSetRequest> idTokenVerified;
-	
-	
+
+
 	/**
 	 * Verified claims requested at the UserInfo endpoint, empty list if
 	 * none.
 	 */
 	private final List<VerifiedClaimsSetRequest> userInfoVerified;
-	
-	
+
+
 	/**
 	 * Creates a new empty OpenID claims request.
 	 */
 	public OIDCClaimsRequest() {
 		this(null, null, Collections.<VerifiedClaimsSetRequest>emptyList(), Collections.<VerifiedClaimsSetRequest>emptyList());
 	}
-	
-	
+
+
 	private OIDCClaimsRequest(final ClaimsSetRequest idToken,
 				  final ClaimsSetRequest userInfo,
 				  final List<VerifiedClaimsSetRequest> idTokenVerified,
 				  final List<VerifiedClaimsSetRequest> userInfoVerified) {
-		
+
 		this.idToken = idToken;
 		this.userInfo = userInfo;
 		this.idTokenVerified = Collections.unmodifiableList(idTokenVerified);
 		this.userInfoVerified = Collections.unmodifiableList(userInfoVerified);
 	}
-	
-	
+
+
 	/**
 	 * Adds the entries from the specified other OpenID claims request.
 	 *
@@ -128,10 +128,10 @@ public class OIDCClaimsRequest implements JSONAware {
 	 * @return The updated OpenID claims request.
 	 */
 	public OIDCClaimsRequest add(final OIDCClaimsRequest other) {
-		
+
 		if (other == null)
 			return this;
-		
+
 		// Regular id_token
 		Collection<ClaimsSetRequest.Entry> idTokenEntries = new LinkedList<>();
 		if (idToken != null) {
@@ -140,7 +140,7 @@ public class OIDCClaimsRequest implements JSONAware {
 		if (other.getIDTokenClaimsRequest() != null) {
 			idTokenEntries.addAll(other.getIDTokenClaimsRequest().getEntries());
 		}
-		
+
 		// Regular userinfo
 		Collection<ClaimsSetRequest.Entry> userInfoEntries = new LinkedList<>();
 		if (userInfo != null) {
@@ -149,15 +149,15 @@ public class OIDCClaimsRequest implements JSONAware {
 		if (other.getUserInfoClaimsRequest() != null) {
 			userInfoEntries.addAll(other.getUserInfoClaimsRequest().getEntries());
 		}
-		
+
 		// Verified id_token
 		List<VerifiedClaimsSetRequest> idTokenVerifiedList = new LinkedList<>(idTokenVerified);
 		idTokenVerifiedList.addAll(other.getIDTokenVerifiedClaimsRequests());
-		
+
 		// Verified userinfo
 		List<VerifiedClaimsSetRequest> userInfoVerifiedList = new LinkedList<>(userInfoVerified);
 		userInfoVerifiedList.addAll(other.getUserInfoVerifiedClaimsRequests());
-		
+
 		return new OIDCClaimsRequest(
 			idTokenEntries.isEmpty() ? null : new ClaimsSetRequest(idTokenEntries),
 			userInfoEntries.isEmpty() ? null : new ClaimsSetRequest(userInfoEntries),
@@ -165,8 +165,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			userInfoVerifiedList
 		);
 	}
-	
-	
+
+
 	/**
 	 * Returns the claims requested in the ID token.
 	 *
@@ -175,8 +175,8 @@ public class OIDCClaimsRequest implements JSONAware {
 	public ClaimsSetRequest getIDTokenClaimsRequest() {
 		return idToken;
 	}
-	
-	
+
+
 	/**
 	 * Sets the claims requested in the ID token.
 	 *
@@ -192,8 +192,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			getIDTokenVerifiedClaimsRequests(),
 			getUserInfoVerifiedClaimsRequests());
 	}
-	
-	
+
+
 	/**
 	 * Returns the claims requested at the UserInfo endpoint.
 	 *
@@ -202,8 +202,8 @@ public class OIDCClaimsRequest implements JSONAware {
 	public ClaimsSetRequest getUserInfoClaimsRequest() {
 		return userInfo;
 	}
-	
-	
+
+
 	/**
 	 * Sets the claims requested at the UserInfo endpoint.
 	 *
@@ -219,14 +219,14 @@ public class OIDCClaimsRequest implements JSONAware {
 			getIDTokenVerifiedClaimsRequests(),
 			getUserInfoVerifiedClaimsRequests());
 	}
-	
-	
+
+
 	private static List<VerifiedClaimsSetRequest> toCurrent(final List<com.nimbusds.openid.connect.sdk.assurance.claims.VerifiedClaimsSetRequest> list) {
-		
+
 		if (CollectionUtils.isEmpty(list)) {
 			return Collections.emptyList();
 		}
-		
+
 		List<VerifiedClaimsSetRequest> out = new LinkedList<>();
 		for (com.nimbusds.openid.connect.sdk.assurance.claims.VerifiedClaimsSetRequest r: list) {
 			if (r == null) {
@@ -236,18 +236,18 @@ public class OIDCClaimsRequest implements JSONAware {
 				out.add(VerifiedClaimsSetRequest.parse(r.toJSONObject()));
 			} catch (ParseException e) {
 				// should never happen
-			}	
+			}
 		}
 		return out;
 	}
-	
-	
+
+
 	private static List<com.nimbusds.openid.connect.sdk.assurance.claims.VerifiedClaimsSetRequest> toDeprecated(final List<VerifiedClaimsSetRequest> list) {
-		
+
 		if (CollectionUtils.isEmpty(list)) {
 			return Collections.emptyList();
 		}
-		
+
 		List<com.nimbusds.openid.connect.sdk.assurance.claims.VerifiedClaimsSetRequest> out = new LinkedList<>();
 		for (VerifiedClaimsSetRequest r: list) {
 			if (r == null) {
@@ -261,8 +261,8 @@ public class OIDCClaimsRequest implements JSONAware {
 		}
 		return out;
 	}
-	
-	
+
+
 	/**
 	 * Returns the list of verified claims sets requested in the ID token.
 	 *
@@ -272,8 +272,8 @@ public class OIDCClaimsRequest implements JSONAware {
 	public List<VerifiedClaimsSetRequest> getIDTokenVerifiedClaimsRequests() {
 		return idTokenVerified;
 	}
-	
-	
+
+
 	/**
 	 * Returns the list of verified claims sets requested in the ID token.
 	 *
@@ -284,8 +284,8 @@ public class OIDCClaimsRequest implements JSONAware {
 	public List<com.nimbusds.openid.connect.sdk.assurance.claims.VerifiedClaimsSetRequest> getIDTokenVerifiedClaimsRequestList() {
 		return toDeprecated(idTokenVerified);
 	}
-	
-	
+
+
 	/**
 	 * Sets the list of verified claims sets requested in the ID token.
 	 *
@@ -301,8 +301,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			idTokenVerifiedList != null ? idTokenVerifiedList : Collections.<VerifiedClaimsSetRequest>emptyList(),
 			getUserInfoVerifiedClaimsRequests());
 	}
-	
-	
+
+
 	/**
 	 * Sets the list of verified claims sets requested in the ID token.
 	 *
@@ -319,8 +319,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			idTokenVerifiedList != null ? toCurrent(idTokenVerifiedList) : Collections.<VerifiedClaimsSetRequest>emptyList(),
 			getUserInfoVerifiedClaimsRequests());
 	}
-	
-	
+
+
 	/**
 	 * Sets a single verified claims set requested in the ID token.
 	 *
@@ -336,8 +336,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			idTokenVerified != null ? Collections.singletonList(idTokenVerified) : Collections.<VerifiedClaimsSetRequest>emptyList(),
 			getUserInfoVerifiedClaimsRequests());
 	}
-	
-	
+
+
 	/**
 	 * Sets a single verified claims set requested in the ID token.
 	 *
@@ -354,8 +354,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			idTokenVerified != null ? toCurrent(Collections.singletonList(idTokenVerified)) : Collections.<VerifiedClaimsSetRequest>emptyList(),
 			getUserInfoVerifiedClaimsRequests());
 	}
-	
-	
+
+
 	/**
 	 * Returns the list of verified claims sets requested at the UserInfo
 	 * endpoint.
@@ -366,8 +366,8 @@ public class OIDCClaimsRequest implements JSONAware {
 	public List<VerifiedClaimsSetRequest> getUserInfoVerifiedClaimsRequests() {
 		return userInfoVerified;
 	}
-	
-	
+
+
 	/**
 	 * Returns the list of verified claims sets requested at the UserInfo
 	 * endpoint.
@@ -379,8 +379,8 @@ public class OIDCClaimsRequest implements JSONAware {
 	public List<com.nimbusds.openid.connect.sdk.assurance.claims.VerifiedClaimsSetRequest> getUserInfoVerifiedClaimsRequestList() {
 		return toDeprecated(userInfoVerified);
 	}
-	
-	
+
+
 	/**
 	 * Sets the list of verified claims sets requested at the UserInfo
 	 * endpoint.
@@ -397,8 +397,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			getIDTokenVerifiedClaimsRequests(),
 			userInfoVerifiedList != null ? userInfoVerifiedList : Collections.<VerifiedClaimsSetRequest>emptyList());
 	}
-	
-	
+
+
 	/**
 	 * Sets the list of verified claims sets requested at the UserInfo
 	 * endpoint.
@@ -416,8 +416,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			getIDTokenVerifiedClaimsRequests(),
 			userInfoVerifiedList != null ? toCurrent(userInfoVerifiedList) : Collections.<VerifiedClaimsSetRequest>emptyList());
 	}
-	
-	
+
+
 	/**
 	 * Sets a single verified claims set requested at the UserInfo
 	 * endpoint.
@@ -434,8 +434,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			getIDTokenVerifiedClaimsRequests(),
 			userInfoVerified != null ? Collections.singletonList(userInfoVerified) : Collections.<VerifiedClaimsSetRequest>emptyList());
 	}
-	
-	
+
+
 	/**
 	 * Sets a single verified claims set requested at the UserInfo
 	 * endpoint.
@@ -453,13 +453,13 @@ public class OIDCClaimsRequest implements JSONAware {
 			getIDTokenVerifiedClaimsRequests(),
 			userInfoVerified != null ? toCurrent(Collections.singletonList(userInfoVerified)) : Collections.<VerifiedClaimsSetRequest>emptyList());
 	}
-	
-	
+
+
 	private static JSONObject addVerified(final List<VerifiedClaimsSetRequest> verified,
 					      final JSONObject containingJSONObject) {
-		
+
 		if (verified != null) {
-			
+
 			if (verified.size() == 1 && verified.get(0) != null) {
 				JSONObject out = new JSONObject();
 				if (containingJSONObject != null) {
@@ -482,8 +482,8 @@ public class OIDCClaimsRequest implements JSONAware {
 		}
 		return containingJSONObject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the JSON object representation of this OpenID claims
 	 * request.
@@ -513,9 +513,9 @@ public class OIDCClaimsRequest implements JSONAware {
 	 *         are specified.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		// id_token
 		JSONObject idTokenJSONObject = null;
 		if (idToken != null) {
@@ -525,7 +525,7 @@ public class OIDCClaimsRequest implements JSONAware {
 		if (idTokenJSONObject != null && ! idTokenJSONObject.isEmpty()) {
 			o.put("id_token", idTokenJSONObject);
 		}
-		
+
 		// userinfo
 		JSONObject userInfoJSONObject = null;
 		if (userInfo != null) {
@@ -535,24 +535,24 @@ public class OIDCClaimsRequest implements JSONAware {
 		if (userInfoJSONObject != null && ! userInfoJSONObject.isEmpty()) {
 			o.put("userinfo", userInfoJSONObject);
 		}
-		
+
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
-		
+
 		return toJSONString();
 	}
-	
-	
+
+
 	/**
 	 * Resolves the OpenID claims request for the specified response type
 	 * and scope. The scope values that are {@link OIDCScopeValue standard
@@ -567,11 +567,11 @@ public class OIDCClaimsRequest implements JSONAware {
 	 * @return The OpenID claims request.
 	 */
 	public static OIDCClaimsRequest resolve(final ResponseType responseType, final Scope scope) {
-		
+
 		return resolve(responseType, scope, Collections.<Scope.Value, Set<String>>emptyMap());
 	}
-	
-	
+
+
 	/**
 	 * Resolves the OpenID claims request for the specified response type
 	 * and scope. The scope values that are {@link OIDCScopeValue standard
@@ -591,70 +591,70 @@ public class OIDCClaimsRequest implements JSONAware {
 	public static OIDCClaimsRequest resolve(final ResponseType responseType,
 					        final Scope scope,
 					        final Map<Scope.Value, Set<String>> customClaims) {
-		
+
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest();
-		
+
 		if (scope == null) {
 			// Plain OAuth 2.0 mode
 			return claimsRequest;
 		}
-		
+
 		List<ClaimsSetRequest.Entry> entries = new LinkedList<>();
 		for (Scope.Value value : scope) {
-			
+
 			if (value.equals(OIDCScopeValue.PROFILE)) {
-				
+
 				entries.addAll(OIDCScopeValue.PROFILE.toClaimsSetRequestEntries());
-				
+
 			} else if (value.equals(OIDCScopeValue.EMAIL)) {
-				
+
 				entries.addAll(OIDCScopeValue.EMAIL.toClaimsSetRequestEntries());
-				
+
 			} else if (value.equals(OIDCScopeValue.PHONE)) {
-				
+
 				entries.addAll(OIDCScopeValue.PHONE.toClaimsSetRequestEntries());
-				
+
 			} else if (value.equals(OIDCScopeValue.ADDRESS)) {
-				
+
 				entries.addAll(OIDCScopeValue.ADDRESS.toClaimsSetRequestEntries());
-				
+
 			} else if (customClaims != null && customClaims.containsKey(value)) {
-				
+
 				// Process custom scope value -> claim names expansion, e.g.
 				// "corp_profile" -> ["employeeNumber", "dept", "ext"]
 				Set<String> claimNames = customClaims.get(value);
-				
+
 				if (claimNames == null || claimNames.isEmpty()) {
 					continue; // skip
 				}
-				
+
 				for (String claimName : claimNames) {
 					entries.add(new ClaimsSetRequest.Entry(claimName).withClaimRequirement(ClaimRequirement.VOLUNTARY));
 				}
-				
+
 			}
 		}
-		
+
 		if (entries.isEmpty()) {
 			return claimsRequest;
 		}
-			
+
 		ClaimsSetRequest claimsSetRequest = new ClaimsSetRequest(entries);
-		
+
 		// Determine the claims target (ID token or UserInfo)
 		final boolean switchToIDToken =
 			responseType.contains(OIDCResponseTypeValue.ID_TOKEN) &&
 				!responseType.contains(ResponseType.Value.CODE) &&
 				!responseType.contains(ResponseType.Value.TOKEN);
-			
+
 		if (switchToIDToken) {
 			return claimsRequest.withIDTokenClaimsRequest(claimsSetRequest);
 		} else {
 			return claimsRequest.withUserInfoClaimsRequest(claimsSetRequest);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Resolves the merged OpenID claims request from the specified OpenID
 	 * authentication request parameters. The scope values that are {@link
@@ -676,11 +676,11 @@ public class OIDCClaimsRequest implements JSONAware {
 	public static OIDCClaimsRequest resolve(final ResponseType responseType,
 						final Scope scope,
 						final OIDCClaimsRequest claimsRequest) {
-		
+
 		return resolve(responseType, scope, claimsRequest, Collections.<Scope.Value, Set<String>>emptyMap());
 	}
-	
-	
+
+
 	/**
 	 * Resolves the merged OpenID claims request from the specified OpenID
 	 * authentication request parameters. The scope values that are {@link
@@ -705,11 +705,11 @@ public class OIDCClaimsRequest implements JSONAware {
 						final Scope scope,
 						final OIDCClaimsRequest claimsRequest,
 						final Map<Scope.Value, Set<String>> customClaims) {
-		
+
 		return resolve(responseType, scope, customClaims).add(claimsRequest);
 	}
-	
-	
+
+
 	/**
 	 * Resolves the merged OpenID claims request for the specified OpenID
 	 * authentication request. The scope values that are {@link
@@ -723,15 +723,15 @@ public class OIDCClaimsRequest implements JSONAware {
 	 * @return The merged OpenID claims request.
 	 */
 	public static OIDCClaimsRequest resolve(final AuthenticationRequest authRequest) {
-		
+
 		return resolve(authRequest.getResponseType(), authRequest.getScope(), authRequest.getOIDCClaims());
 	}
-	
-	
+
+
 	private static VerifiedClaimsSetRequest parseVerifiedClaimsSetRequest(final JSONObject jsonObject,
 									      final int position)
 		throws ParseException {
-		
+
 		try {
 			return VerifiedClaimsSetRequest.parse(jsonObject);
 		} catch (ParseException e) {
@@ -741,21 +741,21 @@ public class OIDCClaimsRequest implements JSONAware {
 				e);
 		}
 	}
-	
-	
+
+
 	private static List<VerifiedClaimsSetRequest> parseVerified(final JSONObject containingJSONObject)
 		throws ParseException {
-		
+
 		if (! containingJSONObject.containsKey("verified_claims")) {
 			// No verified claims
 			return Collections.emptyList();
 		}
-		
+
 		if (containingJSONObject.get("verified_claims") instanceof JSONObject) {
 			// Single verified claims element
 			JSONObject vo = JSONObjectUtils.getJSONObject(containingJSONObject, "verified_claims");
 			return Collections.singletonList(parseVerifiedClaimsSetRequest(vo, -1));
-			
+
 		} else {
 			// Array of one or more verified claims elements
 			JSONArray va = JSONObjectUtils.getJSONArray(containingJSONObject, "verified_claims");
@@ -767,8 +767,8 @@ public class OIDCClaimsRequest implements JSONAware {
 			return out;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID claims request from the specified JSON object
 	 * representation.
@@ -803,11 +803,11 @@ public class OIDCClaimsRequest implements JSONAware {
 	 */
 	public static OIDCClaimsRequest parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest();
-		
+
 		JSONObject idTokenObject = JSONObjectUtils.getJSONObject(jsonObject, "id_token", null);
-		
+
 		if (idTokenObject != null) {
 			ClaimsSetRequest csr = ClaimsSetRequest.parse(idTokenObject);
 			if (! csr.getEntries().isEmpty()) {
@@ -815,9 +815,9 @@ public class OIDCClaimsRequest implements JSONAware {
 			}
 			claimsRequest = claimsRequest.withIDTokenVerifiedClaimsRequests(parseVerified(idTokenObject));
 		}
-		
+
 		JSONObject userInfoObject = JSONObjectUtils.getJSONObject(jsonObject, "userinfo", null);
-		
+
 		if (userInfoObject != null) {
 			ClaimsSetRequest csr = ClaimsSetRequest.parse(userInfoObject);
 			if (! csr.getEntries().isEmpty()) {
@@ -825,11 +825,11 @@ public class OIDCClaimsRequest implements JSONAware {
 			}
 			claimsRequest = claimsRequest.withUserInfoVerifiedClaimsRequests(parseVerified(userInfoObject));
 		}
-		
+
 		return claimsRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID claims request from the specified JSON object
 	 * string representation.

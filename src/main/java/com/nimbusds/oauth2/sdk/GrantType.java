@@ -31,7 +31,7 @@ import java.util.*;
 @Immutable
 public final class GrantType extends Identifier {
 
-	
+
 	/**
 	 * Authorisation code, as specified in RFC 6749.
 	 */
@@ -42,8 +42,8 @@ public final class GrantType extends Identifier {
 	 * Implicit, as specified in RFC 6749.
 	 */
 	public static final GrantType IMPLICIT = new GrantType("implicit", false, true, ParameterRequirement.NOT_ALLOWED, Collections.<String>emptySet());
-	
-	
+
+
 	/**
 	 * Refresh token, as specified in RFC 6749.
 	 */
@@ -102,7 +102,7 @@ public final class GrantType extends Identifier {
 		"CIBA", true, true, ParameterRequirement.NOT_ALLOWED,
 		Collections.singleton("auth_req_id"));
 
-	
+
 	/**
 	 * Token exchange, as specified in RFC 8693.
 	 */
@@ -112,8 +112,8 @@ public final class GrantType extends Identifier {
 		new HashSet<>(Arrays.asList(
 				"audience", "requested_token_type", "subject_token", "subject_token_type", "actor_token", "actor_token_type"
 		)));
-	
-	
+
+
 	private static final long serialVersionUID = -5367937758427680765L;
 
 
@@ -121,8 +121,8 @@ public final class GrantType extends Identifier {
 	 * Short name for the grant.
 	 */
 	private final String shortName;
-	
-	
+
+
 	/**
 	 * The client authentication requirement.
 	 */
@@ -297,7 +297,7 @@ public final class GrantType extends Identifier {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof GrantType && this.toString().equals(object.toString());
 	}
 
@@ -369,8 +369,8 @@ public final class GrantType extends Identifier {
 			return grantType;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Ensures the specified grant type is set in a list of parameters.
 	 *
@@ -381,15 +381,15 @@ public final class GrantType extends Identifier {
 	 */
 	public static void ensure(final GrantType grantType, final Map<String, List<String>> params)
 		throws ParseException {
-		
+
 		// Parse grant type
 		String grantTypeString = MultivaluedMapUtils.getFirstValue(params, "grant_type");
-		
+
 		if (grantTypeString == null) {
 			String msg = "Missing grant_type parameter";
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
 		}
-		
+
 		if (! GrantType.parse(grantTypeString).equals(grantType)) {
 			String msg = "The grant_type must be " + grantType + "";
 			throw new ParseException(msg, OAuth2Error.UNSUPPORTED_GRANT_TYPE.appendDescription(": " + msg));

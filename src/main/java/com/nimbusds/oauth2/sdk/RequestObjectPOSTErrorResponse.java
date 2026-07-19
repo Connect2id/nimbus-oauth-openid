@@ -45,14 +45,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 @Deprecated
 @Immutable
 public final class RequestObjectPOSTErrorResponse extends RequestObjectPOSTResponse implements ErrorResponse {
-	
-	
+
+
 	/**
 	 * Holds the HTTP status code.
 	 */
 	private final ErrorObject errorObject;
-	
-	
+
+
 	/**
 	 * Creates a new request object POST error response.
 	 *
@@ -62,31 +62,31 @@ public final class RequestObjectPOSTErrorResponse extends RequestObjectPOSTRespo
 	public RequestObjectPOSTErrorResponse(final int httpStatusCode) {
 		errorObject = new ErrorObject(null, null, httpStatusCode);
 	}
-	
-	
+
+
 	public int getHTTPStatusCode() {
 		return errorObject.getHTTPStatusCode();
 	}
-	
-	
+
+
 	@Override
 	public ErrorObject getErrorObject() {
 		return errorObject;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return false;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		return new HTTPResponse(getHTTPStatusCode());
 	}
-	
-	
+
+
 	/**
 	 * Parses a request object POST error response from the specified
 	 * HTTP response.
@@ -100,11 +100,11 @@ public final class RequestObjectPOSTErrorResponse extends RequestObjectPOSTRespo
 	 */
 	public static RequestObjectPOSTErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() >= 200 && httpResponse.getStatusCode() <= 299) {
 			throw new ParseException("Unexpected HTTP status code, must not be 2xx");
 		}
-		
+
 		return new RequestObjectPOSTErrorResponse(httpResponse.getStatusCode());
 	}
 }

@@ -31,8 +31,8 @@ import com.nimbusds.oauth2.sdk.ParseException;
  * Resource server URI utilities.
  */
 public final class ResourceUtils {
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified resource URI is valid.
 	 *
@@ -45,11 +45,11 @@ public final class ResourceUtils {
 	 */
 	@Deprecated
 	public static boolean isValidResourceURI(final URI resourceURI) {
-		
+
 		return isLegalResourceURI(resourceURI);
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified resource URI is legal.
 	 *
@@ -59,11 +59,11 @@ public final class ResourceUtils {
 	 *         {@code false} if the URI is not absolute or has a fragment.
 	 */
 	public static boolean isLegalResourceURI(final URI resourceURI) {
-		
+
 		return resourceURI == null || (resourceURI.isAbsolute() && resourceURI.getFragment() == null);
 	}
-	
-	
+
+
 	/**
 	 * Ensures the specified resource URIs are legal.
 	 *
@@ -77,23 +77,23 @@ public final class ResourceUtils {
 	 *                                  {@link #isLegalResourceURI}.
 	 */
 	public static List<URI> ensureLegalResourceURIs(final List<URI> resourceURIs) {
-		
+
 		if (CollectionUtils.isEmpty(resourceURIs))
 			return resourceURIs;
-		
+
 		for (URI resourceURI: resourceURIs) {
-			
+
 			if (resourceURI == null)
 				continue; // skip
-			
+
 			if (! ResourceUtils.isValidResourceURI(resourceURI))
 				throw new IllegalArgumentException("Resource URI must be absolute and without a fragment: " + resourceURI);
 		}
-		
+
 		return resourceURIs;
 	}
-	
-	
+
+
 	/**
 	 * Parses a list of resource URIs from the specified string list.
 	 *
@@ -105,38 +105,38 @@ public final class ResourceUtils {
 	 */
 	public static List<URI> parseResourceURIs(final List<String> stringList)
 		throws ParseException {
-		
+
 		if (CollectionUtils.isEmpty(stringList)) {
 			return null;
 		}
-		
+
 		List<URI> resources = new LinkedList<>();
-		
+
 		for (String uriValue: stringList) {
-			
+
 			if (uriValue == null)
 				continue;
-			
+
 			String errMsg = "Illegal resource parameter: Must be an absolute URI and with no query or fragment";
-			
+
 			URI resourceURI;
 			try {
 				resourceURI = new URI(uriValue);
 			} catch (URISyntaxException e) {
 				throw new ParseException(errMsg);
 			}
-			
+
 			if (! ResourceUtils.isLegalResourceURI(resourceURI)) {
 				throw new ParseException(errMsg);
 			}
-			
+
 			resources.add(resourceURI);
 		}
-		
+
 		return Collections.unmodifiableList(resources);
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

@@ -43,14 +43,14 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
  */
 @Immutable
 public class FederationEntityConfigurationRequest extends AbstractConfigurationRequest {
-	
-	
+
+
 	/**
 	 * The well-known path for federation entity metadata.
 	 */
 	public static final String OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH = "/.well-known/openid-federation";
-	
-	
+
+
 	/**
 	 * Creates a new federation entity configuration request using the
 	 * {@link WellKnownPathComposeStrategy#POSTFIX postfix well-known path
@@ -62,8 +62,8 @@ public class FederationEntityConfigurationRequest extends AbstractConfigurationR
 	public FederationEntityConfigurationRequest(final EntityID entityID) {
 		this(entityID, WellKnownPathComposeStrategy.POSTFIX);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new federation entity configuration request.
 	 *

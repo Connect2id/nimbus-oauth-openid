@@ -34,49 +34,49 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public final class AuthorizationCode extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 8793105384344282267L;
-	
-	
+
+
 	/**
 	 * Creates a new authorisation code with the specified value.
 	 *
-	 * @param value The code value. Must not be {@code null} or empty 
+	 * @param value The code value. Must not be {@code null} or empty
 	 *              string.
 	 */
 	public AuthorizationCode(final String value) {
-	
+
 		super(value);
 	}
 
 
 	/**
-	 * Creates a new authorisation code with a randomly generated value of 
+	 * Creates a new authorisation code with a randomly generated value of
 	 * the specified byte length, Base64URL-encoded.
 	 *
 	 * @param byteLength The byte length of the value to generate. Must be
 	 *                   greater than one.
 	 */
 	public AuthorizationCode(final int byteLength) {
-	
+
 		super(byteLength);
 	}
-	
-	
+
+
 	/**
-	 * Creates a new authorisation code with a randomly generated 256-bit 
+	 * Creates a new authorisation code with a randomly generated 256-bit
 	 * (32-byte) value, Base64URL-encoded.
 	 */
 	public AuthorizationCode() {
 
 		super();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof AuthorizationCode &&
 		       this.toString().equals(object.toString());
 	}

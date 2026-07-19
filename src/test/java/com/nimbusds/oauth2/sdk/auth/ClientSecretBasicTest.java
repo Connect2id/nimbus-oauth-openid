@@ -34,32 +34,32 @@ public class ClientSecretBasicTest extends TestCase {
 
 	public void testSerializeAndParse()
 		throws ParseException {
-	
+
 		// Test vectors from OAuth 2.0 RFC
-		
+
 		final String id = "s6BhdRkqt3";
 		final String pw = "7Fjfp0ZBr1KtDRbnfVdmIw";
-		
+
 		ClientID clientID = new ClientID(id);
 		Secret secret = new Secret(pw);
-		
+
 		ClientSecretBasic csb = new ClientSecretBasic(clientID, secret);
 
 		assertTrue(csb instanceof PlainClientSecret);
-		
+
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, csb.getMethod());
-		
+
 		assertTrue(csb.getFormParameterNames().isEmpty());
-		
+
 		assertEquals(id, csb.getClientID().toString());
 		assertEquals(pw, csb.getClientSecret().getValue());
-		
+
 		String header = csb.toHTTPAuthorizationHeader();
-		
+
 		assertEquals("Basic czZCaGRSa3F0Mzo3RmpmcDBaQnIxS3REUmJuZlZkbUl3", header);
-		
+
 		csb = ClientSecretBasic.parse(header);
-		
+
 		assertEquals(id, csb.getClientID().toString());
 		assertEquals(pw, csb.getClientSecret().getValue());
 	}
@@ -89,7 +89,7 @@ public class ClientSecretBasicTest extends TestCase {
 		ClientSecretBasic csb = new ClientSecretBasic(clientID, secret);
 
 		String header = csb.toHTTPAuthorizationHeader();csb = ClientSecretBasic.parse(header);
-		
+
 		assertEquals(clientID, csb.getClientID());
 		assertEquals(secret, csb.getClientSecret());
 
@@ -125,15 +125,15 @@ public class ClientSecretBasicTest extends TestCase {
 		// Must not match legacy example
 		assertNotSame("QWxhZGRpbjpvcGVuIHNlc2FtZQ==", cb.toHTTPAuthorizationHeader());
 	}
-	
-	
+
+
 	public void testParse_missingCredentialsDelimiter() {
-		
+
 		String id = "alice";
 		String pw = "secret";
 		String concat = id + "" + pw; // ':' delimiter
 		String b64 = Base64.encode(concat).toString();
-		
+
 		try {
 			ClientSecretBasic.parse("Basic " + b64);
 			fail();
@@ -141,10 +141,10 @@ public class ClientSecretBasicTest extends TestCase {
 			assertEquals("Malformed client secret basic authentication (see RFC 6749, section 2.3.1): Missing credentials delimiter (:)", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_tooManyAuthzHeaderTokens() {
-		
+
 		try {
 			ClientSecretBasic.parse("Basic abc def");
 			fail();
@@ -152,11 +152,11 @@ public class ClientSecretBasicTest extends TestCase {
 			assertEquals("Malformed client secret basic authentication (see RFC 6749, section 2.3.1): Unexpected number of HTTP Authorization header value parts: 3", e.getMessage());
 		}
 	}
-	
-	
+
+
 	// iss 208
 	public void testIllegalHexCharsInAuthzHeader() {
-		
+
 		try {
 			ClientSecretBasic.parse("Basic KVQdqB25zeFg4duoJf7ZYo4wDMXtQjqlpxWdgFm06vc");
 			fail();
@@ -164,32 +164,32 @@ public class ClientSecretBasicTest extends TestCase {
 			assertEquals("Malformed client secret basic authentication (see RFC 6749, section 2.3.1): Invalid URL encoding", e.getMessage());
 		}
 	}
-	
+
 	// iss362
 	public void testWithPercentInUsernameAndPassword() throws ParseException, UnsupportedEncodingException {
-		
+
 		ClientID clientID = new ClientID("%123");
 		Secret secret = new Secret("lu3waigh%gooc9Ae");
-		
+
 		ClientSecretBasic clientSecretBasic = new ClientSecretBasic(clientID, secret);
-		
+
 		String authorizationHeader = clientSecretBasic.toHTTPAuthorizationHeader();
-		
+
 		String urlEncodedClientID = URLEncoder.encode(clientID.getValue(), "UTF-8");
 		assertEquals("%25123", urlEncodedClientID);
-		
+
 		String urlEncodedSecret = URLEncoder.encode(secret.getValue(), "UTF-8");
 		assertEquals("lu3waigh%25gooc9Ae", urlEncodedSecret);
-		
+
 		String concat = urlEncodedClientID + ":" + urlEncodedSecret;
 		String concatBase64Encoded = Base64.encode(concat).toString();
-		
+
 		assertEquals("Basic " + concatBase64Encoded, authorizationHeader);
-		
+
 		assertEquals("Basic JTI1MTIzOmx1M3dhaWdoJTI1Z29vYzlBZQ==", authorizationHeader);
-		
+
 		clientSecretBasic = ClientSecretBasic.parse(authorizationHeader);
-		
+
 		assertEquals(clientID, clientSecretBasic.getClientID());
 		assertEquals(secret, clientSecretBasic.getClientSecret());
 	}

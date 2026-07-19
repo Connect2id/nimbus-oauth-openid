@@ -25,32 +25,32 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 public class TrustMarkStatusErrorResponseTest extends TestCase {
-	
-	
+
+
 	public void testLifecycle() throws Exception {
-		
+
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
 			"Missing required sub (subject) request parameter")
 			.withStatusCode(400);
-		
+
 		TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(400, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertEquals(error.toJSONObject(), httpResponse.getContentAsJSONObject());
-		
+
 		response = TrustMarkStatusErrorResponse.parse(httpResponse);
 		assertEquals(error, response.getErrorObject());
 		assertFalse(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testRejectHTTPSuccess() {
-		
+
 		try {
 			TrustMarkStatusErrorResponse.parse(new HTTPResponse(200));
 			fail();
@@ -58,20 +58,20 @@ public class TrustMarkStatusErrorResponseTest extends TestCase {
 			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testNoErrorObject() throws ParseException {
-		
+
 		TrustMarkStatusErrorResponse response = TrustMarkStatusErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getDescription());
 		assertNull(error.getCode());
 	}
-	
-	
+
+
 	public void testRejectNullErrorObject() {
-		
+
 		try {
 			new TrustMarkStatusErrorResponse(null);
 			fail();

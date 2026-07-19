@@ -27,9 +27,9 @@ public class CollectionUtilsTest extends TestCase {
 
 
 	public void testContains() {
-		
+
 		Collection<String> collection = Arrays.asList("a", "b", "c");
-		
+
 		assertTrue(CollectionUtils.contains(collection, "a"));
 		assertTrue(CollectionUtils.contains(collection, "b"));
 		assertTrue(CollectionUtils.contains(collection, "c"));
@@ -39,22 +39,22 @@ public class CollectionUtilsTest extends TestCase {
 
 
 	public void testContains_null() {
-		
+
 		assertFalse(CollectionUtils.contains(null, "d"));
 		assertFalse(CollectionUtils.contains(null, null));
 	}
-	
-	
+
+
 	public void testIntersect() {
-		
+
 		assertFalse(CollectionUtils.intersect(null, null));
 		assertFalse(CollectionUtils.intersect(null, Collections.emptySet()));
 		assertFalse(CollectionUtils.intersect(Collections.emptySet(), Collections.emptySet()));
 		assertFalse(CollectionUtils.intersect(Collections.emptySet(), null));
-		
+
 		assertTrue(CollectionUtils.intersect(Collections.singleton("1"), Collections.singleton("1")));
 		assertTrue(CollectionUtils.intersect(new HashSet<>(Arrays.asList("1", "2")), new HashSet<>(Arrays.asList("2", "3"))));
-		
+
 		assertFalse(CollectionUtils.intersect(new HashSet<>(Arrays.asList("1", "2")), new HashSet<>(Arrays.asList("3", "4"))));
 		assertFalse(CollectionUtils.intersect(Collections.singleton("1"), Collections.singleton("2")));
 	}

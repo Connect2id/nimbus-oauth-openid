@@ -53,7 +53,7 @@ import com.nimbusds.openid.connect.sdk.ClaimsRequest;
  * Tests the OpenID authentication request resolver.
  */
 public class AuthenticationRequestResolverTest extends TestCase {
-	
+
 
 	public void testRequestObjectsUnsupported()
 		throws ResolveException, JOSEException {

@@ -37,11 +37,11 @@ import com.nimbusds.oauth2.sdk.ResponseType;
  */
 @Immutable
 public final class CodeHash extends HashClaim {
-	
-	
+
+
 	private static final long serialVersionUID = 4627813971222806593L;
-	
-	
+
+
 	/**
 	 * Checks if an authorisation code hash claim must be included in ID
 	 * tokens for the specified response type.
@@ -63,11 +63,11 @@ public final class CodeHash extends HashClaim {
 	/**
 	 * Creates a new authorisation code hash with the specified value.
 	 *
-	 * @param value The authorisation code hash value. Must not be 
+	 * @param value The authorisation code hash value. Must not be
 	 *              {@code null}.
 	 */
 	public CodeHash(final String value) {
-	
+
 		super(value);
 	}
 
@@ -124,7 +124,7 @@ public final class CodeHash extends HashClaim {
 
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof CodeHash &&
 		       this.toString().equals(object.toString());
 	}

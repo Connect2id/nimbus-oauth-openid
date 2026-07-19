@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class ReferenceNumber extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 2948427360489597669L;
-	
-	
+
+
 	/**
 	 * Creates a new reference number.
 	 *
@@ -48,11 +48,11 @@ public final class ReferenceNumber extends Identifier {
 	public ReferenceNumber(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof ReferenceNumber &&
 			this.toString().equals(object.toString());
 	}

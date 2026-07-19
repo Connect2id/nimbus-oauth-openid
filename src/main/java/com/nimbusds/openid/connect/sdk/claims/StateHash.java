@@ -37,22 +37,22 @@ import com.nimbusds.oauth2.sdk.id.State;
  */
 @Immutable
 public class StateHash extends HashClaim {
-	
-	
+
+
 	private static final long serialVersionUID = 6043322975168115376L;
-	
-	
+
+
 	/**
 	 * Creates a new state hash with the specified value.
 	 *
 	 * @param value The state hash value. Must not be {@code null}.
 	 */
 	public StateHash(final String value) {
-		
+
 		super(value);
 	}
-	
-	
+
+
 	/**
 	 * Computes the hash for the specified state and reference JSON
 	 * Web Signature (JWS) algorithm.
@@ -68,16 +68,16 @@ public class StateHash extends HashClaim {
 	 */
 	@Deprecated
 	public static StateHash compute(final State state, final JWSAlgorithm alg) {
-		
+
 		String value = computeValue(state, alg);
-		
+
 		if (value == null)
 			return null;
-		
+
 		return new StateHash(value);
 	}
-	
-	
+
+
 	/**
 	 * Computes the hash for the specified state and reference JSON
 	 * Web Signature (JWS) algorithm.
@@ -93,19 +93,19 @@ public class StateHash extends HashClaim {
 	public static StateHash compute(final State state,
 					final JWSAlgorithm alg,
 					final Curve crv) {
-		
+
 		String value = computeValue(state, alg, crv);
-		
+
 		if (value == null)
 			return null;
-		
+
 		return new StateHash(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof StateHash &&
 			this.toString().equals(object.toString());
 	}

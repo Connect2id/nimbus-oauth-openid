@@ -58,7 +58,7 @@ public class ClientReadRequest extends ProtectedResourceRequest {
 	 * @param endpoint    The URI of the client configuration endpoint. May
 	 *                    be {@code null} if the {@link #toHTTPRequest()}
 	 *                    method is not going to be used.
-	 * @param accessToken An OAuth 2.0 Bearer access token for the request. 
+	 * @param accessToken An OAuth 2.0 Bearer access token for the request.
 	 *                    Must not be {@code null}.
 	 */
 	public ClientReadRequest(final URI endpoint, final BearerAccessToken accessToken) {
@@ -69,7 +69,7 @@ public class ClientReadRequest extends ProtectedResourceRequest {
 
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
 
@@ -86,7 +86,7 @@ public class ClientReadRequest extends ProtectedResourceRequest {
 	 *
 	 * @return The client read request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a 
+	 * @throws ParseException If the HTTP request couldn't be parsed to a
 	 *                        client read request.
 	 */
 	public static ClientReadRequest parse(final HTTPRequest httpRequest)

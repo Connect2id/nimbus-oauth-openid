@@ -45,14 +45,14 @@ import java.util.Map;
  */
 @Immutable
 public class EntityListingRequest extends FederationAPIRequest {
-	
-	
+
+
 	/**
 	 * Optional entity type.
 	 */
 	private final EntityType entityType;
-	
-	
+
+
 	/**
 	 * Creates a new entity listing request.
 	 *
@@ -62,8 +62,8 @@ public class EntityListingRequest extends FederationAPIRequest {
 	public EntityListingRequest(final URI endpoint) {
 		this(endpoint, null);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity listing request.
 	 *
@@ -76,8 +76,8 @@ public class EntityListingRequest extends FederationAPIRequest {
 		super(endpoint);
 		this.entityType = entityType;
 	}
-	
-	
+
+
 	/**
 	 * Returns the type of the entities to list.
 	 *
@@ -86,8 +86,8 @@ public class EntityListingRequest extends FederationAPIRequest {
 	public EntityType getEntityType() {
 		return entityType;
 	}
-	
-	
+
+
 	@Override
 	public Map<String, List<String>> toParameters() {
 		Map<String, List<String>> params = new HashMap<>();
@@ -96,8 +96,8 @@ public class EntityListingRequest extends FederationAPIRequest {
 		}
 		return Collections.unmodifiableMap(params);
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
@@ -105,8 +105,8 @@ public class EntityListingRequest extends FederationAPIRequest {
 		httpRequest.appendQueryParameters(toParameters());
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity listing request from the specified HTTP request.
 	 *
@@ -118,9 +118,9 @@ public class EntityListingRequest extends FederationAPIRequest {
 	 */
 	public static EntityListingRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		httpRequest.ensureMethod(HTTPRequest.Method.GET);
-		
+
 		EntityType entityType = null;
 		Map<String, List<String>> params = httpRequest.getQueryStringParameters();
 		String value = MultivaluedMapUtils.getFirstValue(params, "entity_type");

@@ -28,7 +28,7 @@ import junit.framework.TestCase;
  * Tests the code validator.
  */
 public class AuthorizationCodeValidatorTest extends TestCase {
-	
+
 
 	public void testSuccess()
 		throws InvalidHashException {

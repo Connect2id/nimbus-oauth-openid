@@ -34,7 +34,7 @@ import junit.framework.TestCase;
  * Tests the resolve exception.
  */
 public class ResolveExceptionTest extends TestCase{
-	
+
 
 	public void testWithErrorObject_minimalTopLevelRequest() {
 

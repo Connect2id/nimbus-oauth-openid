@@ -24,7 +24,7 @@ import java.util.Arrays;
 
 
 public class AMRTest extends TestCase {
-	
+
 
 	public void testConstants() {
 
@@ -47,7 +47,7 @@ public class AMRTest extends TestCase {
 		assertEquals("user", AMR.USER.getValue());
 		assertEquals("vbm", AMR.VBM.getValue());
 		assertEquals("wia", AMR.WIA.getValue());
-		
+
 		// deprecated
 		assertEquals("pop", AMR.POP.getValue());
 		assertEquals("eye", AMR.EYE.getValue());

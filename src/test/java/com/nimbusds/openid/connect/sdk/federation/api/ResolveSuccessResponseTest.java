@@ -42,7 +42,7 @@ import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
 public class ResolveSuccessResponseTest extends TestCase {
-	
+
 	public static final RSAKey RSA_JWK;
 	public static final JWKSet SIMPLE_JWK_SET;
 	private static final Issuer ISS = new Issuer("https://abc-federation.c2id.com");
@@ -50,7 +50,7 @@ public class ResolveSuccessResponseTest extends TestCase {
 	private static final Date NOW = new Date();
 	private static final Date IAT = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(NOW));
 	private static final Date EXP = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(NOW) + 3600);
-	
+
 	private static final OIDCProviderMetadata OP_METADATA = new OIDCProviderMetadata(
 		new Issuer(SUB),
 		Collections.singletonList(SubjectType.PAIRWISE),
@@ -58,9 +58,9 @@ public class ResolveSuccessResponseTest extends TestCase {
 		null,
 		URI.create("https://op.c2id.com/jwks.jwt"),
 		null);
-	
+
 	private static final JSONObject METADATA = new JSONObject();
-	
+
 	static {
 		try {
 			RSA_JWK = new RSAKeyGenerator(2048)
@@ -73,40 +73,40 @@ public class ResolveSuccessResponseTest extends TestCase {
 		}
 		METADATA.put(EntityType.OPENID_PROVIDER.getValue(), OP_METADATA.toJSONObject());
 	}
-	
-	
+
+
 	static ResolveStatement createSampleResolveStatement() {
-		
+
 		ResolveClaimsSet claimsSet = new ResolveClaimsSet(ISS, SUB, IAT, EXP, METADATA);
-		
+
 		try {
 			return ResolveStatement.sign(claimsSet, RSA_JWK);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	public void testLifecycle() throws Exception {
-		
+
 		ResolveStatement statement = createSampleResolveStatement();
-		
+
 		ResolveSuccessResponse response = new ResolveSuccessResponse(statement);
 		assertEquals(statement, response.getResolveStatement());
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals(ResolveStatement.CONTENT_TYPE, httpResponse.getEntityContentType());
-		
+
 		response = ResolveSuccessResponse.parse(httpResponse);
 		assertEquals(statement.getSignedStatement().serialize(), response.getResolveStatement().getSignedStatement().serialize());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testRejectNotOK() {
-		
+
 		try {
 			ResolveSuccessResponse.parse(new HTTPResponse(400));
 			fail();

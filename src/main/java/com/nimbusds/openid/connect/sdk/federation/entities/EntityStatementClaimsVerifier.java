@@ -45,14 +45,14 @@ import com.nimbusds.oauth2.sdk.id.Audience;
  */
 @Immutable
 public class EntityStatementClaimsVerifier extends DefaultJWTClaimsVerifier {
-	
-	
+
+
 	/**
 	 * {@code true} for self-issued statements.
 	 */
 	private final boolean isSelfIssued;
-	
-	
+
+
 	/**
 	 * Creates a new entity statement claims verifier for self-issued
 	 * statements.
@@ -61,8 +61,8 @@ public class EntityStatementClaimsVerifier extends DefaultJWTClaimsVerifier {
 		super(null, new HashSet<>(Arrays.asList("iss", "sub", "iat", "exp", "jwks")));
 		isSelfIssued = true;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new entity statement claims verifier.
 	 *
@@ -77,19 +77,19 @@ public class EntityStatementClaimsVerifier extends DefaultJWTClaimsVerifier {
 		);
 		isSelfIssued = false;
 	}
-	
-	
+
+
 	@Override
 	public void verify(final JWTClaimsSet claimsSet, final SecurityContext context) throws BadJWTException {
-		
+
 		super.verify(claimsSet, context);
-		
+
 		if (isSelfIssued) {
 			if (!claimsSet.getIssuer().equals(claimsSet.getSubject())) {
 				throw new BadJWTException("JWT not self-issued");
 			}
 		}
-		
+
 		// Add iat check
 		Date now = new Date();
 		if (! DateUtils.isBefore(claimsSet.getIssueTime(), now, getMaxClockSkew())) {

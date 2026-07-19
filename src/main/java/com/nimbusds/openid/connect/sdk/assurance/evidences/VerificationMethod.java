@@ -41,14 +41,14 @@ import com.nimbusds.openid.connect.sdk.assurance.Status;
  */
 @Immutable
 public final class VerificationMethod extends CommonMethodAttributes {
-	
-	
+
+
 	/**
 	 * The verification method type.
 	 */
 	private final VerificationMethodType type;
-	
-	
+
+
 	/**
 	 * Creates a new verification method.
 	 *
@@ -61,14 +61,14 @@ public final class VerificationMethod extends CommonMethodAttributes {
 				  final Policy policy,
 				  final Procedure procedure,
 				  final Status status) {
-		
+
 		super(policy, procedure, status);
-		
+
 		Objects.requireNonNull(type);
 		this.type = type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the type of this verification method.
 	 *
@@ -77,8 +77,8 @@ public final class VerificationMethod extends CommonMethodAttributes {
 	public VerificationMethodType getType() {
 		return type;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -89,14 +89,14 @@ public final class VerificationMethod extends CommonMethodAttributes {
 			&& Objects.equals(getProcedure(), that.getProcedure())
 			&& Objects.equals(getStatus(), that.getStatus());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getType(), getPolicy(), getProcedure(), getStatus());
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this verification method.
 	 *
@@ -108,8 +108,8 @@ public final class VerificationMethod extends CommonMethodAttributes {
 		o.put("type", getType().getValue());
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Parses a verification method from the specified JSON object.
 	 *
@@ -121,7 +121,7 @@ public final class VerificationMethod extends CommonMethodAttributes {
 	 */
 	public static VerificationMethod parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		try {
 			VerificationMethodType type = new VerificationMethodType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
 			Policy policy = null;

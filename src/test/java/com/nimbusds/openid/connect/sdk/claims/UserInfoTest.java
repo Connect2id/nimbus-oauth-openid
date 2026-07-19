@@ -53,14 +53,14 @@ import com.nimbusds.secevent.sdk.claims.TXN;
 
 
 public class UserInfoTest extends TestCase {
-	
-	
+
+
 	public void testClaimNameConstants() {
-		
+
 		// Basic
 		assertTrue(UserInfo.getStandardClaimNames().contains("iss"));
 		assertTrue(UserInfo.getStandardClaimNames().contains("aud"));
-		
+
 		// Person
 		assertTrue(UserInfo.getStandardClaimNames().contains("name"));
 		assertTrue(UserInfo.getStandardClaimNames().contains("given_name"));
@@ -82,10 +82,10 @@ public class UserInfoTest extends TestCase {
 		assertTrue(UserInfo.getStandardClaimNames().contains("address"));
 		assertTrue(UserInfo.getStandardClaimNames().contains("updated_at"));
 		assertTrue(UserInfo.getStandardClaimNames().contains("updated_at"));
-		
+
 		// UserInfo
 		assertTrue(UserInfo.getStandardClaimNames().contains("sub"));
-		
+
 		// Assurance
 		assertTrue(UserInfo.getStandardClaimNames().contains("birthplace"));
 		assertTrue(UserInfo.getStandardClaimNames().contains("place_of_birth"));
@@ -98,7 +98,7 @@ public class UserInfoTest extends TestCase {
 		assertTrue(UserInfo.getStandardClaimNames().contains("msisdn"));
 		assertTrue(UserInfo.getStandardClaimNames().contains("also_known_as"));
 		assertTrue(UserInfo.getStandardClaimNames().contains("verified_claims"));
-		
+
 		assertEquals(33, UserInfo.getStandardClaimNames().size());
 	}
 
@@ -138,7 +138,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("j.doe", userInfo.getPreferredUsername());
 		assertEquals("janedoe@example.com", userInfo.getEmailAddress());
 		assertEquals("http://example.com/janedoe/me.jpg", userInfo.getPicture().toString());
-		
+
 		// No external claims
 		assertNull(userInfo.getAggregatedClaims());
 		assertNull(userInfo.getDistributedClaims());
@@ -223,7 +223,7 @@ public class UserInfoTest extends TestCase {
 		assertNull(userInfo.getPhoneNumberVerified());
 		assertNull(userInfo.getAddress());
 		assertNull(userInfo.getUpdatedTime());
-		
+
 		// Assurance
 		assertNull(userInfo.getPlaceOfBirth());
 		assertNull(userInfo.getBirthplace());
@@ -236,7 +236,7 @@ public class UserInfoTest extends TestCase {
 		assertNull(userInfo.getMSISDN());
 		assertNull(userInfo.getAlsoKnownAs());
 		assertNull(userInfo.getVerifiedClaims());
-		
+
 		// No external claims
 		assertNull(userInfo.getAggregatedClaims());
 		assertNull(userInfo.getDistributedClaims());
@@ -335,7 +335,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("country", address.getCountry());
 	}
 
-	
+
 	public void testGettersAndSetters_withDeprecatedEmail()
 		throws Exception {
 
@@ -568,46 +568,46 @@ public class UserInfoTest extends TestCase {
 		assertEquals("Alice Wonderland", userInfo.getName());
 		assertEquals("Alice", userInfo.getGivenName());
 	}
-	
-	
+
+
 	public void testParseInvalidEmailAddress_ignore()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		o.put("sub", "alice");
 		o.put("email", "invalid-email");
-		
+
 		UserInfo userInfo = UserInfo.parse(o.toJSONString());
-		
+
 		assertEquals("invalid-email", userInfo.getEmailAddress());
-		
+
 		assertEquals("invalid-email", userInfo.getEmailAddress());
 	}
-	
-	
+
+
 	public void testAggregatedClaims_addAndGet() {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		JSONObject c1 = new JSONObject();
 		c1.put("email", "alice@wonderland.net");
 		c1.put("email_verified", true);
-		
+
 		JWT jwt1 = AggregatedClaimsTest.createClaimsJWT(c1);
-		
+
 		AggregatedClaims a1 = new AggregatedClaims("src1", c1.keySet(), jwt1);
 		userInfo.addAggregatedClaims(a1);
-		
+
 		JSONObject c2 = new JSONObject();
 		c2.put("score", "100");
-		
+
 		JWT jwt2 = AggregatedClaimsTest.createClaimsJWT(c2);
-		
+
 		AggregatedClaims a2 = new AggregatedClaims("src2", c2.keySet(), jwt2);
 		userInfo.addAggregatedClaims(a2);
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		assertEquals("alice", jsonObject.get("sub"));
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email"));
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email_verified"));
@@ -617,38 +617,38 @@ public class UserInfoTest extends TestCase {
 		assertEquals(jwt2.serialize(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).get("JWT"));
 		assertEquals(2, ((JSONObject)jsonObject.get("_claim_sources")).size());
 		assertEquals(3, jsonObject.size());
-		
+
 		Set<AggregatedClaims> set = userInfo.getAggregatedClaims();
-		
+
 		for(AggregatedClaims c: set) {
-			
+
 			AggregatedClaims ref = null;
-			
+
 			if (a1.getSourceID().equals(c.getSourceID())) {
-				
+
 				ref = a1;
-				
+
 			} else if (a2.getSourceID().equals(c.getSourceID())) {
-				
+
 				ref = a2;
-				
+
 			} else {
 				fail();
 			}
-			
+
 			assertEquals(ref.getNames(), c.getNames());
 			assertEquals(ref.getClaimsJWT().serialize(), c.getClaimsJWT().serialize());
 		}
-		
+
 		assertEquals(2, set.size());
 	}
-	
-	
+
+
 	public void testDistributedClaims_addAndGet()
 		throws Exception {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		DistributedClaims d1 = new DistributedClaims(
 			"src1",
 			new HashSet<>(Arrays.asList("email", "email_verified")),
@@ -656,7 +656,7 @@ public class UserInfoTest extends TestCase {
 			new BearerAccessToken()
 		);
 		userInfo.addDistributedClaims(d1);
-		
+
 		DistributedClaims d2 = new DistributedClaims(
 			"src2",
 			Collections.singleton("score"),
@@ -664,9 +664,9 @@ public class UserInfoTest extends TestCase {
 			null
 		);
 		userInfo.addDistributedClaims(d2);
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		assertEquals("alice", jsonObject.get("sub"));
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email"));
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email_verified"));
@@ -679,40 +679,40 @@ public class UserInfoTest extends TestCase {
 		assertEquals(1, ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).size());
 		assertEquals(2, ((JSONObject)jsonObject.get("_claim_sources")).size());
 		assertEquals(3, jsonObject.size());
-		
+
 		Set<DistributedClaims> set = userInfo.getDistributedClaims();
-		
+
 		for(DistributedClaims c: set) {
-			
+
 			DistributedClaims ref = null;
-			
+
 			if (d1.getSourceID().equals(c.getSourceID())) {
-				
+
 				ref = d1;
-				
+
 			} else if (d2.getSourceID().equals(c.getSourceID())) {
-				
+
 				ref = d2;
-				
+
 			} else {
 				fail();
 			}
-			
+
 			assertEquals(ref.getNames(), c.getNames());
 			assertEquals(ref.getSourceEndpoint(), c.getSourceEndpoint());
 			if (ref.getAccessToken() != null) {
 				assertEquals(ref.getAccessToken().getValue(), c.getAccessToken().getValue());
 			}
 		}
-		
+
 		assertEquals(2, set.size());
 	}
-	
-	
+
+
 	public void testParseDistributedClaimsExample()
 		throws Exception {
-	
-		String json = 
+
+		String json =
 			"{" +
 			"   \"sub\":\"jd\"," + // fix example, missing 'sub'
 			"   \"name\": \"Jane Doe\"," +
@@ -734,140 +734,140 @@ public class UserInfoTest extends TestCase {
 			"              \"access_token\": \"ksj3n283dke\"}" +
 			"   }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-	
+
 		Set<DistributedClaims> dcSet = userInfo.getDistributedClaims();
-		
+
 		for (DistributedClaims dc: dcSet) {
-			
+
 			if ("src1".equals(dc.getSourceID())) {
-				
+
 				assertTrue(dc.getNames().contains("payment_info"));
 				assertTrue(dc.getNames().contains("shipping_address"));
 				assertEquals(2, dc.getNames().size());
-				
+
 				assertEquals("https://bank.example.com/claim_source", dc.getSourceEndpoint().toString());
 				assertNull(dc.getAccessToken());
-				
+
 			} else if ("src2".equals(dc.getSourceID())) {
-				
+
 				assertTrue(dc.getNames().contains("credit_score"));
 				assertEquals(1, dc.getNames().size());
-				
+
 				assertEquals("https://creditagency.example.com/claims_here", dc.getSourceEndpoint().toString());
 				assertEquals("ksj3n283dke", dc.getAccessToken().getValue());
 				assertTrue(dc.getAccessToken() instanceof TypelessAccessToken);
-				
+
 			} else {
 				fail();
 			}
 		}
-		
+
 		assertEquals(2, dcSet.size());
 	}
-	
-	
+
+
 	public void testPutAll_mergeAggregatedAndDistributedClaims()
 		throws Exception {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		AggregatedClaims ac = new AggregatedClaims(
 			"src1",
 			new HashSet<>(Arrays.asList("email", "email_verified")),
 			AggregatedClaimsTest.createClaimsJWT()
 			);
-		
+
 		userInfo.addAggregatedClaims(ac);
-		
+
 		assertEquals(1, userInfo.getAggregatedClaims().size());
-		
+
 		UserInfo other = new UserInfo(new Subject("alice"));
-		
+
 		DistributedClaims dc = new DistributedClaims(
 			"src2",
 			Collections.singleton("score"),
 			new URI("https://claims-source.com"),
 			new BearerAccessToken());
-		
+
 		other.addDistributedClaims(dc);
-		
+
 		assertEquals(1, other.getDistributedClaims().size());
-		
+
 		userInfo.putAll(other);
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		// Check merge
 		assertEquals(new Subject("alice"), userInfo.getSubject());
-		
+
 		assertEquals(ac.getSourceID(), userInfo.getAggregatedClaims().iterator().next().getSourceID());
 		assertEquals(ac.getNames(), userInfo.getAggregatedClaims().iterator().next().getNames());
 		assertEquals(ac.getClaimsJWT().serialize(), userInfo.getAggregatedClaims().iterator().next().getClaimsJWT().serialize());
-		
+
 		assertEquals(dc.getSourceID(), userInfo.getDistributedClaims().iterator().next().getSourceID());
 		assertEquals(dc.getNames(), userInfo.getDistributedClaims().iterator().next().getNames());
 		assertEquals(dc.getSourceEndpoint(), userInfo.getDistributedClaims().iterator().next().getSourceEndpoint());
 		assertEquals(dc.getAccessToken().getValue(), userInfo.getDistributedClaims().iterator().next().getAccessToken().getValue());
-		
+
 		assertEquals("alice", jsonObject.get("sub"));
-		
+
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email"));
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email_verified"));
 		assertEquals("src2", ((JSONObject)jsonObject.get("_claim_names")).get("score"));
 		assertEquals(3, ((JSONObject)jsonObject.get("_claim_names")).size());
-		
+
 		assertEquals(ac.getClaimsJWT().serialize(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src1")).get("JWT"));
 		assertEquals(1, ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src1")).size());
-		
+
 		assertEquals(dc.getSourceEndpoint().toString(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).get("endpoint"));
 		assertEquals(dc.getAccessToken().getValue(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).get("access_token"));
 		assertEquals(2, ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).size());
-		
+
 		assertEquals(3, jsonObject.size());
 	}
-	
-	
+
+
 	public void testPutAll_mergeDistributedClaims()
 		throws Exception {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		DistributedClaims dc1 = new DistributedClaims(
 			"src1",
 			new HashSet<>(Arrays.asList("email", "email_verified")),
 			new URI("https://claims-source.com"),
 			new BearerAccessToken()
 			);
-		
+
 		userInfo.addDistributedClaims(dc1);
-		
+
 		assertEquals(1, userInfo.getDistributedClaims().size());
-		
+
 		UserInfo other = new UserInfo(new Subject("alice"));
-		
+
 		DistributedClaims dc2 = new DistributedClaims(
 			"src2",
 			Collections.singleton("score"),
 			new URI("https://other-claims-source.com"),
 			new BearerAccessToken());
-		
+
 		other.addDistributedClaims(dc2);
-		
+
 		assertEquals(1, other.getDistributedClaims().size());
-		
+
 		userInfo.putAll(other);
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		// Check merge
 		assertEquals(new Subject("alice"), userInfo.getSubject());
-		
+
 		for (DistributedClaims dc: userInfo.getDistributedClaims()) {
-			
+
 			DistributedClaims ref = null;
-			
+
 			if (dc.getSourceID().equals(dc1.getSourceID())) {
 				ref = dc1;
 			} else if (dc.getSourceID().equals(dc2.getSourceID())) {
@@ -875,155 +875,155 @@ public class UserInfoTest extends TestCase {
 			} else {
 				fail();
 			}
-			
+
 			assertEquals(ref.getSourceID(), dc.getSourceID());
 			assertEquals(ref.getSourceEndpoint(), dc.getSourceEndpoint());
 			assertEquals(ref.getAccessToken().getValue(), dc.getAccessToken().getValue());
 		}
-		
+
 		assertEquals("alice", jsonObject.get("sub"));
-		
+
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email"));
 		assertEquals("src1", ((JSONObject)jsonObject.get("_claim_names")).get("email_verified"));
 		assertEquals("src2", ((JSONObject)jsonObject.get("_claim_names")).get("score"));
 		assertEquals(3, ((JSONObject)jsonObject.get("_claim_names")).size());
-		
+
 		assertEquals(dc1.getSourceEndpoint().toString(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src1")).get("endpoint"));
 		assertEquals(dc1.getAccessToken().getValue(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src1")).get("access_token"));
 		assertEquals(2, ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src1")).size());
-		
+
 		assertEquals(dc2.getSourceEndpoint().toString(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).get("endpoint"));
 		assertEquals(dc2.getAccessToken().getValue(), ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).get("access_token"));
 		assertEquals(2, ((JSONObject)((JSONObject)jsonObject.get("_claim_sources")).get("src2")).size());
-		
+
 		assertEquals(3, jsonObject.size());
 	}
-	
-	
+
+
 	public void testPutAll_withExternalClaims_preventSourceIDConflict()
 		throws Exception {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		AggregatedClaims ac = new AggregatedClaims(
 			"src1",
 			new HashSet<>(Arrays.asList("email", "email_verified")),
 			AggregatedClaimsTest.createClaimsJWT()
 			);
-		
+
 		userInfo.addAggregatedClaims(ac);
-		
+
 		assertEquals(1, userInfo.getAggregatedClaims().size());
-		
+
 		UserInfo other = new UserInfo(new Subject("alice"));
-		
+
 		DistributedClaims dc = new DistributedClaims(
 			"src1", // same!!!
 			Collections.singleton("score"),
 			new URI("https://claims-source.com"),
 			new BearerAccessToken());
-		
+
 		other.addDistributedClaims(dc);
-		
+
 		assertEquals(1, other.getDistributedClaims().size());
-		
+
 		try {
 			userInfo.putAll(other);
 		} catch (IllegalArgumentException e) {
 			assertEquals("Distributed claims source ID conflict: src1", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testIssuerClaim()
 		throws Exception {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		assertNull(userInfo.getIssuer());
-		
+
 		Issuer issuer = new Issuer("https://c2id.com");
-		
+
 		userInfo.setIssuer(issuer);
-		
+
 		assertEquals(issuer, userInfo.getIssuer());
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		assertEquals(userInfo.getSubject().getValue(), jsonObject.get("sub"));
 		assertEquals(issuer.getValue(), jsonObject.get("iss"));
 		assertEquals(2, jsonObject.size());
-		
+
 		userInfo = UserInfo.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(issuer, userInfo.getIssuer());
-		
+
 		userInfo.setIssuer(null);
-		
+
 		assertNull(userInfo.getIssuer());
 	}
-	
-	
+
+
 	public void testAudienceClaim_single()
 		throws Exception {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		assertNull(userInfo.getAudience());
-		
+
 		Audience aud = new Audience("123");
-		
+
 		userInfo.setAudience(aud);
-		
+
 		assertEquals(aud.toSingleAudienceList(), userInfo.getAudience());
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		assertEquals(Audience.toStringList(aud), JSONObjectUtils.getStringList(jsonObject, "aud"));
-		
+
 		userInfo = UserInfo.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(aud.toSingleAudienceList(), userInfo.getAudience());
-		
+
 		userInfo.setAudience((Audience) null);
-		
+
 		assertNull(userInfo.getAudience());
 	}
-	
-	
-	
+
+
+
 	public void testAudienceClaim_list()
 		throws Exception {
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
-		
+
 		assertNull(userInfo.getAudience());
-		
+
 		List<Audience> audList = Arrays.asList(new Audience("123"), new Audience("456"));
-		
+
 		userInfo.setAudience(audList);
-		
+
 		assertEquals(audList, userInfo.getAudience());
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		assertEquals(Audience.toStringList(audList), JSONObjectUtils.getStringList(jsonObject, "aud"));
-		
+
 		userInfo = UserInfo.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(audList, userInfo.getAudience());
-		
+
 		userInfo.setAudience((List<Audience>)null);
-		
+
 		assertNull(userInfo.getAudience());
 	}
-	
-	
+
+
 	// Identity assurance
-	
+
 	// Deprecated id_document
 	public void testParseExample_1() throws ParseException {
-		
+
 		String json =
 			"{" +
 			"   \"sub\":\"248289761001\"," +
@@ -1058,18 +1058,18 @@ public class UserInfoTest extends TestCase {
 			"      }" +
 			"   }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("248289761001"), userInfo.getSubject());
 		assertEquals("janedoe@example.com", userInfo.getEmailAddress());
 		assertTrue(userInfo.getEmailVerified());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		assertEquals(IdentityTrustFramework.DE_AML, verifiedClaimsSet.getVerification().getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25:43.511+01"), verifiedClaimsSet.getVerification().getVerificationTime());
 		assertEquals(new VerificationProcess("676q3636461467647q8498785747q487"), verifiedClaimsSet.getVerification().getVerificationProcess());
@@ -1081,19 +1081,19 @@ public class UserInfoTest extends TestCase {
 		assertEquals("53554554", verifiedClaimsSet.getVerification().getEvidence().get(0).toIDDocumentEvidence().getIdentityDocument().getNumber());
 		assertEquals(new SimpleDate(2012, 4, 23), verifiedClaimsSet.getVerification().getEvidence().get(0).toIDDocumentEvidence().getIdentityDocument().getDateOfIssuance());
 		assertEquals(new SimpleDate(2022, 4, 22), verifiedClaimsSet.getVerification().getEvidence().get(0).toIDDocumentEvidence().getIdentityDocument().getDateOfExpiry());
-		
+
 		assertEquals("Max", verifiedClaimsSet.getClaimsSet().getGivenName());
 		assertEquals("Meier", verifiedClaimsSet.getClaimsSet().getFamilyName());
 		assertEquals("1956-01-28", verifiedClaimsSet.getClaimsSet().getBirthdate());
 		assertEquals(3, verifiedClaimsSet.getClaimsSet().toJSONObject().size());
 	}
-	
-	
+
+
 	// Deprecated id_document
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/userinfo.json
 	public void testAssurance_basicUserInfo()
 		throws Exception {
-		
+
 		String json = "{" +
 			"  \"sub\": \"248289761001\"," +
 			"  \"email\": \"janedoe@example.com\"," +
@@ -1128,20 +1128,20 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals("248289761001", userInfo.getSubject().getValue());
 		assertEquals("janedoe@example.com", userInfo.getEmailAddress());
 		assertTrue(userInfo.getEmailVerified());
-		
+
 		VerifiedClaimsSet verifiedClaims = userInfo.getVerifiedClaims().get(0);
-		
+
 		IdentityVerification verification = verifiedClaims.getVerification();
 		assertEquals(IdentityTrustFramework.DE_AML, verification.getTrustFramework());
 		assertEquals("2012-04-23T18:25:43Z", verification.getVerificationTime().toISO8601String());
 		assertEquals(new VerificationProcess("f24c6f-6d3f-4ec5-973e-b0d8506f3bc7"), verification.getVerificationProcess());
-		
+
 		IDDocumentEvidence evidence = verification.getEvidence().get(0).toIDDocumentEvidence();
 		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
 		assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
@@ -1152,17 +1152,17 @@ public class UserInfoTest extends TestCase {
 		assertEquals("53554554", idDoc.getNumber());
 		assertEquals("2010-03-23", idDoc.getDateOfIssuance().toISO8601String());
 		assertEquals("2020-03-22", idDoc.getDateOfExpiry().toISO8601String());
-		
+
 		PersonClaims verifiedPersonClaims = verifiedClaims.getClaimsSet();
 		assertEquals("Max", verifiedPersonClaims.getGivenName());
 		assertEquals("Meier", verifiedPersonClaims.getFamilyName());
 		assertEquals("1956-01-28", verifiedPersonClaims.getBirthdate());
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/aggregated_claims.json
 	public void testAssurance_aggregatedExample() throws Exception {
-	
+
 		String json = "{" +
 			"  \"iss\": \"https://server.example.com\"," +
 			"  \"sub\": \"248289761001\"," +
@@ -1188,13 +1188,13 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
 		assertEquals(new Issuer("https://server.example.com"), userInfo.getIssuer());
 		assertEquals(new Subject("248289761001"), userInfo.getSubject());
 		assertEquals("janedoe@example.com", userInfo.getEmailAddress());
 		assertTrue(userInfo.getEmailVerified());
-		
+
 		Set<AggregatedClaims> aggregatedClaimsSet = userInfo.getAggregatedClaims();
 		assertEquals(1, aggregatedClaimsSet.size());
 		AggregatedClaims claims = aggregatedClaimsSet.iterator().next();
@@ -1217,11 +1217,11 @@ public class UserInfoTest extends TestCase {
 		assertEquals("Meier", verifiedClaimsSet.getClaimsSet().getFamilyName());
 		assertEquals(3, verifiedClaimsSet.getClaimsSet().toJSONObject().size());
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/all_in_one.json
 	public void testAssurance_allInOneExample() throws Exception {
-		
+
 		String json = "{" +
 			"  \"iss\": \"https://server.example.com\"," +
 			"  \"sub\": \"248289761001\"," +
@@ -1263,19 +1263,19 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
 		assertEquals(new Issuer("https://server.example.com"), userInfo.getIssuer());
 		assertEquals(new Subject("248289761001"), userInfo.getSubject());
 		assertEquals("janedoe@example.com", userInfo.getEmailAddress());
 		assertTrue(userInfo.getEmailVerified());
-		
+
 		VerifiedClaimsSet topLevelVerifiedClaimsSet = userInfo.getVerifiedClaims().get(0);
 		assertEquals(new IdentityTrustFramework("ial_example_gold"), topLevelVerifiedClaimsSet.getVerification().getTrustFramework());
 		assertEquals("Max", topLevelVerifiedClaimsSet.getClaimsSet().getGivenName());
 		assertEquals("Meier", topLevelVerifiedClaimsSet.getClaimsSet().getFamilyName());
 		assertEquals(2, topLevelVerifiedClaimsSet.getClaimsSet().toJSONObject().size());
-		
+
 		Set<AggregatedClaims> aggregatedClaimsSet = userInfo.getAggregatedClaims();
 		assertEquals(1, aggregatedClaimsSet.size());
 		AggregatedClaims aggregatedClaims = aggregatedClaimsSet.iterator().next();
@@ -1297,7 +1297,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("Max", verifiedClaimsSet.getClaimsSet().getGivenName());
 		assertEquals("Meier", verifiedClaimsSet.getClaimsSet().getFamilyName());
 		assertEquals(3, verifiedClaimsSet.getClaimsSet().toJSONObject().size());
-		
+
 		Set<DistributedClaims> distributedClaimsSet = userInfo.getDistributedClaims();
 		assertEquals(1, distributedClaimsSet.size());
 		DistributedClaims dClaims = distributedClaimsSet.iterator().next();
@@ -1305,10 +1305,10 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new URI("https://server.yetanotherop.com/claim_source"), dClaims.getSourceEndpoint());
 		assertEquals("ksj3n283dkeafb76cdef", dClaims.getAccessToken().getValue());
 	}
-	
-	
+
+
 	public void testAssurance_distributedExample() throws Exception {
-		
+
 		String json = "{" +
 			"  \"iss\": \"https://server.example.com\"," +
 			"  \"sub\": \"248289761001\"," +
@@ -1324,13 +1324,13 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
 		assertEquals(new Issuer("https://server.example.com"), userInfo.getIssuer());
 		assertEquals(new Subject("248289761001"), userInfo.getSubject());
 		assertEquals("janedoe@example.com", userInfo.getEmailAddress());
 		assertTrue(userInfo.getEmailVerified());
-		
+
 		Set<DistributedClaims> distributedClaimsSet = userInfo.getDistributedClaims();
 		assertEquals(1, distributedClaimsSet.size());
 		DistributedClaims dClaims = distributedClaimsSet.iterator().next();
@@ -1338,11 +1338,11 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new URI("https://server.yetanotherop.com/claim_source"), dClaims.getSourceEndpoint());
 		assertEquals("ksj3n283dkeafb76cdef", dClaims.getAccessToken().getValue());
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/siop_aggregated_and_distributed_claims.json
 	public void testAssurance_selfIssuedExample() throws Exception {
-		
+
 		String json = "{" +
 			"  \"iss\": \"https://https://self-issued.me\"," +
 			"  \"sub\": \"248289761001\"," +
@@ -1374,12 +1374,12 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
 		assertEquals(new Issuer("https://https://self-issued.me"), userInfo.getIssuer());
 		assertEquals(new Subject("248289761001"), userInfo.getSubject());
 		assertEquals("superman445", userInfo.getPreferredUsername());
-		
+
 		Set<AggregatedClaims> aggregatedClaimsSet = userInfo.getAggregatedClaims();
 		assertEquals(1, aggregatedClaimsSet.size());
 		AggregatedClaims aggregatedClaims = aggregatedClaimsSet.iterator().next();
@@ -1401,7 +1401,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("Max", verifiedClaimsSet.getClaimsSet().getGivenName());
 		assertEquals("Meier", verifiedClaimsSet.getClaimsSet().getFamilyName());
 		assertEquals(3, verifiedClaimsSet.getClaimsSet().toJSONObject().size());
-		
+
 		Set<DistributedClaims> distributedClaimsSet = userInfo.getDistributedClaims();
 		assertEquals(1, distributedClaimsSet.size());
 		DistributedClaims dClaims = distributedClaimsSet.iterator().next();
@@ -1409,12 +1409,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new URI("https://op.mymno.com/claim_source"), dClaims.getSourceEndpoint());
 		assertEquals("ksj3n283dkeafb76cdef", dClaims.getAccessToken().getValue());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.1
 	public void testAssurance_parseExample_idDocument_deprecatedFormat()
 		throws ParseException {
-	
+
 		String json =
 			"{" +
 			"\"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -1461,21 +1461,21 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.DE_AML, verification.getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("f24c6f-6d3f-4ec5-973e-b0d8506f3bc7"), verification.getVerificationProcess());
-		
+
 		DocumentEvidence documentEvidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(IdentityEvidenceType.DOCUMENT, documentEvidence.getEvidenceType());
 		assertEquals(IdentityVerificationMethod.PIPP, documentEvidence.getMethod());
@@ -1486,7 +1486,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new DocumentNumber("53554554"), documentEvidence.getDocumentDetails().getDocumentNumber());
 		assertEquals(new SimpleDate(2010, 3, 23), documentEvidence.getDocumentDetails().getDateOfIssuance());
 		assertEquals(new SimpleDate(2020, 3, 22), documentEvidence.getDocumentDetails().getDateOfExpiry());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Max", personClaims.getGivenName());
 		assertEquals("Meier", personClaims.getFamilyName());
@@ -1499,12 +1499,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("DE", personClaims.getAddress().getCountry());
 		assertEquals("An der Weide 22", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document
 	public void testAssurance_parseExample_document()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -1565,16 +1565,16 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.UK_TFIDA, verification.getTrustFramework());
 		assertEquals(IdentityAssuranceLevel.MEDIUM, verification.getAssuranceLevel());
@@ -1582,10 +1582,10 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new Procedure("m1b"), verification.getAssuranceProcess().getProcedure());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2021-05-11T14:29Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("7675D80F-57E0-AB14-9543-26B41FC22"), verification.getVerificationProcess());
-		
+
 		DocumentEvidence evidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(1, verification.getEvidence().size());
-		
+
 		assertEquals(IdentityEvidenceType.DOCUMENT, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIRUV, evidence.getValidationMethod().getType());
 		assertEquals(new Policy("gpg45"), evidence.getValidationMethod().getPolicy());
@@ -1603,7 +1603,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("UK", evidence.getDocumentDetails().getIssuer().getAddress().getCountry());
 		assertEquals(new ISO3166_1Alpha3CountryCode("GBR"), evidence.getDocumentDetails().getIssuer().getCountryCode());
 		assertEquals(new Jurisdiction("GB-GBN"), evidence.getDocumentDetails().getIssuer().getJurisdiction());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Sarah", personClaims.getGivenName());
 		assertEquals("Meredyth", personClaims.getFamilyName());
@@ -1614,11 +1614,11 @@ public class UserInfoTest extends TestCase {
 		assertEquals("UK", personClaims.getAddress().getCountry());
 		assertEquals("122 Burns Crescent", personClaims.getAddress().getStreetAddress());
 	}
-	
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-and-verifier-detai
 	public void testAssurance_parseExample_documentAndVerifierDetails()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -1669,21 +1669,21 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.DE_AML, verification.getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("f24c6f-6d3f-4ec5-973e-b0d8506f3bc7"), verification.getVerificationProcess());
-		
+
 		DocumentEvidence evidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(1, verification.getEvidence().size());
 		assertEquals(IdentityEvidenceType.DOCUMENT, evidence.getEvidenceType());
@@ -1697,7 +1697,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new DocumentNumber("53554554"), evidence.getDocumentDetails().getDocumentNumber());
 		assertEquals(new SimpleDate(2010, 3, 23), evidence.getDocumentDetails().getDateOfIssuance());
 		assertEquals(new SimpleDate(2020, 3, 22), evidence.getDocumentDetails().getDateOfExpiry());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Max", personClaims.getGivenName());
 		assertEquals("Meier", personClaims.getFamilyName());
@@ -1710,12 +1710,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("DE", personClaims.getAddress().getCountry());
 		assertEquals("An der Weide 22", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-with-external-atta
 	public void testAssurance_parseExample_documentWithExternalAttachments()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -1780,21 +1780,21 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.DE_AML, verification.getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("f24c6f-6d3f-4ec5-973e-b0d8506f3bc7"), verification.getVerificationProcess());
-		
+
 		DocumentEvidence evidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(1, verification.getEvidence().size());
 		assertEquals(IdentityEvidenceType.DOCUMENT, evidence.getEvidenceType());
@@ -1806,22 +1806,22 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new DocumentNumber("53554554"), evidence.getDocumentDetails().getDocumentNumber());
 		assertEquals(new SimpleDate(2010, 3, 23), evidence.getDocumentDetails().getDateOfIssuance());
 		assertEquals(new SimpleDate(2020, 3, 22), evidence.getDocumentDetails().getDateOfExpiry());
-		
+
 		List<Attachment> attachments = evidence.getAttachments();
 		assertEquals(2, attachments.size());
-		
+
 		ExternalAttachment frontOfIdDocument = attachments.get(0).toExternalAttachment();
 		assertEquals("Front of id document", frontOfIdDocument.getDescriptionString());
 		assertEquals(HashAlgorithm.SHA_256, frontOfIdDocument.getDigest().getHashAlgorithm());
 		assertEquals(new Base64("n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg="), frontOfIdDocument.getDigest().getValue());
 		assertEquals(URI.create("https://example.com/attachments/pGL9yz4hZQ"), frontOfIdDocument.getURL());
-		
+
 		ExternalAttachment backOfIdDocument = attachments.get(1).toExternalAttachment();
 		assertEquals("Back of id document", backOfIdDocument.getDescriptionString());
 		assertEquals(HashAlgorithm.SHA_256, backOfIdDocument.getDigest().getHashAlgorithm());
 		assertEquals(new Base64("/WGgOvT3fYcPwh4F5+gGeAlcktgIz7O1wnnuBMdKyhM="), backOfIdDocument.getDigest().getValue());
 		assertEquals(URI.create("https://example.com/attachments/4Ag8IpOf95"), backOfIdDocument.getURL());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Max", personClaims.getGivenName());
 		assertEquals("Meier", personClaims.getFamilyName());
@@ -1834,12 +1834,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("DE", personClaims.getAddress().getCountry());
 		assertEquals("An der Weide 22", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-with-other-checks
 	public void testAssurance_parseExample_documentWithOtherChecks()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -1922,16 +1922,16 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.UK_TFIDA, verification.getTrustFramework());
 		assertEquals(IdentityAssuranceLevel.MEDIUM, verification.getAssuranceLevel());
@@ -1939,10 +1939,10 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new Procedure("m1b"), verification.getAssuranceProcess().getProcedure());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2021-05-11T14:29Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("7675D80F-57E0-AB14-9543-26B41FC22"), verification.getVerificationProcess());
-		
+
 		DocumentEvidence documentEvidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(2, verification.getEvidence().size());
-		
+
 		assertEquals(IdentityEvidenceType.DOCUMENT, documentEvidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIRUV, documentEvidence.getValidationMethod().getType());
 		assertEquals(new Policy("gpg45"), documentEvidence.getValidationMethod().getPolicy());
@@ -1960,7 +1960,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("UK", documentEvidence.getDocumentDetails().getIssuer().getAddress().getCountry());
 		assertEquals(new ISO3166_1Alpha3CountryCode("GBR"), documentEvidence.getDocumentDetails().getIssuer().getCountryCode());
 		assertEquals(new Jurisdiction("GB-GBN"), documentEvidence.getDocumentDetails().getIssuer().getJurisdiction());
-		
+
 		ElectronicRecordEvidence recordEvidence = verification.getEvidence().get(1).toElectronicRecordEvidence();
 		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, recordEvidence.getEvidenceType());
 		assertEquals(ValidationMethodType.DATA, recordEvidence.getValidationMethod().getType());
@@ -1976,7 +1976,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("UK", recordEvidence.getRecordDetails().getSource().getAddress().getCountry());
 		assertEquals(new ISO3166_1Alpha3CountryCode("GBR"), recordEvidence.getRecordDetails().getSource().getCountryCode());
 		assertEquals(new Jurisdiction("GB-EAW"), recordEvidence.getRecordDetails().getSource().getJurisdiction());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Sarah", personClaims.getGivenName());
 		assertEquals("Meredyth", personClaims.getFamilyName());
@@ -1987,12 +1987,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("UK", personClaims.getAddress().getCountry());
 		assertEquals("122 Burns Crescent", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-utility-statement-with-atta
 	public void testAssurance_parseExample_utilityStatementWithAttachments()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2048,21 +2048,21 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.DE_AML, verification.getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("513645-e44b-4951-942c-7091cf7d891d"), verification.getVerificationProcess());
-		
+
 		DocumentEvidence evidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(IdentityEvidenceType.DOCUMENT, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIP, evidence.getValidationMethod().getType());
@@ -2072,15 +2072,15 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new Name("Stadtwerke Musterstadt"), evidence.getDocumentDetails().getIssuer().getName());
 		assertEquals("Niedersachsen", evidence.getDocumentDetails().getIssuer().getAddress().getRegion());
 		assertEquals("Energiestrasse 33", evidence.getDocumentDetails().getIssuer().getAddress().getStreetAddress());
-		
+
 		List<Attachment> attachments = evidence.getAttachments();
 		assertEquals(1, attachments.size());
 		EmbeddedAttachment embeddedAttachment = attachments.get(0).toEmbeddedAttachment();
-		
+
 		assertEquals("scan of bill", embeddedAttachment.getDescriptionString());
 		assertEquals(ContentType.APPLICATION_PDF, embeddedAttachment.getContent().getType());
 		assertEquals(new Base64("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAADSFsjdkhjwhAABJRU5ErkJggg=="), embeddedAttachment.getContent().getBase64());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Max", personClaims.getGivenName());
 		assertEquals("Meier", personClaims.getFamilyName());
@@ -2093,12 +2093,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("DE", personClaims.getAddress().getCountry());
 		assertEquals("An der Weide 22", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-utility-statement
 	public void testAssurance_parseExample_documentPlusUtilityStatement()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2167,29 +2167,29 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.DE_AML, verification.getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("513645-e44b-4951-942c-7091cf7d891d"), verification.getVerificationProcess());
-		
+
 		assertEquals(2, verification.getEvidence().size());
-		
+
 		DocumentEvidence idCardEvidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(IdentityEvidenceType.DOCUMENT, idCardEvidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIP, idCardEvidence.getValidationMethod().getType());
 		assertEquals(VerificationMethodType.PVP, idCardEvidence.getVerificationMethod().getType());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-22T11:30Z"), idCardEvidence.getVerificationTime());
-		
+
 		DocumentDetails idCardDetails = idCardEvidence.getDocumentDetails();
 		assertEquals(DocumentType.DE_ERP_REPLACEMENT_IDCARD, idCardDetails.getType());
 		assertEquals(new Name("Stadt Augsburg"), idCardDetails.getIssuer().getName());
@@ -2197,11 +2197,11 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new DocumentNumber("53554554"), idCardDetails.getDocumentNumber());
 		assertEquals(new SimpleDate(2010, 4, 23), idCardDetails.getDateOfIssuance());
 		assertEquals(new SimpleDate(2020, 4, 22), idCardDetails.getDateOfExpiry());
-		
+
 		DocumentEvidence utilityStmtEvidence = verification.getEvidence().get(1).toDocumentEvidence();
 		assertEquals(ValidationMethodType.VPIP, utilityStmtEvidence.getValidationMethod().getType());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-22T11:30Z"), utilityStmtEvidence.getVerificationTime());
-		
+
 		DocumentDetails utilityStmtDetails = utilityStmtEvidence.getDocumentDetails();
 		assertEquals(DocumentType.UTILITY_STATEMENT, utilityStmtDetails.getType());
 		assertEquals(new Name("Stadtwerke Musterstadt"), utilityStmtDetails.getIssuer().getName());
@@ -2209,7 +2209,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals("Niedersachsen", utilityStmtDetails.getIssuer().getAddress().getRegion());
 		assertEquals("Energiestrasse 33", utilityStmtDetails.getIssuer().getAddress().getStreetAddress());
 		assertEquals(new SimpleDate(2013, 1, 31), utilityStmtDetails.getDateOfIssuance());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Max", personClaims.getGivenName());
 		assertEquals("Meier", personClaims.getFamilyName());
@@ -2222,12 +2222,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("DE", personClaims.getAddress().getCountry());
 		assertEquals("An der Weide 22", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.8
 	public void testAssurance_parseExample_idDocumentPlusUtilityBill_deprecated()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2284,17 +2284,17 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-notified-eid-system-eidas
 	public void testAssurance_parseExample_notifiedEIDAS()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2317,19 +2317,19 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		assertEquals(IdentityTrustFramework.EIDAS, verifiedClaimsSet.getVerification().getTrustFramework());
 		assertEquals(IdentityAssuranceLevel.SUBSTANTIAL, verifiedClaimsSet.getVerification().getAssuranceLevel());
-		
+
 		assertEquals("Max", verifiedClaimsSet.getClaimsSet().getGivenName());
 		assertEquals("Meier", verifiedClaimsSet.getClaimsSet().getFamilyName());
 		assertEquals("1956-01-28", verifiedClaimsSet.getClaimsSet().getBirthdate());
@@ -2337,12 +2337,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("Musterstadt", verifiedClaimsSet.getClaimsSet().getPlaceOfBirth().getLocality());
 		assertEquals(Collections.singletonList(new ISO3166_1Alpha2CountryCode("DE")), verifiedClaimsSet.getClaimsSet().getNationalities());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.10
 	public void testAssurance_parseExample_electronicRecord()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2395,22 +2395,22 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.SE_BANKID, verification.getTrustFramework());
 		assertEquals(IdentityAssuranceLevel.AL2, verification.getAssuranceLevel());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2021-03-03T09:42Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("4346D80F-57E0-4E26-9543-26B41FC22"), verification.getVerificationProcess());
-		
+
 		ElectronicRecordEvidence evidence = verification.getEvidence().get(0).toElectronicRecordEvidence();
 		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.DATA, evidence.getValidationMethod().getType());
@@ -2422,7 +2422,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new ISO3166_1Alpha3CountryCode("SWE"), evidence.getRecordDetails().getSource().getCountryCode());
 		assertEquals(new PersonalNumber("4901224131"), evidence.getRecordDetails().getPersonalNumber());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("1979-01-22T00:00:00Z"), evidence.getRecordDetails().getCreatedAt());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Fredrik", personClaims.getGivenName());
 		assertEquals("Str&#246;mberg", personClaims.getFamilyName());
@@ -2435,12 +2435,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("SWE", personClaims.getAddress().getCountry());
 		assertEquals("Gatunamn 221b", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-vouch
 	public void testAssurance_parseExample_vouch()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2486,22 +2486,22 @@ public class UserInfoTest extends TestCase {
 			"  }" +
 			"}" +
 			"";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.UK_TFIDA, verification.getTrustFramework());
 		assertEquals(IdentityAssuranceLevel.VERY_HIGH, verification.getAssuranceLevel());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2020-03-19T13:05Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("76755DA2-81E1-5N14-9543-26B415B77"), verification.getVerificationProcess());
-		
+
 		VouchEvidence evidence = verification.getEvidence().get(0).toVouchEvidence();
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VCRYPT, evidence.getValidationMethod().getType());
@@ -2512,7 +2512,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new ReferenceNumber("6485-1619-3976-6671"), attestation.getReferenceNumber());
 		assertEquals(new SimpleDate(2021, 6, 4), attestation.getDateOfIssuance());
 		assertEquals(new Organization("HMP Dartmoor"), attestation.getVoucher().getOrganization());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Sam", personClaims.getGivenName());
 		assertEquals("Lawler", personClaims.getFamilyName());
@@ -2521,12 +2521,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("98015", personClaims.getAddress().getPostalCode());
 		assertEquals("Monaco", personClaims.getAddress().getCountry());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.12
 	public void testAssurance_parseExample_vouchWithEmbeddedAttachments()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2589,16 +2589,16 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.UK_TFIDA, verification.getTrustFramework());
 		assertEquals(IdentityAssuranceLevel.HIGH, verification.getAssuranceLevel());
@@ -2606,7 +2606,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new Procedure("h1b"), verification.getAssuranceProcess().getProcedure());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2020-09-23T14:12Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("99476DA2-ACDC-5N13-10WC-26B415B52"), verification.getVerificationProcess());
-		
+
 		VouchEvidence evidence = verification.getEvidence().get(0).toVouchEvidence();
 		assertEquals(IdentityEvidenceType.VOUCH, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VPIP, evidence.getValidationMethod().getType());
@@ -2616,24 +2616,24 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new Policy("gpg45"), evidence.getVerificationMethod().getPolicy());
 		assertEquals(new Procedure("score_3"), evidence.getVerificationMethod().getProcedure());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2020-02-23T07:52Z"), evidence.getVerificationTime());
-		
+
 		Attestation attestation = evidence.getAttestation();
 		assertEquals(VouchType.WRITTEN_ATTESTATION, attestation.getType());
 		assertEquals(new ReferenceNumber("6485-1619-3976-6671"), attestation.getReferenceNumber());
 		assertEquals(new SimpleDate(2020, 2, 13), attestation.getDateOfIssuance());
-		
+
 		Voucher voucher = attestation.getVoucher();
 		assertEquals(new Name("Peter Crowe"), voucher.getName());
 		assertEquals(new Occupation("Executive Principal"), voucher.getOccupation());
 		assertEquals(new Organization("Kristin School"), voucher.getOrganization());
-		
+
 		EmbeddedAttachment scanOfVouch = evidence.getAttachments().get(0).toEmbeddedAttachment();
 		assertEquals("scan of vouch", scanOfVouch.getDescriptionString());
 		assertEquals(ContentType.APPLICATION_PDF, scanOfVouch.getContent().getType());
 		assertEquals(new Base64("d16d2552e35582810e5a40e523716504525b6016ae96844ddc533163059b3067=="), scanOfVouch.getContent().getBase64());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
-		
+
 		assertEquals("Megan", personClaims.getGivenName());
 		assertEquals("Howard", personClaims.getFamilyName());
 		assertEquals("2000-01-31", personClaims.getBirthdate());
@@ -2642,12 +2642,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("UK", personClaims.getAddress().getCountry());
 		assertEquals("69 Kidderminster Road", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-with-validation-an
 	public void testAssurance_parseExample_documentWithValidationAndVerificationDetails()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2699,27 +2699,27 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  }" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(1, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = verifiedClaimsSets.get(0);
-		
+
 		IdentityVerification verification = verifiedClaimsSet.getVerification();
 		assertEquals(IdentityTrustFramework.IT_SPID, verification.getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2019-04-20T20:16Z"), verification.getVerificationTime());
 		assertEquals(new VerificationProcess("b54c6f-6d3f-4ec5-973e-b0d8506f3bc7"), verification.getVerificationProcess());
-		
+
 		DocumentEvidence evidence = verification.getEvidence().get(0).toDocumentEvidence();
 		assertEquals(IdentityEvidenceType.DOCUMENT, evidence.getEvidenceType());
 		assertEquals(ValidationMethodType.VCRYPT, evidence.getValidationMethod().getType());
 		assertEquals(VerificationMethodType.BVR, evidence.getVerificationMethod().getType());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2019-04-20T20:11Z"), evidence.getVerificationTime());
-		
+
 		DocumentDetails documentDetails = evidence.getDocumentDetails();
 		assertEquals(DocumentType.PASSPORT, documentDetails.getType());
 		assertEquals(new Name("Ministro Affari Esteri"), documentDetails.getIssuer().getName());
@@ -2727,7 +2727,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new DocumentNumber("83774554"), documentDetails.getDocumentNumber());
 		assertEquals(new SimpleDate(2011, 4, 20), documentDetails.getDateOfIssuance());
 		assertEquals(new SimpleDate(2021, 4, 19), documentDetails.getDateOfExpiry());
-		
+
 		PersonClaims personClaims = verifiedClaimsSet.getClaimsSet();
 		assertEquals("Maria", personClaims.getGivenName());
 		assertEquals("Rossi", personClaims.getFamilyName());
@@ -2740,12 +2740,12 @@ public class UserInfoTest extends TestCase {
 		assertEquals("ITA", personClaims.getAddress().getCountry());
 		assertEquals("Viale Dante Alighieri, 26", personClaims.getAddress().getStreetAddress());
 	}
-	
-	
+
+
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.14
 	public void testAssurance_parseExample_multipleVerifiedClaims()
 		throws ParseException {
-		
+
 		String json =
 			"{" +
 			"  \"sub\":\"556be981-31ec-4cf0-8427-dd70ae7699db\"," + // added for valid UserInfo
@@ -2796,14 +2796,14 @@ public class UserInfoTest extends TestCase {
 			"  ]" +
 			"}" +
 			"";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("556be981-31ec-4cf0-8427-dd70ae7699db"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSets = userInfo.getVerifiedClaims();
 		assertEquals(2, verifiedClaimsSets.size());
-		
+
 		VerifiedClaimsSet claimsSetOne = verifiedClaimsSets.get(0);
 		assertEquals(IdentityTrustFramework.EIDAS, claimsSetOne.getVerification().getTrustFramework());
 		assertEquals(IdentityAssuranceLevel.SUBSTANTIAL, claimsSetOne.getVerification().getAssuranceLevel());
@@ -2813,8 +2813,8 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new ISO3166_1Alpha2CountryCode("DE"), claimsSetOne.getClaimsSet().getPlaceOfBirth().getCountry());
 		assertEquals("Musterstadt", claimsSetOne.getClaimsSet().getPlaceOfBirth().getLocality());
 		assertEquals(Collections.singletonList(new ISO3166_1Alpha2CountryCode("DE")), claimsSetOne.getClaimsSet().getNationalities());
-		
-		
+
+
 		VerifiedClaimsSet claimsSetTwo = verifiedClaimsSets.get(1);
 		assertEquals(IdentityTrustFramework.DE_AML, claimsSetTwo.getVerification().getTrustFramework());
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z"), claimsSetTwo.getVerification().getVerificationTime());
@@ -2823,70 +2823,70 @@ public class UserInfoTest extends TestCase {
 		assertEquals(DateWithTimeZoneOffset.parseISO8601String("2012-04-22T11:30Z"), claimsSetTwo.getVerification().getEvidence().get(0).toDocumentEvidence().getVerificationTime());
 		assertEquals(DocumentType.IDCARD, claimsSetTwo.getVerification().getEvidence().get(0).toDocumentEvidence().getDocumentDetails().getType());
 	}
-	
-	
+
+
 	public void testAssurance_basicGettersAndSetters() throws ParseException {
-		
+
 		Subject subject = new Subject("alice");
 		UserInfo userInfo = new UserInfo(subject);
-		
+
 		assertNull(userInfo.getPlaceOfBirth());
 		Birthplace birthplace = new Birthplace(new ISO3166_1Alpha2CountryCode("DE"), "Muster Region", "Musterstadt");
 		userInfo.setPlaceOfBirth(birthplace);
 		assertEquals(birthplace.getCountry(), userInfo.getPlaceOfBirth().getCountry());
 		assertEquals(birthplace.getRegion(), userInfo.getPlaceOfBirth().getRegion());
 		assertEquals(birthplace.getLocality(), userInfo.getPlaceOfBirth().getLocality());
-		
+
 		assertNull(userInfo.getBirthplace());
 		userInfo.setBirthplace(birthplace);
 		assertEquals(birthplace.getCountry(), userInfo.getBirthplace().getCountry());
 		assertEquals(birthplace.getRegion(), userInfo.getBirthplace().getRegion());
 		assertEquals(birthplace.getLocality(), userInfo.getBirthplace().getLocality());
-		
+
 		assertNull(userInfo.getNationalities());
 		List<CountryCode> nats = Collections.singletonList((CountryCode) new ISO3166_1Alpha2CountryCode("DE"));
 		userInfo.setNationalities(nats);
 		assertEquals(nats, userInfo.getNationalities());
-		
+
 		assertNull(userInfo.getBirthFamilyName());
 		String birthFamilyName = "birth family name";
 		userInfo.setBirthFamilyName(birthFamilyName);
 		assertEquals(birthFamilyName, userInfo.getBirthFamilyName());
-		
+
 		assertNull(userInfo.getBirthGivenName());
 		String birthGivenName = "birth given name";
 		userInfo.setBirthGivenName(birthGivenName);
 		assertEquals(birthGivenName, userInfo.getBirthGivenName());
-		
+
 		assertNull(userInfo.getBirthMiddleName());
 		String birthMiddleName = "birth middle name";
 		userInfo.setBirthMiddleName(birthMiddleName);
 		assertEquals(birthMiddleName, userInfo.getBirthMiddleName());
-		
+
 		assertNull(userInfo.getSalutation());
 		String salutation = "dear";
 		userInfo.setSalutation(salutation);
 		assertEquals(salutation, userInfo.getSalutation());
-		
+
 		assertNull(userInfo.getTitle());
 		String title = "Mrs.";
 		userInfo.setTitle(title);
 		assertEquals(title, userInfo.getTitle());
-		
+
 		assertNull(userInfo.getMSISDN());
 		MSISDN msisdn = new MSISDN("359861000000");
 		userInfo.setMSISDN(msisdn);
 		assertEquals(msisdn, userInfo.getMSISDN());
-		
+
 		assertNull(userInfo.getAlsoKnownAs());
 		String aka = "aka";
 		userInfo.setAlsoKnownAs(aka);
 		assertEquals(aka, userInfo.getAlsoKnownAs());
-		
+
 		String json = userInfo.toJSONString();
-		
+
 		userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(birthplace.getCountry(), userInfo.getPlaceOfBirth().getCountry());
 		assertEquals(birthplace.getRegion(), userInfo.getPlaceOfBirth().getRegion());
 		assertEquals(birthplace.getLocality(), userInfo.getPlaceOfBirth().getLocality());
@@ -2902,16 +2902,16 @@ public class UserInfoTest extends TestCase {
 		assertEquals(msisdn, userInfo.getMSISDN());
 		assertEquals(aka, userInfo.getAlsoKnownAs());
 	}
-	
-	
+
+
 	public void testAssurance_langTaggedGettersAndSetters() throws ParseException, LangTagException {
-		
+
 		Subject subject = new Subject("alice");
 		UserInfo userInfo = new UserInfo(subject);
-		
+
 		LangTag en = LangTag.parse("en");
 		LangTag de = LangTag.parse("de");
-		
+
 		assertNull(userInfo.getBirthFamilyName(en));
 		assertNull(userInfo.getBirthFamilyName(de));
 		String birthFamilyName = "birth_family_name";
@@ -2919,7 +2919,7 @@ public class UserInfoTest extends TestCase {
 		userInfo.setBirthFamilyName(birthFamilyName + "#de", de);
 		assertEquals(birthFamilyName + "#en", userInfo.getBirthFamilyName(en));
 		assertEquals(birthFamilyName + "#de", userInfo.getBirthFamilyName(de));
-		
+
 		assertNull(userInfo.getBirthGivenName(en));
 		assertNull(userInfo.getBirthGivenName(de));
 		String birthGivenName = "birth_given_name";
@@ -2927,7 +2927,7 @@ public class UserInfoTest extends TestCase {
 		userInfo.setBirthGivenName(birthGivenName + "#de", de);
 		assertEquals(birthGivenName + "#en", userInfo.getBirthGivenName(en));
 		assertEquals(birthGivenName + "#de", userInfo.getBirthGivenName(de));
-		
+
 		assertNull(userInfo.getBirthMiddleName(en));
 		assertNull(userInfo.getBirthMiddleName(de));
 		String birthMiddleName = "birth_middle_name";
@@ -2935,7 +2935,7 @@ public class UserInfoTest extends TestCase {
 		userInfo.setBirthMiddleName(birthMiddleName + "#de", de);
 		assertEquals(birthMiddleName + "#en", userInfo.getBirthMiddleName(en));
 		assertEquals(birthMiddleName + "#de", userInfo.getBirthMiddleName(de));
-		
+
 		assertNull(userInfo.getSalutation(en));
 		assertNull(userInfo.getSalutation(de));
 		String salutation = "dear";
@@ -2943,7 +2943,7 @@ public class UserInfoTest extends TestCase {
 		userInfo.setSalutation(salutation + "#de", de);
 		assertEquals(salutation + "#en", userInfo.getSalutation(en));
 		assertEquals(salutation + "#de", userInfo.getSalutation(de));
-		
+
 		assertNull(userInfo.getTitle(en));
 		assertNull(userInfo.getTitle(de));
 		String title = "Mrs.";
@@ -2951,7 +2951,7 @@ public class UserInfoTest extends TestCase {
 		userInfo.setTitle(title + "#de", de);
 		assertEquals(title + "#en", userInfo.getTitle(en));
 		assertEquals(title + "#de", userInfo.getTitle(de));
-		
+
 		assertNull(userInfo.getAlsoKnownAs(en));
 		assertNull(userInfo.getAlsoKnownAs(de));
 		String aka = "aka";
@@ -2959,41 +2959,41 @@ public class UserInfoTest extends TestCase {
 		userInfo.setAlsoKnownAs(aka + "#de", de);
 		assertEquals(aka + "#en", userInfo.getAlsoKnownAs(en));
 		assertEquals(aka + "#de", userInfo.getAlsoKnownAs(de));
-		
+
 		Map<LangTag, String> map = userInfo.getBirthFamilyNameEntries();
 		assertEquals(birthFamilyName + "#en", map.get(en));
 		assertEquals(birthFamilyName + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getBirthGivenNameEntries();
 		assertEquals(birthGivenName + "#en", map.get(en));
 		assertEquals(birthGivenName + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getBirthMiddleNameEntries();
 		assertEquals(birthMiddleName + "#en", map.get(en));
 		assertEquals(birthMiddleName + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getSalutationEntries();
 		assertEquals(salutation + "#en", map.get(en));
 		assertEquals(salutation + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getTitleEntries();
 		assertEquals(title + "#en", map.get(en));
 		assertEquals(title + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getAlsoKnownAsEntries();
 		assertEquals(aka + "#en", map.get(en));
 		assertEquals(aka + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		String json = userInfo.toJSONString();
-		
+
 		userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(birthFamilyName + "#en", userInfo.getBirthFamilyName(en));
 		assertEquals(birthFamilyName + "#de", userInfo.getBirthFamilyName(de));
 		assertEquals(birthGivenName + "#en", userInfo.getBirthGivenName(en));
@@ -3006,70 +3006,70 @@ public class UserInfoTest extends TestCase {
 		assertEquals(title + "#de", userInfo.getTitle(de));
 		assertEquals(aka + "#en", userInfo.getAlsoKnownAs(en));
 		assertEquals(aka + "#de", userInfo.getAlsoKnownAs(de));
-		
+
 		map = userInfo.getBirthFamilyNameEntries();
 		assertEquals(birthFamilyName + "#en", map.get(en));
 		assertEquals(birthFamilyName + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getBirthGivenNameEntries();
 		assertEquals(birthGivenName + "#en", map.get(en));
 		assertEquals(birthGivenName + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getBirthMiddleNameEntries();
 		assertEquals(birthMiddleName + "#en", map.get(en));
 		assertEquals(birthMiddleName + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getSalutationEntries();
 		assertEquals(salutation + "#en", map.get(en));
 		assertEquals(salutation + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getTitleEntries();
 		assertEquals(title + "#en", map.get(en));
 		assertEquals(title + "#de", map.get(de));
 		assertEquals(2, map.size());
-		
+
 		map = userInfo.getAlsoKnownAsEntries();
 		assertEquals(aka + "#en", map.get(en));
 		assertEquals(aka + "#de", map.get(de));
 		assertEquals(2, map.size());
 	}
-	
-	
+
+
 	public void testAssurance_verifiedClaimsGetterAndSetter() throws ParseException {
-		
+
 		Subject subject = new Subject("alice");
 		UserInfo userInfo = new UserInfo(subject);
-		
+
 		assertNull(userInfo.getVerifiedClaims());
-		
+
 		PersonClaims claims = new PersonClaims();
 		claims.setName("Alice Adams");
-		
+
 		Date now = new Date(new Date().getTime() / 1000 * 1000); // second precision
-		
+
 		VerificationProcess verificationProcess = new VerificationProcess("f3ae0ee3-bcda-4e4b-bf84-3b35eb0a1bc3");
-		
+
 		QESEvidence qesEvidence = new QESEvidence(
 			new Issuer("issuer"),
 			"001",
 			new DateWithTimeZoneOffset(now, 0));
-		
+
 		IdentityVerification verification = new IdentityVerification(
 			IdentityTrustFramework.DE_AML,
 			new DateWithTimeZoneOffset(now, 0),
 			verificationProcess,
 			Collections.singletonList((IdentityEvidence) qesEvidence));
-		
+
 		VerifiedClaimsSet verifiedClaimsSet = new VerifiedClaimsSet(verification, claims);
-		
+
 		userInfo.setVerifiedClaims(verifiedClaimsSet);
-		
+
 		VerifiedClaimsSet out = userInfo.getVerifiedClaims().get(0);
-		
+
 		assertEquals(IdentityTrustFramework.DE_AML, out.getVerification().getTrustFramework());
 		assertEquals(verification.getVerificationTime().toISO8601String(), out.getVerification().getVerificationTime().toISO8601String());
 		assertEquals(verificationProcess, out.getVerification().getVerificationProcess());
@@ -3077,17 +3077,17 @@ public class UserInfoTest extends TestCase {
 		assertEquals(qesEvidence.getQESIssuer(), out.getVerification().getEvidence().get(0).toQESEvidence().getQESIssuer());
 		assertEquals(qesEvidence.getQESSerialNumberString(), out.getVerification().getEvidence().get(0).toQESEvidence().getQESSerialNumberString());
 		assertEquals(qesEvidence.getQESCreationTime().toISO8601String(), out.getVerification().getEvidence().get(0).toQESEvidence().getQESCreationTime().toISO8601String());
-		
+
 		assertEquals(claims.getName(), out.getClaimsSet().getName());
-		
+
 		String json = userInfo.toJSONString();
-		
+
 		// Parse from JSON
-		
+
 		userInfo = UserInfo.parse(json);
-		
+
 		out = userInfo.getVerifiedClaims().get(0);
-		
+
 		assertEquals(IdentityTrustFramework.DE_AML, out.getVerification().getTrustFramework());
 		assertEquals(verification.getVerificationTime().toISO8601String(), out.getVerification().getVerificationTime().toISO8601String());
 		assertEquals(verificationProcess, out.getVerification().getVerificationProcess());
@@ -3095,49 +3095,49 @@ public class UserInfoTest extends TestCase {
 		assertEquals(qesEvidence.getQESIssuer(), out.getVerification().getEvidence().get(0).toQESEvidence().getQESIssuer());
 		assertEquals(qesEvidence.getQESSerialNumberString(), out.getVerification().getEvidence().get(0).toQESEvidence().getQESSerialNumberString());
 		assertEquals(qesEvidence.getQESCreationTime().toISO8601String(), out.getVerification().getEvidence().get(0).toQESEvidence().getQESCreationTime().toISO8601String());
-		
+
 		assertEquals(claims.getName(), out.getClaimsSet().getName());
 	}
-	
-	
+
+
 	public void testAssurance_verifiedClaimsListGetterAndSetter() throws ParseException {
-		
+
 		PersonClaims claimsSet1 = new PersonClaims();
 		claimsSet1.setGivenName("Alice");
 		claimsSet1.setFamilyName("Adams");
 		VerifiedClaimsSet v1 = new VerifiedClaimsSet(
 			new IdentityVerification(IdentityTrustFramework.DE_AML, null, null, (IdentityEvidence) null),
 			claimsSet1);
-		
+
 		PersonClaims claimsSet2 = new PersonClaims();
 		claimsSet2.setEmailAddress("alice@wonderland.com");
 		VerifiedClaimsSet v2 = new VerifiedClaimsSet(
 			new IdentityVerification(IdentityTrustFramework.EIDAS_IAL_HIGH, null, null, (IdentityEvidence) null),
 			claimsSet2);
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
 		List<VerifiedClaimsSet> vList = Arrays.asList(v1, v2);
 		userInfo.setVerifiedClaims(vList);
-		
+
 		assertEquals(vList.get(0).toJSONObject(), userInfo.getVerifiedClaims().get(0).toJSONObject());
 		assertEquals(vList.get(1).toJSONObject(), userInfo.getVerifiedClaims().get(1).toJSONObject());
 		assertEquals(2, userInfo.getVerifiedClaims().size());
-		
+
 		JSONObject jsonObject = userInfo.toJSONObject();
-		
+
 		userInfo = UserInfo.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(new Subject("alice"), userInfo.getSubject());
-		
+
 		assertEquals(vList.get(0).toJSONObject(), userInfo.getVerifiedClaims().get(0).toJSONObject());
 		assertEquals(vList.get(1).toJSONObject(), userInfo.getVerifiedClaims().get(1).toJSONObject());
 		assertEquals(2, userInfo.getVerifiedClaims().size());
 	}
-	
-	
+
+
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/multiple_verified_claims.json
 	public void testAssurance_exampleMultipleVerifiedClaims() throws ParseException {
-		
+
 		String json = "{" +
 			"  \"sub\":\"66dd9858-9e0c-460c-a173-0b7291c5c1b2\", " + // to make valid userinfo
 			"  \"verified_claims\":[" +
@@ -3185,14 +3185,14 @@ public class UserInfoTest extends TestCase {
 			"    }" +
 			"  ]" +
 			"}";
-		
+
 		UserInfo userInfo = UserInfo.parse(json);
-		
+
 		assertEquals(new Subject("66dd9858-9e0c-460c-a173-0b7291c5c1b2"), userInfo.getSubject());
-		
+
 		List<VerifiedClaimsSet> verifiedClaimsSetList = userInfo.getVerifiedClaims();
 		assertEquals(2, verifiedClaimsSetList.size());
-		
+
 		VerifiedClaimsSet s1 = verifiedClaimsSetList.get(0);
 		assertEquals(IdentityTrustFramework.EIDAS_IAL_SUBSTANTIAL, s1.getVerification().getTrustFramework());
 		assertEquals("Max", s1.getClaimsSet().getGivenName());
@@ -3202,7 +3202,7 @@ public class UserInfoTest extends TestCase {
 		assertEquals(new ISO3166_1Alpha2CountryCode("DE"), birthplace.getCountry());
 		assertEquals("Musterstadt", birthplace.getLocality());
 		assertEquals(Collections.singletonList(new ISO3166_1Alpha2CountryCode("DE")), s1.getClaimsSet().getNationalities());
-		
+
 		VerifiedClaimsSet s2 = verifiedClaimsSetList.get(1);
 		assertEquals(IdentityTrustFramework.DE_AML, s2.getVerification().getTrustFramework());
 		assertEquals("2012-04-23T18:25:00Z", s2.getVerification().getVerificationTime().toISO8601String());
@@ -3217,16 +3217,16 @@ public class UserInfoTest extends TestCase {
 		assertEquals("DE", address.getCountry());
 		assertEquals("An der Sanddüne 22", address.getStreetAddress());
 	}
-	
-	
+
+
 	public void testAssurance_onlineExampleWithVerifiedClaims() throws ParseException {
-		
+
 		// The verification details for some eIDAS process
 		Date now = new Date();
 		DateWithTimeZoneOffset timestamp = new DateWithTimeZoneOffset(
 			now,
 			TimeZone.getDefault());
-		
+
 		IdentityVerification verification = new IdentityVerification(
 			IdentityTrustFramework.EIDAS,
 			IdentityAssuranceLevel.SUBSTANTIAL,
@@ -3239,45 +3239,45 @@ public class UserInfoTest extends TestCase {
 				new SerialNumber("cc58176d-6cd4-4d9d-bad9-50981ad3ee1f"),
 				timestamp,
 				null));
-		
+
 		PersonClaims claims = new PersonClaims();
 		claims.setGivenName("Alice");
 		claims.setFamilyName("Adams");
 		claims.setEmailAddress("alice@wonderland.com");
-		
+
 		VerifiedClaimsSet verifiedClaims = new VerifiedClaimsSet(
 			verification,
 			claims);
-		
+
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
 		userInfo.setVerifiedClaims(verifiedClaims);
-		
+
 //		System.out.println(userInfo.toJSONObject());
-		
+
 		UserInfoSuccessResponse userInfoResponse = new UserInfoSuccessResponse(userInfo);
 		userInfo = userInfoResponse.getUserInfo();
-		
+
 //		System.out.println("Subject: " + userInfo.getSubject());
-		
+
 		if (userInfo.getVerifiedClaims() == null) {
 			System.out.println("No verified claims found");
 			return;
 		}
-		
+
 		for (VerifiedClaimsSet verifiedClaimsSet: userInfo.getVerifiedClaims()) {
-			
+
 			IdentityVerification verification1 = verifiedClaimsSet.getVerification();
 //			System.out.println("Trust framework: " + verification1.getTrustFramework());
 //			System.out.println("Assurance level: " + verification1.getAssuranceLevel());
 //			System.out.println("Time: " + verification1.getVerificationTime());
 //			System.out.println("Verification process: " + verification1.getVerificationProcess());
-			
+
 			if (verification1.getEvidence() != null) {
 				for (IdentityEvidence ev : verification1.getEvidence()) {
 //					System.out.println("Evidence type: " + ev.getEvidenceType());
 				}
 			}
-			
+
 //			System.out.println("Verified claims: ");
 			claims = verifiedClaimsSet.getClaimsSet();
 //			System.out.println("Given name: " + claims.getGivenName());

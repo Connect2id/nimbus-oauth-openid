@@ -35,11 +35,11 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Immutable
 public class FederationAPIError extends ErrorObject {
-	
-	
+
+
 	private static final long serialVersionUID = 2116693118039606386L;
-	
-	
+
+
 	/**
 	 * Creates a new federation API error.
 	 *
@@ -50,8 +50,8 @@ public class FederationAPIError extends ErrorObject {
 	public FederationAPIError(final String code, final String description) {
 		this(code, description, 0);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new federation API error.
 	 *
@@ -65,8 +65,8 @@ public class FederationAPIError extends ErrorObject {
 				  final int httpStatusCode) {
 		super(code, description, httpStatusCode);
 	}
-	
-	
+
+
 	/**
 	 * Returns a copy of this federation API error with the specified HTTP
 	 * status code.
@@ -78,8 +78,8 @@ public class FederationAPIError extends ErrorObject {
 	public FederationAPIError withStatusCode(final int httpStatusCode) {
 		return new FederationAPIError(getCode(), getDescription(), httpStatusCode);
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation API error object from the specified JSON object.
 	 *
@@ -92,8 +92,8 @@ public class FederationAPIError extends ErrorObject {
 		ErrorObject errorObject = ErrorObject.parse(jsonObject);
 		return new FederationAPIError(errorObject.getCode(), errorObject.getDescription());
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation API error object from the specified HTTP
 	 * response.

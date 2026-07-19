@@ -157,8 +157,8 @@ public class AuthorizationCodeGrant extends AuthorizationGrant {
 
 		return params;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -166,14 +166,14 @@ public class AuthorizationCodeGrant extends AuthorizationGrant {
 		AuthorizationCodeGrant that = (AuthorizationCodeGrant) o;
 		return code.equals(that.code) && Objects.equals(redirectURI, that.redirectURI) && Objects.equals(getCodeVerifier(), that.getCodeVerifier());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(code, redirectURI, getCodeVerifier());
 	}
-	
-	
+
+
 	/**
 	 * Parses an authorisation code grant from the specified request body
 	 * parameters.
@@ -194,7 +194,7 @@ public class AuthorizationCodeGrant extends AuthorizationGrant {
 	 */
 	public static AuthorizationCodeGrant parse(final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		GrantType.ensure(GRANT_TYPE, params);
 
 		// Parse authorisation code

@@ -25,8 +25,8 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class ContentTypeUtilsTest extends TestCase {
-	
-	
+
+
 	public void testEnsureContentType_matches() throws ParseException {
 
 		// Exact
@@ -37,10 +37,10 @@ public class ContentTypeUtilsTest extends TestCase {
 		ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", ContentType.APPLICATION_JSON);
 		ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", new ContentType("application", "jws+json"));
 	}
-	
-	
+
+
 	public void testEnsureContentType_nullFound() {
-		
+
 		try {
 			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null);
 			fail();
@@ -62,10 +62,10 @@ public class ContentTypeUtilsTest extends TestCase {
 			assertEquals("Missing HTTP Content-Type header", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testEnsureContentType_mismatch() {
-		
+
 		try {
 			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, ContentType.APPLICATION_JWT);
 			fail();

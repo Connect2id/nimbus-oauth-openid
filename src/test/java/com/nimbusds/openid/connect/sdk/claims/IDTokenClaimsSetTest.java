@@ -150,7 +150,7 @@ public class IDTokenClaimsSetTest {
 		assertEquals("MTIzNDU2Nzg5MDEyMzQ1Ng", idTokenClaimsSet.getAccessTokenHash().getValue());
 
 		json = new JSONObject(idTokenClaimsSet.toJWTClaimsSet().toJSONObject()).toJSONString();
-		
+
 		assertEquals(json, idTokenClaimsSet.toString());
 
 		jwtClaimsSet = JWTClaimsSet.parse(json);
@@ -197,7 +197,7 @@ public class IDTokenClaimsSetTest {
 
 		CodeHash codeHash = new CodeHash("456");
 		idTokenClaimsSet.setCodeHash(codeHash);
-		
+
 		StateHash stateHash = new StateHash("789");
 		idTokenClaimsSet.setStateHash(stateHash);
 
@@ -233,7 +233,7 @@ public class IDTokenClaimsSetTest {
 		assertEquals(authorizedParty.getValue(), idTokenClaimsSet.getAuthorizedParty().getValue());
 
 		String json = idTokenClaimsSet.toJSONObject().toJSONString();
-		
+
 		assertEquals(json, idTokenClaimsSet.toString());
 
 		// Try to JWT claims set too
@@ -264,7 +264,7 @@ public class IDTokenClaimsSetTest {
         @Test
         public void testStateHash()
 		throws Exception {
-		
+
 		IDTokenClaimsSet idTokenClaimsSet = new IDTokenClaimsSet(
 			new Issuer("https://c2id.com"),
 			new Subject("alice"),
@@ -272,22 +272,22 @@ public class IDTokenClaimsSetTest {
 			new Date(60_000L),
 			new Date(0L)
 		);
-		
+
 		assertNull(idTokenClaimsSet.getStateHash());
-		
+
 		// Set / get null
 		idTokenClaimsSet.setStateHash(null);
 		assertNull(idTokenClaimsSet.getStateHash());
-		
+
 		State state = new State();
 		StateHash stateHash = StateHash.compute(state, JWSAlgorithm.RS256);
-		
+
 		idTokenClaimsSet.setStateHash(stateHash);
-		
+
 		assertEquals(stateHash, idTokenClaimsSet.getStateHash());
-		
+
 		JSONObject jsonObject = idTokenClaimsSet.toJSONObject();
-		
+
 		assertEquals("https://c2id.com", jsonObject.get("iss"));
 		assertEquals("alice", jsonObject.get("sub"));
 		assertEquals(stateHash.getValue(), jsonObject.get("s_hash"));
@@ -295,9 +295,9 @@ public class IDTokenClaimsSetTest {
 		assertEquals(60L, jsonObject.get("exp"));
 		assertEquals("123", ((List<String>)jsonObject.get("aud")).get(0));
 		assertEquals(6, jsonObject.size());
-		
+
 		idTokenClaimsSet = IDTokenClaimsSet.parse(jsonObject.toJSONString());
-		
+
 		assertEquals(stateHash, idTokenClaimsSet.getStateHash());
 	}
 

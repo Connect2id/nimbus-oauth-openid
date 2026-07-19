@@ -41,7 +41,7 @@ import java.util.Map;
 
 
 /**
- * HTTP request with support for the parameters required to construct an 
+ * HTTP request with support for the parameters required to construct an
  * {@link com.nimbusds.oauth2.sdk.Request OAuth 2.0 request message}.
  *
  * <p>Supported HTTP methods:
@@ -79,32 +79,32 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * Enumeration of the HTTP methods used in OAuth 2.0 requests.
 	 */
 	public enum Method {
-	
+
 		/**
 		 * HTTP GET.
 		 */
 		GET,
-		
-		
+
+
 		/**
 		 * HTTP POST.
 		 */
 		POST,
-		
-		
+
+
 		/**
 		 * HTTP PUT.
 		 */
 		PUT,
-		
-		
+
+
 		/**
 		 * HTTP DELETE.
 		 */
 		DELETE
 	}
-	
-	
+
+
 	/**
 	 * The request method.
 	 */
@@ -129,7 +129,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 */
 	private int readTimeout = 0;
 
-	
+
 	/**
 	 * Do not use a connection specific proxy by default.
 	 */
@@ -139,36 +139,36 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * Controls HTTP 3xx redirections.
 	 */
 	private boolean followRedirects = true;
-	
-	
+
+
 	/**
 	 * The received validated client X.509 certificate for a received HTTPS
 	 * request, {@code null} if not specified.
 	 */
 	private X509Certificate clientX509Certificate = null;
-	
-	
+
+
 	/**
 	 * The subject DN of a received client X.509 certificate for a received
 	 * HTTPS request, {@code null} if not specified.
 	 */
 	private String clientX509CertificateSubjectDN = null;
-	
-	
+
+
 	/**
 	 * The root issuer DN of a received client X.509 certificate for a
 	 * received HTTPS request, {@code null} if not specified.
 	 */
 	private String clientX509CertificateRootDN = null;
-	
-	
+
+
 	/**
 	 * The hostname verifier to use for outgoing HTTPS requests,
 	 * {@code null} implies the default one.
 	 */
 	private HostnameVerifier hostnameVerifier = null;
-	
-	
+
+
 	/**
 	 * The SSL socket factory to use for outgoing HTTPS requests,
 	 * {@code null} implies the default one.
@@ -202,10 +202,10 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @param url    The HTTP request URL. Must not be {@code null}.
 	 */
 	public HTTPRequest(final Method method, final URL url) {
-	
+
 		if (method == null)
 			throw new IllegalArgumentException("The HTTP method must not be null");
-		
+
 		this.method = method;
 
 
@@ -214,8 +214,8 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 
 		this.url = url;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimally specified HTTP request.
 	 *
@@ -226,8 +226,8 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	public HTTPRequest(final Method method, final URI uri) {
 		this(method, toURLWithUncheckedException(uri));
 	}
-	
-	
+
+
 	private static URL toURLWithUncheckedException(final URI uri) {
 		try {
 			return uri.toURL();
@@ -235,8 +235,8 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 			throw new SerializeException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the request method.
 	 *
@@ -244,7 +244,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 */
 	@Override
 	public Method getMethod() {
-	
+
 		return method;
 	}
 
@@ -268,7 +268,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 */
 	@Override
 	public URI getURI() {
-		
+
 		try {
 			return url.toURI();
 		} catch (URISyntaxException e) {
@@ -276,8 +276,8 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 			throw new IllegalStateException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Ensures this HTTP request has the specified method.
 	 *
@@ -287,36 +287,36 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 */
 	public void ensureMethod(final Method expectedMethod)
 		throws ParseException {
-		
+
 		if (method != expectedMethod)
 			throw new ParseException("The HTTP request method must be " + expectedMethod);
 	}
-	
-	
+
+
 	/**
 	 * Gets the {@code Authorization} header value.
 	 *
-	 * @return The {@code Authorization} header value, {@code null} if not 
+	 * @return The {@code Authorization} header value, {@code null} if not
 	 *         specified.
 	 */
 	public String getAuthorization() {
-	
+
 		return getHeaderValue("Authorization");
 	}
-	
-	
+
+
 	/**
 	 * Sets the {@code Authorization} header value.
 	 *
-	 * @param authz The {@code Authorization} header value, {@code null} if 
+	 * @param authz The {@code Authorization} header value, {@code null} if
 	 *              not specified.
 	 */
 	public void setAuthorization(final String authz) {
-	
+
 		setHeader("Authorization", authz);
 	}
-	
-	
+
+
 	/**
 	 * Gets the {@code DPoP} header value.
 	 *
@@ -324,15 +324,15 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *         or parsing failed.
 	 */
 	public SignedJWT getDPoP() {
-	
+
 		try {
 			return getPoPWithException();
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Gets the {@code DPoP} header value.
 	 *
@@ -343,20 +343,20 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 */
 	public SignedJWT getPoPWithException()
 		throws ParseException {
-		
+
 		String dPoP = getHeaderValue("DPoP");
 		if (dPoP == null) {
 			return null;
 		}
-		
+
 		try {
 			return SignedJWT.parse(dPoP);
 		} catch (java.text.ParseException e) {
 			throw new ParseException(e.getMessage(), e);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets the {@code DPoP} header value.
 	 *
@@ -364,7 +364,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *                specified.
 	 */
 	public void setDPoP(final SignedJWT dPoPJWT) {
-	
+
 		if (dPoPJWT != null) {
 			setHeader("DPoP", dPoPJWT.serialize());
 		} else {
@@ -431,8 +431,8 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 
 		appendQueryString(URLUtils.serializeParameters(queryParams));
 	}
-	
-	
+
+
 	/**
 	 * Appends the specified raw (encoded) query string to the current HTTP
 	 * request {@link #getURL() URL} query.
@@ -549,12 +549,12 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 */
 	private void ensureQuery()
 		throws ParseException {
-		
+
 		if (getQuery() == null || getQuery().trim().isEmpty())
 			throw new ParseException("Missing or empty HTTP query string / entity body");
 	}
-	
-	
+
+
 	/**
 	 * Gets the query string as a parameter map. The parameters are decoded
 	 * according to {@code application/x-www-form-urlencoded}.
@@ -563,7 +563,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *         will be empty.
 	 */
 	public Map<String,List<String>> getQueryStringParameters() {
-	
+
 		return URLUtils.parseParameters(url.getQuery());
 	}
 
@@ -591,9 +591,9 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *
 	 * @return The request query or entity body as a JSON object.
 	 *
-	 * @throws ParseException If the Content-Type header isn't 
+	 * @throws ParseException If the Content-Type header isn't
 	 *                        {@code application/json}, the request query
-	 *                        or entity body is {@code null}, empty or 
+	 *                        or entity body is {@code null}, empty or
 	 *                        couldn't be parsed to a valid JSON object.
 	 */
 	@Deprecated
@@ -685,10 +685,10 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *         for the default proxy strategy.
 	 */
 	public Proxy getProxy() {
-		
+
 		return this.proxy;
 	}
-	
+
 
 	/**
 	 * Tunnels this HTTP request via the specified {@link Proxy} by
@@ -706,10 +706,10 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @see URL#openConnection(Proxy)
 	 */
 	public void setProxy(final Proxy proxy) {
-		
+
 		this.proxy = proxy;
 	}
-	
+
 
 	/**
 	 * Gets the boolean setting whether HTTP redirects (requests with
@@ -735,8 +735,8 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 
 		followRedirects = follow;
 	}
-	
-	
+
+
 	/**
 	 * Gets the received validated client X.509 certificate for a received
 	 * HTTPS request.
@@ -744,11 +744,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @return The client X.509 certificate, {@code null} if not specified.
 	 */
 	public X509Certificate getClientX509Certificate() {
-		
+
 		return clientX509Certificate;
 	}
-	
-	
+
+
 	/**
 	 * Sets the received validated client X.509 certificate for a received
 	 * HTTPS request.
@@ -757,11 +757,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *                              {@code null} if not specified.
 	 */
 	public void setClientX509Certificate(final X509Certificate clientX509Certificate) {
-		
+
 		this.clientX509Certificate = clientX509Certificate;
 	}
-	
-	
+
+
 	/**
 	 * Gets the subject DN of a received validated client X.509 certificate
 	 * for a received HTTPS request.
@@ -769,11 +769,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @return The subject DN, {@code null} if not specified.
 	 */
 	public String getClientX509CertificateSubjectDN() {
-		
+
 		return clientX509CertificateSubjectDN;
 	}
-	
-	
+
+
 	/**
 	 * Sets the subject DN of a received validated client X.509 certificate
 	 * for a received HTTPS request.
@@ -781,11 +781,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @param subjectDN The subject DN, {@code null} if not specified.
 	 */
 	public void setClientX509CertificateSubjectDN(final String subjectDN) {
-		
+
 		this.clientX509CertificateSubjectDN = subjectDN;
 	}
-	
-	
+
+
 	/**
 	 * Gets the root issuer DN of a received validated client X.509
 	 * certificate for a received HTTPS request.
@@ -793,11 +793,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @return The root DN, {@code null} if not specified.
 	 */
 	public String getClientX509CertificateRootDN() {
-		
+
 		return clientX509CertificateRootDN;
 	}
-	
-	
+
+
 	/**
 	 * Sets the root issuer DN of a received validated client X.509
 	 * certificate for a received HTTPS request.
@@ -805,11 +805,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 * @param rootDN The root DN, {@code null} if not specified.
 	 */
 	public void setClientX509CertificateRootDN(final String rootDN) {
-		
+
 		this.clientX509CertificateRootDN = rootDN;
 	}
-	
-	
+
+
 	/**
 	 * Gets the hostname verifier for outgoing HTTPS requests.
 	 *
@@ -817,11 +817,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *         {@link #getDefaultHostnameVerifier() default one}.
 	 */
 	public HostnameVerifier getHostnameVerifier() {
-		
+
 		return hostnameVerifier;
 	}
-	
-	
+
+
 	/**
 	 * Sets the hostname verifier for outgoing HTTPS requests.
 	 *
@@ -831,22 +831,22 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *                         one}.
 	 */
 	public void setHostnameVerifier(final HostnameVerifier hostnameVerifier) {
-		
+
 		this.hostnameVerifier = hostnameVerifier;
 	}
-	
-	
+
+
 	/**
 	 * Gets the SSL factory for outgoing HTTPS requests.
 	 *
 	 * @return The SSL factory, {@code null} implies of the default one.
 	 */
 	public SSLSocketFactory getSSLSocketFactory() {
-		
+
 		return sslSocketFactory;
 	}
-	
-	
+
+
 	/**
 	 * Sets the SSL factory for outgoing HTTPS requests. Use the
 	 * {@link com.nimbusds.oauth2.sdk.util.tls.TLSUtils TLS utility} to
@@ -858,11 +858,11 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	 *                         the default one.
 	 */
 	public void setSSLSocketFactory(final SSLSocketFactory sslSocketFactory) {
-		
+
 		this.sslSocketFactory = sslSocketFactory;
 	}
-	
-	
+
+
 	/**
 	 * Returns the default hostname verifier for all outgoing HTTPS
 	 * requests.
@@ -950,17 +950,17 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	public HttpURLConnection toHttpURLConnection(final HostnameVerifier hostnameVerifier,
 						     final SSLSocketFactory sslSocketFactory)
 		throws IOException {
-		
+
 		HostnameVerifier savedHostnameVerifier = getHostnameVerifier();
 		SSLSocketFactory savedSSLFactory = getSSLSocketFactory();
-		
+
 		try {
 			// Set for this HTTP URL connection only
 			setHostnameVerifier(hostnameVerifier);
 			setSSLSocketFactory(sslSocketFactory);
-			
+
 			return toHttpURLConnection();
-			
+
 		} finally {
 			setHostnameVerifier(savedHostnameVerifier);
 			setSSLSocketFactory(savedSSLFactory);
@@ -1050,17 +1050,17 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 	public HTTPResponse send(final HostnameVerifier hostnameVerifier,
 				 final SSLSocketFactory sslSocketFactory)
 		throws IOException {
-		
+
 		HostnameVerifier savedHostnameVerifier = getHostnameVerifier();
 		SSLSocketFactory savedSSLFactory = getSSLSocketFactory();
-		
+
 		try {
 			// Set for this HTTP URL connection only
 			setHostnameVerifier(hostnameVerifier);
 			setSSLSocketFactory(sslSocketFactory);
-			
+
 			return send();
-			
+
 		} finally {
 			setHostnameVerifier(savedHostnameVerifier);
 			setSSLSocketFactory(savedSSLFactory);
@@ -1136,7 +1136,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 
 
 		HTTPResponse response = new HTTPResponse(statusCode);
-		
+
 		response.setStatusMessage(conn.getResponseMessage());
 
 		// Set headers

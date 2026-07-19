@@ -39,12 +39,12 @@ import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
 @ThreadSafe
 @Deprecated
 public class DefaultDPoPSingleUseChecker implements SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> {
-	
+
 	private final Timer timer;
-	
+
 	private final ConcurrentHashMap<String,Long> cachedJTIs = new ConcurrentHashMap<>();
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof JWT single use checker.
 	 *
@@ -56,9 +56,9 @@ public class DefaultDPoPSingleUseChecker implements SingleUseChecker<Map.Entry<D
 	 */
 	public DefaultDPoPSingleUseChecker(final long lifetimeSeconds,
 					   final long purgeIntervalSeconds) {
-		
+
 		timer = new Timer("dpop-single-use-jti-cache-purge-task", true);
-		
+
 		timer.schedule(
 			new TimerTask() {
 				@Override
@@ -75,22 +75,22 @@ public class DefaultDPoPSingleUseChecker implements SingleUseChecker<Map.Entry<D
 			purgeIntervalSeconds * 1000,
 			purgeIntervalSeconds * 1000);
 	}
-	
-	
+
+
 	@Override
 	public void markAsUsed(final Map.Entry<DPoPIssuer, JWTID> object)
 		throws AlreadyUsedException {
-		
+
 		String key = object.getKey().getValue() + ":" + InMemoryDPoPSingleUseChecker.computeSHA256(object.getValue());
-		
+
 		long nowMS = new Date().getTime();
-		
+
 		if (cachedJTIs.putIfAbsent(key, nowMS) != null) {
 			throw new AlreadyUsedException("Detected jti replay");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the number of cached items.
 	 *

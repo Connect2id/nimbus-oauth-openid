@@ -43,14 +43,14 @@ import java.util.List;
 
 
 public class TokenIntrospectionSuccessResponseTest extends TestCase {
-	
+
 
 	public void testExample()
 		throws Exception {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setContentType("application/json");
-		String json = 
+		String json =
 			"{\n" +
 			" \"active\": true,\n" +
 			" \"client_id\": \"l238j323ds-23ij4\",\n" +
@@ -305,18 +305,18 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 
 		response = TokenIntrospectionSuccessResponse.parse(httpResponse);
-		
+
 		assertTrue(response.isActive());
 		assertEquals(Scope.parse("read write"), response.getScope());
 		assertEquals(new Base64URL("abc"), response.getX509CertificateSHA256Thumbprint());
 
 		assertEquals(3, response.toJSONObject().size());
 	}
-	
-	
+
+
 	public void testMutualTLSExample()
 		throws Exception {
-		
+
 		String json = "{" +
 			"  \"active\": true," +
 			"  \"iss\": \"https://server.example.com\"," +
@@ -327,9 +327,9 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 			"    \"x5t#S256\": \"bwcK0esc3ACC3DB2Y5_lESsXE8o9ltc05O89jdN-dg2\"" +
 			"  }" +
 			"}";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		TokenIntrospectionSuccessResponse response = TokenIntrospectionSuccessResponse.parse(jsonObject);
 		assertTrue(response.isActive());
 		assertEquals(new Issuer("https://server.example.com"), response.getIssuer());
@@ -339,79 +339,79 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 		assertEquals(new Base64URL("bwcK0esc3ACC3DB2Y5_lESsXE8o9ltc05O89jdN-dg2"), response.getX509CertificateConfirmation().getValue());
 		assertEquals(new Base64URL("bwcK0esc3ACC3DB2Y5_lESsXE8o9ltc05O89jdN-dg2"), response.getX509CertificateSHA256Thumbprint());
 	}
-	
-	
+
+
 	public void testCopyConstructorBuilder() {
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
 			.subject(new Subject("alice"))
 			.scope(new Scope("openid", "email"))
 			.build();
-		
+
 		TokenIntrospectionSuccessResponse copy = new TokenIntrospectionSuccessResponse.Builder(response)
 			.build();
-		
+
 		assertEquals(response.isActive(), copy.isActive());
 		assertEquals(response.getIssuer(), copy.getIssuer());
 		assertEquals(response.getSubject(), copy.getSubject());
 		assertEquals(response.getScope(), copy.getScope());
-		
+
 		assertEquals(response.toJSONObject(), copy.toJSONObject());
 	}
-	
-	
+
+
 	public void testGetParameters() throws ParseException {
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
 			.subject(new Subject("alice"))
 			.scope(new Scope("openid", "email"))
 			.build();
-		
+
 		JSONObject parameters = response.getParameters();
 		assertEquals(true, JSONObjectUtils.getBoolean(parameters, "active"));
 		assertEquals(response.getIssuer().getValue(), JSONObjectUtils.getString(parameters, "iss"));
 		assertEquals(response.getSubject().getValue(), JSONObjectUtils.getString(parameters, "sub"));
 		assertEquals(response.getScope().toString(), JSONObjectUtils.getString(parameters, "scope"));
 		assertEquals(4, parameters.size());
-		
+
 		// modify subject
 		parameters.put("sub", "bob");
-		
+
 		// change reflected in response object
 		assertEquals(new Subject("bob"), response.getSubject());
 	}
-	
-	
+
+
 	public void testGetStringParameter() {
-		
+
 		Date iat = new Date();
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
 			.issueTime(iat)
 			.subject(new Subject("alice"))
 			.scope(new Scope("openid", "email"))
 			.build();
-		
+
 		assertEquals("alice", response.getStringParameter("sub"));
 		assertNull(response.getStringParameter("iat")); // not string
 	}
-	
-	
+
+
 	public void testGetBooleanParameter()
 		throws ParseException {
-		
+
 		Date iat = new Date();
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
 			.issueTime(iat)
 			.subject(new Subject("alice"))
 			.scope(new Scope("openid", "email"))
 			.build();
-		
+
 		assertTrue(response.getBooleanParameter("active"));
 		try {
 			response.getBooleanParameter("iat");
@@ -419,75 +419,75 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 			assertEquals("Unexpected type of JSON object member with key iat", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testGetNumberParameter() {
-		
+
 		Date iat = new Date(new Date().getTime() / 1000 * 1000);
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
 			.issueTime(iat)
 			.subject(new Subject("alice"))
 			.scope(new Scope("openid", "email"))
 			.build();
-		
+
 		assertEquals(iat.getTime() / 1000L, response.getNumberParameter("iat").longValue());
-		
+
 		assertNull(response.getNumberParameter("sub")); // invalid number
 	}
-	
-	
+
+
 	public void testGetStringListParameter() {
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
 			.subject(new Subject("alice"))
 			.scope(new Scope("openid", "email"))
 			.parameter("claims", Arrays.asList("email", "email_verified"))
 			.build();
-		
+
 		assertEquals(Arrays.asList("email", "email_verified"), response.getStringListParameter("claims"));
-		
+
 		assertNull(response.getStringListParameter("sub")); // invalid string list
 	}
-	
-	
+
+
 	public void testGetJSONObjectParameter() {
-		
+
 		JSONObject data = new JSONObject();
 		data.put("ip", "192.168.0.1");
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
 			.subject(new Subject("alice"))
 			.scope(new Scope("openid", "email"))
 			.parameter("data", data)
 			.build();
-		
+
 		assertEquals(data, response.getJSONObjectParameter("data"));
-		
+
 		assertNull(response.getJSONObjectParameter("sub")); // invalid parameter
 	}
-	
-	
+
+
 	public void testDPoP() throws ParseException {
-	
+
 		Base64URL jkt = new Base64URL("0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I");
 		JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(jkt);
 		assertEquals(jkt, cnf.getValue());
-		
+
 		Subject subject = new Subject("alice");
 		Scope scope = new Scope("read", "write");
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.subject(subject)
 			.scope(scope)
 			.jwkThumbprintConfirmation(cnf)
 			.build();
-		
+
 		assertEquals(cnf, response.getJWKThumbprintConfirmation());
-		
+
 		JSONObject jsonObject = response.toJSONObject();
 		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "active"));
 		assertEquals(subject.getValue(), jsonObject.get("sub"));
@@ -496,44 +496,44 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 		assertEquals(jkt.toString(), JSONObjectUtils.getString(cnfObject, "jkt"));
 		assertEquals(1, cnfObject.size());
 		assertEquals(4, jsonObject.size());
-		
+
 		response = TokenIntrospectionSuccessResponse.parse(jsonObject);
-		
+
 		assertEquals(cnf, response.getJWKThumbprintConfirmation());
 	}
-	
-	
+
+
 	public void testDPoP_none() {
-	
+
 		Subject subject = new Subject("alice");
 		Scope scope = new Scope("read", "write");
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.subject(subject)
 			.scope(scope)
 			.build();
-		
+
 		assertNull(response.getJWKThumbprintConfirmation());
 	}
-	
-	
+
+
 	public void testDPoP_builder_null() {
-	
+
 		Subject subject = new Subject("alice");
 		Scope scope = new Scope("read", "write");
-		
+
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.subject(subject)
 			.scope(scope)
 			.jwkThumbprintConfirmation(null)
 			.build();
-		
+
 		assertNull(response.getJWKThumbprintConfirmation());
 	}
-	
-	
+
+
 	public void testDPoP_example() throws ParseException {
-		
+
 		String json = "{" +
 			"\"active\": true," +
 			"\"sub\":\"someone@example.com\"," +
@@ -542,24 +542,24 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 			"\"exp\":1562266216," +
 			"\"cnf\":{\"jkt\":\"0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I\"}" +
 			"}";
-		
+
 		JSONObject jsonObject = JSONObjectUtils.parse(json);
-		
+
 		TokenIntrospectionSuccessResponse response = TokenIntrospectionSuccessResponse.parse(jsonObject);
-		
+
 		assertTrue(response.isActive());
 		assertEquals(new Subject("someone@example.com"), response.getSubject());
 		assertEquals(new Issuer("https://server.example.com"), response.getIssuer());
 		assertEquals(DateUtils.fromSecondsSinceEpoch(1562262611L), response.getNotBeforeTime());
 		assertEquals(DateUtils.fromSecondsSinceEpoch(1562266216L), response.getExpirationTime());
-		
+
 		Base64URL jkt = new Base64URL("0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I");
 		assertEquals(jkt, response.getJWKThumbprintConfirmation().getValue());
 	}
-	
-	
+
+
 	public void testRAR_example() throws ParseException {
-		
+
 		String json = "{" +
 			"   \"active\": true," +
 			"   \"sub\": \"24400320\"," +
@@ -643,8 +643,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 
 
 	public void testRFC9470Example() throws ParseException {
-		
-		String json = 
+
+		String json =
 			"{" +
 			"  \"active\": true," +
 			"  \"client_id\": \"s6BhdRkqt3\"," +

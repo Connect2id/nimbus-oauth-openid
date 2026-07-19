@@ -65,8 +65,8 @@ public final class ResponseMode extends Identifier {
 	 * method of the form attribute MUST be POST.
 	 */
 	public static final ResponseMode FORM_POST = new ResponseMode("form_post");
-	
-	
+
+
 	/**
 	 * The authorisation response parameters are packaged in a JSON Web
 	 * Token (JWT) which is returned as a {@code response} query parameter
@@ -74,8 +74,8 @@ public final class ResponseMode extends Identifier {
 	 * client.
 	 */
 	public static final ResponseMode QUERY_JWT = new ResponseMode("query.jwt");
-	
-	
+
+
 	/**
 	 * The authorisation response parameters are packaged in a JSON Web
 	 * Token (JWT) which is returned as a {@code response} fragment
@@ -83,8 +83,8 @@ public final class ResponseMode extends Identifier {
 	 * the client.
 	 */
 	public static final ResponseMode FRAGMENT_JWT = new ResponseMode("fragment.jwt");
-	
-	
+
+
 	/**
 	 * The authorisation response parameters are packaged in a JSON Web
 	 * Token (JWT) which is transmitted via the HTTP POST method to the
@@ -92,8 +92,8 @@ public final class ResponseMode extends Identifier {
 	 * redirection URI. The method of the form attribute MUST be POST.
 	 */
 	public static final ResponseMode FORM_POST_JWT = new ResponseMode("form_post.jwt");
-	
-	
+
+
 	/**
 	 * The authorisation response parameters are packaged in a JSON Web
 	 * Token (JWT) which is returned as a {@code response} parameter using
@@ -104,11 +104,11 @@ public final class ResponseMode extends Identifier {
 	 * <p>See {@link #resolve(ResponseMode, ResponseType)}.
 	 */
 	public static final ResponseMode JWT = new ResponseMode("jwt");
-	
-	
+
+
 	private static final long serialVersionUID = -5607166526553472087L;
-	
-	
+
+
 	/**
 	 * Resolves the requested response mode.
 	 *
@@ -125,7 +125,7 @@ public final class ResponseMode extends Identifier {
 	 * @return The resolved response mode.
 	 */
 	public static ResponseMode resolve(final ResponseMode rm, final ResponseType rt) {
-		
+
 		if (rm != null) {
 			// Explicitly requested response_mode
 			if (ResponseMode.JWT.equals(rm)) {
@@ -136,9 +136,9 @@ public final class ResponseMode extends Identifier {
 					return ResponseMode.QUERY_JWT;
 				}
 			}
-			
+
 			return rm;
-			
+
 		} else if (rt != null && (rt.impliesImplicitFlow() || rt.impliesHybridFlow())) {
 			return ResponseMode.FRAGMENT;
 		} else {
@@ -146,8 +146,8 @@ public final class ResponseMode extends Identifier {
 			return ResponseMode.QUERY;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Resolves the appropriate JWT-secured authorisation response mode
 	 * (JARM) for the specified response type
@@ -159,7 +159,7 @@ public final class ResponseMode extends Identifier {
 	 *         fragment.jwt} response mode.
 	 */
 	public static ResponseMode resolveJARM(final ResponseType rt) {
-		
+
 		if (rt.impliesImplicitFlow() || rt.impliesHybridFlow()) {
 			return ResponseMode.FRAGMENT_JWT;
 		} else {

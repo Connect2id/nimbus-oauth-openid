@@ -42,12 +42,12 @@ import com.nimbusds.oauth2.sdk.id.Actor;
 
 
 public class JSONObjectUtilsTest extends TestCase {
-	
-	
+
+
 	public static JSONObject getTestJSONObject() {
-	
+
 		JSONObject o = new JSONObject();
-		
+
 		o.put("bool", true);
 		o.put("int", 100);
 		o.put("long", 500L);
@@ -58,48 +58,48 @@ public class JSONObjectUtilsTest extends TestCase {
 		o.put("email", "alice@wonderland.net");
 		o.put("client_type", "public");
 		o.put("aud", Arrays.asList("client-1", "client-2"));
-		
+
 		JSONParser parser = new JSONParser(JSONParser.USE_HI_PRECISION_FLOAT);
-		
+
 		try {
 			o = (JSONObject)parser.parse(o.toString());
-			
+
 		} catch (net.minidev.json.parser.ParseException e) {
-		
+
 			fail(e.getMessage());
 		}
-		
+
 		return o;
 	}
-	
-	
+
+
 	public void testJSONObjectParse()
 		throws Exception {
-	
+
 		String s = "{\"apples\":3, \"pears\":\"none\"}";
-		
+
 		JSONObject o = JSONObjectUtils.parse(s);
 
 		assertEquals(Long.valueOf(3), (Long)o.get("apples"));
 		assertEquals("none", (String)o.get("pears"));
 		assertEquals(2, o.size());
 	}
-	
-	
+
+
 	public void testJSONObjectParseOrdered()
 		throws Exception {
-		
+
 		Map<String,String> orderedMap = new LinkedHashMap<>();
 		for (int i=0; i < 10; i++) {
 			orderedMap.put(i+"-"+UUID.randomUUID().toString(), "v" + i);
 		}
-		
+
 		String json = JSONObject.toJSONString(orderedMap);
-		
+
 		LinkedHashMap<String,Object> parsedJSONObject = JSONObjectUtils.parseKeepingOrder(json);
-		
+
 		Iterator<String> it = parsedJSONObject.keySet().iterator();
-		
+
 		for (int i=0; i < 10; i++) {
 			assertTrue(it.next().startsWith(i+"-"));
 		}
@@ -113,10 +113,10 @@ public class JSONObjectUtilsTest extends TestCase {
 		assertEquals(0, JSONObjectUtils.parse("{}\n").size());
 		assertEquals(0, JSONObjectUtils.parse("{}\r\n").size());
 	}
-	
-	
+
+
 	public void testJSONObjectParseException() {
-	
+
 		try {
 			JSONObjectUtils.parse("{\"apples\":3, ");
 			fail();
@@ -124,10 +124,10 @@ public class JSONObjectUtilsTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testJSONObjectObjectParseExceptionNull() {
-	
+
 		try {
 			JSONObjectUtils.parse(null);
 			fail();
@@ -135,10 +135,10 @@ public class JSONObjectUtilsTest extends TestCase {
 			assertEquals("The JSON string must not be null", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testJSONObjectObjectParseExceptionNullEntity() {
-	
+
 		try {
 			JSONObjectUtils.parse("null");
 			fail();
@@ -146,10 +146,10 @@ public class JSONObjectUtilsTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testJSONObjectObjectParseExceptionEmptyString() {
-	
+
 		try {
 			JSONObjectUtils.parse("");
 			fail("Failed to raise exception");
@@ -157,10 +157,10 @@ public class JSONObjectUtilsTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testJSONObjectObjectParseExceptionWhitespaceString() {
-	
+
 		try {
 			JSONObjectUtils.parse(" ");
 			fail();
@@ -168,13 +168,13 @@ public class JSONObjectUtilsTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testGetters()
 		throws Exception {
 
 		JSONObject o = getTestJSONObject();
-		
+
 		assertTrue(JSONObjectUtils.getBoolean(o, "bool"));
 		assertEquals(100, JSONObjectUtils.getInt(o, "int"));
 		assertEquals(500L, JSONObjectUtils.getLong(o, "long"));
@@ -282,129 +282,129 @@ public class JSONObjectUtilsTest extends TestCase {
 			// ok
 		}
 	}
-	
-	
+
+
 	public void testGetBoolean_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		boolean def = false;
 		assertEquals(def, JSONObjectUtils.getBoolean(o, "key", def));
-		
+
 		o.put("value", null);
 		assertFalse(JSONObjectUtils.getBoolean(o, "key", def));
-		
+
 		boolean value = true;
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getBoolean(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetInt_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		int def = 0;
 		assertEquals(def, JSONObjectUtils.getInt(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getInt(o, "key", def));
-		
+
 		int value = 10;
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getInt(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetLong_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		long def = 0;
 		assertEquals(def, JSONObjectUtils.getLong(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getLong(o, "key", def));
-		
+
 		long value = 10;
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getLong(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetFloat_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		float def = 0.0f;
 		assertEquals(def, JSONObjectUtils.getFloat(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getFloat(o, "key", def));
-		
+
 		float value = 10.0f;
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getFloat(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetDouble_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
-		
+
 		double def = 0.0d;
 		assertEquals(def, JSONObjectUtils.getDouble(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getDouble(o, "key", def));
-		
+
 		double value = 10.0d;
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getDouble(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetNumber_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getNumber(o, "key", null));
-		
+
 		Number def = 0L;
 		assertEquals(def, JSONObjectUtils.getNumber(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getNumber(o, "key", def));
-		
+
 		Number value = 10L;
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getNumber(o, "key", null));
-		
+
 		assertEquals(value, JSONObjectUtils.getNumber(o, "key", def));
 	}
-	
-	
+
+
 	public void testGetString_defaultValue()
 		throws ParseException {
-		
+
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getString(o, "key", null));
-		
+
 		String def = "";
 		assertEquals(def, JSONObjectUtils.getString(o, "key", def));
-		
+
 		o.put("key", null);
 		assertEquals(def, JSONObjectUtils.getString(o, "key", def));
-		
+
 		String value = "test";
 		o.put("key", value);
 		assertEquals(value, JSONObjectUtils.getString(o, "key", null));
-		
+
 		assertEquals(value, JSONObjectUtils.getString(o, "key", def));
 	}
 	

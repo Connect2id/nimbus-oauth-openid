@@ -58,14 +58,14 @@ import java.util.*;
  */
 @Immutable
 public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedRequest {
-	
-	
+
+
 	/**
 	 * The pushed authorisation request.
 	 */
 	private final AuthorizationRequest authzRequest;
-	
-	
+
+
 	/**
 	 * Creates a new pushed authorisation request for a confidential
 	 * client.
@@ -111,8 +111,8 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 		}
 		this.authzRequest = authzRequest;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new pushed authorisation request for a public client.
 	 *
@@ -124,15 +124,15 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 	 */
 	public PushedAuthorizationRequest(final URI endpoint,
 					  final AuthorizationRequest authzRequest) {
-		
+
 		super(endpoint, (ClientAuthentication) null);
 		if (authzRequest.getRequestURI() != null) {
 			throw new IllegalArgumentException("The request_uri parameter is prohibited");
 		}
 		this.authzRequest = authzRequest;
 	}
-	
-	
+
+
 	/**
 	 * Returns the pushed authorisation request.
 	 *
@@ -141,14 +141,14 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 	public AuthorizationRequest getAuthorizationRequest() {
 		return authzRequest;
 	}
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
-		
+
 		if (getEndpointURI() == null)
 			throw new SerializeException("The endpoint URI is not specified");
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 
@@ -157,7 +157,7 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 				ca.applyTo(httpRequest);
 			}
 		}
-		
+
 		Map<String, List<String>> params;
 		try {
 			params = new LinkedHashMap<>(httpRequest.getBodyAsFormParameters());
@@ -166,11 +166,11 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 		}
 		params.putAll(authzRequest.toParameters());
 		httpRequest.setBody(URLUtils.serializeParameters(params));
-		
+
 		return httpRequest;
 	}
-	
-	
+
+
 	/**
 	 * Parses a pushed authorisation request from the specified HTTP
 	 * request.
@@ -184,12 +184,12 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 	 */
 	public static PushedAuthorizationRequest parse(final HTTPRequest httpRequest)
 		throws ParseException {
-		
+
 		// Only HTTP POST accepted
 		URI uri = httpRequest.getURI();
 		httpRequest.ensureMethod(HTTPRequest.Method.POST);
 		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		// Parse client authentication candidates, if any
 		List<ClientAuthentication> clientAuthCandidates;
 		try {
@@ -197,7 +197,7 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 		} catch (ParseException e) {
 			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
 		}
-		
+
 		// No fragment! May use query component!
 		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
 
@@ -220,7 +220,7 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 				params.put("client_id", Collections.singletonList(clientID.getValue()));
 			}
 		}
-		
+
 		// Parse the authZ request, allow for OpenID
 		AuthorizationRequest authzRequest;
 		if (AuthenticationRequestDetector.isLikelyOpenID(params)) {
@@ -228,12 +228,12 @@ public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedR
 		} else {
 			authzRequest = AuthorizationRequest.parse(params);
 		}
-		
+
 		if (authzRequest.getRequestURI() != null) {
 			String msg = "The request_uri parameter is prohibited";
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
 		}
-		
+
 		if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
 			return new PushedAuthorizationRequest(uri, clientAuthCandidates, authzRequest);
 		} else {

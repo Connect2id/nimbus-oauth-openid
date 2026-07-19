@@ -35,22 +35,22 @@ import java.util.*;
  * endpoint.
  */
 public abstract class TLSClientAuthentication extends ClientAuthentication {
-	
-	
+
+
 	/**
 	 * The validated client X.509 certificate from the received HTTPS
 	 * request, {@code null} for an outgoing HTTPS request.
 	 */
 	protected final X509Certificate certificate;
-	
-	
+
+
 	/**
 	 * The SSL socket factory for an outgoing HTTPS request, {@code null}
 	 * to use the default one.
 	 */
 	private final SSLSocketFactory sslSocketFactory;
-	
-	
+
+
 	/**
 	 * Creates a new abstract mutual TLS client authentication. This
 	 * constructor is intended for an outgoing token request.
@@ -67,13 +67,13 @@ public abstract class TLSClientAuthentication extends ClientAuthentication {
 	protected TLSClientAuthentication(final ClientAuthenticationMethod method,
 					  final ClientID clientID,
 					  final SSLSocketFactory sslSocketFactory) {
-		
+
 		super(method, clientID);
 		this.sslSocketFactory = sslSocketFactory;
 		certificate = null;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new abstract mutual TLS client authentication. This
 	 * constructor is intended for a received token request.
@@ -92,8 +92,8 @@ public abstract class TLSClientAuthentication extends ClientAuthentication {
 		sslSocketFactory = null;
 		this.certificate = certificate;
 	}
-	
-	
+
+
 	/**
 	 * Returns the SSL socket factory to use for an outgoing HTTPS request
 	 * and to present the client certificate(s).
@@ -101,11 +101,11 @@ public abstract class TLSClientAuthentication extends ClientAuthentication {
 	 * @return The SSL socket factory, {@code null} to use the default one.
 	 */
 	public SSLSocketFactory getSSLSocketFactory() {
-		
+
 		return sslSocketFactory;
 	}
-	
-	
+
+
 	/**
 	 * The validated client X.509 certificate from the received HTTPS
 	 * request.
@@ -114,35 +114,35 @@ public abstract class TLSClientAuthentication extends ClientAuthentication {
 	 *         HTTPS request, {@code null} for an outgoing HTTPS request.
 	 */
 	public X509Certificate getClientX509Certificate() {
-		
+
 		return certificate;
 	}
-	
-	
+
+
 	@Override
 	public Set<String> getFormParameterNames() {
-		
+
 		return Collections.singleton("client_id");
 	}
-	
-	
+
+
 	@Override
 	public void applyTo(final HTTPRequest httpRequest) {
-		
+
 		if (httpRequest.getMethod() != HTTPRequest.Method.POST)
 			throw new SerializeException("The HTTP request method must be POST");
-		
+
 		ContentType ct = httpRequest.getEntityContentType();
-		
+
 		if (ct == null)
 			throw new SerializeException("Missing HTTP Content-Type header");
-		
+
 		if (ct.matches(ContentType.APPLICATION_JSON)) {
-			
+
 			// Possibly request object POST request, nothing to set
-			
+
 		} else if (ct.matches(ContentType.APPLICATION_URLENCODED)) {
-			
+
 			// Token or similar request
 			Map<String, List<String>> params;
 			try {
@@ -156,7 +156,7 @@ public abstract class TLSClientAuthentication extends ClientAuthentication {
 		} else {
 			throw new SerializeException("The HTTP Content-Type header must be " + ContentType.APPLICATION_URLENCODED);
 		}
-		
+
 		// If set for an outgoing request
 		httpRequest.setSSLSocketFactory(sslSocketFactory);
 	}

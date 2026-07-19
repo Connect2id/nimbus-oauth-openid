@@ -35,11 +35,11 @@ public class BearerTokenErrorTest extends TestCase {
 		assertEquals("invalid_token", BearerTokenError.INVALID_TOKEN.getCode());
 		assertEquals("insufficient_scope", BearerTokenError.INSUFFICIENT_SCOPE.getCode());
 	}
-	
-	
+
+
 	public void testMinimalConstructor()
 		throws ParseException {
-		
+
 		String code = "invalid_request";
 		String description = "Invalid request";
 		BearerTokenError error = new BearerTokenError(code, description);
@@ -50,12 +50,12 @@ public class BearerTokenErrorTest extends TestCase {
 		assertEquals(0, error.getHTTPStatusCode());
 		assertNull(error.getRealm());
 		assertNull(error.getScope());
-		
+
 		String wwwHeader = error.toWWWAuthenticateHeader();
 		assertEquals("Bearer error=\"invalid_request\", error_description=\"Invalid request\"", wwwHeader);
-		
+
 		error = BearerTokenError.parse(wwwHeader);
-		
+
 		assertEquals(AccessTokenType.BEARER, error.getScheme());
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
@@ -64,11 +64,11 @@ public class BearerTokenErrorTest extends TestCase {
 		assertNull(error.getRealm());
 		assertNull(error.getScope());
 	}
-	
-	
+
+
 	public void testPartConstructor()
 		throws ParseException {
-		
+
 		String code = "invalid_request";
 		String description = "Invalid request";
 		int statusCode = 400;
@@ -80,10 +80,10 @@ public class BearerTokenErrorTest extends TestCase {
 		assertEquals(400, error.getHTTPStatusCode());
 		assertNull(error.getRealm());
 		assertNull(error.getScope());
-		
+
 		String wwwHeader = error.toWWWAuthenticateHeader();
 		assertEquals("Bearer error=\"invalid_request\", error_description=\"Invalid request\"", wwwHeader);
-		
+
 		error = BearerTokenError.parse(wwwHeader);
 		assertEquals(AccessTokenType.BEARER, error.getScheme());
 		assertEquals(code, error.getCode());
@@ -93,11 +93,11 @@ public class BearerTokenErrorTest extends TestCase {
 		assertNull(error.getRealm());
 		assertNull(error.getScope());
 	}
-	
-	
+
+
 	public void testFullConstructor()
 		throws ParseException {
-		
+
 		String code = "invalid_request";
 		String description = "Invalid request";
 		int statusCode = 400;
@@ -112,12 +112,12 @@ public class BearerTokenErrorTest extends TestCase {
 		assertEquals(400, error.getHTTPStatusCode());
 		assertEquals(realm, error.getRealm());
 		assertEquals(scope, error.getScope());
-		
+
 		String wwwHeader = error.toWWWAuthenticateHeader();
 		assertEquals("Bearer realm=\"c2id.com\", error=\"invalid_request\", error_description=\"Invalid request\", error_uri=\"https://c2id.com/errors/invalid_request\", scope=\"read write\"", wwwHeader);
-		
+
 		error = BearerTokenError.parse(wwwHeader);
-		
+
 		assertEquals(AccessTokenType.BEARER, error.getScheme());
 		assertEquals(code, error.getCode());
 		assertEquals(description, error.getDescription());
@@ -202,7 +202,7 @@ public class BearerTokenErrorTest extends TestCase {
 		for (int i=0; i < 256; i++) {
 			sb.append('x');
 		}
-		
+
 		String wwwAuth = "Bearer realm=\"" + sb + "\"";
 
 		BearerTokenError error = BearerTokenError.parse(wwwAuth);
@@ -221,7 +221,7 @@ public class BearerTokenErrorTest extends TestCase {
 		for (int i=0; i < 256 + 1; i++) {
 			sb.append('x');
 		}
-		
+
 		String wwwAuth = "Bearer realm=\"" + sb + "\"";
 
 		BearerTokenError error = BearerTokenError.parse(wwwAuth);
@@ -285,14 +285,14 @@ public class BearerTokenErrorTest extends TestCase {
 		assertNull(error.getURI());
 		assertNull(error.getRealm());
 	}
-	
-	
+
+
 	// see https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/197/userinfo-error-response-by-google-not
 	public void testParseGoogleBearerTokenError()
 		throws Exception {
-		
+
 		String header = "Bearer realm=\"https://acounts.google.com/\", error=invalid_token";
-		
+
 		BearerTokenError error = BearerTokenError.parse(header);
 		assertEquals(BearerTokenError.INVALID_TOKEN, error);
 		assertEquals("invalid_token", error.getCode());
@@ -300,14 +300,14 @@ public class BearerTokenErrorTest extends TestCase {
 		assertNull(error.getURI());
 		assertEquals("https://acounts.google.com/", error.getRealm());
 	}
-	
-	
+
+
 	// see https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/197/userinfo-error-response-by-google-not
 	public void testParseGoogleBearerTokenError_extended()
 		throws Exception {
-		
+
 		String header = "Bearer realm=\"https://acounts.google.com/\", error=invalid_token, error_description=\"Invalid access token\"";
-		
+
 		BearerTokenError error = BearerTokenError.parse(header);
 		assertEquals(BearerTokenError.INVALID_TOKEN, error);
 		assertEquals("invalid_token", error.getCode());
@@ -315,27 +315,27 @@ public class BearerTokenErrorTest extends TestCase {
 		assertNull(error.getURI());
 		assertEquals("https://acounts.google.com/", error.getRealm());
 	}
-	
-	
+
+
 	public void testRealmWithEscapeDoubleQuotes()
 		throws Exception {
-		
+
 		BearerTokenError error = BearerTokenError.INVALID_TOKEN.setRealm("\"my-realm\"");
-		
+
 		assertEquals("\"my-realm\"", error.getRealm());
-		
+
 		String wwwAuthHeader = error.toWWWAuthenticateHeader();
-		
+
 		assertEquals("Bearer realm=\"\\\"my-realm\\\"\", error=\"invalid_token\", error_description=\"Invalid access token\"", wwwAuthHeader);
-		
+
 		BearerTokenError parsed = BearerTokenError.parse(wwwAuthHeader);
-		
+
 		assertEquals(error.getRealm(), parsed.getRealm());
 	}
-	
-	
+
+
 	public void testInvalidCharsInErrorCode() {
-		
+
 		try {
 			new BearerTokenError("\"invalid_token\"", null);
 			fail();
@@ -343,10 +343,10 @@ public class BearerTokenErrorTest extends TestCase {
 			assertEquals("Illegal char(s) in code, see RFC 6749, section 5.2", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testInvalidCharsInErrorDescription() {
-		
+
 		try {
 			new BearerTokenError("invalid_token", "Invalid token: \"abc\"");
 			fail();
@@ -354,10 +354,10 @@ public class BearerTokenErrorTest extends TestCase {
 			assertEquals("Illegal char(s) in description, see RFC 6749, section 5.2", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testInvalidCharsInScope() {
-		
+
 		try {
 			BearerTokenError.INSUFFICIENT_SCOPE.setScope(new Scope("read", "\"write\""));
 			fail();
@@ -365,30 +365,30 @@ public class BearerTokenErrorTest extends TestCase {
 			assertEquals("The scope contains illegal characters, see RFC 6750, section 3", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseWWWAuthenticateHeader_invalidCharsInErrorCode()
 		throws ParseException {
-		
+
 		// skip invalid error code
 		assertNull(BearerTokenError.parse("Bearer error=\"\"invalid token\"").getCode());
 	}
-	
-	
+
+
 	public void testIgnoreParseInvalidErrorURI()
 		throws ParseException {
-		
+
 		BearerTokenError error = BearerTokenError.parse("Bearer error=invalid_token, error_uri=\"a b c\"");
-		
+
 		assertEquals(BearerTokenError.INVALID_TOKEN.getCode(), error.getCode());
 		assertNull(error.getURI());
 	}
-	
-	
+
+
 	// Test lenient parsing with comma after Bearer
 	//  https://tools.ietf.org/html/rfc6750#section-3.1
 	public void testParseWithCommaAfterBearer() throws ParseException {
-		
+
 		BearerTokenError error = BearerTokenError.parse("Bearer, error=\"invalid_token\", error_description=\"The Token was expired\"");
 		assertEquals("invalid_token", error.getCode());
 		assertEquals("The Token was expired", error.getDescription());

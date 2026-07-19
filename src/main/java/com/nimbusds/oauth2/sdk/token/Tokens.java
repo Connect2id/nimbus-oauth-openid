@@ -41,8 +41,8 @@ public class Tokens {
 	 * Refresh token, {@code null} if not specified.
 	 */
 	private final RefreshToken refreshToken;
-	
-	
+
+
 	/**
 	 * Optional token metadata, intended for server environments.
 	 */
@@ -61,7 +61,7 @@ public class Tokens {
 		this.accessToken = Objects.requireNonNull(accessToken);
 		this.refreshToken = refreshToken;
 	}
-	
+
 
 	/**
 	 * Returns the access token.
@@ -85,7 +85,7 @@ public class Tokens {
 		if (accessToken instanceof BearerAccessToken) {
 			return (BearerAccessToken) accessToken;
 		}
-		
+
 		if (AccessTokenType.BEARER.equals(accessToken.getType())) {
 			// Create from AccessToken with Bearer access token type
 			return new BearerAccessToken(
@@ -99,8 +99,8 @@ public class Tokens {
 
 		return null;
 	}
-	
-	
+
+
 	/**
 	 * Returns the access token as type DPoP.
 	 *
@@ -108,12 +108,12 @@ public class Tokens {
 	 *         different.
 	 */
 	public DPoPAccessToken getDPoPAccessToken() {
-		
+
 		if (accessToken instanceof DPoPAccessToken) {
 			// Cast
 			return (DPoPAccessToken) accessToken;
 		}
-		
+
 		if (AccessTokenType.DPOP.equals(accessToken.getType())) {
 			// Create from AccessToken with DPoP access token type
 			return new DPoPAccessToken(
@@ -124,7 +124,7 @@ public class Tokens {
 				accessToken.getIssuedTokenType()
 			);
 		}
-		
+
 		return null;
 	}
 
@@ -155,8 +155,8 @@ public class Tokens {
 
 		return Collections.unmodifiableSet(paramNames);
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional modifiable token metadata. Intended for server
 	 * environments.
@@ -192,15 +192,15 @@ public class Tokens {
 
 		return o;
 	}
-	
-	
+
+
 	/**
 	 * Casts to OpenID Connect tokens.
 	 *
 	 * @return The OpenID Connect tokens (including an ID token).
 	 */
 	public OIDCTokens toOIDCTokens() {
-		
+
 		return (OIDCTokens)this;
 	}
 

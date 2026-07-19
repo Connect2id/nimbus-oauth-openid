@@ -41,14 +41,14 @@ import java.util.List;
  */
 @Immutable
 public class EntityListingSuccessResponse extends EntityListingResponse {
-	
-	
+
+
 	/**
 	 * The entity IDs.
 	 */
 	private final List<EntityID> entityIDS;
-	
-	
+
+
 	/**
 	 * Creates a new entity listing success response.
 	 *
@@ -60,8 +60,8 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 		}
 		this.entityIDS = entityIDS;
 	}
-	
-	
+
+
 	/**
 	 * Returns the entity IDs.
 	 *
@@ -70,14 +70,14 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 	public List<EntityID> getEntityListing() {
 		return entityIDS;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return true;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
@@ -89,8 +89,8 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 		httpResponse.setContent(jsonArray.toJSONString());
 		return httpResponse;
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity listing success response from the specified JSON
 	 * array.
@@ -100,17 +100,17 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 	 * @return The entity listing success response.
 	 */
 	public static EntityListingSuccessResponse parse(final JSONArray jsonArray) {
-		
+
 		List<String> values = JSONArrayUtils.toStringList(jsonArray);
-		
+
 		List<EntityID> entityIDS = new LinkedList<>();
 		for (String v: values) {
 			entityIDS.add(new EntityID(v));
 		}
 		return new EntityListingSuccessResponse(entityIDS);
 	}
-	
-	
+
+
 	/**
 	 * Parses an entity listing success response from the specified HTTP
 	 * response.
@@ -123,7 +123,7 @@ public class EntityListingSuccessResponse extends EntityListingResponse {
 	 */
 	public static EntityListingSuccessResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 		return EntityListingSuccessResponse.parse(httpResponse.getBodyAsJSONArray());
 	}

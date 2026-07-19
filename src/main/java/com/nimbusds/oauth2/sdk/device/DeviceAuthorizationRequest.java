@@ -60,7 +60,7 @@ import java.util.*;
 @Immutable
 public class DeviceAuthorizationRequest extends AbstractOptionallyIdentifiedRequest {
 
-	
+
 	/**
 	 * The registered parameter names.
 	 */

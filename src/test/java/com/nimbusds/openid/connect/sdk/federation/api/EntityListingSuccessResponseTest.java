@@ -30,21 +30,21 @@ import java.util.List;
 
 
 public class EntityListingSuccessResponseTest extends TestCase {
-	
-	
+
+
 	static final List<EntityID> ENTITY_IDS = Collections.unmodifiableList(Arrays.asList(
 		new EntityID("https://ntnu.andreas.labs.uninett.no/"),
 		new EntityID("https://blackboard.ntnu.no/openid/callback"),
 		new EntityID("https://serviceprovider.andreas.labs.uninett.no/application17")
 	));
-	
-	
+
+
 	public void testLifecycle() throws ParseException {
-		
+
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
 		assertEquals(ENTITY_IDS, response.getEntityListing());
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
@@ -53,32 +53,32 @@ public class EntityListingSuccessResponseTest extends TestCase {
 		assertEquals(ENTITY_IDS.get(1).getValue(), jsonArray.get(1));
 		assertEquals(ENTITY_IDS.get(2).getValue(), jsonArray.get(2));
 		assertEquals(3, jsonArray.size());
-		
+
 		response = EntityListingSuccessResponse.parse(httpResponse);
 		assertEquals(ENTITY_IDS, response.getEntityListing());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testLifecycle_emptyList() throws ParseException {
-		
+
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(Collections.<EntityID>emptyList());
 		assertTrue(response.getEntityListing().isEmpty());
 		assertTrue(response.indicatesSuccess());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(200, httpResponse.getStatusCode());
 		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
 		assertTrue(httpResponse.getBodyAsJSONArray().isEmpty());
-		
+
 		response = EntityListingSuccessResponse.parse(httpResponse);
 		assertTrue(response.getEntityListing().isEmpty());
 		assertTrue(response.indicatesSuccess());
 	}
-	
-	
+
+
 	public void testRejectNotOK() {
-		
+
 		try {
 			EntityListingSuccessResponse.parse(new HTTPResponse(400));
 			fail();

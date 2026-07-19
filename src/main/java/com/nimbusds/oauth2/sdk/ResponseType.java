@@ -64,53 +64,53 @@ import com.nimbusds.openid.connect.sdk.OIDCResponseTypeValue;
  */
 @NotThreadSafe
 public class ResponseType extends HashSet<ResponseType.Value> {
-	
-	
+
+
 	/**
 	 * Constant for {@code response_type=code}.
 	 */
 	public static final ResponseType CODE = new ResponseType(true, Value.CODE);
-	
-	
+
+
 	/**
 	 * Constant for {@code response_type=token}.
 	 */
 	public static final ResponseType TOKEN = new ResponseType(true, Value.TOKEN);
-	
-	
+
+
 	/**
 	 * Constant for {@code response_type=id_token token}.
 	 */
 	public static final ResponseType IDTOKEN_TOKEN = new ResponseType(true, OIDCResponseTypeValue.ID_TOKEN, Value.TOKEN);
-	
-	
+
+
 	/**
 	 * Constant for {@code response_type=id_token}.
 	 */
 	public static final ResponseType IDTOKEN = new ResponseType(true, OIDCResponseTypeValue.ID_TOKEN);
-	
-	
+
+
 	/**
 	 * Constant for {@code response_type=code id_token}.
 	 */
 	public static final ResponseType CODE_IDTOKEN = new ResponseType(true, Value.CODE, OIDCResponseTypeValue.ID_TOKEN);
-	
-	
+
+
 	/**
 	 * Constant for {@code response_type=code token}.
 	 */
 	public static final ResponseType CODE_TOKEN = new ResponseType(true, Value.CODE, Value.TOKEN);
-	
-	
+
+
 	/**
 	 * Constant for {@code response_type=code id_token token}.
 	 */
 	public static final ResponseType CODE_IDTOKEN_TOKEN = new ResponseType(true, Value.CODE, OIDCResponseTypeValue.ID_TOKEN, Value.TOKEN);
-	
-	
+
+
 	private static final long serialVersionUID = 1351973244616920112L;
-	
-	
+
+
 	/**
 	 * Authorisation response type value.
 	 */
@@ -122,16 +122,16 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		 */
 		public static final Value CODE = new Value("code");
 
-		
+
 		/**
 		 * Access token, with optional refresh token.
 		 */
 		public static final Value TOKEN = new Value("token");
-		
-		
+
+
 		private static final long serialVersionUID = 5339971450891463852L;
-		
-		
+
+
 		/**
 		 * Creates a new response type value.
 		 *
@@ -142,8 +142,8 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 
 			super(value);
 		}
-		
-		
+
+
 		@Override
 		public boolean equals(final Object object) {
 
@@ -152,25 +152,25 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		}
 	}
 
-	
+
 	/**
 	 *  Gets the default response type.
-	 * 
+	 *
 	 * @return The default response type, consisting of the value
 	 *         {@link ResponseType.Value#CODE}.
 	 */
 	public static ResponseType getDefault() {
-		
+
 		return ResponseType.CODE;
 	}
-	
-	
+
+
 	/**
 	 * If {@code true} flags the response type as unmodifiable.
 	 */
 	private final boolean unmodifiable;
 
-	
+
 	/**
 	 * Creates a new empty response type.
 	 */
@@ -190,7 +190,7 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		for (String v: values) {
 			add(new Value(v));
 		}
-		
+
 		unmodifiable = false;
 	}
 
@@ -216,36 +216,36 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		super(Arrays.asList(values));
 		this.unmodifiable = unmodifiable;
 	}
-	
-	
+
+
 	/**
 	 * Parses a set of authorisation response types.
 	 *
-	 * @param s Space-delimited list of one or more authorisation response 
+	 * @param s Space-delimited list of one or more authorisation response
 	 *          types.
 	 *
 	 * @return The authorisation response types set.
 	 *
-	 * @throws ParseException If the parsed string is {@code null} or 
+	 * @throws ParseException If the parsed string is {@code null} or
 	 *                        empty.
 	 */
 	public static ResponseType parse(final String s)
 		throws ParseException {
-	
+
 		if (StringUtils.isBlank(s))
 			throw new ParseException("Null or empty response type string");
-	
+
 		ResponseType rt = new ResponseType();
-		
+
 		StringTokenizer st = new StringTokenizer(s, " ");
 
 		while (st.hasMoreTokens())
 			rt.add(new ResponseType.Value(st.nextToken()));
-		
+
 		return rt;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if this response type implies an authorisation
 	 * code flow.
@@ -255,29 +255,29 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 	 * @return {@code true} if a code flow is implied, else {@code false}.
 	 */
 	public boolean impliesCodeFlow() {
-		
+
 		return this.equals(new ResponseType(Value.CODE));
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if this response type implies an implicit flow.
 	 *
 	 * <p>Implicit flow response_type values: token, id_token token,
 	 * id_token
 	 *
-	 * @return {@code true} if an implicit flow is implied, else 
+	 * @return {@code true} if an implicit flow is implied, else
 	 *         {@code false}.
 	 */
 	public boolean impliesImplicitFlow() {
-	
+
 		return
 			this.equals(new ResponseType(Value.TOKEN)) ||
 			this.equals(new ResponseType(OIDCResponseTypeValue.ID_TOKEN, Value.TOKEN)) ||
 			this.equals(new ResponseType(OIDCResponseTypeValue.ID_TOKEN));
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if this response type implies an OpenID Connect
 	 * hybrid flow.
@@ -289,7 +289,7 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 	 *         {@code false}.
 	 */
 	public boolean impliesHybridFlow() {
-	
+
 		return
 			this.equals(new ResponseType(Value.CODE, OIDCResponseTypeValue.ID_TOKEN)) ||
 			this.equals(new ResponseType(Value.CODE, Value.TOKEN)) ||
@@ -308,10 +308,10 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 
 		return contains(new Value(value));
 	}
-	
-	
+
+
 	/**
-	 * Returns the string representation of this  authorisation response 
+	 * Returns the string representation of this  authorisation response
 	 * type.
 	 *
 	 * <p>Example serialised response types:
@@ -326,12 +326,12 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 	 * code id_token token
 	 * </pre>
 	 *
-	 * @return Space delimited string representing the authorisation 
+	 * @return Space delimited string representing the authorisation
 	 *         response type.
 	 */
 	@Override
 	public String toString() {
-	
+
 		StringBuilder sb = new StringBuilder();
 
 		for (ResponseType.Value v: this) {
@@ -344,8 +344,8 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 
 		return sb.toString();
 	}
-	
-	
+
+
 	@Override
 	public boolean add(Value value) {
 		if (unmodifiable) {
@@ -353,8 +353,8 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		}
 		return super.add(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean remove(Object o) {
 		if (unmodifiable) {
@@ -362,8 +362,8 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		}
 		return super.remove(o);
 	}
-	
-	
+
+
 	@Override
 	public void clear() {
 		if (unmodifiable) {
@@ -371,8 +371,8 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		}
 		super.clear();
 	}
-	
-	
+
+
 	@Override
 	public boolean removeAll(Collection<?> c) {
 		if (unmodifiable) {
@@ -380,8 +380,8 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		}
 		return super.removeAll(c);
 	}
-	
-	
+
+
 	@Override
 	public boolean addAll(Collection<? extends Value> c) {
 		if (unmodifiable) {
@@ -389,8 +389,8 @@ public class ResponseType extends HashSet<ResponseType.Value> {
 		}
 		return super.addAll(c);
 	}
-	
-	
+
+
 	@Override
 	public boolean retainAll(Collection<?> c) {
 		if (unmodifiable) {

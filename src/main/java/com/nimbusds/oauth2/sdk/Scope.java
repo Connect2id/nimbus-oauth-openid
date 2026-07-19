@@ -47,48 +47,48 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @NotThreadSafe
 public class Scope extends LinkedHashSet<Scope.Value> {
-	
-	
+
+
 	private static final long serialVersionUID = -553103514038936007L;
-	
-	
+
+
 	/**
 	 * Authorisation scope value.
 	 */
 	@Immutable
 	public static class Value extends Identifier {
-		
-		
+
+
 		private static final long serialVersionUID = -1885648673808651565L;
-		
-		
+
+
 		/**
-		 * Enumeration of the scope value requirements for 
+		 * Enumeration of the scope value requirements for
 		 * application-specific authorisation requests.
 		 */
 		public enum Requirement {
 
-			
+
 			/**
 			 * The value must be present in the {@link Scope}
 			 * parameter.
 			 */
 			REQUIRED,
-			
-			
+
+
 			/**
 			 * The value may be optionally included in the
 			 * {@link Scope} parameter.
 			 */
 			OPTIONAL
 		}
-		
-		
+
+
 		/**
 		 * Optional requirement.
 		 */
 		private final Value.Requirement requirement;
-		
+
 
 		/**
 		 * Creates a new scope value. The requirement is not specified.
@@ -104,7 +104,7 @@ public class Scope extends LinkedHashSet<Scope.Value> {
 		/**
 		 * Creates a new scope value with an optional requirement.
 		 *
-		 * @param value       The scope value. Must not be {@code null} 
+		 * @param value       The scope value. Must not be {@code null}
 		 *                    or empty string.
 		 * @param requirement The requirement, {@code null} if not
 		 *                    specified.
@@ -116,7 +116,7 @@ public class Scope extends LinkedHashSet<Scope.Value> {
 			this.requirement = requirement;
 		}
 
-		
+
 		/**
 		 * Gets the requirement of this scope value.
 		 *
@@ -127,7 +127,7 @@ public class Scope extends LinkedHashSet<Scope.Value> {
 			return requirement;
 		}
 
-		
+
 		@Override
 		public boolean equals(final Object object) {
 
@@ -136,7 +136,7 @@ public class Scope extends LinkedHashSet<Scope.Value> {
 		}
 	}
 
-	
+
 	/**
 	 * Creates a new empty authorisation scope.
 	 */
@@ -209,9 +209,9 @@ public class Scope extends LinkedHashSet<Scope.Value> {
 		return contains(new Value(value));
 	}
 
-	
+
 	/**
-	 * Returns the string representation of this scope. The scope values 
+	 * Returns the string representation of this scope. The scope values
 	 * will be serialised in the order they were added.
 	 *
 	 * @return The string representation.
@@ -249,30 +249,30 @@ public class Scope extends LinkedHashSet<Scope.Value> {
 
 		return list;
 	}
-	
-	
+
+
 	/**
 	 * Parses a scope from the specified string collection representation.
-	 * 
-	 * @param collection The string collection, {@code null} if not 
+	 *
+	 * @param collection The string collection, {@code null} if not
 	 *                   specified.
-	 * 
+	 *
 	 * @return The scope, {@code null} if not specified.
 	 */
 	public static Scope parse(final Collection<String> collection) {
-		
+
 		if (collection == null)
 			return null;
-		
+
 		Scope scope = new Scope();
-		
+
 		for (String v: collection)
 			scope.add(new Scope.Value(v));
-		
+
 		return scope;
 	}
 
-	
+
 	/**
 	 * Parses a scope from the specified string representation.
 	 *

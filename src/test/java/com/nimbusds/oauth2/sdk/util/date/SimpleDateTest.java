@@ -24,67 +24,67 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class SimpleDateTest extends TestCase {
-	
-	
+
+
 	public void testVariant_1() throws ParseException {
-		
+
 		SimpleDate simpleDate = new SimpleDate(2019, 11, 1);
-		
+
 		assertEquals(2019, simpleDate.getYear());
 		assertEquals(11, simpleDate.getMonth());
 		assertEquals(1, simpleDate.getDay());
-		
+
 		String isoDate = simpleDate.toISO8601String();
 		assertEquals("2019-11-01", isoDate);
-		
+
 		simpleDate = SimpleDate.parseISO8601String(isoDate);
-		
+
 		assertEquals(2019, simpleDate.getYear());
 		assertEquals(11, simpleDate.getMonth());
 		assertEquals(1, simpleDate.getDay());
 	}
-	
-	
+
+
 	public void testVariant_2() throws ParseException {
-		
+
 		SimpleDate simpleDate = new SimpleDate(2019, 1, 1);
-		
+
 		assertEquals(2019, simpleDate.getYear());
 		assertEquals(1, simpleDate.getMonth());
 		assertEquals(1, simpleDate.getDay());
-		
+
 		String isoDate = simpleDate.toISO8601String();
 		assertEquals("2019-01-01", isoDate);
-		
+
 		simpleDate = SimpleDate.parseISO8601String(isoDate);
-		
+
 		assertEquals(2019, simpleDate.getYear());
 		assertEquals(1, simpleDate.getMonth());
 		assertEquals(1, simpleDate.getDay());
 	}
-	
-	
+
+
 	public void testVariant_3() throws ParseException {
-		
+
 		SimpleDate simpleDate = new SimpleDate(2019, 12, 31);
-		
+
 		assertEquals(2019, simpleDate.getYear());
 		assertEquals(12, simpleDate.getMonth());
 		assertEquals(31, simpleDate.getDay());
-		
+
 		String isoDate = simpleDate.toISO8601String();
 		assertEquals("2019-12-31", isoDate);
-		
+
 		simpleDate = SimpleDate.parseISO8601String(isoDate);
-		
+
 		assertEquals(2019, simpleDate.getYear());
 		assertEquals(12, simpleDate.getMonth());
 		assertEquals(31, simpleDate.getDay());
 	}
-	
-	
+
+
 	public void testParseException_1() {
-		
+
 		try {
 			SimpleDate.parseISO8601String("2019-11");
 			fail();
@@ -92,10 +92,10 @@ public class SimpleDateTest extends TestCase {
 			assertEquals("Invalid ISO 8601 date: YYYY-MM-DD", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseException_2() {
-		
+
 		try {
 			SimpleDate.parseISO8601String("2019");
 			fail();

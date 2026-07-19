@@ -33,99 +33,99 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
 public class SelfSignedTLSClientAuthenticationTest extends TestCase {
-	
-	
+
+
 	public void testSSLSocketFactoryConstructor_defaultSSL()
 		throws Exception {
-		
+
 		SelfSignedTLSClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(
 			new ClientID("123"),
 			(SSLSocketFactory)null);
-		
+
 		assertEquals(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, clientAuth.getMethod());
 		assertEquals(Collections.singleton("client_id"), clientAuth.getFormParameterNames());
 		assertEquals(new ClientID("123"), clientAuth.getClientID());
 		assertNull(clientAuth.getSSLSocketFactory());
 		assertNull(clientAuth.getClientX509Certificate());
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(
 			HTTPRequest.Method.POST,
 			new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		assertNull(httpRequest.getSSLSocketFactory());
-		
+
 		clientAuth.applyTo(httpRequest);
-		
+
 		assertNull(httpRequest.getSSLSocketFactory());
 	}
-	
-	
+
+
 	public void testSSLSocketFactoryConstructor()
 		throws Exception {
-		
+
 		SSLSocketFactory sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
-		
+
 		SelfSignedTLSClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(
 			new ClientID("123"),
 			sslSocketFactory
 		);
-		
+
 		assertEquals(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, clientAuth.getMethod());
 		assertEquals(Collections.singleton("client_id"), clientAuth.getFormParameterNames());
 		assertEquals(new ClientID("123"), clientAuth.getClientID());
 		assertEquals(sslSocketFactory, clientAuth.getSSLSocketFactory());
 		assertNull(clientAuth.getClientX509Certificate());
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(
 			HTTPRequest.Method.POST,
 			new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		assertNull(httpRequest.getSSLSocketFactory());
-		
+
 		clientAuth.applyTo(httpRequest);
-		
+
 		assertEquals(sslSocketFactory, httpRequest.getSSLSocketFactory());
 	}
-	
-	
+
+
 	public void testCertificateConstructor()
 		throws Exception {
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
-		
+
 		SelfSignedTLSClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(
 			new ClientID("123"),
 			clientCert);
-		
+
 		assertEquals(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, clientAuth.getMethod());
 		assertEquals(Collections.singleton("client_id"), clientAuth.getFormParameterNames());
 		assertEquals(new ClientID("123"), clientAuth.getClientID());
 		assertNull(clientAuth.getSSLSocketFactory());
 		assertEquals(clientCert, clientAuth.getClientX509Certificate());
-		
+
 		// This constructor is not intended to be used for setting an
 		// HTTPRequest, but still this shouldn't produce any errors
 		HTTPRequest httpRequest = new HTTPRequest(
 			HTTPRequest.Method.POST,
 			new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		assertNull(httpRequest.getSSLSocketFactory());
-		
+
 		clientAuth.applyTo(httpRequest);
-		
+
 		assertNull(httpRequest.getSSLSocketFactory());
 	}
-	
-	
+
+
 	public void testParse_missingPostEntityBody()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		
+
 		try {
 			SelfSignedTLSClientAuthentication.parse(httpRequest);
 			fail();
@@ -133,15 +133,15 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 			assertEquals("Missing client_id parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingClientID()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("a=b");
-		
+
 		try {
 			SelfSignedTLSClientAuthentication.parse(httpRequest);
 			fail();
@@ -149,15 +149,15 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 			assertEquals("Missing client_id parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_emptyClientID()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("client_id=");
-		
+
 		try {
 			SelfSignedTLSClientAuthentication.parse(httpRequest);
 			fail();
@@ -165,15 +165,15 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 			assertEquals("Missing client_id parameter", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingClientCertificate()
 		throws Exception {
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("client_id=123");
-		
+
 		try {
 			SelfSignedTLSClientAuthentication.parse(httpRequest);
 			fail();
@@ -181,18 +181,18 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 			assertEquals("Missing client X.509 certificate", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_ok()
 		throws Exception {
-		
+
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		httpRequest.setBody("client_id=123");
 		httpRequest.setClientX509Certificate(clientCert);
-		
+
 		SelfSignedTLSClientAuthentication clientAuth = SelfSignedTLSClientAuthentication.parse(httpRequest);
 		assertEquals(Collections.singleton("client_id"), clientAuth.getFormParameterNames());
 		assertEquals(new ClientID("123"), clientAuth.getClientID());

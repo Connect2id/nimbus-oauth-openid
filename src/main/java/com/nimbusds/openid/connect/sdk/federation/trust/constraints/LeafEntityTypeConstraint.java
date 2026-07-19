@@ -42,20 +42,20 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityType;
  */
 @Immutable
 public final class LeafEntityTypeConstraint {
-	
-	
+
+
 	/**
 	 * Any leaf entity types allowed constant.
 	 */
 	public static final LeafEntityTypeConstraint ANY = new LeafEntityTypeConstraint(null);
-	
-	
+
+
 	/**
 	 * The allowed leaf entity types, {@code null} or empty for any.
 	 */
 	private final Set<EntityType> allowed;
-	
-	
+
+
 	/**
 	 * Creates a new leaf entity type constraint.
 	 *
@@ -65,8 +65,8 @@ public final class LeafEntityTypeConstraint {
 	public LeafEntityTypeConstraint(final Set<EntityType> allowed) {
 		this.allowed = CollectionUtils.isNotEmpty(allowed) ? allowed : null;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if any leaf entity types are allowed.
 	 *
@@ -75,8 +75,8 @@ public final class LeafEntityTypeConstraint {
 	public boolean allowsAny() {
 		return CollectionUtils.isEmpty(allowed);
 	}
-	
-	
+
+
 	/**
 	 * Returns the allowed leaf entity types.
 	 *
@@ -85,8 +85,8 @@ public final class LeafEntityTypeConstraint {
 	public Set<EntityType> getAllowed() {
 		return allowed;
 	}
-	
-	
+
+
 	/**
 	 * Returns the allowed leaf entity types as a string list.
 	 *
@@ -99,8 +99,8 @@ public final class LeafEntityTypeConstraint {
 		}
 		return Identifier.toStringList(allowed);
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if the specified entity type is allowed for a
 	 * leaf entity.
@@ -113,8 +113,8 @@ public final class LeafEntityTypeConstraint {
 	public boolean isAllowed(final EntityType type) {
 		return allowsAny() || allowed.contains(type);
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		if (allowsAny()) {
@@ -122,8 +122,8 @@ public final class LeafEntityTypeConstraint {
 		}
 		return allowed.toString();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -131,14 +131,14 @@ public final class LeafEntityTypeConstraint {
 		LeafEntityTypeConstraint that = (LeafEntityTypeConstraint) o;
 		return Objects.equals(getAllowed(), that.getAllowed());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getAllowed());
 	}
-	
-	
+
+
 	/**
 	 * Parses a leaf entity type constraint.
 	 *
@@ -150,17 +150,17 @@ public final class LeafEntityTypeConstraint {
 	 */
 	public static LeafEntityTypeConstraint parse(final List<String> values)
 		throws ParseException {
-		
+
 		if (CollectionUtils.isEmpty(values)) {
 			return ANY;
 		}
-		
+
 		Set<EntityType> types = new HashSet<>();
-		
+
 		for (String v: values) {
 			types.add(new EntityType(v));
 		}
-		
+
 		return new LeafEntityTypeConstraint(types);
 	}
 }

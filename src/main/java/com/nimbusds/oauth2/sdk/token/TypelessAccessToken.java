@@ -34,28 +34,28 @@ import net.minidev.json.JSONObject;
  */
 @Immutable
 public class TypelessAccessToken extends AccessToken {
-	
-	
+
+
 	private static final long serialVersionUID = 2520352130331160789L;
-	
-	
+
+
 	/**
-	 * Creates a new minimal typeless access token with the specified 
+	 * Creates a new minimal typeless access token with the specified
 	 * value. The optional lifetime and scope are left undefined.
 	 *
 	 * @param value The access token value. Must not be {@code null} or
 	 *              empty string.
 	 */
 	public TypelessAccessToken(final String value) {
-	
+
 		super(AccessTokenType.UNKNOWN, value);
 	}
 
 
 	/**
 	 * Operation not supported.
-	 * 
-	 * @throws UnsupportedOperationException Serialisation is not 
+	 *
+	 * @throws UnsupportedOperationException Serialisation is not
 	 *                                       supported.
 	 */
 	@Override
@@ -63,12 +63,12 @@ public class TypelessAccessToken extends AccessToken {
 
 		throw new UnsupportedOperationException("Serialization not supported");
 	}
-	
-	
+
+
 	/**
 	 * Operation not supported.
-	 * 
-	 * @throws UnsupportedOperationException Serialisation is not 
+	 *
+	 * @throws UnsupportedOperationException Serialisation is not
 	 *                                       supported.
 	 */
 	@Override
@@ -76,11 +76,11 @@ public class TypelessAccessToken extends AccessToken {
 
 		throw new UnsupportedOperationException("Serialization not supported");
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof AccessToken &&
 		       this.toString().equals(object.toString());
 	}

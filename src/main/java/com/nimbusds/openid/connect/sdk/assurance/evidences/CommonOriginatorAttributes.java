@@ -34,32 +34,32 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
  * {@link ElectronicRecordSource}.
  */
 class CommonOriginatorAttributes {
-	
-	
+
+
 	/**
 	 * The name.
 	 */
 	private final Name name;
-	
-	
+
+
 	/**
 	 * The address.
 	 */
 	private final Address address;
-	
-	
+
+
 	/**
 	 * The country code.
 	 */
 	private final CountryCode countryCode;
-	
-	
+
+
 	/**
 	 * The jurisdiction.
 	 */
 	private final Jurisdiction jurisdiction;
-	
-	
+
+
 	/**
 	 * Creates the common attributes for a document issuer or electronic
 	 * record source.
@@ -81,8 +81,8 @@ class CommonOriginatorAttributes {
 		this.countryCode = countryCode;
 		this.jurisdiction = jurisdiction;
 	}
-	
-	
+
+
 	/**
 	 * Returns the name.
 	 *
@@ -91,8 +91,8 @@ class CommonOriginatorAttributes {
 	public Name getName() {
 		return name;
 	}
-	
-	
+
+
 	/**
 	 * Returns the address elements.
 	 *
@@ -101,8 +101,8 @@ class CommonOriginatorAttributes {
 	public Address getAddress() {
 		return address;
 	}
-	
-	
+
+
 	/**
 	 * Returns the country code.
 	 *
@@ -111,8 +111,8 @@ class CommonOriginatorAttributes {
 	public CountryCode getCountryCode() {
 		return countryCode;
 	}
-	
-	
+
+
 	/**
 	 * Returns the jurisdiction.
 	 *
@@ -121,15 +121,15 @@ class CommonOriginatorAttributes {
 	public Jurisdiction getJurisdiction() {
 		return jurisdiction;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		if (getName() != null) {
 			o.put("name", getName().getValue());
@@ -143,17 +143,17 @@ class CommonOriginatorAttributes {
 		if (getJurisdiction() != null) {
 			o.put("jurisdiction", getJurisdiction().getValue());
 		}
-		
+
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getName(), getAddress(), getCountryCode(), getJurisdiction());
 	}
-	
-	
+
+
 	/**
 	 * Parses the common originator attributes from the specified JSON
 	 * object.
@@ -166,35 +166,35 @@ class CommonOriginatorAttributes {
 	 */
 	static CommonOriginatorAttributes parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		try {
 			Name name = null;
 			if (jsonObject.get("name") != null) {
 				name = new Name(JSONObjectUtils.getNonBlankString(jsonObject, "name"));
 			}
-			
+
 			CountryCode countryCode = null;
 			if (jsonObject.get("country_code") != null) {
 				countryCode = CountryCode.parse(JSONObjectUtils.getNonBlankString(jsonObject, "country_code"));
 			}
-			
+
 			Jurisdiction jurisdiction = null;
 			if (jsonObject.get("jurisdiction") != null) {
 				jurisdiction = new Jurisdiction(JSONObjectUtils.getNonBlankString(jsonObject, "jurisdiction"));
 			}
-			
+
 			Address address = null;
 			if (CollectionUtils.intersect(Address.getStandardClaimNames(), jsonObject.keySet())) {
-				
+
 				JSONObject addressSpecific = new JSONObject(jsonObject);
 				addressSpecific.remove("name");
 				addressSpecific.remove("country_code");
 				addressSpecific.remove("jurisdiction");
 				address = new Address(addressSpecific);
 			}
-			
+
 			return new CommonOriginatorAttributes(name, address, countryCode, jurisdiction);
-			
+
 		} catch (IllegalArgumentException e) {
 			throw new ParseException(e.getMessage(), e);
 		}

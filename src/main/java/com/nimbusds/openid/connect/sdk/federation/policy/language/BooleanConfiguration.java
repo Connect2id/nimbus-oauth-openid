@@ -22,16 +22,16 @@ package com.nimbusds.openid.connect.sdk.federation.policy.language;
  * Boolean configuration.
  */
 public interface BooleanConfiguration extends PolicyConfiguration {
-	
-	
+
+
 	/**
 	 * Configures.
 	 *
 	 * @param parameter The parameter.
 	 */
 	void configure(final boolean parameter);
-	
-	
+
+
 	/**
 	 * Gets the boolean configuration.
 	 *

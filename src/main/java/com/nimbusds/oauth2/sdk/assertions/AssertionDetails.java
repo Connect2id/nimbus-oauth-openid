@@ -41,7 +41,7 @@ import java.util.Objects;
  * </ul>
  */
 public abstract class AssertionDetails {
-	
+
 
 	/**
 	 * The issuer (required).
@@ -114,30 +114,30 @@ public abstract class AssertionDetails {
 		this.iat = iat;
 		this.id = id;
 	}
-	
-	
+
+
 	/**
 	 * Returns the issuer.
 	 *
 	 * @return The issuer.
 	 */
 	public Issuer getIssuer() {
-		
+
 		return issuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the subject.
 	 *
 	 * @return The subject.
 	 */
 	public Subject getSubject() {
-		
+
 		return subject;
 	}
-	
-	
+
+
 	/**
 	 * Returns the audience.
 	 *
@@ -145,40 +145,40 @@ public abstract class AssertionDetails {
 	 *         authorisation server issuer URI.
 	 */
 	public List<Audience> getAudience() {
-		
+
 		return audience;
 	}
-	
-	
+
+
 	/**
 	 * Returns the expiration time.
 	 *
 	 * @return The expiration time.
 	 */
 	public Date getExpirationTime() {
-		
+
 		return exp;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional issue time.
 	 *
 	 * @return The issue time, {@code null} if not specified.
 	 */
 	public Date getIssueTime() {
-		
+
 		return iat;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional assertion identifier.
 	 *
 	 * @return The identifier, {@code null} if not specified.
 	 */
 	public Identifier getID() {
-		
+
 		return id;
 	}
 }

@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class SignatureType extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 6412322367787224621L;
-	
-	
+
+
 	/**
 	 * Creates a new electronic signature type.
 	 *
@@ -48,11 +48,11 @@ public final class SignatureType extends Identifier {
 	public SignatureType(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof SignatureType &&
 			this.toString().equals(object.toString());
 	}

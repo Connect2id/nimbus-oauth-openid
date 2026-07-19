@@ -44,8 +44,8 @@ import java.util.Map;
  */
 @ThreadSafe
 public class LogoutTokenClaimsVerifier extends DefaultJWTClaimsVerifier {
-	
-	
+
+
 	/**
 	 * The expected logout token issuer.
 	 */
@@ -56,8 +56,8 @@ public class LogoutTokenClaimsVerifier extends DefaultJWTClaimsVerifier {
 	 * The requesting client.
 	 */
 	private final ClientID expectedClientID;
-	
-	
+
+
 	/**
 	 * Creates a new logout token claims verifier.
 	 *
@@ -79,30 +79,30 @@ public class LogoutTokenClaimsVerifier extends DefaultJWTClaimsVerifier {
 		this.expectedIssuer = issuer;
 		this.expectedClientID = clientID;
 	}
-	
-	
+
+
 	/**
 	 * Returns the expected ID token issuer.
 	 *
 	 * @return The ID token issuer.
 	 */
 	public Issuer getExpectedIssuer() {
-		
+
 		return expectedIssuer;
 	}
-	
-	
+
+
 	/**
 	 * Returns the client ID for verifying the ID token audience.
 	 *
 	 * @return The client ID.
 	 */
 	public ClientID getClientID() {
-		
+
 		return expectedClientID;
 	}
-	
-	
+
+
 	@Override
 	public void verify(final JWTClaimsSet claimsSet, final SecurityContext ctx)
 		throws BadJWTException {
@@ -110,29 +110,29 @@ public class LogoutTokenClaimsVerifier extends DefaultJWTClaimsVerifier {
 		super.verify(claimsSet, ctx);
 
 		// See http://openid.net/specs/openid-connect-backchannel-1_0-ID1.html#Validation
-		
+
 		// Check event type
 		try {
 			Map<String, Object> events = claimsSet.getJSONObjectClaim("events");
-			
+
 			if (events == null) {
 				throw new BadJWTException("Missing / invalid JWT events (events) claim");
 			}
-			
+
 			if (com.nimbusds.jose.util.JSONObjectUtils.getJSONObject(events, LogoutTokenClaimsSet.EVENT_TYPE) == null) {
 				throw new BadJWTException("Missing event type, required " + LogoutTokenClaimsSet.EVENT_TYPE);
 			}
-			
+
 		} catch (java.text.ParseException e) {
 			throw new BadJWTException("Invalid JWT events (events) claim", e);
 		}
-		
+
 		// Either sub or sid must be present
 		try {
 			if (claimsSet.getSubject() == null && claimsSet.getStringClaim("sid") == null) {
 				throw new BadJWTException("Missing subject (sub) and / or session ID (sid) claim(s)");
 			}
-			
+
 		} catch (java.text.ParseException e) {
 			throw new BadJWTException("Invalid session ID (sid) claim");
 		}

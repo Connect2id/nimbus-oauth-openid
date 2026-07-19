@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class SerialNumber extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -2649164370990279544L;
-	
-	
+
+
 	/**
 	 * Creates a new serial number.
 	 *
@@ -48,11 +48,11 @@ public final class SerialNumber extends Identifier {
 	public SerialNumber(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof SerialNumber &&
 			this.toString().equals(object.toString());
 	}

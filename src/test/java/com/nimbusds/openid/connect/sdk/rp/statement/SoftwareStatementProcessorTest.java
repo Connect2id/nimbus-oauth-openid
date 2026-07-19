@@ -50,20 +50,20 @@ import static org.junit.Assert.*;
 
 
 public class SoftwareStatementProcessorTest {
-	
-	
+
+
 	private static final RSAKey RSA_JWK;
-	
-	
+
+
 	private static final RSAKey OTHER_RSA_JWK;
-	
-	
+
+
 	static {
 		try {
 			RSA_JWK = new RSAKeyGenerator(2048)
 				.keyIDFromThumbprint(true)
 				.generate();
-			
+
 			OTHER_RSA_JWK = new RSAKeyGenerator(2048)
 				.keyIDFromThumbprint(true)
 				.generate();
@@ -71,14 +71,14 @@ public class SoftwareStatementProcessorTest {
 			throw new RuntimeException(e);
 		}
 	}
-	
-	
+
+
 	@Before
 	public void setUp() {
 		initJadler();
 	}
-	
-	
+
+
 	@After
 	public void tearDown() {
 		closeJadler();
@@ -88,13 +88,13 @@ public class SoftwareStatementProcessorTest {
 	@Test
 	public void testRS256_jwkSet()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://issuer.com");
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		URI redirectURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectURI);
-		
+
 		ClientMetadata signedClientMetadata = new ClientMetadata();
 		SoftwareID softwareID = new SoftwareID("4NRB1-0XZABZI9E6-5SM3R");
 		signedClientMetadata.setSoftwareID(softwareID);
@@ -102,7 +102,7 @@ public class SoftwareStatementProcessorTest {
 		signedClientMetadata.setName(name);
 		URI uri = URI.create("https://client.example.net/");
 		signedClientMetadata.setURI(uri);
-		
+
 		SignedJWT softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
 			new JWTClaimsSet.Builder(JWTClaimsSet.parse(signedClientMetadata.toJSONObject()))
@@ -110,15 +110,15 @@ public class SoftwareStatementProcessorTest {
 				.build());
 		softwareStatement.sign(new RSASSASigner(RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		for (boolean required: Arrays.asList(true, false)) {
-			
+
 			SoftwareStatementProcessor processor = new SoftwareStatementProcessor(
 				issuer,
 				required,
 				Collections.singleton(JWSAlgorithm.RS256),
 				new JWKSet(RSA_JWK.toPublicJWK()));
-			
+
 			OIDCClientMetadata out = processor.process(clientMetadata);
 			assertEquals(Collections.singleton(redirectURI), out.getRedirectionURIs());
 			assertEquals(softwareID, out.getSoftwareID());
@@ -132,13 +132,13 @@ public class SoftwareStatementProcessorTest {
 	@Test
 	public void testRS256_jwkSetURI()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://issuer.com");
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		URI redirectURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectURI);
-		
+
 		ClientMetadata signedClientMetadata = new ClientMetadata();
 		SoftwareID softwareID = new SoftwareID("4NRB1-0XZABZI9E6-5SM3R");
 		signedClientMetadata.setSoftwareID(softwareID);
@@ -146,7 +146,7 @@ public class SoftwareStatementProcessorTest {
 		signedClientMetadata.setName(name);
 		URI uri = URI.create("https://client.example.net/");
 		signedClientMetadata.setURI(uri);
-		
+
 		SignedJWT softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
 			new JWTClaimsSet.Builder(JWTClaimsSet.parse(signedClientMetadata.toJSONObject()))
@@ -154,18 +154,18 @@ public class SoftwareStatementProcessorTest {
 				.build());
 		softwareStatement.sign(new RSASSASigner(RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		URL jwkSetURL = new URL("http://localhost:" + port());
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.respond()
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(new JWKSet(RSA_JWK.toPublicJWK()).toString());
-		
+
 		for (boolean required: Arrays.asList(true, false)) {
-			
+
 			SoftwareStatementProcessor processor = new SoftwareStatementProcessor(
 				issuer,
 				required,
@@ -174,7 +174,7 @@ public class SoftwareStatementProcessorTest {
 				250,
 				250,
 				10_000);
-			
+
 			OIDCClientMetadata out = processor.process(clientMetadata);
 			assertEquals(Collections.singleton(redirectURI), out.getRedirectionURIs());
 			assertEquals(softwareID, out.getSoftwareID());
@@ -188,13 +188,13 @@ public class SoftwareStatementProcessorTest {
 	@Test
 	public void testRS256_jwkSetURI_additionalRequiredClaims_iat_jti()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://issuer.com");
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		URI redirectURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectURI);
-		
+
 		ClientMetadata signedClientMetadata = new ClientMetadata();
 		SoftwareID softwareID = new SoftwareID("4NRB1-0XZABZI9E6-5SM3R");
 		signedClientMetadata.setSoftwareID(softwareID);
@@ -202,7 +202,7 @@ public class SoftwareStatementProcessorTest {
 		signedClientMetadata.setName(name);
 		URI uri = URI.create("https://client.example.net/");
 		signedClientMetadata.setURI(uri);
-		
+
 		// Missing required iat, jti
 		SignedJWT softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
@@ -211,31 +211,31 @@ public class SoftwareStatementProcessorTest {
 				.build());
 		softwareStatement.sign(new RSASSASigner(RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		URL jwkSetURL = new URL("http://localhost:" + port());
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.respond()
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(new JWKSet(RSA_JWK.toPublicJWK()).toString());
-		
+
 		SoftwareStatementProcessor<?> processor = new SoftwareStatementProcessor<>(
 			issuer,
 			true,
 			Collections.singleton(JWSAlgorithm.RS256),
 			new RemoteJWKSet(jwkSetURL),
 			new HashSet<>(Arrays.asList("iat", "jti")));
-		
+
 		try {
 			processor.process(clientMetadata);
 			fail();
 		} catch (InvalidSoftwareStatementException e) {
 			assertEquals("Invalid software statement JWT: JWT missing required claims: [iat, jti]", e.getMessage());
 		}
-		
-		
+
+
 		// Add required iat, jti
 		softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
@@ -246,7 +246,7 @@ public class SoftwareStatementProcessorTest {
 				.build());
 		softwareStatement.sign(new RSASSASigner(RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		OIDCClientMetadata out = processor.process(clientMetadata);
 		assertEquals(Collections.singleton(redirectURI), out.getRedirectionURIs());
 		assertEquals(softwareID, out.getSoftwareID());
@@ -261,22 +261,22 @@ public class SoftwareStatementProcessorTest {
 	@Test
 	public void testRS256_jwkSetURI_missingRequired()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://issuer.com");
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		URI redirectURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectURI);
-		
+
 		URL jwkSetURL = new URL("http://localhost:" + port());
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.respond()
 			.withStatus(200)
 			.withContentType("application/json")
 			.withBody(new JWKSet(RSA_JWK.toPublicJWK()).toString());
-		
+
 		SoftwareStatementProcessor processor = new SoftwareStatementProcessor(
 			issuer,
 			true,
@@ -285,7 +285,7 @@ public class SoftwareStatementProcessorTest {
 			250,
 			250,
 			10_000);
-		
+
 		try {
 			processor.process(clientMetadata);
 			fail();
@@ -490,13 +490,13 @@ public class SoftwareStatementProcessorTest {
 	@Test
 	public void testRS256_jwkSet_invalidSignature()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://issuer.com");
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		URI redirectURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectURI);
-		
+
 		ClientMetadata signedClientMetadata = new ClientMetadata();
 		SoftwareID softwareID = new SoftwareID("4NRB1-0XZABZI9E6-5SM3R");
 		signedClientMetadata.setSoftwareID(softwareID);
@@ -504,7 +504,7 @@ public class SoftwareStatementProcessorTest {
 		signedClientMetadata.setName(name);
 		URI uri = URI.create("https://client.example.net/");
 		signedClientMetadata.setURI(uri);
-		
+
 		SignedJWT softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
 			new JWTClaimsSet.Builder(JWTClaimsSet.parse(signedClientMetadata.toJSONObject()))
@@ -512,13 +512,13 @@ public class SoftwareStatementProcessorTest {
 				.build());
 		softwareStatement.sign(new RSASSASigner(OTHER_RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		SoftwareStatementProcessor processor = new SoftwareStatementProcessor(
 			issuer,
 			true,
 			Collections.singleton(JWSAlgorithm.RS256),
 			new JWKSet(RSA_JWK.toPublicJWK()));
-		
+
 		try {
 			processor.process(clientMetadata);
 			fail();
@@ -531,13 +531,13 @@ public class SoftwareStatementProcessorTest {
 	@Test
 	public void testRS256_jwkSet_404()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://issuer.com");
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		URI redirectURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectURI);
-		
+
 		ClientMetadata signedClientMetadata = new ClientMetadata();
 		SoftwareID softwareID = new SoftwareID("4NRB1-0XZABZI9E6-5SM3R");
 		signedClientMetadata.setSoftwareID(softwareID);
@@ -545,7 +545,7 @@ public class SoftwareStatementProcessorTest {
 		signedClientMetadata.setName(name);
 		URI uri = URI.create("https://client.example.net/");
 		signedClientMetadata.setURI(uri);
-		
+
 		SignedJWT softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
 			new JWTClaimsSet.Builder(JWTClaimsSet.parse(signedClientMetadata.toJSONObject()))
@@ -553,14 +553,14 @@ public class SoftwareStatementProcessorTest {
 				.build());
 		softwareStatement.sign(new RSASSASigner(RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		URL jwkSetURL = new URL("http://localhost:" + port());
-		
+
 		onRequest()
 			.havingMethodEqualTo("GET")
 			.respond()
 			.withStatus(404);
-		
+
 		SoftwareStatementProcessor processor = new SoftwareStatementProcessor(
 			issuer,
 			true,
@@ -569,7 +569,7 @@ public class SoftwareStatementProcessorTest {
 			250,
 			250,
 			10_000);
-		
+
 		try {
 			processor.process(clientMetadata);
 			fail();
@@ -582,13 +582,13 @@ public class SoftwareStatementProcessorTest {
 	@Test
 	public void testRS256_jwkSet_issuerChecks()
 		throws Exception {
-		
+
 		Issuer issuer = new Issuer("https://issuer.com");
-		
+
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		URI redirectURI = URI.create("https://example.com/cb");
 		clientMetadata.setRedirectionURI(redirectURI);
-		
+
 		ClientMetadata signedClientMetadata = new ClientMetadata();
 		SoftwareID softwareID = new SoftwareID("4NRB1-0XZABZI9E6-5SM3R");
 		signedClientMetadata.setSoftwareID(softwareID);
@@ -596,27 +596,27 @@ public class SoftwareStatementProcessorTest {
 		signedClientMetadata.setName(name);
 		URI uri = URI.create("https://client.example.net/");
 		signedClientMetadata.setURI(uri);
-		
+
 		SoftwareStatementProcessor processor = new SoftwareStatementProcessor(
 			issuer,
 			true,
 			Collections.singleton(JWSAlgorithm.RS256),
 			new JWKSet(RSA_JWK.toPublicJWK()));
-		
+
 		SignedJWT softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
 			new JWTClaimsSet.Builder(JWTClaimsSet.parse(signedClientMetadata.toJSONObject()))
 				.build()); // no iss!
 		softwareStatement.sign(new RSASSASigner(RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		try {
 			processor.process(clientMetadata);
 			fail();
 		} catch (InvalidSoftwareStatementException e) {
 			assertEquals("Invalid software statement JWT: JWT missing required claims: [iss]", e.getMessage());
 		}
-		
+
 		softwareStatement = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_JWK.getKeyID()).build(),
 			new JWTClaimsSet.Builder(JWTClaimsSet.parse(signedClientMetadata.toJSONObject()))
@@ -624,7 +624,7 @@ public class SoftwareStatementProcessorTest {
 				.build());
 		softwareStatement.sign(new RSASSASigner(RSA_JWK));
 		clientMetadata.setSoftwareStatement(softwareStatement);
-		
+
 		try {
 			processor.process(clientMetadata);
 			fail();

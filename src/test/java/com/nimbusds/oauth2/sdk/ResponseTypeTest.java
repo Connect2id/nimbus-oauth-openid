@@ -29,27 +29,27 @@ import com.nimbusds.openid.connect.sdk.OIDCResponseTypeValue;
 
 
 public class ResponseTypeTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		// OAuth 2.0
 		assertEquals(new ResponseType("code"), ResponseType.CODE);
 		assertEquals(new ResponseType("token"), ResponseType.TOKEN);
-		
+
 		// OpenID Connect implicit
 		assertEquals(new ResponseType("id_token", "token"), ResponseType.IDTOKEN_TOKEN);
 		assertEquals(new ResponseType("id_token"), ResponseType.IDTOKEN);
-		
+
 		// OpenID Connect hybrid
 		assertEquals(new ResponseType("code", "id_token"), ResponseType.CODE_IDTOKEN);
 		assertEquals(new ResponseType("code", "id_token", "token"), ResponseType.CODE_IDTOKEN_TOKEN);
 		assertEquals(new ResponseType("code", "token"), ResponseType.CODE_TOKEN);
 	}
-	
-	
+
+
 	public void testConstantsAreNotModifiable() {
-		
+
 		for (ResponseType rt: Arrays.asList(
 			ResponseType.CODE,
 			ResponseType.TOKEN,
@@ -65,35 +65,35 @@ public class ResponseTypeTest extends TestCase {
 			} catch (UnsupportedOperationException e) {
 				assertNull(e.getMessage());
 			}
-			
+
 			try {
 				rt.remove(ResponseType.Value.CODE);
 				fail();
 			} catch (UnsupportedOperationException e) {
 				assertNull(e.getMessage());
 			}
-			
+
 			try {
 				rt.clear();
 				fail();
 			} catch (UnsupportedOperationException e) {
 				assertNull(e.getMessage());
 			}
-			
+
 			try {
 				rt.removeAll(Collections.singleton(ResponseType.Value.CODE));
 				fail();
 			} catch (UnsupportedOperationException e) {
 				assertNull(e.getMessage());
 			}
-			
+
 			try {
 				rt.addAll(Collections.singleton(ResponseType.Value.CODE));
 				fail();
 			} catch (UnsupportedOperationException e) {
 				assertNull(e.getMessage());
 			}
-			
+
 			try {
 				rt.retainAll(Collections.singleton(ResponseType.Value.CODE));
 				fail();
@@ -102,8 +102,8 @@ public class ResponseTypeTest extends TestCase {
 			}
 		}
 	}
-	
-	
+
+
 	public void testValueConstants() {
 
 		assertEquals("code", ResponseType.Value.CODE.toString());
@@ -160,7 +160,7 @@ public class ResponseTypeTest extends TestCase {
 
 
 	public void testImplicitFlowDetection() {
-		
+
 		assertFalse(new ResponseType("code").impliesImplicitFlow());
 		assertTrue(new ResponseType("token").impliesImplicitFlow());
 		assertFalse(new ResponseType("code", "token").impliesImplicitFlow());
@@ -172,7 +172,7 @@ public class ResponseTypeTest extends TestCase {
 
 
 	public void testHybridFlowDetection() {
-		
+
 		assertFalse(new ResponseType("code").impliesHybridFlow());
 		assertFalse(new ResponseType("token").impliesHybridFlow());
 		assertTrue(new ResponseType("code", "token").impliesHybridFlow());
@@ -260,7 +260,7 @@ public class ResponseTypeTest extends TestCase {
 
 	public void testMultipleEquality()
 		throws Exception {
-		
+
 		assertEquals(ResponseType.parse("code id_token"), ResponseType.parse("id_token code"));
 	}
 }

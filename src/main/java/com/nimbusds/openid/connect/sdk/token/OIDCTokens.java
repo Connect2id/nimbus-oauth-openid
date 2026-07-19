@@ -58,8 +58,8 @@ public final class OIDCTokens extends Tokens {
 	 * specified.
 	 */
 	private final DeviceSecret deviceSecret;
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect tokens instance.
 	 *
@@ -90,8 +90,8 @@ public final class OIDCTokens extends Tokens {
 		idTokenString = null;
 		this.deviceSecret = deviceSecret;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect tokens instance.
 	 *
@@ -122,8 +122,8 @@ public final class OIDCTokens extends Tokens {
 		idToken = null;
 		this.deviceSecret = deviceSecret;
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Connect tokens instance without an ID token.
 	 * Intended for token responses from a refresh token grant where the ID
@@ -266,16 +266,16 @@ public final class OIDCTokens extends Tokens {
 	 */
 	public static OIDCTokens parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		AccessToken accessToken = AccessToken.parse(jsonObject);
-		
+
 		RefreshToken refreshToken = RefreshToken.parse(jsonObject);
 
 		DeviceSecret deviceSecret = null;
 		if (jsonObject.get("device_secret") != null) {
 			deviceSecret = DeviceSecret.parse(JSONObjectUtils.getNonBlankString(jsonObject, "device_secret"));
 		}
-		
+
 		if (jsonObject.get("id_token") != null) {
 			JWT idToken;
 			try {
@@ -285,7 +285,7 @@ public final class OIDCTokens extends Tokens {
 			}
 
 			return new OIDCTokens(idToken, accessToken, refreshToken, deviceSecret);
-			
+
 		} else {
 			// Likely a token response from a refresh token grant without an ID token
 			return new OIDCTokens(accessToken, refreshToken, deviceSecret);

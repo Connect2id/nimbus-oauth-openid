@@ -25,21 +25,21 @@ public class OrganizationTest extends TestCase {
 
 
 	public void testEqualityAndHashCode() {
-		
+
 		assertEquals(new Occupation("Public records agency"), new Occupation("Public records agency"));
 		assertEquals(new Occupation("Public records agency").hashCode(), new Occupation("Public records agency").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new Occupation("Public records agency"), new Occupation("Company XYZ"));
 		assertNotSame(new Occupation("Public records agency").hashCode(), new Occupation("Company XYZ").hashCode());
 	}
-	
-	
+
+
 	public void testRejectNull() {
-		
+
 		try {
 			new Occupation(null);
 			fail();

@@ -67,17 +67,17 @@ import java.util.regex.Pattern;
  */
 @Immutable
 public class DPoPTokenError extends TokenSchemeError {
-	
-	
+
+
 	private static final long serialVersionUID = 7399517620661603486L;
-	
-	
+
+
 	/**
 	 * Regex pattern for matching the JWS algorithms parameter of a
 	 * WWW-Authenticate header.
 	 */
 	static final Pattern ALGS_PATTERN = Pattern.compile("algs=\"([^\"]+)");
-	
+
 	/**
 	 * The request does not contain an access token. No error code or
 	 * description is specified for this error, just the HTTP status code
@@ -92,8 +92,8 @@ public class DPoPTokenError extends TokenSchemeError {
 	 */
 	public static final DPoPTokenError MISSING_TOKEN =
 		new DPoPTokenError(null, null, HTTPResponse.SC_UNAUTHORIZED);
-	
-	
+
+
 	/**
 	 * The request is missing a required parameter, includes an unsupported
 	 * parameter or parameter value, repeats the same parameter, uses more
@@ -103,8 +103,8 @@ public class DPoPTokenError extends TokenSchemeError {
 	public static final DPoPTokenError INVALID_REQUEST =
 		new DPoPTokenError("invalid_request", "Invalid request",
 			             HTTPResponse.SC_BAD_REQUEST);
-	
-	
+
+
 	/**
 	 * The access token provided is expired, revoked, malformed, or invalid
 	 * for other reasons.  The HTTP status code is set to 401
@@ -113,8 +113,8 @@ public class DPoPTokenError extends TokenSchemeError {
 	public static final DPoPTokenError INVALID_TOKEN =
 		new DPoPTokenError("invalid_token", "Invalid access token",
 			             HTTPResponse.SC_UNAUTHORIZED);
-	
-	
+
+
 	/**
 	 * The request requires higher privileges than provided by the access
 	 * token. The HTTP status code is set to 403 (Forbidden).
@@ -122,8 +122,8 @@ public class DPoPTokenError extends TokenSchemeError {
 	public static final DPoPTokenError INSUFFICIENT_SCOPE =
 		new DPoPTokenError("insufficient_scope", "Insufficient scope",
 			             HTTPResponse.SC_FORBIDDEN);
-	
-	
+
+
 	/**
 	 * The request has a DPoP proof that is invalid. The HTTP status code
 	 * is set to 401 (Unauthorized).
@@ -131,8 +131,8 @@ public class DPoPTokenError extends TokenSchemeError {
 	public static final DPoPTokenError INVALID_DPOP_PROOF =
 		new DPoPTokenError("invalid_dpop_proof", "Invalid DPoP proof",
 			HTTPResponse.SC_UNAUTHORIZED);
-	
-	
+
+
 	/**
 	 * The request is missing a required DPoP nonce. The HTTP status code
 	 * is set to 401 (Unauthorized).
@@ -140,14 +140,14 @@ public class DPoPTokenError extends TokenSchemeError {
 	public static final DPoPTokenError USE_DPOP_NONCE =
 		new DPoPTokenError("use_dpop_nonce", "Use of DPoP nonce required",
 			HTTPResponse.SC_UNAUTHORIZED);
-	
-	
+
+
 	/**
 	 * The acceptable JWS algorithms, {@code null} if not specified.
 	 */
 	private final Set<JWSAlgorithm> jwsAlgs;
-	
-	
+
+
 	/**
 	 * Creates a new OAuth 2.0 DPoP token error with the specified code
 	 * and description.
@@ -157,7 +157,7 @@ public class DPoPTokenError extends TokenSchemeError {
 	 *                    specified.
 	 */
 	public DPoPTokenError(final String code, final String description) {
-	
+
 		this(code, description, 0, null, null, null);
 	}
 
@@ -172,7 +172,7 @@ public class DPoPTokenError extends TokenSchemeError {
 	 * @param httpStatusCode The HTTP status code, zero if not specified.
 	 */
 	public DPoPTokenError(final String code, final String description, final int httpStatusCode) {
-	
+
 		this(code, description, httpStatusCode, null, null, null);
 	}
 
@@ -197,7 +197,7 @@ public class DPoPTokenError extends TokenSchemeError {
 			      final URI uri,
 			      final String realm,
 			      final Scope scope) {
-	
+
 		this(code, description, httpStatusCode, uri, realm, scope, null);
 	}
 
@@ -225,9 +225,9 @@ public class DPoPTokenError extends TokenSchemeError {
 			      final String realm,
 			      final Scope scope,
 			      final Set<JWSAlgorithm> jwsAlgs) {
-	
+
 		super(AccessTokenType.DPOP, code, description, httpStatusCode, uri, realm, scope);
-		
+
 		this.jwsAlgs = jwsAlgs;
 	}
 
@@ -326,8 +326,8 @@ public class DPoPTokenError extends TokenSchemeError {
 			getJWSAlgorithms()
 		);
 	}
-	
-	
+
+
 	/**
 	 * Returns the acceptable JWS algorithms.
 	 *
@@ -335,11 +335,11 @@ public class DPoPTokenError extends TokenSchemeError {
 	 *         specified.
 	 */
 	public Set<JWSAlgorithm> getJWSAlgorithms() {
-		
+
 		return jwsAlgs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the acceptable JWS algorithms.
 	 *
@@ -350,7 +350,7 @@ public class DPoPTokenError extends TokenSchemeError {
 	 *         algorithms.
 	 */
 	public DPoPTokenError setJWSAlgorithms(final Set<JWSAlgorithm> jwsAlgs) {
-		
+
 		return new DPoPTokenError(
 			getCode(),
 			getDescription(),
@@ -361,10 +361,10 @@ public class DPoPTokenError extends TokenSchemeError {
 			jwsAlgs
 		);
 	}
-	
-	
+
+
 	/**
-	 * Returns the {@code WWW-Authenticate} HTTP response header code for 
+	 * Returns the {@code WWW-Authenticate} HTTP response header code for
 	 * this DPoP access token error response.
 	 *
 	 * <p>Example:
@@ -379,19 +379,19 @@ public class DPoPTokenError extends TokenSchemeError {
 	public String toWWWAuthenticateHeader() {
 
 		String header = super.toWWWAuthenticateHeader();
-		
+
 		if (CollectionUtils.isEmpty(getJWSAlgorithms())) {
 			return header;
 		}
-		
+
 		StringBuilder sb = new StringBuilder(header);
-		
+
 		if (header.contains("=")) {
 			sb.append(',');
 		}
-		
+
 		sb.append(" algs=\"");
-		
+
 		String delim = "";
 		for (JWSAlgorithm alg: getJWSAlgorithms()) {
 			sb.append(delim);
@@ -399,7 +399,7 @@ public class DPoPTokenError extends TokenSchemeError {
 			sb.append(alg.getName());
 		}
 		sb.append("\"");
-		
+
 		return sb.toString();
 	}
 
@@ -408,23 +408,23 @@ public class DPoPTokenError extends TokenSchemeError {
 	 * Parses an OAuth 2.0 DPoP token error from the specified HTTP
 	 * response {@code WWW-Authenticate} header.
 	 *
-	 * @param wwwAuth The {@code WWW-Authenticate} header value to parse. 
+	 * @param wwwAuth The {@code WWW-Authenticate} header value to parse.
 	 *                Must not be {@code null}.
 	 *
 	 * @return The DPoP token error.
 	 *
-	 * @throws ParseException If the {@code WWW-Authenticate} header value 
+	 * @throws ParseException If the {@code WWW-Authenticate} header value
 	 *                        couldn't be parsed to a DPoP token error.
 	 */
 	public static DPoPTokenError parse(final String wwwAuth)
 		throws ParseException {
 
 		TokenSchemeError genericError = TokenSchemeError.parse(wwwAuth, AccessTokenType.DPOP);
-		
+
 		Set<JWSAlgorithm> jwsAlgs = null;
-		
+
 		Matcher m = ALGS_PATTERN.matcher(wwwAuth);
-		
+
 		if (m.find()) {
 			String algsString = m.group(1);
 			jwsAlgs = new HashSet<>();
@@ -432,7 +432,7 @@ public class DPoPTokenError extends TokenSchemeError {
 				jwsAlgs.add(JWSAlgorithm.parse(algName));
 			}
 		}
-		
+
 		return new DPoPTokenError(
 			genericError.getCode(),
 			genericError.getDescription(),

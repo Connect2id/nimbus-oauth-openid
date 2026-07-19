@@ -381,12 +381,12 @@ public class AuthorizationDetailTest extends TestCase {
                         assertEquals("Illegal or missing type", e.getMessage());
                 }
         }
-        
-        
-        
+
+
+
         public void testParseArray_exampleFigure9()
                 throws ParseException {
-                
+
                 String json = "[" +
                         "   {" +
                         "      \"type\": \"account_information\"," +

@@ -22,21 +22,21 @@ import junit.framework.TestCase;
 
 
 public class OperationNameTest extends TestCase {
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		OperationName operationName = new OperationName("subset_of");
 		assertEquals("subset_of", operationName.getValue());
 		assertEquals("subset_of", operationName.toString());
-		
+
 		assertEquals(operationName, new OperationName("subset_of"));
 		assertEquals(operationName.hashCode(), new OperationName("subset_of").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotSame(new OperationName("value"), new OperationName("VALUE"));
 	}
 }

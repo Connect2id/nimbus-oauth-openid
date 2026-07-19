@@ -33,20 +33,20 @@ import com.nimbusds.openid.connect.sdk.Nonce;
  * DPoP proof JWT factory.
  */
 public interface DPoPProofFactory {
-	
-	
+
+
 	/**
 	 * The DPoP JWT (typ) type.
 	 */
 	JOSEObjectType TYPE = new JOSEObjectType("dpop+jwt");
-	
-	
+
+
 	/**
 	 * The minimal required JWT ID (jti) length, 12 bytes (96 bits).
 	 */
 	int MINIMAL_JTI_BYTE_LENGTH = 96 / 8;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof.
 	 *
@@ -61,8 +61,8 @@ public interface DPoPProofFactory {
 	SignedJWT createDPoPJWT(final String htm,
 				final URI htu)
 		throws JOSEException;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof.
 	 *
@@ -79,8 +79,8 @@ public interface DPoPProofFactory {
 				final URI htu,
 				final Nonce nonce)
 		throws JOSEException;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof.
 	 *
@@ -100,8 +100,8 @@ public interface DPoPProofFactory {
 				final URI htu,
 				final AccessToken accessToken)
 		throws JOSEException;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof.
 	 *
@@ -123,8 +123,8 @@ public interface DPoPProofFactory {
 				final AccessToken accessToken,
 				final Nonce nonce)
 		throws JOSEException;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof.
 	 *
@@ -149,8 +149,8 @@ public interface DPoPProofFactory {
 				final Date iat,
 				final AccessToken accessToken)
 		throws JOSEException;
-	
-	
+
+
 	/**
 	 * Creates a new DPoP proof.
 	 *

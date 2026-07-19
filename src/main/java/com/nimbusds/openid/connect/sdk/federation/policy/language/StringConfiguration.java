@@ -22,8 +22,8 @@ package com.nimbusds.openid.connect.sdk.federation.policy.language;
  * String configuration.
  */
 public interface StringConfiguration extends PolicyConfiguration {
-	
-	
+
+
 	/**
 	 * Configure.
 	 *
@@ -31,8 +31,8 @@ public interface StringConfiguration extends PolicyConfiguration {
 	 *                  {@code null}.
 	 */
 	void configure(final String parameter);
-	
-	
+
+
 	/**
 	 * Gets the string configuration.
 	 *

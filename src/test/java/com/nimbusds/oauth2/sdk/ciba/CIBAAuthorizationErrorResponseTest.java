@@ -12,7 +12,7 @@ import net.minidev.json.JSONObject;
 
 public class CIBAAuthorizationErrorResponseTest extends TestCase{
 
-	
+
 	public void testStdErrors() {
 
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
@@ -28,8 +28,8 @@ public class CIBAAuthorizationErrorResponseTest extends TestCase{
 
 		assertEquals(10, CIBAErrorResponse.getStandardErrors().size());
 	}
-	
-	
+
+
 	public void testToHTTPResponse()
 			throws Exception {
 
@@ -42,12 +42,12 @@ public class CIBAAuthorizationErrorResponseTest extends TestCase{
 		assertEquals("invalid_scope", (String)content.get("error"));
 		assertEquals("Invalid, unknown or malformed scope", (String)content.get("error_description"));
 
-		
-		
+
+
 		assertEquals("no-store", httpResponse.getCacheControl());
 		assertEquals("no-cache", httpResponse.getPragma());
 	}
-	
+
 
 	public void testSerialization() {
 		CIBAErrorResponse httpResponse = new CIBAErrorResponse(OAuth2Error.INVALID_SCOPE);

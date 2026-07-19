@@ -22,18 +22,18 @@ import junit.framework.TestCase;
 
 
 public class StatusTest extends TestCase {
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = "value";
 		Status status = new Status(value);
 		assertEquals(value, status.getValue());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(new Status("1"), new Status("1"));
 		assertEquals(new Status("1").hashCode(), new Status("1").hashCode());
 	}

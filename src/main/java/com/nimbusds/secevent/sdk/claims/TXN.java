@@ -35,11 +35,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class TXN extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 6919844477369481587L;
-	
-	
+
+
 	/**
 	 * Creates a new transaction identifier with the specified value.
 	 *
@@ -49,11 +49,11 @@ public final class TXN extends Identifier {
 	public TXN(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof TXN &&
 			this.toString().equals(object.toString());
 	}

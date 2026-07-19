@@ -29,74 +29,74 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolatio
 
 
 public class DefaultOperationTest extends TestCase {
-	
-	
+
+
 	public void testBooleanParam_true() {
-		
+
 		DefaultOperation valueOperation = new DefaultOperation();
 		assertEquals(new OperationName("default"), valueOperation.getOperationName());
 		valueOperation.configure(true);
 		assertTrue(valueOperation.getBooleanConfiguration());
-		
+
 		assertEquals(valueOperation.getOperationName().getValue(), valueOperation.toJSONObjectEntry().getKey());
 		assertEquals(true, valueOperation.toJSONObjectEntry().getValue());
-		
+
 		assertTrue((Boolean) valueOperation.apply(null));
 		assertTrue((Boolean) valueOperation.apply(true));
 		assertFalse((Boolean) valueOperation.apply(false));
 	}
-	
-	
+
+
 	public void testBooleanParam_false() {
-		
+
 		DefaultOperation valueOperation = new DefaultOperation();
 		assertEquals(new OperationName("default"), valueOperation.getOperationName());
 		valueOperation.configure(false);
 		assertFalse(valueOperation.getBooleanConfiguration());
-		
+
 		assertEquals(valueOperation.getOperationName().getValue(), valueOperation.toJSONObjectEntry().getKey());
 		assertEquals(false, valueOperation.toJSONObjectEntry().getValue());
-		
+
 		assertFalse((Boolean) valueOperation.apply(null));
 		assertTrue((Boolean) valueOperation.apply(true));
 		assertFalse((Boolean) valueOperation.apply(false));
 	}
-	
+
 
 	public void testStringParam() {
-		
+
 		DefaultOperation valueOperation = new DefaultOperation();
 		assertEquals(new OperationName("default"), valueOperation.getOperationName());
 		String stringParam = "support@federation.example.com";
 		valueOperation.configure(stringParam);
 		assertEquals(stringParam, valueOperation.getStringConfiguration());
-		
+
 		assertEquals(valueOperation.getOperationName().getValue(), valueOperation.toJSONObjectEntry().getKey());
 		assertEquals(stringParam, valueOperation.toJSONObjectEntry().getValue());
-		
+
 		assertEquals(stringParam, valueOperation.apply(null));
 		assertEquals("admin@example.com", valueOperation.apply("admin@example.com"));
 	}
-	
+
 
 	public void testStringListParam() {
-		
+
 		DefaultOperation valueOperation = new DefaultOperation();
 		assertEquals(new OperationName("default"), valueOperation.getOperationName());
 		List<String> stringListParam = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
 		valueOperation.configure(stringListParam);
 		assertEquals(stringListParam, valueOperation.getStringListConfiguration());
-		
+
 		assertEquals(valueOperation.getOperationName().getValue(), valueOperation.toJSONObjectEntry().getKey());
 		assertEquals(stringListParam, valueOperation.toJSONObjectEntry().getValue());
-		
+
 		assertEquals(stringListParam, valueOperation.apply(null));
 		assertEquals(Arrays.asList("support@example.com", "admin@example.com"), valueOperation.apply(Arrays.asList("support@example.com", "admin@example.com")));
 	}
-	
-	
+
+
 	public void testIllegalState() {
-		
+
 		try {
 			new DefaultOperation().apply(null);
 			fail();
@@ -104,49 +104,49 @@ public class DefaultOperationTest extends TestCase {
 			assertEquals("The policy is not initialized", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParseBooleanConfiguration()
 		throws ParseException {
-		
+
 		DefaultOperation valueOperation = new DefaultOperation();
 		valueOperation.parseConfiguration((Object)true);
 		assertTrue(valueOperation.getBooleanConfiguration());
 	}
-	
-	
+
+
 	public void testParseStringConfiguration()
 		throws ParseException {
-		
+
 		DefaultOperation valueOperation = new DefaultOperation();
 		valueOperation.parseConfiguration((Object)"support@federation.example.com");
 		assertEquals("support@federation.example.com", valueOperation.getStringConfiguration());
 	}
-	
-	
+
+
 	public void testParseStringListConfiguration()
 		throws ParseException {
-		
+
 		DefaultOperation valueOperation = new DefaultOperation();
 		List<String> stringListParam = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
 		valueOperation.parseConfiguration((Object)stringListParam);
 		assertEquals(stringListParam, valueOperation.getStringListConfiguration());
 	}
-	
-	
+
+
 	public void testMerge_boolean() throws PolicyViolationException {
-		
+
 		DefaultOperation o1 = new DefaultOperation();
 		o1.configure(true);
-		
+
 		DefaultOperation o2 = new DefaultOperation();
 		o2.configure(true);
-		
+
 		assertTrue(((DefaultOperation)o1.merge(o2)).getBooleanConfiguration());
-		
+
 		DefaultOperation o3 = new DefaultOperation();
 		o3.configure(false);
-		
+
 		try {
 			o1.merge(o3);
 			fail();
@@ -154,21 +154,21 @@ public class DefaultOperationTest extends TestCase {
 			assertEquals("Default value mismatch", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testMerge_string() throws PolicyViolationException {
-		
+
 		DefaultOperation o1 = new DefaultOperation();
 		o1.configure("a");
-		
+
 		DefaultOperation o2 = new DefaultOperation();
 		o2.configure("a");
-		
+
 		assertEquals("a", ((DefaultOperation)o1.merge(o2)).getStringConfiguration());
-		
+
 		DefaultOperation o3 = new DefaultOperation();
 		o3.configure("b");
-		
+
 		try {
 			o1.merge(o3);
 			fail();
@@ -176,21 +176,21 @@ public class DefaultOperationTest extends TestCase {
 			assertEquals("Default value mismatch", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testMerge_stringList() throws PolicyViolationException {
-		
+
 		DefaultOperation o1 = new DefaultOperation();
 		o1.configure(Arrays.asList("a", "b"));
-		
+
 		DefaultOperation o2 = new DefaultOperation();
 		o2.configure(Arrays.asList("a", "b"));
-		
+
 		assertEquals(Arrays.asList("a", "b"), ((DefaultOperation)o1.merge(o2)).getStringListConfiguration());
-		
+
 		DefaultOperation o3 = new DefaultOperation();
 		o3.configure(Arrays.asList("c", "d"));
-		
+
 		try {
 			o1.merge(o3);
 			fail();

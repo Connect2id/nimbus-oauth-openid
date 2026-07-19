@@ -56,7 +56,7 @@ public class ClientSecretJWTTest extends TestCase {
 
 	public void testLifeCycle()
 		throws Exception {
-		
+
 		Issuer iss = new Issuer("https://sts.c2id.com");
 		ClientID clientID = new ClientID("https://client.com");
 		Audience audience = new Audience("https://server.c2id.com");
@@ -66,52 +66,52 @@ public class ClientSecretJWTTest extends TestCase {
 		JWTID jti = new JWTID();
 
 		for (boolean issAndSubSame: Arrays.asList(true, false)) {
-			
+
 			JWTAuthenticationClaimsSet assertion;
-			
+
 			if (issAndSubSame) {
 				assertion = new JWTAuthenticationClaimsSet(clientID, audience.toSingleAudienceList(), exp, nbf, iat, jti);
 			} else {
 				assertion = new JWTAuthenticationClaimsSet(iss, clientID, audience.toSingleAudienceList(), exp, nbf, iat, jti);
 			}
-			
+
 			JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS256);
-			
+
 			SignedJWT jwt = new SignedJWT(jwsHeader, assertion.toJWTClaimsSet());
-			
+
 			Secret secret = new Secret();
-			
+
 			MACSigner signer = new MACSigner(secret.getValueBytes());
-			
+
 			jwt.sign(signer);
-			
+
 			ClientSecretJWT clientSecretJWT = new ClientSecretJWT(jwt);
-			
+
 			Map<String, List<String>> params = clientSecretJWT.toParameters();
 			params.put("client_id", Collections.singletonList(clientID.getValue())); // add optional client_id to test parser
-			
+
 			clientSecretJWT = ClientSecretJWT.parse(params);
-			
+
 			assertEquals("https://client.com", clientSecretJWT.getClientID().getValue());
-			
+
 			jwt = clientSecretJWT.getClientAssertion();
-			
+
 			assertEquals(jwt.getState(), JWSObject.State.SIGNED);
-			
+
 			MACVerifier verifier = new MACVerifier(secret.getValueBytes());
-			
+
 			boolean verified = jwt.verify(verifier);
-			
+
 			assertTrue(verified);
-			
+
 			assertion = clientSecretJWT.getJWTAuthenticationClaimsSet();
-			
+
 			if (issAndSubSame) {
 				assertEquals(clientID.getValue(), assertion.getIssuer().getValue());
 			} else {
 				assertEquals(iss, assertion.getIssuer());
 			}
-			
+
 			assertEquals(clientID.getValue(), assertion.getClientID().getValue());
 			assertEquals(clientID.getValue(), assertion.getSubject().getValue());
 			assertEquals(audience.getValue(), assertion.getAudience().get(0).getValue());
@@ -125,25 +125,25 @@ public class ClientSecretJWTTest extends TestCase {
 
 	public void testWithJWTHelper()
 		throws Exception {
-		
+
 		Issuer iss = new Issuer("https://sts.c2id.com");
 		ClientID clientID = new ClientID("123");
 		URI opIssuerURL = new URI("https://server.c2id.com");
 		Secret secret = new Secret(256 / 8); // generate 256 bit secret
-		
+
 		for (boolean issAndSubSame: Arrays.asList(true, false)) {
-			
+
 			ClientSecretJWT clientSecretJWT;
 			if (issAndSubSame) {
 				clientSecretJWT = new ClientSecretJWT(clientID, opIssuerURL, JWSAlgorithm.HS256, secret);
 			} else {
 				clientSecretJWT = new ClientSecretJWT(iss, clientID, opIssuerURL, JWSAlgorithm.HS256, secret);
 			}
-			
+
 			clientSecretJWT = ClientSecretJWT.parse(clientSecretJWT.toParameters());
-			
+
 			assertTrue(clientSecretJWT.getClientAssertion().verify(new MACVerifier(secret.getValueBytes())));
-			
+
 			if (issAndSubSame) {
 				assertEquals(clientID.getValue(), clientSecretJWT.getJWTAuthenticationClaimsSet().getIssuer().getValue());
 			} else {
@@ -152,7 +152,7 @@ public class ClientSecretJWTTest extends TestCase {
 			assertEquals(clientID, clientSecretJWT.getJWTAuthenticationClaimsSet().getClientID());
 			assertEquals(clientID.getValue(), clientSecretJWT.getJWTAuthenticationClaimsSet().getSubject().getValue());
 			assertEquals(opIssuerURL.toString(), clientSecretJWT.getJWTAuthenticationClaimsSet().getAudience().get(0).getValue());
-			
+
 			// 55s < exp < 65s
 			final long now = new Date().getTime();
 			final Date minFromNow = new Date(now + 55_000L);
@@ -164,29 +164,29 @@ public class ClientSecretJWTTest extends TestCase {
 			assertNull(clientSecretJWT.getJWTAuthenticationClaimsSet().getNotBeforeTime());
 		}
 	}
-	
-	
+
+
 	public void testParse_clientIDMismatch()
 		throws Exception {
-		
+
 		ClientID clientID = new ClientID("123");
 		URI opIssuerURL = new URI("https://server.c2id.com");
 		Secret secret = new Secret(256 / 8); // generate 256 bit secret
-		
+
 		ClientSecretJWT clientSecretJWT = new ClientSecretJWT(clientID, opIssuerURL, JWSAlgorithm.HS256, secret);
-		
+
 		Map<String,List<String>> params = clientSecretJWT.toParameters();
-		
+
 		assertNull(params.get("client_id"));
-		
+
 		params.put("client_id", Collections.singletonList("456")); // different client_id
-		
+
 		try {
 			ClientSecretJWT.parse(params);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Invalid client secret JWT authentication: The client identifier doesn't match the client assertion subject", e.getMessage());
 		}
-			
+
 	}
 }

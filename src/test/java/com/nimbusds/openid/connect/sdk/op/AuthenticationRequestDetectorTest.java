@@ -32,52 +32,52 @@ import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 
 
 public class AuthenticationRequestDetectorTest extends TestCase {
-	
-	
+
+
 	public void testIsLikelyOpenID_empty() {
-		
+
 		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(Collections.<String, List<String>>emptyMap()));
 	}
-	
-	
+
+
 	public void testIsLikelyOpenID_plainMinimalOAuth() {
-		
+
 		AuthorizationRequest request = new AuthorizationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
 			new ClientID("123"))
 			.build();
-		
+
 		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request));
-		
+
 		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
 	}
-	
-	
+
+
 	public void testIsLikelyOpenID_plainOAuthWithScope() {
-		
+
 		AuthorizationRequest request = new AuthorizationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
 			new ClientID("123"))
 			.scope(new Scope("read", "write"))
 			.build();
-		
+
 		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request));
-		
+
 		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
 	}
-	
-	
+
+
 	public void testIsLikelyOpenID_minimalOpenID() {
-		
+
 		AuthorizationRequest request = new AuthenticationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
 			new Scope("openid"),
 			new ClientID("123"),
 			URI.create("https://example.com/cb"))
 			.build();
-		
+
 		assertTrue(AuthenticationRequestDetector.isLikelyOpenID(request));
-		
+
 		assertTrue(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
 	}
 }

@@ -37,8 +37,8 @@ import com.nimbusds.oauth2.sdk.util.URLUtils;
  * </ul>
  */
 public abstract class FederationAPIRequest extends AbstractRequest {
-	
-	
+
+
 	/**
 	 * Creates a new federation API request.
 	 *
@@ -48,16 +48,16 @@ public abstract class FederationAPIRequest extends AbstractRequest {
 	public FederationAPIRequest(final URI endpoint) {
 		super(endpoint);
 	}
-	
-	
+
+
 	/**
 	 * Returns the request parameters.
 	 *
 	 * @return The request parameters.
 	 */
 	public abstract Map<String, List<String>> toParameters();
-	
-	
+
+
 	@Override
 	public HTTPRequest toHTTPRequest() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());

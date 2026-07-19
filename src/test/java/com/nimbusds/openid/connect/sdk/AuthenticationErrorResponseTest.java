@@ -36,21 +36,21 @@ import java.util.Set;
 
 
 public class AuthenticationErrorResponseTest extends TestCase {
-	
-	
+
+
 	public void testStandardErrors() {
-		
+
 		Set<ErrorObject> stdErrors = AuthenticationErrorResponse.getStandardErrors();
-		
+
 		assertTrue(stdErrors.contains(OIDCError.INTERACTION_REQUIRED));
 		assertTrue(stdErrors.contains(OIDCError.LOGIN_REQUIRED));
 		assertTrue(stdErrors.contains(OIDCError.ACCOUNT_SELECTION_REQUIRED));
 		assertTrue(stdErrors.contains(OIDCError.CONSENT_REQUIRED));
 		assertTrue(stdErrors.contains(OIDCError.UNMET_AUTHENTICATION_REQUIREMENTS));
 		assertTrue(stdErrors.contains(OIDCError.REGISTRATION_NOT_SUPPORTED));
-		
+
 		int numAuthzResponseErrors = AuthorizationErrorResponse.getStandardErrors().size();
-		
+
 		assertEquals(6, AuthenticationErrorResponse.getStandardErrors().size() - numAuthzResponseErrors);
 	}
 
@@ -168,11 +168,11 @@ public class AuthenticationErrorResponseTest extends TestCase {
 		assertNull(response.getResponseMode());
 		assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
 	}
-	
-	
+
+
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
 	public void testRedirectionURIWithQueryString() {
-		
+
 		URI redirectURI = URI.create("https://example.com/myservice/?action=oidccallback");
 		assertEquals("action=oidccallback", redirectURI.getQuery());
 

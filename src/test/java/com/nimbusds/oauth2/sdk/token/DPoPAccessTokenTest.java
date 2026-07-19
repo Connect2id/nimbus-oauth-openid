@@ -41,13 +41,13 @@ public class DPoPAccessTokenTest extends TestCase {
 
 	public void testValueConstructor()
 		throws Exception {
-		
+
 		AccessToken token = new DPoPAccessToken("abc");
 		assertEquals(AccessTokenType.DPOP, token.getType());
 		assertEquals("abc", token.getValue());
 		assertEquals(0L, token.getLifetime());
 		assertNull(token.getScope());
-		
+
 		assertEquals("DPoP abc", token.toAuthorizationHeader());
 
 		JSONObject jsonObject = token.toJSONObject();
@@ -70,7 +70,7 @@ public class DPoPAccessTokenTest extends TestCase {
 
 	public void testValueConstructor_lifetime_scope()
 		throws Exception {
-		
+
 		Scope scope = new Scope("read", "write");
 
 		AccessToken token = new DPoPAccessToken("abc", 1500L, scope);
@@ -79,7 +79,7 @@ public class DPoPAccessTokenTest extends TestCase {
 		assertEquals(1500L, token.getLifetime());
 		assertEquals(scope, token.getScope());
 		assertNull(token.getIssuedTokenType());
-		
+
 		assertEquals("DPoP abc", token.toAuthorizationHeader());
 
 		JSONObject jsonObject = token.toJSONObject();
@@ -107,7 +107,7 @@ public class DPoPAccessTokenTest extends TestCase {
 
 	public void testValueConstructor_lifetime_scope_uri()
 		throws Exception {
-		
+
 		Scope scope = new Scope("read", "write");
 
 		AccessToken token = new DPoPAccessToken("abc", 1500L, scope, TokenTypeURI.ACCESS_TOKEN);
@@ -116,7 +116,7 @@ public class DPoPAccessTokenTest extends TestCase {
 		assertEquals(1500L, token.getLifetime());
 		assertEquals(scope, token.getScope());
 		assertEquals(TokenTypeURI.ACCESS_TOKEN, token.getIssuedTokenType());
-		
+
 		assertEquals("DPoP abc", token.toAuthorizationHeader());
 
 		JSONObject jsonObject = token.toJSONObject();
@@ -187,11 +187,11 @@ public class DPoPAccessTokenTest extends TestCase {
 		assertTrue(token.getParameterNames().contains("issued_token_type"));
 		assertEquals(6, token.getParameterNames().size());
 	}
-	
-	
+
+
 	public void testParseFromHeader()
 		throws Exception {
-	
+
 		AccessToken token = AccessToken.parse("DPoP abc", AccessTokenType.DPOP);
 		assertEquals(AccessTokenType.DPOP, token.getType());
 		assertEquals("abc", token.getValue());
@@ -229,10 +229,10 @@ public class DPoPAccessTokenTest extends TestCase {
 			assertEquals(DPoPTokenError.MISSING_TOKEN.getCode(), e.getErrorObject().getCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromHeader_missingName() {
-	
+
 		try {
 			AccessToken.parse("abc", AccessTokenType.DPOP);
 			fail();
@@ -242,10 +242,10 @@ public class DPoPAccessTokenTest extends TestCase {
 			assertEquals(DPoPTokenError.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromHeader_missingValue() {
-	
+
 		try {
 			AccessToken.parse("DPoP ", AccessTokenType.DPOP);
 			fail();
@@ -255,23 +255,23 @@ public class DPoPAccessTokenTest extends TestCase {
 			assertEquals(DPoPTokenError.INVALID_REQUEST.getHTTPStatusCode(), e.getErrorObject().getHTTPStatusCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromQueryParameters()
 		throws Exception {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("access_token", Collections.singletonList("abc"));
-		
+
 		assertEquals("abc", DPoPAccessToken.parse(params).getValue());
 	}
-	
-	
+
+
 	public void testParseFromQueryParameters_missing() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("some_param", Collections.singletonList("abc"));
-		
+
 		try {
 			DPoPAccessToken.parse(params);
 			fail();
@@ -281,13 +281,13 @@ public class DPoPAccessTokenTest extends TestCase {
 			assertEquals(DPoPTokenError.MISSING_TOKEN.getCode(), e.getErrorObject().getCode());
 		}
 	}
-	
-	
+
+
 	public void testParseFromQueryParameters_empty() {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("access_token", Collections.singletonList(""));
-		
+
 		try {
 			DPoPAccessToken.parse(params);
 			fail();

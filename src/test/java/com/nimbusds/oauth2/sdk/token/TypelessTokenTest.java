@@ -26,14 +26,14 @@ public class TypelessTokenTest extends TestCase {
 
 
 	public void testConstruct() {
-		
+
 		String value = "iePhohph8hoozaet";
-		
+
 		TypelessToken token = new TypelessToken(value);
 		assertEquals(value, token.getValue());
-		
+
 		assertTrue(token.getParameterNames().isEmpty());
-		
+
 		assertTrue(token.toJSONObject().isEmpty());
 
 		assertEquals(token, new TypelessToken(value));
@@ -61,19 +61,19 @@ public class TypelessTokenTest extends TestCase {
 		assertNotSame(t1, t2);
 		assertNotSame(t1.hashCode(), t2.hashCode());
 	}
-	
-	
+
+
 	public void testAllowInheritance() {
-		
+
 		class SubjectToken extends TypelessToken {
-			
+
 			private static final long serialVersionUID = -7762251620348256618L;
-			
+
 			public SubjectToken(final String value) {
 				super(value);
 			}
 		}
-		
+
 		String value = "jooroo3eXuatha1a";
 		SubjectToken subjectToken = new SubjectToken(value);
 		assertEquals(value, subjectToken.getValue());

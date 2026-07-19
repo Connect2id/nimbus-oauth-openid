@@ -159,8 +159,8 @@ public class JWTAssertionDetails extends AssertionDetails {
 		this.nbf = nbf;
 		this.other = other;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional not-before time. Corresponds to the {@code nbf}
 	 * claim.
@@ -168,7 +168,7 @@ public class JWTAssertionDetails extends AssertionDetails {
 	 * @return The not-before time, {@code null} if not specified.
 	 */
 	public Date getNotBeforeTime() {
-	
+
 		return nbf;
 	}
 
@@ -197,8 +197,8 @@ public class JWTAssertionDetails extends AssertionDetails {
 
 		return other;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this JWT bearer assertion
 	 * details.
@@ -206,9 +206,9 @@ public class JWTAssertionDetails extends AssertionDetails {
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-	
+
 		JSONObject o = new JSONObject();
-		
+
 		o.put("iss", getIssuer().getValue());
 		o.put("sub", getSubject().getValue());
 		List<String> audStringList = Audience.toStringList(getAudience());
@@ -223,10 +223,10 @@ public class JWTAssertionDetails extends AssertionDetails {
 
 		if (nbf != null)
 			o.put("nbf", DateUtils.toSecondsSinceEpoch(nbf));
-		
+
 		if (getIssueTime() != null)
 			o.put("iat", DateUtils.toSecondsSinceEpoch(getIssueTime()));
-		
+
 		if (getID() != null)
 			o.put("jti", getID().getValue());
 
@@ -264,8 +264,8 @@ public class JWTAssertionDetails extends AssertionDetails {
 
 		return builder.build();
 	}
-	
-	
+
+
 	/**
 	 * Parses a JWT bearer assertion details (claims set) instance from the
 	 * specified JSON object.
@@ -274,12 +274,12 @@ public class JWTAssertionDetails extends AssertionDetails {
 	 *
 	 * @return The JWT bearer assertion details.
 	 *
-	 * @throws ParseException If the JSON object couldn't be parsed to a 
+	 * @throws ParseException If the JSON object couldn't be parsed to a
 	 *                        JWT bearer assertion details instance.
 	 */
 	public static JWTAssertionDetails parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		// Parse required claims
 		Issuer iss = new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "iss"));
 		Subject sub = new Subject(JSONObjectUtils.getNonBlankString(jsonObject, "sub"));
@@ -335,12 +335,12 @@ public class JWTAssertionDetails extends AssertionDetails {
 	 *
 	 * @return The JWT bearer assertion details.
 	 *
-	 * @throws ParseException If the JWT claims set couldn't be parsed to a 
+	 * @throws ParseException If the JWT claims set couldn't be parsed to a
 	 *                        JWT bearer assertion details instance.
 	 */
 	public static JWTAssertionDetails parse(final JWTClaimsSet jwtClaimsSet)
 		throws ParseException {
-		
+
 		return parse(JSONObjectUtils.toJSONObject(jwtClaimsSet));
 	}
 }

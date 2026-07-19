@@ -39,20 +39,20 @@ import java.util.*;
  */
 @Immutable
 public class CIBAGrant extends AuthorizationGrant {
-	
-	
+
+
 	/**
 	 * The grant type.
 	 */
 	public static final GrantType GRANT_TYPE = GrantType.CIBA;
-	
-	
+
+
 	/**
 	 * The authentication request ID.
 	 */
 	private final AuthRequestID authRequestID;
-	
-	
+
+
 	/**
 	 * Creates a new CIBA grant.
 	 *
@@ -60,23 +60,23 @@ public class CIBAGrant extends AuthorizationGrant {
 	 *                      {@code null}.
 	 */
 	public CIBAGrant(final AuthRequestID authRequestID) {
-		
+
 		super(GRANT_TYPE);
 		this.authRequestID = Objects.requireNonNull(authRequestID);
 	}
-	
-	
+
+
 	/**
 	 * Returns the authentication request ID.
 	 *
 	 * @return The authentication request ID.
 	 */
 	public AuthRequestID getAuthRequestID() {
-		
+
 		return authRequestID;
 	}
-	
-	
+
+
 	@Override
 	public Map<String, List<String>> toParameters() {
 
@@ -85,8 +85,8 @@ public class CIBAGrant extends AuthorizationGrant {
 		params.put("auth_req_id", Collections.singletonList(authRequestID.getValue()));
 		return params;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o)
@@ -96,14 +96,14 @@ public class CIBAGrant extends AuthorizationGrant {
 		CIBAGrant cibaGrant = (CIBAGrant) o;
 		return getAuthRequestID().equals(cibaGrant.getAuthRequestID());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getAuthRequestID());
 	}
-	
-	
+
+
 	/**
 	 * Parses a CIBA grant from the specified request body parameters.
 	 *
@@ -134,18 +134,18 @@ public class CIBAGrant extends AuthorizationGrant {
 	 * @throws ParseException If parsing failed.
 	 */
 	public static CIBAGrant parse(final Map<String, List<String>> params) throws ParseException {
-		
+
 		GrantType.ensure(GRANT_TYPE, params);
-		
+
 		String authReqIDString = MultivaluedMapUtils.getFirstValue(params, "auth_req_id");
-		
+
 		if (authReqIDString == null || authReqIDString.trim().isEmpty()) {
 			String msg = "Missing or empty auth_req_id parameter";
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
 		}
-		
+
 		AuthRequestID authRequestID = AuthRequestID.parse(authReqIDString);
-		
+
 		return new CIBAGrant(authRequestID);
 	}
 }

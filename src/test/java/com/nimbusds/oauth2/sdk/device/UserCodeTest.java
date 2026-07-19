@@ -68,7 +68,7 @@ public class UserCodeTest extends TestCase {
 		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
 		UserCode c2 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
-		
+
 		assertEquals(c1, c2);
 	}
 
@@ -78,7 +78,7 @@ public class UserCodeTest extends TestCase {
 		UserCode c1 = new UserCode("abc-def", UserCode.LETTER_CHAR_SET);
 
 		UserCode c2 = new UserCode("1ABCDEF8", UserCode.LETTER_CHAR_SET);
-		
+
 		assertEquals(c1, c2);
 	}
 
@@ -88,7 +88,7 @@ public class UserCodeTest extends TestCase {
 		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
 		UserCode c2 = new UserCode("def", UserCode.LETTER_CHAR_SET);
-		
+
 		assertNotEquals(c1, c2);
 	}
 
@@ -96,7 +96,7 @@ public class UserCodeTest extends TestCase {
 	public void testInequalityNull() {
 
 		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
-		
+
 		assertNotEquals(null, c1);
 	}
 

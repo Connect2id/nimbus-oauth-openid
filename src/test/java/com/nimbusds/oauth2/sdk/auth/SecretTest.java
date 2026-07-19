@@ -109,12 +109,12 @@ public class SecretTest extends TestCase {
 
 		assertFalse(erased.equals(new Secret("password")));
 	}
-	
-	
+
+
 	public void testGenerateDefault() {
-		
+
 		Secret secret = new Secret();
-		
+
 		// Base64 < encoded byte length
 		assertEquals(Secret.DEFAULT_BYTE_LENGTH, new Base64(secret.getValue()).decode().length);
 	}
@@ -128,55 +128,55 @@ public class SecretTest extends TestCase {
 		assertEquals(32, new Base64(secret.getValue()).decode().length);
 		assertEquals(43, secret.getValueBytes().length);
 	}
-	
-	
+
+
 	public void testBase64URLAlphabet() {
-		
+
 		String base64URLAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-		
+
 		// 100 trials
 		for (int i=0; i < 100; i++) {
-			
+
 			Secret secret = new Secret();
-			
+
 			for (char c: secret.getValue().toCharArray()) {
-				
+
 				assertTrue(base64URLAlphabet.contains(c + ""));
 			}
 		}
 	}
-	
-	
+
+
 	public void testSHA256()
 		throws NoSuchAlgorithmException {
-		
+
 		Secret secret = new Secret();
 		byte[] value = secret.getValueBytes();
-		
+
 		MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
 		assertArrayEquals(sha256.digest(value), secret.getSHA256());
-		
+
 		// Erase value
 		secret.erase();
 		assertNull(secret.getSHA256());
 	}
-	
-	
+
+
 	public void testEqualsSHA256() {
-		
+
 		Secret secret = new Secret();
 		Secret anotherSecret = new Secret(secret.getValue());
-		
+
 		assertTrue(secret.equals(anotherSecret));
-		
+
 		assertTrue(secret.equalsSHA256Based(anotherSecret));
-		
+
 		secret.erase();
 		assertFalse(secret.equalsSHA256Based(anotherSecret));
-		
+
 		anotherSecret.erase();
 		assertFalse(secret.equalsSHA256Based(anotherSecret));
-		
+
 		assertFalse(secret.equalsSHA256Based(null));
 	}
 }

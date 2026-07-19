@@ -28,19 +28,19 @@ import net.jcip.annotations.Immutable;
  */
 @Immutable
 public final class State extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 5357710275974915335L;
-	
-	
+
+
 	/**
 	 * Creates a new state with the specified value.
 	 *
-	 * @param value The state value. Must not be {@code null} or empty 
+	 * @param value The state value. Must not be {@code null} or empty
 	 *              string.
 	 */
 	public State(final String value) {
-	
+
 		super(value);
 	}
 
@@ -53,43 +53,43 @@ public final class State extends Identifier {
 	 *                   greater than one.
 	 */
 	public State(final int byteLength) {
-	
+
 		super(byteLength);
 	}
-	
-	
+
+
 	/**
-	 * Creates a new state with a randomly generated 256-bit (32-byte) 
+	 * Creates a new state with a randomly generated 256-bit (32-byte)
 	 * value, Base64URL-encoded.
 	 */
 	public State() {
 
 		super();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-	
+
 		return object instanceof State &&
 		       this.toString().equals(object.toString());
 	}
-	
-	
+
+
 	/**
 	 * Parses a state from the specified string.
 	 *
 	 * @param s The string to parse, {@code null} or empty if no state is
 	 *          specified.
 	 *
-	 * @return The state, {@code null} if the parsed string was 
+	 * @return The state, {@code null} if the parsed string was
 	 *         {@code null} or empty.
 	 */
 	public static State parse(final String s) {
-	
+
 		if (StringUtils.isBlank(s))
 			return null;
-		
+
 		return new State(s);
 	}
 }

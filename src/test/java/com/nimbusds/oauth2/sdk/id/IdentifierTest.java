@@ -32,7 +32,7 @@ public class IdentifierTest extends TestCase {
 
 
 	public void testConstant() {
-		
+
 		assertEquals(32, Identifier.DEFAULT_BYTE_LENGTH);
 	}
 

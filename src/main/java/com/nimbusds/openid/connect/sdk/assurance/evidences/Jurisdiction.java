@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class Jurisdiction extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 7101336010692838093L;
-	
-	
+
+
 	/**
 	 * Creates a new jurisdiction.
 	 *
@@ -48,11 +48,11 @@ public final class Jurisdiction extends Identifier {
 	public Jurisdiction(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof Jurisdiction &&
 			this.toString().equals(object.toString());
 	}

@@ -27,30 +27,30 @@ import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
 public class ResolveResponseTest extends TestCase {
-	
-	
+
+
 	public void testParseSuccess() throws ParseException {
-		
+
 		ResolveStatement statement = ResolveSuccessResponseTest.createSampleResolveStatement();
 		ResolveSuccessResponse response = new ResolveSuccessResponse(statement);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = ResolveResponse.parse(httpResponse).toSuccessResponse();
 		assertEquals(statement.getSignedStatement().serialize(), response.getResolveStatement().getSignedStatement().serialize());
 		assertTrue(response.indicatesSuccess());
 	}
-	
+
 
 	public void testParseError() throws ParseException {
-		
+
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
 			"Missing required iss (issuer) request parameter")
 			.withStatusCode(400);
-		
+
 		ResolveErrorResponse response = new ResolveErrorResponse(error);
 		HTTPResponse httpResponse = response.toHTTPResponse();
-		
+
 		response = ResolveErrorResponse.parse(httpResponse).toErrorResponse();
 		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
 		assertFalse(response.indicatesSuccess());

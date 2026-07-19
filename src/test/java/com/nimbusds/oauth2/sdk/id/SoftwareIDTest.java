@@ -32,11 +32,11 @@ public class SoftwareIDTest extends TestCase {
 	public void testGenerateAndCompare() {
 
 		SoftwareID id = new SoftwareID();
-		
+
 		UUID uuid = UUID.fromString(id.getValue());
-		
+
 //		System.out.println("Generated software ID as UUID: " + uuid);
-		
+
 		assertEquals(new SoftwareID(id.getValue()), id);
 	}
 }

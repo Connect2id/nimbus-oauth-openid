@@ -28,8 +28,8 @@ import com.nimbusds.oauth2.sdk.util.JSONUtils;
  * Utility for applying a policy operation to a metadata parameter value.
  */
 public class PolicyOperationApplication {
-	
-	
+
+
 	/**
 	 * Applies a policy operation to a metadata parameter value.
 	 *
@@ -43,24 +43,24 @@ public class PolicyOperationApplication {
 	 */
 	public static Object apply(final PolicyOperation op, final Object value)
 		throws PolicyViolationException {
-		
+
 		if (op instanceof UntypedOperation) {
-			
+
 			return ((UntypedOperation)op).apply(value);
 		}
-		
+
 		if (op instanceof BooleanOperation) {
-			
+
 			if (! (value instanceof Boolean)) {
 				throw new PolicyViolationException("The value must be a boolean");
 			}
 			return ((BooleanOperation)op).apply((Boolean)value);
 		}
-		
+
 		if (op instanceof StringOperation) {
-			
+
 			StringOperation stringOperation = (StringOperation)op;
-			
+
 			if (value == null) {
 				return stringOperation.apply(null);
 			} else if (value instanceof String) {
@@ -69,11 +69,11 @@ public class PolicyOperationApplication {
 				throw new PolicyViolationException("The value must be a string");
 			}
 		}
-		
+
 		if (op instanceof StringListOperation) {
-			
+
 			StringListOperation stringListOperation = (StringListOperation)op;
-			
+
 			if (value == null) {
 				return stringListOperation.apply(null);
 			} else if (value instanceof List) {
@@ -86,11 +86,11 @@ public class PolicyOperationApplication {
 				throw new PolicyViolationException("The value must be a string list");
 			}
 		}
-		
+
 		throw new PolicyViolationException("Unsupported policy operation: " + op.getClass().getName());
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

@@ -39,20 +39,20 @@ import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
  * </ul>
  */
 public abstract class Attachment {
-	
-	
+
+
 	/**
 	 * The attachment type.
 	 */
 	private final AttachmentType type;
-	
-	
+
+
 	/**
 	 * The optional description.
 	 */
 	private final String description;
-	
-	
+
+
 	/**
 	 * Creates a new attachment with the specified description.
 	 *
@@ -64,8 +64,8 @@ public abstract class Attachment {
 		this.type = type;
 		this.description = description;
 	}
-	
-	
+
+
 	/**
 	 * Returns the type of this attachment.
 	 *
@@ -74,8 +74,8 @@ public abstract class Attachment {
 	public AttachmentType getType() {
 		return type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the description.
 	 *
@@ -84,23 +84,23 @@ public abstract class Attachment {
 	public String getDescriptionString() {
 		return description;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this attachment.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject o = new JSONObject();
 		if (getDescriptionString() != null) {
 			o.put("desc", getDescriptionString());
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -108,14 +108,14 @@ public abstract class Attachment {
 		Attachment that = (Attachment) o;
 		return Objects.equals(description, that.description);
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(description);
 	}
-	
-	
+
+
 	/**
 	 * Casts this attachment to an embedded attachment.
 	 *
@@ -124,11 +124,11 @@ public abstract class Attachment {
 	 * @throws ClassCastException If the cast failed.
 	 */
 	public EmbeddedAttachment toEmbeddedAttachment() {
-		
+
 		return (EmbeddedAttachment) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this attachment to an external attachment.
 	 *
@@ -137,11 +137,11 @@ public abstract class Attachment {
 	 * @throws ClassCastException If the cast failed.
 	 */
 	public ExternalAttachment toExternalAttachment() {
-		
+
 		return (ExternalAttachment) this;
 	}
-	
-	
+
+
 	/**
 	 * Parses an identity evidence attachment from the specified JSON
 	 * object.
@@ -154,7 +154,7 @@ public abstract class Attachment {
 	 */
 	public static Attachment parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		if (jsonObject.get("content") != null) {
 			return EmbeddedAttachment.parse(jsonObject);
 		} else if (jsonObject.get("url") != null) {
@@ -163,8 +163,8 @@ public abstract class Attachment {
 			throw new ParseException("Missing required attachment parameter(s)");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses a list of identity evidence attachments from the specified
 	 * JSON array.
@@ -178,11 +178,11 @@ public abstract class Attachment {
 	 */
 	public static List<Attachment> parseList(final JSONArray jsonArray)
 		throws ParseException {
-		
+
 		if (jsonArray == null) {
 			return null;
 		}
-		
+
 		List<Attachment> attachments = new LinkedList<>();
 		for (JSONObject attachmentObject: JSONArrayUtils.toJSONObjectList(jsonArray)) {
 			attachments.add(Attachment.parse(attachmentObject));

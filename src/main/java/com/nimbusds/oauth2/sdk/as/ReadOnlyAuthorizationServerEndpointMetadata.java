@@ -40,8 +40,8 @@ import net.minidev.json.JSONObject;
  * </ul>
  */
 public interface ReadOnlyAuthorizationServerEndpointMetadata {
-	
-	
+
+
 	/**
 	 * Gets the authorisation endpoint URI. Corresponds the
 	 * {@code authorization_endpoint} metadata field.
@@ -50,8 +50,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 *         specified.
 	 */
 	URI getAuthorizationEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the token endpoint URI. Corresponds the {@code token_endpoint}
 	 * metadata field.
@@ -59,8 +59,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 * @return The token endpoint URI, {@code null} if not specified.
 	 */
 	URI getTokenEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the client registration endpoint URI. Corresponds to the
 	 * {@code registration_endpoint} metadata field.
@@ -69,8 +69,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 *         specified.
 	 */
 	URI getRegistrationEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the token introspection endpoint URI. Corresponds to the
 	 * {@code introspection_endpoint} metadata field.
@@ -79,8 +79,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 *         specified.
 	 */
 	URI getIntrospectionEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the token revocation endpoint URI. Corresponds to the
 	 * {@code revocation_endpoint} metadata field.
@@ -89,8 +89,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 *         specified.
 	 */
 	URI getRevocationEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the request object endpoint. Corresponds to the
 	 * {@code request_object_endpoint} metadata field.
@@ -99,8 +99,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 */
 	@Deprecated
 	URI getRequestObjectEndpoint();
-	
-	
+
+
 	/**
 	 * Gets the pushed authorisation request endpoint. Corresponds to the
 	 * {@code pushed_authorization_request_endpoint} metadata field.
@@ -109,8 +109,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 *         not specified.
 	 */
 	URI getPushedAuthorizationRequestEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the device authorization endpoint URI. Corresponds the
 	 * {@code device_authorization_endpoint} metadata field.
@@ -119,8 +119,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 *         specified.
 	 */
 	URI getDeviceAuthorizationEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the back-channel authentication endpoint URI. Corresponds the
 	 * {@code backchannel_authentication_endpoint} metadata field.
@@ -129,8 +129,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 *         if not specified.
 	 */
 	URI getBackChannelAuthenticationEndpointURI();
-	
-	
+
+
 	/**
 	 * Gets the back-channel authentication endpoint URI. Corresponds the
 	 * {@code backchannel_authentication_endpoint} metadata field.
@@ -143,8 +143,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 */
 	@Deprecated
 	URI getBackChannelAuthenticationEndpoint();
-	
-	
+
+
 	/**
 	 * Gets the federation registration endpoint URI. Corresponds to the
 	 * {@code federation_registration_endpoint} metadata field.
@@ -153,8 +153,8 @@ public interface ReadOnlyAuthorizationServerEndpointMetadata {
 	 * not specified.
 	 */
 	URI getFederationRegistrationEndpointURI();
-	
-	
+
+
 	/**
 	 * Returns the JSON object representation of the metadata.
 	 *

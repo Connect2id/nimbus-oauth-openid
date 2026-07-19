@@ -24,10 +24,10 @@ import junit.framework.TestCase;
 
 
 public class EntityTypeTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("openid_relying_party", EntityType.OPENID_RELYING_PARTY.getValue());
 		assertEquals("openid_provider", EntityType.OPENID_PROVIDER.getValue());
 		assertEquals("oauth_authorization_server", EntityType.OAUTH_AUTHORIZATION_SERVER.getValue());
@@ -36,19 +36,19 @@ public class EntityTypeTest extends TestCase {
 		assertEquals("federation_entity", EntityType.FEDERATION_ENTITY.getValue());
 		assertEquals("trust_mark_issuer", EntityType.TRUST_MARK_ISSUER.getValue()); // deprecated
 	}
-	
+
 	public void testConstructor() {
-		
+
 		EntityType type = new EntityType("some-value");
 		assertEquals("some-value", type.getValue());
-		
+
 		assertEquals(type, new EntityType("some-value"));
 		assertEquals(type.hashCode(), new EntityType("some-value").hashCode());
 	}
-	
-	
+
+
 	public void testInequality() {
-		
+
 		assertNotEquals(new EntityType("a"), new EntityType("b"));
 	}
 }

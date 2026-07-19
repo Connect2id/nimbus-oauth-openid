@@ -40,20 +40,20 @@ import java.util.Objects;
  */
 @Immutable
 public final class Digest {
-	
-	
+
+
 	/**
 	 * The hash algorithm.
 	 */
 	private final HashAlgorithm alg;
-	
-	
+
+
 	/**
 	 * The hash value.
 	 */
 	private final Base64 value;
-	
-	
+
+
 	/**
 	 * Creates a new cryptographic digest.
 	 *
@@ -66,8 +66,8 @@ public final class Digest {
 		Objects.requireNonNull(value);
 		this.value = value;
 	}
-	
-	
+
+
 	/**
 	 * Returns the hash algorithm.
 	 *
@@ -76,8 +76,8 @@ public final class Digest {
 	public HashAlgorithm getHashAlgorithm() {
 		return alg;
 	}
-	
-	
+
+
 	/**
 	 * Returns the hash value.
 	 *
@@ -86,8 +86,8 @@ public final class Digest {
 	public Base64 getValue() {
 		return value;
 	}
-	
-	
+
+
 	/**
 	 * Returns {@code true} if this digest matches the computed for the
 	 * specified content.
@@ -102,12 +102,12 @@ public final class Digest {
 	 */
 	public boolean matches(final Base64 content)
 		throws NoSuchAlgorithmException {
-		
+
 		Digest computed = Digest.compute(getHashAlgorithm(), content);
 		return this.equals(computed);
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this cryptographic digest.
 	 *
@@ -119,8 +119,8 @@ public final class Digest {
 		jsonObject.put("value", getValue().toString());
 		return jsonObject;
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -128,14 +128,14 @@ public final class Digest {
 		Digest digest = (Digest) o;
 		return alg.equals(digest.alg) && getValue().equals(digest.getValue());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(alg, getValue());
 	}
-	
-	
+
+
 	/**
 	 * Computes the digest for the specified content.
 	 *
@@ -149,11 +149,11 @@ public final class Digest {
 	 */
 	public static Digest compute(final HashAlgorithm alg, final Base64 content)
 		throws NoSuchAlgorithmException {
-		
+
 		return compute(alg, content.decode());
 	}
-	
-	
+
+
 	/**
 	 * Computes the digest for the specified content.
 	 *
@@ -167,13 +167,13 @@ public final class Digest {
 	 */
 	public static Digest compute(final HashAlgorithm alg, final byte[] content)
 		throws NoSuchAlgorithmException {
-		
+
 		MessageDigest md = MessageDigest.getInstance(alg.getValue().toUpperCase());
 		byte[] hash = md.digest(content);
 		return new Digest(alg, Base64.encode(hash));
 	}
-	
-	
+
+
 	/**
 	 * Parses a digest from the specified JSON object.
 	 *
@@ -185,7 +185,7 @@ public final class Digest {
 	 */
 	public static Digest parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		HashAlgorithm alg = new HashAlgorithm(JSONObjectUtils.getNonBlankString(jsonObject, "alg"));
 		Base64 value = new Base64(JSONObjectUtils.getNonBlankString(jsonObject, "value"));
 		return new Digest(alg, value);

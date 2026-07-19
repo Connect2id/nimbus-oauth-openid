@@ -22,18 +22,18 @@ import junit.framework.TestCase;
 
 
 public class ProcedureTest extends TestCase {
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = "value";
 		Procedure procedure = new Procedure(value);
 		assertEquals(value, procedure.getValue());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(new Procedure("1"), new Procedure("1"));
 		assertEquals(new Procedure("1").hashCode(), new Procedure("1").hashCode());
 	}

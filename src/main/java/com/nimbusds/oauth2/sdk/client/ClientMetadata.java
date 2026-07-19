@@ -48,9 +48,9 @@ import java.util.*;
 
 /**
  * Client metadata.
- * 
+ *
  * <p>Example client metadata, serialised to a JSON object:
- * 
+ *
  * <pre>
  * {
  *  "redirect_uris"              : ["https://client.example.org/callback",
@@ -63,7 +63,7 @@ import java.util.*;
  *  "jwks_uri"                   : "https://client.example.org/my_public_keys.jwks"
  * }
  * </pre>
- * 
+ *
  * <p>Related specifications:
  *
  * <ul>
@@ -87,8 +87,8 @@ public class ClientMetadata {
 	 * The registered parameter names.
 	 */
 	private static final Set<String> REGISTERED_PARAMETER_NAMES;
-	
-	
+
+
 	/**
 	 * @see RedirectURIValidator#PROHIBITED_REDIRECT_URI_SCHEMES
 	 */
@@ -138,7 +138,7 @@ public class ClientMetadata {
 		p.add("backchannel_client_notification_endpoint");
 		p.add("backchannel_authentication_request_signing_alg");
 		p.add("backchannel_user_code_parameter");
-		
+
 		// OIDC federation
 		p.add("organization_name");
 		p.add("signed_jwks_uri");
@@ -146,8 +146,8 @@ public class ClientMetadata {
 
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
-	
-	
+
+
 	/**
 	 * Redirect URIs.
 	 */
@@ -245,28 +245,28 @@ public class ClientMetadata {
 	 * Intended as an alternative to {@link #jwkSetURI} for native clients.
 	 */
 	private JWKSet jwkSet;
-	
-	
+
+
 	/**
 	 * Pre-registered request object URIs.
 	 */
 	private Set<URI> requestObjectURIs;
-	
-	
+
+
 	/**
 	 * The JSON Web Signature (JWS) algorithm required for request objects
 	 * sent by this client.
 	 */
 	private JWSAlgorithm requestObjectJWSAlg;
-	
-	
+
+
 	/**
 	 * The JSON Web Encryption (JWE) algorithm required for request objects
 	 * sent by this client.
 	 */
 	private JWEAlgorithm requestObjectJWEAlg;
-	
-	
+
+
 	/**
 	 * The JSON Web Encryption (JWE) method required for request objects
 	 * sent by this client.
@@ -284,49 +284,49 @@ public class ClientMetadata {
 	 * Version identifier for the OAuth 2.0 client software.
 	 */
 	private SoftwareVersion softwareVersion;
-	
-	
+
+
 	/**
 	 * Signed software statement.
 	 */
 	private SignedJWT softwareStatement;
-	
-	
+
+
 	/**
 	 * Preference for TLS client certificate bound access tokens.
 	 */
 	private boolean tlsClientCertificateBoundAccessTokens = false;
-	
-	
+
+
 	/**
 	 * The expected subject distinguished name (DN) of the client X.509
 	 * certificate the in mutual TLS authentication.
 	 */
 	private String tlsClientAuthSubjectDN = null;
-	
-	
+
+
 	/**
 	 * The expected dNSName SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication.
 	 */
 	private String tlsClientAuthSanDNS = null;
-	
-	
+
+
 	/**
 	 * The expected uniformResourceIdentifier SAN entry in the X.509
 	 * certificate, which the OAuth client will use in mutual TLS
 	 * authentication.
 	 */
 	private String tlsClientAuthSanURI = null;
-	
-	
+
+
 	/**
 	 * The expected iPAddress SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication.
 	 */
 	private String tlsClientAuthSanIP = null;
-	
-	
+
+
 	/**
 	 * The expected rfc822Name SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication.
@@ -338,26 +338,26 @@ public class ClientMetadata {
 	 * Preference for DPoP bound access tokens.
 	 */
 	private boolean dPoPBoundAccessTokens = false;
-	
-	
+
+
 	/**
 	 * The JWS algorithm for JWT-encoded authorisation responses.
 	 */
 	private JWSAlgorithm authzJWSAlg;
-	
-	
+
+
 	/**
 	 * The JWE algorithm for JWT-encoded authorisation responses.
 	 */
 	private JWEAlgorithm authzJWEAlg;
-	
-	
+
+
 	/**
 	 * The encryption method for JWT-encoded authorisation responses.
 	 */
 	private EncryptionMethod authzJWEEnc;
-	
-	
+
+
 	/**
 	 * If {@code true} PAR is required, else not.
 	 */
@@ -368,40 +368,40 @@ public class ClientMetadata {
 	 * The authorisation details types.
 	 */
 	private List<AuthorizationType> authzTypes;
-	
-	
+
+
 	/**
 	 * The CIBA token delivery mode.
 	 */
 	private BackChannelTokenDeliveryMode backChannelTokenDeliveryMode;
-	
-	
+
+
 	/**
 	 * The CIBA client notification endpoint for the ping or push token
 	 * delivery modes.
 	 */
 	private URI backChannelClientNotificationEndpoint;
-	
-	
+
+
 	/**
 	 * The JWS algorithm for signed CIBA requests.
 	 */
 	private JWSAlgorithm backChannelAuthRequestJWSAlg;
-	
-	
+
+
 	/**
 	 * Support for the {@code user_code} CIBA request parameter.
 	 */
 	private boolean backChannelUserCodeParam = false;
-	
-	
+
+
 	/**
 	 * The supported OpenID Connect Federation 1.0 client registration
 	 * types.
 	 */
 	private List<ClientRegistrationType> clientRegistrationTypes;
-	
-	
+
+
 	/**
 	 * The organisation name in OpenID Connect Federation 1.0.
 	 */
@@ -503,8 +503,8 @@ public class ClientMetadata {
 
 		return redirectURIs;
 	}
-	
-	
+
+
 	/**
 	 * Gets one of the redirection URIs for this client. Corresponds to the
 	 * {@code redirect_uris} client metadata field.
@@ -512,7 +512,7 @@ public class ClientMetadata {
 	 * @return The redirection URI, {@code null} if not specified.
 	 */
 	public URI getRedirectionURI() {
-		
+
 		if (redirectURIs != null && ! redirectURIs.isEmpty()) {
 			return redirectURIs.iterator().next();
 		} else {
@@ -890,7 +890,7 @@ public class ClientMetadata {
 	 * @param langTag The language tag, {@code null} if not specified.
 	 */
 	public void setURI(final URI uri, final LangTag langTag) {
-		
+
 		URIUtils.ensureSchemeIsHTTPSorHTTP(uri);
 		uriEntries.put(langTag, uri);
 	}
@@ -1032,7 +1032,7 @@ public class ClientMetadata {
 	 * @param langTag The language tag, {@code null} if not specified.
 	 */
 	public void setTermsOfServiceURI(final URI tosURI, final LangTag langTag) {
-		
+
 		URIUtils.ensureSchemeIsHTTPSorHTTP(tosURI);
 		tosURIEntries.put(langTag, tosURI);
 	}
@@ -1179,8 +1179,8 @@ public class ClientMetadata {
 
 		this.jwkSet = jwkSet;
 	}
-	
-	
+
+
 	/**
 	 * Gets the pre-registered request object URIs. Corresponds to the
 	 * {@code request_uris} client metadata field.
@@ -1188,11 +1188,11 @@ public class ClientMetadata {
 	 * @return The request object URIs, {@code null} if not specified.
 	 */
 	public Set<URI> getRequestObjectURIs() {
-		
+
 		return requestObjectURIs;
 	}
-	
-	
+
+
 	/**
 	 * Sets the pre-registered request object URIs. Corresponds to the
 	 * {@code request_uris} client metadata field.
@@ -1201,11 +1201,11 @@ public class ClientMetadata {
 	 *                          not specified.
 	 */
 	public void setRequestObjectURIs(final Set<URI> requestObjectURIs) {
-		
+
 		this.requestObjectURIs = requestObjectURIs;
 	}
-	
-	
+
+
 	/**
 	 * Gets the JSON Web Signature (JWS) algorithm required for request
 	 * objects sent by this client. Corresponds to the
@@ -1214,11 +1214,11 @@ public class ClientMetadata {
 	 * @return The JWS algorithm, {@code null} if not specified.
 	 */
 	public JWSAlgorithm getRequestObjectJWSAlg() {
-		
+
 		return requestObjectJWSAlg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JSON Web Signature (JWS) algorithm required for request
 	 * objects sent by this client. Corresponds to the
@@ -1228,11 +1228,11 @@ public class ClientMetadata {
 	 *                            specified.
 	 */
 	public void setRequestObjectJWSAlg(final JWSAlgorithm requestObjectJWSAlg) {
-		
+
 		this.requestObjectJWSAlg = requestObjectJWSAlg;
 	}
-	
-	
+
+
 	/**
 	 * Gets the JSON Web Encryption (JWE) algorithm required for request
 	 * objects sent by this client. Corresponds to the
@@ -1241,11 +1241,11 @@ public class ClientMetadata {
 	 * @return The JWE algorithm, {@code null} if not specified.
 	 */
 	public JWEAlgorithm getRequestObjectJWEAlg() {
-		
+
 		return requestObjectJWEAlg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JSON Web Encryption (JWE) algorithm required for request
 	 * objects sent by this client. Corresponds to the
@@ -1255,11 +1255,11 @@ public class ClientMetadata {
 	 *                            specified.
 	 */
 	public void setRequestObjectJWEAlg(final JWEAlgorithm requestObjectJWEAlg) {
-		
+
 		this.requestObjectJWEAlg = requestObjectJWEAlg;
 	}
-	
-	
+
+
 	/**
 	 * Gets the JSON Web Encryption (JWE) method required for request
 	 * objects sent by this client. Corresponds to the
@@ -1268,11 +1268,11 @@ public class ClientMetadata {
 	 * @return The JWE method, {@code null} if not specified.
 	 */
 	public EncryptionMethod getRequestObjectJWEEnc() {
-		
+
 		return requestObjectJWEEnc;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JSON Web Encryption (JWE) method required for request
 	 * objects sent by this client. Corresponds to the
@@ -1282,7 +1282,7 @@ public class ClientMetadata {
 	 *                            specified.
 	 */
 	public void setRequestObjectJWEEnc(final EncryptionMethod requestObjectJWEEnc) {
-		
+
 		this.requestObjectJWEEnc = requestObjectJWEEnc;
 	}
 
@@ -1335,8 +1335,8 @@ public class ClientMetadata {
 
 		this.softwareVersion = softwareVersion;
 	}
-	
-	
+
+
 	/**
 	 * Gets the software statement. Corresponds to the
 	 * {@code software_statement} client metadata field.
@@ -1345,11 +1345,11 @@ public class ClientMetadata {
 	 *         specified.
 	 */
 	public SignedJWT getSoftwareStatement() {
-		
+
 		return softwareStatement;
 	}
-	
-	
+
+
 	/**
 	 * Sets the software statement. Corresponds to the
 	 * {@code software_statement} client metadata field.
@@ -1358,15 +1358,15 @@ public class ClientMetadata {
 	 *                          if not specified.
 	 */
 	public void setSoftwareStatement(final SignedJWT softwareStatement) {
-		
+
 		if (softwareStatement != null && softwareStatement.getState().equals(JWSObject.State.UNSIGNED)) {
 			throw new IllegalArgumentException("The software statement must be signed");
 		}
-		
+
 		this.softwareStatement = softwareStatement;
 	}
-	
-	
+
+
 	/**
 	 * Gets the preference for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -1377,11 +1377,11 @@ public class ClientMetadata {
 	 *         certificate bound access tokens, {@code false} if none.
 	 */
 	public boolean getTLSClientCertificateBoundAccessTokens() {
-		
+
 		return tlsClientCertificateBoundAccessTokens;
 	}
-	
-	
+
+
 	/**
 	 * Sets the preference for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -1394,11 +1394,11 @@ public class ClientMetadata {
 	 *                                 none.
 	 */
 	public void setTLSClientCertificateBoundAccessTokens(final boolean tlsClientCertBoundTokens) {
-		
+
 		tlsClientCertificateBoundAccessTokens = tlsClientCertBoundTokens;
 	}
-	
-	
+
+
 	/**
 	 * Sets the preference for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -1410,11 +1410,11 @@ public class ClientMetadata {
 	 */
 	@Deprecated
 	public boolean getMutualTLSSenderConstrainedAccessTokens() {
-		
+
 		return tlsClientCertificateBoundAccessTokens;
 	}
-	
-	
+
+
 	/**
 	 * Gets the preference for TLS client certificate bound access tokens.
 	 * Corresponds to the
@@ -1427,11 +1427,11 @@ public class ClientMetadata {
 	 */
 	@Deprecated
 	public void setMutualTLSSenderConstrainedAccessTokens(final boolean tlsSenderAccessTokens) {
-		
+
 		tlsClientCertificateBoundAccessTokens = tlsSenderAccessTokens;
 	}
-	
-	
+
+
 	/**
 	 * Gets the expected subject distinguished name (DN) of the client
 	 * X.509 certificate in mutual TLS authentication. Corresponds to the
@@ -1441,11 +1441,11 @@ public class ClientMetadata {
 	 *         X.509 certificate, {@code null} if not specified.
 	 */
 	public String getTLSClientAuthSubjectDN() {
-		
+
 		return tlsClientAuthSubjectDN;
 	}
-	
-	
+
+
 	/**
 	 * Sets the expected subject distinguished name (DN) of the client
 	 * X.509 certificate in mutual TLS authentication. Corresponds to the
@@ -1456,11 +1456,11 @@ public class ClientMetadata {
 	 *                  specified.
 	 */
 	public void setTLSClientAuthSubjectDN(final String subjectDN) {
-		
+
 		this.tlsClientAuthSubjectDN = subjectDN;
 	}
-	
-	
+
+
 	/**
 	 * Gets the expected dNSName SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication. Corresponds
@@ -1470,11 +1470,11 @@ public class ClientMetadata {
 	 *         {@code null} if not specified.
 	 */
 	public String getTLSClientAuthSanDNS() {
-		
+
 		return tlsClientAuthSanDNS;
 	}
-	
-	
+
+
 	/**
 	 * Sets the expected dNSName SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication. Corresponds
@@ -1484,11 +1484,11 @@ public class ClientMetadata {
 	 *            {@code null} if not specified.
 	 */
 	public void setTLSClientAuthSanDNS(final String dns) {
-		
+
 		this.tlsClientAuthSanDNS = dns;
 	}
-	
-	
+
+
 	/**
 	 * Gets the expected uniformResourceIdentifier SAN entry in the X.509
 	 * certificate, which the OAuth client will use in mutual TLS
@@ -1499,11 +1499,11 @@ public class ClientMetadata {
 	 *         certificate, {@code null} if not specified.
 	 */
 	public String getTLSClientAuthSanURI() {
-		
+
 		return tlsClientAuthSanURI;
 	}
-	
-	
+
+
 	/**
 	 * Sets the expected uniformResourceIdentifier SAN entry in the X.509
 	 * certificate, which the OAuth client will use in mutual TLS
@@ -1514,11 +1514,11 @@ public class ClientMetadata {
 	 *            certificate, {@code null} if not specified.
 	 */
 	public void setTLSClientAuthSanURI(final String uri) {
-		
+
 		this.tlsClientAuthSanURI = uri;
 	}
-	
-	
+
+
 	/**
 	 * Gets the expected iPAddress SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication. Corresponds
@@ -1528,11 +1528,11 @@ public class ClientMetadata {
 	 *         {@code null} if not specified.
 	 */
 	public String getTLSClientAuthSanIP() {
-		
+
 		return tlsClientAuthSanIP;
 	}
-	
-	
+
+
 	/**
 	 * Sets the expected iPAddress SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication. Corresponds
@@ -1542,11 +1542,11 @@ public class ClientMetadata {
 	 *           certificate, {@code null} if not specified.
 	 */
 	public void setTLSClientAuthSanIP(final String ip) {
-		
+
 		this.tlsClientAuthSanIP = ip;
 	}
-	
-	
+
+
 	/**
 	 * Gets the expected rfc822Name SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication. Corresponds
@@ -1556,11 +1556,11 @@ public class ClientMetadata {
 	 *         {@code null} if not specified.
 	 */
 	public String getTLSClientAuthSanEmail() {
-		
+
 		return tlsClientAuthSanEmail;
 	}
-	
-	
+
+
 	/**
 	 * Sets the expected rfc822Name SAN entry in the X.509 certificate, which
 	 * the OAuth client will use in mutual TLS authentication. Corresponds
@@ -1570,11 +1570,11 @@ public class ClientMetadata {
 	 *              certificate, {@code null} if not specified.
 	 */
 	public void setTLSClientAuthSanEmail(final String email) {
-		
+
 		this.tlsClientAuthSanEmail = email;
 	}
-	
-	
+
+
 	/**
 	 * Ensures that for {@code tls_client_auth} a certificate field for the
 	 * subject is specified. See
@@ -1582,38 +1582,38 @@ public class ClientMetadata {
 	 */
 	private void ensureExactlyOneCertSubjectFieldForTLSClientAuth()
 		throws IllegalStateException {
-		
+
 		if (! ClientAuthenticationMethod.TLS_CLIENT_AUTH.equals(getTokenEndpointAuthMethod())) {
 			// Not tls_client_auth, ignore
 			return;
 		}
-		
+
 		if (tlsClientAuthSubjectDN == null && tlsClientAuthSanDNS == null && tlsClientAuthSanURI == null && tlsClientAuthSanIP == null && tlsClientAuthSanEmail == null) {
 			throw new IllegalStateException("A certificate field must be specified to indicate the subject in tls_client_auth: " +
 				"tls_client_auth_subject_dn, tls_client_auth_san_dns, tls_client_auth_san_uri, tls_client_auth_san_ip or tls_client_auth_san_email");
 		}
-		
+
 		String exceptionMessage = "Exactly one certificate field must be specified to indicate the subject in tls_client_auth: " +
 			"tls_client_auth_subject_dn, tls_client_auth_san_dns, tls_client_auth_san_uri, tls_client_auth_san_ip or tls_client_auth_san_email";
-		
+
 		if (tlsClientAuthSubjectDN != null) {
 			if (tlsClientAuthSanDNS != null || tlsClientAuthSanURI != null || tlsClientAuthSanIP != null || tlsClientAuthSanEmail != null) {
 				throw new IllegalStateException(exceptionMessage);
 			}
 		}
-		
+
 		if (tlsClientAuthSanDNS != null) {
 			if (tlsClientAuthSanURI != null || tlsClientAuthSanIP != null || tlsClientAuthSanEmail != null) {
 				throw new IllegalStateException(exceptionMessage);
 			}
 		}
-		
+
 		if (tlsClientAuthSanURI != null) {
 			if (tlsClientAuthSanIP != null || tlsClientAuthSanEmail != null) {
 				throw new IllegalStateException(exceptionMessage);
 			}
 		}
-		
+
 		if (tlsClientAuthSanIP != null) {
 			if (tlsClientAuthSanEmail != null) {
 				throw new IllegalStateException(exceptionMessage);
@@ -1647,8 +1647,8 @@ public class ClientMetadata {
 
 		this.dPoPBoundAccessTokens = dPoPBoundAccessTokens;
 	}
-	
-	
+
+
 	/**
 	 * Gets the JWS algorithm for JWT-encoded authorisation responses.
 	 * Corresponds to the {@code authorization_signed_response_alg} client
@@ -1657,11 +1657,11 @@ public class ClientMetadata {
 	 * @return The JWS algorithm, {@code null} if not specified.
 	 */
 	public JWSAlgorithm getAuthorizationJWSAlg() {
-		
+
 		return authzJWSAlg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JWS algorithm for JWT-encoded authorisation responses.
 	 * Corresponds to the {@code authorization_signed_response_alg} client
@@ -1671,16 +1671,16 @@ public class ClientMetadata {
 	 *                    Must not be {@code "none"}.
 	 */
 	public void setAuthorizationJWSAlg(final JWSAlgorithm authzJWSAlg) {
-		
+
 		if (new JWSAlgorithm("none").equals(authzJWSAlg)) {
 			// Prevent passing none as JWS alg
 			throw new IllegalArgumentException("The JWS algorithm must not be \"none\"");
 		}
-		
+
 		this.authzJWSAlg = authzJWSAlg;
 	}
-	
-	
+
+
 	/**
 	 * Gets the JWE algorithm for JWT-encoded authorisation responses.
 	 * Corresponds to the {@code authorization_encrypted_response_alg}
@@ -1689,11 +1689,11 @@ public class ClientMetadata {
 	 * @return The JWE algorithm, {@code null} if not specified.
 	 */
 	public JWEAlgorithm getAuthorizationJWEAlg() {
-		
+
 		return authzJWEAlg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JWE algorithm for JWT-encoded authorisation responses.
 	 * Corresponds to the {@code authorization_encrypted_response_alg}
@@ -1702,11 +1702,11 @@ public class ClientMetadata {
 	 * @param authzJWEAlg The JWE algorithm, {@code null} if not specified.
 	 */
 	public void setAuthorizationJWEAlg(final JWEAlgorithm authzJWEAlg) {
-		
+
 		this.authzJWEAlg = authzJWEAlg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the encryption method for JWT-encoded authorisation responses.
 	 * Corresponds to the {@code authorization_encrypted_response_enc}
@@ -1715,11 +1715,11 @@ public class ClientMetadata {
 	 * @return The encryption method, {@code null} if specified.
 	 */
 	public EncryptionMethod getAuthorizationJWEEnc() {
-		
+
 		return authzJWEEnc;
 	}
-	
-	
+
+
 	/**
 	 * Sets the encryption method for JWT-encoded authorisation responses.
 	 * Corresponds to the {@code authorization_encrypted_response_enc}
@@ -1728,11 +1728,11 @@ public class ClientMetadata {
 	 * @param authzJWEEnc The encryption method, {@code null} if specified.
 	 */
 	public void setAuthorizationJWEEnc(final EncryptionMethod authzJWEEnc) {
-		
+
 		this.authzJWEEnc = authzJWEEnc;
 	}
-	
-	
+
+
 	/**
 	 * Gets the requirement for pushed authorisation requests (PAR).
 	 * Corresponds to the {@code pushed_authorization_request_endpoint}
@@ -1741,11 +1741,11 @@ public class ClientMetadata {
 	 * @return {@code true} if PAR is required, else {@code false}.
 	 */
 	public boolean requiresPushedAuthorizationRequests() {
-		
+
 		return requirePAR;
 	}
-	
-	
+
+
 	/**
 	 * Sets the requirement for pushed authorisation requests (PAR).
 	 * Corresponds to the {@code pushed_authorization_request_endpoint}
@@ -1755,7 +1755,7 @@ public class ClientMetadata {
 	 *                   {@code false}.
 	 */
 	public void requiresPushedAuthorizationRequests(final boolean requirePAR) {
-		
+
 		this.requirePAR = requirePAR;
 	}
 
@@ -1785,8 +1785,8 @@ public class ClientMetadata {
 
 		this.authzTypes = authzTypes;
 	}
-	
-	
+
+
 	/**
 	 * Gets the CIBA token delivery mode. Corresponds to the
 	 * {@code backchannel_token_delivery_mode} metadata field.
@@ -1795,11 +1795,11 @@ public class ClientMetadata {
 	 *         specified.
 	 */
 	public BackChannelTokenDeliveryMode getBackChannelTokenDeliveryMode() {
-		
+
 		return backChannelTokenDeliveryMode;
 	}
-	
-	
+
+
 	/**
 	 * Sets the CIBA token delivery mode. Corresponds to the
 	 * {@code backchannel_token_delivery_mode} metadata field.
@@ -1808,11 +1808,11 @@ public class ClientMetadata {
 	 *                                     {@code null} if not specified.
 	 */
 	public void setBackChannelTokenDeliveryMode(final BackChannelTokenDeliveryMode backChannelTokenDeliveryMode) {
-		
+
 		this.backChannelTokenDeliveryMode = backChannelTokenDeliveryMode;
 	}
-	
-	
+
+
 	/**
 	 * Gets the CIBA client notification endpoint URI for the ping or push
 	 * delivery modes. Corresponds to the
@@ -1822,11 +1822,11 @@ public class ClientMetadata {
 	 *         not specified.
 	 */
 	public URI getBackChannelClientNotificationEndpoint() {
-		
+
 		return backChannelClientNotificationEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Sets the CIBA client notification endpoint URI for the ping or push
 	 * delivery modes. Corresponds to the
@@ -1838,11 +1838,11 @@ public class ClientMetadata {
 	 *                                              not specified.
 	 */
 	public void setBackChannelClientNotificationEndpoint(final URI backChannelClientNotificationEndpoint) {
-		
+
 		this.backChannelClientNotificationEndpoint = backChannelClientNotificationEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Gets the JWS algorithm for CIBA requests. Corresponds to the
 	 * {@code backchannel_authentication_request_signing_alg} metadata
@@ -1852,11 +1852,11 @@ public class ClientMetadata {
 	 *         specified.
 	 */
 	public JWSAlgorithm getBackChannelAuthRequestJWSAlg() {
-		
+
 		return backChannelAuthRequestJWSAlg;
 	}
-	
-	
+
+
 	/**
 	 * Sets the JWS algorithm for CIBA requests. Corresponds to the
 	 * {@code backchannel_authentication_request_signing_alg} metadata
@@ -1867,11 +1867,11 @@ public class ClientMetadata {
 	 *                                     specified.
 	 */
 	public void setBackChannelAuthRequestJWSAlg(final JWSAlgorithm backChannelAuthRequestJWSAlg) {
-		
+
 		this.backChannelAuthRequestJWSAlg = backChannelAuthRequestJWSAlg;
 	}
-	
-	
+
+
 	/**
 	 * Gets the support for the {@code user_code} CIBA request parameter.
 	 * Corresponds to the {@code backchannel_user_code_parameter} metadata
@@ -1881,11 +1881,11 @@ public class ClientMetadata {
 	 *         supported, else {@code false}.
 	 */
 	public boolean supportsBackChannelUserCodeParam() {
-		
+
 		return backChannelUserCodeParam;
 	}
-	
-	
+
+
 	/**
 	 * Sets the support for the {@code user_code} CIBA request parameter.
 	 * Corresponds to the {@code backchannel_user_code_parameter} metadata
@@ -1896,11 +1896,11 @@ public class ClientMetadata {
 	 *                                 supported, else {@code false}.
 	 */
 	public void setSupportsBackChannelUserCodeParam(final boolean backChannelUserCodeParam) {
-		
+
 		this.backChannelUserCodeParam = backChannelUserCodeParam;
 	}
-	
-	
+
+
 	/**
 	 * Gets the supported OpenID Connect Federation 1.0 client registration
 	 * types. Corresponds to the {@code client_registration_types} metadata
@@ -1910,11 +1910,11 @@ public class ClientMetadata {
 	 *         specified.
 	 */
 	public List<ClientRegistrationType> getClientRegistrationTypes() {
-		
+
 		return clientRegistrationTypes;
 	}
-	
-	
+
+
 	/**
 	 * Sets the supported OpenID Connect Federation 1.0 client registration
 	 * types. Corresponds to the {@code client_registration_types} metadata
@@ -1924,11 +1924,11 @@ public class ClientMetadata {
 	 *                 not specified.
 	 */
 	public void setClientRegistrationTypes(final List<ClientRegistrationType> regTypes) {
-		
+
 		this.clientRegistrationTypes = regTypes;
 	}
-	
-	
+
+
 	/**
 	 * Gets the organisation name in OpenID Connect Federation 1.0.
 	 * Corresponds to the {@code organization_name} metadata field.
@@ -1936,11 +1936,11 @@ public class ClientMetadata {
 	 * @return The organisation name, {@code null} if not specified.
 	 */
 	public String getOrganizationName() {
-		
+
 		return organizationName;
 	}
-	
-	
+
+
 	/**
 	 * Sets the organisation name in OpenID Connect Federation 1.0.
 	 * Corresponds to the {@code organization_name} metadata field.
@@ -1949,11 +1949,11 @@ public class ClientMetadata {
 	 *                         specified.
 	 */
 	public void setOrganizationName(final String organizationName) {
-		
+
 		this.organizationName = organizationName;
 	}
-	
-	
+
+
 	/**
 	 * Gets the specified custom metadata field.
 	 *
@@ -2006,7 +2006,7 @@ public class ClientMetadata {
 		this.customFields = customFields;
 	}
 
-	
+
 	/**
 	 * Applies the client metadata defaults where no values have been
 	 * specified.
@@ -2042,7 +2042,7 @@ public class ClientMetadata {
 				authMethod = ClientAuthenticationMethod.getDefault();
 			}
 		}
-		
+
 		if (authzJWEAlg != null && authzJWEEnc == null) {
 			authzJWEEnc = EncryptionMethod.A128CBC_HS256;
 		}
@@ -2073,7 +2073,7 @@ public class ClientMetadata {
 	public JSONObject toJSONObject(final boolean includeCustomFields) {
 
 		ensureExactlyOneCertSubjectFieldForTLSClientAuth();
-		
+
 		JSONObject o;
 
 		if (includeCustomFields)
@@ -2221,17 +2221,17 @@ public class ClientMetadata {
 
 		if (jwkSet != null)
 			o.put("jwks", JSONObjectUtils.toJSONObject(jwkSet.toPublicJWKSet())); // prevent private keys from leaking
-		
-		
+
+
 		if (requestObjectURIs != null)
 			o.put("request_uris", URIUtils.toStringList(requestObjectURIs));
-		
+
 		if (requestObjectJWSAlg != null)
 			o.put("request_object_signing_alg", requestObjectJWSAlg.getName());
-		
+
 		if (requestObjectJWEAlg != null)
 			o.put("request_object_encryption_alg", requestObjectJWEAlg.getName());
-		
+
 		if (requestObjectJWEEnc != null)
 			o.put("request_object_encryption_enc", requestObjectJWEEnc.getName());
 
@@ -2241,26 +2241,26 @@ public class ClientMetadata {
 
 		if (softwareVersion != null)
 			o.put("software_version", softwareVersion.getValue());
-		
+
 		if (softwareStatement != null)
 			o.put("software_statement", softwareStatement.serialize());
 
 		// mTLS
 		if (tlsClientCertificateBoundAccessTokens)
 			o.put("tls_client_certificate_bound_access_tokens", true);
-		
+
 		if (tlsClientAuthSubjectDN != null)
 			o.put("tls_client_auth_subject_dn", tlsClientAuthSubjectDN);
-		
+
 		if (tlsClientAuthSanDNS != null)
 			o.put("tls_client_auth_san_dns", tlsClientAuthSanDNS);
-		
+
 		if (tlsClientAuthSanURI != null)
 			o.put("tls_client_auth_san_uri", tlsClientAuthSanURI);
-		
+
 		if (tlsClientAuthSanIP != null)
 			o.put("tls_client_auth_san_ip", tlsClientAuthSanIP);
-		
+
 		if (tlsClientAuthSanEmail != null)
 			o.put("tls_client_auth_san_email", tlsClientAuthSanEmail);
 
@@ -2272,15 +2272,15 @@ public class ClientMetadata {
 		if (authzJWSAlg != null) {
 			o.put("authorization_signed_response_alg", authzJWSAlg.getName());
 		}
-		
+
 		if (authzJWEAlg != null) {
 			o.put("authorization_encrypted_response_alg", authzJWEAlg.getName());
 		}
-		
+
 		if (authzJWEEnc != null) {
 			o.put("authorization_encrypted_response_enc", authzJWEEnc.getName());
 		}
-		
+
 		// PAR
 		if (requirePAR) {
 			o.put("require_pushed_authorization_requests", true);
@@ -2290,25 +2290,25 @@ public class ClientMetadata {
 		if (authzTypes != null) {
 			o.put("authorization_details_types", Identifier.toStringList(authzTypes));
 		}
-		
+
 		// CIBA
-		
+
 		if (backChannelTokenDeliveryMode != null) {
 			o.put("backchannel_token_delivery_mode", backChannelTokenDeliveryMode.getValue());
 		}
-		
+
 		if (backChannelClientNotificationEndpoint != null) {
 			o.put("backchannel_client_notification_endpoint", backChannelClientNotificationEndpoint.toString());
 		}
-		
+
 		if (backChannelAuthRequestJWSAlg != null) {
 			o.put("backchannel_authentication_request_signing_alg", backChannelAuthRequestJWSAlg.getName());
 		}
-		
+
 		if (backChannelUserCodeParam) {
 			o.put("backchannel_user_code_parameter", true);
 		}
-		
+
 		// Federation
 		if (CollectionUtils.isNotEmpty(clientRegistrationTypes)) {
 			o.put("client_registration_types", Identifier.toStringList(clientRegistrationTypes));
@@ -2322,14 +2322,14 @@ public class ClientMetadata {
 
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	/**
 	 * Parses a client metadata instance from the specified JSON object.
 	 *
@@ -2450,7 +2450,7 @@ public class ClientMetadata {
 			for (Map.Entry<LangTag, Object> entry : matches.entrySet()) {
 
 				if (entry.getValue() == null) continue;
-				
+
 				try {
 					metadata.setLogoURI(new URI((String) entry.getValue()), entry.getKey());
 				} catch (Exception e) {
@@ -2464,7 +2464,7 @@ public class ClientMetadata {
 			matches = LangTagUtils.find("client_uri", jsonObject);
 
 			for (Map.Entry<LangTag, Object> entry : matches.entrySet()) {
-				
+
 				if (entry.getValue() == null) continue;
 
 				try {
@@ -2480,7 +2480,7 @@ public class ClientMetadata {
 			matches = LangTagUtils.find("policy_uri", jsonObject);
 
 			for (Map.Entry<LangTag, Object> entry : matches.entrySet()) {
-				
+
 				if (entry.getValue() == null) continue;
 
 				try {
@@ -2496,7 +2496,7 @@ public class ClientMetadata {
 			matches = LangTagUtils.find("tos_uri", jsonObject);
 
 			for (Map.Entry<LangTag, Object> entry : matches.entrySet()) {
-				
+
 				if (entry.getValue() == null) continue;
 
 				try {
@@ -2541,44 +2541,44 @@ public class ClientMetadata {
 
 				jsonObject.remove("jwks");
 			}
-			
+
 			if (jsonObject.get("request_uris") != null) {
-				
+
 				Set<URI> requestURIs = new LinkedHashSet<>();
-				
+
 				for (String uriString : JSONObjectUtils.getStringArray(jsonObject, "request_uris")) {
-					
+
 					try {
 						requestURIs.add(new URI(uriString));
-						
+
 					} catch (URISyntaxException e) {
-						
+
 						throw new ParseException("Invalid request_uris parameter");
 					}
 				}
-				
+
 				metadata.setRequestObjectURIs(requestURIs);
 				jsonObject.remove("request_uris");
 			}
-			
+
 			if (jsonObject.get("request_object_signing_alg") != null) {
 				metadata.setRequestObjectJWSAlg(JWSAlgorithm.parse(
 					JSONObjectUtils.getNonBlankString(jsonObject, "request_object_signing_alg")));
-				
+
 				jsonObject.remove("request_object_signing_alg");
 			}
-			
+
 			if (jsonObject.get("request_object_encryption_alg") != null) {
 				metadata.setRequestObjectJWEAlg(JWEAlgorithm.parse(
 					JSONObjectUtils.getNonBlankString(jsonObject, "request_object_encryption_alg")));
-				
+
 				jsonObject.remove("request_object_encryption_alg");
 			}
-			
+
 			if (jsonObject.get("request_object_encryption_enc") != null) {
 				metadata.setRequestObjectJWEEnc(EncryptionMethod.parse(
 					JSONObjectUtils.getNonBlankString(jsonObject, "request_object_encryption_enc")));
-				
+
 				jsonObject.remove("request_object_encryption_enc");
 			}
 
@@ -2592,7 +2592,7 @@ public class ClientMetadata {
 				metadata.setSoftwareVersion(new SoftwareVersion(jsonObject.get("software_version").toString()));
 				jsonObject.remove("software_version");
 			}
-			
+
 			if (jsonObject.get("software_statement") != null) {
 				try {
 					metadata.setSoftwareStatement(SignedJWT.parse(JSONObjectUtils.getString(jsonObject, "software_statement")));
@@ -2603,37 +2603,37 @@ public class ClientMetadata {
 			}
 
 			// mTLS
-			
+
 			if (jsonObject.get("tls_client_certificate_bound_access_tokens") != null) {
 				metadata.setTLSClientCertificateBoundAccessTokens(JSONObjectUtils.getBoolean(jsonObject, "tls_client_certificate_bound_access_tokens"));
 				jsonObject.remove("tls_client_certificate_bound_access_tokens");
 			}
-			
+
 			if (jsonObject.get("tls_client_auth_subject_dn") != null) {
 				metadata.setTLSClientAuthSubjectDN(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_subject_dn"));
 				jsonObject.remove("tls_client_auth_subject_dn");
 			}
-			
+
 			if (jsonObject.get("tls_client_auth_san_dns") != null) {
 				metadata.setTLSClientAuthSanDNS(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_dns"));
 				jsonObject.remove("tls_client_auth_san_dns");
 			}
-			
+
 			if (jsonObject.get("tls_client_auth_san_uri") != null) {
 				metadata.setTLSClientAuthSanURI(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_uri"));
 				jsonObject.remove("tls_client_auth_san_uri");
 			}
-			
+
 			if (jsonObject.get("tls_client_auth_san_ip") != null) {
 				metadata.setTLSClientAuthSanIP(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_ip"));
 				jsonObject.remove("tls_client_auth_san_ip");
 			}
-			
+
 			if (jsonObject.get("tls_client_auth_san_email") != null) {
 				metadata.setTLSClientAuthSanEmail(JSONObjectUtils.getNonBlankString(jsonObject, "tls_client_auth_san_email"));
 				jsonObject.remove("tls_client_auth_san_email");
 			}
-			
+
 			metadata.ensureExactlyOneCertSubjectFieldForTLSClientAuth();
 
 			// DPoP
@@ -2644,22 +2644,22 @@ public class ClientMetadata {
 			}
 
 			// JARM
-			
+
 			if (jsonObject.get("authorization_signed_response_alg") != null) {
 				metadata.setAuthorizationJWSAlg(JWSAlgorithm.parse(JSONObjectUtils.getNonBlankString(jsonObject, "authorization_signed_response_alg")));
 				jsonObject.remove("authorization_signed_response_alg");
 			}
-			
+
 			if (jsonObject.get("authorization_encrypted_response_alg") != null) {
 				metadata.setAuthorizationJWEAlg(JWEAlgorithm.parse(JSONObjectUtils.getNonBlankString(jsonObject, "authorization_encrypted_response_alg")));
 				jsonObject.remove("authorization_encrypted_response_alg");
 			}
-			
+
 			if (jsonObject.get("authorization_encrypted_response_enc") != null) {
 				metadata.setAuthorizationJWEEnc(EncryptionMethod.parse(JSONObjectUtils.getNonBlankString(jsonObject, "authorization_encrypted_response_enc")));
 				jsonObject.remove("authorization_encrypted_response_enc");
 			}
-			
+
 			// PAR
 			if (jsonObject.get("require_pushed_authorization_requests") != null) {
 				metadata.requiresPushedAuthorizationRequests(JSONObjectUtils.getBoolean(jsonObject, "require_pushed_authorization_requests"));
@@ -2677,32 +2677,32 @@ public class ClientMetadata {
 				metadata.setAuthorizationDetailsTypes(authzTypes);
 				jsonObject.remove("authorization_details_types");
 			}
-			
+
 			// CIBA
-			
+
 			if (jsonObject.get("backchannel_token_delivery_mode") != null) {
 				metadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.parse(JSONObjectUtils.getNonBlankString(jsonObject, "backchannel_token_delivery_mode")));
 				jsonObject.remove("backchannel_token_delivery_mode");
 			}
-			
+
 			if (jsonObject.get("backchannel_client_notification_endpoint") != null) {
 				metadata.setBackChannelClientNotificationEndpoint(JSONObjectUtils.getURI(jsonObject, "backchannel_client_notification_endpoint"));
 				jsonObject.remove("backchannel_client_notification_endpoint");
 			}
-			
+
 			if (jsonObject.get("backchannel_authentication_request_signing_alg") != null) {
 				metadata.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.parse(JSONObjectUtils.getNonBlankString(jsonObject, "backchannel_authentication_request_signing_alg")));
 				jsonObject.remove("backchannel_authentication_request_signing_alg");
 			}
-			
+
 			if (jsonObject.get("backchannel_user_code_parameter") != null) {
 				metadata.setSupportsBackChannelUserCodeParam(JSONObjectUtils.getBoolean(jsonObject, "backchannel_user_code_parameter"));
 				jsonObject.remove("backchannel_user_code_parameter");
 			}
-			
-			
+
+
 			// Federation
-			
+
 			if (jsonObject.get("client_registration_types") != null) {
 				List<ClientRegistrationType> types = new LinkedList<>();
 				for (String v: JSONObjectUtils.getStringList(jsonObject, "client_registration_types")) {
@@ -2711,12 +2711,12 @@ public class ClientMetadata {
 				metadata.setClientRegistrationTypes(types);
 				jsonObject.remove("client_registration_types");
 			}
-			
+
 			if (jsonObject.get("organization_name") != null) {
 				metadata.setOrganizationName(JSONObjectUtils.getString(jsonObject, "organization_name"));
 				jsonObject.remove("organization_name");
 			}
-			
+
 			if (jsonObject.get("signed_jwks_uri") != null) {
 				metadata.setSignedJWKSetURI(JSONObjectUtils.getURI(jsonObject, "signed_jwks_uri"));
 				jsonObject.remove("signed_jwks_uri");

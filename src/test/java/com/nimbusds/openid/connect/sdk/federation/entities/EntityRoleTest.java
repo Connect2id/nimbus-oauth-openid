@@ -22,14 +22,14 @@ import junit.framework.TestCase;
 
 
 public class EntityRoleTest extends TestCase {
-	
-	
+
+
 	public void testConstants() {
-		
+
 		assertEquals("TRUST_ANCHOR", EntityRole.TRUST_ANCHOR.name());
 		assertEquals("INTERMEDIATE", EntityRole.INTERMEDIATE.name());
 		assertEquals("LEAF",         EntityRole.LEAF.name());
-		
+
 		assertEquals(3, EntityRole.values().length);
 	}
 }

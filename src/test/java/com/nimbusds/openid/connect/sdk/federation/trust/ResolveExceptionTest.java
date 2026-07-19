@@ -29,27 +29,27 @@ import com.nimbusds.oauth2.sdk.ErrorObject;
 
 
 public class ResolveExceptionTest extends TestCase {
-	
-	
+
+
 	public void testMessageConstructor() {
-		
+
 		String msg = "Message";
 		ResolveException e = new ResolveException(msg);
 		assertEquals(msg, e.getMessage());
 		assertTrue(e.getCauses().isEmpty());
 	}
-	
+
 	public void testErrorObjectConstructor() {
-		
+
 		String msg = "Message";
 		ErrorObject errorObject = new ErrorObject("invalid_request");
 		ResolveException e = new ResolveException(msg, errorObject);
 		assertEquals(msg, e.getMessage());
 		assertEquals(errorObject, e.getErrorObject());
 	}
-	
+
 	public void testMessageWithCauseConstructor() {
-		
+
 		String msg = "Message";
 		Throwable cause = new IOException("HTTP timeout");
 		ResolveException e = new ResolveException(msg, cause);
@@ -57,9 +57,9 @@ public class ResolveExceptionTest extends TestCase {
 		assertEquals(cause, e.getCause());
 		assertEquals(Collections.singletonList(cause), e.getCauses());
 	}
-	
+
 	public void testMessageWithMultipleCausesConstructor() {
-		
+
 		String msg = "Message";
 		Throwable cause1 = new IOException("HTTP timeout");
 		Throwable cause2 = new IOException("Invalid host");

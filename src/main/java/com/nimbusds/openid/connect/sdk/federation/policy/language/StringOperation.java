@@ -22,8 +22,8 @@ package com.nimbusds.openid.connect.sdk.federation.policy.language;
  * String operation.
  */
 public interface StringOperation extends PolicyOperation {
-	
-	
+
+
 	/**
 	 * Applies a string operation.
 	 *

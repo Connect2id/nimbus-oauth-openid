@@ -41,16 +41,16 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 
 	private Map<String,List<String>> headers = new LinkedHashMap<>();
 
-	
+
 	private Map<String,String[]> parameters = new LinkedHashMap<>();
-	
-	
+
+
 	private Map<String,Object> attributes = new LinkedHashMap<>();
 
-	
+
 	private String addr;
-	
-	
+
+
 	private String remoteAddr;
 
 
@@ -91,7 +91,7 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 
 
 	public void setHeader(final String header, final String ... value) {
-		
+
 		headers.put(header.toLowerCase(), Arrays.asList(value));
 	}
 
@@ -105,12 +105,12 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 
 	@Override
 	public Enumeration<String> getHeaders(String s) {
-		
+
 		List<String> headerValues = headers.get(s);
-		
+
 		if (s == null)
 			return new Vector<String>().elements(); // empty
-		
+
 		return new Vector<>(headerValues).elements();
 	}
 
@@ -289,7 +289,7 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 
 	@Override
 	public Object getAttribute(String s) {
-		
+
 		return attributes.get(s);
 	}
 
@@ -389,10 +389,10 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 
 		return new BufferedReader(new StringReader(entityBody != null ? entityBody : ""));
 	}
-	
-	
+
+
 	public void setRemoteAddr(final String remoteAddr) {
-		
+
 		this.remoteAddr = remoteAddr;
 	}
 
@@ -530,20 +530,20 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 	public DispatcherType getDispatcherType() {
 		return null;
 	}
-	
-	
+
+
 	@Override
 	public String changeSessionId() {
 		return null;
 	}
-	
-	
+
+
 	@Override
 	public <T extends HttpUpgradeHandler> T upgrade(Class<T> aClass) throws IOException, ServletException {
 		return null;
 	}
-	
-	
+
+
 	@Override
 	public long getContentLengthLong() {
 		return 0;

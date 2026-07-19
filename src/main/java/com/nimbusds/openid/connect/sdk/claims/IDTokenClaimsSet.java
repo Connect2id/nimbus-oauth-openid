@@ -87,8 +87,8 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 	 * The authorisation code hash claim name.
 	 */
 	public static final String C_HASH_CLAIM_NAME = "c_hash";
-	
-	
+
+
 	/**
 	 * The state hash claim name.
 	 */
@@ -467,8 +467,8 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 
 		setClaim(C_HASH_CLAIM_NAME, cHash != null ? cHash.getValue() : null);
 	}
-	
-	
+
+
 	/**
 	 * Gets the state hash. Corresponds to the {@code s_hash} claim.
 	 *
@@ -476,19 +476,19 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 	 *         failed.
 	 */
 	public StateHash getStateHash() {
-		
+
 		String value = getStringClaim(S_HASH_CLAIM_NAME);
 		return value != null ? new StateHash(value) : null;
 	}
-	
-	
+
+
 	/**
 	 * Sets the state hash. Corresponds to the {@code s_hash} claim.
 	 *
 	 * @param sHash The state hash, {@code null} if not specified.
 	 */
 	public void setStateHash(final StateHash sHash) {
-		
+
 		setClaim(S_HASH_CLAIM_NAME, sHash != null ? sHash.getValue() : null);
 	}
 
@@ -682,7 +682,7 @@ public class IDTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 			return new IDTokenClaimsSet(jsonObject);
 
 		} catch (IllegalArgumentException e) {
-			
+
 			throw new ParseException(e.getMessage(), e);
 		}
 	}

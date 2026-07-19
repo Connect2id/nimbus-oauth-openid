@@ -29,8 +29,8 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.PolicyViolatio
  * Policy operation utilities.
  */
 class Utils {
-	
-	
+
+
 	/**
 	 * Casts a policy operation for typed {@link PolicyOperation#merge}.
 	 *
@@ -50,8 +50,8 @@ class Utils {
 			throw new PolicyViolationException("The policy must be " + clazz.getName());
 		}
 	}
-	
-	
+
+
 	/**
 	 * Retrieves a policy operation of the specified type from a list.
 	 *
@@ -63,22 +63,22 @@ class Utils {
 	 *         {@code null} if not found.
 	 */
 	static <T extends PolicyOperation> T getPolicyOperationByType(final List<PolicyOperation> opList, final Class<T> clazz) {
-		
+
 		if (CollectionUtils.isEmpty(opList)) {
 			return null;
 		}
-		
+
 		for (PolicyOperation op: opList) {
-			
+
 			if (clazz.isAssignableFrom(op.getClass())) {
 				return (T)op;
 			}
 		}
-		
+
 		return null;
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

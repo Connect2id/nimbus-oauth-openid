@@ -27,24 +27,24 @@ import java.net.URI;
 
 
 public class PushedAuthorizationSuccessResponseTest extends TestCase {
-	
-	
+
+
 	public void testLifeCycle() throws ParseException {
-		
+
 		// https://tools.ietf.org/html/rfc6755
 		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
 		long lifetime = 3600L;
-		
+
 		PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(lifetime, response.getLifetime());
 		assertTrue(response.indicatesSuccess());
-		
+
 		JSONObject jsonObject = response.toJSONObject();
 		assertEquals(requestURI.toString(), jsonObject.get("request_uri"));
 		assertEquals(lifetime, jsonObject.get("expires_in"));
 		assertEquals(2, jsonObject.size());
-		
+
 		HTTPResponse httpResponse = response.toHTTPResponse();
 		assertEquals(201, httpResponse.getStatusCode());
 		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
@@ -52,15 +52,15 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 		assertEquals(requestURI.toString(), jsonObject.get("request_uri"));
 		assertEquals(lifetime, jsonObject.get("expires_in"));
 		assertEquals(2, jsonObject.size());
-		
+
 		response = PushedAuthorizationSuccessResponse.parse(jsonObject);
 		assertEquals(requestURI, response.getRequestURI());
 		assertEquals(lifetime, response.getLifetime());
 	}
-	
-	
+
+
 	public void testRejectNullRequestURI() {
-		
+
 		try {
 			new PushedAuthorizationSuccessResponse(null, 3600);
 			fail();
@@ -68,17 +68,17 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testRejectNonPositiveLifetime() {
-		
+
 		try {
 			new PushedAuthorizationSuccessResponse(URI.create("urn:ietf:params:oauth:request_uri:tioteej8"), 0L);
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The request lifetime must be a positive integer", e.getMessage());
 		}
-		
+
 		try {
 			new PushedAuthorizationSuccessResponse(URI.create("urn:ietf:params:oauth:request_uri:tioteej8"), -1L);
 			fail();
@@ -86,10 +86,10 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 			assertEquals("The request lifetime must be a positive integer", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingRequestURI() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("expires_in", 3600L);
 		try {
@@ -99,10 +99,10 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 			assertEquals("Missing JSON object member with key request_uri", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testParse_missingLifetime() {
-		
+
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
 		try {

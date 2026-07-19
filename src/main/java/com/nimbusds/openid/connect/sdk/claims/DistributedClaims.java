@@ -59,21 +59,21 @@ import net.minidev.json.JSONObject;
  * </ul>
  */
 public class DistributedClaims extends ExternalClaims {
-	
-	
+
+
 	/**
 	 * The claims source endpoint.
 	 */
 	private final URI sourceEndpoint;
-	
-	
+
+
 	/**
 	 * Access token for retrieving the claims at the source URI,
 	 * {@code null} if not specified.
 	 */
 	private final AccessToken accessToken;
-	
-	
+
+
 	/**
 	 * Creates a new aggregated OpenID claims instance, the claims source
 	 * identifier is set to a GUUID string.
@@ -87,11 +87,11 @@ public class DistributedClaims extends ExternalClaims {
 	 *                       specified.
 	 */
 	public DistributedClaims(final Set<String> names, final URI sourceEndpoint, final AccessToken accessToken) {
-		
+
 		this(UUID.randomUUID().toString(), names, sourceEndpoint, accessToken);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new aggregated OpenID claims instance.
 	 *
@@ -106,24 +106,24 @@ public class DistributedClaims extends ExternalClaims {
 	 *                       specified.
 	 */
 	public DistributedClaims(final String sourceID, final Set<String> names, final URI sourceEndpoint, final AccessToken accessToken) {
-		
+
 		super(sourceID, names);
 		this.sourceEndpoint = Objects.requireNonNull(sourceEndpoint);
 		this.accessToken = accessToken;
 	}
-	
-	
+
+
 	/**
 	 * Returns the claims source endpoint.
 	 *
 	 * @return The claims source endpoint.
 	 */
 	public URI getSourceEndpoint() {
-		
+
 		return sourceEndpoint;
 	}
-	
-	
+
+
 	/**
 	 * Returns the access token for retrieving the claims at the source
 	 * endpoint.
@@ -132,26 +132,26 @@ public class DistributedClaims extends ExternalClaims {
 	 *         endpoint, {@code null} if not specified.
 	 */
 	public AccessToken getAccessToken() {
-		
+
 		return accessToken;
 	}
-	
-	
+
+
 	@Override
 	void mergeInto(final JSONObject jsonObject) {
-		
+
 		JSONObject claimNamesObject = new JSONObject();
-		
+
 		for (String name: getNames()) {
 			claimNamesObject.put(name, getSourceID());
 		}
-		
+
 		if (jsonObject.containsKey("_claim_names")) {
 			((JSONObject) jsonObject.get("_claim_names")).putAll(claimNamesObject);
 		} else {
 			jsonObject.put("_claim_names", claimNamesObject);
 		}
-		
+
 		JSONObject sourceSpec = new JSONObject();
 		sourceSpec.put("endpoint", getSourceEndpoint().toString());
 		if (getAccessToken() != null) {
@@ -159,7 +159,7 @@ public class DistributedClaims extends ExternalClaims {
 		}
 		JSONObject claimSourcesObject = new JSONObject();
 		claimSourcesObject.put(getSourceID(), sourceSpec);
-		
+
 		if (jsonObject.containsKey("_claim_sources")) {
 			((JSONObject) jsonObject.get("_claim_sources")).putAll(claimSourcesObject);
 		} else {

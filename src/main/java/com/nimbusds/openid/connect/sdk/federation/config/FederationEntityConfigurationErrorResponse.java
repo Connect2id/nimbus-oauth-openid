@@ -35,14 +35,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  * </ul>
  */
 public class FederationEntityConfigurationErrorResponse extends FederationEntityConfigurationResponse implements ErrorResponse {
-	
-	
+
+
 	/**
 	 * The error.
 	 */
 	private final ErrorObject error;
-	
-	
+
+
 	/**
 	 * Creates a new federation entity configuration error response.
 	 *
@@ -54,26 +54,26 @@ public class FederationEntityConfigurationErrorResponse extends FederationEntity
 		}
 		this.error = error;
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return false;
 	}
-	
-	
+
+
 	@Override
 	public ErrorObject getErrorObject() {
 		return error;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		return getErrorObject().toHTTPResponse();
 	}
-	
-	
+
+
 	/**
 	 * Parses a federation entity configuration error response from the
 	 * specified HTTP response.
@@ -88,18 +88,18 @@ public class FederationEntityConfigurationErrorResponse extends FederationEntity
 	 */
 	public static FederationEntityConfigurationErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		httpResponse.ensureStatusCodeNotOK();
-		
+
 		ErrorObject errorObject;
 		if (httpResponse.getEntityContentType() != null && ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType())) {
 			errorObject = ErrorObject.parse(httpResponse.getContentAsJSONObject());
 		} else {
 			errorObject = new ErrorObject(null);
 		}
-		
+
 		errorObject = errorObject.setHTTPStatusCode(httpResponse.getStatusCode());
-		
+
 		return new FederationEntityConfigurationErrorResponse(errorObject);
 	}
 }

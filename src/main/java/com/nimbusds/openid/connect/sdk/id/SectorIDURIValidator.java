@@ -42,7 +42,7 @@ import java.util.*;
  * </ul>
  */
 public class SectorIDURIValidator {
-	
+
 
 	/**
 	 * The URL resource retriever.
@@ -109,8 +109,8 @@ public class SectorIDURIValidator {
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Collects the client URIs for sector ID validation.
 	 *
@@ -126,29 +126,29 @@ public class SectorIDURIValidator {
 	 * @return The URIs for sector ID validation, empty set if none.
 	 */
 	public static Set<URI> collectURIsForValidation(final OIDCClientMetadata clientMetadata) {
-		
+
 		Set<URI> uris = new HashSet<>();
-		
+
 		// Grant types code, implicit
 		if (clientMetadata.getRedirectionURIs() != null) {
 			uris.addAll(clientMetadata.getRedirectionURIs());
 		}
-		
+
 		// Grant type CIBA
 		if (BackChannelTokenDeliveryMode.POLL.equals(clientMetadata.getBackChannelTokenDeliveryMode()) ||
 		    BackChannelTokenDeliveryMode.PING.equals(clientMetadata.getBackChannelTokenDeliveryMode())) {
-		
+
 			if (clientMetadata.getJWKSetURI() != null) {
 				uris.add(clientMetadata.getJWKSetURI());
 			}
 		}
 		if (BackChannelTokenDeliveryMode.PUSH.equals(clientMetadata.getBackChannelTokenDeliveryMode())) {
-			
+
 			if (clientMetadata.getBackChannelClientNotificationEndpoint() != null) {
 				uris.add(clientMetadata.getBackChannelClientNotificationEndpoint());
 			}
 		}
-		
+
 		return Collections.unmodifiableSet(uris);
 	}
 }

@@ -40,20 +40,20 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
  * </ul>
  */
 public abstract class IdentityEvidence implements JSONAware {
-	
-	
+
+
 	/**
 	 * The evidence type.
 	 */
 	private final IdentityEvidenceType evidenceType;
-	
-	
+
+
 	/**
 	 * The optional attachments.
 	 */
 	private final List<Attachment> attachments;
-	
-	
+
+
 	/**
 	 * Creates a new evidence with the specified type.
 	 *
@@ -67,11 +67,11 @@ public abstract class IdentityEvidence implements JSONAware {
 			throw new IllegalArgumentException("The evidence type must not be null");
 		}
 		this.evidenceType = evidenceType;
-		
+
 		this.attachments = attachments;
 	}
-	
-	
+
+
 	/**
 	 * Returns the evidence type.
 	 *
@@ -80,8 +80,8 @@ public abstract class IdentityEvidence implements JSONAware {
 	public IdentityEvidenceType getEvidenceType() {
 		return evidenceType;
 	}
-	
-	
+
+
 	/**
 	 * Returns the optional attachments.
 	 *
@@ -90,96 +90,96 @@ public abstract class IdentityEvidence implements JSONAware {
 	public List<Attachment> getAttachments() {
 		return attachments;
 	}
-	
-	
+
+
 	/**
 	 * Casts this identity evidence to a document evidence.
 	 *
 	 * @return The document evidence.
 	 */
 	public DocumentEvidence toDocumentEvidence() {
-		
+
 		return (DocumentEvidence)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this identity evidence to an ID document evidence.
 	 *
 	 * @return The ID document evidence.
 	 */
 	public IDDocumentEvidence toIDDocumentEvidence() {
-		
+
 		return (IDDocumentEvidence)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this identity evidence to an electronic record evidence.
 	 *
 	 * @return The electronic record evidence.
 	 */
 	public ElectronicRecordEvidence toElectronicRecordEvidence() {
-		
+
 		return (ElectronicRecordEvidence)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this identity evidence to a vouch evidence.
 	 *
 	 * @return The vouch evidence.
 	 */
 	public VouchEvidence toVouchEvidence() {
-		
+
 		return (VouchEvidence)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this identity evidence to a utility bill evidence.
 	 *
 	 * @return The utility bill evidence.
 	 */
 	public UtilityBillEvidence toUtilityBillEvidence() {
-		
+
 		return (UtilityBillEvidence)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this identity evidence to an electronic signature evidence.
 	 *
 	 * @return The electronic signature evidence.
 	 */
 	public ElectronicSignatureEvidence toElectronicSignatureEvidence() {
-		
+
 		return (ElectronicSignatureEvidence)this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this identity evidence to a QES evidence.
 	 *
 	 * @return The QES evidence.
 	 */
 	public QESEvidence toQESEvidence() {
-		
+
 		return (QESEvidence)this;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this evidence.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-	
+
 		JSONObject o = new JSONObject();
-		
+
 		o.put("type", getEvidenceType().getValue());
-		
+
 		if (CollectionUtils.isNotEmpty(getAttachments())) {
 			List<Object> attachmentsJSONArray = new LinkedList<>();
 			for (Attachment attachment: getAttachments()) {
@@ -189,14 +189,14 @@ public abstract class IdentityEvidence implements JSONAware {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	/**
 	 * Parses an identity evidence from the specified JSON object.
 	 *
@@ -212,9 +212,9 @@ public abstract class IdentityEvidence implements JSONAware {
 	 */
 	public static IdentityEvidence parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		IdentityEvidenceType type = new IdentityEvidenceType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
-		
+
 		if (IdentityEvidenceType.DOCUMENT.equals(type)) {
 			return DocumentEvidence.parse(jsonObject);
 		} else if (IdentityEvidenceType.ID_DOCUMENT.equals(type)) {
@@ -233,8 +233,8 @@ public abstract class IdentityEvidence implements JSONAware {
 			throw new ParseException("Unsupported type: " + type);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Ensures the {@code type} member of the specified JSON object matches
 	 * the expected.
@@ -246,9 +246,9 @@ public abstract class IdentityEvidence implements JSONAware {
 	 */
 	protected static void ensureType(final IdentityEvidenceType expectedType, JSONObject jsonObject)
 		throws ParseException {
-		
+
 		String parsedType = JSONObjectUtils.getNonBlankString(jsonObject, "type");
-		
+
 		if (! expectedType.getValue().equals(parsedType)) {
 			throw new ParseException("The identity evidence type must be " + expectedType);
 		}

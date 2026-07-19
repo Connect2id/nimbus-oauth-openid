@@ -24,26 +24,26 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityID;
 
 
 public class SubtreeEntityIDConstraintTest extends TestCase {
-	
-	
+
+
 	public void testPatternsMatch() {
-		
+
 		assertTrue(new SubtreeEntityIDConstraint("https://.example.com").matches(new EntityID("https://my.example.com")));
 		assertTrue(new SubtreeEntityIDConstraint("https://.example.com:8080").matches(new EntityID("https://my.example.com:8080")));
 		assertTrue(new SubtreeEntityIDConstraint("https://.example.com/some/path").matches(new EntityID("https://my.example.com/some/path")));
-		
+
 		assertTrue(new SubtreeEntityIDConstraint("https://.example.com").matches(new EntityID("https://abc.my.example.com")));
 		assertTrue(new SubtreeEntityIDConstraint("https://.example.com:8080").matches(new EntityID("https://abc.my.example.com:8080")));
 		assertTrue(new SubtreeEntityIDConstraint("https://.example.com/some/path").matches(new EntityID("https://abc.my.example.com/some/path")));
-		
+
 		assertTrue(new SubtreeEntityIDConstraint("http://.example.com").matches(new EntityID("http://my.example.com")));
 		assertTrue(new SubtreeEntityIDConstraint("http://.example.com:8080").matches(new EntityID("http://my.example.com:8080")));
 		assertTrue(new SubtreeEntityIDConstraint("http://.example.com/some/path").matches(new EntityID("http://my.example.com/some/path")));
 	}
-	
-	
+
+
 	public void testPatternsNoMatch() {
-		
+
 		assertFalse(new SubtreeEntityIDConstraint("https://.example.com").matches(new EntityID("https://example.com")));
 		assertFalse(new SubtreeEntityIDConstraint("https://.example.com").matches(new EntityID("https://example.org")));
 		assertFalse(new SubtreeEntityIDConstraint("https://.example.com").matches(new EntityID("https://example.com:8080")));
@@ -51,10 +51,10 @@ public class SubtreeEntityIDConstraintTest extends TestCase {
 		assertFalse(new SubtreeEntityIDConstraint("https://.example.com").matches(new EntityID("https://example.com/some/path")));
 		assertFalse(new SubtreeEntityIDConstraint("https://.example.com").matches(new EntityID("http://my.example.com")));
 	}
-	
-	
+
+
 	public void testSchemaMustBeHTTPS_HTTP() {
-		
+
 		try {
 			new SubtreeEntityIDConstraint("ftp://example.com");
 			fail();
@@ -62,10 +62,10 @@ public class SubtreeEntityIDConstraintTest extends TestCase {
 			assertEquals("The entity ID pattern must be an URI with https or http scheme", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void testHostMustStartWithDot() {
-		
+
 		try {
 			new SubtreeEntityIDConstraint("https://example.com");
 			fail();

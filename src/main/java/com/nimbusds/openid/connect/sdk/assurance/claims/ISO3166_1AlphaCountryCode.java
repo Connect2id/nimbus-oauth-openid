@@ -25,11 +25,11 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
  * ISO 3166-1 alpha (letter-based) country code.
  */
 public abstract class ISO3166_1AlphaCountryCode extends CountryCode {
-	
-	
+
+
 	private static final long serialVersionUID = -3383887427716306419L;
-	
-	
+
+
 	/**
 	 * Creates a new ISO 3166-1 alpha (letter-based) country code.
 	 * Normalises the code to upper case.
@@ -42,8 +42,8 @@ public abstract class ISO3166_1AlphaCountryCode extends CountryCode {
 			throw new IllegalArgumentException("The ISO 3166-1 alpha country code must consist of letters");
 		}
 	}
-	
-	
+
+
 	/**
 	 * Returns the country name.
 	 *

@@ -49,14 +49,14 @@ import java.util.Objects;
  */
 @Immutable
 public class PushedAuthorizationErrorResponse extends PushedAuthorizationResponse implements ErrorResponse {
-	
-	
+
+
 	/**
 	 * The error.
 	 */
 	private final ErrorObject error;
-	
-	
+
+
 	/**
 	 * Creates a new pushed authorisation error response.
 	 *
@@ -65,26 +65,26 @@ public class PushedAuthorizationErrorResponse extends PushedAuthorizationRespons
 	public PushedAuthorizationErrorResponse(final ErrorObject error) {
 		this.error = Objects.requireNonNull(error);
 	}
-	
-	
+
+
 	@Override
 	public boolean indicatesSuccess() {
 		return false;
 	}
-	
-	
+
+
 	@Override
 	public ErrorObject getErrorObject() {
 		return error;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
 		return getErrorObject().toHTTPResponse();
 	}
-	
-	
+
+
 	/**
 	 * Parses a pushed authorisation error response from the specified HTTP
 	 * response.
@@ -98,20 +98,20 @@ public class PushedAuthorizationErrorResponse extends PushedAuthorizationRespons
 	 */
 	public static PushedAuthorizationErrorResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		int statusCode = httpResponse.getStatusCode();
-		
+
 		if (statusCode == HTTPResponse.SC_CREATED || statusCode == HTTPResponse.SC_OK) {
 			throw new ParseException("The HTTP status code must be other than 201 and 200");
 		}
-		
+
 		ErrorObject errorObject;
 		if (httpResponse.getEntityContentType() != null && ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType())) {
 			errorObject = ErrorObject.parse(httpResponse.getContentAsJSONObject());
 		} else {
 			errorObject = new ErrorObject(null);
 		}
-		
+
 		return new PushedAuthorizationErrorResponse(errorObject.setHTTPStatusCode(statusCode));
 	}
 }

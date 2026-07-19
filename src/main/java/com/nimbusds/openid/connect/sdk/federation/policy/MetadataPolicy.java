@@ -63,14 +63,14 @@ import com.nimbusds.openid.connect.sdk.federation.policy.operations.PolicyOperat
  * </ul>
  */
 public class MetadataPolicy implements JSONAware {
-	
-	
+
+
 	/**
 	 * The policy entries, keyed by metadata parameter name.
 	 */
 	private final Map<String,List<PolicyOperation>> entries = new LinkedHashMap<>();
-	
-	
+
+
 	/**
 	 * Applies this policy to the specified metadata.
 	 *
@@ -82,37 +82,37 @@ public class MetadataPolicy implements JSONAware {
 	 */
 	public JSONObject apply(final JSONObject metadata)
 		throws PolicyViolationException {
-		
+
 		if (metadata == null) {
 			return null;
 		}
-		
+
 		JSONObject out = new JSONObject();
-		
+
 		// Copy params not subject to policy
 		for (String key: metadata.keySet()) {
 			if (! entries.containsKey(key)) {
 				out.put(key, metadata.get(key));
 			}
 		}
-		
+
 		// Apply policy
 		for (String key: entries.keySet()) {
-			
+
 			Object metadataValue = metadata.get(key);
 			MetadataPolicyEntry en = getEntry(key);
-			
+
 			Object outputValue = en.apply(metadataValue);
-			
+
 			if (outputValue != null) {
 				out.put(key, outputValue);
 			}
 		}
-		
+
 		return out;
 	}
-	
-	
+
+
 	/**
 	 * Puts a policy entry for a metadata parameter.
 	 *
@@ -123,8 +123,8 @@ public class MetadataPolicy implements JSONAware {
 	public void put(final String parameterName, final PolicyOperation policyOperation) {
 		put(new MetadataPolicyEntry(parameterName, Collections.singletonList(policyOperation)));
 	}
-	
-	
+
+
 	/**
 	 * Puts a policy entry for a metadata parameter.
 	 *
@@ -135,8 +135,8 @@ public class MetadataPolicy implements JSONAware {
 	public void put(final String parameterName, final List<PolicyOperation> policyOperations) {
 		put(new MetadataPolicyEntry(parameterName, policyOperations));
 	}
-	
-	
+
+
 	/**
 	 * Puts a policy entry for a metadata parameter.
 	 *
@@ -145,8 +145,8 @@ public class MetadataPolicy implements JSONAware {
 	public void put(final MetadataPolicyEntry entry) {
 		entries.put(entry.getKey(), entry.getValue());
 	}
-	
-	
+
+
 	/**
 	 * Gets the policy operations for the specified metadata parameter
 	 * name.
@@ -160,8 +160,8 @@ public class MetadataPolicy implements JSONAware {
 
 		return entries.get(parameterName);
 	}
-	
-	
+
+
 	/**
 	 * Gets the policy entry for the specified metadata parameter name.
 	 *
@@ -170,32 +170,32 @@ public class MetadataPolicy implements JSONAware {
 	 * @return The policy entry for the parameter, {@code null} if none.
 	 */
 	public MetadataPolicyEntry getEntry(final String parameterName) {
-		
+
 		List<PolicyOperation> policyOperations = entries.get(parameterName);
-		
+
 		if (policyOperations == null) {
 			return null;
 		}
-		
+
 		return new MetadataPolicyEntry(parameterName, policyOperations);
 	}
-	
-	
+
+
 	/**
 	 * Gets the policy entries set.
 	 *
 	 * @return The policy entries set.
 	 */
 	public Set<MetadataPolicyEntry> entrySet() {
-		
+
 		Set<MetadataPolicyEntry> set = new LinkedHashSet<>();
 		for (Map.Entry<String,List<PolicyOperation>> en: entries.entrySet()) {
 			set.add(new MetadataPolicyEntry(en.getKey(), en.getValue()));
 		}
 		return set;
 	}
-	
-	
+
+
 	/**
 	 * Removes a policy entry.
 	 *
@@ -205,20 +205,20 @@ public class MetadataPolicy implements JSONAware {
 	 *         {@code null} if not found.
 	 */
 	public List<PolicyOperation> remove(final String parameterName) {
-		
+
 		return entries.remove(parameterName);
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this metadata policy.
 	 *
 	 * @return The JSON object.
 	 */
 	public JSONObject toJSONObject() {
-		
+
 		JSONObject jsonObject = new JSONObject();
-		
+
 		for (MetadataPolicyEntry en: entrySet()) {
 			JSONObject policyEntryJSONObject = en.toJSONObject();
 			if (policyEntryJSONObject == null) {
@@ -226,23 +226,23 @@ public class MetadataPolicy implements JSONAware {
 			}
 			jsonObject.put(en.getKey(), en.toJSONObject());
 		}
-		
+
 		return jsonObject;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toJSONString();
 	}
-	
-	
+
+
 	/**
 	 * Combines the specified list of metadata policies. Uses the
 	 * {@link DefaultPolicyOperationCombinationValidator default policy
@@ -257,11 +257,11 @@ public class MetadataPolicy implements JSONAware {
 	 */
 	public static MetadataPolicy combine(final List<MetadataPolicy> policies)
 		throws PolicyViolationException {
-		
+
 		return combine(policies, MetadataPolicyEntry.DEFAULT_POLICY_COMBINATION_VALIDATOR);
 	}
-	
-	
+
+
 	/**
 	 * Combines the specified list of metadata policies.
 	 *
@@ -277,9 +277,9 @@ public class MetadataPolicy implements JSONAware {
 	public static MetadataPolicy combine(final List<MetadataPolicy> policies,
 					     final PolicyOperationCombinationValidator combinationValidator)
 		throws PolicyViolationException {
-		
+
 		MetadataPolicy out = new MetadataPolicy();
-		
+
 		for (MetadataPolicy p: policies) {
 			for (MetadataPolicyEntry entry: p.entrySet()) {
 				MetadataPolicyEntry existingEntry = out.getEntry(entry.getParameterName());
@@ -292,11 +292,11 @@ public class MetadataPolicy implements JSONAware {
 				}
 			}
 		}
-		
+
 		return out;
 	}
-	
-	
+
+
 	/**
 	 * Parses a policy for a federation entity metadata. This method is
 	 * intended for policies with standard {@link PolicyOperation}s only.
@@ -314,13 +314,13 @@ public class MetadataPolicy implements JSONAware {
 	 */
 	public static MetadataPolicy parse(final JSONObject policySpec)
 		throws ParseException, PolicyViolationException {
-		
+
 		return parse(policySpec,
 			MetadataPolicyEntry.DEFAULT_POLICY_OPERATION_FACTORY,
 			MetadataPolicyEntry.DEFAULT_POLICY_COMBINATION_VALIDATOR);
 	}
-	
-	
+
+
 	/**
 	 * Parses a policy for a federation entity metadata. This method is
 	 * intended for policies including non-standard
@@ -342,18 +342,18 @@ public class MetadataPolicy implements JSONAware {
 					   final PolicyOperationFactory factory,
 					   final PolicyOperationCombinationValidator combinationValidator)
 		throws ParseException, PolicyViolationException {
-		
+
 		MetadataPolicy metadataPolicy = new MetadataPolicy();
-		
+
 		for (String parameterName: policySpec.keySet()) {
 			JSONObject entrySpec = JSONObjectUtils.getJSONObject(policySpec, parameterName);
 			metadataPolicy.put(MetadataPolicyEntry.parse(parameterName, entrySpec, factory, combinationValidator));
 		}
-		
+
 		return metadataPolicy;
 	}
-	
-	
+
+
 	/**
 	 * Parses a policy for a federation entity metadata. This method is
 	 * intended for policies with standard {@link PolicyOperation}s only.
@@ -371,13 +371,13 @@ public class MetadataPolicy implements JSONAware {
 	 */
 	public static MetadataPolicy parse(final String policySpec)
 		throws ParseException, PolicyViolationException {
-		
+
 		return parse(policySpec,
 			MetadataPolicyEntry.DEFAULT_POLICY_OPERATION_FACTORY,
 			MetadataPolicyEntry.DEFAULT_POLICY_COMBINATION_VALIDATOR);
 	}
-	
-	
+
+
 	/**
 	 * Parses a policy for a federation entity metadata. This method is
 	 * intended for policies including non-standard
@@ -399,7 +399,7 @@ public class MetadataPolicy implements JSONAware {
 					   final PolicyOperationFactory factory,
 					   final PolicyOperationCombinationValidator combinationValidator)
 		throws ParseException, PolicyViolationException {
-		
+
 		return parse(JSONObjectUtils.parse(policySpec), factory, combinationValidator);
 	}
 }

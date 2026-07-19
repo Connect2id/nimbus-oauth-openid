@@ -22,11 +22,11 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
  * DPoP related access token validation exception.
  */
 public class AccessTokenValidationException extends Exception{
-	
-	
+
+
 	private static final long serialVersionUID = 7290666898774398194L;
-	
-	
+
+
 	/**
 	 * Creates a new access token validation exception.
 	 *

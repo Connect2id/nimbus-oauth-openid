@@ -35,29 +35,29 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class HashAlgorithm extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = -3699666147154820591L;
-	
-	
+
+
 	/**
 	 * SHA-256.
 	 */
 	public static final HashAlgorithm SHA_256 = new HashAlgorithm("sha-256");
-	
-	
+
+
 	/**
 	 * SHA-384.
 	 */
 	public static final HashAlgorithm SHA_384 = new HashAlgorithm("sha-384");
-	
-	
+
+
 	/**
 	 * SHA-512.
 	 */
 	public static final HashAlgorithm SHA_512 = new HashAlgorithm("sha-512");
-	
-	
+
+
 	/**
 	 * Creates a new hash algorithm with the specified name, normalised to
 	 * lowercase.
@@ -67,11 +67,11 @@ public final class HashAlgorithm extends Identifier {
 	public HashAlgorithm(final String name) {
 		super(name.toLowerCase());
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof HashAlgorithm &&
 			this.toString().equals(object.toString());
 	}

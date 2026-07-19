@@ -25,8 +25,8 @@ import java.util.List;
  * String list configuration.
  */
 public interface StringListConfiguration extends PolicyConfiguration {
-	
-	
+
+
 	/**
 	 * Configures.
 	 *
@@ -34,8 +34,8 @@ public interface StringListConfiguration extends PolicyConfiguration {
 	 *                  be {@code null}.
 	 */
 	void configure(final List<String> parameter);
-	
-	
+
+
 	/**
 	 * Gets the string list configuration.
 	 *

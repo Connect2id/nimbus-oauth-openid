@@ -51,67 +51,67 @@ import net.minidev.json.JSONObject;
 
 
 public class OIDCClientRegistrationRequestTest extends TestCase {
-	
-	
+
+
 	public void testRoundtrip() throws Exception {
-		
+
 		URI uri = new URI("https://server.example.com/connect/register");
-		
+
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
-		
+
 		Set<URI> redirectURIs = new HashSet<>();
 		redirectURIs.add(new URI("https://client.example.org/callback"));
 		metadata.setRedirectionURIs(redirectURIs);
-		
+
 		metadata.setApplicationType(ApplicationType.NATIVE);
-		
+
 		metadata.setJWKSetURI(new URI("https://client.example.org/my_public_keys.jwks"));
-		
+
 		OIDCClientRegistrationRequest request = new OIDCClientRegistrationRequest(uri, metadata, null);
-		
+
 		assertEquals(uri, request.getEndpointURI());
-		
+
 		assertNull(request.getAccessToken());
-		
+
 		metadata = request.getOIDCClientMetadata();
-		
+
 		redirectURIs = metadata.getRedirectionURIs();
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/callback")));
 		assertEquals(1, redirectURIs.size());
-		
+
 		assertEquals(ApplicationType.NATIVE, metadata.getApplicationType());
-		
+
 		assertEquals(new URI("https://client.example.org/my_public_keys.jwks"), metadata.getJWKSetURI());
-		
+
 		HTTPRequest httpRequest = request.toHTTPRequest();
-		
+
 		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
 		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		
+
 		assertNotNull(httpRequest.getQuery());
-		
+
 		request = OIDCClientRegistrationRequest.parse(httpRequest);
-		
+
 		assertEquals(uri, request.getEndpointURI());
-		
+
 		assertNull(request.getAccessToken());
-		
+
 		metadata = request.getOIDCClientMetadata();
-		
+
 		redirectURIs = metadata.getRedirectionURIs();
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/callback")));
 		assertEquals(1, redirectURIs.size());
-		
+
 		assertEquals(ApplicationType.NATIVE, metadata.getApplicationType());
-		
+
 		assertEquals(new URI("https://client.example.org/my_public_keys.jwks"), metadata.getJWKSetURI());
 	}
-		
-	
+
+
 	public void testParse() throws Exception {
-		
+
 		URI uri = new URI("https://server.example.com/connect/register");
-		
+
 		String json = "{"
 			+ "   \"application_type\": \"web\","
 			+ "   \"redirect_uris\":[\"https://client.example.org/callback\",\"https://client.example.org/callback2\"],"
@@ -127,51 +127,51 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 			+ "   \"contacts\": [\"ve7jtb@example.org\", \"mary@example.org\"],"
 			+ "   \"request_uris\":[\"https://client.example.org/rf.txt#qpXaRLh_n93TTR9F252ValdatUQvQiJi5BDub2BeznA\"]"
 			+ "}";
-		
+
 		System.out.println(json);
-		
+
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, uri.toURL());
 		httpRequest.setAuthorization("Bearer eyJhbGciOiJSUzI1NiJ9.eyJ");
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpRequest.setBody(json);
-		
+
 		OIDCClientRegistrationRequest req = OIDCClientRegistrationRequest.parse(httpRequest);
-		
+
 		assertEquals(uri, req.getEndpointURI());
-		
+
 		OIDCClientMetadata metadata = req.getOIDCClientMetadata();
-		
+
 		assertEquals(ApplicationType.WEB, metadata.getApplicationType());
-		
+
 		Set<URI> redirectURIs = metadata.getRedirectionURIs();
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/callback")));
 		assertTrue(redirectURIs.contains(new URI("https://client.example.org/callback2")));
 		assertEquals(2, redirectURIs.size());
-		
+
 		assertEquals("My Example", metadata.getName());
 		assertEquals("My Example", metadata.getName(null));
 		assertEquals("クライアント名", metadata.getName(LangTag.parse("ja-Jpan-JP")));
 		assertEquals(2, metadata.getNameEntries().size());
-		
+
 		assertEquals(new URI("https://client.example.org/logo.png"), metadata.getLogoURI());
 		assertEquals(new URI("https://client.example.org/logo.png"), metadata.getLogoURI(null));
 		assertEquals(1, metadata.getLogoURIEntries().size());
-		
+
 		assertEquals(SubjectType.PAIRWISE, metadata.getSubjectType());
 		assertEquals(new URI("https://other.example.net/file_of_redirect_uris.json"), metadata.getSectorIDURI());
-		
+
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, metadata.getTokenEndpointAuthMethod());
-		
+
 		assertEquals(new URI("https://client.example.org/my_public_keys.jwks"), metadata.getJWKSetURI());
-		
+
 		assertEquals(JWEAlgorithm.RSA1_5, metadata.getUserInfoJWEAlg());
 		assertEquals(EncryptionMethod.A128CBC_HS256, metadata.getUserInfoJWEEnc());
-		
+
 		List<String> contacts = metadata.getEmailContacts();
 		assertTrue(contacts.contains("ve7jtb@example.org"));
 		assertTrue(contacts.contains("mary@example.org"));
 		assertEquals(2, contacts.size());
-		
+
 		Set<URI> requestObjectURIs = metadata.getRequestObjectURIs();
 		assertTrue(requestObjectURIs.contains(new URI("https://client.example.org/rf.txt#qpXaRLh_n93TTR9F252ValdatUQvQiJi5BDub2BeznA")));
 	}
@@ -258,90 +258,90 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 			assertEquals("The software statement JWT must contain an 'iss' claim", e.getMessage());
 		}
 	}
-	
-	
+
+
 	public void _testExampleRegisterForCodeGrant()
 		throws Exception {
-		
+
 		// The client registration endpoint
 		URI clientsEndpoint = new URI("https://demo.c2id.com/c2id/clients");
-		
+
 		// Master API token for the clients endpoint
 		BearerAccessToken masterToken = new BearerAccessToken("ztucZS1ZyFKgh0tUEruUtiSTXhnexmd6");
-		
+
 		// We want to register a client for the code grant
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
 		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
 		clientMetadata.setName("My Client App");
-		
+
 		OIDCClientRegistrationRequest regRequest = new OIDCClientRegistrationRequest(
 			clientsEndpoint,
 			clientMetadata,
 			masterToken
 		);
-		
+
 		HTTPResponse httpResponse = regRequest.toHTTPRequest().send();
-		
+
 		ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
-		
+
 		if (! regResponse.indicatesSuccess()) {
 			// We have an error
 			ClientRegistrationErrorResponse errorResponse = (ClientRegistrationErrorResponse)regResponse;
 			System.err.println(errorResponse.getErrorObject());
 			return;
 		}
-		
+
 		// Successful registration
 		OIDCClientInformationResponse successResponse = (OIDCClientInformationResponse)regResponse;
-		
+
 		OIDCClientInformation clientInfo = successResponse.getOIDCClientInformation();
-		
+
 		// The client credentials - store them:
-		
+
 		// The client_id
 		System.out.println("Client ID: " + clientInfo.getID());
-		
+
 		// The client_secret
 		System.out.println("Client secret: " + clientInfo.getSecret().getValue());
-		
+
 		// The client's registration resource
 		System.out.println("Client registration URI: " + clientInfo.getRegistrationURI());
-		
+
 		// The token for accessing the client's registration (for update, etc)
 		System.out.println("Client reg access token: " + clientInfo.getRegistrationAccessToken());
-		
+
 		// Print the remaining client metadata
 		System.out.println("Client metadata: " + clientInfo.getMetadata().toJSONObject());
-		
-		
+
+
 		// Query
 		ClientReadRequest readRequest = new ClientReadRequest(
 			clientInfo.getRegistrationURI(),
 			clientInfo.getRegistrationAccessToken()
 		);
-		
+
 		httpResponse = readRequest.toHTTPRequest().send();
-		
+
 		regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
-		
+
 		if (! regResponse.indicatesSuccess()) {
 			// We have an error
 			ClientRegistrationErrorResponse errorResponse = (ClientRegistrationErrorResponse)regResponse;
 			System.err.println(errorResponse.getErrorObject());
 			return;
 		}
-		
+
 		// Success
 		successResponse = (OIDCClientInformationResponse)regResponse;
-		
+
 		System.out.println("Client registration data: " + successResponse.getClientInformation().toJSONObject());
-		
-		
+
+
 		// Update client name
 		clientMetadata = clientInfo.getOIDCMetadata();
 		clientMetadata.setName("My app has a new name");
-		
+
 		// Send request
 		ClientUpdateRequest updateRequest = new ClientUpdateRequest(
 			clientInfo.getRegistrationURI(),
@@ -350,42 +350,42 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 			clientMetadata,
 			clientInfo.getSecret()
 		);
-		
+
 		httpResponse = updateRequest.toHTTPRequest().send();
-		
+
 		regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
-		
+
 		if (! regResponse.indicatesSuccess()) {
 			// We have an error
 			ClientRegistrationErrorResponse errorResponse = (ClientRegistrationErrorResponse)regResponse;
 			System.err.println(errorResponse.getErrorObject());
 			return;
 		}
-		
+
 		// Success
 		successResponse = (OIDCClientInformationResponse)regResponse;
-		
+
 		// Ensure the client name has been updated
 		clientInfo = successResponse.getOIDCClientInformation();
 		System.out.println("Client name: " + clientInfo.getMetadata().getName());
-		
-		
+
+
 		// Request deletion
 		ClientDeleteRequest deleteRequest = new ClientDeleteRequest(
 			clientInfo.getRegistrationURI(),
 			clientInfo.getRegistrationAccessToken()
 		);
-		
+
 		httpResponse = deleteRequest.toHTTPRequest().send();
-		
+
 		regResponse = ClientRegistrationResponse.parse(httpResponse);
-		
+
 		if (! regResponse.indicatesSuccess()) {
 			// We have an error
 			ClientRegistrationErrorResponse errorResponse = (ClientRegistrationErrorResponse)regResponse;
 			System.err.println(errorResponse.getErrorObject());
 		}
-		
+
 		// Success: nothing returned
 	}
 

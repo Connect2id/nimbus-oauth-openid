@@ -28,39 +28,39 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
 public class TrustMarkIssuerMetadataTest extends TestCase {
-	
-	
+
+
 	private static final URI FEDERATION_STATUS_ENDPOINT = URI.create("https://trust-mark-issuer.example.com/status");
 
 
 	public void testWithEndpoint() throws ParseException {
-		
+
 		TrustMarkIssuerMetadata metadata = new TrustMarkIssuerMetadata(FEDERATION_STATUS_ENDPOINT);
 		assertEquals(FEDERATION_STATUS_ENDPOINT, metadata.getFederationStatusEndpointURI());
-		
+
 		JSONObject jsonObject = metadata.toJSONObject();
 		assertEquals(FEDERATION_STATUS_ENDPOINT, JSONObjectUtils.getURI(jsonObject, "federation_status_endpoint"));
-		
+
 		String json = jsonObject.toJSONString();
-		
+
 		metadata = TrustMarkIssuerMetadata.parse(json);
-		
+
 		assertEquals(FEDERATION_STATUS_ENDPOINT, metadata.getFederationStatusEndpointURI());
 	}
-	
-	
+
+
 	public void testEmpty() throws ParseException {
-		
+
 		TrustMarkIssuerMetadata metadata = new TrustMarkIssuerMetadata(null);
 		assertNull(metadata.getFederationStatusEndpointURI());
-		
+
 		JSONObject jsonObject = metadata.toJSONObject();
 		assertTrue(jsonObject.isEmpty());
-		
+
 		String json = jsonObject.toJSONString();
-		
+
 		metadata = TrustMarkIssuerMetadata.parse(json);
-		
+
 		assertNull(metadata.getFederationStatusEndpointURI());
 	}
 }

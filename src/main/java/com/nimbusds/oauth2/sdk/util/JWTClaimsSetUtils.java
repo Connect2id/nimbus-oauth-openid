@@ -31,8 +31,8 @@ import com.nimbusds.jwt.JWTClaimsSet;
  * JSON Web Token (JWT) claims set utilities.
  */
 public final class JWTClaimsSetUtils {
-	
-	
+
+
 	/**
 	 * Creates a JWT claims set from the specified multi-valued parameters.
 	 * Single-valued parameters are mapped to a string claim. Multi-valued
@@ -43,27 +43,27 @@ public final class JWTClaimsSetUtils {
 	 * @return The JWT claims set.
 	 */
 	public static JWTClaimsSet toJWTClaimsSet(final Map<String, List<String>> params) {
-		
+
 		JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder();
-		
+
 		for (Map.Entry<String, List<String>> en: params.entrySet()) {
-			
+
 			if (en.getValue().size() == 1) {
-				
+
 				String singleValue = en.getValue().get(0);
 				builder.claim(en.getKey(), singleValue);
-				
+
 			} else if (en.getValue().size() > 0) {
-				
+
 				List<String> multiValue = en.getValue();
 				builder.claim(en.getKey(), multiValue);
 			}
 		}
-		
+
 		return builder.build();
 	}
-	
-	
+
+
 	/**
 	 * Creates a multi-valued string parameters map from the specified JWT
 	 * claims set. {@link JWTClaimsSet#getRegisteredNames() registered JWT
@@ -75,31 +75,31 @@ public final class JWTClaimsSetUtils {
 	 * @return The string parameters map.
 	 */
 	public static Map<String,List<String>> toMultiValuedParameters(final JWTClaimsSet claimsSet) {
-		
+
 		Map<String,List<String>> params = new HashMap<>();
-		
+
 		for (Map.Entry<String,Object> entry: claimsSet.toJSONObject().entrySet()) {
-			
+
 			if (JWTClaimsSet.getRegisteredNames().contains(entry.getKey()))
 				continue; // skip sub, aud, iat, etc...
-			
+
 			if (entry.getValue() == null)
 				continue; // skip null value
-			
+
 			String value;
 			if (entry.getValue() instanceof Map) {
 				value = JSONObjectUtils.toJSONString((Map<String, ?>) entry.getValue());
 			} else {
 				value = entry.getValue().toString();
 			}
-			
+
 			params.put(entry.getKey(), Collections.singletonList(value));
 		}
-		
+
 		return params;
 	}
-	
-	
+
+
 	/**
 	 * Prevents public instantiation.
 	 */

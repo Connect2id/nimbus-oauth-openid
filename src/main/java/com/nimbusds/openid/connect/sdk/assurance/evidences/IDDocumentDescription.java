@@ -41,44 +41,44 @@ import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCo
  */
 @Deprecated
 public class IDDocumentDescription implements JSONAware {
-	
-	
+
+
 	/**
 	 * The type.
 	 */
 	private final IDDocumentType type;
-	
-	
+
+
 	/**
 	 * The number.
 	 */
 	private final String number;
-	
-	
+
+
 	/**
 	 * The issuer name.
 	 */
 	private final String issuerName;
-	
-	
+
+
 	/**
 	 * The issuer country.
 	 */
 	private final CountryCode issuerCountry;
-	
-	
+
+
 	/**
 	 * The date of issuance.
 	 */
 	private final SimpleDate dateOfIssuance;
-	
-	
+
+
 	/**
 	 * The date of expiry.
 	 */
 	private final SimpleDate dateOfExpiry;
-	
-	
+
+
 	/**
 	 * Creates a new identity document description.
 	 *
@@ -99,20 +99,20 @@ public class IDDocumentDescription implements JSONAware {
 				     final CountryCode issuerCountry,
 				     final SimpleDate dateOfIssuance,
 				     final SimpleDate dateOfExpiry) {
-		
+
 		if (type == null) {
 			throw new IllegalArgumentException("The type must not be null");
 		}
 		this.type = type;
-		
+
 		this.number = number;
 		this.issuerName = issuerName;
 		this.issuerCountry = issuerCountry;
 		this.dateOfIssuance = dateOfIssuance;
 		this.dateOfExpiry = dateOfExpiry;
 	}
-	
-	
+
+
 	/**
 	 * Returns the identity document type.
 	 *
@@ -121,8 +121,8 @@ public class IDDocumentDescription implements JSONAware {
 	public IDDocumentType getType() {
 		return type;
 	}
-	
-	
+
+
 	/**
 	 * Returns the identity document number.
 	 *
@@ -131,8 +131,8 @@ public class IDDocumentDescription implements JSONAware {
 	public String getNumber() {
 		return number;
 	}
-	
-	
+
+
 	/**
 	 * Returns the issuer name.
 	 *
@@ -141,8 +141,8 @@ public class IDDocumentDescription implements JSONAware {
 	public String getIssuerName() {
 		return issuerName;
 	}
-	
-	
+
+
 	/**
 	 * Returns the issuer country.
 	 *
@@ -151,8 +151,8 @@ public class IDDocumentDescription implements JSONAware {
 	public CountryCode getIssuerCountry() {
 		return issuerCountry;
 	}
-	
-	
+
+
 	/**
 	 * Returns the date of issuance.
 	 *
@@ -161,8 +161,8 @@ public class IDDocumentDescription implements JSONAware {
 	public SimpleDate getDateOfIssuance() {
 		return dateOfIssuance;
 	}
-	
-	
+
+
 	/**
 	 * Returns the date of expiry.
 	 *
@@ -171,8 +171,8 @@ public class IDDocumentDescription implements JSONAware {
 	public SimpleDate getDateOfExpiry() {
 		return dateOfExpiry;
 	}
-	
-	
+
+
 	/**
 	 * Returns a JSON object representation of this identity document
 	 * description.
@@ -203,20 +203,20 @@ public class IDDocumentDescription implements JSONAware {
 		}
 		return o;
 	}
-	
-	
+
+
 	@Override
 	public String toJSONString() {
 		return toJSONObject().toJSONString();
 	}
-	
-	
+
+
 	@Override
 	public String toString() {
 		return toJSONString();
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -229,14 +229,14 @@ public class IDDocumentDescription implements JSONAware {
 			Objects.equals(getDateOfIssuance(), that.getDateOfIssuance()) &&
 			Objects.equals(getDateOfExpiry(), that.getDateOfExpiry());
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(getType(), getNumber(), getIssuerName(), getIssuerCountry(), getDateOfIssuance(), getDateOfExpiry());
 	}
-	
-	
+
+
 	/**
 	 * Parses an identity document description from the specified JSON
 	 * object.
@@ -249,12 +249,12 @@ public class IDDocumentDescription implements JSONAware {
 	 */
 	public static IDDocumentDescription parse(final JSONObject jsonObject)
 		throws ParseException {
-		
+
 		IDDocumentType type = new IDDocumentType(JSONObjectUtils.getNonBlankString(jsonObject, "type"));
 		String number = JSONObjectUtils.getString(jsonObject, "number", null);
-		
+
 		JSONObject issuerObject = JSONObjectUtils.getJSONObject(jsonObject, "issuer", null);
-		
+
 		String issuerName = null;
 		CountryCode issuerCountry = null;
 		if (issuerObject != null) {
@@ -263,17 +263,17 @@ public class IDDocumentDescription implements JSONAware {
 				issuerCountry = ISO3166_1Alpha2CountryCode.parse(JSONObjectUtils.getNonBlankString(issuerObject, "country"));
 			}
 		}
-		
+
 		SimpleDate dateOfIssuance = null;
 		if (jsonObject.get("date_of_issuance") != null) {
 			dateOfIssuance = SimpleDate.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "date_of_issuance"));
 		}
-		
+
 		SimpleDate dateOfExpiry = null;
 		if (jsonObject.get("date_of_expiry") != null) {
 			dateOfExpiry = SimpleDate.parseISO8601String(JSONObjectUtils.getNonBlankString(jsonObject, "date_of_expiry"));
 		}
-		
+
 		return new IDDocumentDescription(type, number, issuerName, issuerCountry, dateOfIssuance, dateOfExpiry);
 	}
 }

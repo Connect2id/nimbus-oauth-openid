@@ -65,7 +65,7 @@ import java.util.Objects;
  * </ul>
  */
 @Immutable
-public class ClientInformationResponse 
+public class ClientInformationResponse
 	extends ClientRegistrationResponse
 	implements SuccessResponse {
 
@@ -74,8 +74,8 @@ public class ClientInformationResponse
 	 * The client information.
 	 */
 	private final ClientInformation clientInfo;
-	
-	
+
+
 	/**
 	 * {@code true} for a newly registered client.
 	 */
@@ -114,8 +114,8 @@ public class ClientInformationResponse
 
 		return clientInfo;
 	}
-	
-	
+
+
 	/**
 	 * Checks if the client information response is for a new client.
 	 *
@@ -123,14 +123,14 @@ public class ClientInformationResponse
 	 *         for a retrieved or updated client.
 	 */
 	public boolean isForNewClient() {
-		
+
 		return forNewClient;
 	}
-	
-	
+
+
 	@Override
 	public HTTPResponse toHTTPResponse() {
-	
+
 		// 201 for POST, 200 for GET or PUT
 		HTTPResponse httpResponse = new HTTPResponse(forNewClient ? HTTPResponse.SC_CREATED : HTTPResponse.SC_OK);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -142,7 +142,7 @@ public class ClientInformationResponse
 
 
 	/**
-	 * Parses a client information response from the specified 
+	 * Parses a client information response from the specified
 	 * HTTP response.
 	 *
 	 * @param httpResponse The HTTP response. Must not be {@code null}.

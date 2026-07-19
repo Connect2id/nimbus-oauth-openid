@@ -34,11 +34,11 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
  */
 @Immutable
 public final class DeviceCode extends Identifier {
-	
-	
+
+
 	private static final long serialVersionUID = 5165818656410539254L;
-	
-	
+
+
 	/**
 	 * Creates a new device code with the specified value.
 	 *

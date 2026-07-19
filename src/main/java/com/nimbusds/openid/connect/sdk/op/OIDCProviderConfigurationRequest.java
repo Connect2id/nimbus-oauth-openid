@@ -45,14 +45,14 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
  */
 @Immutable
 public class OIDCProviderConfigurationRequest extends AbstractConfigurationRequest {
-	
-	
+
+
 	/**
 	 * The well-known path for OpenID Provider metadata.
 	 */
 	public static final String OPENID_PROVIDER_WELL_KNOWN_PATH = "/.well-known/openid-configuration";
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Provider configuration request using the
 	 * {@link WellKnownPathComposeStrategy#POSTFIX postfix well-known path
@@ -63,8 +63,8 @@ public class OIDCProviderConfigurationRequest extends AbstractConfigurationReque
 	public OIDCProviderConfigurationRequest(final Issuer issuer) {
 		this(issuer, WellKnownPathComposeStrategy.POSTFIX);
 	}
-	
-	
+
+
 	/**
 	 * Creates a new OpenID Provider configuration request.
 	 *

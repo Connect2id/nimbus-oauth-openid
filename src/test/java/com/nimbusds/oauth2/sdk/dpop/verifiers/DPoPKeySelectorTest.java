@@ -39,18 +39,18 @@ import static org.junit.Assert.*;
 
 
 public class DPoPKeySelectorTest {
-	
-	
+
+
 	private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
 
 
         @Test
         public void testWithRSA() throws JOSEException {
-		
+
 		RSAKey jwk = new RSAKeyGenerator(2048).generate();
-		
+
 		for (JWSAlgorithm alg: JWSAlgorithm.Family.RSA) {
-			
+
 			JWSHeader header = new JWSHeader.Builder(alg)
 				.type(DPoPProofFactory.TYPE)
 				.jwk(jwk.toPublicJWK())

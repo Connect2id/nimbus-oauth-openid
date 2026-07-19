@@ -40,7 +40,7 @@ import java.util.*;
 @Immutable
 public class DeviceCodeGrant extends AuthorizationGrant {
 
-	
+
 	/**
 	 * The grant type.
 	 */
@@ -55,7 +55,7 @@ public class DeviceCodeGrant extends AuthorizationGrant {
 
 	/**
 	 * Creates a new device code grant.
-	 * 
+	 *
 	 * @param deviceCode The device code. Must not be {@code null}.
 	 */
 	public DeviceCodeGrant(final DeviceCode deviceCode) {
@@ -67,7 +67,7 @@ public class DeviceCodeGrant extends AuthorizationGrant {
 
 	/**
 	 * Returns the device code received from the authorisation server.
-	 * 
+	 *
 	 * @return The device code received from the authorisation server.
 	 */
 	public DeviceCode getDeviceCode() {
@@ -104,9 +104,9 @@ public class DeviceCodeGrant extends AuthorizationGrant {
 	 * @throws ParseException If parsing failed.
 	 */
 	public static DeviceCodeGrant parse(final Map<String, List<String>> params) throws ParseException {
-		
+
 		GrantType.ensure(GRANT_TYPE, params);
-		
+
 		String deviceCodeString = MultivaluedMapUtils.getFirstValue(params, "device_code");
 
 		if (deviceCodeString == null || deviceCodeString.trim().isEmpty()) {

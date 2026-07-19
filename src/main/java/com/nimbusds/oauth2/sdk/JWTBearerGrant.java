@@ -64,11 +64,11 @@ public class JWTBearerGrant extends AssertionGrant {
 	 * The grant type.
 	 */
 	public static final GrantType GRANT_TYPE = GrantType.JWT_BEARER;
-	
-	
+
+
 	private static final String PLAIN_ASSERTION_REJECTED_MESSAGE = "The JWT assertion must not be unsecured (plain)";
-	
-	
+
+
 	private static final String JWT_PARSE_MESSAGE = "The assertion is not a JWT";
 
 
@@ -210,7 +210,7 @@ public class JWTBearerGrant extends AssertionGrant {
 	 */
 	public static JWTBearerGrant parse(final Map<String,List<String>> params)
 		throws ParseException {
-		
+
 		GrantType.ensure(GRANT_TYPE, params);
 
 		// Parse JWT assertion

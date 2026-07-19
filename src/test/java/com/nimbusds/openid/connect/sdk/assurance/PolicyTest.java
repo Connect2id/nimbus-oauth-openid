@@ -22,18 +22,18 @@ import junit.framework.TestCase;
 
 
 public class PolicyTest extends TestCase {
-	
-	
+
+
 	public void testConstructor() {
-		
+
 		String value = "value";
 		Policy policy = new Policy(value);
 		assertEquals(value, policy.getValue());
 	}
-	
-	
+
+
 	public void testEquality() {
-		
+
 		assertEquals(new Policy("1"), new Policy("1"));
 		assertEquals(new Policy("1").hashCode(), new Policy("1").hashCode());
 	}

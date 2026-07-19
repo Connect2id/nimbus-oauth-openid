@@ -46,11 +46,11 @@ public class DeviceSecretHash extends Identifier {
 	public DeviceSecretHash(final String value) {
 		super(value);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(final Object object) {
-		
+
 		return object instanceof DeviceSecretHash &&
 			this.toString().equals(object.toString());
 	}

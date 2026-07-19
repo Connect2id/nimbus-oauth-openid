@@ -42,68 +42,68 @@ import com.nimbusds.openid.connect.sdk.federation.policy.language.*;
  * </ul>
  */
 public class EssentialOperation implements PolicyOperation, BooleanConfiguration, UntypedOperation {
-	
-	
+
+
 	public static final OperationName NAME = new OperationName("essential");
-	
-	
+
+
 	private boolean enable = false;
-	
-	
+
+
 	@Override
 	public OperationName getOperationName() {
 		return NAME;
 	}
-	
-	
+
+
 	@Override
 	public void configure(final boolean enable) {
 		this.enable = enable;
 	}
-	
-	
+
+
 	@Override
 	public void parseConfiguration(final Object jsonEntity) throws ParseException {
-		
+
 		configure(JSONUtils.toBoolean(jsonEntity));
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<String,Object> toJSONObjectEntry() {
 		return new AbstractMap.SimpleImmutableEntry<>(getOperationName().getValue(), (Object) getBooleanConfiguration());
 	}
-	
-	
+
+
 	@Override
 	public boolean getBooleanConfiguration() {
 		return enable;
 	}
-	
-	
+
+
 	@Override
 	public PolicyOperation merge(final PolicyOperation other)
 		throws PolicyViolationException {
-		
+
 		EssentialOperation otherTyped = Utils.castForMerge(other, EssentialOperation.class);
-		
+
 		if (getBooleanConfiguration() == otherTyped.getBooleanConfiguration()) {
 			EssentialOperation copy = new EssentialOperation();
 			copy.configure(getBooleanConfiguration());
 			return copy;
 		}
-		
+
 		throw new PolicyViolationException("Essential value mismatch");
 	}
-	
-	
+
+
 	@Override
 	public Object apply(final Object value) throws PolicyViolationException {
-	
+
 		if (enable && value == null) {
 			throw new PolicyViolationException("Essential parameter not present");
 		}
-		
+
 		return value;
 	}
 }

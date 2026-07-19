@@ -28,8 +28,8 @@ import com.nimbusds.openid.connect.sdk.federation.entities.EntityStatement;
  * Entity statement retriever for resolving trust chains.
  */
 public interface EntityStatementRetriever {
-	
-	
+
+
 	/**
 	 * Fetches an entity configuration.
 	 *
@@ -41,8 +41,8 @@ public interface EntityStatementRetriever {
 	 */
 	EntityStatement fetchEntityConfiguration(final EntityID target)
 		throws ResolveException;
-	
-	
+
+
 	/**
 	 * Fetches an entity statement.
 	 *

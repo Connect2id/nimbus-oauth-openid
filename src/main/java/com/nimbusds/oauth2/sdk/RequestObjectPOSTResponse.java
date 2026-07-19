@@ -34,30 +34,30 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  */
 @Deprecated
 public abstract class RequestObjectPOSTResponse implements Response {
-	
-	
+
+
 	/**
 	 * Casts this response to a request object POST success response.
 	 *
 	 * @return The request object POST success response.
 	 */
 	public RequestObjectPOSTSuccessResponse toSuccessResponse() {
-		
+
 		return (RequestObjectPOSTSuccessResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Casts this response to a request object POST error response.
 	 *
 	 * @return The request object POST error response.
 	 */
 	public RequestObjectPOSTErrorResponse toErrorResponse() {
-		
+
 		return (RequestObjectPOSTErrorResponse) this;
 	}
-	
-	
+
+
 	/**
 	 * Parses a request object POST response from the specified HTTP
 	 * response.
@@ -71,7 +71,7 @@ public abstract class RequestObjectPOSTResponse implements Response {
 	 */
 	public static RequestObjectPOSTResponse parse(final HTTPResponse httpResponse)
 		throws ParseException {
-		
+
 		if (httpResponse.getStatusCode() ==  HTTPResponse.SC_CREATED || httpResponse.getStatusCode() == HTTPResponse.SC_OK)
 			return RequestObjectPOSTSuccessResponse.parse(httpResponse);
 		else

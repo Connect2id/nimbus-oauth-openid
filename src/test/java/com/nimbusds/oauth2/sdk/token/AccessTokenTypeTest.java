@@ -24,10 +24,10 @@ import junit.framework.TestCase;
 
 
 public class AccessTokenTypeTest extends TestCase {
-	
-	
+
+
 	public void testTypeConstants() {
-		
+
 		assertEquals("Bearer", AccessTokenType.BEARER.getValue());
 		assertEquals("DPoP", AccessTokenType.DPOP.getValue());
 		assertEquals("mac", AccessTokenType.MAC.getValue());
@@ -37,7 +37,7 @@ public class AccessTokenTypeTest extends TestCase {
 
 
 	public void testEquality() {
-		
+
 		assertEquals(new AccessTokenType("bearer"), new AccessTokenType("bearer"));
 		assertEquals(new AccessTokenType("Bearer"), new AccessTokenType("Bearer"));
 		assertEquals(new AccessTokenType("Bearer"), new AccessTokenType("bearer"));
@@ -46,7 +46,7 @@ public class AccessTokenTypeTest extends TestCase {
 
 
 	public void testInequality() {
-		
+
 		assertNotEquals(new AccessTokenType("bearer"), new AccessTokenType("mac"));
 	}
 }

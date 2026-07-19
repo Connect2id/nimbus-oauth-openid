@@ -35,10 +35,10 @@ import java.util.Map;
 
 
 public class HTTPResponseTest extends TestCase {
-	
-	
+
+
 	public void testStatusCodeConstants() {
-		
+
 		assertEquals(200, HTTPResponse.SC_OK);
 		assertEquals(201, HTTPResponse.SC_CREATED);
 		assertEquals(302, HTTPResponse.SC_FOUND);
@@ -69,7 +69,7 @@ public class HTTPResponseTest extends TestCase {
 			// ok
 			assertEquals("Unexpected HTTP status code 200, must be [302]", e.getMessage());
 		}
-		
+
 		assertNull(response.getStatusMessage());
 		response.setStatusMessage("OK");
 		assertEquals("OK", response.getStatusMessage());
@@ -94,11 +94,11 @@ public class HTTPResponseTest extends TestCase {
 		assertNull(response.getWWWAuthenticate());
 		response.setWWWAuthenticate("Basic");
 		assertEquals("Basic", response.getWWWAuthenticate());
-		
+
 		assertNull(response.getDPoPNonce());
 		response.setDPoPNonce(new Nonce("waeHieMa4dan"));
 		assertEquals(new Nonce("waeHieMa4dan"), response.getDPoPNonce());
-		
+
 
 		assertNull(response.getBody());
 
@@ -438,25 +438,25 @@ public class HTTPResponseTest extends TestCase {
 
 		assertNull(response.getLocation());
 	}
-	
-	
+
+
 	public void testClientIP() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
-		
+
 		assertNull(httpResponse.getClientIPAddress());
-		
+
 		String ip = "192.168.0.1";
 		httpResponse.setClientIPAddress(ip);
 		assertEquals(ip, httpResponse.getClientIPAddress());
 	}
-	
-	
+
+
 	public void testDPoPNonce_empty() {
-		
+
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setHeader("DPoP-Nonce", "");
-		
+
 		assertNull(httpResponse.getDPoPNonce());
 	}
 }

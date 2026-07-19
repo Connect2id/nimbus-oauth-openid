@@ -79,14 +79,14 @@ import java.util.*;
  */
 @Immutable
 public class AuthenticationRequest extends AuthorizationRequest {
-	
-	
+
+
 	/**
 	 * The purpose string parameter minimal length.
 	 */
 	public static final int PURPOSE_MIN_LENGTH = 3;
-	
-	
+
+
 	/**
 	 * The purpose string parameter maximum length.
 	 */
@@ -100,7 +100,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 
 	static {
-		
+
 		Set<String> p = new HashSet<>(AuthorizationRequest.getRegisteredParameterNames());
 
 		p.add("nonce");
@@ -116,21 +116,21 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
 	}
-	
-	
+
+
 	/**
 	 * The nonce (required for implicit flow (unless in JAR), optional for
 	 * code flow).
 	 */
 	private final Nonce nonce;
-	
-	
+
+
 	/**
 	 * The requested display type (optional).
 	 */
 	private final Display display;
-	
-	
+
+
 	/**
 	 * The required maximum authentication age, in seconds, -1 if not
 	 * specified, zero implies prompt=login (optional).
@@ -139,30 +139,30 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 
 	/**
-	 * The end-user's preferred languages and scripts for the user 
+	 * The end-user's preferred languages and scripts for the user
 	 * interface (optional).
 	 */
 	private final List<LangTag> uiLocales;
 
 
 	/**
-	 * The end-user's preferred languages and scripts for claims being 
+	 * The end-user's preferred languages and scripts for claims being
 	 * returned (optional).
 	 */
 	private final List<LangTag> claimsLocales;
 
 
 	/**
-	 * Previously issued ID Token passed to the authorisation server as a 
+	 * Previously issued ID Token passed to the authorisation server as a
 	 * hint about the end-user's current or past authenticated session with
-	 * the client (optional). Should be present when {@code prompt=none} is 
+	 * the client (optional). Should be present when {@code prompt=none} is
 	 * used.
 	 */
 	private final JWT idTokenHint;
 
 
 	/**
-	 * Hint to the authorisation server about the login identifier the 
+	 * Hint to the authorisation server about the login identifier the
 	 * end-user may use to log in (optional).
 	 */
 	private final String loginHint;
@@ -178,8 +178,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	 * Individual claims to be returned (optional).
 	 */
 	private final OIDCClaimsRequest claims;
-	
-	
+
+
 	/**
 	 * The transaction specific purpose, for use in OpenID Connect Identity
 	 * Assurance (optional).
@@ -248,14 +248,14 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 * The requested prompt (optional).
 		 */
 		private Prompt prompt;
-		
-		
+
+
 		/**
 		 * The DPoP JWK SHA-256 thumbprint (optional).
 		 */
 		private JWKThumbprintConfirmation dpopJKT;
-		
-		
+
+
 		/**
 		 * The OpenID Connect Federation 1.0 trust chain (optional).
 		 */
@@ -310,8 +310,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 * Individual claims to be returned (optional).
 		 */
 		private OIDCClaimsRequest claims;
-		
-		
+
+
 		/**
 		 * The transaction specific purpose (optional).
 		 */
@@ -352,14 +352,14 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 * The RAR details (optional).
 		 */
 		private List<AuthorizationDetail> authorizationDetails;
-		
-		
+
+
 		/**
 		 * The resource URI(s) (optional).
 		 */
 		private List<URI> resources;
-		
-		
+
+
 		/**
 		 * Indicates incremental authorisation (optional).
 		 */
@@ -429,7 +429,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 *                      {@code null}.
 		 */
 		public Builder(final JWT requestObject, final ClientID clientID) {
-			
+
 			this.requestObject = Objects.requireNonNull(requestObject);
 			this.clientID = Objects.requireNonNull(clientID);
 		}
@@ -444,12 +444,12 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 * @param clientID   The client ID. Must not be {@code null}.
 		 */
 		public Builder(final URI requestURI, final ClientID clientID) {
-			
+
 			this.requestURI = Objects.requireNonNull(requestURI);
 			this.clientID = Objects.requireNonNull(clientID);
 		}
-		
-		
+
+
 		/**
 		 * Creates a new OpenID Connect authentication request builder
 		 * from the specified request.
@@ -487,8 +487,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			includeGrantedScopes = request.includeGrantedScopes();
 			customParams.putAll(request.getCustomParameters());
 		}
-		
-		
+
+
 		/**
 		 * Sets the response type. Corresponds to the
 		 * {@code response_type} parameter.
@@ -498,15 +498,15 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 * @return This builder.
 		 */
 		public Builder responseType(final ResponseType rt) {
-			
+
 			if (rt == null)
 				throw new IllegalArgumentException("The response type must not be null");
-			
+
 			this.rt = rt;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the scope. Corresponds to the {@code scope} parameter.
 		 *
@@ -515,18 +515,18 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 * @return This builder.
 		 */
 		public Builder scope(final Scope scope) {
-			
+
 			if (scope == null)
 				throw new IllegalArgumentException("The scope must not be null");
-			
+
 			if (! scope.contains(OIDCScopeValue.OPENID))
 				throw new IllegalArgumentException("The scope must include an openid value");
-			
+
 			this.scope = scope;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the redirection URI. Corresponds to the
 		 * {@code redirection_uri} parameter.
@@ -537,10 +537,10 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		 * @return This builder.
 		 */
 		public Builder redirectionURI(final URI redirectURI) {
-			
+
 			if (redirectURI == null)
 				throw new IllegalArgumentException("The redirection URI must not be null");
-			
+
 			this.redirectURI = redirectURI;
 			return this;
 		}
@@ -617,8 +617,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			this.prompt = prompt;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the requested prompt. Corresponds to the optional
 		 * {@code prompt} parameter.
@@ -635,8 +635,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 				return prompt(new Prompt(promptType));
 			}
 		}
-		
-		
+
+
 		/**
 		 * Sets the DPoP JWK SHA-256 thumbprint. Corresponds to the
 		 * optional {@code dpop_jkt} parameter.
@@ -650,8 +650,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			this.dpopJKT = dpopJKT;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the OpenID Connect Federation 1.0 trust chain.
 		 * Corresponds to the optional {@code trust_chain} parameter.
@@ -801,8 +801,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			this.claims = claims;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the transaction specific purpose. Corresponds to the
 		 * optional {@code purpose} parameter.
@@ -863,8 +863,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			this.rm = rm;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the code challenge for Proof Key for Code Exchange
 		 * (PKCE) by public OAuth clients.
@@ -882,8 +882,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			this.codeChallengeMethod = codeChallengeMethod;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the code challenge for Proof Key for Code Exchange
 		 * (PKCE) by public OAuth clients.
@@ -925,8 +925,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			this.authorizationDetails = authorizationDetails;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the resource server URI.
 		 *
@@ -943,8 +943,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			}
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets the resource server URI(s).
 		 *
@@ -961,8 +961,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			}
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Requests incremental authorisation.
 		 *
@@ -975,8 +975,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			this.includeGrantedScopes = includeGrantedScopes;
 			return this;
 		}
-		
-		
+
+
 		/**
 		 * Sets a custom parameter.
 		 *
@@ -1021,15 +1021,15 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			}
 		}
 	}
-	
-	
+
+
 	/**
 	 * Creates a new minimal OpenID Connect authentication request.
 	 *
 	 * @param endpoint    The URI of the authorisation endpoint. May be
 	 *                    {@code null} if the request is not going to be
 	 *                    serialised.
-	 * @param rt          The response type. Corresponds to the 
+	 * @param rt          The response type. Corresponds to the
 	 *                    {@code response_type} parameter. Must specify a
 	 *                    valid OpenID Connect response type. Must not be
 	 *                    {@code null}.
@@ -1038,14 +1038,14 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	 *                    {@link OIDCScopeValue#OPENID openid value}. Must
 	 *                    not be {@code null}.
 	 * @param clientID    The client identifier. Corresponds to the
-	 *                    {@code client_id} parameter. Must not be 
+	 *                    {@code client_id} parameter. Must not be
 	 *                    {@code null}.
 	 * @param redirectURI The redirection URI. Corresponds to the
-	 *                    {@code redirect_uri} parameter. Must not be 
+	 *                    {@code redirect_uri} parameter. Must not be
 	 *                    {@code null}.
 	 * @param state       The state. Corresponds to the {@code state}
 	 *                    parameter. May be {@code null}.
-	 * @param nonce       The nonce. Corresponds to the {@code nonce} 
+	 * @param nonce       The nonce. Corresponds to the {@code nonce}
 	 *                    parameter. May be {@code null} for code flow.
 	 */
 	public AuthenticationRequest(final URI endpoint,
@@ -1056,7 +1056,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 				     final State state,
 				     final Nonce nonce) {
 
-		// Not specified: display, prompt, maxAge, uiLocales, claimsLocales, 
+		// Not specified: display, prompt, maxAge, uiLocales, claimsLocales,
 		// idTokenHint, loginHint, acrValues, claims, purpose
 		// codeChallenge, codeChallengeMethod
 		this(endpoint, rt, null, scope, clientID, redirectURI, state, nonce,
@@ -1198,7 +1198,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			resources, includeGrantedScopes, customParams);
 	}
 
-	
+
 	/**
 	 * Creates a new OpenID Connect authentication request with extension
 	 * and custom parameters.
@@ -1328,7 +1328,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			customParams);
 	}
 
-	
+
 	/**
 	 * Creates a new OpenID Connect authentication request with extension
 	 * and custom parameters.
@@ -1453,7 +1453,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 				     final List<URI> resources,
 				     final boolean includeGrantedScopes,
 				     final Map<String,List<String>> customParams) {
-		
+
 		this(endpoint, rt, rm, scope, clientID, redirectURI, state, nonce, display, prompt, dpopJKT, null,
 			maxAge, uiLocales, claimsLocales, idTokenHint, loginHint, acrValues, claims, purpose,
 			requestObject, requestURI, codeChallenge, codeChallengeMethod,
@@ -1461,7 +1461,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			customParams);
 	}
 
-	
+
 	/**
 	 * Creates a new OpenID Connect authentication request with extension
 	 * and custom parameters.
@@ -1806,20 +1806,20 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 		return REGISTERED_PARAMETER_NAMES;
 	}
-	
-	
+
+
 	/**
-	 * Returns the nonce. Corresponds to the conditionally optional 
+	 * Returns the nonce. Corresponds to the conditionally optional
 	 * {@code nonce} parameter.
 	 *
 	 * @return The nonce, {@code null} if not specified.
 	 */
 	public Nonce getNonce() {
-	
+
 		return nonce;
 	}
-	
-	
+
+
 	/**
 	 * Returns the requested display type. Corresponds to the optional
 	 * {@code display} parameter.
@@ -1827,11 +1827,11 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	 * @return The requested display type, {@code null} if not specified.
 	 */
 	public Display getDisplay() {
-	
+
 		return display;
 	}
-	
-	
+
+
 	/**
 	 * Returns the required maximum authentication age. Corresponds to the
 	 * optional {@code max_age} parameter.
@@ -1840,7 +1840,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	 *         specified, zero implies {@code prompt=login}.
 	 */
 	public int getMaxAge() {
-	
+
 		return maxAge;
 	}
 
@@ -1872,19 +1872,19 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 
 	/**
-	 * Returns the ID Token hint. Corresponds to the conditionally optional 
+	 * Returns the ID Token hint. Corresponds to the conditionally optional
 	 * {@code id_token_hint} parameter.
 	 *
 	 * @return The ID Token hint, {@code null} if not specified.
 	 */
 	public JWT getIDTokenHint() {
-	
+
 		return idTokenHint;
 	}
 
 
 	/**
-	 * Returns the login hint. Corresponds to the optional {@code login_hint} 
+	 * Returns the login hint. Corresponds to the optional {@code login_hint}
 	 * parameter.
 	 *
 	 * @return The login hint, {@code null} if not specified.
@@ -1908,7 +1908,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 
 	/**
-	 * Returns the individual claims to be returned. Corresponds to the 
+	 * Returns the individual claims to be returned. Corresponds to the
 	 * optional {@code claims} parameter.
 	 *
 	 * @see #getOIDCClaims()
@@ -1921,8 +1921,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 		return toClaimsRequestWithSilentFail(claims);
 	}
-	
-	
+
+
 	private static OIDCClaimsRequest toOIDCClaimsRequestWithSilentFail(final ClaimsRequest claims) {
 		if (claims == null) {
 			return null;
@@ -1933,8 +1933,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			return null;
 		}
 	}
-	
-	
+
+
 	private static ClaimsRequest toClaimsRequestWithSilentFail(final OIDCClaimsRequest claims) {
 		if (claims == null) {
 			return null;
@@ -1958,8 +1958,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 		return claims;
 	}
-	
-	
+
+
 	/**
 	 * Returns the transaction specific purpose. Corresponds to the
 	 * optional {@code purpose} parameter.
@@ -1967,7 +1967,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	 * @return The purpose, {@code null} if not specified.
 	 */
 	public String getPurpose() {
-		
+
 		return purpose;
 	}
 
@@ -1976,10 +1976,10 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	public Map<String,List<String>> toParameters() {
 
 		Map <String,List<String>> params = super.toParameters();
-		
+
 		if (nonce != null)
 			params.put("nonce", Collections.singletonList(nonce.toString()));
-		
+
 		if (display != null)
 			params.put("display", Collections.singletonList(display.toString()));
 
@@ -1995,12 +1995,12 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		}
 
 		if (idTokenHint != null) {
-		
+
 			try {
 				params.put("id_token_hint", Collections.singletonList(idTokenHint.serialize()));
-				
+
 			} catch (IllegalStateException e) {
-			
+
 				throw new SerializeException("Couldn't serialize ID token hint: " + e.getMessage(), e);
 			}
 		}
@@ -2022,23 +2022,23 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 			params.put("acr_values", Collections.singletonList(sb.toString()));
 		}
-			
+
 
 		if (claims != null)
 			params.put("claims", Collections.singletonList(claims.toJSONObject().toString()));
-		
+
 		if (purpose != null)
 			params.put("purpose", Collections.singletonList(purpose));
 
 		return params;
 	}
-	
-	
+
+
 	@Override
 	public JWTClaimsSet toJWTClaimsSet() {
-		
+
 		JWTClaimsSet jwtClaimsSet = super.toJWTClaimsSet();
-		
+
 		if (jwtClaimsSet.getClaim("max_age") != null) {
 			// Convert max_age to number in JSON object
 			try {
@@ -2050,11 +2050,11 @@ public class AuthenticationRequest extends AuthorizationRequest {
 				throw new SerializeException(e.getMessage());
 			}
 		}
-		
+
 		return jwtClaimsSet;
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect authentication request from the specified
 	 * URI query parameters.
@@ -2112,28 +2112,28 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	public static AuthenticationRequest parse(final URI uri, final Map<String,List<String>> params)
 		throws ParseException {
 
-		// Parse and validate the core OAuth 2.0 autz request params in 
+		// Parse and validate the core OAuth 2.0 autz request params in
 		// the context of OIDC
 		AuthorizationRequest ar = AuthorizationRequest.parse(uri, params);
-		
+
 		Nonce nonce = Nonce.parse(MultivaluedMapUtils.getFirstValue(params, "nonce"));
-		
+
 		if (! ar.specifiesRequestObject()) {
-			
+
 			// Required params if no JAR is present
-			
+
 			if (ar.getRedirectionURI() == null) {
 				String msg = "Missing redirect_uri parameter";
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
 					ar.getClientID(), null, ar.impliedResponseMode(), ar.getState());
 			}
-			
+
 			if (ar.getScope() == null) {
 				String msg = "Missing scope parameter";
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
 					ar.getClientID(), ar.getRedirectionURI(), ar.impliedResponseMode(), ar.getState());
 			}
-			
+
 			// Check nonce requirement
 			if (nonce == null && Nonce.isRequired(ar.getResponseType())) {
 				String msg = "Missing nonce parameter: Required for response_type=" + ar.getResponseType();
@@ -2141,7 +2141,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 					ar.getClientID(), ar.getRedirectionURI(), ar.impliedResponseMode(), ar.getState());
 			}
 		}
-		
+
 		// Check if present (not in JAR)
 		if (ar.getResponseType() != null) {
 			try {
@@ -2152,14 +2152,14 @@ public class AuthenticationRequest extends AuthorizationRequest {
 					ar.getClientID(), ar.getRedirectionURI(), ar.impliedResponseMode(), ar.getState());
 			}
 		}
-		
+
 		// Check if present (not in JAR)
 		if (ar.getScope() != null && ! ar.getScope().contains(OIDCScopeValue.OPENID)) {
 			String msg = "The scope must include an openid value";
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
 				                 ar.getClientID(), ar.getRedirectionURI(), ar.impliedResponseMode(), ar.getState());
 		}
-		
+
 		Display display = null;
 
 		if (params.containsKey("display")) {
@@ -2204,7 +2204,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 		List<LangTag> claimsLocales;
 		try {
 			claimsLocales = LangTagUtils.parseLangTagList(MultivaluedMapUtils.getFirstValue(params, "claims_locales"));
-			
+
 		} catch (LangTagException e) {
 			String msg = "Invalid claims_locales parameter: " + e.getMessage();
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
@@ -2213,14 +2213,14 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 
 		v = MultivaluedMapUtils.getFirstValue(params, "id_token_hint");
-		
+
 		JWT idTokenHint = null;
-		
+
 		if (StringUtils.isNotBlank(v)) {
-		
+
 			try {
 				idTokenHint = JWTParser.parse(v);
-				
+
 			} catch (java.text.ParseException e) {
 				String msg = "Invalid id_token_hint parameter: " + e.getMessage();
 				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
@@ -2261,15 +2261,15 @@ public class AuthenticationRequest extends AuthorizationRequest {
 					                 ar.getClientID(), ar.getRedirectionURI(), ar.impliedResponseMode(), ar.getState(), e);
 			}
 		}
-		
+
 		String purpose = MultivaluedMapUtils.getFirstValue(params, "purpose");
-		
+
 		if (purpose != null && (purpose.length() < PURPOSE_MIN_LENGTH || purpose.length() > PURPOSE_MAX_LENGTH)) {
 			String msg = "Invalid purpose parameter: Must not be shorter than " + PURPOSE_MIN_LENGTH + " and longer than " + PURPOSE_MAX_LENGTH + " characters";
 			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg),
 				ar.getClientID(), ar.getRedirectionURI(), ar.impliedResponseMode(), ar.getState());
 		}
-		
+
 
 		// Parse additional custom parameters
 		Map<String,List<String>> customParams = null;
@@ -2297,8 +2297,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 			ar.includeGrantedScopes(),
 			customParams);
 	}
-	
-	
+
+
 	/**
 	 * Parses an OpenID Connect authentication request from the specified
 	 * URI query string.
@@ -2318,12 +2318,12 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	 *
 	 * @return The OpenID Connect authentication request.
 	 *
-	 * @throws ParseException If the query string couldn't be parsed to an 
+	 * @throws ParseException If the query string couldn't be parsed to an
 	 *                        OpenID Connect authentication request.
 	 */
 	public static AuthenticationRequest parse(final String query)
 		throws ParseException {
-	
+
 		return parse(null, URLUtils.parseParameters(query));
 	}
 
@@ -2388,8 +2388,8 @@ public class AuthenticationRequest extends AuthorizationRequest {
 
 		return parse(URIUtils.getBaseURI(uri), URLUtils.parseParameters(uri.getRawQuery()));
 	}
-	
-	
+
+
 	/**
 	 * Parses an authentication request from the specified HTTP GET or POST
 	 * request.
@@ -2410,7 +2410,7 @@ public class AuthenticationRequest extends AuthorizationRequest {
 	 *
 	 * @return The OpenID Connect authentication request.
 	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to an 
+	 * @throws ParseException If the HTTP request couldn't be parsed to an
 	 *                        OpenID Connect authentication request.
 	 */
 	public static AuthenticationRequest parse(final HTTPRequest httpRequest)

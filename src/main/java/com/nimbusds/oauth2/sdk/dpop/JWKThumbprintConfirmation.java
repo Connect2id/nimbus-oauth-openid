@@ -38,14 +38,14 @@ import java.util.Objects;
  */
 @Immutable
 public final class JWKThumbprintConfirmation extends AbstractConfirmation {
-	
-	
+
+
 	/**
 	 * The JWK SHA-256 thumbprint.
 	 */
 	private final Base64URL jkt;
-	
-	
+
+
 	/**
 	 * Creates a new JWK SHA-256 thumbprint.
 	 *
@@ -54,32 +54,32 @@ public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 	public JWKThumbprintConfirmation(final Base64URL jkt) {
 		this.jkt = Objects.requireNonNull(jkt);
 	}
-	
-	
+
+
 	/**
 	 * Returns the JWK SHA-256 thumbprint.
 	 *
 	 * @return The JWK SHA-256 thumbprint.
 	 */
 	public Base64URL getValue() {
-		
+
 		return jkt;
 	}
-	
-	
+
+
 	@Override
 	public Map.Entry<String,JSONObject> toJWTClaim() {
-		
+
 		JSONObject cnf = new JSONObject();
 		cnf.put("jkt", jkt.toString());
-		
+
 		return new AbstractMap.SimpleImmutableEntry<>(
 			"cnf",
 			cnf
 		);
 	}
-	
-	
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -87,14 +87,14 @@ public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 		JWKThumbprintConfirmation that = (JWKThumbprintConfirmation) o;
 		return jkt.equals(that.jkt);
 	}
-	
-	
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(jkt);
 	}
-	
-	
+
+
 	/**
 	 * Parses a JWK SHA-256 thumbprint confirmation from the specified JWT
 	 * claims set.
@@ -105,17 +105,17 @@ public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 	 *         found.
 	 */
 	public static JWKThumbprintConfirmation parse(final JWTClaimsSet jwtClaimsSet) {
-		
+
 		JSONObject cnf = parseConfirmationJSONObject(jwtClaimsSet);
-		
+
 		if (cnf == null) {
 			return null;
 		}
-		
+
 		return parseFromConfirmationJSONObject(cnf);
 	}
-	
-	
+
+
 	/**
 	 * Parses a JWK SHA-256 thumbprint confirmation from the specified JSON
 	 * object representation of a JWT claims set.
@@ -126,19 +126,19 @@ public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 	 *         found.
 	 */
 	public static JWKThumbprintConfirmation parse(final JSONObject jsonObject) {
-		
+
 		if (! jsonObject.containsKey("cnf")) {
 			return null;
 		}
-		
+
 		try {
 			return parseFromConfirmationJSONObject(JSONObjectUtils.getJSONObject(jsonObject, "cnf"));
 		} catch (ParseException e) {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Parses a JWK SHA-256 thumbprint confirmation from the specified
 	 * confirmation ("cnf") JSON object.
@@ -149,11 +149,11 @@ public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 	 *         found.
 	 */
 	public static JWKThumbprintConfirmation parseFromConfirmationJSONObject(final JSONObject cnf) {
-		
+
 		if (cnf == null) {
 			return null;
 		}
-		
+
 		try {
 			String jktString = JSONObjectUtils.getNonBlankString(cnf, "jkt");
 			return new JWKThumbprintConfirmation(new Base64URL(jktString));
@@ -161,8 +161,8 @@ public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 			return null;
 		}
 	}
-	
-	
+
+
 	/**
 	 * Creates a confirmation of the specified JWK.
 	 *
@@ -174,7 +174,7 @@ public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 	 */
 	public static JWKThumbprintConfirmation of(final JWK jwk)
 		throws JOSEException {
-		
+
 		return new JWKThumbprintConfirmation(jwk.computeThumbprint());
 	}
 }
