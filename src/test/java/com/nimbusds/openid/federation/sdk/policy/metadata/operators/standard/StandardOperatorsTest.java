@@ -22,23 +22,20 @@ import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ConditionalCombination;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class StandardOperatorsTest {
 
 
-	@Test
-	void processingOrder() {
+        @Test
+        void processingOrder() {
 
                 assertEquals(
                         Arrays.asList(
@@ -49,14 +46,14 @@ class StandardOperatorsTest {
                                 new OperatorName("subset_of"),
                                 new OperatorName("superset_of"),
                                 new OperatorName("essential")
-                                ),
+                        ),
                         StandardOperators.INSTANCE.processingOrder()
                 );
         }
 
 
-	@Test
-	void createForName() {
+        @Test
+        void createForName() {
 
                 for (OperatorName operatorName: StandardOperators.INSTANCE.processingOrder()) {
                         Operator operator = StandardOperators.INSTANCE.createForName(operatorName);
@@ -65,8 +62,8 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void unconditionalCombinations() {
+        @Test
+        void unconditionalCombinations() {
 
                 Set<Pair<OperatorName, OperatorName>> combinations = StandardOperators.INSTANCE.unconditionalCombinations();
 
@@ -83,8 +80,8 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void conditionalCombinations() {
+        @Test
+        void conditionalCombinations() {
 
                 Set<ConditionalCombination> combinations = StandardOperators.INSTANCE.conditionalCombinations();
 
@@ -101,9 +98,9 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void combinationAddSubsetOf()
-		throws Exception {
+        @Test
+        void combinationAddSubsetOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(AddOperator.NAME, SubsetOfOperator.NAME),
@@ -146,9 +143,9 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void combinationAddSupersetOf()
-		throws Exception {
+        @Test
+        void combinationAddSupersetOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(AddOperator.NAME, SupersetOfOperator.NAME),
@@ -191,9 +188,9 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void combinationDefaultOneOf()
-		throws Exception {
+        @Test
+        void combinationDefaultOneOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, OneOfOperator.NAME),
@@ -236,9 +233,9 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void combinationDefaultSubsetOf()
-		throws Exception {
+        @Test
+        void combinationDefaultSubsetOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, SubsetOfOperator.NAME),
@@ -281,9 +278,9 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void combinationDefaultSupersetOf()
-		throws Exception {
+        @Test
+        void combinationDefaultSupersetOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, SupersetOfOperator.NAME),
@@ -326,9 +323,9 @@ class StandardOperatorsTest {
         }
 
 
-	@Test
-	void combinationSubsetOfSupersetOf()
-		throws Exception {
+        @Test
+        void combinationSubsetOfSupersetOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(SubsetOfOperator.NAME, SupersetOfOperator.NAME),

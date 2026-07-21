@@ -29,113 +29,113 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class SubordinateListingSuccessResponseTest {
-	
-	
-	static final List<EntityID> ENTITY_IDS = Collections.unmodifiableList(Arrays.asList(
-		new EntityID("https://ntnu.andreas.labs.uninett.no/"),
-		new EntityID("https://blackboard.ntnu.no/openid/callback"),
-		new EntityID("https://serviceprovider.andreas.labs.uninett.no/application17")
-	));
 
 
-	@Test
-	void lifeCycle() throws Exception {
-		
-		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
-		assertEquals(ENTITY_IDS, response.getEntityIDs());
-		assertTrue(response.indicatesSuccess());
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
-		assertEquals(ENTITY_IDS.get(0).getValue(), jsonArray.get(0));
-		assertEquals(ENTITY_IDS.get(1).getValue(), jsonArray.get(1));
-		assertEquals(ENTITY_IDS.get(2).getValue(), jsonArray.get(2));
-		assertEquals(3, jsonArray.size());
-
-		response = EntityListingSuccessResponse.parse(httpResponse);
-		assertEquals(ENTITY_IDS, response.getEntityIDs());
-		assertTrue(response.indicatesSuccess());
-	}
+        static final List<EntityID> ENTITY_IDS = Collections.unmodifiableList(Arrays.asList(
+                new EntityID("https://ntnu.andreas.labs.uninett.no/"),
+                new EntityID("https://blackboard.ntnu.no/openid/callback"),
+                new EntityID("https://serviceprovider.andreas.labs.uninett.no/application17")
+        ));
 
 
-	@Test
-	void lifeCycleEmptyList() throws Exception {
-		
-		EntityListingSuccessResponse response = new EntityListingSuccessResponse(Collections.<EntityID>emptyList());
-		assertTrue(response.getEntityIDs().isEmpty());
-		assertTrue(response.indicatesSuccess());
+        @Test
+        void lifeCycle()
+                throws Exception {
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		assertTrue(httpResponse.getBodyAsJSONArray().isEmpty());
+                EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
+                assertEquals(ENTITY_IDS, response.getEntityIDs());
+                assertTrue(response.indicatesSuccess());
 
-		response = EntityListingSuccessResponse.parse(httpResponse);
-		assertTrue(response.getEntityIDs().isEmpty());
-		assertTrue(response.indicatesSuccess());
-	}
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
+                JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
+                assertEquals(ENTITY_IDS.get(0).getValue(), jsonArray.get(0));
+                assertEquals(ENTITY_IDS.get(1).getValue(), jsonArray.get(1));
+                assertEquals(ENTITY_IDS.get(2).getValue(), jsonArray.get(2));
+                assertEquals(3, jsonArray.size());
 
-
-	@Test
-	void parseRejectNotOK() {
-		
-		try {
-			EntityListingSuccessResponse.parse(new HTTPResponse(400));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Unexpected HTTP status code 400, must be [200]", e.getMessage());
-		}
-	}
+                response = EntityListingSuccessResponse.parse(httpResponse);
+                assertEquals(ENTITY_IDS, response.getEntityIDs());
+                assertTrue(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseNoContentType() {
+        @Test
+        void lifeCycleEmptyList()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setBody("[]");
-		try {
-			EntityListingSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing HTTP Content-Type header", e.getMessage());
-		}
-	}
+                EntityListingSuccessResponse response = new EntityListingSuccessResponse(Collections.emptyList());
+                assertTrue(response.getEntityIDs().isEmpty());
+                assertTrue(response.indicatesSuccess());
 
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
+                assertTrue(httpResponse.getBodyAsJSONArray().isEmpty());
 
-	@Test
-	void parseInvalidContentType() {
-
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JWT);
-		httpResponse.setBody("[]");
-		try {
-			EntityListingSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/jwt", e.getMessage());
-		}
-	}
+                response = EntityListingSuccessResponse.parse(httpResponse);
+                assertTrue(response.getEntityIDs().isEmpty());
+                assertTrue(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseIllegalBody() {
+        @Test
+        void parseRejectNotOK() {
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setBody("{}");
-		try {
-			EntityListingSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The JSON entity is not an array", e.getMessage());
-		}
-	}
+                try {
+                        EntityListingSuccessResponse.parse(new HTTPResponse(400));
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Unexpected HTTP status code 400, must be [200]", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseNoContentType() {
+
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setBody("[]");
+                try {
+                        EntityListingSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing HTTP Content-Type header", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseInvalidContentType() {
+
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JWT);
+                httpResponse.setBody("[]");
+                try {
+                        EntityListingSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/jwt", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseIllegalBody() {
+
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setBody("{}");
+                try {
+                        EntityListingSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The JSON entity is not an array", e.getMessage());
+                }
+        }
 }

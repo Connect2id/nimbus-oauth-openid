@@ -29,31 +29,33 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class SubordinateStatementResponseTest {
 
 
-	@Test
-	void parseSuccess() throws Exception {
-		
-		SubordinateStatement ss = SubordinateStatementSuccessResponseTest.createSignedSubordinateStatement();
-		SubordinateStatementSuccessResponse response = new SubordinateStatementSuccessResponse(ss);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		
-		response = SubordinateStatementResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
-	}
+        @Test
+        void parseSuccess()
+                throws Exception {
+
+                SubordinateStatement ss = SubordinateStatementSuccessResponseTest.createSignedSubordinateStatement();
+                SubordinateStatementSuccessResponse response = new SubordinateStatementSuccessResponse(ss);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = SubordinateStatementResponse.parse(httpResponse).toSuccessResponse();
+                assertEquals(ss.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
+        }
 
 
-	@Test
-	void parseError() throws Exception {
-		
-		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Missing required iss (issuer) request parameter")
-			.withStatusCode(400);
+        @Test
+        void parseError()
+                throws Exception {
 
-		SubordinateStatementErrorResponse response = new SubordinateStatementErrorResponse(error);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		
-		response = SubordinateStatementResponse.parse(httpResponse).toErrorResponse();
-		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
-		assertFalse(response.indicatesSuccess());
-	}
+                FederationAPIError error = new FederationAPIError(
+                        "invalid_request",
+                        "Missing required iss (issuer) request parameter")
+                        .withStatusCode(400);
+
+                SubordinateStatementErrorResponse response = new SubordinateStatementErrorResponse(error);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = SubordinateStatementResponse.parse(httpResponse).toErrorResponse();
+                assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
+                assertFalse(response.indicatesSuccess());
+        }
 }

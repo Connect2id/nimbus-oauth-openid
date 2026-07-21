@@ -22,16 +22,15 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class ExplicitClientRegistrationErrorResponseTest {
 
 
-	@Test
-	void lifeCycle() throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
                 FederationAPIError error = new FederationAPIError(
                         "server_error",
@@ -53,8 +52,8 @@ class ExplicitClientRegistrationErrorResponseTest {
         }
 
 
-	@Test
-	void rejectHTTPSuccess() {
+        @Test
+        void rejectHTTPSuccess() {
 
                 try {
                         ExplicitClientRegistrationErrorResponse.parse(new HTTPResponse(200));
@@ -65,8 +64,9 @@ class ExplicitClientRegistrationErrorResponseTest {
         }
 
 
-	@Test
-	void noErrorObject() throws Exception {
+        @Test
+        void noErrorObject()
+                throws Exception {
 
                 ExplicitClientRegistrationErrorResponse response = ExplicitClientRegistrationErrorResponse.parse(new HTTPResponse(400));
                 FederationAPIError error = response.getErrorObject();
@@ -76,8 +76,8 @@ class ExplicitClientRegistrationErrorResponseTest {
         }
 
 
-	@Test
-	void rejectNullErrorObject() {
+        @Test
+        void rejectNullErrorObject() {
 
                 try {
                         new ExplicitClientRegistrationErrorResponse(null);

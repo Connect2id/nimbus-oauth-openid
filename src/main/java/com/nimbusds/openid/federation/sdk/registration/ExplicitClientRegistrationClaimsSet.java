@@ -34,9 +34,7 @@ import java.util.*;
 
 /**
  * Explicit OpenID relying party / OAuth 2.0 client registration claims set.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 12.2.3.
  * </ul>
@@ -78,6 +76,7 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
          * The names of the required top-level claims.
          */
         private static final Set<String> REQUIRED_CLAIM_NAMES;
+
 
         static {
                 Set<String> stdClaimNames = new HashSet<>();
@@ -129,18 +128,18 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Creates a new explicit OpenID relying party registration claims set
-         * with the minimum required claims.
+         * Creates a new explicit OpenID relying party registration claims set with the minimum
+         * required claims.
          *
          * @param iss           The issuer. Must not be {@code null}.
-         * @param sub           The subject. Also sets the audience claim. Must
-         *                      not be {@code null}.
+         * @param sub           The subject. Also sets the audience claim. Must not be
+         *                      {@code null}.
          * @param iat           The issue time. Must not be {@code null}.
          * @param exp           The expiration time. Must not be {@code null}.
          * @param trustAnchor   The trust anchor ID. Must not be {@code null}.
          * @param authorityHint The authority hint. Must not be {@code null}.
-         * @param rpInfo        The registered OpenID relying party
-         *                      information. Must not be {@code null}.
+         * @param rpInfo        The registered OpenID relying party information. Must not be
+         *                      {@code null}.
          */
         public ExplicitClientRegistrationClaimsSet(final Issuer iss,
                                                    final Subject sub,
@@ -162,18 +161,18 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Creates a new explicit OAuth 2.0 client registration claims set with
-         * the minimum required claims.
+         * Creates a new explicit OAuth 2.0 client registration claims set with the minimum required
+         * claims.
          *
          * @param iss           The issuer. Must not be {@code null}.
-         * @param sub           The subject. Also sets the audience claim. Must
-         *                      not be {@code null}.
+         * @param sub           The subject. Also sets the audience claim. Must not be
+         *                      {@code null}.
          * @param iat           The issue time. Must not be {@code null}.
          * @param exp           The expiration time. Must not be {@code null}.
          * @param trustAnchor   The trust anchor ID. Must not be {@code null}.
          * @param authorityHint The authority hint. Must not be {@code null}.
-         * @param clientInfo    The registered OAuth 2.0 client information.
-         *                      Must not be {@code null}.
+         * @param clientInfo    The registered OAuth 2.0 client information. Must not be
+         *                      {@code null}.
          */
         public ExplicitClientRegistrationClaimsSet(final Issuer iss,
                                                    final Subject sub,
@@ -195,18 +194,18 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Creates a new explicit OpenID relying party registration claims set
-         * with the minimum required claims.
+         * Creates a new explicit OpenID relying party registration claims set with the minimum
+         * required claims.
          *
          * @param iss           The issuer. Must not be {@code null}.
-         * @param sub           The subject. Also sets the audience claim. Must
-         *                      not be {@code null}.
+         * @param sub           The subject. Also sets the audience claim. Must not be
+         *                      {@code null}.
          * @param iat           The issue time. Must not be {@code null}.
          * @param exp           The expiration time. Must not be {@code null}.
          * @param trustAnchor   The trust anchor. Must not be {@code null}.
          * @param authorityHint The authority hint. Must not be {@code null}.
-         * @param rpInfo        The registered OpenID relying party
-         *                      information. Must not be {@code null}.
+         * @param rpInfo        The registered OpenID relying party information. Must not be
+         *                      {@code null}.
          */
         public ExplicitClientRegistrationClaimsSet(final EntityID iss,
                                                    final EntityID sub,
@@ -221,18 +220,18 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Creates a new explicit OAuth 2.0 client registration claims set with
-         * the minimum required claims.
+         * Creates a new explicit OAuth 2.0 client registration claims set with the minimum required
+         * claims.
          *
          * @param iss           The issuer. Must not be {@code null}.
-         * @param sub           The subject. Also sets the audience claim. Must
-         *                      not be {@code null}.
+         * @param sub           The subject. Also sets the audience claim. Must not be
+         *                      {@code null}.
          * @param iat           The issue time. Must not be {@code null}.
          * @param exp           The expiration time. Must not be {@code null}.
          * @param trustAnchor   The trust anchor. Must not be {@code null}.
          * @param authorityHint The authority hint. Must not be {@code null}.
-         * @param clientInfo    The registered OAuth 2.0 client information.
-         *                      Must not be {@code null}.
+         * @param clientInfo    The registered OAuth 2.0 client information. Must not be
+         *                      {@code null}.
          */
         public ExplicitClientRegistrationClaimsSet(final EntityID iss,
                                                    final EntityID sub,
@@ -247,14 +246,13 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Creates a new explicit OpenID relying party / OAuth 2.0 client
-         * registration claims set from the specified JWT claims set.
+         * Creates a new explicit OpenID relying party / OAuth 2.0 client registration claims set
+         * from the specified JWT claims set.
          *
          * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
          *
-         * @throws ParseException If the JWT claims set doesn't represent a
-         * 	                  valid explicit client registration claims
-         * 	                  set.
+         * @throws ParseException If the JWT claims set doesn't represent a valid explicit client
+         *                        registration claims set.
          */
         public ExplicitClientRegistrationClaimsSet(final JWTClaimsSet jwtClaimsSet)
                 throws ParseException {
@@ -284,7 +282,7 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
                 if (audList.size() != 1) {
                         throw new ParseException("The " + AUD_CLAIM_NAME + " contains more than one entity ID");
                 }
-                if (! audList.get(0).getValue().equals(getSubject().getValue())) {
+                if (!audList.get(0).getValue().equals(getSubject().getValue())) {
                         throw new ParseException("The " + AUD_CLAIM_NAME + " does not match the " + SUB_CLAIM_NAME);
                 }
 
@@ -315,8 +313,7 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Gets the entity public JWK set. Corresponds to the {@code jwks}
-         * claim.
+         * Gets the entity public JWK set. Corresponds to the {@code jwks} claim.
          *
          * @return The entity public JWK set, {@code null} if not specified.
          */
@@ -335,11 +332,9 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Sets the entity public JWK set. Corresponds to the {@code jwks}
-         * claim.
+         * Sets the entity public JWK set. Corresponds to the {@code jwks} claim.
          *
-         * @param jwks The entity public JWK set, {@code null} if not
-         *             specified.
+         * @param jwks The entity public JWK set, {@code null} if not specified.
          */
         public void setJWKSet(final JWKSet jwks) {
 
@@ -353,8 +348,8 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Gets the trust anchor used in the explicit client registration.
-         * Corresponds to the {@code trust_anchor} claim.
+         * Gets the trust anchor used in the explicit client registration. Corresponds to the
+         * {@code trust_anchor} claim.
          *
          * @return The trust anchor, {@code null} if not specified.
          */
@@ -370,8 +365,8 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Gets the single authority hint used in the explicit client
-         * registration. Corresponds to the {@code authority_hints} claim.
+         * Gets the single authority hint used in the explicit client registration. Corresponds to
+         * the {@code authority_hints} claim.
          *
          * @return The authority hint, {@code null} if parsing failed.
          */
@@ -393,13 +388,12 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Gets the OpenID relying party information (metadata together with
-         * {@code client_id} and potentially other parameters) if present for
-         * this entity. Corresponds to the
+         * Gets the OpenID relying party information (metadata together with {@code client_id} and
+         * potentially other parameters) if present for this entity. Corresponds to the
          * {@code metadata.openid_relying_party} claim.
          *
-         * @return The OpenID relying party information, {@code null} if not
-         *         specified or if parsing failed.
+         * @return The OpenID relying party information, {@code null} if not specified or if parsing
+         * failed.
          */
         public OIDCClientInformation getRPInformation() {
 
@@ -417,12 +411,12 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Gets the OAuth 2.0 client information (metadata together with
-         * {@code client_id} and potentially other parameters) if present for
-         * this entity. Corresponds to the {@code metadata.oauth_client} claim.
+         * Gets the OAuth 2.0 client information (metadata together with {@code client_id} and
+         * potentially other parameters) if present for this entity. Corresponds to the
+         * {@code metadata.oauth_client} claim.
          *
-         * @return The OAuth 2.0 client information, {@code null} if not
-         *         specified or if parsing failed.
+         * @return The OAuth 2.0 client information, {@code null} if not specified or if parsing
+         * failed.
          */
         public ClientInformation getClientInformation() {
 
@@ -440,11 +434,10 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Gets the names of the critical extension claims. Corresponds to the
-         * {@code crit} claim.
+         * Gets the names of the critical extension claims. Corresponds to the {@code crit} claim.
          *
-         * @return The names of the critical extension claims, {@code null} if
-         *         none or if parsing failed.
+         * @return The names of the critical extension claims, {@code null} if none or if parsing
+         * failed.
          */
         public Set<String> getCriticalExtensionClaims() {
 
@@ -453,11 +446,9 @@ public class ExplicitClientRegistrationClaimsSet extends EntityWithMetadataClaim
 
 
         /**
-         * Sets the names of the critical extension claims. Corresponds to the
-         * {@code crit} claim.
+         * Sets the names of the critical extension claims. Corresponds to the {@code crit} claim.
          *
-         * @param claimNames The names of the critical extension claims,
-         *                   {@code null} if not none.
+         * @param claimNames The names of the critical extension claims, {@code null} if not none.
          */
         public void setCriticalExtensionClaims(final Set<String> claimNames) {
 

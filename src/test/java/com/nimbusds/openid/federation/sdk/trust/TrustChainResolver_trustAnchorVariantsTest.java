@@ -39,375 +39,426 @@ import static org.mockito.Mockito.*;
 
 class TrustChainResolver_trustAnchorVariantsTest {
 
-	private static final RSAKey ANCHOR_JWK;
-	private static final JWKSet ANCHOR_JWK_SET;
 
-	private static final RSAKey ANCHOR2_JWK;
-	private static final JWKSet ANCHOR2_JWK_SET;
+        private static final RSAKey ANCHOR_JWK;
 
-	private static final RSAKey LEAF_JWK;
-	private static final JWKSet LEAF_JWK_SET;
 
-	static {
-		try {
-			ANCHOR_JWK = new RSAKeyGenerator(2048)
-					.keyUse(KeyUse.SIGNATURE)
-					.keyID("a1")
-					.generate();
-			ANCHOR_JWK_SET = new JWKSet(ANCHOR_JWK.toPublicJWK());
+        private static final JWKSet ANCHOR_JWK_SET;
 
-			ANCHOR2_JWK = new RSAKeyGenerator(2048)
-					.keyUse(KeyUse.SIGNATURE)
-					.keyID("a2")
-					.generate();
-			ANCHOR2_JWK_SET = new JWKSet(ANCHOR2_JWK.toPublicJWK());
 
-			LEAF_JWK = new RSAKeyGenerator(2048)
-					.keyUse(KeyUse.SIGNATURE)
-					.keyID("op1")
-					.generate();
-			LEAF_JWK_SET = new JWKSet(LEAF_JWK.toPublicJWK());
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
+        private static final RSAKey ANCHOR2_JWK;
 
-	private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
-	private static final EntityID ANCHOR2_ID = new EntityID("https://federation2.com");
-	private static final EntityID LEAF_ID = new EntityID("https://c2id.com");
 
-	private static EntityConfigurationBuilder mockEC(final EntityID entityID) {
+        private static final JWKSet ANCHOR2_JWK_SET;
 
-		return new EntityConfigurationBuilder(entityID);
-	}
 
-	private static SubordinateStatementBuilder mockSS(final EntityID issuer, final EntityID subject) {
+        private static final RSAKey LEAF_JWK;
 
-		return new SubordinateStatementBuilder(issuer, subject);
-	}
 
-	private static final class EntityConfigurationBuilder {
+        private static final JWKSet LEAF_JWK_SET;
 
-		private final EntityID entityID;
 
-		private List<EntityID> authorityHints;
+        static {
+                try {
+                        ANCHOR_JWK = new RSAKeyGenerator(2048)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .keyID("a1")
+                                .generate();
+                        ANCHOR_JWK_SET = new JWKSet(ANCHOR_JWK.toPublicJWK());
 
-		private boolean withFetchEndpoint;
+                        ANCHOR2_JWK = new RSAKeyGenerator(2048)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .keyID("a2")
+                                .generate();
+                        ANCHOR2_JWK_SET = new JWKSet(ANCHOR2_JWK.toPublicJWK());
 
-		private RSAKey signingJWK;
+                        LEAF_JWK = new RSAKeyGenerator(2048)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .keyID("op1")
+                                .generate();
+                        LEAF_JWK_SET = new JWKSet(LEAF_JWK.toPublicJWK());
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
-		private JWKSet jwks;
 
-		private EntityConfigurationBuilder(final EntityID entityID) {
+        private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
 
-			this.entityID = entityID;
-		}
 
-		EntityConfigurationBuilder authorityHints(final EntityID... hints) {
+        private static final EntityID ANCHOR2_ID = new EntityID("https://federation2.com");
 
-			this.authorityHints = Arrays.asList(hints);
-			return this;
-		}
 
-		EntityConfigurationBuilder fetchEndpoint() {
+        private static final EntityID LEAF_ID = new EntityID("https://c2id.com");
 
-			this.withFetchEndpoint = true;
-			return this;
-		}
 
-		EntityConfigurationBuilder signingJWK(final RSAKey signingJWK) {
+        private static EntityConfigurationBuilder mockEC(final EntityID entityID) {
 
-			this.signingJWK = signingJWK;
-			return this;
-		}
+                return new EntityConfigurationBuilder(entityID);
+        }
 
-		EntityConfigurationBuilder jwks(final JWKSet jwks) {
 
-			this.jwks = jwks;
-			return this;
-		}
+        private static SubordinateStatementBuilder mockSS(final EntityID issuer,
+                                                          final EntityID subject) {
 
-		EntityConfiguration build() {
+                return new SubordinateStatementBuilder(issuer, subject);
+        }
 
-			if (signingJWK == null || jwks == null) {
-				throw new IllegalStateException("signingJWK and jwks must be set");
-			}
 
-			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-			EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
-					entityID,
-					DateUtils.fromSecondsSinceEpoch(nowTS),
-					DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
-					jwks.toPublicJWKSet());
+        private static final class EntityConfigurationBuilder {
 
-			if (withFetchEndpoint) {
-				FederationEntityMetadata metadata = new FederationEntityMetadata();
-				metadata.setFetchEndpointURI(URI.create(entityID.getValue() + "/api"));
-				claims.setMetadata(EntityType.FEDERATION_ENTITY, metadata.toJSONObject());
-			}
 
-			if (authorityHints != null) {
-				claims.setAuthorityHints(authorityHints);
-			}
+                private final EntityID entityID;
 
-			try {
-				return EntityConfiguration.sign(claims, signingJWK);
-			} catch (JOSEException e) {
-				throw new RuntimeException(e);
-			}
-		}
-	}
 
-	private static final class SubordinateStatementBuilder {
+                private List<EntityID> authorityHints;
 
-		private final EntityID issuer;
 
-		private final EntityID subject;
+                private boolean withFetchEndpoint;
 
-		private RSAKey signingJWK;
 
-		private JWKSet subjectJwks;
+                private RSAKey signingJWK;
 
-		private SubordinateStatementBuilder(final EntityID issuer, final EntityID subject) {
 
-			this.issuer = issuer;
-			this.subject = subject;
-		}
+                private JWKSet jwks;
 
-		SubordinateStatementBuilder signedBy(final RSAKey signingJWK) {
 
-			this.signingJWK = signingJWK;
-			return this;
-		}
+                private EntityConfigurationBuilder(final EntityID entityID) {
 
-		SubordinateStatementBuilder subjectJwks(final JWKSet subjectJwks) {
+                        this.entityID = entityID;
+                }
 
-			this.subjectJwks = subjectJwks;
-			return this;
-		}
 
-		SubordinateStatement build() {
+                EntityConfigurationBuilder authorityHints(final EntityID... hints) {
 
-			if (signingJWK == null || subjectJwks == null) {
-				throw new IllegalStateException("signedBy and subjectJwks must be set");
-			}
+                        this.authorityHints = Arrays.asList(hints);
+                        return this;
+                }
 
-			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-			SubordinateStatementClaimsSet claims = new SubordinateStatementClaimsSet(
-					new Issuer(issuer.getValue()),
-					new Subject(subject.getValue()),
-					DateUtils.fromSecondsSinceEpoch(nowTS),
-					DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
-					subjectJwks.toPublicJWKSet());
 
-			try {
-				return SubordinateStatement.sign(claims, signingJWK);
-			} catch (JOSEException e) {
-				throw new RuntimeException(e);
-			}
-		}
-	}
+                EntityConfigurationBuilder fetchEndpoint() {
 
-	private static final class TrustChainRetrieverMock {
+                        this.withFetchEndpoint = true;
+                        return this;
+                }
 
-		private final TrustChainRetriever retriever;
 
-		TrustChainRetrieverMock() {
+                EntityConfigurationBuilder signingJWK(final RSAKey signingJWK) {
 
-			retriever = mock(TrustChainRetriever.class);
-		}
+                        this.signingJWK = signingJWK;
+                        return this;
+                }
 
-		TrustChainRetrieverMock retrieveReturns(final EntityID target,
-				final EntityType targetEntityType,
-				final TrustChainSet chains) {
 
-			try {
-				doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
-			} catch (UnsupportedEntityTypeException e) {
-				throw new RuntimeException(e);
-			}
-			return this;
-		}
+                EntityConfigurationBuilder jwks(final JWKSet jwks) {
 
-		TrustChainRetriever create() {
+                        this.jwks = jwks;
+                        return this;
+                }
 
-			return retriever;
-		}
-	}
 
-	private static TrustChainSet createValidSingleTrustChainSet(final EntityID anchorID,
-			final RSAKey anchorSigningJWK,
-			final JWKSet anchorJwks) {
+                EntityConfiguration build() {
 
-		EntityConfiguration anchorEC = mockEC(anchorID)
-				.fetchEndpoint()
-				.signingJWK(anchorSigningJWK)
-				.jwks(anchorJwks)
-				.build();
+                        if (signingJWK == null || jwks == null) {
+                                throw new IllegalStateException("signingJWK and jwks must be set");
+                        }
 
-		EntityConfiguration leafEC = mockEC(LEAF_ID)
-				.authorityHints(anchorID)
-				.signingJWK(LEAF_JWK)
-				.jwks(LEAF_JWK_SET)
-				.build();
+                        long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                        EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+                                entityID,
+                                DateUtils.fromSecondsSinceEpoch(nowTS),
+                                DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+                                jwks.toPublicJWKSet());
 
-		SubordinateStatement anchorAboutLeaf = mockSS(anchorID, LEAF_ID)
-				.signedBy(anchorSigningJWK)
-				.subjectJwks(LEAF_JWK_SET)
-				.build();
+                        if (withFetchEndpoint) {
+                                FederationEntityMetadata metadata = new FederationEntityMetadata();
+                                metadata.setFetchEndpointURI(URI.create(entityID.getValue() + "/api"));
+                                claims.setMetadata(EntityType.FEDERATION_ENTITY, metadata.toJSONObject());
+                        }
 
-		TrustChainSet chains = new TrustChainSet();
+                        if (authorityHints != null) {
+                                claims.setAuthorityHints(authorityHints);
+                        }
+
+                        try {
+                                return EntityConfiguration.sign(claims, signingJWK);
+                        } catch (JOSEException e) {
+                                throw new RuntimeException(e);
+                        }
+                }
+        }
+
+
+        private static final class SubordinateStatementBuilder {
+
+
+                private final EntityID issuer;
+
+
+                private final EntityID subject;
+
+
+                private RSAKey signingJWK;
+
+
+                private JWKSet subjectJwks;
+
+
+                private SubordinateStatementBuilder(final EntityID issuer, final EntityID subject) {
+
+                        this.issuer = issuer;
+                        this.subject = subject;
+                }
+
+
+                SubordinateStatementBuilder signedBy(final RSAKey signingJWK) {
+
+                        this.signingJWK = signingJWK;
+                        return this;
+                }
+
+
+                SubordinateStatementBuilder subjectJwks(final JWKSet subjectJwks) {
+
+                        this.subjectJwks = subjectJwks;
+                        return this;
+                }
+
+
+                SubordinateStatement build() {
+
+                        if (signingJWK == null || subjectJwks == null) {
+                                throw new IllegalStateException("signedBy and subjectJwks must be set");
+                        }
+
+                        long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                        SubordinateStatementClaimsSet claims = new SubordinateStatementClaimsSet(
+                                new Issuer(issuer.getValue()),
+                                new Subject(subject.getValue()),
+                                DateUtils.fromSecondsSinceEpoch(nowTS),
+                                DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+                                subjectJwks.toPublicJWKSet());
+
+                        try {
+                                return SubordinateStatement.sign(claims, signingJWK);
+                        } catch (JOSEException e) {
+                                throw new RuntimeException(e);
+                        }
+                }
+        }
+
+
+        private static final class TrustChainRetrieverMock {
+
+
+                private final TrustChainRetriever retriever;
+
+
+                TrustChainRetrieverMock() {
+
+                        retriever = mock(TrustChainRetriever.class);
+                }
+
+
+                TrustChainRetrieverMock retrieveReturns(final EntityID target,
+                                                        final EntityType targetEntityType,
+                                                        final TrustChainSet chains) {
+
+                        try {
+                                doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
+                        } catch (UnsupportedEntityTypeException e) {
+                                throw new RuntimeException(e);
+                        }
+                        return this;
+                }
+
+
+                TrustChainRetriever create() {
+
+                        return retriever;
+                }
+        }
+
+
+        private static TrustChainSet createValidSingleTrustChainSet(final EntityID anchorID,
+                                                                    final RSAKey anchorSigningJWK,
+                                                                    final JWKSet anchorJwks) {
+
+                EntityConfiguration anchorEC = mockEC(anchorID)
+                        .fetchEndpoint()
+                        .signingJWK(anchorSigningJWK)
+                        .jwks(anchorJwks)
+                        .build();
+
+                EntityConfiguration leafEC = mockEC(LEAF_ID)
+                        .authorityHints(anchorID)
+                        .signingJWK(LEAF_JWK)
+                        .jwks(LEAF_JWK_SET)
+                        .build();
+
+                SubordinateStatement anchorAboutLeaf = mockSS(anchorID, LEAF_ID)
+                        .signedBy(anchorSigningJWK)
+                        .subjectJwks(LEAF_JWK_SET)
+                        .build();
+
+                TrustChainSet chains = new TrustChainSet();
                 try {
                         chains.add(new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf), anchorEC));
                 } catch (InvalidTrustChainException e) {
                         throw new RuntimeException(e);
                 }
                 return chains;
-	}
+        }
 
-	private static TrustChainResolver createTestResolver(final Map<EntityID, JWKSet> anchors,
-			final TrustChainRetriever chainRetriever) {
 
-		return new TrustChainResolver(
-				new FederationSettings.Builder(anchors).build(),
-				chainRetriever);
-	}
+        private static TrustChainResolver createTestResolver(final Map<EntityID, JWKSet> anchors,
+                                                             final TrustChainRetriever chainRetriever) {
 
-	private static TrustChainResolver createTestResolver(final Set<EntityConfiguration> anchorECs,
-			final TrustChainRetriever chainRetriever) {
+                return new TrustChainResolver(
+                        new FederationSettings.Builder(anchors).build(),
+                        chainRetriever);
+        }
 
-		return new TrustChainResolver(
-				new FederationSettings.Builder(anchorECs).build(),
-				chainRetriever);
-	}
 
-	@Test
-	void resolveEcSetAnchors()
-		throws Exception {
+        private static TrustChainResolver createTestResolver(final Set<EntityConfiguration> anchorECs,
+                                                             final TrustChainRetriever chainRetriever) {
 
-		// Given
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.fetchEndpoint()
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
-		Set<EntityConfiguration> anchorECs = Collections.singleton(anchorEC);
+                return new TrustChainResolver(
+                        new FederationSettings.Builder(anchorECs).build(),
+                        chainRetriever);
+        }
 
-		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet(
-				ANCHOR_ID,
-				ANCHOR_JWK,
-				ANCHOR_JWK_SET);
 
-		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
-				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
-				.create();
+        @Test
+        void resolveEcSetAnchors()
+                throws Exception {
 
-		TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
+                // Given
+                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+                        .fetchEndpoint()
+                        .signingJWK(ANCHOR_JWK)
+                        .jwks(ANCHOR_JWK_SET)
+                        .build();
+                Set<EntityConfiguration> anchorECs = Collections.singleton(anchorEC);
 
-		// When
-		TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet(
+                        ANCHOR_ID,
+                        ANCHOR_JWK,
+                        ANCHOR_JWK_SET);
 
-		// Then
-		verify(chainRetriever).initWithTrustAnchorEntityConfigurations(
-				eq(new HashSet<>(anchorECs)),
-				eq(TrustChainRetrieverSettings.DEFAULT));
-		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
+                TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+                        .retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+                        .create();
 
-		assertEquals(1, resolvedChains.size());
-		assertEquals(ANCHOR_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
-	}
+                TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
 
-	@Test
-	void resolveMultipleConfiguredAnchors()
-		throws Exception {
+                // When
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
 
-		// Given — chain ends at ANCHOR2_ID; both anchors configured in JWK map
-		Map<EntityID, JWKSet> anchors = new HashMap<>();
-		anchors.put(ANCHOR_ID, ANCHOR_JWK_SET);
-		anchors.put(ANCHOR2_ID, ANCHOR2_JWK_SET);
+                // Then
+                verify(chainRetriever).initWithTrustAnchorEntityConfigurations(
+                        eq(new HashSet<>(anchorECs)),
+                        eq(TrustChainRetrieverSettings.DEFAULT));
+                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
-		Set<EntityID> expectedAnchorIDs = new HashSet<>(anchors.keySet());
+                assertEquals(1, resolvedChains.size());
+                assertEquals(ANCHOR_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
+        }
 
-		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet(
-				ANCHOR2_ID,
-				ANCHOR2_JWK,
-				ANCHOR2_JWK_SET);
 
-		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
-				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
-				.create();
+        @Test
+        void resolveMultipleConfiguredAnchors()
+                throws Exception {
 
-		TrustChainResolver resolverUnderTest = createTestResolver(anchors, chainRetriever);
+                // Given — chain ends at ANCHOR2_ID; both anchors configured in JWK map
+                Map<EntityID, JWKSet> anchors = new HashMap<>();
+                anchors.put(ANCHOR_ID, ANCHOR_JWK_SET);
+                anchors.put(ANCHOR2_ID, ANCHOR2_JWK_SET);
 
-		// When
-		TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                Set<EntityID> expectedAnchorIDs = new HashSet<>(anchors.keySet());
 
-		// Then
-		verify(chainRetriever).initWithTrustAnchorEntityIDs(
-				eq(expectedAnchorIDs),
-				eq(TrustChainRetrieverSettings.DEFAULT));
-		verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
+                TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet(
+                        ANCHOR2_ID,
+                        ANCHOR2_JWK,
+                        ANCHOR2_JWK_SET);
 
-		assertEquals(1, resolvedChains.size());
-		assertEquals(ANCHOR2_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
-	}
+                TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+                        .retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+                        .create();
 
-	@Test
-	void resolveTargetIsTrustAnchorEcSet()
-		throws Exception {
+                TrustChainResolver resolverUnderTest = createTestResolver(anchors, chainRetriever);
 
-		// Given
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
+                // When
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
 
-		Set<EntityConfiguration> anchorECs = Collections.singleton(anchorEC);
-		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock().create();
-		TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
+                // Then
+                verify(chainRetriever).initWithTrustAnchorEntityIDs(
+                        eq(expectedAnchorIDs),
+                        eq(TrustChainRetrieverSettings.DEFAULT));
+                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
 
-		// When / Then
-		try {
-			resolverUnderTest.resolveTrustChains(ANCHOR_ID, null);
-			fail();
-		} catch (ResolveException e) {
-			assertEquals("Target is trust anchor", e.getMessage());
-		}
+                assertEquals(1, resolvedChains.size());
+                assertEquals(ANCHOR2_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
+        }
 
-		verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(), isNull());
-	}
 
-	@Test
-	void resolveNoTrustAnchorJWKEcFallback()
-		throws Exception {
+        @Test
+        void resolveTargetIsTrustAnchorEcSet()
+                throws Exception {
 
-		// Given — EC-set anchors only (no JWK map); verification uses JWK from anchor
-		// EC
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.fetchEndpoint()
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
+                // Given
+                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+                        .signingJWK(ANCHOR_JWK)
+                        .jwks(ANCHOR_JWK_SET)
+                        .build();
 
-		Set<EntityConfiguration> anchorECs = Collections.singleton(anchorEC);
+                Set<EntityConfiguration> anchorECs = Collections.singleton(anchorEC);
+                TrustChainRetriever chainRetriever = new TrustChainRetrieverMock().create();
+                TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
 
-		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet(
-				ANCHOR_ID,
-				ANCHOR_JWK,
-				ANCHOR_JWK_SET);
+                // When / Then
+                try {
+                        resolverUnderTest.resolveTrustChains(ANCHOR_ID, null);
+                        fail();
+                } catch (ResolveException e) {
+                        assertEquals("Target is trust anchor", e.getMessage());
+                }
 
-		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
-				.retrieveReturns(LEAF_ID, null, chainsFromRetriever)
-				.create();
+                verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(), isNull());
+        }
 
-		TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
 
-		// When
-		TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+        @Test
+        void resolveNoTrustAnchorJWKEcFallback()
+                throws Exception {
 
-		// Then
-		assertEquals(1, resolvedChains.size());
-		assertEquals(chainsFromRetriever.getShortest().getSubordinateStatements().get(0),
-				resolvedChains.getShortest().getSubordinateStatements().get(0));
-	}
+                // Given — EC-set anchors only (no JWK map); verification uses JWK from anchor
+                // EC
+                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+                        .fetchEndpoint()
+                        .signingJWK(ANCHOR_JWK)
+                        .jwks(ANCHOR_JWK_SET)
+                        .build();
+
+                Set<EntityConfiguration> anchorECs = Collections.singleton(anchorEC);
+
+                TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet(
+                        ANCHOR_ID,
+                        ANCHOR_JWK,
+                        ANCHOR_JWK_SET);
+
+                TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
+                        .retrieveReturns(LEAF_ID, null, chainsFromRetriever)
+                        .create();
+
+                TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
+
+                // When
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+
+                // Then
+                assertEquals(1, resolvedChains.size());
+                assertEquals(chainsFromRetriever.getShortest().getSubordinateStatements().get(0),
+                             resolvedChains.getShortest().getSubordinateStatements().get(0));
+        }
 }

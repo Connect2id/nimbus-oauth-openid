@@ -29,79 +29,74 @@ import java.util.Objects;
 
 /**
  * Subordinate statement success response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.1.2.
  * </ul>
  */
 @Immutable
 public class SubordinateStatementSuccessResponse extends SubordinateStatementResponse {
-	
-	
-	/**
-	 * The subordinate statement.
-	 */
-	private final SubordinateStatement statement;
-	
-	
-	/**
-	 * Creates a new subordinate statement success response.
-	 *
-	 * @param statement The subordinate statement. Must not be
-	 *                  {@code null}.
-	 */
-	public SubordinateStatementSuccessResponse(final SubordinateStatement statement) {
-		this.statement = Objects.requireNonNull(statement);
-	}
 
 
-	/**
-	 * Returns the subordinate statement. Signature or expiration
-	 * validation is not performed.
-	 *
-	 * @return The subordinate statement.
-	 */
-	public SubordinateStatement getStatement() {
-		
-		return statement;
-	}
+        /**
+         * The subordinate statement.
+         */
+        private final SubordinateStatement statement;
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return true;
-	}
+        /**
+         * Creates a new subordinate statement success response.
+         *
+         * @param statement The subordinate statement. Must not be {@code null}.
+         */
+        public SubordinateStatementSuccessResponse(final SubordinateStatement statement) {
+                this.statement = Objects.requireNonNull(statement);
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
+        /**
+         * Returns the subordinate statement. Signature or expiration validation is not performed.
+         *
+         * @return The subordinate statement.
+         */
+        public SubordinateStatement getStatement() {
 
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
-		httpResponse.setBody(getStatement().getSignedJWT().serialize());
-		return httpResponse;
-	}
+                return statement;
+        }
 
 
-	/**
-	 * Parses a subordinate statement success response from the specified
-	 * HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The subordinate statement success response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static SubordinateStatementSuccessResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        @Override
+        public boolean indicatesSuccess() {
+                return true;
+        }
 
-		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
-		return new SubordinateStatementSuccessResponse(
-			SubordinateStatement.parse(httpResponse.getBodyAsSignedJWT())
-		);
-	}
+
+        @Override
+        public HTTPResponse toHTTPResponse() {
+
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+                httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);
+                httpResponse.setBody(getStatement().getSignedJWT().serialize());
+                return httpResponse;
+        }
+
+
+        /**
+         * Parses a subordinate statement success response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The subordinate statement success response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static SubordinateStatementSuccessResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
+                httpResponse.ensureEntityContentType(EntityStatement.CONTENT_TYPE);
+                return new SubordinateStatementSuccessResponse(
+                        SubordinateStatement.parse(httpResponse.getBodyAsSignedJWT())
+                );
+        }
 }

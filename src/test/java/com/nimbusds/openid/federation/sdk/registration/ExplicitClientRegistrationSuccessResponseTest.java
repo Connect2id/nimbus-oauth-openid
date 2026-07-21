@@ -38,19 +38,28 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Date;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class ExplicitClientRegistrationSuccessResponseTest {
 
+
         static final RSAKey OP_RSA_JWK;
+
+
         static final Base64URL OP_RSA_JWK_THUMBPRINT;
+
+
         static final JWKSet OP_SIMPLE_JWK_SET;
+
+
         static final Issuer OP_ISSUER = new Issuer("https://op.example.com");
+
+
         static final Subject RP_SUBJECT = new Subject("https://rp.example.com");
+
+
         static final OIDCClientInformation RP_INFO;
 
 
@@ -99,8 +108,9 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-	@Test
-	void lifeCycle() throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
                 ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
                 ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
@@ -120,8 +130,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-	@Test
-	void parseRejectNotOK() {
+        @Test
+        void parseRejectNotOK() {
 
                 try {
                         ExplicitClientRegistrationSuccessResponse.parse(new HTTPResponse(400));
@@ -132,8 +142,9 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-	@Test
-	void parseMissingContentType() throws Exception {
+        @Test
+        void parseMissingContentType()
+                throws Exception {
 
                 ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
                 ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
@@ -150,8 +161,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-	@Test
-	void parseInvalidJWT() {
+        @Test
+        void parseInvalidJWT() {
 
                 HTTPResponse httpResponse = new HTTPResponse(200);
                 httpResponse.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
@@ -166,8 +177,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-	@Test
-	void parseEmptyBody() {
+        @Test
+        void parseEmptyBody() {
 
                 HTTPResponse httpResponse = new HTTPResponse(200);
                 httpResponse.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
@@ -182,25 +193,27 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-	@Test
-	void constructorNullStatement() {
-		assertThrows(NullPointerException.class, () -> {
+        @Test
+        void constructorNullStatement() {
+                assertThrows(NullPointerException.class, ()->{
 
-			new ExplicitClientRegistrationSuccessResponse(null);
-		});
-	}
-
-
-	@Test
-	void parseNullHTTPResponse() throws Exception {
-		assertThrows(NullPointerException.class, () ->
-
-			ExplicitClientRegistrationSuccessResponse.parse(null));
-	}
+                        new ExplicitClientRegistrationSuccessResponse(null);
+                });
+        }
 
 
-	@Test
-	void parseIncorrectContentType() throws Exception {
+        @Test
+        void parseNullHTTPResponse()
+                throws Exception {
+                assertThrows(NullPointerException.class, ()->
+
+                        ExplicitClientRegistrationSuccessResponse.parse(null));
+        }
+
+
+        @Test
+        void parseIncorrectContentType()
+                throws Exception {
 
                 ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
                 ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);

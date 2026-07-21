@@ -26,9 +26,7 @@ import java.util.Set;
 
 /**
  * Action type.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.
  * </ul>

@@ -18,7 +18,6 @@
 package com.nimbusds.openid.federation.sdk.policy.metadata;
 
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
-import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSchema;
@@ -30,16 +29,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class MetadataPolicyProcessingTest {
 
 
-	@Test
-	void orderDefaultSubsetOf()
-		throws Exception {
+        @Test
+        void orderDefaultSubsetOf()
+                throws Exception {
 
                 DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("code", "code id_token"));
                 SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("code", "code id_token"));
@@ -47,16 +45,16 @@ class MetadataPolicyProcessingTest {
                 List<?> grantTypes = Collections.singletonList("id_token");
 
                 for (Operator operator: Arrays.asList(defaultOp, subsetOf)) {
-                        grantTypes = (List<?>) operator.apply(grantTypes);
+                        grantTypes = (List<?>)operator.apply(grantTypes);
                 }
 
                 assertNull(grantTypes, "Metadata parameter is removed");
         }
 
 
-	@Test
-	void orderSubsetOfDefault()
-		throws Exception {
+        @Test
+        void orderSubsetOfDefault()
+                throws Exception {
 
                 DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("code", "code id_token"));
                 SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("code", "code id_token"));
@@ -64,34 +62,34 @@ class MetadataPolicyProcessingTest {
                 List<?> grantTypes = Collections.singletonList("id_token");
 
                 for (Operator operator: Arrays.asList(subsetOf, defaultOp)) {
-                        grantTypes = (List<?>) operator.apply(grantTypes);
+                        grantTypes = (List<?>)operator.apply(grantTypes);
                 }
 
                 assertEquals(Arrays.asList("code", "code id_token"), grantTypes);
         }
 
 
-	@Test
-	void orderDefaultSubsetOfWithMerge()
-		throws Exception {
+        @Test
+        void orderDefaultSubsetOfWithMerge()
+                throws Exception {
 
                 String federationRpPolicyJSON =
                         "{" +
-                        "  \"grant_types\": {" +
-                        "    \"subset_of\": [\"code\", \"refresh_token\"]," +
-                        "    \"default\": [\"code\", \"refresh_token\"]" +
-                        "  }" +
-                        "}";
-                
+                                "  \"grant_types\": {" +
+                                "    \"subset_of\": [\"code\", \"refresh_token\"]," +
+                                "    \"default\": [\"code\", \"refresh_token\"]" +
+                                "  }" +
+                                "}";
+
                 String orgRpPolicyJSON =
                         "{" +
-                        "  \"grant_types\": {" +
-                        "    \"subset_of\": [\"implicit\"]" +
-                        "  }" +
-                        "}";
+                                "  \"grant_types\": {" +
+                                "    \"subset_of\": [\"implicit\"]" +
+                                "  }" +
+                                "}";
 
                 Set<OperatorName> crit = null;
-                
+
                 MetadataPolicy federationPolicy = MetadataPolicy.parse(federationRpPolicyJSON, crit);
                 MetadataPolicy orgPolicy = MetadataPolicy.parse(orgRpPolicyJSON, crit);
 
@@ -104,24 +102,24 @@ class MetadataPolicyProcessingTest {
         }
 
 
-	@Test
-	void orderSubsetOfDefaultWithMerge()
-		throws Exception {
+        @Test
+        void orderSubsetOfDefaultWithMerge()
+                throws Exception {
 
                 String federationRpPolicyJSON =
                         "{" +
-                        "  \"grant_types\": {" +
-                        "    \"subset_of\": [\"code\", \"refresh_token\"]," +
-                        "    \"default\": [\"code\", \"refresh_token\"]" +
-                        "  }" +
-                        "}";
+                                "  \"grant_types\": {" +
+                                "    \"subset_of\": [\"code\", \"refresh_token\"]," +
+                                "    \"default\": [\"code\", \"refresh_token\"]" +
+                                "  }" +
+                                "}";
 
                 String orgRpPolicyJSON =
                         "{" +
-                        "  \"grant_types\": {" +
-                        "    \"subset_of\": [\"implicit\"]" +
-                        "  }" +
-                        "}";
+                                "  \"grant_types\": {" +
+                                "    \"subset_of\": [\"implicit\"]" +
+                                "  }" +
+                                "}";
 
                 OperatorSchema rolandOrder = new StandardOperators() {
                         @Override

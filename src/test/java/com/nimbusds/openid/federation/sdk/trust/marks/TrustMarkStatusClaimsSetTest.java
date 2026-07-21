@@ -34,212 +34,224 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkStatusClaimsSetTest {
 
 
-	private static final RSAKey TM_SIGNING_JWK;
-
-	private static final EntityID ISSUER_ID = new EntityID("https://abc-federation.c2id.com");
-	private static final EntityID SUBJECT_ID = new EntityID("https://rp.example.com");
-	private static final TrustMarkType TM_TYPE = new TrustMarkType("https://abs-federation.c2id.com/trust-marks/gold");
-
-	private static final Date IAT = DateUtils.fromSecondsSinceEpoch(1759897995L);
-	private static final TrustMark TRUST_MARK;
-
-	static {
-		try {
-			TM_SIGNING_JWK = new RSAKeyGenerator(2048)
-					.keyUse(KeyUse.SIGNATURE)
-					.keyID("tm1")
-					.generate();
-
-			TRUST_MARK = signedTrustMark(ISSUER_ID, SUBJECT_ID, TM_SIGNING_JWK, 0, 3600L, TM_TYPE);
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
+        private static final RSAKey TM_SIGNING_JWK;
 
 
-	private static TrustMark signedTrustMark(final EntityID issuerID,
-			final EntityID subjectID,
-			final RSAKey signingJWK,
-			final long iatOffsetSeconds,
-			final Long expOffsetSeconds,
-			final TrustMarkType type)
-			throws JOSEException {
-
-		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS + iatOffsetSeconds);
-		Date exp = expOffsetSeconds != null
-				? DateUtils.fromSecondsSinceEpoch(nowTS + expOffsetSeconds)
-				: null;
-
-		TrustMarkClaimsSet claims = new TrustMarkClaimsSet(
-				new Issuer(issuerID.getValue()),
-				new Subject(subjectID.getValue()),
-				type,
-				iat,
-				exp);
-
-		return TrustMark.sign(claims, signingJWK);
-	}
+        private static final EntityID ISSUER_ID = new EntityID("https://abc-federation.c2id.com");
 
 
-	@Test
-	void constants() {
-
-		assertEquals("trust_mark", TrustMarkStatusClaimsSet.TRUST_MARK_CLAIM_NAME);
-		assertEquals("status", TrustMarkStatusClaimsSet.STATUS_CLAIM_NAME);
-	}
+        private static final EntityID SUBJECT_ID = new EntityID("https://rp.example.com");
 
 
-	@Test
-	void standardClaimNames() {
-
-		assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("iss"));
-		assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("iat"));
-		assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("trust_mark"));
-		assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("status"));
-		assertEquals(4, TrustMarkStatusClaimsSet.getStandardClaimNames().size());
-	}
+        private static final TrustMarkType TM_TYPE = new TrustMarkType("https://abs-federation.c2id.com/trust-marks/gold");
 
 
-	@Test
-	void requiredClaimNames() {
-
-		assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("iss"));
-		assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("iat"));
-		assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("trust_mark"));
-		assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("status"));
-		assertEquals(4, TrustMarkStatusClaimsSet.getRequiredClaimNames().size());
-	}
+        private static final Date IAT = DateUtils.fromSecondsSinceEpoch(1759897995L);
 
 
-	@Test
-	void constructorsAndRoundtrip() throws Exception {
-
-		TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(
-				ISSUER_ID.toIssuer(),
-				IAT,
-				TRUST_MARK,
-				TrustMarkStatus.ACTIVE);
-
-		assertEquals(ISSUER_ID.toIssuer(), claimsSet.getIssuer());
-		assertEquals(IAT, claimsSet.getIssueTime());
-		assertEquals(TRUST_MARK.getSignedJWT().serialize(),
-				claimsSet.getTrustMark().getSignedJWT().serialize());
-		assertEquals(TrustMarkStatus.ACTIVE, claimsSet.getStatus());
-
-		TrustMarkStatusClaimsSet fromEntityID = new TrustMarkStatusClaimsSet(
-				ISSUER_ID,
-				IAT,
-				TRUST_MARK,
-				TrustMarkStatus.REVOKED);
-		assertEquals(ISSUER_ID.toIssuer(), fromEntityID.getIssuer());
-		assertEquals(TrustMarkStatus.REVOKED, fromEntityID.getStatus());
-
-		TrustMarkStatusClaimsSet roundtripped = new TrustMarkStatusClaimsSet(
-				claimsSet.toJWTClaimsSet());
-		assertEquals(claimsSet.toJSONObject(), roundtripped.toJSONObject());
-	}
+        private static final TrustMark TRUST_MARK;
 
 
-	@Test
-	void parseExample() throws Exception {
+        static {
+                try {
+                        TM_SIGNING_JWK = new RSAKeyGenerator(2048)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .keyID("tm1")
+                                .generate();
 
-		String json =
-				"{" +
-				"  \"iss\": \"https://www.agid.gov.it\"," +
-				"  \"trust_mark\": \"" + TRUST_MARK.getSignedJWT().serialize() + "\"," +
-				"  \"iat\": 1759897995," +
-				"  \"status\": \"active\"" +
-				"}";
-
-		TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(JWTClaimsSet.parse(json));
-
-		assertEquals(new Issuer("https://www.agid.gov.it"), claimsSet.getIssuer());
-		assertEquals(DateUtils.fromSecondsSinceEpoch(1759897995), claimsSet.getIssueTime());
-		assertEquals(TRUST_MARK.getSignedJWT().serialize(),
-				claimsSet.getTrustMark().getSignedJWT().serialize());
-		assertEquals(TrustMarkStatus.ACTIVE, claimsSet.getStatus());
-
-		assertEquals(JSONObjectUtils.parse(json), claimsSet.toJSONObject());
-	}
+                        TRUST_MARK = signedTrustMark(ISSUER_ID, SUBJECT_ID, TM_SIGNING_JWK, 0, 3600L, TM_TYPE);
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
-	@Test
-	void parseMissingRequiredClaims() throws Exception {
+        private static TrustMark signedTrustMark(final EntityID issuerID,
+                                                 final EntityID subjectID,
+                                                 final RSAKey signingJWK,
+                                                 final long iatOffsetSeconds,
+                                                 final Long expOffsetSeconds,
+                                                 final TrustMarkType type)
+                throws JOSEException {
 
-		String json =
-				"{" +
-				"  \"iss\": \"https://www.agid.gov.it\"," +
-				"  \"trust_mark\": \"" + TRUST_MARK.getSignedJWT().serialize() + "\"," +
-				"  \"iat\": 1759897995," +
-				"  \"status\": \"active\"" +
-				"}";
+                long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS + iatOffsetSeconds);
+                Date exp = expOffsetSeconds != null
+                        ? DateUtils.fromSecondsSinceEpoch(nowTS + expOffsetSeconds)
+                        : null;
 
-		JSONObject jsonObject = JSONObjectUtils.parse(json);
+                TrustMarkClaimsSet claims = new TrustMarkClaimsSet(
+                        new Issuer(issuerID.getValue()),
+                        new Subject(subjectID.getValue()),
+                        type,
+                        iat,
+                        exp);
 
-		new TrustMarkStatusClaimsSet(JWTClaimsSet.parse(json));
-
-		for (String claimName : jsonObject.keySet()) {
-
-			JSONObject illegalJSONObject = new JSONObject(jsonObject);
-			illegalJSONObject.remove(claimName);
-
-			try {
-				new TrustMarkStatusClaimsSet(JWTClaimsSet.parse(illegalJSONObject));
-				fail();
-			} catch (ParseException e) {
-				assertEquals("Missing or invalid " + claimName, e.getMessage());
-			}
-		}
-	}
+                return TrustMark.sign(claims, signingJWK);
+        }
 
 
-	@Test
-	void parseInvalidTrustMark() throws Exception {
+        @Test
+        void constants() {
 
-		JWTClaimsSet jwtClaimsSet = new TrustMarkStatusClaimsSet(
-				ISSUER_ID.toIssuer(),
-				IAT,
-				TRUST_MARK,
-				TrustMarkStatus.ACTIVE).toJWTClaimsSet();
-
-		JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(jwtClaimsSet);
-		builder.claim(TrustMarkStatusClaimsSet.TRUST_MARK_CLAIM_NAME, "not-a-jwt");
-
-		try {
-			new TrustMarkStatusClaimsSet(builder.build());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing or invalid trust_mark", e.getMessage());
-		}
-	}
+                assertEquals("trust_mark", TrustMarkStatusClaimsSet.TRUST_MARK_CLAIM_NAME);
+                assertEquals("status", TrustMarkStatusClaimsSet.STATUS_CLAIM_NAME);
+        }
 
 
-	@Test
-	void parseInvalidStatus() throws Exception {
+        @Test
+        void standardClaimNames() {
 
-		JWTClaimsSet jwtClaimsSet = new TrustMarkStatusClaimsSet(
-				ISSUER_ID.toIssuer(),
-				IAT,
-				TRUST_MARK,
-				TrustMarkStatus.ACTIVE).toJWTClaimsSet();
+                assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("iss"));
+                assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("iat"));
+                assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("trust_mark"));
+                assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("status"));
+                assertEquals(4, TrustMarkStatusClaimsSet.getStandardClaimNames().size());
+        }
 
-		JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(jwtClaimsSet);
-		builder.claim(TrustMarkStatusClaimsSet.STATUS_CLAIM_NAME, "");
 
-		try {
-			new TrustMarkStatusClaimsSet(builder.build());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing or invalid status", e.getMessage());
-		}
-	}
+        @Test
+        void requiredClaimNames() {
+
+                assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("iss"));
+                assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("iat"));
+                assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("trust_mark"));
+                assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("status"));
+                assertEquals(4, TrustMarkStatusClaimsSet.getRequiredClaimNames().size());
+        }
+
+
+        @Test
+        void constructorsAndRoundtrip()
+                throws Exception {
+
+                TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(
+                        ISSUER_ID.toIssuer(),
+                        IAT,
+                        TRUST_MARK,
+                        TrustMarkStatus.ACTIVE);
+
+                assertEquals(ISSUER_ID.toIssuer(), claimsSet.getIssuer());
+                assertEquals(IAT, claimsSet.getIssueTime());
+                assertEquals(TRUST_MARK.getSignedJWT().serialize(),
+                             claimsSet.getTrustMark().getSignedJWT().serialize());
+                assertEquals(TrustMarkStatus.ACTIVE, claimsSet.getStatus());
+
+                TrustMarkStatusClaimsSet fromEntityID = new TrustMarkStatusClaimsSet(
+                        ISSUER_ID,
+                        IAT,
+                        TRUST_MARK,
+                        TrustMarkStatus.REVOKED);
+                assertEquals(ISSUER_ID.toIssuer(), fromEntityID.getIssuer());
+                assertEquals(TrustMarkStatus.REVOKED, fromEntityID.getStatus());
+
+                TrustMarkStatusClaimsSet roundtripped = new TrustMarkStatusClaimsSet(
+                        claimsSet.toJWTClaimsSet());
+                assertEquals(claimsSet.toJSONObject(), roundtripped.toJSONObject());
+        }
+
+
+        @Test
+        void parseExample()
+                throws Exception {
+
+                String json =
+                        "{" +
+                                "  \"iss\": \"https://www.agid.gov.it\"," +
+                                "  \"trust_mark\": \"" + TRUST_MARK.getSignedJWT().serialize() + "\"," +
+                                "  \"iat\": 1759897995," +
+                                "  \"status\": \"active\"" +
+                                "}";
+
+                TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(JWTClaimsSet.parse(json));
+
+                assertEquals(new Issuer("https://www.agid.gov.it"), claimsSet.getIssuer());
+                assertEquals(DateUtils.fromSecondsSinceEpoch(1759897995), claimsSet.getIssueTime());
+                assertEquals(TRUST_MARK.getSignedJWT().serialize(),
+                             claimsSet.getTrustMark().getSignedJWT().serialize());
+                assertEquals(TrustMarkStatus.ACTIVE, claimsSet.getStatus());
+
+                assertEquals(JSONObjectUtils.parse(json), claimsSet.toJSONObject());
+        }
+
+
+        @Test
+        void parseMissingRequiredClaims()
+                throws Exception {
+
+                String json =
+                        "{" +
+                                "  \"iss\": \"https://www.agid.gov.it\"," +
+                                "  \"trust_mark\": \"" + TRUST_MARK.getSignedJWT().serialize() + "\"," +
+                                "  \"iat\": 1759897995," +
+                                "  \"status\": \"active\"" +
+                                "}";
+
+                JSONObject jsonObject = JSONObjectUtils.parse(json);
+
+                new TrustMarkStatusClaimsSet(JWTClaimsSet.parse(json));
+
+                for (String claimName: jsonObject.keySet()) {
+
+                        JSONObject illegalJSONObject = new JSONObject(jsonObject);
+                        illegalJSONObject.remove(claimName);
+
+                        try {
+                                new TrustMarkStatusClaimsSet(JWTClaimsSet.parse(illegalJSONObject));
+                                fail();
+                        } catch (ParseException e) {
+                                assertEquals("Missing or invalid " + claimName, e.getMessage());
+                        }
+                }
+        }
+
+
+        @Test
+        void parseInvalidTrustMark()
+                throws Exception {
+
+                JWTClaimsSet jwtClaimsSet = new TrustMarkStatusClaimsSet(
+                        ISSUER_ID.toIssuer(),
+                        IAT,
+                        TRUST_MARK,
+                        TrustMarkStatus.ACTIVE).toJWTClaimsSet();
+
+                JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(jwtClaimsSet);
+                builder.claim(TrustMarkStatusClaimsSet.TRUST_MARK_CLAIM_NAME, "not-a-jwt");
+
+                try {
+                        new TrustMarkStatusClaimsSet(builder.build());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or invalid trust_mark", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseInvalidStatus()
+                throws Exception {
+
+                JWTClaimsSet jwtClaimsSet = new TrustMarkStatusClaimsSet(
+                        ISSUER_ID.toIssuer(),
+                        IAT,
+                        TRUST_MARK,
+                        TrustMarkStatus.ACTIVE).toJWTClaimsSet();
+
+                JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder(jwtClaimsSet);
+                builder.claim(TrustMarkStatusClaimsSet.STATUS_CLAIM_NAME, "");
+
+                try {
+                        new TrustMarkStatusClaimsSet(builder.build());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing or invalid status", e.getMessage());
+                }
+        }
 }

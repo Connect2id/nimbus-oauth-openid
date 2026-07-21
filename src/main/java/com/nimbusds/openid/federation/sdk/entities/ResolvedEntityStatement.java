@@ -34,147 +34,140 @@ import java.util.Objects;
 
 /**
  * Resolved entity statement.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
 @Immutable
 public final class ResolvedEntityStatement extends OpenIDFederationJWT {
-	
-	
-	/**
-	 * The JOSE object type ({@code resolve-response+jwt}).
-	 */
-	public static final JOSEObjectType JOSE_OBJECT_TYPE = new JOSEObjectType("resolve-response+jwt");
-	
-	
-	/**
-	 * The content type ({@code application/resolve-response+jwt}).
-	 */
-	public static final ContentType CONTENT_TYPE = new ContentType("application", JOSE_OBJECT_TYPE.getType());
-	
-	
-	/**
-	 * Creates a new resolved entity statement.
-	 *
-	 * @param jwt       The resolved entity statement as signed JWT. Must
-	 *                  not be {@code null}.
-	 * @param claimsSet The resolved entity statement claims set. Must not
-	 *                  be {@code null}.
-	 */
-	private ResolvedEntityStatement(final SignedJWT jwt,
-	                                final ResolvedEntityStatementClaimsSet claimsSet) {
 
-		super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
-	}
-	
-	
-	@Override
-	public ResolvedEntityStatementClaimsSet getClaimsSet() {
-		return (ResolvedEntityStatementClaimsSet) super.getClaimsSet();
-	}
-	
-	
-	/**
-	 * Signs the specified resolved entity statement claims set.
-	 *
-	 * @param claimsSet  The resolved entity statement claims set. Must not
-	 *                   be {@code null}.
-	 * @param signingJWK The private signing JWK. Must contain a key ID.
-	 *                   Must not be {@code null}.
-	 *
-	 * @return The signed resolved entity statement.
-	 *
-	 * @throws JOSEException If signing failed.
-	 */
-	public static ResolvedEntityStatement sign(final ResolvedEntityStatementClaimsSet claimsSet,
-	                                           final JWK signingJWK)
-		throws JOSEException {
-		
-		return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
-	}
-	
-	
-	/**
-	 * Signs the specified resolved entity statement claims set.
-	 *
-	 * @param claimsSet  The resolved entity statement claims set. Must not
-	 *                   be {@code null}.
-	 * @param signingJWK The private signing JWK. Must contain a key ID and
-	 *                   not be {@code null}.
-	 * @param jwsAlg     The signing algorithm. Must be supported by the
-	 *                   JWK and not {@code null}.
-	 *
-	 * @return The signed resolved entity statement.
-	 *
-	 * @throws JOSEException If signing failed.
-	 */
-	public static ResolvedEntityStatement sign(final ResolvedEntityStatementClaimsSet claimsSet,
-	                                           final JWK signingJWK,
-	                                           final JWSAlgorithm jwsAlg)
-		throws JOSEException {
-		
-		try {
-			return new ResolvedEntityStatement(
-				JWTUtils.sign(
-					signingJWK,
-					jwsAlg,
-					JOSE_OBJECT_TYPE,
-					claimsSet.toJWTClaimsSet()),
-				claimsSet);
-		} catch (ParseException e) {
-			throw new JOSEException(e.getMessage(), e);
-		}
-	}
-	
-	
-	/**
-	 * Parses a resolved entity statement.
-	 *
-	 * @param jwt The resolved entity statement as a signed JWT. Must not
-	 *            be {@code null}.
-	 *
-	 * @return The resolved entity statement.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ResolvedEntityStatement parse(final SignedJWT jwt)
-		throws ParseException {
 
-		try {
-			JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
-			return new ResolvedEntityStatement(
-				jwt,
-				new ResolvedEntityStatementClaimsSet(
-					JWTUtils.parseSignedJWTClaimsSet(jwt)
-				)
-			);
-		} catch (ParseException e) {
-			throw new ParseException("Invalid resolve statement: " + e.getMessage(), e);
-		}
-	}
-	
-	
-	/**
-	 * Parses a resolved entity statement.
-	 *
-	 * @param jwtString The resolved entity statement as a signed JWT
-	 *                  string. Must not be {@code null}.
-	 *
-	 * @return The resolved entity statement.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ResolvedEntityStatement parse(final String jwtString)
-		throws ParseException {
-		
-		try {
-			return parse(SignedJWT.parse(jwtString));
-		} catch (java.text.ParseException e) {
-			throw new ParseException("Invalid resolved entity statement: " + e.getMessage(), e);
-		}
-	}
+        /**
+         * The JOSE object type ({@code resolve-response+jwt}).
+         */
+        public static final JOSEObjectType JOSE_OBJECT_TYPE = new JOSEObjectType("resolve-response+jwt");
+
+
+        /**
+         * The content type ({@code application/resolve-response+jwt}).
+         */
+        public static final ContentType CONTENT_TYPE = new ContentType("application", JOSE_OBJECT_TYPE.getType());
+
+
+        /**
+         * Creates a new resolved entity statement.
+         *
+         * @param jwt       The resolved entity statement as signed JWT. Must not be {@code null}.
+         * @param claimsSet The resolved entity statement claims set. Must not be {@code null}.
+         */
+        private ResolvedEntityStatement(final SignedJWT jwt,
+                                        final ResolvedEntityStatementClaimsSet claimsSet) {
+
+                super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
+        }
+
+
+        @Override
+        public ResolvedEntityStatementClaimsSet getClaimsSet() {
+                return (ResolvedEntityStatementClaimsSet)super.getClaimsSet();
+        }
+
+
+        /**
+         * Signs the specified resolved entity statement claims set.
+         *
+         * @param claimsSet  The resolved entity statement claims set. Must not be {@code null}.
+         * @param signingJWK The private signing JWK. Must contain a key ID. Must not be
+         *                   {@code null}.
+         *
+         * @return The signed resolved entity statement.
+         *
+         * @throws JOSEException If signing failed.
+         */
+        public static ResolvedEntityStatement sign(final ResolvedEntityStatementClaimsSet claimsSet,
+                                                   final JWK signingJWK)
+                throws JOSEException {
+
+                return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
+        }
+
+
+        /**
+         * Signs the specified resolved entity statement claims set.
+         *
+         * @param claimsSet  The resolved entity statement claims set. Must not be {@code null}.
+         * @param signingJWK The private signing JWK. Must contain a key ID and not be
+         *                   {@code null}.
+         * @param jwsAlg     The signing algorithm. Must be supported by the JWK and not
+         *                   {@code null}.
+         *
+         * @return The signed resolved entity statement.
+         *
+         * @throws JOSEException If signing failed.
+         */
+        public static ResolvedEntityStatement sign(final ResolvedEntityStatementClaimsSet claimsSet,
+                                                   final JWK signingJWK,
+                                                   final JWSAlgorithm jwsAlg)
+                throws JOSEException {
+
+                try {
+                        return new ResolvedEntityStatement(
+                                JWTUtils.sign(
+                                        signingJWK,
+                                        jwsAlg,
+                                        JOSE_OBJECT_TYPE,
+                                        claimsSet.toJWTClaimsSet()),
+                                claimsSet);
+                } catch (ParseException e) {
+                        throw new JOSEException(e.getMessage(), e);
+                }
+        }
+
+
+        /**
+         * Parses a resolved entity statement.
+         *
+         * @param jwt The resolved entity statement as a signed JWT. Must not be {@code null}.
+         *
+         * @return The resolved entity statement.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ResolvedEntityStatement parse(final SignedJWT jwt)
+                throws ParseException {
+
+                try {
+                        JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
+                        return new ResolvedEntityStatement(
+                                jwt,
+                                new ResolvedEntityStatementClaimsSet(
+                                        JWTUtils.parseSignedJWTClaimsSet(jwt)
+                                )
+                        );
+                } catch (ParseException e) {
+                        throw new ParseException("Invalid resolve statement: " + e.getMessage(), e);
+                }
+        }
+
+
+        /**
+         * Parses a resolved entity statement.
+         *
+         * @param jwtString The resolved entity statement as a signed JWT string. Must not be
+         *                  {@code null}.
+         *
+         * @return The resolved entity statement.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ResolvedEntityStatement parse(final String jwtString)
+                throws ParseException {
+
+                try {
+                        return parse(SignedJWT.parse(jwtString));
+                } catch (java.text.ParseException e) {
+                        throw new ParseException("Invalid resolved entity statement: " + e.getMessage(), e);
+                }
+        }
 }

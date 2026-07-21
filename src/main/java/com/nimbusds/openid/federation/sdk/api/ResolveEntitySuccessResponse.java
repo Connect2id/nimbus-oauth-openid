@@ -28,77 +28,73 @@ import java.util.Objects;
 
 /**
  * Resolve entity success response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
 @Immutable
 public class ResolveEntitySuccessResponse extends ResolveEntityResponse {
-	
-	
-	/**
-	 * The resolved entity statement.
-	 */
-	private final ResolvedEntityStatement resolveStatement;
-	
-	
-	/**
-	 * Creates a new resolve entity success response.
-	 *
-	 * @param statement The resolved entity statement. Must not be
-	 *                  {@code null}.
-	 */
-	public ResolveEntitySuccessResponse(final ResolvedEntityStatement statement) {
-		this.resolveStatement = Objects.requireNonNull(statement);
-	}
-	
-	
-	/**
-	 * Returns the resolved entity statement. Signature or expiration
-	 * validation is not performed.
-	 *
-	 * @return The resolved entity statement.
-	 */
-	public ResolvedEntityStatement getStatement() {
-		return resolveStatement;
-	}
-	
-	
-	@Override
-	public boolean indicatesSuccess() {
-		return true;
-	}
-	
-	
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
-		httpResponse.setBody(getStatement().getSignedJWT().serialize());
-		return httpResponse;
-	}
-	
-	
-	/**
-	 * Parses a resolve entity success response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The resolve entity success response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ResolveEntitySuccessResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
-		
-		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		httpResponse.ensureEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
-		return new ResolveEntitySuccessResponse(
-			ResolvedEntityStatement.parse(httpResponse.getBodyAsSignedJWT())
-		);
-	}
+
+
+        /**
+         * The resolved entity statement.
+         */
+        private final ResolvedEntityStatement resolveStatement;
+
+
+        /**
+         * Creates a new resolve entity success response.
+         *
+         * @param statement The resolved entity statement. Must not be {@code null}.
+         */
+        public ResolveEntitySuccessResponse(final ResolvedEntityStatement statement) {
+                this.resolveStatement = Objects.requireNonNull(statement);
+        }
+
+
+        /**
+         * Returns the resolved entity statement. Signature or expiration validation is not
+         * performed.
+         *
+         * @return The resolved entity statement.
+         */
+        public ResolvedEntityStatement getStatement() {
+                return resolveStatement;
+        }
+
+
+        @Override
+        public boolean indicatesSuccess() {
+                return true;
+        }
+
+
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+                httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
+                httpResponse.setBody(getStatement().getSignedJWT().serialize());
+                return httpResponse;
+        }
+
+
+        /**
+         * Parses a resolve entity success response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The resolve entity success response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ResolveEntitySuccessResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
+                httpResponse.ensureEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
+                return new ResolveEntitySuccessResponse(
+                        ResolvedEntityStatement.parse(httpResponse.getBodyAsSignedJWT())
+                );
+        }
 }

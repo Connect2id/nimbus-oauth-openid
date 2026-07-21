@@ -25,17 +25,17 @@ import java.io.IOException;
  * Entity configuration retriever.
  */
 public interface EntityConfigurationRetriever {
-	
-	
-	/**
-	 * Fetches an entity configuration.
-	 *
-	 * @param target The entity ID. Must not be {@code null}.
-	 *
-	 * @return The entity configuration.
-	 *
-	 * @throws IOException If fetching failed.
-	 */
-	EntityConfiguration fetchEntityConfiguration(final EntityID target)
-		throws IOException;
+
+
+        /**
+         * Fetches an entity configuration.
+         *
+         * @param target The entity ID. Must not be {@code null}.
+         *
+         * @return The entity configuration.
+         *
+         * @throws IOException If fetching failed.
+         */
+        EntityConfiguration fetchEntityConfiguration(final EntityID target)
+                throws IOException;
 }

@@ -27,68 +27,65 @@ import java.util.Objects;
 
 /**
  * Subordinate statement error response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.1.2.
  * </ul>
  */
 @Immutable
 public class SubordinateStatementErrorResponse extends SubordinateStatementResponse {
-	
-	
-	/**
-	 * The federation API error.
-	 */
-	private final FederationAPIError error;
 
 
-	/**
-	 * Creates a new subordinate statement error response.
-	 *
-	 * @param error The federation API error. Must not be {@code null}.
-	 */
-	public SubordinateStatementErrorResponse(final FederationAPIError error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * The federation API error.
+         */
+        private final FederationAPIError error;
 
 
-	/**
-	 * Returns the federation API error.
-	 *
-	 * @return The federation API error.
-	 */
-	public FederationAPIError getErrorObject() {
-		return error;
-	}
+        /**
+         * Creates a new subordinate statement error response.
+         *
+         * @param error The federation API error. Must not be {@code null}.
+         */
+        public SubordinateStatementErrorResponse(final FederationAPIError error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return false;
-	}
+        /**
+         * Returns the federation API error.
+         *
+         * @return The federation API error.
+         */
+        public FederationAPIError getErrorObject() {
+                return error;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		return error.toHTTPResponse();
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return false;
+        }
 
 
-	/**
-	 * Parses a subordinate statement error response from the specified
-	 * HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The subordinate statement error response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static SubordinateStatementErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
-		httpResponse.ensureStatusCodeNotOK();
-		return new SubordinateStatementErrorResponse(FederationAPIError.parse(httpResponse));
-	}
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                return error.toHTTPResponse();
+        }
+
+
+        /**
+         * Parses a subordinate statement error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The subordinate statement error response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static SubordinateStatementErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+                httpResponse.ensureStatusCodeNotOK();
+                return new SubordinateStatementErrorResponse(FederationAPIError.parse(httpResponse));
+        }
 }

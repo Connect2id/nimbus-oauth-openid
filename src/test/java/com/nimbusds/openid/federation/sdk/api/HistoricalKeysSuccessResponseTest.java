@@ -32,19 +32,26 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class HistoricalKeysSuccessResponseTest {
 
 
         public static final RSAKey SIGNING_RSA_JWK;
+
+
         public static final JWKSet PAYLOAD_JWK_SET;
+
+
         private static final Issuer ISS = new Issuer("https://abc-federation.c2id.com");
+
+
         private static final Date NOW = new Date();
+
+
         private static final Date IAT = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(NOW));
+
 
         static {
                 try {
@@ -55,7 +62,7 @@ public class HistoricalKeysSuccessResponseTest {
 
                         PAYLOAD_JWK_SET = new JWKSet(
                                 Arrays.asList(
-                                        (JWK) new RSAKeyGenerator(2048)
+                                        new RSAKeyGenerator(2048)
                                                 .keyIDFromThumbprint(true)
                                                 .expirationTime(new Date(NOW.getTime() - 3600 * 1000L))
                                                 .generate()
@@ -74,8 +81,9 @@ public class HistoricalKeysSuccessResponseTest {
         }
 
 
-	@Test
-	void lifeCycle() throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT, PAYLOAD_JWK_SET.getKeys());
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, SIGNING_RSA_JWK);
                 HistoricalKeysSuccessResponse response = new HistoricalKeysSuccessResponse(statement);
@@ -90,8 +98,9 @@ public class HistoricalKeysSuccessResponseTest {
                 assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
         }
 
-	@Test
-	void parseWithInvalidStatus() {
+
+        @Test
+        void parseWithInvalidStatus() {
                 HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_BAD_REQUEST); // 400 Bad Request
                 httpResponse.setEntityContentType(HistoricalKeysStatement.CONTENT_TYPE);
                 httpResponse.setBody("dummy-body");
@@ -104,8 +113,10 @@ public class HistoricalKeysSuccessResponseTest {
                 }
         }
 
-	@Test
-	void parseWithInvalidContentType() throws Exception {
+
+        @Test
+        void parseWithInvalidContentType()
+                throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT, PAYLOAD_JWK_SET.getKeys());
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, SIGNING_RSA_JWK);

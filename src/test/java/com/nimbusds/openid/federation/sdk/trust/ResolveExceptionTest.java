@@ -18,64 +18,63 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
+import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import com.nimbusds.openid.federation.sdk.trust.ResolveException;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.junit.jupiter.api.Test;
-import com.nimbusds.oauth2.sdk.ErrorObject;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ResolveExceptionTest {
 
 
-	@Test
-	void messageConstructor() {
+        @Test
+        void messageConstructor() {
 
-		String msg = "Message";
-		ResolveException e = new ResolveException(msg);
-		assertEquals(msg, e.getMessage());
-		assertTrue(e.getCauses().isEmpty());
-	}
+                String msg = "Message";
+                ResolveException e = new ResolveException(msg);
+                assertEquals(msg, e.getMessage());
+                assertTrue(e.getCauses().isEmpty());
+        }
 
-	@Test
-	void errorObjectConstructor() {
 
-		String msg = "Message";
-		ErrorObject errorObject = new ErrorObject("invalid_request");
-		ResolveException e = new ResolveException(msg, errorObject);
-		assertEquals(msg, e.getMessage());
-		assertEquals(errorObject, e.getErrorObject());
-	}
+        @Test
+        void errorObjectConstructor() {
 
-	@Test
-	void messageWithCauseConstructor() {
+                String msg = "Message";
+                ErrorObject errorObject = new ErrorObject("invalid_request");
+                ResolveException e = new ResolveException(msg, errorObject);
+                assertEquals(msg, e.getMessage());
+                assertEquals(errorObject, e.getErrorObject());
+        }
 
-		String msg = "Message";
-		Throwable cause = new IOException("HTTP timeout");
-		ResolveException e = new ResolveException(msg, cause);
-		assertEquals(msg, e.getMessage());
-		assertEquals(cause, e.getCause());
-		assertEquals(Collections.singletonList(cause), e.getCauses());
-	}
 
-	@Test
-	void messageWithMultipleCausesConstructor() {
+        @Test
+        void messageWithCauseConstructor() {
 
-		String msg = "Message";
-		Throwable cause1 = new IOException("HTTP timeout");
-		Throwable cause2 = new IOException("Invalid host");
-		List<Throwable> causes = Arrays.asList(cause1, cause2);
-		ResolveException e = new ResolveException(msg, causes);
-		assertEquals(msg, e.getMessage());
-		assertNull(e.getCause());
-		assertEquals(causes, e.getCauses());
-	}
+                String msg = "Message";
+                Throwable cause = new IOException("HTTP timeout");
+                ResolveException e = new ResolveException(msg, cause);
+                assertEquals(msg, e.getMessage());
+                assertEquals(cause, e.getCause());
+                assertEquals(Collections.singletonList(cause), e.getCauses());
+        }
+
+
+        @Test
+        void messageWithMultipleCausesConstructor() {
+
+                String msg = "Message";
+                Throwable cause1 = new IOException("HTTP timeout");
+                Throwable cause2 = new IOException("Invalid host");
+                List<Throwable> causes = Arrays.asList(cause1, cause2);
+                ResolveException e = new ResolveException(msg, causes);
+                assertEquals(msg, e.getMessage());
+                assertNull(e.getCause());
+                assertEquals(causes, e.getCauses());
+        }
 }

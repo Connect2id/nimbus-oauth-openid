@@ -15,7 +15,6 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * OpenID relying party / OAuth 2.0 client registration in OpenID Federation
- * contexts.
+ * OpenID relying party / OAuth 2.0 client registration in OpenID Federation contexts.
  */
 package com.nimbusds.openid.federation.sdk.registration;

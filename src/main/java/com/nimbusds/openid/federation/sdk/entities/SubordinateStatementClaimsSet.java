@@ -39,9 +39,7 @@ import java.util.*;
 
 /**
  * Subordinate statement claims set.
- *
  * <p>Standard claims:
- *
  * <ul>
  *      <li>iss (required)
  *      <li>sub (required)
@@ -53,9 +51,7 @@ import java.util.*;
  *      <li>metadata_policy_crit (optional)
  *      <li>source_endpoint (optional)
  * </ul>
- *
  * <p>Example subordinate statement claims set:
- *
  * <pre>
  * {
  *   "iss": "https://feide.no",
@@ -111,9 +107,7 @@ import java.util.*;
  *   "jti": "7l2lncFdY6SlhNia"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 3.1.3.
  * </ul>
@@ -156,6 +150,7 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
          */
         private static final Set<String> REQUIRED_CLAIM_NAMES;
 
+
         static {
                 Set<String> stdClaimNames = new HashSet<>(EntityStatementClaimsSet.getStandardClaimNames());
                 stdClaimNames.add(CONSTRAINTS_CLAIM_NAME);
@@ -193,8 +188,7 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Creates a new subordinate statement claims set with the minimum
-         * required claims.
+         * Creates a new subordinate statement claims set with the minimum required claims.
          *
          * @param iss  The issuer. Must not be {@code null}.
          * @param sub  The subject. Must not be {@code null}.
@@ -212,8 +206,7 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Creates a new subordinate statement claims set with the minimum
-         * required claims.
+         * Creates a new subordinate statement claims set with the minimum required claims.
          *
          * @param iss  The issuer. Must not be {@code null}.
          * @param sub  The subject. Must not be {@code null}.
@@ -235,13 +228,12 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Creates a new subordinate statement claims set from the specified
-         * JWT claims set.
+         * Creates a new subordinate statement claims set from the specified JWT claims set.
          *
          * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
          *
-         * @throws ParseException If the JWT claims set doesn't represent a
-         *                        valid subordinate statement claims set.
+         * @throws ParseException If the JWT claims set doesn't represent a valid subordinate
+         *                        statement claims set.
          */
         public SubordinateStatementClaimsSet(final JWTClaimsSet jwtClaimsSet)
                 throws ParseException {
@@ -306,11 +298,9 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Gets the trust chain constraints. Corresponds to the
-         * {@code constraints} claim.
+         * Gets the trust chain constraints. Corresponds to the {@code constraints} claim.
          *
-         * @return The trust chain constraints, {@code null} if not specified
-         *          or if parsing failed.
+         * @return The trust chain constraints, {@code null} if not specified or if parsing failed.
          */
         public Constraints getConstraints() {
 
@@ -328,11 +318,9 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Sets the trust chain constraints. Corresponds to the
-         * {@code constraints} claim.
+         * Sets the trust chain constraints. Corresponds to the {@code constraints} claim.
          *
-         * @param constraints The trust chain constraints, {@code null} if not
-         *                    specified.
+         * @param constraints The trust chain constraints, {@code null} if not specified.
          */
         public void setConstraints(final Constraints constraints) {
 
@@ -367,8 +355,8 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Gets the metadata policy for the specified entity type ID.
-         * Corresponds to the {@code metadata_policy} claim.
+         * Gets the metadata policy for the specified entity type ID. Corresponds to the
+         * {@code metadata_policy} claim.
          *
          * @param type The entity type ID. Must not be {@code null}.
          *
@@ -384,12 +372,11 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Gets the metadata policy for the specified entity type ID.
-         * Corresponds to the {@code metadata_policy} claim.
+         * Gets the metadata policy for the specified entity type ID. Corresponds to the
+         * {@code metadata_policy} claim.
          *
          * @param type           The entity type ID. Must not be {@code null}.
-         * @param operatorSchema The policy operator schema. Must not be
-         *                       {@code null}.
+         * @param operatorSchema The policy operator schema. Must not be {@code null}.
          *
          * @return The metadata policy, {@code null} or if JSON parsing failed.
          *
@@ -415,12 +402,11 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Sets the metadata policy for the specified entity type. Corresponds
-         * to the {@code metadata_policy} claim.
+         * Sets the metadata policy for the specified entity type. Corresponds to the
+         * {@code metadata_policy} claim.
          *
          * @param type           The entity type. Must not be {@code null}.
-         * @param metadataPolicy The metadata policy, {@code null} if not
-         *                       specified.
+         * @param metadataPolicy The metadata policy, {@code null} if not specified.
          */
         public void setMetadataPolicy(final EntityType type, final MetadataPolicy metadataPolicy) {
 
@@ -447,11 +433,11 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Gets the names of the critical metadata policy operators.
-         * Corresponds to the {@code metadata_policy_crit} claim.
+         * Gets the names of the critical metadata policy operators. Corresponds to the
+         * {@code metadata_policy_crit} claim.
          *
-         * @return The names of the critical metadata policy operators,
-         *         {@code null} if none or if parsing failed.
+         * @return The names of the critical metadata policy operators, {@code null} if none or if
+         * parsing failed.
          */
         public Set<OperatorName> getCriticalMetadataPolicyExtensions() {
 
@@ -478,18 +464,18 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Sets the names of the critical metadata policy operators.
-         * Corresponds to the {@code metadata_policy_crit} claim.
+         * Sets the names of the critical metadata policy operators. Corresponds to the
+         * {@code metadata_policy_crit} claim.
          *
-         * @param operatorNames The names of the critical metadata policy
-         *                      operators, {@code null} if none.
+         * @param operatorNames The names of the critical metadata policy operators, {@code null} if
+         *                      none.
          */
         public void setCriticalMetadataPolicyExtensions(final Set<OperatorName> operatorNames) {
 
                 // Empty JSON array [] prohibited
                 if (CollectionUtils.isNotEmpty(operatorNames)) {
                         List<String> stringList = new LinkedList<>();
-                        for (OperatorName name : operatorNames) {
+                        for (OperatorName name: operatorNames) {
                                 if (name != null) {
                                         stringList.add(name.getValue());
                                 }
@@ -502,11 +488,9 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Gets the source endpoint. Corresponds to the {@code source_endpoint}
-         * claim.
+         * Gets the source endpoint. Corresponds to the {@code source_endpoint} claim.
          *
-         * @return The source endpoint, {@code null} if not specified or
-         *         parsing failed.
+         * @return The source endpoint, {@code null} if not specified or parsing failed.
          */
         public URI getSourceEndpointURI() {
 
@@ -515,8 +499,7 @@ public class SubordinateStatementClaimsSet extends EntityStatementClaimsSet {
 
 
         /**
-         * Sets the source endpoint. Corresponds to the {@code source_endpoint}
-         * claim.
+         * Sets the source endpoint. Corresponds to the {@code source_endpoint} claim.
          *
          * @param sourceURI The source endpoint, {@code null} if not specified.
          */

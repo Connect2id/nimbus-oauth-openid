@@ -19,10 +19,6 @@ package com.nimbusds.openid.federation.sdk.policy.constraints;
 
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDSubtreeMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
@@ -33,11 +29,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+
 class NamingConstraintsTest {
 
 
-	@Test
-	void none() throws Exception {
+        @Test
+        void none()
+                throws Exception {
 
                 for (NamingConstraints namingConstraints: Arrays.asList(
                         new NamingConstraints(null, null),
@@ -61,11 +59,12 @@ class NamingConstraintsTest {
         }
 
 
-	@Test
-	void withPermitted() throws Exception {
+        @Test
+        void withPermitted()
+                throws Exception {
 
                 List<EntityIDMatch> permitted = Collections.singletonList(
-                        (EntityIDMatch) new EntityIDSubtreeMatch("https://.example.com")
+                        new EntityIDSubtreeMatch("https://.example.com")
                 );
 
                 NamingConstraints namingConstraints = new NamingConstraints(permitted, null);
@@ -85,11 +84,12 @@ class NamingConstraintsTest {
         }
 
 
-	@Test
-	void withExcluded() throws Exception {
+        @Test
+        void withExcluded()
+                throws Exception {
 
                 List<EntityIDMatch> excluded = Collections.singletonList(
-                        (EntityIDMatch) new EntityIDExactMatch(new EntityID("https://op.example.com"))
+                        new EntityIDExactMatch(new EntityID("https://op.example.com"))
                 );
 
                 NamingConstraints namingConstraints = new NamingConstraints(null, excluded);

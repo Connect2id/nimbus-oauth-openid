@@ -22,236 +22,243 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class FederationAPIErrorTest {
 
-	@Test
-	void minimalConstructor() {
 
-		String code = "invalid_request";
-		String description = "Missing required iss (issuer) parameter";
-		FederationAPIError error = new FederationAPIError(code, description);
-		assertEquals(code, error.getCode());
-		assertEquals(description, error.getDescription());
-		assertNull(error.getURI());
-		assertEquals(0, error.getHTTPStatusCode());
+        @Test
+        void minimalConstructor() {
 
-		JSONObject jsonObject = error.toJSONObject();
-		assertEquals(code, jsonObject.get("error"));
-		assertEquals(description, jsonObject.get("error_description"));
-		assertEquals(2, jsonObject.size());
+                String code = "invalid_request";
+                String description = "Missing required iss (issuer) parameter";
+                FederationAPIError error = new FederationAPIError(code, description);
+                assertEquals(code, error.getCode());
+                assertEquals(description, error.getDescription());
+                assertNull(error.getURI());
+                assertEquals(0, error.getHTTPStatusCode());
 
-		error = FederationAPIError.parse(jsonObject);
-		assertEquals(code, error.getCode());
-		assertEquals(description, error.getDescription());
-		assertNull(error.getURI());
-		assertEquals(0, error.getHTTPStatusCode());
+                JSONObject jsonObject = error.toJSONObject();
+                assertEquals(code, jsonObject.get("error"));
+                assertEquals(description, jsonObject.get("error_description"));
+                assertEquals(2, jsonObject.size());
 
-		HTTPResponse httpResponse = error.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
+                error = FederationAPIError.parse(jsonObject);
+                assertEquals(code, error.getCode());
+                assertEquals(description, error.getDescription());
+                assertNull(error.getURI());
+                assertEquals(0, error.getHTTPStatusCode());
 
-		error = FederationAPIError.parse(httpResponse);
-		assertEquals(code, error.getCode());
-		assertEquals(description, error.getDescription());
-		assertNull(error.getURI());
-		assertEquals(400, error.getHTTPStatusCode());
-	}
+                HTTPResponse httpResponse = error.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
 
-	@Test
-	void fullConstructor() {
-
-		String code = "invalid_request";
-		String description = "Missing required iss (issuer) parameter";
-		FederationAPIError error = new FederationAPIError(code, description, 400);
-		assertEquals(code, error.getCode());
-		assertEquals(description, error.getDescription());
-		assertNull(error.getURI());
-		assertEquals(400, error.getHTTPStatusCode());
-
-		JSONObject jsonObject = error.toJSONObject();
-		assertEquals(code, jsonObject.get("error"));
-		assertEquals(description, jsonObject.get("error_description"));
-		assertEquals(2, jsonObject.size());
-
-		error = FederationAPIError.parse(jsonObject);
-		assertEquals(code, error.getCode());
-		assertEquals(description, error.getDescription());
-		assertNull(error.getURI());
-		assertEquals(0, error.getHTTPStatusCode());
-
-		HTTPResponse httpResponse = error.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
-
-		error = FederationAPIError.parse(httpResponse);
-		assertEquals(code, error.getCode());
-		assertEquals(description, error.getDescription());
-		assertNull(error.getURI());
-		assertEquals(400, error.getHTTPStatusCode());
-	}
-
-	@Test
-	void withNullParams() {
-
-		FederationAPIError error = new FederationAPIError(null, null);
-		assertNull(error.getCode());
-		assertNull(error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
-
-		JSONObject jsonObject = error.toJSONObject();
-		assertTrue(jsonObject.isEmpty());
-
-		error = FederationAPIError.parse(jsonObject);
-		assertNull(error.getCode());
-		assertNull(error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
-
-		HTTPResponse httpResponse = error.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertNull(httpResponse.getEntityContentType());
-		assertNull(httpResponse.getContent());
-
-		error = FederationAPIError.parse(httpResponse);
-		assertNull(error.getCode());
-		assertNull(error.getDescription());
-		assertEquals(400, error.getHTTPStatusCode());
-	}
-
-	@Test
-	void withHTTPStatusCode() {
-
-		FederationAPIError error = new FederationAPIError("invalid_request", "Missing iss");
-		assertEquals("invalid_request", error.getCode());
-		assertEquals("Missing iss", error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
-
-		error = error.withStatusCode(400);
-		assertEquals("invalid_request", error.getCode());
-		assertEquals("Missing iss", error.getDescription());
-		assertEquals(400, error.getHTTPStatusCode());
-
-		HTTPResponse httpResponse = error.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
-
-		error = FederationAPIError.parse(httpResponse);
-		assertEquals("invalid_request", error.getCode());
-		assertEquals("Missing iss", error.getDescription());
-		assertNull(error.getURI());
-		assertEquals(400, error.getHTTPStatusCode());
-	}
+                error = FederationAPIError.parse(httpResponse);
+                assertEquals(code, error.getCode());
+                assertEquals(description, error.getDescription());
+                assertNull(error.getURI());
+                assertEquals(400, error.getHTTPStatusCode());
+        }
 
 
-	@Test
-	void parseHTTPResponseNoContent() {
+        @Test
+        void fullConstructor() {
 
-		HTTPResponse httpResponse = new HTTPResponse(400);
-		FederationAPIError error = FederationAPIError.parse(httpResponse);
-		assertNull(error.getCode());
-		assertNull(error.getDescription());
-		assertEquals(400, error.getHTTPStatusCode());
-	}
+                String code = "invalid_request";
+                String description = "Missing required iss (issuer) parameter";
+                FederationAPIError error = new FederationAPIError(code, description, 400);
+                assertEquals(code, error.getCode());
+                assertEquals(description, error.getDescription());
+                assertNull(error.getURI());
+                assertEquals(400, error.getHTTPStatusCode());
 
-	@Test
-	void withEmptyStrings() {
+                JSONObject jsonObject = error.toJSONObject();
+                assertEquals(code, jsonObject.get("error"));
+                assertEquals(description, jsonObject.get("error_description"));
+                assertEquals(2, jsonObject.size());
 
-		FederationAPIError error = new FederationAPIError("", "");
-		assertEquals("", error.getCode());
-		assertEquals("", error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
+                error = FederationAPIError.parse(jsonObject);
+                assertEquals(code, error.getCode());
+                assertEquals(description, error.getDescription());
+                assertNull(error.getURI());
+                assertEquals(0, error.getHTTPStatusCode());
 
-		JSONObject jsonObject = error.toJSONObject();
-		assertEquals("", jsonObject.get("error"));
-		assertEquals("", jsonObject.get("error_description"));
-		assertEquals(2, jsonObject.size());
+                HTTPResponse httpResponse = error.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
 
-		error = FederationAPIError.parse(jsonObject);
-		assertEquals("", error.getCode());
-		assertEquals("", error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
-	}
+                error = FederationAPIError.parse(httpResponse);
+                assertEquals(code, error.getCode());
+                assertEquals(description, error.getDescription());
+                assertNull(error.getURI());
+                assertEquals(400, error.getHTTPStatusCode());
+        }
 
-	@Test
-	void customStatusCode() {
 
-		FederationAPIError error = new FederationAPIError("server_error", "Internal server error", 500);
-		assertEquals("server_error", error.getCode());
-		assertEquals("Internal server error", error.getDescription());
-		assertEquals(500, error.getHTTPStatusCode());
+        @Test
+        void withNullParams() {
 
-		HTTPResponse httpResponse = error.toHTTPResponse();
-		assertEquals(500, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
+                FederationAPIError error = new FederationAPIError(null, null);
+                assertNull(error.getCode());
+                assertNull(error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
 
-		error = FederationAPIError.parse(httpResponse);
-		assertEquals("server_error", error.getCode());
-		assertEquals("Internal server error", error.getDescription());
-		assertEquals(500, error.getHTTPStatusCode());
-	}
+                JSONObject jsonObject = error.toJSONObject();
+                assertTrue(jsonObject.isEmpty());
 
-	@Test
-	void parseJSONWithExtraFields() {
+                error = FederationAPIError.parse(jsonObject);
+                assertNull(error.getCode());
+                assertNull(error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("error", "invalid_request");
-		jsonObject.put("error_description", "Missing parameter");
-		jsonObject.put("extra_field", "extra_value");
-		jsonObject.put("another_field", 123);
+                HTTPResponse httpResponse = error.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertNull(httpResponse.getEntityContentType());
+                assertNull(httpResponse.getContent());
 
-		FederationAPIError error = FederationAPIError.parse(jsonObject);
-		assertEquals("invalid_request", error.getCode());
-		assertEquals("Missing parameter", error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
-	}
+                error = FederationAPIError.parse(httpResponse);
+                assertNull(error.getCode());
+                assertNull(error.getDescription());
+                assertEquals(400, error.getHTTPStatusCode());
+        }
 
-	@Test
-	void withOnlyCode() {
 
-		FederationAPIError error = new FederationAPIError("invalid_request", null);
-		assertEquals("invalid_request", error.getCode());
-		assertNull(error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
+        @Test
+        void withHTTPStatusCode() {
 
-		JSONObject jsonObject = error.toJSONObject();
-		assertEquals("invalid_request", jsonObject.get("error"));
-		assertFalse(jsonObject.containsKey("error_description"));
-		assertEquals(1, jsonObject.size());
+                FederationAPIError error = new FederationAPIError("invalid_request", "Missing iss");
+                assertEquals("invalid_request", error.getCode());
+                assertEquals("Missing iss", error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
 
-		HTTPResponse httpResponse = error.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
+                error = error.withStatusCode(400);
+                assertEquals("invalid_request", error.getCode());
+                assertEquals("Missing iss", error.getDescription());
+                assertEquals(400, error.getHTTPStatusCode());
 
-		error = FederationAPIError.parse(httpResponse);
-		assertEquals("invalid_request", error.getCode());
-		assertNull(error.getDescription());
-		assertEquals(400, error.getHTTPStatusCode());
-	}
+                HTTPResponse httpResponse = error.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
 
-	@Test
-	void withOnlyDescription() {
+                error = FederationAPIError.parse(httpResponse);
+                assertEquals("invalid_request", error.getCode());
+                assertEquals("Missing iss", error.getDescription());
+                assertNull(error.getURI());
+                assertEquals(400, error.getHTTPStatusCode());
+        }
 
-		FederationAPIError error = new FederationAPIError(null, "Missing parameter");
-		assertNull(error.getCode());
-		assertEquals("Missing parameter", error.getDescription());
-		assertEquals(0, error.getHTTPStatusCode());
 
-		JSONObject jsonObject = error.toJSONObject();
-		assertFalse(jsonObject.containsKey("error"));
-		assertEquals("Missing parameter", jsonObject.get("error_description"));
-		assertEquals(1, jsonObject.size());
+        @Test
+        void parseHTTPResponseNoContent() {
 
-		HTTPResponse httpResponse = error.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertNull(httpResponse.getEntityContentType());
+                HTTPResponse httpResponse = new HTTPResponse(400);
+                FederationAPIError error = FederationAPIError.parse(httpResponse);
+                assertNull(error.getCode());
+                assertNull(error.getDescription());
+                assertEquals(400, error.getHTTPStatusCode());
+        }
 
-		error = FederationAPIError.parse(httpResponse);
-		assertNull(error.getCode());
-		assertNull(error.getDescription());
-		assertEquals(400, error.getHTTPStatusCode());
-	}
+
+        @Test
+        void withEmptyStrings() {
+
+                FederationAPIError error = new FederationAPIError("", "");
+                assertEquals("", error.getCode());
+                assertEquals("", error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
+
+                JSONObject jsonObject = error.toJSONObject();
+                assertEquals("", jsonObject.get("error"));
+                assertEquals("", jsonObject.get("error_description"));
+                assertEquals(2, jsonObject.size());
+
+                error = FederationAPIError.parse(jsonObject);
+                assertEquals("", error.getCode());
+                assertEquals("", error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
+        }
+
+
+        @Test
+        void customStatusCode() {
+
+                FederationAPIError error = new FederationAPIError("server_error", "Internal server error", 500);
+                assertEquals("server_error", error.getCode());
+                assertEquals("Internal server error", error.getDescription());
+                assertEquals(500, error.getHTTPStatusCode());
+
+                HTTPResponse httpResponse = error.toHTTPResponse();
+                assertEquals(500, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
+
+                error = FederationAPIError.parse(httpResponse);
+                assertEquals("server_error", error.getCode());
+                assertEquals("Internal server error", error.getDescription());
+                assertEquals(500, error.getHTTPStatusCode());
+        }
+
+
+        @Test
+        void parseJSONWithExtraFields() {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("error", "invalid_request");
+                jsonObject.put("error_description", "Missing parameter");
+                jsonObject.put("extra_field", "extra_value");
+                jsonObject.put("another_field", 123);
+
+                FederationAPIError error = FederationAPIError.parse(jsonObject);
+                assertEquals("invalid_request", error.getCode());
+                assertEquals("Missing parameter", error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
+        }
+
+
+        @Test
+        void withOnlyCode() {
+
+                FederationAPIError error = new FederationAPIError("invalid_request", null);
+                assertEquals("invalid_request", error.getCode());
+                assertNull(error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
+
+                JSONObject jsonObject = error.toJSONObject();
+                assertEquals("invalid_request", jsonObject.get("error"));
+                assertFalse(jsonObject.containsKey("error_description"));
+                assertEquals(1, jsonObject.size());
+
+                HTTPResponse httpResponse = error.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
+
+                error = FederationAPIError.parse(httpResponse);
+                assertEquals("invalid_request", error.getCode());
+                assertNull(error.getDescription());
+                assertEquals(400, error.getHTTPStatusCode());
+        }
+
+
+        @Test
+        void withOnlyDescription() {
+
+                FederationAPIError error = new FederationAPIError(null, "Missing parameter");
+                assertNull(error.getCode());
+                assertEquals("Missing parameter", error.getDescription());
+                assertEquals(0, error.getHTTPStatusCode());
+
+                JSONObject jsonObject = error.toJSONObject();
+                assertFalse(jsonObject.containsKey("error"));
+                assertEquals("Missing parameter", jsonObject.get("error_description"));
+                assertEquals(1, jsonObject.size());
+
+                HTTPResponse httpResponse = error.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertNull(httpResponse.getEntityContentType());
+
+                error = FederationAPIError.parse(httpResponse);
+                assertNull(error.getCode());
+                assertNull(error.getDescription());
+                assertEquals(400, error.getHTTPStatusCode());
+        }
 }

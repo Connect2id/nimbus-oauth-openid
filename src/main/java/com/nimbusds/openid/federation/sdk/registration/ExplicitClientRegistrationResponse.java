@@ -25,9 +25,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 /**
  * Explicit client registration response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Federation 1.0, sections 12.2.3, 12.2.4, 12.2.5.
  * </ul>
@@ -36,8 +34,7 @@ public abstract class ExplicitClientRegistrationResponse implements Response {
 
 
         /**
-         * Casts this response to an explicit client registration success
-         * response.
+         * Casts this response to an explicit client registration success response.
          *
          * @return The explicit client registration success response.
          */
@@ -47,8 +44,7 @@ public abstract class ExplicitClientRegistrationResponse implements Response {
 
 
         /**
-         * Casts this response to an explicit client registration error
-         * response.
+         * Casts this response to an explicit client registration error response.
          *
          * @return The explicit client registration error response.
          */
@@ -58,8 +54,7 @@ public abstract class ExplicitClientRegistrationResponse implements Response {
 
 
         /**
-         * Parses an explicit client registration response from the specified
-         * HTTP response.
+         * Parses an explicit client registration response from the specified HTTP response.
          *
          * @param httpResponse The HTTP response. Must not be {@code null}.
          *

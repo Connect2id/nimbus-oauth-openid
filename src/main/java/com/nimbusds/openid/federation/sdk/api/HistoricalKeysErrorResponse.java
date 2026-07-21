@@ -26,9 +26,7 @@ import java.util.Objects;
 
 /**
  * Historical keys error response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.7.2.
  * </ul>
@@ -76,8 +74,7 @@ public class HistoricalKeysErrorResponse extends HistoricalKeysResponse {
 
 
         /**
-         * Parses a historical keys error response from the specified HTTP
-         * response.
+         * Parses a historical keys error response from the specified HTTP response.
          *
          * @param httpResponse The HTTP response. Must not be {@code null}.
          *

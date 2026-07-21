@@ -19,80 +19,75 @@ package com.nimbusds.openid.federation.sdk.policy.constraints;
 
 
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDSubtreeMatch;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class EntityIDSubtreeMatchTest {
 
 
-	@Test
-	void patternsMatch() {
-		
-		assertTrue(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://my.example.com")));
-		assertTrue(new EntityIDSubtreeMatch("https://.example.com:8080").matches(new EntityID("https://my.example.com:8080")));
-		assertTrue(new EntityIDSubtreeMatch("https://.example.com/some/path").matches(new EntityID("https://my.example.com/some/path")));
-		
-		assertTrue(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://abc.my.example.com")));
-		assertTrue(new EntityIDSubtreeMatch("https://.example.com:8080").matches(new EntityID("https://abc.my.example.com:8080")));
-		assertTrue(new EntityIDSubtreeMatch("https://.example.com/some/path").matches(new EntityID("https://abc.my.example.com/some/path")));
-		
-		assertTrue(new EntityIDSubtreeMatch("http://.example.com").matches(new EntityID("http://my.example.com")));
-		assertTrue(new EntityIDSubtreeMatch("http://.example.com:8080").matches(new EntityID("http://my.example.com:8080")));
-		assertTrue(new EntityIDSubtreeMatch("http://.example.com/some/path").matches(new EntityID("http://my.example.com/some/path")));
-	}
+        @Test
+        void patternsMatch() {
+
+                assertTrue(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://my.example.com")));
+                assertTrue(new EntityIDSubtreeMatch("https://.example.com:8080").matches(new EntityID("https://my.example.com:8080")));
+                assertTrue(new EntityIDSubtreeMatch("https://.example.com/some/path").matches(new EntityID("https://my.example.com/some/path")));
+
+                assertTrue(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://abc.my.example.com")));
+                assertTrue(new EntityIDSubtreeMatch("https://.example.com:8080").matches(new EntityID("https://abc.my.example.com:8080")));
+                assertTrue(new EntityIDSubtreeMatch("https://.example.com/some/path").matches(new EntityID("https://abc.my.example.com/some/path")));
+
+                assertTrue(new EntityIDSubtreeMatch("http://.example.com").matches(new EntityID("http://my.example.com")));
+                assertTrue(new EntityIDSubtreeMatch("http://.example.com:8080").matches(new EntityID("http://my.example.com:8080")));
+                assertTrue(new EntityIDSubtreeMatch("http://.example.com/some/path").matches(new EntityID("http://my.example.com/some/path")));
+        }
 
 
-	@Test
-	void patternsNoMatch() {
-		
-		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com")));
-		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.org")));
-		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com:8080")));
-		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com:8080/some/path")));
-		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com/some/path")));
-		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("http://my.example.com")));
-	}
+        @Test
+        void patternsNoMatch() {
+
+                assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com")));
+                assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.org")));
+                assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com:8080")));
+                assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com:8080/some/path")));
+                assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com/some/path")));
+                assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("http://my.example.com")));
+        }
 
 
-	@Test
-	void schemaMustBeHTTPSHTTP() {
-		
-		try {
-			new EntityIDSubtreeMatch("ftp://example.com");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The entity ID pattern must be an URI with https or http scheme", e.getMessage());
-		}
-	}
+        @Test
+        void schemaMustBeHTTPSHTTP() {
+
+                try {
+                        new EntityIDSubtreeMatch("ftp://example.com");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The entity ID pattern must be an URI with https or http scheme", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void hostMustStartWithDot() {
-		
-		try {
-			new EntityIDSubtreeMatch("https://example.com");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The host part of the entity ID pattern must start with dot (.)", e.getMessage());
-		}
-	}
+        @Test
+        void hostMustStartWithDot() {
+
+                try {
+                        new EntityIDSubtreeMatch("https://example.com");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The host part of the entity ID pattern must start with dot (.)", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void notNull() {
+        @Test
+        void notNull() {
 
-		try {
-			new EntityIDSubtreeMatch(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNotNull(e.getMessage());
-		}
-	}
+                try {
+                        new EntityIDSubtreeMatch(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNotNull(e.getMessage());
+                }
+        }
 }

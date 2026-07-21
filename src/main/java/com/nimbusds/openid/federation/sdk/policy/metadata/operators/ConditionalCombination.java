@@ -26,9 +26,7 @@ import java.util.Set;
 
 /**
  * Conditional policy operator combination.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.
  * </ul>
@@ -37,15 +35,12 @@ public abstract class ConditionalCombination {
 
 
         /**
-         * Gets the first conditional combination that matches the specified
-         * operator name pair.
+         * Gets the first conditional combination that matches the specified operator name pair.
          *
          * @param pair   The operator name pair. Must not be {@code null}.
-         * @param combos The set of conditional combinations to use. Must not
-         *               be {@code null}.
+         * @param combos The set of conditional combinations to use. Must not be {@code null}.
          *
-         * @return The first matching conditional combination, {@code null} if
-         *         not found.
+         * @return The first matching conditional combination, {@code null} if not found.
          */
         public static ConditionalCombination get(final Pair<OperatorName, OperatorName> pair,
                                                  final Set<ConditionalCombination> combos) {
@@ -76,8 +71,7 @@ public abstract class ConditionalCombination {
         /**
          * Creates a new conditional combination.
          *
-         * @param pair The pair of the operator names. Must not be
-         *             {@code null}.
+         * @param pair The pair of the operator names. Must not be {@code null}.
          */
         public ConditionalCombination(final Pair<OperatorName, OperatorName> pair) {
                 this.pair = Objects.requireNonNull(pair);
@@ -95,8 +89,8 @@ public abstract class ConditionalCombination {
 
 
         /**
-         * Ensures the combination of the specified two operators is allowed.
-         * The two operators must be of different types / have different names.
+         * Ensures the combination of the specified two operators is allowed. The two operators must
+         * be of different types / have different names.
          *
          * @param o1 The first operator. Must not be {@code null}.
          * @param o2 The second operator. Must not be {@code null}.
@@ -109,9 +103,13 @@ public abstract class ConditionalCombination {
 
         @Override
         public boolean equals(Object o) {
-                if (this == o) return true;
-                if (!(o instanceof ConditionalCombination)) return false;
-                ConditionalCombination that = (ConditionalCombination) o;
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof ConditionalCombination)) {
+                        return false;
+                }
+                ConditionalCombination that = (ConditionalCombination)o;
                 return Objects.equals(getPair(), that.getPair());
         }
 

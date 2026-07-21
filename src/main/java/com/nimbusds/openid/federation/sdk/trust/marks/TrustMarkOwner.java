@@ -30,9 +30,7 @@ import java.util.Objects;
 
 /**
  * Trust mark owner.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, sections 3.1.2 and 7.2.
  * </ul>
@@ -56,8 +54,8 @@ public class TrustMarkOwner {
          * Creates a new trust mark owner.
          *
          * @param sub  The subject. Must not be {@code null}.
-         * @param jwks The entity public JWK set. Must contain public keys only
-         *             and not be {@code null}.
+         * @param jwks The entity public JWK set. Must contain public keys only and not be
+         *             {@code null}.
          */
         public TrustMarkOwner(final Subject sub, final JWKSet jwks) {
                 this.sub = Objects.requireNonNull(sub);
@@ -89,8 +87,7 @@ public class TrustMarkOwner {
 
 
         /**
-         * Returns the entity public JWK set. Corresponds to the {@code jwks}
-         * claim.
+         * Returns the entity public JWK set. Corresponds to the {@code jwks} claim.
          *
          * @return The entity public JWK set.
          */
@@ -114,9 +111,13 @@ public class TrustMarkOwner {
 
         @Override
         public boolean equals(Object o) {
-                if (this == o) return true;
-                if (!(o instanceof TrustMarkOwner)) return false;
-                TrustMarkOwner owner = (TrustMarkOwner) o;
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof TrustMarkOwner)) {
+                        return false;
+                }
+                TrustMarkOwner owner = (TrustMarkOwner)o;
                 return Objects.equals(sub, owner.sub) && Objects.equals(jwks, owner.jwks);
         }
 

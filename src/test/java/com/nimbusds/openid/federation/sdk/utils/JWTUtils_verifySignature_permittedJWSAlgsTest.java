@@ -29,80 +29,82 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class JWTUtils_verifySignature_permittedJWSAlgsTest {
 
-	@Test
-	void verifySignaturePermittedAlg()
-		throws Exception {
 
-		EntityConfiguration ec = EntityConfiguration.sign(
-				TrustChainTest.createClaimsSetForOP(),
-				TrustChainTest.OP_RSA_JWK);
+        @Test
+        void verifySignaturePermittedAlg()
+                throws Exception {
 
-		Base64URL thumbprint = ec.verifySignature(
-				TrustChainTest.OP_JWK_SET,
-				FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+                EntityConfiguration ec = EntityConfiguration.sign(
+                        TrustChainTest.createClaimsSetForOP(),
+                        TrustChainTest.OP_RSA_JWK);
 
-		assertNotNull(thumbprint);
-	}
+                Base64URL thumbprint = ec.verifySignature(
+                        TrustChainTest.OP_JWK_SET,
+                        FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 
-	@Test
-	void verifySignatureDisallowedAlg()
-		throws Exception {
+                assertNotNull(thumbprint);
+        }
 
-		EntityConfiguration ec = EntityConfiguration.sign(
-				TrustChainTest.createClaimsSetForOP(),
-				TrustChainTest.OP_RSA_JWK);
 
-		try {
-			ec.verifySignature(
-					TrustChainTest.OP_JWK_SET,
-					Collections.singletonList(JWSAlgorithm.ES256));
-			fail();
-		} catch (BadJOSEException e) {
-			assertTrue(e.getMessage().contains("JWS algorithm not permitted"));
-		}
-	}
+        @Test
+        void verifySignatureDisallowedAlg()
+                throws Exception {
 
-	@Test
-	void verifySignatureNullArgs()
-		throws Exception {
+                EntityConfiguration ec = EntityConfiguration.sign(
+                        TrustChainTest.createClaimsSetForOP(),
+                        TrustChainTest.OP_RSA_JWK);
 
-		EntityConfiguration ec;
-		try {
-			ec = EntityConfiguration.sign(
-					TrustChainTest.createClaimsSetForOP(),
-					TrustChainTest.OP_RSA_JWK);
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
+                try {
+                        ec.verifySignature(
+                                TrustChainTest.OP_JWK_SET,
+                                Collections.singletonList(JWSAlgorithm.ES256));
+                        fail();
+                } catch (BadJOSEException e) {
+                        assertTrue(e.getMessage().contains("JWS algorithm not permitted"));
+                }
+        }
 
-		try {
-			ec.verifySignature(null, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
-			fail();
-		} catch (NullPointerException e) {
-			// expected
-		}
 
-		try {
-			ec.verifySignature(TrustChainTest.OP_JWK_SET, null);
-			fail();
-		} catch (NullPointerException e) {
-			// expected
-		}
+        @Test
+        void verifySignatureNullArgs()
+                throws Exception {
 
-		try {
-			JWTUtils.verifySignature(
-					ec.getSignedJWT(),
-					TrustChainTest.OP_JWK_SET,
-					null);
-			fail();
-		} catch (NullPointerException e) {
-			// expected
-		}
-	}
+                EntityConfiguration ec;
+                try {
+                        ec = EntityConfiguration.sign(
+                                TrustChainTest.createClaimsSetForOP(),
+                                TrustChainTest.OP_RSA_JWK);
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+
+                try {
+                        ec.verifySignature(null, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+                        fail();
+                } catch (NullPointerException e) {
+                        // expected
+                }
+
+                try {
+                        ec.verifySignature(TrustChainTest.OP_JWK_SET, null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // expected
+                }
+
+                try {
+                        JWTUtils.verifySignature(
+                                ec.getSignedJWT(),
+                                TrustChainTest.OP_JWK_SET,
+                                null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // expected
+                }
+        }
 }

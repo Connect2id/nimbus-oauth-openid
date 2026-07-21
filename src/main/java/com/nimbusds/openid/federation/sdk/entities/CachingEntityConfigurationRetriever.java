@@ -37,8 +37,7 @@ public class CachingEntityConfigurationRetriever implements EntityConfigurationR
 
 
         /**
-         * Optional cache for entity configurations, {@code null} if caching is
-         * disabled.
+         * Optional cache for entity configurations, {@code null} if caching is disabled.
          */
         private final Cache<EntityID, EntityConfiguration> cache;
 
@@ -46,10 +45,10 @@ public class CachingEntityConfigurationRetriever implements EntityConfigurationR
         /**
          * Creates a new caching entity configuration retriever.
          *
-         * @param retriever The underlying entity configuration retriever. Must
-         *                  not be {@code null}.
-         * @param cache     The optional cache for entity configurations,
-         *                  {@code null} if caching is disabled.
+         * @param retriever The underlying entity configuration retriever. Must not be
+         *                  {@code null}.
+         * @param cache     The optional cache for entity configurations, {@code null} if caching is
+         *                  disabled.
          */
         public CachingEntityConfigurationRetriever(final EntityConfigurationRetriever retriever,
                                                    final Cache<EntityID, EntityConfiguration> cache) {
@@ -71,7 +70,7 @@ public class CachingEntityConfigurationRetriever implements EntityConfigurationR
 
                 EntityConfiguration ec = retriever.fetchEntityConfiguration(target);
 
-                if (! target.equals(ec.getClaimsSet().getSubjectEntityID())) {
+                if (!target.equals(ec.getClaimsSet().getSubjectEntityID())) {
                         throw new IOException("Unexpected entity configuration subject / issuer");
                 }
 

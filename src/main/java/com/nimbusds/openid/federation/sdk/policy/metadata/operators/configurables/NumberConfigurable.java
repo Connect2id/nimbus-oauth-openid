@@ -22,20 +22,20 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.configurabl
  * Number configurable.
  */
 public interface NumberConfigurable extends Configurable {
-	
-	
-	/**
-	 * Configures.
-	 *
-	 * @param value The number value.
-	 */
-	void configure(final Number value);
-	
-	
-	/**
-	 * Gets the configured number value.
-	 *
-	 * @return The configured number value.
-	 */
-	Number getConfiguredNumber();
+
+
+        /**
+         * Configures.
+         *
+         * @param value The number value.
+         */
+        void configure(final Number value);
+
+
+        /**
+         * Gets the configured number value.
+         *
+         * @return The configured number value.
+         */
+        Number getConfiguredNumber();
 }

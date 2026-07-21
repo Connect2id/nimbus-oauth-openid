@@ -18,7 +18,6 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
-import com.nimbusds.openid.federation.sdk.trust.InvalidEntityMetadataException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,12 +26,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class InvalidEntityMetadataExceptionTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String msg = "Missing required RP metadata";
+                String msg = "Missing required RP metadata";
 
-		InvalidEntityMetadataException ex = new InvalidEntityMetadataException(msg);
-		assertEquals(msg, ex.getMessage());
-	}
+                InvalidEntityMetadataException ex = new InvalidEntityMetadataException(msg);
+                assertEquals(msg, ex.getMessage());
+        }
 }

@@ -28,9 +28,7 @@ import java.util.Objects;
 
 /**
  * Historical keys success response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.7.2.
  * </ul>
@@ -48,8 +46,7 @@ public class HistoricalKeysSuccessResponse extends HistoricalKeysResponse {
         /**
          * Creates a new historical keys success response.
          *
-         * @param statement The historical keys statement. Must not be
-         *                  {@code null}.
+         * @param statement The historical keys statement. Must not be {@code null}.
          */
         public HistoricalKeysSuccessResponse(final HistoricalKeysStatement statement) {
                 this.statement = Objects.requireNonNull(statement);
@@ -57,8 +54,8 @@ public class HistoricalKeysSuccessResponse extends HistoricalKeysResponse {
 
 
         /**
-         * Returns the historical keys statement. Signature or expiration
-         * validation is not performed.
+         * Returns the historical keys statement. Signature or expiration validation is not
+         * performed.
          *
          * @return The historical keys statement.
          */
@@ -83,8 +80,7 @@ public class HistoricalKeysSuccessResponse extends HistoricalKeysResponse {
 
 
         /**
-         * Parses a historical keys success response from the specified HTTP
-         * response.
+         * Parses a historical keys success response from the specified HTTP response.
          *
          * @param httpResponse The HTTP response. Must not be {@code null}.
          *

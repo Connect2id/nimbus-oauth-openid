@@ -29,68 +29,68 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class EntityConfigurationRequestTest {
 
 
-	@Test
-	void wellKnownConstant() {
-		assertEquals("/.well-known/openid-federation", EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH);
-	}
+        @Test
+        void wellKnownConstant() {
+                assertEquals("/.well-known/openid-federation", EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH);
+        }
 
 
-	@Test
-	void construct() {
-		
-		EntityID entityID = new EntityID("https://op.c2id.com");
-		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals("https://op.c2id.com/.well-known/openid-federation", httpRequest.getURL().toString());
-	}
+        @Test
+        void construct() {
+
+                EntityID entityID = new EntityID("https://op.c2id.com");
+                EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals("https://op.c2id.com/.well-known/openid-federation", httpRequest.getURL().toString());
+        }
 
 
-	@Test
-	void constructDefaultPostfix() {
-		
-		EntityID entityID = new EntityID("https://op.c2id.com/server");
-		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals("https://op.c2id.com/server/.well-known/openid-federation", httpRequest.getURL().toString());
-	}
+        @Test
+        void constructDefaultPostfix() {
+
+                EntityID entityID = new EntityID("https://op.c2id.com/server");
+                EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals("https://op.c2id.com/server/.well-known/openid-federation", httpRequest.getURL().toString());
+        }
 
 
-	@Test
-	void constructPostfix() {
-		
-		EntityID entityID = new EntityID("https://op.c2id.com/server");
-		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.POSTFIX);
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals("https://op.c2id.com/server/.well-known/openid-federation", httpRequest.getURL().toString());
-	}
+        @Test
+        void constructPostfix() {
+
+                EntityID entityID = new EntityID("https://op.c2id.com/server");
+                EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.POSTFIX);
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals("https://op.c2id.com/server/.well-known/openid-federation", httpRequest.getURL().toString());
+        }
 
 
-	@Test
-	void constructInfix() {
-		
-		EntityID entityID = new EntityID("https://op.c2id.com/server");
-		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.INFIX);
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals("https://op.c2id.com/.well-known/openid-federation/server", httpRequest.getURL().toString());
-	}
+        @Test
+        void constructInfix() {
+
+                EntityID entityID = new EntityID("https://op.c2id.com/server");
+                EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.INFIX);
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals("https://op.c2id.com/.well-known/openid-federation/server", httpRequest.getURL().toString());
+        }
 
 
-	@Test
-	void constructTrailingSlashInURI() {
-		
-		EntityID entityID = new EntityID("https://op.c2id.com/");
-		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
-		
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals("https://op.c2id.com/.well-known/openid-federation", httpRequest.getURL().toString());
-	}
+        @Test
+        void constructTrailingSlashInURI() {
+
+                EntityID entityID = new EntityID("https://op.c2id.com/");
+                EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals("https://op.c2id.com/.well-known/openid-federation", httpRequest.getURL().toString());
+        }
 }

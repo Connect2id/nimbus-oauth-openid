@@ -26,9 +26,7 @@ import java.util.List;
 
 /**
  * Read-only OpenID Federation entity metadata.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 5.1.1.
  * </ul>
@@ -37,18 +35,17 @@ public interface ReadOnlyFederationEntityMetadata {
 
 
         /**
-         * Gets the federation fetch endpoint. Corresponds to the
-         * {@code federation_fetch_endpoint} metadata field.
+         * Gets the federation fetch endpoint. Corresponds to the {@code federation_fetch_endpoint}
+         * metadata field.
          *
-         * @return The federation fetch endpoint, {@code null} if not
-         * specified.
+         * @return The federation fetch endpoint, {@code null} if not specified.
          */
         URI getFetchEndpointURI();
 
 
         /**
-         * Gets the federation list endpoint. Corresponds to the
-         * {@code federation_list_endpoint} metadata field.
+         * Gets the federation list endpoint. Corresponds to the {@code federation_list_endpoint}
+         * metadata field.
          *
          * @return The federation list endpoint, {@code null} if not specified.
          */
@@ -59,8 +56,7 @@ public interface ReadOnlyFederationEntityMetadata {
          * Gets the federation resolve endpoint. Corresponds to the
          * {@code federation_resolve_endpoint} metadata field.
          *
-         * @return The federation resolve endpoint, {@code null} if not
-         * specified.
+         * @return The federation resolve endpoint, {@code null} if not specified.
          */
         URI getResolveEndpointURI();
 
@@ -69,8 +65,7 @@ public interface ReadOnlyFederationEntityMetadata {
          * Gets the federation trust mark status endpoint. Corresponds to the
          * {@code federation_trust_mark_status_endpoint} metadata field.
          *
-         * @return The federation trust mark status endpoint, {@code null} if
-         * not specified.
+         * @return The federation trust mark status endpoint, {@code null} if not specified.
          */
         URI getTrustMarkStatusEndpointURI();
 
@@ -79,8 +74,7 @@ public interface ReadOnlyFederationEntityMetadata {
          * Gets the federation trust mark list endpoint. Corresponds to the
          * {@code federation_trust_mark_list_endpoint} metadata field.
          *
-         * @return The federation trust mark list endpoint, {@code null} if not
-         * specified.
+         * @return The federation trust mark list endpoint, {@code null} if not specified.
          */
         URI getTrustMarkListEndpointURI();
 
@@ -89,8 +83,7 @@ public interface ReadOnlyFederationEntityMetadata {
          * Gets the federation trust mark endpoint. Corresponds to the
          * {@code federation_trust_mark_endpoint} metadata field.
          *
-         * @return The federation trust mark endpoint, {@code null} if not
-         * specified.
+         * @return The federation trust mark endpoint, {@code null} if not specified.
          */
         URI getTrustMarkEndpointURI();
 
@@ -99,77 +92,67 @@ public interface ReadOnlyFederationEntityMetadata {
          * Gets the federation historical keys endpoint. Corresponds to the
          * {@code federation_historical_keys_endpoint} metadata field.
          *
-         * @return The federation trust mark endpoint, {@code null} if not
-         * specified.
+         * @return The federation trust mark endpoint, {@code null} if not specified.
          */
         URI getHistoricalKeysEndpointURI();
 
 
         /**
-         * Gets the supported JWS algorithms for {@code private_key_jwt}
-         * authentication at the federation endpoints. Corresponds to the
+         * Gets the supported JWS algorithms for {@code private_key_jwt} authentication at the
+         * federation endpoints. Corresponds to the
          * {@code endpoint_auth_signing_alg_values_supported} metadata field.
          *
-         * @return The supported JWS algorithms, as an unmodifiable list,
-         *         {@code null} if not specified.
+         * @return The supported JWS algorithms, as an unmodifiable list, {@code null} if not
+         * specified.
          */
         List<JWSAlgorithm> getAuthJWSAlgs();
 
 
         /**
-         * Gets the entity organisation name. Corresponds to the
-         * {@code organization_name} metadata field.
+         * Gets the entity organisation name. Corresponds to the {@code organization_name} metadata
+         * field.
          *
-         * @return The name of the entity owning the entity, {@code null} if
-         * not specified.
+         * @return The name of the entity owning the entity, {@code null} if not specified.
          */
         String getOrganizationName();
 
 
         /**
-         * Gets the entity display name. Corresponds to the
-         * {@code display_name} metadata field.
+         * Gets the entity display name. Corresponds to the {@code display_name} metadata field.
          *
-         * @return The display name of the entity, {@code null} if not
-         * specified.
+         * @return The display name of the entity, {@code null} if not specified.
          */
         String getDisplayName();
 
 
         /**
-         * Gets the entity description. Corresponds to the {@code description}
-         * metadata field.
+         * Gets the entity description. Corresponds to the {@code description} metadata field.
          *
-         * @return The description of the entity, {@code null} if not
-         * specified.
+         * @return The description of the entity, {@code null} if not specified.
          */
         String getDescription();
 
 
         /**
-         * Gets the entity keywords. Corresponds to the {@code keywords}
-         * metadata field.
+         * Gets the entity keywords. Corresponds to the {@code keywords} metadata field.
          *
-         * @return The keywords, such as tags, categories and labels, as an
-         *         unmodifiable list, {@code null} if not specified.
+         * @return The keywords, such as tags, categories and labels, as an unmodifiable list,
+         * {@code null} if not specified.
          */
         List<String> getKeywords();
 
 
         /**
-         * Gets the entity contacts. Corresponds to the {@code contacts}
-         * metadata field.
+         * Gets the entity contacts. Corresponds to the {@code contacts} metadata field.
          *
-         * @return The contacts, such as names, e-mail addresses and phone
-         *         numbers, as an unmodifiable list, {@code null} if not
-         *         specified.
+         * @return The contacts, such as names, e-mail addresses and phone numbers, as an
+         * unmodifiable list, {@code null} if not specified.
          */
         List<String> getContacts();
 
 
         /**
-         * Gets the entity logo URI. Corresponds to the {@code logo_uri}
-         * metadata field.
+         * Gets the entity logo URI. Corresponds to the {@code logo_uri} metadata field.
          *
          * @return The logo URI, {@code null} if not specified.
          */
@@ -177,31 +160,26 @@ public interface ReadOnlyFederationEntityMetadata {
 
 
         /**
-         * Gets the entity information URI. Corresponds to
-         * the {@code information_uri} metadata field.
+         * Gets the entity information URI. Corresponds to the {@code information_uri} metadata
+         * field.
          *
-         * @return The additional information URI, {@code null} if not
-         * specified.
+         * @return The additional information URI, {@code null} if not specified.
          */
         URI getInformationURI();
 
 
         /**
-         * Gets the entity policy URI. Corresponds to the {@code policy_uri}
-         * metadata field.
+         * Gets the entity policy URI. Corresponds to the {@code policy_uri} metadata field.
          *
-         * @return The conditions and policies documentation URI, {@code null}
-         * if not specified.
+         * @return The conditions and policies documentation URI, {@code null} if not specified.
          */
         URI getPolicyURI();
 
 
         /**
-         * Gets the organisation URI. Corresponds to the
-         * {@code organization_uri} metadata field.
+         * Gets the organisation URI. Corresponds to the {@code organization_uri} metadata field.
          *
-         * @return The organisation web page URI, {@code null} if not
-         * specified.
+         * @return The organisation web page URI, {@code null} if not specified.
          */
         URI getOrganizationURI();
 
@@ -211,8 +189,7 @@ public interface ReadOnlyFederationEntityMetadata {
          *
          * @param name The field name. Must not be {@code null}.
          *
-         * @return The field value, typically serialisable to a JSON entity,
-         *         {@code null} if none.
+         * @return The field value, typically serialisable to a JSON entity, {@code null} if none.
          */
         Object getCustomField(String name);
 
@@ -220,15 +197,13 @@ public interface ReadOnlyFederationEntityMetadata {
         /**
          * Gets the custom metadata fields.
          *
-         * @return The custom metadata fields, as a JSON object, empty object
-         *         if none.
+         * @return The custom metadata fields, as a JSON object, empty object if none.
          */
         JSONObject getCustomFields();
 
 
         /**
-         * Returns a JSON object representation of this federation entity
-         * metadata.
+         * Returns a JSON object representation of this federation entity metadata.
          *
          * @return The JSON object.
          */

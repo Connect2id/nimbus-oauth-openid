@@ -26,25 +26,24 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 import java.util.List;
 import java.util.Map;
 
+
 /**
  * OpenID Federation request authentication utilities.
- *
  * <p>Related specifications:
  * <ul>
  *     <li>OpenID Connect Federation 1.0, section 8.8.
- *</ul>
+ * </ul>
  */
 public final class RequestAuthenticationUtils {
 
 
         /**
-         * Parses an optional {@code private_key_jwt} authentication from the
-         * specified form parameters.
+         * Parses an optional {@code private_key_jwt} authentication from the specified form
+         * parameters.
          *
          * @param formParams The form parameters. Must not be {@code null}.
          *
-         * @return The {@code private_key_jwt} authentication, {@code null} if
-         *         none.
+         * @return The {@code private_key_jwt} authentication, {@code null} if none.
          *
          * @throws ParseException If parsing failed.
          */
@@ -62,5 +61,6 @@ public final class RequestAuthenticationUtils {
         }
 
 
-        private RequestAuthenticationUtils() {}
+        private RequestAuthenticationUtils() {
+        }
 }

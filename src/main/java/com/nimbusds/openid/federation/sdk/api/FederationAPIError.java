@@ -27,7 +27,6 @@ import net.minidev.json.JSONObject;
 
 /**
  * Federation API error.
- *
  * <ul>
  *     <li>OpenID Federation 1.0, sections 8, 9.
  * </ul>
@@ -36,79 +35,73 @@ import net.minidev.json.JSONObject;
 public class FederationAPIError extends ErrorObject {
 
 
-	private static final long serialVersionUID = 2116693118039606386L;
+        private static final long serialVersionUID = 2116693118039606386L;
 
 
-	/**
-	 * Creates a new federation API error.
-	 *
-	 * @param code        The error code, {@code null} if not specified.
-	 * @param description The error description, {@code null} if not
-	 *                    specified.
-	 */
-	public FederationAPIError(final String code, final String description) {
-		this(code, description, 0);
-	}
+        /**
+         * Creates a new federation API error.
+         *
+         * @param code        The error code, {@code null} if not specified.
+         * @param description The error description, {@code null} if not specified.
+         */
+        public FederationAPIError(final String code, final String description) {
+                this(code, description, 0);
+        }
 
 
-	/**
-	 * Creates a new federation API error.
-	 *
-	 * @param code           The error code, {@code null} if not specified.
-	 * @param description    The error description, {@code null} if not
-	 *                       specified.
-	 * @param httpStatusCode The HTTP status code, zero if not specified.
-	 */
-	public FederationAPIError(final String code,
-				  final String description,
-				  final int httpStatusCode) {
-		super(code, description, httpStatusCode);
-	}
+        /**
+         * Creates a new federation API error.
+         *
+         * @param code           The error code, {@code null} if not specified.
+         * @param description    The error description, {@code null} if not specified.
+         * @param httpStatusCode The HTTP status code, zero if not specified.
+         */
+        public FederationAPIError(final String code,
+                                  final String description,
+                                  final int httpStatusCode) {
+                super(code, description, httpStatusCode);
+        }
 
 
-	/**
-	 * Returns a copy of this federation API error with the specified HTTP
-	 * status code.
-	 *
-	 * @param httpStatusCode The HTTP status code, zero if not specified.
-	 *
-	 * @return The new federation API error.
-	 */
-	public FederationAPIError withStatusCode(final int httpStatusCode) {
-		return new FederationAPIError(getCode(), getDescription(), httpStatusCode);
-	}
+        /**
+         * Returns a copy of this federation API error with the specified HTTP status code.
+         *
+         * @param httpStatusCode The HTTP status code, zero if not specified.
+         *
+         * @return The new federation API error.
+         */
+        public FederationAPIError withStatusCode(final int httpStatusCode) {
+                return new FederationAPIError(getCode(), getDescription(), httpStatusCode);
+        }
 
 
-	/**
-	 * Parses a federation API error object from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object to parse. Must not be
-	 *                   {@code null}.
-	 *
-	 * @return The federation API error object.
-	 */
-	public static FederationAPIError parse(final JSONObject jsonObject) {
-		ErrorObject errorObject = ErrorObject.parse(jsonObject);
-		return new FederationAPIError(errorObject.getCode(), errorObject.getDescription());
-	}
+        /**
+         * Parses a federation API error object from the specified JSON object.
+         *
+         * @param jsonObject The JSON object to parse. Must not be {@code null}.
+         *
+         * @return The federation API error object.
+         */
+        public static FederationAPIError parse(final JSONObject jsonObject) {
+                ErrorObject errorObject = ErrorObject.parse(jsonObject);
+                return new FederationAPIError(errorObject.getCode(), errorObject.getDescription());
+        }
 
 
-	/**
-	 * Parses a federation API error object from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response to parse. Must not be
-	 *                     {@code null}.
-	 *
-	 * @return The federation API error object.
-	 */
-	public static FederationAPIError parse(final HTTPResponse httpResponse) {
-		JSONObject jsonObject;
-		try {
-			jsonObject = httpResponse.getBodyAsJSONObject();
-		} catch (ParseException e) {
-			jsonObject = new JSONObject();
-		}
-		return FederationAPIError.parse(jsonObject).withStatusCode(httpResponse.getStatusCode());
-	}
+        /**
+         * Parses a federation API error object from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response to parse. Must not be {@code null}.
+         *
+         * @return The federation API error object.
+         */
+        public static FederationAPIError parse(final HTTPResponse httpResponse) {
+                JSONObject jsonObject;
+                try {
+                        jsonObject = httpResponse.getBodyAsJSONObject();
+                } catch (ParseException e) {
+                        jsonObject = new JSONObject();
+                }
+                return FederationAPIError.parse(jsonObject).withStatusCode(httpResponse.getStatusCode());
+        }
 }

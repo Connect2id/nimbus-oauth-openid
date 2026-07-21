@@ -27,9 +27,7 @@ import java.util.Objects;
 
 /**
  * Explicit client registration success response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Federation 1.0, sections 12.2.3, 12.2.5.
  * </ul>
@@ -47,8 +45,7 @@ public class ExplicitClientRegistrationSuccessResponse extends ExplicitClientReg
         /**
          * Creates a new explicit client registration success response.
          *
-         * @param statement The explicit client registration statement. Must
-         *                  not be {@code null}.
+         * @param statement The explicit client registration statement. Must not be {@code null}.
          */
         public ExplicitClientRegistrationSuccessResponse(final ExplicitClientRegistrationStatement statement) {
                 this.statement = Objects.requireNonNull(statement);
@@ -82,8 +79,8 @@ public class ExplicitClientRegistrationSuccessResponse extends ExplicitClientReg
 
 
         /**
-         * Parses an explicit client registration success response from the
-         * specified HTTP response.
+         * Parses an explicit client registration success response from the specified HTTP
+         * response.
          *
          * @param httpResponse The HTTP response. Must not be {@code null}.
          *

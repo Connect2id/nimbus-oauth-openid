@@ -18,25 +18,20 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.AbstractConfigurationRequest;
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * Federation entity configuration request.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * GET /.well-known/openid-federation HTTP/1.1
  * Host: example.com
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 9.1.
  * </ul>
@@ -45,34 +40,32 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 public class EntityConfigurationRequest extends AbstractConfigurationRequest {
 
 
-	/**
-	 * The well-known path for federation entity configurations.
-	 */
-	public static final String OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH = "/.well-known/openid-federation";
+        /**
+         * The well-known path for federation entity configurations.
+         */
+        public static final String OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH = "/.well-known/openid-federation";
 
 
-	/**
-	 * Creates a new federation entity configuration request using the
-	 * {@link WellKnownPathComposeStrategy#POSTFIX postfix well-known path
-	 * composition strategy}.
-	 *
-	 * @param entityID The entity ID. Must represent a valid URL. Must not
-	 *                 be {@code null}.
-	 */
-	public EntityConfigurationRequest(final EntityID entityID) {
-		this(entityID, WellKnownPathComposeStrategy.POSTFIX);
-	}
+        /**
+         * Creates a new federation entity configuration request using the
+         * {@link WellKnownPathComposeStrategy#POSTFIX postfix well-known path composition
+         * strategy}.
+         *
+         * @param entityID The entity ID. Must represent a valid URL. Must not be {@code null}.
+         */
+        public EntityConfigurationRequest(final EntityID entityID) {
+                this(entityID, WellKnownPathComposeStrategy.POSTFIX);
+        }
 
 
-	/**
-	 * Creates a new federation entity configuration request.
-	 *
-	 * @param entityID The entity ID. Must represent a valid URL. Must not
-	 *                 be {@code null}.
-	 * @param strategy The well-known path composition strategy. Must not
-	 *                 be {@code null}.
-	 */
-	public EntityConfigurationRequest(final EntityID entityID, final WellKnownPathComposeStrategy strategy) {
-		super(entityID.toURI(), OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH, strategy);
-	}
+        /**
+         * Creates a new federation entity configuration request.
+         *
+         * @param entityID The entity ID. Must represent a valid URL. Must not be {@code null}.
+         * @param strategy The well-known path composition strategy. Must not be {@code null}.
+         */
+        public EntityConfigurationRequest(final EntityID entityID,
+                                          final WellKnownPathComposeStrategy strategy) {
+                super(entityID.toURI(), OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH, strategy);
+        }
 }

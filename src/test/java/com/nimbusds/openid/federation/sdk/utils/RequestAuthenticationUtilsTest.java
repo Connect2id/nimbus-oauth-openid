@@ -41,9 +41,16 @@ class RequestAuthenticationUtilsTest {
 
 
         private static final EntityID AUD = new EntityID("https://openid.sunet.se");
+
+
         private static final Subject SUB = new Subject("https://https://ntnu.andreas.labs.uninett.no/");
+
+
         private static final RSAKey CLIENT_JWK;
+
+
         private static final PrivateKeyJWT PRIVATE_KEY_JWT;
+
 
         static {
                 try {
@@ -68,9 +75,9 @@ class RequestAuthenticationUtilsTest {
         }
 
 
-	@Test
-	void parsePrivateKeyJWTSuccess()
-		throws Exception {
+        @Test
+        void parsePrivateKeyJWTSuccess()
+                throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion_type", Collections.singletonList("urn:ietf:params:oauth:client-assertion-type:jwt-bearer"));
@@ -83,8 +90,9 @@ class RequestAuthenticationUtilsTest {
         }
 
 
-	@Test
-	void parsePrivateKeyJWTMissingClientAssertionType() throws Exception {
+        @Test
+        void parsePrivateKeyJWTMissingClientAssertionType()
+                throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion", Collections.singletonList(PRIVATE_KEY_JWT.getClientAssertion().serialize()));
@@ -93,8 +101,9 @@ class RequestAuthenticationUtilsTest {
         }
 
 
-	@Test
-	void parsePrivateKeyJWTWrongClientAssertionType() throws Exception {
+        @Test
+        void parsePrivateKeyJWTWrongClientAssertionType()
+                throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion_type", Collections.singletonList("invalid-type"));
@@ -104,8 +113,9 @@ class RequestAuthenticationUtilsTest {
         }
 
 
-	@Test
-	void parsePrivateKeyJWTMissingClientAssertion() throws Exception {
+        @Test
+        void parsePrivateKeyJWTMissingClientAssertion()
+                throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion_type", Collections.singletonList("urn:ietf:params:oauth:client-assertion-type:jwt-bearer"));
@@ -119,8 +129,9 @@ class RequestAuthenticationUtilsTest {
         }
 
 
-	@Test
-	void parsePrivateKeyJWTMalformedClientAssertion() throws Exception {
+        @Test
+        void parsePrivateKeyJWTMalformedClientAssertion()
+                throws Exception {
 
                 Map<String, List<String>> formParms = new HashMap<>();
                 formParms.put("client_assertion_type", Collections.singletonList("urn:ietf:params:oauth:client-assertion-type:jwt-bearer"));

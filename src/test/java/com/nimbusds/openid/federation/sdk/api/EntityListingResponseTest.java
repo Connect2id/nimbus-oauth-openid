@@ -23,60 +23,61 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
 
 import static com.nimbusds.openid.federation.sdk.api.SubordinateListingSuccessResponseTest.ENTITY_IDS;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class EntityListingResponseTest {
 
 
-	@Test
-	void parseSuccess() throws Exception {
-		
-		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
-		HTTPResponse httpResponse = response.toHTTPResponse();
+        @Test
+        void parseSuccess()
+                throws Exception {
 
-		response = EntityListingResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(ENTITY_IDS, response.getEntityIDs());
-		assertTrue(response.indicatesSuccess());
-	}
+                EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-
-	@Test
-	void unsupportedParameterError() throws Exception {
-		
-		FederationAPIError error = new FederationAPIError(
-			"unsupported_parameter",
-			"Unsupported parameter")
-			.withStatusCode(400);
-
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-
-		response = EntityListingResponse.parse(httpResponse).toErrorResponse();
-		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
-		assertFalse(response.indicatesSuccess());
-
-		assertEquals(OAuth2Error.UNSUPPORTED_PARAMETER, response.getErrorObject());
-	}
+                response = EntityListingResponse.parse(httpResponse).toSuccessResponse();
+                assertEquals(ENTITY_IDS, response.getEntityIDs());
+                assertTrue(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseError() throws Exception {
-		
-		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Invalid trust_marked request parameter")
-			.withStatusCode(400);
+        @Test
+        void unsupportedParameterError()
+                throws Exception {
 
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                FederationAPIError error = new FederationAPIError(
+                        "unsupported_parameter",
+                        "Unsupported parameter")
+                        .withStatusCode(400);
 
-		response = EntityListingResponse.parse(httpResponse).toErrorResponse();
-		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
-		assertFalse(response.indicatesSuccess());
+                EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-		assertEquals(OAuth2Error.INVALID_REQUEST, response.getErrorObject());
-	}
+                response = EntityListingResponse.parse(httpResponse).toErrorResponse();
+                assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
+                assertFalse(response.indicatesSuccess());
+
+                assertEquals(OAuth2Error.UNSUPPORTED_PARAMETER, response.getErrorObject());
+        }
+
+
+        @Test
+        void parseError()
+                throws Exception {
+
+                FederationAPIError error = new FederationAPIError(
+                        "invalid_request",
+                        "Invalid trust_marked request parameter")
+                        .withStatusCode(400);
+
+                EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = EntityListingResponse.parse(httpResponse).toErrorResponse();
+                assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
+                assertFalse(response.indicatesSuccess());
+
+                assertEquals(OAuth2Error.INVALID_REQUEST, response.getErrorObject());
+        }
 }

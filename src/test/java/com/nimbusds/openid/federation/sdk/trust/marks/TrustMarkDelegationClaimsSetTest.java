@@ -29,26 +29,32 @@ import org.junit.jupiter.api.Test;
 import java.net.URI;
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkDelegationClaimsSetTest {
 
 
         private static final Issuer ISS = new Issuer("https://registry.example.com/companies");
+
+
         private static final Subject SUB = new Subject("https://tm-issuer.example.com");
+
+
         private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("https://tm-issuer.example.com/registered-company");
+
+
         private static final Date IAT = DateUtils.fromSecondsSinceEpoch(1577833200L);
+
+
         private static final Date EXP = DateUtils.fromSecondsSinceEpoch(1609369200L);
+
+
         private static final URI REF = URI.create("https://tm-issuer.example.com/registered-company.pdf");
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
                 assertEquals("trust_mark_type", TrustMarkDelegationClaimsSet.TRUST_MARK_TYPE_CLAIM_NAME);
                 assertEquals("exp", TrustMarkDelegationClaimsSet.EXP_CLAIM_NAME);
@@ -56,8 +62,8 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void standardClaimNames() {
+        @Test
+        void standardClaimNames() {
 
                 assertTrue(TrustMarkDelegationClaimsSet.getStandardClaimNames().contains("iss"));
                 assertTrue(TrustMarkDelegationClaimsSet.getStandardClaimNames().contains("sub"));
@@ -69,8 +75,8 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void requiredClaimNames() {
+        @Test
+        void requiredClaimNames() {
 
                 assertTrue(TrustMarkDelegationClaimsSet.getRequiredClaimNames().contains("iss"));
                 assertTrue(TrustMarkDelegationClaimsSet.getRequiredClaimNames().contains("sub"));
@@ -80,17 +86,18 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void parseExample() throws Exception {
-                
-                String json = 
+        @Test
+        void parseExample()
+                throws Exception {
+
+                String json =
                         "{" +
-                        "  \"iss\": \"https://swamid.se\"," +
-                        "  \"sub\": \"https://umu.se/op\"," +
-                        "  \"iat\": 1577833200," +
-                        "  \"exp\": 1609369200," +
-                        "  \"trust_mark_type\": \"https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf\"" +
-                        "}";
+                                "  \"iss\": \"https://swamid.se\"," +
+                                "  \"sub\": \"https://umu.se/op\"," +
+                                "  \"iat\": 1577833200," +
+                                "  \"exp\": 1609369200," +
+                                "  \"trust_mark_type\": \"https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf\"" +
+                                "}";
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(JWTClaimsSet.parse(json));
 
@@ -104,8 +111,9 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void fullySpecified() throws Exception {
+        @Test
+        void fullySpecified()
+                throws Exception {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 
@@ -125,16 +133,17 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void parseMissingRequiredClaims() throws Exception {
+        @Test
+        void parseMissingRequiredClaims()
+                throws Exception {
 
                 String json =
                         "{" +
-                        "  \"iss\": \"https://swamid.se\"," +
-                        "  \"sub\": \"https://umu.se/op\"," +
-                        "  \"iat\": 1577833200," +
-                        "  \"trust_mark_type\": \"https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf\"" +
-                        "}";
+                                "  \"iss\": \"https://swamid.se\"," +
+                                "  \"sub\": \"https://umu.se/op\"," +
+                                "  \"iat\": 1577833200," +
+                                "  \"trust_mark_type\": \"https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf\"" +
+                                "}";
 
                 JSONObject jsonObject = JSONObjectUtils.parse(json);
 
@@ -158,8 +167,9 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void parseInvalidExp() throws Exception {
+        @Test
+        void parseInvalidExp()
+                throws Exception {
 
                 JWTClaimsSet jwtClaimsSet = new TrustMarkDelegationClaimsSet(
                         ISS, SUB, TRUST_MARK_TYPE, IAT, EXP).toJWTClaimsSet();
@@ -176,8 +186,9 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void parseInvalidRef() throws Exception {
+        @Test
+        void parseInvalidRef()
+                throws Exception {
 
                 JWTClaimsSet jwtClaimsSet = new TrustMarkDelegationClaimsSet(
                         ISS, SUB, TRUST_MARK_TYPE, IAT, EXP).toJWTClaimsSet();
@@ -194,8 +205,8 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void getTypeReturnNullOnParseException() {
+        @Test
+        void getTypeReturnNullOnParseException() {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 
@@ -206,8 +217,8 @@ class TrustMarkDelegationClaimsSetTest {
         }
 
 
-	@Test
-	void getTypeReturnNullOnMissing() {
+        @Test
+        void getTypeReturnNullOnMissing() {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 

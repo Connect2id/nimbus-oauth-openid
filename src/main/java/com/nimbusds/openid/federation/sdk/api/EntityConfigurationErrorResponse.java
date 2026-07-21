@@ -28,66 +28,63 @@ import java.util.Objects;
 
 /**
  * Federation entity configuration error response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 9.2.
  * </ul>
  */
 public class EntityConfigurationErrorResponse extends EntityConfigurationResponse implements ErrorResponse {
-	
-	
-	/**
-	 * The error.
-	 */
-	private final ErrorObject error;
 
 
-	/**
-	 * Creates a new federation entity configuration error response.
-	 *
-	 * @param error The error. Must not be {@code null}.
-	 */
-	public EntityConfigurationErrorResponse(final ErrorObject error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * The error.
+         */
+        private final ErrorObject error;
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return false;
-	}
+        /**
+         * Creates a new federation entity configuration error response.
+         *
+         * @param error The error. Must not be {@code null}.
+         */
+        public EntityConfigurationErrorResponse(final ErrorObject error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	@Override
-	public ErrorObject getErrorObject() {
-		return error;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return false;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		return getErrorObject().toHTTPResponse();
-	}
+        @Override
+        public ErrorObject getErrorObject() {
+                return error;
+        }
 
 
-	/**
-	 * Parses a federation entity configuration error response from the
-	 * specified HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The federation entity configuration error response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        federation entity configuration error
-	 *                        response.
-	 */
-	public static EntityConfigurationErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                return getErrorObject().toHTTPResponse();
+        }
 
-		httpResponse.ensureStatusCodeNotOK();
-		return new EntityConfigurationErrorResponse(ErrorObject.parse(httpResponse));
-	}
+
+        /**
+         * Parses a federation entity configuration error response from the specified HTTP
+         * response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The federation entity configuration error response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a federation entity
+         *                        configuration error response.
+         */
+        public static EntityConfigurationErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCodeNotOK();
+                return new EntityConfigurationErrorResponse(ErrorObject.parse(httpResponse));
+        }
 }

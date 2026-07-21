@@ -27,9 +27,7 @@ import java.util.Objects;
 
 /**
  * Resolve entity error response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
@@ -38,57 +36,56 @@ import java.util.Objects;
 public class ResolveEntityErrorResponse extends ResolveEntityResponse {
 
 
-	/**
-	 * The federation API error.
-	 */
-	private final FederationAPIError error;
+        /**
+         * The federation API error.
+         */
+        private final FederationAPIError error;
 
 
-	/**
-	 * Creates a new resolve entity error response.
-	 *
-	 * @param error The federation API error. Must not be {@code null}.
-	 */
-	public ResolveEntityErrorResponse(final FederationAPIError error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * Creates a new resolve entity error response.
+         *
+         * @param error The federation API error. Must not be {@code null}.
+         */
+        public ResolveEntityErrorResponse(final FederationAPIError error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	/**
-	 * Returns the federation API error.
-	 *
-	 * @return The federation API error.
-	 */
-	public FederationAPIError getErrorObject() {
-		return error;
-	}
+        /**
+         * Returns the federation API error.
+         *
+         * @return The federation API error.
+         */
+        public FederationAPIError getErrorObject() {
+                return error;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return false;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return false;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		return error.toHTTPResponse();
-	}
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                return error.toHTTPResponse();
+        }
 
 
-	/**
-	 * Parses a resolve entity error response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The resolve entity error response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ResolveEntityErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
-		httpResponse.ensureStatusCodeNotOK();
-		return new ResolveEntityErrorResponse(FederationAPIError.parse(httpResponse));
-	}
+        /**
+         * Parses a resolve entity error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The resolve entity error response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ResolveEntityErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+                httpResponse.ensureStatusCodeNotOK();
+                return new ResolveEntityErrorResponse(FederationAPIError.parse(httpResponse));
+        }
 }

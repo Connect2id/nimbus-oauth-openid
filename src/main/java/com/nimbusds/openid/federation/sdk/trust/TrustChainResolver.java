@@ -28,224 +28,231 @@ import net.jcip.annotations.NotThreadSafe;
 
 import java.util.*;
 
+
 /**
  * Trust chain resolver.
- *
  * <p>
  * Retrieves and verifies the trust chains for a federation entity.
- *
  * <p>
  * Related specifications:
- *
  * <ul>
  * <li>OpenID Federation 1.0, section 4.
  * </ul>
- *
  * <p>
  * This class is not considered thread-safe.
  */
 @NotThreadSafe
 public class TrustChainResolver {
 
-	/**
-	 * The federation settings.
-	 */
-	private final FederationSettings settings;
 
-	/**
-	 * The configured trust anchors with their public JWK sets.
-	 */
-	private final Map<EntityID, JWKSet> trustAnchors;
+        /**
+         * The federation settings.
+         */
+        private final FederationSettings settings;
 
-	/**
-	 * The configured trust anchors with their entity configurations.
-	 */
-	private final Map<EntityID, EntityConfiguration> trustAnchorEntityConfigurations;
 
-	/**
-	 * The trust chain retriever.
-	 */
-	private final TrustChainRetriever trustChainRetriever;
+        /**
+         * The configured trust anchors with their public JWK sets.
+         */
+        private final Map<EntityID, JWKSet> trustAnchors;
 
-	/**
-	 * Creates a resolver with the specified federation settings and a default
-	 * retriever.
-	 *
-	 * @param settings The federation settings. Must not be {@code null}. Must
-	 *                 configure either trust anchors with JWK sets or trust
-	 *                 anchor entity configurations.
-	 */
-	public TrustChainResolver(final FederationSettings settings) {
-		this(settings, new DefaultTrustChainRetriever());
-	}
 
-	/**
-	 * Creates a resolver with the specified federation settings and retriever.
-	 *
-	 * @param settings  The federation settings. Must not be {@code null}.
-	 * @param retriever The trust chain retriever. Must not be {@code null}.
-	 */
-	public TrustChainResolver(final FederationSettings settings,
-	                          final TrustChainRetriever retriever) {
+        /**
+         * The configured trust anchors with their entity configurations.
+         */
+        private final Map<EntityID, EntityConfiguration> trustAnchorEntityConfigurations;
 
-		this.settings = Objects.requireNonNull(settings);
-		this.trustAnchors = settings.getTrustAnchors();
-		this.trustAnchorEntityConfigurations = settings.getTrustAnchorEntityConfigurations();
-		this.trustChainRetriever = Objects.requireNonNull(retriever);
-		initRetriever();
-	}
 
-	/**
-	 * Resolves the trust chains for the specified target entity ID.
-	 *
-	 * @param target           The target entity ID. Must not be {@code null}.
-	 * @param targetEntityType The expected entity type of the target, {@code null}
-	 *                         if not specified.
-	 *
-	 * @return The resolved trust chains.
-	 *
-	 * @throws ResolveException               If no trust chain could be resolved.
-	 * @throws UnsupportedEntityTypeException If the target entity configuration
-	 *                                        does not support the specified entity
-	 *                                        type.
-	 * @throws JOSEException                  On an internal JOSE exception.
-	 */
-	public TrustChainSet resolveTrustChains(final EntityID target,
-			final EntityType targetEntityType)
-			throws ResolveException, UnsupportedEntityTypeException, JOSEException {
+        /**
+         * The trust chain retriever.
+         */
+        private final TrustChainRetriever trustChainRetriever;
 
-		Objects.requireNonNull(target);
-		ensureTargetIsNotTrustAnchor(target);
-		List<Throwable> accumulatedExceptions = new LinkedList<>();
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType,
-				accumulatedExceptions::add);
-		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
-	}
 
-	/**
-	 * Resolves the trust chains for the specified target entity configuration.
-	 *
-	 * @param targetEntityConfiguration The target entity configuration. Must not be
-	 *                                  {@code null}.
-	 *
-	 * @return The resolved trust chains.
-	 *
-	 * @throws ResolveException If no trust chain could be resolved.
-	 * @throws JOSEException    On an internal JOSE exception.
-	 */
-	public TrustChainSet resolveTrustChains(final EntityConfiguration targetEntityConfiguration)
-			throws ResolveException, JOSEException {
+        /**
+         * Creates a resolver with the specified federation settings and a default retriever.
+         *
+         * @param settings The federation settings. Must not be {@code null}. Must configure either
+         *                 trust anchors with JWK sets or trust anchor entity configurations.
+         */
+        public TrustChainResolver(final FederationSettings settings) {
+                this(settings, new DefaultTrustChainRetriever());
+        }
 
-		Objects.requireNonNull(targetEntityConfiguration);
-		EntityID target = targetEntityConfiguration.getClaimsSet().getSubjectEntityID();
-		ensureTargetIsNotTrustAnchor(target);
-		List<Throwable> accumulatedExceptions = new LinkedList<>();
-		Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration,
-				accumulatedExceptions::add);
-		return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
-	}
 
-	private void initRetriever() {
+        /**
+         * Creates a resolver with the specified federation settings and retriever.
+         *
+         * @param settings  The federation settings. Must not be {@code null}.
+         * @param retriever The trust chain retriever. Must not be {@code null}.
+         */
+        public TrustChainResolver(final FederationSettings settings,
+                                  final TrustChainRetriever retriever) {
 
-		TrustChainRetrieverSettings retrieverSettings = settings.getTrustChainRetrieverSettings();
+                this.settings = Objects.requireNonNull(settings);
+                this.trustAnchors = settings.getTrustAnchors();
+                this.trustAnchorEntityConfigurations = settings.getTrustAnchorEntityConfigurations();
+                this.trustChainRetriever = Objects.requireNonNull(retriever);
+                initRetriever();
+        }
 
-		if (trustAnchors != null) {
-			trustChainRetriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), retrieverSettings);
-		} else {
-			trustChainRetriever.initWithTrustAnchorEntityConfigurations(
-					new HashSet<>(trustAnchorEntityConfigurations.values()),
-					retrieverSettings);
-		}
-	}
 
-	private void ensureTargetIsNotTrustAnchor(final EntityID target) throws ResolveException {
+        /**
+         * Resolves the trust chains for the specified target entity ID.
+         *
+         * @param target           The target entity ID. Must not be {@code null}.
+         * @param targetEntityType The expected entity type of the target, {@code null} if not
+         *                         specified.
+         *
+         * @return The resolved trust chains.
+         *
+         * @throws ResolveException               If no trust chain could be resolved.
+         * @throws UnsupportedEntityTypeException If the target entity configuration does not
+         *                                        support the specified entity type.
+         * @throws JOSEException                  On an internal JOSE exception.
+         */
+        public TrustChainSet resolveTrustChains(final EntityID target,
+                                                final EntityType targetEntityType)
+                throws ResolveException, UnsupportedEntityTypeException, JOSEException {
 
-		if ((trustAnchors != null && trustAnchors.containsKey(target))
-				|| (trustAnchors == null && trustAnchorEntityConfigurations.containsKey(target))) {
-			throw new ResolveException("Target is trust anchor");
-		}
-	}
+                Objects.requireNonNull(target);
+                ensureTargetIsNotTrustAnchor(target);
+                List<Throwable> accumulatedExceptions = new LinkedList<>();
+                Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType,
+                                                                                  accumulatedExceptions::add);
+                return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
+        }
 
-	private JWKSet getTrustAnchorJWKSet(final EntityID anchor) {
 
-		JWKSet anchorJWKSet = null;
-
-		if (trustAnchors != null) {
-			anchorJWKSet = trustAnchors.get(anchor);
-		}
-
-		if (anchorJWKSet == null && trustAnchorEntityConfigurations != null) {
-			EntityConfiguration configuredAnchorEC = trustAnchorEntityConfigurations.get(anchor);
-			if (configuredAnchorEC != null) {
-				anchorJWKSet = configuredAnchorEC.getClaimsSet().getJWKSet();
-			}
-		}
-
-		return anchorJWKSet;
-	}
-
-	private TrustChainSet verifyTrustChains(final Set<TrustChain> fetchedTrustChains,
-						final List<Throwable> accumulatedExceptions)
+        /**
+         * Resolves the trust chains for the specified target entity configuration.
+         *
+         * @param targetEntityConfiguration The target entity configuration. Must not be
+         *                                  {@code null}.
+         *
+         * @return The resolved trust chains.
+         *
+         * @throws ResolveException If no trust chain could be resolved.
+         * @throws JOSEException    On an internal JOSE exception.
+         */
+        public TrustChainSet resolveTrustChains(final EntityConfiguration targetEntityConfiguration)
                 throws ResolveException, JOSEException {
 
-		if (fetchedTrustChains.isEmpty()) {
-			if (accumulatedExceptions.isEmpty()) {
-				throw new ResolveException("No trust chain leading up to a trust anchor");
-			} else if (accumulatedExceptions.size() == 1) {
-				Throwable cause = accumulatedExceptions.get(0);
-				throw new ResolveException("Couldn't resolve trust chain: " + cause.getMessage(),
-						cause);
-			} else {
-				throw new ResolveException("Couldn't resolve trust chain due to multiple causes",
-						accumulatedExceptions);
-			}
-		}
+                Objects.requireNonNull(targetEntityConfiguration);
+                EntityID target = targetEntityConfiguration.getClaimsSet().getSubjectEntityID();
+                ensureTargetIsNotTrustAnchor(target);
+                List<Throwable> accumulatedExceptions = new LinkedList<>();
+                Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(targetEntityConfiguration,
+                                                                                  accumulatedExceptions::add);
+                return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
+        }
 
-		List<Throwable> verificationExceptions = new LinkedList<>();
-		TrustChainSet verifiedTrustChains = new TrustChainSet();
-		Date now = new Date();
 
-		for (TrustChain chain : fetchedTrustChains) {
-			if (!chain.isWithinValidityWindow(now)) {
-				verificationExceptions.add(
-						new ResolveException("Trust chain is not within its validity window"));
-				continue;
-			}
+        private void initRetriever() {
 
-			EntityID anchor = chain.getTrustAnchorEntityID();
-			JWKSet anchorJWKSet = getTrustAnchorJWKSet(anchor);
+                TrustChainRetrieverSettings retrieverSettings = settings.getTrustChainRetrieverSettings();
 
-			if (anchorJWKSet == null) {
-				verificationExceptions.add(new ResolveException(
-						"No trust anchor JWK set available for " + anchor));
-				continue;
-			}
+                if (trustAnchors != null) {
+                        trustChainRetriever.initWithTrustAnchorEntityIDs(trustAnchors.keySet(), retrieverSettings);
+                } else {
+                        trustChainRetriever.initWithTrustAnchorEntityConfigurations(
+                                new HashSet<>(trustAnchorEntityConfigurations.values()),
+                                retrieverSettings);
+                }
+        }
 
-			try {
-				chain.verifySignatures(anchorJWKSet, settings.getPermittedJWSAlgs());
-			} catch (InvalidTrustChainException e) {
-				verificationExceptions.add(e);
-				continue;
-			}
 
-			verifiedTrustChains.add(chain);
-		}
+        private void ensureTargetIsNotTrustAnchor(final EntityID target)
+                throws ResolveException {
 
-		if (verifiedTrustChains.isEmpty()) {
+                if ((trustAnchors != null && trustAnchors.containsKey(target))
+                        || (trustAnchors == null && trustAnchorEntityConfigurations.containsKey(target))) {
+                        throw new ResolveException("Target is trust anchor");
+                }
+        }
 
-			List<Throwable> moreAccumulatedExceptions = new LinkedList<>(accumulatedExceptions);
-			moreAccumulatedExceptions.addAll(verificationExceptions);
 
-			if (verificationExceptions.size() == 1) {
-				Throwable cause = verificationExceptions.get(0);
-				throw new ResolveException("Couldn't resolve trust chain: " + cause.getMessage(),
-						moreAccumulatedExceptions);
-			} else {
-				throw new ResolveException("Couldn't resolve a trust chain due to multiple causes",
-						moreAccumulatedExceptions);
-			}
-		}
+        private JWKSet getTrustAnchorJWKSet(final EntityID anchor) {
 
-		return verifiedTrustChains;
-	}
+                JWKSet anchorJWKSet = null;
+
+                if (trustAnchors != null) {
+                        anchorJWKSet = trustAnchors.get(anchor);
+                }
+
+                if (anchorJWKSet == null && trustAnchorEntityConfigurations != null) {
+                        EntityConfiguration configuredAnchorEC = trustAnchorEntityConfigurations.get(anchor);
+                        if (configuredAnchorEC != null) {
+                                anchorJWKSet = configuredAnchorEC.getClaimsSet().getJWKSet();
+                        }
+                }
+
+                return anchorJWKSet;
+        }
+
+
+        private TrustChainSet verifyTrustChains(final Set<TrustChain> fetchedTrustChains,
+                                                final List<Throwable> accumulatedExceptions)
+                throws ResolveException, JOSEException {
+
+                if (fetchedTrustChains.isEmpty()) {
+                        if (accumulatedExceptions.isEmpty()) {
+                                throw new ResolveException("No trust chain leading up to a trust anchor");
+                        } else if (accumulatedExceptions.size() == 1) {
+                                Throwable cause = accumulatedExceptions.get(0);
+                                throw new ResolveException("Couldn't resolve trust chain: " + cause.getMessage(),
+                                                           cause);
+                        } else {
+                                throw new ResolveException("Couldn't resolve trust chain due to multiple causes",
+                                                           accumulatedExceptions);
+                        }
+                }
+
+                List<Throwable> verificationExceptions = new LinkedList<>();
+                TrustChainSet verifiedTrustChains = new TrustChainSet();
+                Date now = new Date();
+
+                for (TrustChain chain: fetchedTrustChains) {
+                        if (!chain.isWithinValidityWindow(now)) {
+                                verificationExceptions.add(
+                                        new ResolveException("Trust chain is not within its validity window"));
+                                continue;
+                        }
+
+                        EntityID anchor = chain.getTrustAnchorEntityID();
+                        JWKSet anchorJWKSet = getTrustAnchorJWKSet(anchor);
+
+                        if (anchorJWKSet == null) {
+                                verificationExceptions.add(new ResolveException(
+                                        "No trust anchor JWK set available for " + anchor));
+                                continue;
+                        }
+
+                        try {
+                                chain.verifySignatures(anchorJWKSet, settings.getPermittedJWSAlgs());
+                        } catch (InvalidTrustChainException e) {
+                                verificationExceptions.add(e);
+                                continue;
+                        }
+
+                        verifiedTrustChains.add(chain);
+                }
+
+                if (verifiedTrustChains.isEmpty()) {
+
+                        List<Throwable> moreAccumulatedExceptions = new LinkedList<>(accumulatedExceptions);
+                        moreAccumulatedExceptions.addAll(verificationExceptions);
+
+                        if (verificationExceptions.size() == 1) {
+                                Throwable cause = verificationExceptions.get(0);
+                                throw new ResolveException("Couldn't resolve trust chain: " + cause.getMessage(),
+                                                           moreAccumulatedExceptions);
+                        } else {
+                                throw new ResolveException("Couldn't resolve a trust chain due to multiple causes",
+                                                           moreAccumulatedExceptions);
+                        }
+                }
+
+                return verifiedTrustChains;
+        }
 }

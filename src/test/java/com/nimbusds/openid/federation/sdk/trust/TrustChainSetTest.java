@@ -38,133 +38,135 @@ import static org.junit.jupiter.api.Assertions.*;
 class TrustChainSetTest {
 
 
-	@Test
-	void empty() {
+        @Test
+        void empty() {
 
-		TrustChainSet set = new TrustChainSet();
+                TrustChainSet set = new TrustChainSet();
 
-		assertNull(set.getShortest());
+                assertNull(set.getShortest());
 
-		assertTrue(set.filter(new Constraints()).isEmpty());
-	}
-
-
-	@Test
-	void withTwoTrustChains() throws Exception {
-		
-		// trust chain with leaf and anchor
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
-		
-		SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
-		SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
-		
-		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
-		TrustChain minimalChain = new TrustChain(leafEC, subordinateStatements);
-		assertEquals(1, minimalChain.length());
-		
-		// trust chain with leaf, intermediate and anchor
-		leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
-		
-		SubordinateStatementClaimsSet intermediateClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intermediateStmtAboutLeaf = SubordinateStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
-		
-		SubordinateStatementClaimsSet anchorClaimsAboutIntermediate = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutIntermediate = SubordinateStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
-		
-		subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
-		TrustChain longerChain = new TrustChain(leafEC, subordinateStatements);
-		assertEquals(2, longerChain.length());
-		
-		TrustChainSet set = new TrustChainSet();
-		set.add(minimalChain);
-		set.add(longerChain);
-		
-		assertEquals(2, set.size());
-
-		// get the shortest trust chain
-		assertEquals(minimalChain, set.getShortest());
-
-		// default (no) constraints
-		assertEquals(set, set.filter(new Constraints()));
-
-		// max_path_length=0 (zero intermediates)
-		assertEquals(Collections.singleton(minimalChain), set.filter(new Constraints(0)));
-
-		// max_path_length=1 (one intermediate)
-		assertEquals(set, set.filter(new Constraints(1)));
-
-		// max_path_length=2 (two intermediates)
-		assertEquals(set, set.filter(new Constraints(2)));
-
-		// naming_constraints
-		assertTrue(set.filter(
-			new Constraints(
-				-1,
-				new NamingConstraints(
-					null,
-					Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(OP_ID))
-				),
-				null
-			)
-		).isEmpty());
-
-		// allowed_entity_types
-		assertEquals(
-			set,
-			set.filter(
-				new Constraints(
-					-1,
-					NamingConstraints.NONE,
-					new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_PROVIDER))
-				)
-			)
-		);
-
-		// allowed_entity_types
-		assertTrue(set.filter(
-			new Constraints(
-				-1,
-				NamingConstraints.NONE,
-				new AllowedEntityTypes(Collections.singleton(EntityType.OAUTH_RESOURCE))
-			)
-		).isEmpty());
-	}
+                assertTrue(set.filter(new Constraints()).isEmpty());
+        }
 
 
-	@Test
-	void oneLongTrustChain() throws Exception {
+        @Test
+        void withTwoTrustChains()
+                throws Exception {
 
-		// trust chain with leaf, intermediate and anchor
-		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+                // trust chain with leaf and anchor
+                EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 
-		SubordinateStatementClaimsSet intermediateClaimsAboutLeaf = (SubordinateStatementClaimsSet) createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
-		SubordinateStatement intermediateStmtAboutLeaf = SubordinateStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+                SubordinateStatementClaimsSet anchorClaimsAboutLeaf = (SubordinateStatementClaimsSet)createClaimsSetForOP(new Issuer(ANCHOR_ID), new Subject(OP_ID), false);
+                SubordinateStatement anchorStmtAboutLeaf = SubordinateStatement.sign(anchorClaimsAboutLeaf, ANCHOR_RSA_JWK);
 
-		SubordinateStatementClaimsSet anchorClaimsAboutIntermediate = (SubordinateStatementClaimsSet) createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
-		SubordinateStatement anchorStmtAboutIntermediate = SubordinateStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
+                List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+                TrustChain minimalChain = new TrustChain(leafEC, subordinateStatements);
+                assertEquals(1, minimalChain.length());
 
-		List<SubordinateStatement> subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
-		TrustChain chain = new TrustChain(leafEC, subordinateStatements);
-		assertEquals(2, chain.length());
+                // trust chain with leaf, intermediate and anchor
+                leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 
-		TrustChainSet set = new TrustChainSet();
-		set.add(chain);
+                SubordinateStatementClaimsSet intermediateClaimsAboutLeaf = (SubordinateStatementClaimsSet)createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+                SubordinateStatement intermediateStmtAboutLeaf = SubordinateStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
 
-		assertEquals(1, set.size());
+                SubordinateStatementClaimsSet anchorClaimsAboutIntermediate = (SubordinateStatementClaimsSet)createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+                SubordinateStatement anchorStmtAboutIntermediate = SubordinateStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
 
-		// get the shortest trust chain
-		assertEquals(chain, set.getShortest());
+                subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
+                TrustChain longerChain = new TrustChain(leafEC, subordinateStatements);
+                assertEquals(2, longerChain.length());
 
-		// default (no) constraints
-		assertEquals(set, set.filter(new Constraints()));
+                TrustChainSet set = new TrustChainSet();
+                set.add(minimalChain);
+                set.add(longerChain);
 
-		// max_path_length=0 (zero intermediates)
-		assertTrue(set.filter(new Constraints(0)).isEmpty());
+                assertEquals(2, set.size());
 
-		// max_path_length=1 (one intermediate)
-		assertEquals(set, set.filter(new Constraints(1)));
+                // get the shortest trust chain
+                assertEquals(minimalChain, set.getShortest());
 
-		// max_path_length=2 (two intermediates)
-		assertEquals(set, set.filter(new Constraints(2)));
-	}
+                // default (no) constraints
+                assertEquals(set, set.filter(new Constraints()));
+
+                // max_path_length=0 (zero intermediates)
+                assertEquals(Collections.singleton(minimalChain), set.filter(new Constraints(0)));
+
+                // max_path_length=1 (one intermediate)
+                assertEquals(set, set.filter(new Constraints(1)));
+
+                // max_path_length=2 (two intermediates)
+                assertEquals(set, set.filter(new Constraints(2)));
+
+                // naming_constraints
+                assertTrue(set.filter(
+                        new Constraints(
+                                -1,
+                                new NamingConstraints(
+                                        null,
+                                        Collections.singletonList(new EntityIDExactMatch(OP_ID))
+                                ),
+                                null
+                        )
+                ).isEmpty());
+
+                // allowed_entity_types
+                assertEquals(
+                        set,
+                        set.filter(
+                                new Constraints(
+                                        -1,
+                                        NamingConstraints.NONE,
+                                        new AllowedEntityTypes(Collections.singleton(EntityType.OPENID_PROVIDER))
+                                )
+                        )
+                );
+
+                // allowed_entity_types
+                assertTrue(set.filter(
+                        new Constraints(
+                                -1,
+                                NamingConstraints.NONE,
+                                new AllowedEntityTypes(Collections.singleton(EntityType.OAUTH_RESOURCE))
+                        )
+                ).isEmpty());
+        }
+
+
+        @Test
+        void oneLongTrustChain()
+                throws Exception {
+
+                // trust chain with leaf, intermediate and anchor
+                EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
+
+                SubordinateStatementClaimsSet intermediateClaimsAboutLeaf = (SubordinateStatementClaimsSet)createClaimsSetForOP(new Issuer(INTERMEDIATE_ID), new Subject(OP_ID), false);
+                SubordinateStatement intermediateStmtAboutLeaf = SubordinateStatement.sign(intermediateClaimsAboutLeaf, INTERMEDIATE_RSA_JWK);
+
+                SubordinateStatementClaimsSet anchorClaimsAboutIntermediate = (SubordinateStatementClaimsSet)createClaimsSetForIntermediate(new Issuer(ANCHOR_ID), new Subject(INTERMEDIATE_ID), false);
+                SubordinateStatement anchorStmtAboutIntermediate = SubordinateStatement.sign(anchorClaimsAboutIntermediate, ANCHOR_RSA_JWK);
+
+                List<SubordinateStatement> subordinateStatements = Arrays.asList(intermediateStmtAboutLeaf, anchorStmtAboutIntermediate);
+                TrustChain chain = new TrustChain(leafEC, subordinateStatements);
+                assertEquals(2, chain.length());
+
+                TrustChainSet set = new TrustChainSet();
+                set.add(chain);
+
+                assertEquals(1, set.size());
+
+                // get the shortest trust chain
+                assertEquals(chain, set.getShortest());
+
+                // default (no) constraints
+                assertEquals(set, set.filter(new Constraints()));
+
+                // max_path_length=0 (zero intermediates)
+                assertTrue(set.filter(new Constraints(0)).isEmpty());
+
+                // max_path_length=1 (one intermediate)
+                assertEquals(set, set.filter(new Constraints(1)));
+
+                // max_path_length=2 (two intermediates)
+                assertEquals(set, set.filter(new Constraints(2)));
+        }
 }

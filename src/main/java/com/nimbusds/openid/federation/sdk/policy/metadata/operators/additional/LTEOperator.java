@@ -28,21 +28,15 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.util.Utils;
 
 /**
  * {@code lte} (less-than-or-equal) operator.
- *
  * <p>Example policy:
- *
  * <pre>
  * "default_max_age" : { "lte": 3600 }
  * </pre>
- *
  * <p>Input:
- *
  * <pre>
  * "default_max_age" : 1800
  * </pre>
- *
  * <p>Result:
- *
  * <pre>
  * "default_max_age" : 1800
  * </pre>

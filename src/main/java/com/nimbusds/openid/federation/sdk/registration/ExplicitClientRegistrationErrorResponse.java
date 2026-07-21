@@ -27,9 +27,7 @@ import java.util.Objects;
 
 /**
  * Explicit client registration error response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 12.2.4.
  * </ul>
@@ -77,8 +75,7 @@ public class ExplicitClientRegistrationErrorResponse extends ExplicitClientRegis
 
 
         /**
-         * Parses an explicit client registration error response from the
-         * specified HTTP response.
+         * Parses an explicit client registration error response from the specified HTTP response.
          *
          * @param httpResponse The HTTP response. Must not be {@code null}.
          *

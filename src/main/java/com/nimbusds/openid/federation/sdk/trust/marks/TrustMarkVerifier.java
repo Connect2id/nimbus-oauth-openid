@@ -23,42 +23,31 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
-import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import com.nimbusds.openid.federation.sdk.entities.DefaultEntityStatementRetriever;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
+import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
+import com.nimbusds.openid.federation.sdk.entities.DefaultEntityStatementRetriever;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
+import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import net.jcip.annotations.ThreadSafe;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+
 
 /**
  * Trust mark verifier.
- *
  * <p>
  * Verifies trust mark instances, including optional trust mark delegation.
- *
  * <p>
- * The caller is expected to have established a verified trust chain before
- * invoking this verifier.
- *
+ * The caller is expected to have established a verified trust chain before invoking this verifier.
  * <p>
  * Related specifications:
- *
  * <ul>
  * <li>OpenID Federation 1.0, sections 7.2.2, 7.3 and 17.5.
  * </ul>
- *
  * <p>
  * Thread-safe, provided that the configured
  * {@link EntityConfigurationRetriever} implementation is thread-safe.
@@ -66,253 +55,258 @@ import java.util.Objects;
 @ThreadSafe
 public class TrustMarkVerifier {
 
-	/**
-	 * The entity configuration retriever.
-	 */
-	private final EntityConfigurationRetriever entityConfigurationRetriever;
+
+        /**
+         * The entity configuration retriever.
+         */
+        private final EntityConfigurationRetriever entityConfigurationRetriever;
 
 
-	/**
-	 * The permitted JWS algorithms.
-	 */
-	private final List<JWSAlgorithm> permittedJWSAlgs;
+        /**
+         * The permitted JWS algorithms.
+         */
+        private final List<JWSAlgorithm> permittedJWSAlgs;
 
 
-	/**
-	 * Creates a new trust mark verifier with a default entity configuration
-	 * retriever.
-	 */
-	public TrustMarkVerifier() {
-		this(new DefaultEntityStatementRetriever());
-	}
+        /**
+         * Creates a new trust mark verifier with a default entity configuration retriever.
+         */
+        public TrustMarkVerifier() {
+                this(new DefaultEntityStatementRetriever());
+        }
 
 
-	/**
-	 * Creates a new trust mark verifier.
-	 *
-	 * @param entityConfigurationRetriever The entity configuration retriever. Must
-	 *                                     not be {@code null}.
-	 */
-	public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever) {
+        /**
+         * Creates a new trust mark verifier.
+         *
+         * @param entityConfigurationRetriever The entity configuration retriever. Must not be
+         *                                     {@code null}.
+         */
+        public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever) {
 
-		this(entityConfigurationRetriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
-	}
+                this(entityConfigurationRetriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+        }
 
 
-	/**
-	 * Creates a new trust mark verifier.
-	 *
-	 * @param entityConfigurationRetriever The entity configuration retriever. Must
-	 *                                     not be {@code null}.
-	 * @param permittedJWSAlgs           The permitted JWS algorithms. Must not be
-	 *                                     {@code null}.
-	 */
-	public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever,
-	                         final List<JWSAlgorithm> permittedJWSAlgs) {
+        /**
+         * Creates a new trust mark verifier.
+         *
+         * @param entityConfigurationRetriever The entity configuration retriever. Must not be
+         *                                     {@code null}.
+         * @param permittedJWSAlgs             The permitted JWS algorithms. Must not be
+         *                                     {@code null}.
+         */
+        public TrustMarkVerifier(final EntityConfigurationRetriever entityConfigurationRetriever,
+                                 final List<JWSAlgorithm> permittedJWSAlgs) {
 
-		this.entityConfigurationRetriever = Objects.requireNonNull(entityConfigurationRetriever);
-		this.permittedJWSAlgs = Objects.requireNonNull(permittedJWSAlgs);
-	}
+                this.entityConfigurationRetriever = Objects.requireNonNull(entityConfigurationRetriever);
+                this.permittedJWSAlgs = Objects.requireNonNull(permittedJWSAlgs);
+        }
 
-	/**
-	 * Verifies the trust marks of the specified type for the given trust chain.
-	 *
-	 * @param trustChain The trust chain, which must include the trust anchor entity
-	 *                   configuration. Must not be {@code null}.
-	 * @param type       The trust mark type. Must not be {@code null}.
-	 *
-	 * @return The verified trust marks, empty if no trust marks of the specified
-	 *         type are found.
-	 *
-	 * @throws IllegalArgumentException If the trust chain does not include the
-	 *                                  trust anchor entity configuration.
-	 * @throws ResolveException         If one or more trust marks of the
-	 *                                  specified type were found, but failed
-	 *                                  to validate.
-	 * @throws JOSEException            On an internal JOSE exception.
-	 */
-	public List<TrustMark> verify(final TrustChain trustChain, final TrustMarkType type)
-			throws ResolveException, JOSEException {
 
-		Objects.requireNonNull(trustChain);
-		Objects.requireNonNull(type);
-		EntityConfiguration anchorEC = trustChain.getTrustAnchorConfiguration();
-
-		if (anchorEC == null) {
-			throw new IllegalArgumentException(
-					"The trust chain must include the trust anchor entity configuration");
-		}
-
-		EntityConfiguration leafEC = trustChain.getSubjectEntityConfiguration();
-		List<TrustMark> trustMarks = leafEC.getClaimsSet().getTrustMarksByType(type);
-
-		if (CollectionUtils.isEmpty(trustMarks)) {
-			return Collections.emptyList();
-		}
-
-		Map<TrustMarkType, List<EntityID>> trustMarkIssuers = anchorEC.getClaimsSet().getTrustMarkIssuers();
-
-		if (MapUtils.isEmpty(trustMarkIssuers) || !trustMarkIssuers.containsKey(type)) {
-			throw new ResolveException(
-					"Trust mark type is not listed in trust anchor trust_mark_issuers");
-		}
-
-		Map<TrustMarkType, TrustMarkOwner> trustMarkOwners = anchorEC.getClaimsSet().getTrustMarkOwners();
-		TrustMarkOwner trustMarkOwner = trustMarkOwners != null ? trustMarkOwners.get(type) : null;
-		List<EntityID> trustedIssuers = trustMarkIssuers.get(type);
-		EntityID leafSubjectID = leafEC.getClaimsSet().getSubjectEntityID();
-		EntityID anchorID = anchorEC.getClaimsSet().getSubjectEntityID();
-		JWKSet anchorJWKSet = anchorEC.getClaimsSet().getJWKSet();
-		Date now = new Date();
-		Map<EntityID, JWKSet> issuerJWKSets = new HashMap<>();
-		List<TrustMark> verifiedTrustMarks = new ArrayList<>(trustMarks.size());
-
-		for (TrustMark trustMark : trustMarks) {
-			verifiedTrustMarks.add(verifyTrustMark(
-					trustMark,
-					leafSubjectID,
-					anchorID,
-					anchorJWKSet,
-					trustMarkOwner,
-					trustedIssuers,
-					now,
-					issuerJWKSets));
-		}
-
-		return verifiedTrustMarks;
-	}
-
-	private TrustMark verifyTrustMark(final TrustMark trustMark,
-			final EntityID leafSubjectID,
-			final EntityID anchorID,
-			final JWKSet anchorJWKSet,
-			final TrustMarkOwner trustMarkOwner,
-			final List<EntityID> trustedIssuers,
-			final Date now,
-			final Map<EntityID, JWKSet> issuerJWKSets)
-			throws ResolveException, JOSEException {
-
-		TrustMarkClaimsSet trustMarkClaims = trustMark.getClaimsSet();
-
-		if (!leafSubjectID.equals(trustMarkClaims.getSubjectEntityID())) {
-			throw new ResolveException(
-					"Trust mark subject does not match entity configuration subject");
-		}
-
-		if (!trustMarkClaims.isWithinValidityWindow(now)) {
-			throw new ResolveException("Trust mark is not within its validity window");
-		}
-		EntityID issuerID = trustMarkClaims.getIssuerEntityID();
-
-		if (CollectionUtils.isNotEmpty(trustedIssuers) && !trustedIssuers.contains(issuerID)) {
-			throw new ResolveException(
-					"Trust mark issuer " + issuerID + " is not trusted for type "
-							+ trustMarkClaims.getType());
-		}
-
-		JWKSet issuerJWKSet = resolveIssuerJWKSet(issuerID, anchorID, anchorJWKSet, now, issuerJWKSets);
-		verifySignature(trustMark, issuerJWKSet, permittedJWSAlgs, "Invalid trust mark");
-
-		TrustMarkDelegation delegation = trustMarkClaims.getDelegation();
-
-		if (trustMarkOwner != null) {
-			if (delegation == null) {
-				throw new ResolveException("Trust mark must contain a delegation claim");
-			}
-
-			verifyDelegation(delegation, trustMark, trustMarkOwner, now, permittedJWSAlgs);
-		} else if (delegation != null) {
-			throw new ResolveException(
-					"Trust mark delegation is not configured in trust anchor trust_mark_owners");
-		}
-
-		return trustMark;
-	}
-
-	private JWKSet resolveIssuerJWKSet(final EntityID issuerID,
-			final EntityID anchorID,
-			final JWKSet anchorJWKSet,
-			final Date now,
-			final Map<EntityID, JWKSet> issuerJWKSets)
-			throws ResolveException, JOSEException {
-
-		JWKSet issuerJWKSet = issuerJWKSets.get(issuerID);
-
-		if (issuerJWKSet != null) {
-			return issuerJWKSet;
-		}
-
-		if (issuerID.equals(anchorID)) {
-			issuerJWKSet = anchorJWKSet;
-		} else {
-			EntityConfiguration issuerEC = fetchEntityConfiguration(issuerID);
-			if (!issuerEC.getClaimsSet().isWithinValidityWindow(now)) {
-				throw new ResolveException(
-						"Trust mark issuer entity configuration is not within its validity window");
-			}
-			verifySignature(issuerEC, issuerEC.getClaimsSet().getJWKSet(), permittedJWSAlgs,
-					"Invalid trust mark issuer entity configuration");
-			issuerJWKSet = issuerEC.getClaimsSet().getJWKSet();
-		}
-
-		issuerJWKSets.put(issuerID, issuerJWKSet);
-		return issuerJWKSet;
-	}
-
-	private static void verifyDelegation(final TrustMarkDelegation delegation,
-			final TrustMark trustMark,
-			final TrustMarkOwner trustMarkOwner,
-			final Date now,
-			final List<JWSAlgorithm> permittedJWSAlgs)
+        /**
+         * Verifies the trust marks of the specified type for the given trust chain.
+         *
+         * @param trustChain The trust chain, which must include the trust anchor entity
+         *                   configuration. Must not be {@code null}.
+         * @param type       The trust mark type. Must not be {@code null}.
+         *
+         * @return The verified trust marks, empty if no trust marks of the specified type are
+         * found.
+         *
+         * @throws IllegalArgumentException If the trust chain does not include the trust anchor
+         *                                  entity configuration.
+         * @throws ResolveException         If one or more trust marks of the specified type were
+         *                                  found, but failed to validate.
+         * @throws JOSEException            On an internal JOSE exception.
+         */
+        public List<TrustMark> verify(final TrustChain trustChain, final TrustMarkType type)
                 throws ResolveException, JOSEException {
 
-		TrustMarkDelegationClaimsSet delegationClaims = delegation.getClaimsSet();
-		TrustMarkClaimsSet trustMarkClaims = trustMark.getClaimsSet();
+                Objects.requireNonNull(trustChain);
+                Objects.requireNonNull(type);
+                EntityConfiguration anchorEC = trustChain.getTrustAnchorConfiguration();
 
-		if (!trustMarkClaims.getIssuerEntityID().equals(delegationClaims.getSubjectEntityID())) {
-			throw new ResolveException(
-					"Trust mark issuer does not match delegation subject");
-		}
+                if (anchorEC == null) {
+                        throw new IllegalArgumentException(
+                                "The trust chain must include the trust anchor entity configuration");
+                }
 
-		if (!trustMarkOwner.getSubjectEntityID().equals(delegationClaims.getIssuerEntityID())) {
-			throw new ResolveException(
-					"Trust mark owner does not match delegation issuer");
-		}
+                EntityConfiguration leafEC = trustChain.getSubjectEntityConfiguration();
+                List<TrustMark> trustMarks = leafEC.getClaimsSet().getTrustMarksByType(type);
 
-		if (!trustMarkClaims.getType().equals(delegationClaims.getType())) {
-			throw new ResolveException(
-					"Trust mark type does not match delegation trust_mark_type");
-		}
+                if (CollectionUtils.isEmpty(trustMarks)) {
+                        return Collections.emptyList();
+                }
 
-		if (!delegationClaims.isWithinValidityWindow(now)) {
-			throw new ResolveException("Trust mark delegation is not within its validity window");
-		}
+                Map<TrustMarkType, List<EntityID>> trustMarkIssuers = anchorEC.getClaimsSet().getTrustMarkIssuers();
 
-		verifySignature(delegation, trustMarkOwner.getJWKSet(), permittedJWSAlgs,
-				"Invalid trust mark delegation");
-	}
+                if (MapUtils.isEmpty(trustMarkIssuers) || !trustMarkIssuers.containsKey(type)) {
+                        throw new ResolveException(
+                                "Trust mark type is not listed in trust anchor trust_mark_issuers");
+                }
 
-	private static void verifySignature(final OpenIDFederationJWT jwt,
-			final JWKSet jwkSet,
-			final List<JWSAlgorithm> permittedJWSAlgs,
-			final String failureMessage)
+                Map<TrustMarkType, TrustMarkOwner> trustMarkOwners = anchorEC.getClaimsSet().getTrustMarkOwners();
+                TrustMarkOwner trustMarkOwner = trustMarkOwners != null ? trustMarkOwners.get(type) : null;
+                List<EntityID> trustedIssuers = trustMarkIssuers.get(type);
+                EntityID leafSubjectID = leafEC.getClaimsSet().getSubjectEntityID();
+                EntityID anchorID = anchorEC.getClaimsSet().getSubjectEntityID();
+                JWKSet anchorJWKSet = anchorEC.getClaimsSet().getJWKSet();
+                Date now = new Date();
+                Map<EntityID, JWKSet> issuerJWKSets = new HashMap<>();
+                List<TrustMark> verifiedTrustMarks = new ArrayList<>(trustMarks.size());
+
+                for (TrustMark trustMark: trustMarks) {
+                        verifiedTrustMarks.add(verifyTrustMark(
+                                trustMark,
+                                leafSubjectID,
+                                anchorID,
+                                anchorJWKSet,
+                                trustMarkOwner,
+                                trustedIssuers,
+                                now,
+                                issuerJWKSets));
+                }
+
+                return verifiedTrustMarks;
+        }
+
+
+        private TrustMark verifyTrustMark(final TrustMark trustMark,
+                                          final EntityID leafSubjectID,
+                                          final EntityID anchorID,
+                                          final JWKSet anchorJWKSet,
+                                          final TrustMarkOwner trustMarkOwner,
+                                          final List<EntityID> trustedIssuers,
+                                          final Date now,
+                                          final Map<EntityID, JWKSet> issuerJWKSets)
                 throws ResolveException, JOSEException {
 
-		try {
-			jwt.verifySignature(jwkSet, permittedJWSAlgs);
-		} catch (BadJOSEException e) {
-			throw new ResolveException(failureMessage + ": " + e.getMessage(), e);
-		}
-	}
+                TrustMarkClaimsSet trustMarkClaims = trustMark.getClaimsSet();
 
-	private EntityConfiguration fetchEntityConfiguration(final EntityID target)
-			throws ResolveException {
+                if (!leafSubjectID.equals(trustMarkClaims.getSubjectEntityID())) {
+                        throw new ResolveException(
+                                "Trust mark subject does not match entity configuration subject");
+                }
 
-		try {
-			return entityConfigurationRetriever.fetchEntityConfiguration(target);
-		} catch (IOException e) {
-			throw new ResolveException(e.getMessage(), e);
-		}
-	}
+                if (!trustMarkClaims.isWithinValidityWindow(now)) {
+                        throw new ResolveException("Trust mark is not within its validity window");
+                }
+                EntityID issuerID = trustMarkClaims.getIssuerEntityID();
+
+                if (CollectionUtils.isNotEmpty(trustedIssuers) && !trustedIssuers.contains(issuerID)) {
+                        throw new ResolveException(
+                                "Trust mark issuer " + issuerID + " is not trusted for type "
+                                        + trustMarkClaims.getType());
+                }
+
+                JWKSet issuerJWKSet = resolveIssuerJWKSet(issuerID, anchorID, anchorJWKSet, now, issuerJWKSets);
+                verifySignature(trustMark, issuerJWKSet, permittedJWSAlgs, "Invalid trust mark");
+
+                TrustMarkDelegation delegation = trustMarkClaims.getDelegation();
+
+                if (trustMarkOwner != null) {
+                        if (delegation == null) {
+                                throw new ResolveException("Trust mark must contain a delegation claim");
+                        }
+
+                        verifyDelegation(delegation, trustMark, trustMarkOwner, now, permittedJWSAlgs);
+                } else if (delegation != null) {
+                        throw new ResolveException(
+                                "Trust mark delegation is not configured in trust anchor trust_mark_owners");
+                }
+
+                return trustMark;
+        }
+
+
+        private JWKSet resolveIssuerJWKSet(final EntityID issuerID,
+                                           final EntityID anchorID,
+                                           final JWKSet anchorJWKSet,
+                                           final Date now,
+                                           final Map<EntityID, JWKSet> issuerJWKSets)
+                throws ResolveException, JOSEException {
+
+                JWKSet issuerJWKSet = issuerJWKSets.get(issuerID);
+
+                if (issuerJWKSet != null) {
+                        return issuerJWKSet;
+                }
+
+                if (issuerID.equals(anchorID)) {
+                        issuerJWKSet = anchorJWKSet;
+                } else {
+                        EntityConfiguration issuerEC = fetchEntityConfiguration(issuerID);
+                        if (!issuerEC.getClaimsSet().isWithinValidityWindow(now)) {
+                                throw new ResolveException(
+                                        "Trust mark issuer entity configuration is not within its validity window");
+                        }
+                        verifySignature(issuerEC, issuerEC.getClaimsSet().getJWKSet(), permittedJWSAlgs,
+                                        "Invalid trust mark issuer entity configuration");
+                        issuerJWKSet = issuerEC.getClaimsSet().getJWKSet();
+                }
+
+                issuerJWKSets.put(issuerID, issuerJWKSet);
+                return issuerJWKSet;
+        }
+
+
+        private static void verifyDelegation(final TrustMarkDelegation delegation,
+                                             final TrustMark trustMark,
+                                             final TrustMarkOwner trustMarkOwner,
+                                             final Date now,
+                                             final List<JWSAlgorithm> permittedJWSAlgs)
+                throws ResolveException, JOSEException {
+
+                TrustMarkDelegationClaimsSet delegationClaims = delegation.getClaimsSet();
+                TrustMarkClaimsSet trustMarkClaims = trustMark.getClaimsSet();
+
+                if (!trustMarkClaims.getIssuerEntityID().equals(delegationClaims.getSubjectEntityID())) {
+                        throw new ResolveException(
+                                "Trust mark issuer does not match delegation subject");
+                }
+
+                if (!trustMarkOwner.getSubjectEntityID().equals(delegationClaims.getIssuerEntityID())) {
+                        throw new ResolveException(
+                                "Trust mark owner does not match delegation issuer");
+                }
+
+                if (!trustMarkClaims.getType().equals(delegationClaims.getType())) {
+                        throw new ResolveException(
+                                "Trust mark type does not match delegation trust_mark_type");
+                }
+
+                if (!delegationClaims.isWithinValidityWindow(now)) {
+                        throw new ResolveException("Trust mark delegation is not within its validity window");
+                }
+
+                verifySignature(delegation, trustMarkOwner.getJWKSet(), permittedJWSAlgs,
+                                "Invalid trust mark delegation");
+        }
+
+
+        private static void verifySignature(final OpenIDFederationJWT jwt,
+                                            final JWKSet jwkSet,
+                                            final List<JWSAlgorithm> permittedJWSAlgs,
+                                            final String failureMessage)
+                throws ResolveException, JOSEException {
+
+                try {
+                        jwt.verifySignature(jwkSet, permittedJWSAlgs);
+                } catch (BadJOSEException e) {
+                        throw new ResolveException(failureMessage + ": " + e.getMessage(), e);
+                }
+        }
+
+
+        private EntityConfiguration fetchEntityConfiguration(final EntityID target)
+                throws ResolveException {
+
+                try {
+                        return entityConfigurationRetriever.fetchEntityConfiguration(target);
+                } catch (IOException e) {
+                        throw new ResolveException(e.getMessage(), e);
+                }
+        }
 
 }

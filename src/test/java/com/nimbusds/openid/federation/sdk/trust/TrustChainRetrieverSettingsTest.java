@@ -19,16 +19,14 @@ package com.nimbusds.openid.federation.sdk.trust;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class TrustChainRetrieverSettingsTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
                 assertEquals(3, TrustChainRetrieverSettings.DEFAULT_MAX_PATH_LENGTH);
                 assertEquals(2, TrustChainRetrieverSettings.DEFAULT_MAX_AUTHORITY_HINTS);
@@ -39,8 +37,8 @@ class TrustChainRetrieverSettingsTest {
         }
 
 
-	@Test
-	void withSpecifiedValues() {
+        @Test
+        void withSpecifiedValues() {
 
                 int maxPathLength = 5;
                 int maxAuthorityHints = 3;
@@ -55,8 +53,8 @@ class TrustChainRetrieverSettingsTest {
         }
 
 
-	@Test
-	void stopOnNoMatchingTrustAnchorHints() {
+        @Test
+        void stopOnNoMatchingTrustAnchorHints() {
 
                 assertEquals(
                         TrustChainRetrieverSettings.DEFAULT_STOP_ON_NO_MATCHING_TRUST_ANCHOR_HINTS,
@@ -75,8 +73,8 @@ class TrustChainRetrieverSettingsTest {
         }
 
 
-	@Test
-	void builderFromExistingSettings() {
+        @Test
+        void builderFromExistingSettings() {
 
                 TrustChainRetrieverSettings custom = new TrustChainRetrieverSettings.Builder()
                         .maxPathLength(5)
@@ -92,8 +90,8 @@ class TrustChainRetrieverSettingsTest {
         }
 
 
-	@Test
-	void illegalMaxPathLength() {
+        @Test
+        void illegalMaxPathLength() {
 
                 try {
                         new TrustChainRetrieverSettings.Builder()
@@ -106,8 +104,8 @@ class TrustChainRetrieverSettingsTest {
         }
 
 
-	@Test
-	void illegalMaxAuthorityHints() {
+        @Test
+        void illegalMaxAuthorityHints() {
 
                 try {
                         new TrustChainRetrieverSettings.Builder()

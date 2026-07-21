@@ -31,41 +31,41 @@ import java.util.*;
  * Abstract set-based policy operation.
  */
 public abstract class AbstractSetBasedOperator implements Operator, JSONArrayConfigurable {
-	
-	
-	/**
-	 * The configuration.
-	 */
-	protected Set<?> config;
-	
-	
-	@Override
-	public void configure(final List<?> value) {
-		config = Collections.unmodifiableSet(new LinkedHashSet<>(value));
-	}
-	
-	
-	@Override
-	public void parseConfiguration(final Object jsonEntity)
-		throws ParseException {
-
-		try {
-			configure(JSONUtils.toList(jsonEntity));
-		} catch (ParseException e) {
-			throw new ParseException("Illegal " + getOperatorName() + " operator configuration");
-		}
-	}
 
 
-	@Override
-	public Map.Entry<String, Object> toJSONObjectEntry() {
-		Utils.ensureOperatorIsConfigured(config);
-		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredJSONArray());
-	}
-	
-	
-	@Override
-	public List<?> getConfiguredJSONArray() {
-		return new LinkedList<>(config);
-	}
+        /**
+         * The configuration.
+         */
+        protected Set<?> config;
+
+
+        @Override
+        public void configure(final List<?> value) {
+                config = Collections.unmodifiableSet(new LinkedHashSet<>(value));
+        }
+
+
+        @Override
+        public void parseConfiguration(final Object jsonEntity)
+                throws ParseException {
+
+                try {
+                        configure(JSONUtils.toList(jsonEntity));
+                } catch (ParseException e) {
+                        throw new ParseException("Illegal " + getOperatorName() + " operator configuration");
+                }
+        }
+
+
+        @Override
+        public Map.Entry<String, Object> toJSONObjectEntry() {
+                Utils.ensureOperatorIsConfigured(config);
+                return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredJSONArray());
+        }
+
+
+        @Override
+        public List<?> getConfiguredJSONArray() {
+                return new LinkedList<>(config);
+        }
 }

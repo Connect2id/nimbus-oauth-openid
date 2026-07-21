@@ -25,9 +25,7 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Trust mark type.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 7.
  * </ul>
@@ -81,8 +79,7 @@ public class TrustMarkType extends Identifier {
          *
          * @param value The string value.
          *
-         * @return The trust mark type, {@code null} if the string is
-         *         {@code null} or blank.
+         * @return The trust mark type, {@code null} if the string is {@code null} or blank.
          */
         public static TrustMarkType parseOptional(final String value) {
                 return StringUtils.isNotBlank(value) ? new TrustMarkType(value) : null;

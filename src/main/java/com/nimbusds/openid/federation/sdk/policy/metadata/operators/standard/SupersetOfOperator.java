@@ -32,105 +32,96 @@ import java.util.*;
 
 /**
  * {@code superset_of} operator.
- *
  * <p>Example policy:
- *
  * <pre>
  * "request_object_signing_alg_values_supported" : { "superset_of ": [ "ES256", "RS256" ] }
  * </pre>
- *
  * <p>Input:
- *
  * <pre>
  * "request_object_signing_alg_values_supported" : [ "ES256", "ES384", "RS256", "RS512" ]
  * </pre>
- *
  * <p>Result:
- *
  * <pre>
  * "request_object_signing_alg_values_supported" : [ "ES256", "ES384", "RS256", "RS512" ]
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.1.6.
  * </ul>
  */
 public class SupersetOfOperator extends AbstractSetBasedOperator implements JSONArrayConfigurable {
-	
-	
-	public static final OperatorName NAME = new OperatorName("superset_of");
 
 
-	/**
-	 * Creates a new {@code superset_of} operator with the specified
-	 * configuration.
-	 *
-	 * @param value The configured value. Must not be {@code null}.
-	 *
-	 * @return The new operator.
-	 */
-	public static SupersetOfOperator create(final List<?> value) {
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.configure(value);
-		return supersetOf;
-	}
-	
-	
-	@Override
-	public OperatorName getOperatorName() {
-		return NAME;
-	}
+        public static final OperatorName NAME = new OperatorName("superset_of");
 
 
-	@Override
-	public Set<ActionType> getActionTypes() {
-		return Collections.singleton(ActionType.CHECK);
-	}
+        /**
+         * Creates a new {@code superset_of} operator with the specified configuration.
+         *
+         * @param value The configured value. Must not be {@code null}.
+         *
+         * @return The new operator.
+         */
+        public static SupersetOfOperator create(final List<?> value) {
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                supersetOf.configure(value);
+                return supersetOf;
+        }
 
 
-	@Override
-	public Operator mergeSubordinate(final Operator other)
-		throws PolicyViolationException {
-		
-		SupersetOfOperator otherTyped = Utils.castForMerge(other, SupersetOfOperator.class);
-		
-		// union
-		Set<Object> union = new LinkedHashSet<>(getConfiguredJSONArray());
-		union.addAll(otherTyped.getConfiguredJSONArray());
-		return SupersetOfOperator.create(new LinkedList<>(union));
-	}
+        @Override
+        public OperatorName getOperatorName() {
+                return NAME;
+        }
 
 
-	@Override
-	public Object apply(final Object value)
-		throws PolicyViolationException {
+        @Override
+        public Set<ActionType> getActionTypes() {
+                return Collections.singleton(ActionType.CHECK);
+        }
 
-		Utils.ensureOperatorIsConfigured(config);
 
-		if (value == null) {
-			return null;
-		}
+        @Override
+        public Operator mergeSubordinate(final Operator other)
+                throws PolicyViolationException {
 
-		List<?> list;
-		try {
-			list = JSONUtils.toList(value);
-		} catch (ParseException e) {
-			throw new PolicyViolationException("Unsupported type", e);
-		}
+                SupersetOfOperator otherTyped = Utils.castForMerge(other, SupersetOfOperator.class);
 
-		List<Object> missingItems = new LinkedList<>();
-		for (Object requiredItem: config) {
-			if (! list.contains(requiredItem)) {
-				missingItems.add(requiredItem);
-			}
-		}
+                // union
+                Set<Object> union = new LinkedHashSet<>(getConfiguredJSONArray());
+                union.addAll(otherTyped.getConfiguredJSONArray());
+                return SupersetOfOperator.create(new LinkedList<>(union));
+        }
 
-		if (! missingItems.isEmpty()) {
-			throw new PolicyViolationException("Failed superset_of check");
-		}
 
-		return Collections.unmodifiableList(list);
-	}
+        @Override
+        public Object apply(final Object value)
+                throws PolicyViolationException {
+
+                Utils.ensureOperatorIsConfigured(config);
+
+                if (value == null) {
+                        return null;
+                }
+
+                List<?> list;
+                try {
+                        list = JSONUtils.toList(value);
+                } catch (ParseException e) {
+                        throw new PolicyViolationException("Unsupported type", e);
+                }
+
+                List<Object> missingItems = new LinkedList<>();
+                for (Object requiredItem: config) {
+                        if (!list.contains(requiredItem)) {
+                                missingItems.add(requiredItem);
+                        }
+                }
+
+                if (!missingItems.isEmpty()) {
+                        throw new PolicyViolationException("Failed superset_of check");
+                }
+
+                return Collections.unmodifiableList(list);
+        }
 }

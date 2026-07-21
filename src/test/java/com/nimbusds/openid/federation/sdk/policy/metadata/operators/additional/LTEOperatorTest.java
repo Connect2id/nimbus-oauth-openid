@@ -21,29 +21,26 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.LTEOperator;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class LTEOperatorTest {
 
 
-	@Test
-	void name() {
+        @Test
+        void name() {
                 assertEquals("lte", LTEOperator.NAME.getValue());
         }
 
 
-	@Test
-	void createAndApply()
-		throws Exception {
+        @Test
+        void createAndApply()
+                throws Exception {
 
                 LTEOperator lte = LTEOperator.create(3600L);
                 assertEquals("lte", lte.getOperatorName().getValue());
@@ -80,8 +77,8 @@ class LTEOperatorTest {
         }
 
 
-	@Test
-	void configure() {
+        @Test
+        void configure() {
 
                 LTEOperator lte = new LTEOperator();
                 lte.configure(5.15);
@@ -89,8 +86,8 @@ class LTEOperatorTest {
         }
 
 
-	@Test
-	void configureNull() {
+        @Test
+        void configureNull() {
 
                 LTEOperator lte = new LTEOperator();
                 try {
@@ -102,9 +99,9 @@ class LTEOperatorTest {
         }
 
 
-	@Test
-	void parseConfiguration()
-		throws Exception {
+        @Test
+        void parseConfiguration()
+                throws Exception {
 
                 LTEOperator lte = new LTEOperator();
                 lte.parseConfiguration(3600L);
@@ -112,8 +109,8 @@ class LTEOperatorTest {
         }
 
 
-	@Test
-	void parseConfigurationParseException() {
+        @Test
+        void parseConfigurationParseException() {
 
                 LTEOperator lte = new LTEOperator();
                 try {
@@ -125,9 +122,9 @@ class LTEOperatorTest {
         }
 
 
-	@Test
-	void merge()
-		throws Exception {
+        @Test
+        void merge()
+                throws Exception {
 
                 assertEquals(3600L, ((LTEOperator)LTEOperator.create(3600L).mergeSubordinate(LTEOperator.create(3600L))).getConfiguredNumber());
                 assertEquals(1800L, ((LTEOperator)LTEOperator.create(3600L).mergeSubordinate(LTEOperator.create(1800L))).getConfiguredNumber());

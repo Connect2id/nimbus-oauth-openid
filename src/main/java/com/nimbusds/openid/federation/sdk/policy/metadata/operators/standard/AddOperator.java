@@ -32,137 +32,130 @@ import java.util.*;
 
 /**
  * {@code add} operator.
- *
  * <p>Example policy:
- *
  * <pre>
  * "contacts" : { "add" : [ "support@federation.example.com" ] }
  * </pre>
- *
  * <p>Input:
- *
  * <pre>
  * "contacts" : [ "support@org.example.com" ]
  * </pre>
- *
  * <p>Result:
- *
  * <pre>
  * "contacts" : [ "support@org.example.com", "support@federation.example.com" ]
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.1.2.
  * </ul>
  */
 public class AddOperator implements Operator, JSONArrayConfigurable {
-	
-	
-	public static final OperatorName NAME = new OperatorName("add");
 
 
-	/**
-	 * Creates a new {@code add} operator with the specified configuration.
-	 *
-	 * @param value The configured value. Must not be {@code null}.
-	 *
-	 * @return The new operator.
-	 */
-	public static AddOperator create(final List<?> value) {
-		AddOperator add = new AddOperator();
-		add.configure(value);
-		return add;
-	}
+        public static final OperatorName NAME = new OperatorName("add");
 
 
-	private List<?> config;
-	
-	
-	@Override
-	public OperatorName getOperatorName() {
-		return NAME;
-	}
+        /**
+         * Creates a new {@code add} operator with the specified configuration.
+         *
+         * @param value The configured value. Must not be {@code null}.
+         *
+         * @return The new operator.
+         */
+        public static AddOperator create(final List<?> value) {
+                AddOperator add = new AddOperator();
+                add.configure(value);
+                return add;
+        }
 
 
-	@Override
-	public Set<ActionType> getActionTypes() {
-		return Collections.singleton(ActionType.MODIFY);
-	}
-
-	@Override
-	public void configure(final List<?> value) {
-		this.config = Collections.unmodifiableList(value);
-	}
-	
-	
-	@Override
-	public void parseConfiguration(final Object jsonEntity)
-		throws ParseException {
-		try {
-			configure(JSONUtils.toList(jsonEntity));
-		} catch (ParseException e) {
-			throw new ParseException("Illegal add operator configuration");
-		}
-	}
-	
-	
-	@Override
-	public Map.Entry<String,Object> toJSONObjectEntry() {
-		Utils.ensureOperatorIsConfigured(config);
-		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), (Object) getConfiguredJSONArray());
-	}
+        private List<?> config;
 
 
-	@Override
-	public List<?> getConfiguredJSONArray() {
-		return config;
-	}
+        @Override
+        public OperatorName getOperatorName() {
+                return NAME;
+        }
 
 
-	@Override
-	public Operator mergeSubordinate(final Operator other)
-		throws PolicyViolationException {
-		
-		AddOperator otherTyped = Utils.castForMerge(other, AddOperator.class);
+        @Override
+        public Set<ActionType> getActionTypes() {
+                return Collections.singleton(ActionType.MODIFY);
+        }
+
+
+        @Override
+        public void configure(final List<?> value) {
+                this.config = Collections.unmodifiableList(value);
+        }
+
+
+        @Override
+        public void parseConfiguration(final Object jsonEntity)
+                throws ParseException {
+                try {
+                        configure(JSONUtils.toList(jsonEntity));
+                } catch (ParseException e) {
+                        throw new ParseException("Illegal add operator configuration");
+                }
+        }
+
+
+        @Override
+        public Map.Entry<String, Object> toJSONObjectEntry() {
+                Utils.ensureOperatorIsConfigured(config);
+                return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredJSONArray());
+        }
+
+
+        @Override
+        public List<?> getConfiguredJSONArray() {
+                return config;
+        }
+
+
+        @Override
+        public Operator mergeSubordinate(final Operator other)
+                throws PolicyViolationException {
+
+                AddOperator otherTyped = Utils.castForMerge(other, AddOperator.class);
 
                 List<Object> union = new LinkedList<>(getConfiguredJSONArray());
-		for (Object item: otherTyped.getConfiguredJSONArray()) {
-			if (! union.contains(item)) {
-				union.add(item);
-			}
-		}
-		
-		return AddOperator.create(union);
-	}
+                for (Object item: otherTyped.getConfiguredJSONArray()) {
+                        if (!union.contains(item)) {
+                                union.add(item);
+                        }
+                }
+
+                return AddOperator.create(union);
+        }
 
 
-	@Override
-	public Object apply(final Object value)
-		throws PolicyViolationException {
+        @Override
+        public Object apply(final Object value)
+                throws PolicyViolationException {
 
-		Utils.ensureOperatorIsConfigured(config);
+                Utils.ensureOperatorIsConfigured(config);
 
-		if (value == null) {
-			// Init and return the value
-			return Collections.unmodifiableList(new LinkedList<>(config));
-		}
+                if (value == null) {
+                        // Init and return the value
+                        return Collections.unmodifiableList(new LinkedList<>(config));
+                }
 
-		List<?> list;
-		try {
-			list = JSONUtils.toList(value);
-		} catch (ParseException e) {
-			throw new PolicyViolationException("Unsupported type", e);
-		}
+                List<?> list;
+                try {
+                        list = JSONUtils.toList(value);
+                } catch (ParseException e) {
+                        throw new PolicyViolationException("Unsupported type", e);
+                }
 
-		List<Object> result = new LinkedList<>(list);
-		for (Object item: config) {
-			if (! list.contains(item)) {
-				result.add(item);
-			}
-		}
+                List<Object> result = new LinkedList<>(list);
+                for (Object item: config) {
+                        if (!list.contains(item)) {
+                                result.add(item);
+                        }
+                }
 
-		return Collections.unmodifiableList(result);
-	}
+                return Collections.unmodifiableList(result);
+        }
 }

@@ -27,82 +27,76 @@ import java.util.Set;
 
 /**
  * Metadata parameter policy operator.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.
  * </ul>
  */
 public interface Operator {
-	
-	
-	/**
-	 * Returns the name identifying the operator.
-	 *
-	 * @return The operator name.
-	 */
-	OperatorName getOperatorName();
 
 
-	/**
-	 * Returns the action types of the operator.
-	 *
-	 * @return The action types.
-	 */
-	Set<ActionType> getActionTypes();
-	
-	
-	/**
-	 * Parses and applies an operator configuration from the specified JSON
-	 * entity.
-	 *
-	 * @param jsonEntity The JSON entity. Must not be {@code null}.
-	 *
-	 * @throws ParseException On a parse exception.
-	 */
-	void parseConfiguration(final Object jsonEntity)
-		throws ParseException;
-	
-	
-	/**
-	 * Returns a JSON object entry representation of the operator.
-	 *
-	 * @return The JSON object entry.
-	 */
-	Map.Entry<String,Object> toJSONObjectEntry();
-
-	
-	/**
-	 * Merges an operator from a subordinate entity.
-	 *
-	 * @param other The operator to merge. Must have the same name operator
-	 *              name, be from a subordinate entity and not be
-	 *              {@code null}.
-	 *
-	 * @return The resulting new operator.
-	 *
-	 * @throws PolicyViolationException On a merge exception.
-	 */
-	Operator mergeSubordinate(final Operator other)
-		throws PolicyViolationException;
+        /**
+         * Returns the name identifying the operator.
+         *
+         * @return The operator name.
+         */
+        OperatorName getOperatorName();
 
 
-	/**
-	 * Applies an operator to the specified metadata parameter value.
-	 *
-	 * @param value The metadata parameter value, {@code null} if the
-	 *              metadata parameter is absent (removed). When not
-	 *              {@code null} must represent a valid JSON entity.
-	 *
-	 * @return The resulting value, {@code null} if the value was removed.
-	 *         When not {@code null} must represent a valid JSON entity.
-	 *
-	 * @throws PolicyViolationException If the operator couldn't be
-	 *                                  applied, for example due to an
-	 *                                  unsupported JSON type of the
-	 *                                  metadata parameter value.
-	 */
-	Object apply(final Object value)
-		throws PolicyViolationException;
+        /**
+         * Returns the action types of the operator.
+         *
+         * @return The action types.
+         */
+        Set<ActionType> getActionTypes();
+
+
+        /**
+         * Parses and applies an operator configuration from the specified JSON entity.
+         *
+         * @param jsonEntity The JSON entity. Must not be {@code null}.
+         *
+         * @throws ParseException On a parse exception.
+         */
+        void parseConfiguration(final Object jsonEntity)
+                throws ParseException;
+
+
+        /**
+         * Returns a JSON object entry representation of the operator.
+         *
+         * @return The JSON object entry.
+         */
+        Map.Entry<String, Object> toJSONObjectEntry();
+
+
+        /**
+         * Merges an operator from a subordinate entity.
+         *
+         * @param other The operator to merge. Must have the same name operator name, be from a
+         *              subordinate entity and not be {@code null}.
+         *
+         * @return The resulting new operator.
+         *
+         * @throws PolicyViolationException On a merge exception.
+         */
+        Operator mergeSubordinate(final Operator other)
+                throws PolicyViolationException;
+
+
+        /**
+         * Applies an operator to the specified metadata parameter value.
+         *
+         * @param value The metadata parameter value, {@code null} if the metadata parameter is
+         *              absent (removed). When not {@code null} must represent a valid JSON entity.
+         *
+         * @return The resulting value, {@code null} if the value was removed. When not {@code null}
+         * must represent a valid JSON entity.
+         *
+         * @throws PolicyViolationException If the operator couldn't be applied, for example due to
+         *                                  an unsupported JSON type of the metadata parameter
+         *                                  value.
+         */
+        Object apply(final Object value)
+                throws PolicyViolationException;
 }

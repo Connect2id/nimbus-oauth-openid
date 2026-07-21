@@ -32,14 +32,16 @@ final class AnchoredSubordinateStatementChain {
 
 
         private final List<SubordinateStatement> subordinateStatements;
+
+
         private final EntityConfiguration trustAnchorEC;
 
 
         /**
          * Creates a new anchored subordinate statement chain.
          *
-         * @param subordinateStatements The subordinate statements. Must
-         *                              contain at least one statement.
+         * @param subordinateStatements The subordinate statements. Must contain at least one
+         *                              statement.
          * @param trustAnchorEC         The trust anchor entity configuration.
          */
         AnchoredSubordinateStatementChain(final List<SubordinateStatement> subordinateStatements,

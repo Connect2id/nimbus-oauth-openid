@@ -21,4 +21,7 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.configurabl
 /**
  * Marker interface for configurables.
  */
-public interface Configurable {}
+public interface Configurable {
+
+
+}

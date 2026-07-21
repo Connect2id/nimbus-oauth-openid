@@ -40,24 +40,30 @@ import org.junit.jupiter.api.Test;
 import java.util.Collections;
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 public class HistoricalKeysStatementTest {
 
+
         public static final RSAKey RSA_JWK;
+
+
         public static final JWKSet SIMPLE_JWK_SET;
+
+
         private static final Issuer ISS = new Issuer("https://abc-federation.c2id.com");
+
+
         private static final Date IAT = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
+
 
         static {
                 try {
                         RSA_JWK = new RSAKeyGenerator(2048)
-                                        .keyIDFromThumbprint(true)
-                                        .keyUse(KeyUse.SIGNATURE)
-                                        .generate();
+                                .keyIDFromThumbprint(true)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .generate();
 
                         SIMPLE_JWK_SET = new JWKSet(RSA_JWK);
 
@@ -66,11 +72,13 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-	@Test
-	void roundTrip() throws Exception {
+
+        @Test
+        void roundTrip()
+                throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-                                SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
+                                                                                                  SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
 
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, RSA_JWK);
                 assertEquals(claimsSet, statement.getClaimsSet());
@@ -87,19 +95,21 @@ public class HistoricalKeysStatementTest {
                 assertTrue(signedJWT.verify(new RSASSAVerifier(RSA_JWK.toRSAPublicKey())));
 
                 assertEquals(RSA_JWK.computeThumbprint(), statement.verifySignature(SIMPLE_JWK_SET.toPublicJWKSet(),
-                                FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
+                                                                                    FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
 
                 statement = HistoricalKeysStatement.parse(signedJWT.serialize());
                 assertEquals(claimsSet, statement.getClaimsSet());
                 assertEquals(RSA_JWK.computeThumbprint(), statement.verifySignature(SIMPLE_JWK_SET.toPublicJWKSet(),
-                                FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
+                                                                                    FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
 
-	@Test
-	void roundTripEmpty() throws Exception {
+
+        @Test
+        void roundTripEmpty()
+                throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-                                Collections.<JWK>emptyList());
+                                                                                                  Collections.emptyList());
                 assertTrue(claimsSet.getKeys().isEmpty());
 
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, RSA_JWK);
@@ -117,58 +127,63 @@ public class HistoricalKeysStatementTest {
                 assertTrue(signedJWT.verify(new RSASSAVerifier(RSA_JWK.toRSAPublicKey())));
 
                 assertEquals(RSA_JWK.computeThumbprint(), statement.verifySignature(SIMPLE_JWK_SET.toPublicJWKSet(),
-                                FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
+                                                                                    FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
 
                 statement = HistoricalKeysStatement.parse(signedJWT.serialize());
                 assertEquals(claimsSet, statement.getClaimsSet());
                 assertEquals(RSA_JWK.computeThumbprint(), statement.verifySignature(SIMPLE_JWK_SET.toPublicJWKSet(),
-                                FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
+                                                                                    FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
 
-	@Test
-	void verifySignatureWrongJWKSet() throws Exception {
+
+        @Test
+        void verifySignatureWrongJWKSet()
+                throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-                                SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
+                                                                                                  SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, RSA_JWK);
 
                 RSAKey wrongKey = new RSAKeyGenerator(2048)
-                                .keyIDFromThumbprint(true)
-                                .keyUse(KeyUse.SIGNATURE)
-                                .generate();
+                        .keyIDFromThumbprint(true)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
                 JWKSet wrongJWKSet = new JWKSet(wrongKey);
 
                 try {
                         statement.verifySignature(wrongJWKSet.toPublicJWKSet(),
-                                        FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+                                                  FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found",
-                                        e.getMessage());
+                                     e.getMessage());
                 }
         }
 
-	@Test
-	void parseInvalidJWT() {
+
+        @Test
+        void parseInvalidJWT() {
 
                 try {
                         HistoricalKeysStatement.parse("invalid.jwt.string");
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Invalid historical keys statement: Invalid JWS header: Invalid JSON object",
-                                        e.getMessage());
+                                     e.getMessage());
                 }
         }
 
-	@Test
-	void parseWrongJOSEType() throws Exception {
+
+        @Test
+        void parseWrongJOSEType()
+                throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
-                                new Issuer("https://tm.example.com"),
-                                new Subject("https://rp.example.com"),
-                                new TrustMarkType("https://tm.example.com/badge"),
-                                IAT,
-                                null);
+                        new Issuer("https://tm.example.com"),
+                        new Subject("https://rp.example.com"),
+                        new TrustMarkType("https://tm.example.com/badge"),
+                        IAT,
+                        null);
                 TrustMark trustMark = TrustMark.sign(claimsSet, RSA_JWK);
 
                 try {
@@ -179,18 +194,22 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-	@Test
-	void parseNullJWT() throws Exception {
-		assertThrows(NullPointerException.class, () ->
 
-			HistoricalKeysStatement.parse((SignedJWT) null));
-	}
+        @Test
+        void parseNullJWT()
+                throws Exception {
+                assertThrows(NullPointerException.class, ()->
 
-	@Test
-	void verifySignatureNullJWKSet() throws Exception {
+                        HistoricalKeysStatement.parse((SignedJWT)null));
+        }
+
+
+        @Test
+        void verifySignatureNullJWKSet()
+                throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-                                SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
+                                                                                                  SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, RSA_JWK);
 
                 try {
@@ -201,37 +220,43 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-	@Test
-	void signNullClaimsSet() throws Exception {
-		assertThrows(NullPointerException.class, () ->
 
-			HistoricalKeysStatement.sign(null, RSA_JWK));
-	}
+        @Test
+        void signNullClaimsSet()
+                throws Exception {
+                assertThrows(NullPointerException.class, ()->
 
-	@Test
-	void signNullSigningKey() throws Exception {
-		HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-				SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
-		assertThrows(NullPointerException.class, () ->
-			HistoricalKeysStatement.sign(claimsSet, null));
-	}
+                        HistoricalKeysStatement.sign(null, RSA_JWK));
+        }
 
-	@Test
-	void roundTripMultipleKeys() throws Exception {
+
+        @Test
+        void signNullSigningKey()
+                throws Exception {
+                HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
+                                                                                                  SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
+                assertThrows(NullPointerException.class, ()->
+                        HistoricalKeysStatement.sign(claimsSet, null));
+        }
+
+
+        @Test
+        void roundTripMultipleKeys()
+                throws Exception {
 
                 RSAKey key1 = new RSAKeyGenerator(2048)
-                                .keyIDFromThumbprint(true)
-                                .keyUse(KeyUse.SIGNATURE)
-                                .generate();
+                        .keyIDFromThumbprint(true)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
                 RSAKey key2 = new RSAKeyGenerator(2048)
-                                .keyIDFromThumbprint(true)
-                                .keyUse(KeyUse.SIGNATURE)
-                                .generate();
+                        .keyIDFromThumbprint(true)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
 
-                JWKSet multiKeySet = new JWKSet(java.util.Arrays.asList((JWK) key1, (JWK) key2));
+                JWKSet multiKeySet = new JWKSet(java.util.Arrays.asList(key1, key2));
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-                                multiKeySet.toPublicJWKSet().getKeys());
+                                                                                                  multiKeySet.toPublicJWKSet().getKeys());
                 assertEquals(2, claimsSet.getKeys().size());
 
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, key1);
@@ -241,40 +266,42 @@ public class HistoricalKeysStatementTest {
                 assertTrue(signedJWT.verify(new RSASSAVerifier(key1.toRSAPublicKey())));
 
                 assertEquals(key1.computeThumbprint(), statement.verifySignature(multiKeySet.toPublicJWKSet(),
-                                FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
+                                                                                 FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
 
                 statement = HistoricalKeysStatement.parse(signedJWT.serialize());
                 assertEquals(claimsSet, statement.getClaimsSet());
                 assertEquals(key1.computeThumbprint(), statement.verifySignature(multiKeySet.toPublicJWKSet(),
-                                FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
+                                                                                 FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
 
-	@Test
-	void verifySignatureMismatchedKeyID() throws Exception {
+
+        @Test
+        void verifySignatureMismatchedKeyID()
+                throws Exception {
 
                 RSAKey signingKey = new RSAKeyGenerator(2048)
-                                .keyID("signing-key-id")
-                                .keyUse(KeyUse.SIGNATURE)
-                                .generate();
+                        .keyID("signing-key-id")
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
 
                 RSAKey verificationKey = new RSAKeyGenerator(2048)
-                                .keyID("different-key-id")
-                                .keyUse(KeyUse.SIGNATURE)
-                                .generate();
+                        .keyID("different-key-id")
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
 
                 JWKSet verificationSet = new JWKSet(verificationKey);
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-                                SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
+                                                                                                  SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, signingKey);
 
                 try {
                         statement.verifySignature(verificationSet.toPublicJWKSet(),
-                                        FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+                                                  FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
                         fail();
                 } catch (BadJOSEException e) {
                         assertEquals("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found",
-                                        e.getMessage());
+                                     e.getMessage());
                 }
         }
 }

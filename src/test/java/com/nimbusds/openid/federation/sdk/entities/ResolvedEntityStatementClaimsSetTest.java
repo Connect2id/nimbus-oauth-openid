@@ -39,38 +39,46 @@ import org.junit.jupiter.api.Test;
 import java.net.URI;
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class ResolvedEntityStatementClaimsSetTest {
 
+
         private static final Issuer ISS = new Issuer("https://abc-federation.c2id.com");
+
+
         private static final Subject SUB = new Subject("https://op.c2id.com");
+
+
         private static final Date IAT = DateUtils.fromSecondsSinceEpoch(1000);
+
+
         private static final Date EXP = DateUtils.fromSecondsSinceEpoch(2000);
 
+
         private static final OIDCProviderMetadata OP_METADATA = new OIDCProviderMetadata(
-                        new Issuer(SUB),
-                        Collections.singletonList(SubjectType.PAIRWISE),
-                        Collections.singletonList(ClientRegistrationType.AUTOMATIC),
-                        null,
-                        URI.create("https://op.c2id.com/jwks.jwt"),
-                        null);
+                new Issuer(SUB),
+                Collections.singletonList(SubjectType.PAIRWISE),
+                Collections.singletonList(ClientRegistrationType.AUTOMATIC),
+                null,
+                URI.create("https://op.c2id.com/jwks.jwt"),
+                null);
+
 
         private static final Map<EntityType, JSONObject> METADATA = new HashMap<>();
 
+
         private static final TrustChain TRUST_CHAIN = TrustChainTest.createSampleTrustChain();
+
 
         static {
                 METADATA.put(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
         }
 
-	@Test
-	void claimNames() {
+
+        @Test
+        void claimNames() {
 
                 assertEquals("iss", ResolvedEntityStatementClaimsSet.ISS_CLAIM_NAME);
                 assertEquals("sub", ResolvedEntityStatementClaimsSet.SUB_CLAIM_NAME);
@@ -81,19 +89,19 @@ class ResolvedEntityStatementClaimsSetTest {
                 assertEquals("trust_marks", ResolvedEntityStatementClaimsSet.TRUST_MARKS_CLAIM_NAME);
 
                 assertTrue(ResolvedEntityStatementClaimsSet.getStandardClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.ISS_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.ISS_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getStandardClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.SUB_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.SUB_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getStandardClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.IAT_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.IAT_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getStandardClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.EXP_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.EXP_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getStandardClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.METADATA_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.METADATA_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getStandardClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.TRUST_CHAIN_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.TRUST_CHAIN_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getStandardClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.TRUST_MARKS_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.TRUST_MARKS_CLAIM_NAME));
                 assertEquals(7, ResolvedEntityStatementClaimsSet.getStandardClaimNames().size());
 
                 try {
@@ -104,17 +112,17 @@ class ResolvedEntityStatementClaimsSetTest {
                 }
 
                 assertTrue(ResolvedEntityStatementClaimsSet.getRequiredClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.ISS_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.ISS_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getRequiredClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.SUB_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.SUB_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getRequiredClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.IAT_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.IAT_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getRequiredClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.EXP_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.EXP_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getRequiredClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.METADATA_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.METADATA_CLAIM_NAME));
                 assertTrue(ResolvedEntityStatementClaimsSet.getRequiredClaimNames()
-                                .contains(ResolvedEntityStatementClaimsSet.TRUST_CHAIN_CLAIM_NAME));
+                                                           .contains(ResolvedEntityStatementClaimsSet.TRUST_CHAIN_CLAIM_NAME));
                 assertEquals(6, ResolvedEntityStatementClaimsSet.getRequiredClaimNames().size());
 
                 try {
@@ -125,12 +133,14 @@ class ResolvedEntityStatementClaimsSetTest {
                 }
         }
 
-	@Test
-	void minimal() throws Exception {
+
+        @Test
+        void minimal()
+                throws Exception {
 
                 ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP,
-                                METADATA,
-                                TRUST_CHAIN);
+                                                                                                  METADATA,
+                                                                                                  TRUST_CHAIN);
 
                 JSONObject jsonObject = claimsSet.toJSONObject();
 
@@ -155,32 +165,34 @@ class ResolvedEntityStatementClaimsSetTest {
                 assertNull(claimsSet.getTrustChain());
         }
 
-	@Test
-	void withTrustMarks() throws Exception {
+
+        @Test
+        void withTrustMarks()
+                throws Exception {
 
                 ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP,
-                                METADATA,
-                                TRUST_CHAIN);
+                                                                                                  METADATA,
+                                                                                                  TRUST_CHAIN);
 
                 // trust_marks
 
                 TrustMarkClaimsSet trustMarkClaimsSet_1 = new TrustMarkClaimsSet(
-                                new Issuer("https://tm1.example.com"),
-                                SUB,
-                                new TrustMarkType("tm-1"),
-                                IAT,
-                                null);
+                        new Issuer("https://tm1.example.com"),
+                        SUB,
+                        new TrustMarkType("tm-1"),
+                        IAT,
+                        null);
                 TrustMarkClaimsSet trustMarkClaimsSet_2 = new TrustMarkClaimsSet(
-                                new Issuer("https://tm2.example.com"),
-                                SUB,
-                                new TrustMarkType("tm-2"),
-                                IAT,
-                                null);
+                        new Issuer("https://tm2.example.com"),
+                        SUB,
+                        new TrustMarkType("tm-2"),
+                        IAT,
+                        null);
 
                 TrustMark tm_1 = TrustMark.sign(trustMarkClaimsSet_1,
-                                new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+                                                new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
                 TrustMark tm_2 = TrustMark.sign(trustMarkClaimsSet_2,
-                                new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+                                                new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
                 List<TrustMarkEntry> marks = new LinkedList<>();
                 marks.add(new TrustMarkEntry(tm_1));
@@ -190,17 +202,17 @@ class ResolvedEntityStatementClaimsSetTest {
 
                 assertEquals(marks.get(0).getType(), claimsSet.getTrustMarks().get(0).getType());
                 assertEquals(marks.get(0).getTrustMark().getSignedJWT().serialize(),
-                                claimsSet.getTrustMarks().get(0).getTrustMark().getSignedJWT().serialize());
+                             claimsSet.getTrustMarks().get(0).getTrustMark().getSignedJWT().serialize());
                 assertEquals(marks.get(1).getType(), claimsSet.getTrustMarks().get(1).getType());
                 assertEquals(marks.get(1).getTrustMark().getSignedJWT().serialize(),
-                                claimsSet.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
+                             claimsSet.getTrustMarks().get(1).getTrustMark().getSignedJWT().serialize());
                 assertEquals(2, claimsSet.getTrustMarks().size());
 
                 assertEquals(2, claimsSet.getTrustMarkTypes().size());
                 assertTrue(claimsSet.getTrustMarkTypes().contains(new TrustMarkType("tm-1")));
                 assertTrue(claimsSet.getTrustMarkTypes().contains(new TrustMarkType("tm-2")));
                 assertEquals(tm_1.getSignedJWT().serialize(),
-                                claimsSet.getTrustMarkByType(new TrustMarkType("tm-1")).getSignedJWT().serialize());
+                             claimsSet.getTrustMarkByType(new TrustMarkType("tm-1")).getSignedJWT().serialize());
                 assertNull(claimsSet.getTrustMarkByType(new TrustMarkType("tm-unknown")));
 
                 // clear trust_marks
@@ -208,8 +220,9 @@ class ResolvedEntityStatementClaimsSetTest {
                 assertNull(claimsSet.getTrustMarks());
         }
 
-	@Test
-	void entityIDConstructorAndFederationEntityMetadata() {
+
+        @Test
+        void entityIDConstructorAndFederationEntityMetadata() {
 
                 FederationEntityMetadata fedMetadata = new FederationEntityMetadata();
                 fedMetadata.setFetchEndpointURI(URI.create("https://fed.example.com/fetch"));
@@ -218,28 +231,29 @@ class ResolvedEntityStatementClaimsSetTest {
                 metadata.put(EntityType.FEDERATION_ENTITY, fedMetadata.toJSONObject());
 
                 ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(
-                                new EntityID("https://fed.example.com"),
-                                new EntityID("https://op.example.com"),
-                                IAT,
-                                EXP,
-                                metadata,
-                                TRUST_CHAIN);
+                        new EntityID("https://fed.example.com"),
+                        new EntityID("https://op.example.com"),
+                        IAT,
+                        EXP,
+                        metadata,
+                        TRUST_CHAIN);
 
                 assertEquals("https://fed.example.com", claimsSet.getIssuer().getValue());
                 assertEquals("https://op.example.com", claimsSet.getSubject().getValue());
 
                 assertEquals(URI.create("https://fed.example.com/fetch"),
-                                claimsSet.getFederationEntityMetadata().getFetchEndpointURI());
+                             claimsSet.getFederationEntityMetadata().getFetchEndpointURI());
 
                 // absent federation entity metadata
                 ResolvedEntityStatementClaimsSet noFedMetadata = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT,
-                                EXP,
-                                METADATA, TRUST_CHAIN);
+                                                                                                      EXP,
+                                                                                                      METADATA, TRUST_CHAIN);
                 assertNull(noFedMetadata.getFederationEntityMetadata());
         }
 
-	@Test
-	void invalidJWTClaimsSet() {
+
+        @Test
+        void invalidJWTClaimsSet() {
 
                 try {
                         new ResolvedEntityStatementClaimsSet(new JWTClaimsSet.Builder().build());
@@ -249,124 +263,134 @@ class ResolvedEntityStatementClaimsSetTest {
                 }
         }
 
-	@Test
-	void constructorRejectNullIssuerAsEntityID() {
-		assertThrows(NullPointerException.class, () -> {
 
-			new ResolvedEntityStatementClaimsSet(
-				null,
-				new EntityID("https://op.example.com"),
-				new Date(),
-				new Date(),
-				METADATA,
-				TRUST_CHAIN);
-		});
-	}
+        @Test
+        void constructorRejectNullIssuerAsEntityID() {
+                assertThrows(NullPointerException.class, ()->{
 
-	@Test
-	void constructorRejectNullSubjectAsEntityID() {
-		assertThrows(NullPointerException.class, () -> {
-
-			new ResolvedEntityStatementClaimsSet(
-				new EntityID("https://fed.example.com"),
-				null,
-				new Date(),
-				new Date(),
-				METADATA,
-				TRUST_CHAIN);
-		});
-	}
-
-	@Test
-	void constructorRejectNullIssueTime() {
-		assertThrows(NullPointerException.class, () -> {
-
-			new ResolvedEntityStatementClaimsSet(
-				new EntityID("https://fed.example.com"),
-				new EntityID("https://op.example.com"),
-				null,
-				new Date(),
-				METADATA,
-				TRUST_CHAIN);
-		});
-	}
-
-	@Test
-	void constructorRejectNullExpirationTime() {
-		assertThrows(NullPointerException.class, () -> {
-
-			new ResolvedEntityStatementClaimsSet(
-				new EntityID("https://fed.example.com"),
-				new EntityID("https://op.example.com"),
-				new Date(),
-				null,
-				METADATA,
-				TRUST_CHAIN);
-		});
-	}
-
-	@Test
-	void constructorRejectNullMetadata() {
-		assertThrows(NullPointerException.class, () -> {
-
-			new ResolvedEntityStatementClaimsSet(
-				new EntityID("https://fed.example.com"),
-				new EntityID("https://op.example.com"),
-				new Date(),
-				new Date(),
-				null,
-				TRUST_CHAIN);
-		});
-	}
-
-	@Test
-	void constructorRejectNullTrustChain() {
-		assertThrows(NullPointerException.class, () -> {
-
-			new ResolvedEntityStatementClaimsSet(
-				new EntityID("https://fed.example.com"),
-				new EntityID("https://op.example.com"),
-				new Date(),
-				new Date(),
-				METADATA,
-				null);
-		});
-	}
-
-	@Test
-	void constructorRejectNullIssuer() {
-		assertThrows(NullPointerException.class, () -> {
-
-			new ResolvedEntityStatementClaimsSet(
-				null,
-				new Subject("https://op.example.com"),
-				new Date(),
-				new Date(),
-				METADATA,
-				TRUST_CHAIN);
-		});
-	}
-
-	@Test
-	void constructorRejectNullSubject() {
-		assertThrows(NullPointerException.class, () -> {
-
-			new ResolvedEntityStatementClaimsSet(
-				new Issuer("https://fed.example.com"),
-				null,
-				new Date(),
-				new Date(),
-				METADATA,
-				TRUST_CHAIN);
-		});
-	}
-
-	@Test
-	void validate() throws Exception {
-
-                ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP,
+                        new ResolvedEntityStatementClaimsSet(
+                                null,
+                                new EntityID("https://op.example.com"),
+                                new Date(),
+                                new Date(),
                                 METADATA,
                                 TRUST_CHAIN);
+                });
+        }
+
+
+        @Test
+        void constructorRejectNullSubjectAsEntityID() {
+                assertThrows(NullPointerException.class, ()->{
+
+                        new ResolvedEntityStatementClaimsSet(
+                                new EntityID("https://fed.example.com"),
+                                null,
+                                new Date(),
+                                new Date(),
+                                METADATA,
+                                TRUST_CHAIN);
+                });
+        }
+
+
+        @Test
+        void constructorRejectNullIssueTime() {
+                assertThrows(NullPointerException.class, ()->{
+
+                        new ResolvedEntityStatementClaimsSet(
+                                new EntityID("https://fed.example.com"),
+                                new EntityID("https://op.example.com"),
+                                null,
+                                new Date(),
+                                METADATA,
+                                TRUST_CHAIN);
+                });
+        }
+
+
+        @Test
+        void constructorRejectNullExpirationTime() {
+                assertThrows(NullPointerException.class, ()->{
+
+                        new ResolvedEntityStatementClaimsSet(
+                                new EntityID("https://fed.example.com"),
+                                new EntityID("https://op.example.com"),
+                                new Date(),
+                                null,
+                                METADATA,
+                                TRUST_CHAIN);
+                });
+        }
+
+
+        @Test
+        void constructorRejectNullMetadata() {
+                assertThrows(NullPointerException.class, ()->{
+
+                        new ResolvedEntityStatementClaimsSet(
+                                new EntityID("https://fed.example.com"),
+                                new EntityID("https://op.example.com"),
+                                new Date(),
+                                new Date(),
+                                null,
+                                TRUST_CHAIN);
+                });
+        }
+
+
+        @Test
+        void constructorRejectNullTrustChain() {
+                assertThrows(NullPointerException.class, ()->{
+
+                        new ResolvedEntityStatementClaimsSet(
+                                new EntityID("https://fed.example.com"),
+                                new EntityID("https://op.example.com"),
+                                new Date(),
+                                new Date(),
+                                METADATA,
+                                null);
+                });
+        }
+
+
+        @Test
+        void constructorRejectNullIssuer() {
+                assertThrows(NullPointerException.class, ()->{
+
+                        new ResolvedEntityStatementClaimsSet(
+                                null,
+                                new Subject("https://op.example.com"),
+                                new Date(),
+                                new Date(),
+                                METADATA,
+                                TRUST_CHAIN);
+                });
+        }
+
+
+        @Test
+        void constructorRejectNullSubject() {
+                assertThrows(NullPointerException.class, ()->{
+
+                        new ResolvedEntityStatementClaimsSet(
+                                new Issuer("https://fed.example.com"),
+                                null,
+                                new Date(),
+                                new Date(),
+                                METADATA,
+                                TRUST_CHAIN);
+                });
+        }
+
+
+        @Test
+        void validate()
+                throws Exception {
+
+                ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP,
+                                                                                                  METADATA,
+                                                                                                  TRUST_CHAIN);
 
                 // pass
                 claimsSet.validate();
@@ -374,9 +398,9 @@ class ResolvedEntityStatementClaimsSetTest {
                 // remove iss
                 try {
                         new ResolvedEntityStatementClaimsSet(
-                                        new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
-                                                        .issuer(null)
-                                                        .build());
+                                new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
+                                        .issuer(null)
+                                        .build());
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid iss", e.getMessage());
@@ -385,9 +409,9 @@ class ResolvedEntityStatementClaimsSetTest {
                 // remove sub
                 try {
                         new ResolvedEntityStatementClaimsSet(
-                                        new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
-                                                        .subject(null)
-                                                        .build());
+                                new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
+                                        .subject(null)
+                                        .build());
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid sub", e.getMessage());
@@ -396,9 +420,9 @@ class ResolvedEntityStatementClaimsSetTest {
                 // remove iat
                 try {
                         new ResolvedEntityStatementClaimsSet(
-                                        new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
-                                                        .issueTime(null)
-                                                        .build());
+                                new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
+                                        .issueTime(null)
+                                        .build());
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid iat", e.getMessage());
@@ -407,9 +431,9 @@ class ResolvedEntityStatementClaimsSetTest {
                 // remove exp
                 try {
                         new ResolvedEntityStatementClaimsSet(
-                                        new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
-                                                        .expirationTime(null)
-                                                        .build());
+                                new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
+                                        .expirationTime(null)
+                                        .build());
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid exp", e.getMessage());
@@ -418,10 +442,10 @@ class ResolvedEntityStatementClaimsSetTest {
                 // remove metadata
                 try {
                         new ResolvedEntityStatementClaimsSet(
-                                        new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
-                                                        .claim(ResolvedEntityStatementClaimsSet.METADATA_CLAIM_NAME,
-                                                                        null)
-                                                        .build());
+                                new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
+                                        .claim(ResolvedEntityStatementClaimsSet.METADATA_CLAIM_NAME,
+                                               null)
+                                        .build());
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid metadata", e.getMessage());
@@ -430,10 +454,10 @@ class ResolvedEntityStatementClaimsSetTest {
                 // remove trust_chain
                 try {
                         new ResolvedEntityStatementClaimsSet(
-                                        new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
-                                                        .claim(ResolvedEntityStatementClaimsSet.TRUST_CHAIN_CLAIM_NAME,
-                                                                        null)
-                                                        .build());
+                                new JWTClaimsSet.Builder(claimsSet.toJWTClaimsSet())
+                                        .claim(ResolvedEntityStatementClaimsSet.TRUST_CHAIN_CLAIM_NAME,
+                                               null)
+                                        .build());
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Missing or invalid trust_chain", e.getMessage());

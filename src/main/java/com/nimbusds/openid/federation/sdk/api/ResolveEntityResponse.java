@@ -25,51 +25,49 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 /**
  * Resolve entity response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.3.2.
  * </ul>
  */
 public abstract class ResolveEntityResponse implements Response {
-	
-	
-	/**
-	 * Casts this response to a resolve entity success response.
-	 *
-	 * @return The resolve entity success response.
-	 */
-	public ResolveEntitySuccessResponse toSuccessResponse() {
-		return (ResolveEntitySuccessResponse)this;
-	}
 
 
-	/**
-	 * Casts this response to a resolve entity error response.
-	 *
-	 * @return The resolve entity error response.
-	 */
-	public ResolveEntityErrorResponse toErrorResponse() {
-		return (ResolveEntityErrorResponse)this;
-	}
+        /**
+         * Casts this response to a resolve entity success response.
+         *
+         * @return The resolve entity success response.
+         */
+        public ResolveEntitySuccessResponse toSuccessResponse() {
+                return (ResolveEntitySuccessResponse)this;
+        }
 
 
-	/**
-	 * Parses a resolve entity response from the specified HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The resolve entity response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ResolveEntityResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
-		if (httpResponse.indicatesSuccess()) {
-			return ResolveEntitySuccessResponse.parse(httpResponse);
-		} else {
-			return ResolveEntityErrorResponse.parse(httpResponse);
-		}
-	}
+        /**
+         * Casts this response to a resolve entity error response.
+         *
+         * @return The resolve entity error response.
+         */
+        public ResolveEntityErrorResponse toErrorResponse() {
+                return (ResolveEntityErrorResponse)this;
+        }
+
+
+        /**
+         * Parses a resolve entity response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The resolve entity response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ResolveEntityResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+                if (httpResponse.indicatesSuccess()) {
+                        return ResolveEntitySuccessResponse.parse(httpResponse);
+                } else {
+                        return ResolveEntityErrorResponse.parse(httpResponse);
+                }
+        }
 }

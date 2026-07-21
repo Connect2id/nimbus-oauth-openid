@@ -43,15 +43,14 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
 
 
         /**
-         * Optional cache for subordinate statements, {@code null} if caching
-         * is disabled.
+         * Optional cache for subordinate statements, {@code null} if caching is disabled.
          */
         private final Cache<Pair<Issuer, Subject>, SubordinateStatement> cache;
 
 
         /**
-         * Optional store of federation fetch endpoint URIs, keyed by issuer,
-         * {@code null} if storing is disabled.
+         * Optional store of federation fetch endpoint URIs, keyed by issuer, {@code null} if
+         * storing is disabled.
          */
         private final Store<EntityID, URI> fetchEndpointStore;
 
@@ -59,13 +58,12 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
         /**
          * Creates a new caching subordinate statement retriever.
          *
-         * @param retriever          The underlying subordinate statement
-         *                           retriever. Must not be {@code null}.
-         * @param cache              Optional cache for subordinate statements,
-         *                           {@code null} if caching is disabled.
-         * @param fetchEndpointStore Optional store of federation fetch
-         *                           endpoint URIs, keyed by issuer,
-         *                           {@code null} if storing is disabled.
+         * @param retriever          The underlying subordinate statement retriever. Must not be
+         *                           {@code null}.
+         * @param cache              Optional cache for subordinate statements, {@code null} if
+         *                           caching is disabled.
+         * @param fetchEndpointStore Optional store of federation fetch endpoint URIs, keyed by
+         *                           issuer, {@code null} if storing is disabled.
          */
         public CachingSubordinateStatementRetriever(final SubordinateStatementRetriever retriever,
                                                     final Cache<Pair<Issuer, Subject>, SubordinateStatement> cache,
@@ -97,15 +95,12 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
 
 
         /**
-         * Returns a cached subordinate statement or fetches one using a stored
-         * fetch endpoint. Returns {@code null} if the subordinate statement
-         * cache missed and no stored endpoint is available or the fetch from
-         * it failed.
+         * Returns a cached subordinate statement or fetches one using a stored fetch endpoint.
+         * Returns {@code null} if the subordinate statement cache missed and no stored endpoint is
+         * available or the fetch from it failed.
          *
-         * @param issuer  The issuer of the subordinate statement. Must not be
-         *                {@code null}.
-         * @param subject The subordinate statement subject. Must not be
-         *                {@code null}.
+         * @param issuer  The issuer of the subordinate statement. Must not be {@code null}.
+         * @param subject The subordinate statement subject. Must not be {@code null}.
          *
          * @return The subordinate statement.
          */
@@ -137,16 +132,12 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
 
 
         /**
-         * Fetches a subordinate statement from the specified federation fetch
-         * endpoint and updates the optional fetch endpoint store and
-         * subordinate statement cache.
+         * Fetches a subordinate statement from the specified federation fetch endpoint and updates
+         * the optional fetch endpoint store and subordinate statement cache.
          *
-         * @param issuer         The issuer of the subordinate statement. Must
-         *                       not be {@code null}.
-         * @param fetchEndpoint  The federation fetch endpoint. Must not be
-         *                       {@code null}.
-         * @param subject        The subordinate statement subject. Must not be
-         *                       {@code null}.
+         * @param issuer        The issuer of the subordinate statement. Must not be {@code null}.
+         * @param fetchEndpoint The federation fetch endpoint. Must not be {@code null}.
+         * @param subject       The subordinate statement subject. Must not be {@code null}.
          *
          * @return The subordinate statement.
          *
@@ -159,10 +150,10 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
 
                 SubordinateStatement ss = retriever.fetchSubordinateStatement(issuer, ()->fetchEndpoint, subject);
 
-                if (! issuer.equals(ss.getClaimsSet().getIssuerEntityID())) {
+                if (!issuer.equals(ss.getClaimsSet().getIssuerEntityID())) {
                         throw new IOException("Unexpected subordinate statement issuer");
                 }
-                if (! subject.equals(ss.getClaimsSet().getSubjectEntityID())) {
+                if (!subject.equals(ss.getClaimsSet().getSubjectEntityID())) {
                         throw new IOException("Unexpected subordinate statement subject");
                 }
 
@@ -179,7 +170,8 @@ public class CachingSubordinateStatementRetriever implements SubordinateStatemen
         /**
          * Returns a cache key for the specified issuer and subject.
          */
-        private static Pair<Issuer, Subject> cacheKey(final EntityID issuer, final EntityID subject) {
+        private static Pair<Issuer, Subject> cacheKey(final EntityID issuer,
+                                                      final EntityID subject) {
 
                 return new Pair<>(new Issuer(issuer.getValue()), new Subject(subject.getValue()));
         }

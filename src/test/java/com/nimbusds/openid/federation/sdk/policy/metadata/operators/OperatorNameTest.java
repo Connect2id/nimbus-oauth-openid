@@ -19,59 +19,57 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class OperatorNameTest {
 
 
-	@Test
-	void constructor() throws Exception {
-		
-		OperatorName subsetOf = new OperatorName("subset_of");
-		assertEquals("subset_of", subsetOf.getValue());
-		assertEquals("subset_of", subsetOf.toString());
-		
-		assertEquals(subsetOf, new OperatorName("subset_of"));
-		assertEquals(subsetOf.hashCode(), new OperatorName("subset_of").hashCode());
+        @Test
+        void constructor()
+                throws Exception {
 
-		assertEquals(subsetOf, OperatorName.parse(subsetOf.getValue()));
-	}
+                OperatorName subsetOf = new OperatorName("subset_of");
+                assertEquals("subset_of", subsetOf.getValue());
+                assertEquals("subset_of", subsetOf.toString());
 
+                assertEquals(subsetOf, new OperatorName("subset_of"));
+                assertEquals(subsetOf.hashCode(), new OperatorName("subset_of").hashCode());
 
-	@Test
-	void inequality() {
-		
-		assertNotSame(new OperatorName("value"), new OperatorName("VALUE"));
-		assertNotSame(new OperatorName("value").hashCode(), new OperatorName("VALUE").hashCode());
-	}
+                assertEquals(subsetOf, OperatorName.parse(subsetOf.getValue()));
+        }
 
 
-	@Test
-	void emptyOperatorName() {
+        @Test
+        void inequality() {
 
-		try {
-			new OperatorName("");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new OperatorName("value"), new OperatorName("VALUE"));
+                assertNotSame(new OperatorName("value").hashCode(), new OperatorName("VALUE").hashCode());
+        }
 
 
-	@Test
-	void parseEmptyOperatorName() {
+        @Test
+        void emptyOperatorName() {
 
-		try {
-			OperatorName.parse("");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                try {
+                        new OperatorName("");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseEmptyOperatorName() {
+
+                try {
+                        OperatorName.parse("");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

@@ -35,165 +35,157 @@ import java.util.*;
 
 /**
  * Subordinate statement request.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.1.
  * </ul>
  */
 @Immutable
 public class SubordinateStatementRequest extends FederationAPIRequest {
-	
-	
-	/**
-	 * The subject.
-	 */
-	private final Subject subject;
-	
-	
-	/**
+
+
+        /**
+         * The subject.
+         */
+        private final Subject subject;
+
+
+        /**
          * Creates a new subordinate statement request.
          *
          * @param endpoint The fetch endpoint. Must not be {@code null}.
-         * @param subject  The subject entity identifier. Must not be
-	 *                 {@code null}.
+         * @param subject  The subject entity identifier. Must not be {@code null}.
          */
-	public SubordinateStatementRequest(final URI endpoint, final Subject subject) {
-		this(endpoint, null, subject);
-	}
-	
-	
-	/**
-	 * Creates a new subordinate statement request.
-	 *
-	 * @param endpoint The fetch endpoint. Must not be {@code null}.
-	 * @param subject  The subject entity identifier. Must not be
-	 *                 {@code null}.
-	 */
-	public SubordinateStatementRequest(final URI endpoint, final EntityID subject) {
-		this(endpoint, null, new Subject(subject.getValue()));
-	}
+        public SubordinateStatementRequest(final URI endpoint, final Subject subject) {
+                this(endpoint, null, subject);
+        }
 
 
-	/**
+        /**
+         * Creates a new subordinate statement request.
+         *
+         * @param endpoint The fetch endpoint. Must not be {@code null}.
+         * @param subject  The subject entity identifier. Must not be {@code null}.
+         */
+        public SubordinateStatementRequest(final URI endpoint, final EntityID subject) {
+                this(endpoint, null, new Subject(subject.getValue()));
+        }
+
+
+        /**
          * Creates a new subordinate statement request.
          *
          * @param endpoint      The fetch endpoint. Must not be {@code null}.
-	 * @param privateKeyJWT Optional {@code private_key_jwt}
-	 *                      authentication, {@code null} if none.
-         * @param subject       The subject entity identifier. Must not be
-	 *                      {@code null}.
+         * @param privateKeyJWT Optional {@code private_key_jwt} authentication, {@code null} if
+         *                      none.
+         * @param subject       The subject entity identifier. Must not be {@code null}.
          */
-	public SubordinateStatementRequest(final URI endpoint,
-	                                   final PrivateKeyJWT privateKeyJWT,
-					   final Subject subject) {
-		super(endpoint, privateKeyJWT);
-		this.subject = Objects.requireNonNull(subject);
-	}
+        public SubordinateStatementRequest(final URI endpoint,
+                                           final PrivateKeyJWT privateKeyJWT,
+                                           final Subject subject) {
+                super(endpoint, privateKeyJWT);
+                this.subject = Objects.requireNonNull(subject);
+        }
 
 
-	/**
-	 * Creates a new subordinate statement request.
-	 *
-	 * @param endpoint      The fetch endpoint. Must not be {@code null}.
-	 * @param privateKeyJWT Optional {@code private_key_jwt}
-	 *                      authentication, {@code null} if none.
-	 * @param subject       The subject entity identifier. Must not be
-	 *                      {@code null}.
-	 */
-	public SubordinateStatementRequest(final URI endpoint,
-					   final PrivateKeyJWT privateKeyJWT,
-					   final EntityID subject) {
-		this(endpoint, privateKeyJWT, new Subject(subject.getValue()));
-	}
-	
-	
-	/**
-	 * Returns the subject.
-	 *
-	 * @return The subject.
-	 */
-	public Subject getSubject() {
-		return subject;
-	}
-	
-	
-	/**
-	 * Returns the subject entity ID.
-	 *
-	 * @return The subject entity ID.
-	 */
-	public EntityID getSubjectEntityID() {
-		return new EntityID(getSubject().getValue());
-	}
-	
-	
-	@Override
-	public Map<String, List<String>> toParameters() {
-		
-		Map<String, List<String>> params = new HashMap<>();
-		if (getPrivateKeyJWT() != null) {
-			params.putAll(getPrivateKeyJWT().toParameters());
-		}
-		params.put("sub", Collections.singletonList(getSubject().getValue()));
-		return params;
-	}
+        /**
+         * Creates a new subordinate statement request.
+         *
+         * @param endpoint      The fetch endpoint. Must not be {@code null}.
+         * @param privateKeyJWT Optional {@code private_key_jwt} authentication, {@code null} if
+         *                      none.
+         * @param subject       The subject entity identifier. Must not be {@code null}.
+         */
+        public SubordinateStatementRequest(final URI endpoint,
+                                           final PrivateKeyJWT privateKeyJWT,
+                                           final EntityID subject) {
+                this(endpoint, privateKeyJWT, new Subject(subject.getValue()));
+        }
 
 
-	/**
-	 * Parses a subordinate statement request from the specified
-	 * parameters.
-	 *
-	 * @param method The HTTP method. Must not be {@code null}.
-	 * @param params The parameters. Must not be {@code null}.
-	 *
-	 * @return The subordinate statement request.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static SubordinateStatementRequest parse(final HTTPRequest.Method method,
-							final Map<String, List<String>> params)
-		throws ParseException {
+        /**
+         * Returns the subject.
+         *
+         * @return The subject.
+         */
+        public Subject getSubject() {
+                return subject;
+        }
 
-		PrivateKeyJWT privateKeyJWT = null;
-		if (HTTPRequest.Method.POST.equals(method)) {
-			privateKeyJWT = RequestAuthenticationUtils.parsePrivateKeyJWT(params);
-		}
 
-		String subjectValue = MultivaluedMapUtils.getFirstValue(params, "sub");
-		if (StringUtils.isBlank(subjectValue)) {
-			throw new ParseException("Missing or invalid sub");
-		}
-		return new SubordinateStatementRequest(null, privateKeyJWT, new Subject(subjectValue));
-	}
-	
-	
-	/**
-	 * Parses a subordinate statement request from the specified HTTP
-	 * request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The subordinate statement request.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static SubordinateStatementRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        /**
+         * Returns the subject entity ID.
+         *
+         * @return The subject entity ID.
+         */
+        public EntityID getSubjectEntityID() {
+                return new EntityID(getSubject().getValue());
+        }
 
-		httpRequest.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
 
-		SubordinateStatementRequest request;
-		if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
-			request = parse(HTTPRequest.Method.GET, httpRequest.getQueryStringParameters());
-		} else {
-			request = parse(HTTPRequest.Method.POST, httpRequest.getBodyAsFormParameters());
-		}
+        @Override
+        public Map<String, List<String>> toParameters() {
 
-		return new SubordinateStatementRequest(
-			URIUtils.getBaseURI(httpRequest.getURI()),
-			request.getPrivateKeyJWT(),
+                Map<String, List<String>> params = new HashMap<>();
+                if (getPrivateKeyJWT() != null) {
+                        params.putAll(getPrivateKeyJWT().toParameters());
+                }
+                params.put("sub", Collections.singletonList(getSubject().getValue()));
+                return params;
+        }
+
+
+        /**
+         * Parses a subordinate statement request from the specified parameters.
+         *
+         * @param method The HTTP method. Must not be {@code null}.
+         * @param params The parameters. Must not be {@code null}.
+         *
+         * @return The subordinate statement request.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static SubordinateStatementRequest parse(final HTTPRequest.Method method,
+                                                        final Map<String, List<String>> params)
+                throws ParseException {
+
+                PrivateKeyJWT privateKeyJWT = null;
+                if (HTTPRequest.Method.POST.equals(method)) {
+                        privateKeyJWT = RequestAuthenticationUtils.parsePrivateKeyJWT(params);
+                }
+
+                String subjectValue = MultivaluedMapUtils.getFirstValue(params, "sub");
+                if (StringUtils.isBlank(subjectValue)) {
+                        throw new ParseException("Missing or invalid sub");
+                }
+                return new SubordinateStatementRequest(null, privateKeyJWT, new Subject(subjectValue));
+        }
+
+
+        /**
+         * Parses a subordinate statement request from the specified HTTP request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The subordinate statement request.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static SubordinateStatementRequest parse(final HTTPRequest httpRequest)
+                throws ParseException {
+
+                httpRequest.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+
+                SubordinateStatementRequest request;
+                if (HTTPRequest.Method.GET.equals(httpRequest.getMethod())) {
+                        request = parse(HTTPRequest.Method.GET, httpRequest.getQueryStringParameters());
+                } else {
+                        request = parse(HTTPRequest.Method.POST, httpRequest.getBodyAsFormParameters());
+                }
+
+                return new SubordinateStatementRequest(
+                        URIUtils.getBaseURI(httpRequest.getURI()),
+                        request.getPrivateKeyJWT(),
                         request.getSubject());
-	}
+        }
 }

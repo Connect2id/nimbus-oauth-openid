@@ -24,122 +24,122 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.entities.ResolvedEntityStatement;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ResolveEntityResponseTest {
 
 
-	@Test
-	void parseSuccess() throws Exception {
-		
-		ResolvedEntityStatement statement = ResolveEntitySuccessResponseTest.createSampleResolveStatement();
-		ResolveEntitySuccessResponse response = new ResolveEntitySuccessResponse(statement);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		
-		response = ResolveEntityResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
-		assertTrue(response.indicatesSuccess());
-	}
+        @Test
+        void parseSuccess()
+                throws Exception {
+
+                ResolvedEntityStatement statement = ResolveEntitySuccessResponseTest.createSampleResolveStatement();
+                ResolveEntitySuccessResponse response = new ResolveEntitySuccessResponse(statement);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = ResolveEntityResponse.parse(httpResponse).toSuccessResponse();
+                assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
+                assertTrue(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseError() throws Exception {
-		
-		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Missing required iss (issuer) request parameter")
-			.withStatusCode(400);
-		
-		ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		
-		response = ResolveEntityResponse.parse(httpResponse).toErrorResponse();
-		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
-		assertFalse(response.indicatesSuccess());
-	}
+        @Test
+        void parseError()
+                throws Exception {
+
+                FederationAPIError error = new FederationAPIError(
+                        "invalid_request",
+                        "Missing required iss (issuer) request parameter")
+                        .withStatusCode(400);
+
+                ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = ResolveEntityResponse.parse(httpResponse).toErrorResponse();
+                assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
+                assertFalse(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseNullHTTPResponse() throws Exception {
-		assertThrows(NullPointerException.class, () ->
+        @Test
+        void parseNullHTTPResponse()
+                throws Exception {
+                assertThrows(NullPointerException.class, ()->
 
-			ResolveEntityResponse.parse(null));
-	}
-
-
-	@Test
-	void successResponseToErrorResponse() {
-		ResolvedEntityStatement statement = ResolveEntitySuccessResponseTest.createSampleResolveStatement();
-		ResolveEntitySuccessResponse response = new ResolveEntitySuccessResponse(statement);
-		assertThrows(ClassCastException.class, () ->
-			response.toErrorResponse());
-	}
+                        ResolveEntityResponse.parse(null));
+        }
 
 
-	@Test
-	void errorResponseToSuccessResponse() {
-		FederationAPIError error = new FederationAPIError(
-				"invalid_request",
-				"Missing required iss (issuer) request parameter")
-				.withStatusCode(400);
-		ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
-		assertThrows(ClassCastException.class, () ->
-			response.toSuccessResponse());
-	}
+        @Test
+        void successResponseToErrorResponse() {
+                ResolvedEntityStatement statement = ResolveEntitySuccessResponseTest.createSampleResolveStatement();
+                ResolveEntitySuccessResponse response = new ResolveEntitySuccessResponse(statement);
+                assertThrows(ClassCastException.class, ()->
+                        response.toErrorResponse());
+        }
 
 
-	@Test
-	void parseErrorWithDifferentStatusCode() throws Exception {
-
-		FederationAPIError error = new FederationAPIError(
-			"server_error",
-			"Internal server error")
-			.withStatusCode(500);
-
-		ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-
-		response = ResolveEntityResponse.parse(httpResponse).toErrorResponse();
-		assertEquals("server_error", response.getErrorObject().getCode());
-		assertEquals("Internal server error", response.getErrorObject().getDescription());
-		assertEquals(500, response.getErrorObject().getHTTPStatusCode());
-		assertFalse(response.indicatesSuccess());
-	}
+        @Test
+        void errorResponseToSuccessResponse() {
+                FederationAPIError error = new FederationAPIError(
+                        "invalid_request",
+                        "Missing required iss (issuer) request parameter")
+                        .withStatusCode(400);
+                ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
+                assertThrows(ClassCastException.class, ()->
+                        response.toSuccessResponse());
+        }
 
 
-	@Test
-	void parseInvalidContentType() {
+        @Test
+        void parseErrorWithDifferentStatusCode()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JWT);
-		httpResponse.setBody(ResolveEntitySuccessResponseTest.createSampleResolveStatement().getSignedJWT().serialize());
+                FederationAPIError error = new FederationAPIError(
+                        "server_error",
+                        "Internal server error")
+                        .withStatusCode(500);
 
-		try {
-			ResolveEntityResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/resolve-response+jwt, received application/jwt", e.getMessage());
-		}
-	}
+                ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = ResolveEntityResponse.parse(httpResponse).toErrorResponse();
+                assertEquals("server_error", response.getErrorObject().getCode());
+                assertEquals("Internal server error", response.getErrorObject().getDescription());
+                assertEquals(500, response.getErrorObject().getHTTPStatusCode());
+                assertFalse(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseInvalidJWTResponse() {
+        @Test
+        void parseInvalidContentType() {
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
-		httpResponse.setBody("--invalid--jwt--");
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JWT);
+                httpResponse.setBody(ResolveEntitySuccessResponseTest.createSampleResolveStatement().getSignedJWT().serialize());
 
-		try {
-			ResolveEntityResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
-		}
-	}
+                try {
+                        ResolveEntityResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/resolve-response+jwt, received application/jwt", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseInvalidJWTResponse() {
+
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
+                httpResponse.setBody("--invalid--jwt--");
+
+                try {
+                        ResolveEntityResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
+                }
+        }
 }

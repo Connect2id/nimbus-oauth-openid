@@ -26,9 +26,7 @@ import java.util.Set;
 
 /**
  * Policy operator schema.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.
  * </ul>
@@ -36,37 +34,36 @@ import java.util.Set;
 public interface OperatorSchema {
 
 
-	/**
-	 * Returns the processing order of the operators.
-	 *
-	 * @return The names of the operators, in the order they must be
-	 *         processed.
-	 */
-	List<OperatorName> processingOrder();
-	
-	
-	/**
-	 * Creates a new operator instance for the specified name.
-	 *
-	 * @param name The operator name. Must not be {@code null}.
-	 *
-	 * @return The policy operator, {@code null} if not supported.
-	 */
-	Operator createForName(final OperatorName name);
+        /**
+         * Returns the processing order of the operators.
+         *
+         * @return The names of the operators, in the order they must be processed.
+         */
+        List<OperatorName> processingOrder();
 
 
-	/**
-	 * Returns the unconditionally allowed operator combinations.
-	 *
-	 * @return The unconditional combinations. Not {@code null}.
-	 */
-	Set<Pair<OperatorName, OperatorName>> unconditionalCombinations();
+        /**
+         * Creates a new operator instance for the specified name.
+         *
+         * @param name The operator name. Must not be {@code null}.
+         *
+         * @return The policy operator, {@code null} if not supported.
+         */
+        Operator createForName(final OperatorName name);
 
 
-	/**
-	 * Returns the conditionally allowed operator combinations.
-	 *
-	 * @return The conditional combinations. Not {@code null}.
-	 */
-	Set<ConditionalCombination> conditionalCombinations();
+        /**
+         * Returns the unconditionally allowed operator combinations.
+         *
+         * @return The unconditional combinations. Not {@code null}.
+         */
+        Set<Pair<OperatorName, OperatorName>> unconditionalCombinations();
+
+
+        /**
+         * Returns the conditionally allowed operator combinations.
+         *
+         * @return The conditional combinations. Not {@code null}.
+         */
+        Set<ConditionalCombination> conditionalCombinations();
 }

@@ -31,108 +31,99 @@ import java.util.*;
 
 /**
  * {@code subset_of} operator.
- *
  * <p>Example policy:
- *
  * <pre>
  * "response_types" : { "subset_of" : [ "code", "code token", "code id_token" ] }
  * </pre>
- *
  * <p>Input:
- *
  * <pre>
  * "response_types" : [ "code", "code id_token token", "code id_token" ]
  * </pre>
- *
  * <p>Result:
- *
  * <pre>
  * "response_types" : [ "code", "code id_token" ]
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.1.5.
  * </ul>
  */
 public class SubsetOfOperator extends AbstractSetBasedOperator {
-	
-	
-	public static final OperatorName NAME = new OperatorName("subset_of");
 
 
-	/**
-	 * Creates a new {@code subset_of} operator with the specified
-	 * configuration.
-	 *
-	 * @param value The configured value. Must not be {@code null}.
-	 *
-	 * @return The new operator.
-	 */
-	public static SubsetOfOperator create(final List<?> value) {
-		SubsetOfOperator subsetOf = new SubsetOfOperator();
-		subsetOf.configure(value);
-		return subsetOf;
-	}
-	
-	
-	@Override
-	public OperatorName getOperatorName() {
-		return NAME;
-	}
+        public static final OperatorName NAME = new OperatorName("subset_of");
 
 
-	@Override
-	public Set<ActionType> getActionTypes() {
-		return ActionType.BOTH;
-	}
+        /**
+         * Creates a new {@code subset_of} operator with the specified configuration.
+         *
+         * @param value The configured value. Must not be {@code null}.
+         *
+         * @return The new operator.
+         */
+        public static SubsetOfOperator create(final List<?> value) {
+                SubsetOfOperator subsetOf = new SubsetOfOperator();
+                subsetOf.configure(value);
+                return subsetOf;
+        }
 
 
-	@Override
-	public Operator mergeSubordinate(final Operator other) 
-		throws PolicyViolationException {
-		
-		SubsetOfOperator otherTyped = Utils.castForMerge(other, SubsetOfOperator.class);
-		
-		// intersect
-		Set<Object> intersection = new LinkedHashSet<>(getConfiguredJSONArray());
-		intersection.retainAll(otherTyped.getConfiguredJSONArray());
+        @Override
+        public OperatorName getOperatorName() {
+                return NAME;
+        }
 
-		if (intersection.isEmpty()) {
-			throw new PolicyViolationException("Subordinate subset_of operator merge produces empty intersection");
-		}
-		
-		return SubsetOfOperator.create(new LinkedList<>(intersection));
-	}
-	
-	
-	@Override
-	public Object apply(final Object value)
-		throws PolicyViolationException {
 
-		Utils.ensureOperatorIsConfigured(config);
+        @Override
+        public Set<ActionType> getActionTypes() {
+                return ActionType.BOTH;
+        }
 
-		if (value == null) {
-			return null;
-		}
 
-		List<?> list;
-		try {
-			list = JSONUtils.toList(value);
-		} catch (ParseException e) {
-			throw new PolicyViolationException("Unsupported type", e);
-		}
+        @Override
+        public Operator mergeSubordinate(final Operator other)
+                throws PolicyViolationException {
 
-		Set<Object> intersection = new LinkedHashSet<>(list);
-		intersection.retainAll(config);
+                SubsetOfOperator otherTyped = Utils.castForMerge(other, SubsetOfOperator.class);
 
-		if (intersection.isEmpty()) {
-			// If essential=false, remove metadata
-			// If essential=true, policy exception
-			return null;
-		}
+                // intersect
+                Set<Object> intersection = new LinkedHashSet<>(getConfiguredJSONArray());
+                intersection.retainAll(otherTyped.getConfiguredJSONArray());
 
-		return Collections.unmodifiableList(new LinkedList<>(intersection));
-	}
+                if (intersection.isEmpty()) {
+                        throw new PolicyViolationException("Subordinate subset_of operator merge produces empty intersection");
+                }
+
+                return SubsetOfOperator.create(new LinkedList<>(intersection));
+        }
+
+
+        @Override
+        public Object apply(final Object value)
+                throws PolicyViolationException {
+
+                Utils.ensureOperatorIsConfigured(config);
+
+                if (value == null) {
+                        return null;
+                }
+
+                List<?> list;
+                try {
+                        list = JSONUtils.toList(value);
+                } catch (ParseException e) {
+                        throw new PolicyViolationException("Unsupported type", e);
+                }
+
+                Set<Object> intersection = new LinkedHashSet<>(list);
+                intersection.retainAll(config);
+
+                if (intersection.isEmpty()) {
+                        // If essential=false, remove metadata
+                        // If essential=true, policy exception
+                        return null;
+                }
+
+                return Collections.unmodifiableList(new LinkedList<>(intersection));
+        }
 }

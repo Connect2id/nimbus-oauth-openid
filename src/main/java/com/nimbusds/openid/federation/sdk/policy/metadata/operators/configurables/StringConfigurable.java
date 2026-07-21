@@ -22,20 +22,20 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.configurabl
  * JSON string configurable.
  */
 public interface StringConfigurable extends Configurable {
-	
-	
-	/**
-	 * Configures.
-	 *
-	 * @param value The string value. Must not be {@code null}.
-	 */
-	void configure(final String value);
-	
-	
-	/**
-	 * Gets the configured string value.
-	 *
-	 * @return The string value.
-	 */
-	String getConfiguredString();
+
+
+        /**
+         * Configures.
+         *
+         * @param value The string value. Must not be {@code null}.
+         */
+        void configure(final String value);
+
+
+        /**
+         * Gets the configured string value.
+         *
+         * @return The string value.
+         */
+        String getConfiguredString();
 }

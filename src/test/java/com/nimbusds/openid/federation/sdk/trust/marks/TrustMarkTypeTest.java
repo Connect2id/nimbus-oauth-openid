@@ -20,17 +20,15 @@ package com.nimbusds.openid.federation.sdk.trust.marks;
 import com.nimbusds.oauth2.sdk.ParseException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkTypeTest {
 
 
-	@Test
-	void lifeCycle() throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
                 String value = "tm-1";
 
@@ -45,16 +43,17 @@ class TrustMarkTypeTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 assertNotSame(new TrustMarkType("tm-1"), new TrustMarkType("tm-2"));
                 assertNotSame(new TrustMarkType("tm-1").hashCode(), new TrustMarkType("tm-2").hashCode());
         }
 
 
-	@Test
-	void parse() throws Exception {
+        @Test
+        void parse()
+                throws Exception {
 
                 try {
                         TrustMarkType.parse(null);
@@ -81,8 +80,8 @@ class TrustMarkTypeTest {
         }
 
 
-	@Test
-	void parseOptional() {
+        @Test
+        void parseOptional() {
 
                 assertNull(TrustMarkType.parseOptional(null));
                 assertNull(TrustMarkType.parseOptional(""));

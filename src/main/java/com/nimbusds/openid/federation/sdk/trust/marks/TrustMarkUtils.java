@@ -39,14 +39,13 @@ public final class TrustMarkUtils {
 
 
         /**
-         * Gets the trust marks as JSON objects from the specified claims set. The trust
-         * marks are obtained from the {@code trust_marks} claim. Illegal trust mark
-         * JSON objects are silently skipped.
+         * Gets the trust marks as JSON objects from the specified claims set. The trust marks are
+         * obtained from the {@code trust_marks} claim. Illegal trust mark JSON objects are silently
+         * skipped.
          *
          * @param claimsSet The claims set. Must not be {@code null}.
          *
-         * @return The trust marks as JSON objects, {@code null} if not specified or
-         *         parsing failed.
+         * @return The trust marks as JSON objects, {@code null} if not specified or parsing failed.
          */
         public static List<JSONObject> getTrustMarkJSONObjects(final ClaimsSet claimsSet) {
 
@@ -64,14 +63,13 @@ public final class TrustMarkUtils {
 
 
         /**
-         * Gets the trust marks as entries from the specified claims set. The trust
-         * marks are obtained from the {@code trust_marks} claim. Illegal trust mark
-         * entries are silently skipped.
+         * Gets the trust marks as entries from the specified claims set. The trust marks are
+         * obtained from the {@code trust_marks} claim. Illegal trust mark entries are silently
+         * skipped.
          *
          * @param claimsSet The claims set. Must not be {@code null}.
          *
-         * @return The trust marks as entries, {@code null} if not specified or parsing
-         *         failed.
+         * @return The trust marks as entries, {@code null} if not specified or parsing failed.
          */
         public static List<TrustMarkEntry> getTrustMarkEntries(final ClaimsSet claimsSet) {
 
@@ -81,7 +79,7 @@ public final class TrustMarkUtils {
                 }
 
                 List<TrustMarkEntry> trustMarkEntries = new LinkedList<>();
-                for (JSONObject o : trustMarkJSONObjects) {
+                for (JSONObject o: trustMarkJSONObjects) {
                         TrustMarkEntry en;
                         try {
                                 en = TrustMarkEntry.parse(o);
@@ -96,9 +94,8 @@ public final class TrustMarkUtils {
 
 
         /**
-         * Gets the trust mark types from the specified claims set. The types are
-         * obtained from the {@code trust_marks} claim. Illegal trust marks are silently
-         * skipped.
+         * Gets the trust mark types from the specified claims set. The types are obtained from the
+         * {@code trust_marks} claim. Illegal trust marks are silently skipped.
          *
          * @param claimsSet The claims set. Must not be {@code null}.
          *
@@ -112,10 +109,10 @@ public final class TrustMarkUtils {
                 }
 
                 List<TrustMarkType> types = new LinkedList<>();
-                for (JSONObject o : jsonObjects) {
+                for (JSONObject o: jsonObjects) {
                         try {
                                 String tmTypeString = JSONObjectUtils.getString(o,
-                                                TrustMarkClaimsSet.TRUST_MARK_TYPE_CLAIM_NAME);
+                                                                                TrustMarkClaimsSet.TRUST_MARK_TYPE_CLAIM_NAME);
                                 types.add(TrustMarkType.parse(tmTypeString));
                         } catch (ParseException e) {
                                 // Ignore and continue
@@ -126,15 +123,16 @@ public final class TrustMarkUtils {
 
 
         /**
-         * Gets the first trust mark with the specified type from the specified claims set.
-         * The trust mark is obtained from the {@code trust_marks} claim.
+         * Gets the first trust mark with the specified type from the specified claims set. The
+         * trust mark is obtained from the {@code trust_marks} claim.
          *
          * @param claimsSet The claims set. Must not be {@code null}.
          * @param type      The trust mark type. Must not be {@code null}.
          *
          * @return The first matching trust mark, {@code null} if not found.
          */
-        public static TrustMark getTrustMarkByType(final ClaimsSet claimsSet, final TrustMarkType type) {
+        public static TrustMark getTrustMarkByType(final ClaimsSet claimsSet,
+                                                   final TrustMarkType type) {
 
                 List<TrustMark> trustMarks = getTrustMarksByType(claimsSet, type);
                 return trustMarks.isEmpty() ? null : trustMarks.get(0);
@@ -142,16 +140,17 @@ public final class TrustMarkUtils {
 
 
         /**
-         * Gets the trust marks with the specified type from the specified claims set.
-         * The trust marks are obtained from the {@code trust_marks} claim. Illegal
-         * trust mark entries are silently skipped.
+         * Gets the trust marks with the specified type from the specified claims set. The trust
+         * marks are obtained from the {@code trust_marks} claim. Illegal trust mark entries are
+         * silently skipped.
          *
          * @param claimsSet The claims set. Must not be {@code null}.
          * @param type      The trust mark type. Must not be {@code null}.
          *
          * @return The trust marks with the specified type, empty list if none found.
          */
-        public static List<TrustMark> getTrustMarksByType(final ClaimsSet claimsSet, final TrustMarkType type) {
+        public static List<TrustMark> getTrustMarksByType(final ClaimsSet claimsSet,
+                                                          final TrustMarkType type) {
 
                 Objects.requireNonNull(type);
                 List<JSONObject> jsonObjects = getTrustMarkJSONObjects(claimsSet);
@@ -162,10 +161,10 @@ public final class TrustMarkUtils {
 
                 List<TrustMark> trustMarks = new LinkedList<>();
 
-                for (JSONObject trustMark : jsonObjects) {
+                for (JSONObject trustMark: jsonObjects) {
 
                         if (trustMark == null || !type.getValue()
-                                        .equals(trustMark.get(TrustMarkClaimsSet.TRUST_MARK_TYPE_CLAIM_NAME))) {
+                                                      .equals(trustMark.get(TrustMarkClaimsSet.TRUST_MARK_TYPE_CLAIM_NAME))) {
                                 continue;
                         }
 
@@ -182,6 +181,7 @@ public final class TrustMarkUtils {
 
                 return Collections.unmodifiableList(trustMarks);
         }
+
 
         private TrustMarkUtils() {
         }

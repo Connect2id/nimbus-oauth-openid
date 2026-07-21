@@ -29,105 +29,103 @@ import java.util.Objects;
 
 /**
  * Trust mark entry.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 3.1.2.
  * </ul>
  */
 @Immutable
 public final class TrustMarkEntry implements Map.Entry<TrustMarkType, TrustMark> {
-	
-	
-	/**
-	 * The trust mark.
-	 */
-	private final TrustMark trustMark;
-	
-	
-	/**
-	 * Creates a new trust mark entry.
-	 *
-	 * @param trustMark The trust mark. Must not be {@code null}.
-	 */
-	public TrustMarkEntry(final TrustMark trustMark) {
-		this.trustMark = Objects.requireNonNull(trustMark);
-	}
 
 
-	/**
-	 * Returns the trust mark type.
-	 *
-	 * @return The trust mark type.
-	 */
-	public TrustMarkType getType() {
-		return trustMark.getClaimsSet().getType();
-	}
+        /**
+         * The trust mark.
+         */
+        private final TrustMark trustMark;
 
 
-	/**
-	 * Returns the trust mark.
-	 *
-	 * @return The trust mark.
-	 */
-	public TrustMark getTrustMark() {
-		return trustMark;
-	}
+        /**
+         * Creates a new trust mark entry.
+         *
+         * @param trustMark The trust mark. Must not be {@code null}.
+         */
+        public TrustMarkEntry(final TrustMark trustMark) {
+                this.trustMark = Objects.requireNonNull(trustMark);
+        }
 
 
-	@Override
-	public TrustMarkType getKey() {
-		return getType();
-	}
+        /**
+         * Returns the trust mark type.
+         *
+         * @return The trust mark type.
+         */
+        public TrustMarkType getType() {
+                return trustMark.getClaimsSet().getType();
+        }
 
 
-	@Override
-	public TrustMark getValue() {
-		return getTrustMark();
-	}
+        /**
+         * Returns the trust mark.
+         *
+         * @return The trust mark.
+         */
+        public TrustMark getTrustMark() {
+                return trustMark;
+        }
 
 
-	@Override
-	public TrustMark setValue(final TrustMark trustMark) {
-		throw new UnsupportedOperationException();
-	}
+        @Override
+        public TrustMarkType getKey() {
+                return getType();
+        }
 
 
-	/**
-	 * Returns a JSON object representation of this entry.
-	 *
-	 * @return The JSON object.
-	 */
-	public JSONObject toJSONObject() {
-		JSONObject o = new JSONObject();
-		o.put("trust_mark_type", getType().getValue());
-		o.put("trust_mark", getTrustMark().getSignedJWT().serialize());
-		return o;
-	}
+        @Override
+        public TrustMark getValue() {
+                return getTrustMark();
+        }
 
 
-	/**
-	 * Parses a trust mark entry from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object. Must not be {@code null}.
-	 *
-	 * @return The trust mark entry.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static TrustMarkEntry parse(final JSONObject jsonObject)
-		throws ParseException {
+        @Override
+        public TrustMark setValue(final TrustMark trustMark) {
+                throw new UnsupportedOperationException();
+        }
 
-		String tmTypeString = JSONObjectUtils.getString(jsonObject, "trust_mark_type");
-		String jwtString = JSONObjectUtils.getString(jsonObject, "trust_mark");
 
-		TrustMark tm = TrustMark.parse(jwtString);
+        /**
+         * Returns a JSON object representation of this entry.
+         *
+         * @return The JSON object.
+         */
+        public JSONObject toJSONObject() {
+                JSONObject o = new JSONObject();
+                o.put("trust_mark_type", getType().getValue());
+                o.put("trust_mark", getTrustMark().getSignedJWT().serialize());
+                return o;
+        }
 
-		if (! tm.getClaimsSet().getType().getValue().equals(tmTypeString)) {
-			throw new ParseException("The trust_mark_type values do not match");
-		}
 
-		return new TrustMarkEntry(tm);
-	}
+        /**
+         * Parses a trust mark entry from the specified JSON object.
+         *
+         * @param jsonObject The JSON object. Must not be {@code null}.
+         *
+         * @return The trust mark entry.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static TrustMarkEntry parse(final JSONObject jsonObject)
+                throws ParseException {
+
+                String tmTypeString = JSONObjectUtils.getString(jsonObject, "trust_mark_type");
+                String jwtString = JSONObjectUtils.getString(jsonObject, "trust_mark");
+
+                TrustMark tm = TrustMark.parse(jwtString);
+
+                if (!tm.getClaimsSet().getType().getValue().equals(tmTypeString)) {
+                        throw new ParseException("The trust_mark_type values do not match");
+                }
+
+                return new TrustMarkEntry(tm);
+        }
 }

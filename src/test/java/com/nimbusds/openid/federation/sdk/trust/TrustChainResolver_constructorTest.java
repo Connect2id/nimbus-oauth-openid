@@ -31,161 +31,188 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import org.junit.jupiter.api.Test;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 
+
 class TrustChainResolver_constructorTest {
 
-	private static final RSAKey ANCHOR_JWK;
-	private static final JWKSet ANCHOR_JWK_SET;
 
-	private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
+        private static final RSAKey ANCHOR_JWK;
 
-	static {
-		try {
-			ANCHOR_JWK = new RSAKeyGenerator(2048)
-					.keyUse(KeyUse.SIGNATURE)
-					.keyID("a1")
-					.generate();
-			ANCHOR_JWK_SET = new JWKSet(ANCHOR_JWK.toPublicJWK());
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
 
-	private static EntityConfigurationBuilder mockEC(final EntityID entityID) {
+        private static final JWKSet ANCHOR_JWK_SET;
 
-		return new EntityConfigurationBuilder(entityID);
-	}
 
-	private static final class EntityConfigurationBuilder {
+        private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
 
-		private final EntityID entityID;
 
-		private RSAKey signingJWK;
+        static {
+                try {
+                        ANCHOR_JWK = new RSAKeyGenerator(2048)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .keyID("a1")
+                                .generate();
+                        ANCHOR_JWK_SET = new JWKSet(ANCHOR_JWK.toPublicJWK());
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
-		private JWKSet jwks;
 
-		private long issuedAtOffsetSeconds;
+        private static EntityConfigurationBuilder mockEC(final EntityID entityID) {
 
-		private EntityConfigurationBuilder(final EntityID entityID) {
+                return new EntityConfigurationBuilder(entityID);
+        }
 
-			this.entityID = entityID;
-		}
 
-		EntityConfigurationBuilder signingJWK(final RSAKey signingJWK) {
-			this.signingJWK = signingJWK;
-			return this;
-		}
+        private static final class EntityConfigurationBuilder {
 
-		EntityConfigurationBuilder jwks(final JWKSet jwks) {
-			this.jwks = jwks;
-			return this;
-		}
 
-		EntityConfigurationBuilder issuedAtOffsetSeconds(final long issuedAtOffsetSeconds) {
-			this.issuedAtOffsetSeconds = issuedAtOffsetSeconds;
-			return this;
-		}
+                private final EntityID entityID;
 
-		EntityConfiguration build() {
 
-			if (signingJWK == null || jwks == null) {
-				throw new IllegalStateException("signingJWK and jwks must be set");
-			}
+                private RSAKey signingJWK;
 
-			long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-			EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
-					entityID,
-					DateUtils.fromSecondsSinceEpoch(nowTS + issuedAtOffsetSeconds),
-					DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
-					jwks.toPublicJWKSet());
 
-			try {
-				return EntityConfiguration.sign(claims, signingJWK);
-			} catch (JOSEException e) {
-				throw new RuntimeException(e);
-			}
-		}
-	}
+                private JWKSet jwks;
 
-	private static Map<EntityID, JWKSet> anchorJWKMap() {
-		return Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET);
-	}
 
-	private static FederationSettings defaultSettings() {
-		return new FederationSettings.Builder(anchorJWKMap()).build();
-	}
+                private long issuedAtOffsetSeconds;
 
-	@Test
-	void jwkMapSettings() {
 
-		assertNotNull(new TrustChainResolver(defaultSettings()));
-	}
+                private EntityConfigurationBuilder(final EntityID entityID) {
 
-	@Test
-	void customTrustChainRetriever() {
+                        this.entityID = entityID;
+                }
 
-		TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
 
-		assertNotNull(new TrustChainResolver(defaultSettings(), chainRetriever));
-	}
+                EntityConfigurationBuilder signingJWK(final RSAKey signingJWK) {
+                        this.signingJWK = signingJWK;
+                        return this;
+                }
 
-	@Test
-	void customTrustChainRetrieverWithApacheHTTPClient() {
 
-		DefaultEntityStatementRetriever statementRetriever = new DefaultEntityStatementRetriever(
-				new ApacheHTTPClient());
-		TrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever, statementRetriever);
+                EntityConfigurationBuilder jwks(final JWKSet jwks) {
+                        this.jwks = jwks;
+                        return this;
+                }
 
-		assertNotNull(new TrustChainResolver(defaultSettings(), chainRetriever));
-	}
 
-	@Test
-	void entityConfigurationSetSettings() {
+                EntityConfigurationBuilder issuedAtOffsetSeconds(final long issuedAtOffsetSeconds) {
+                        this.issuedAtOffsetSeconds = issuedAtOffsetSeconds;
+                        return this;
+                }
 
-		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-				.signingJWK(ANCHOR_JWK)
-				.jwks(ANCHOR_JWK_SET)
-				.build();
 
-		FederationSettings settings = new FederationSettings.Builder(
-				Collections.singleton(anchorEC)).build();
+                EntityConfiguration build() {
 
-		assertNotNull(new TrustChainResolver(settings));
-	}
+                        if (signingJWK == null || jwks == null) {
+                                throw new IllegalStateException("signingJWK and jwks must be set");
+                        }
 
-	@Test
-	void nullSettingsRejected() {
+                        long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                        EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+                                entityID,
+                                DateUtils.fromSecondsSinceEpoch(nowTS + issuedAtOffsetSeconds),
+                                DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+                                jwks.toPublicJWKSet());
 
-		try {
-			new TrustChainResolver(null);
-			fail();
-		} catch (NullPointerException e) {
-			// Objects.requireNonNull — no application message to assert
-		}
+                        try {
+                                return EntityConfiguration.sign(claims, signingJWK);
+                        } catch (JOSEException e) {
+                                throw new RuntimeException(e);
+                        }
+                }
+        }
 
-		TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
 
-		try {
-			new TrustChainResolver(null, chainRetriever);
-			fail();
-		} catch (NullPointerException e) {
-			// Objects.requireNonNull — no application message to assert
-		}
-	}
+        private static Map<EntityID, JWKSet> anchorJWKMap() {
+                return Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET);
+        }
 
-	@Test
-	void nullRetrieverRejected() {
 
-		try {
-			new TrustChainResolver(defaultSettings(), null);
-			fail();
-		} catch (NullPointerException e) {
-			// Objects.requireNonNull — no application message to assert
-		}
-	}
+        private static FederationSettings defaultSettings() {
+                return new FederationSettings.Builder(anchorJWKMap()).build();
+        }
+
+
+        @Test
+        void jwkMapSettings() {
+
+                assertNotNull(new TrustChainResolver(defaultSettings()));
+        }
+
+
+        @Test
+        void customTrustChainRetriever() {
+
+                TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
+
+                assertNotNull(new TrustChainResolver(defaultSettings(), chainRetriever));
+        }
+
+
+        @Test
+        void customTrustChainRetrieverWithApacheHTTPClient() {
+
+                DefaultEntityStatementRetriever statementRetriever = new DefaultEntityStatementRetriever(
+                        new ApacheHTTPClient());
+                TrustChainRetriever chainRetriever = new DefaultTrustChainRetriever(statementRetriever, statementRetriever);
+
+                assertNotNull(new TrustChainResolver(defaultSettings(), chainRetriever));
+        }
+
+
+        @Test
+        void entityConfigurationSetSettings() {
+
+                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+                        .signingJWK(ANCHOR_JWK)
+                        .jwks(ANCHOR_JWK_SET)
+                        .build();
+
+                FederationSettings settings = new FederationSettings.Builder(
+                        Collections.singleton(anchorEC)).build();
+
+                assertNotNull(new TrustChainResolver(settings));
+        }
+
+
+        @Test
+        void nullSettingsRejected() {
+
+                try {
+                        new TrustChainResolver(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // Objects.requireNonNull — no application message to assert
+                }
+
+                TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
+
+                try {
+                        new TrustChainResolver(null, chainRetriever);
+                        fail();
+                } catch (NullPointerException e) {
+                        // Objects.requireNonNull — no application message to assert
+                }
+        }
+
+
+        @Test
+        void nullRetrieverRejected() {
+
+                try {
+                        new TrustChainResolver(defaultSettings(), null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // Objects.requireNonNull — no application message to assert
+                }
+        }
 }

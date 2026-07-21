@@ -22,4 +22,6 @@ package com.nimbusds.openid.federation.sdk.entities;
  * Entity statement retriever.
  */
 public interface EntityStatementRetriever extends EntityConfigurationRetriever, SubordinateStatementRetriever {
+
+
 }

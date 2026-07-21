@@ -29,77 +29,84 @@ import com.nimbusds.openid.federation.sdk.trust.marks.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.Date;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkStatusResponseTest {
 
 
-	private static final RSAKey RSA_JWK;
-	private static final Issuer ISSUER = new Issuer("https://abc-federation.c2id.com");
-	private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(
-		ISSUER,
-		new Subject("https://rp.example.com"),
-		new TrustMarkType("https://abs-federation.c2id.com/trust-marks/gold"),
-		new Date(),
-		new Date(new Date().getTime() + 3600 * 1000)
-	);
-	private static final TrustMark TRUST_MARK;
-
-	static {
-		try {
-			RSA_JWK = new RSAKeyGenerator(2048)
-				.keyIDFromThumbprint(true)
-				.keyUse(KeyUse.SIGNATURE)
-				.generate();
-
-			TRUST_MARK = TrustMark.sign(TRUST_MARK_CLAIMS_SET, RSA_JWK);
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
+        private static final RSAKey RSA_JWK;
 
 
-	@Test
-	void parseSuccess()
-		throws Exception {
-
-		TrustMarkStatusClaimsSet trustMarkStatusClaimsSet = new TrustMarkStatusClaimsSet(
-			ISSUER,
-			new Date(),
-			TRUST_MARK,
-			TrustMarkStatus.ACTIVE
-		);
-
-		TrustMarkStatusStatement statement = TrustMarkStatusStatement.sign(trustMarkStatusClaimsSet, RSA_JWK);
-
-		TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(statement);
-		assertEquals(statement, response.getStatement());
-		assertTrue(response.indicatesSuccess());
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		
-		response = TrustMarkStatusResponse.parse(httpResponse).toSuccessResponse();
-		assertTrue(response.indicatesSuccess());
-		assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
-	}
+        private static final Issuer ISSUER = new Issuer("https://abc-federation.c2id.com");
 
 
-	@Test
-	void parseError() throws Exception {
-		
-		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Missing required trust_mark request parameter")
-			.withStatusCode(400);
-		
-		TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		
-		response = TrustMarkStatusResponse.parse(httpResponse).toErrorResponse();
-		assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
-		assertFalse(response.indicatesSuccess());
-	}
+        private static final TrustMarkClaimsSet TRUST_MARK_CLAIMS_SET = new TrustMarkClaimsSet(
+                ISSUER,
+                new Subject("https://rp.example.com"),
+                new TrustMarkType("https://abs-federation.c2id.com/trust-marks/gold"),
+                new Date(),
+                new Date(new Date().getTime() + 3600 * 1000)
+        );
+
+
+        private static final TrustMark TRUST_MARK;
+
+
+        static {
+                try {
+                        RSA_JWK = new RSAKeyGenerator(2048)
+                                .keyIDFromThumbprint(true)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .generate();
+
+                        TRUST_MARK = TrustMark.sign(TRUST_MARK_CLAIMS_SET, RSA_JWK);
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
+
+
+        @Test
+        void parseSuccess()
+                throws Exception {
+
+                TrustMarkStatusClaimsSet trustMarkStatusClaimsSet = new TrustMarkStatusClaimsSet(
+                        ISSUER,
+                        new Date(),
+                        TRUST_MARK,
+                        TrustMarkStatus.ACTIVE
+                );
+
+                TrustMarkStatusStatement statement = TrustMarkStatusStatement.sign(trustMarkStatusClaimsSet, RSA_JWK);
+
+                TrustMarkStatusSuccessResponse response = new TrustMarkStatusSuccessResponse(statement);
+                assertEquals(statement, response.getStatement());
+                assertTrue(response.indicatesSuccess());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = TrustMarkStatusResponse.parse(httpResponse).toSuccessResponse();
+                assertTrue(response.indicatesSuccess());
+                assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
+        }
+
+
+        @Test
+        void parseError()
+                throws Exception {
+
+                FederationAPIError error = new FederationAPIError(
+                        "invalid_request",
+                        "Missing required trust_mark request parameter")
+                        .withStatusCode(400);
+
+                TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = TrustMarkStatusResponse.parse(httpResponse).toErrorResponse();
+                assertEquals(error.toJSONObject(), response.getErrorObject().toJSONObject());
+                assertFalse(response.indicatesSuccess());
+        }
 }

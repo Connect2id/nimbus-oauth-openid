@@ -21,7 +21,6 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SupersetOfOperator;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
@@ -29,271 +28,273 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class SupersetOfOperatorTest {
 
 
-	@Test
-	void actionType() {
+        @Test
+        void actionType() {
 
-		assertEquals(Collections.singleton(ActionType.CHECK), new SupersetOfOperator().getActionTypes());
-	}
+                assertEquals(Collections.singleton(ActionType.CHECK), new SupersetOfOperator().getActionTypes());
+        }
 
 
-	@Test
-	void supersetOf() throws Exception {
-		
-		List<String> config = Arrays.asList("ES256", "RS256");
-		
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
-		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
-		
-		List<String> param = Arrays.asList("ES256", "ES384", "RS256", "RS512");
-		
-		assertEquals(param, supersetOf.apply(param));
-	}
+        @Test
+        void supersetOf()
+                throws Exception {
 
+                List<String> config = Arrays.asList("ES256", "RS256");
 
-	@Test
-	void supersetOfSingleton1() throws Exception {
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
+                supersetOf.configure(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
 
-		List<String> config = Collections.singletonList("ES256");
+                List<String> param = Arrays.asList("ES256", "ES384", "RS256", "RS512");
 
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
-		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
+                assertEquals(param, supersetOf.apply(param));
+        }
 
-		List<String> param = Collections.singletonList("ES256");
 
-		assertEquals(param, supersetOf.apply(param));
-	}
+        @Test
+        void supersetOfSingleton1()
+                throws Exception {
 
+                List<String> config = Collections.singletonList("ES256");
 
-	@Test
-	void supersetOfSingleton2() throws Exception {
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
+                supersetOf.configure(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
 
-		List<String> config = Collections.singletonList("ES256");
+                List<String> param = Collections.singletonList("ES256");
 
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
-		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
+                assertEquals(param, supersetOf.apply(param));
+        }
 
-		List<String> param = Arrays.asList("ES256", "ES384", "ES512");
 
-		assertEquals(param, supersetOf.apply(param));
-	}
+        @Test
+        void supersetOfSingleton2()
+                throws Exception {
 
+                List<String> config = Collections.singletonList("ES256");
 
-	@Test
-	void supersetOfEmptyMetadataParameter() {
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
+                supersetOf.configure(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
 
-		List<String> config = Arrays.asList("ES256", "RS256");
+                List<String> param = Arrays.asList("ES256", "ES384", "ES512");
 
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
-		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
+                assertEquals(param, supersetOf.apply(param));
+        }
 
-		try {
-			supersetOf.apply(Collections.<String>emptyList());
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Failed superset_of check", e.getMessage());
-		}
-	}
 
-	@Test
-	void supersetOfMissingValue() {
+        @Test
+        void supersetOfEmptyMetadataParameter() {
 
-		List<String> config = Arrays.asList("ES256", "RS256");
-
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
-		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
+                List<String> config = Arrays.asList("ES256", "RS256");
 
-		List<String> param = Collections.singletonList("ES256");
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
+                supersetOf.configure(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
 
-		try {
-			assertEquals(param, supersetOf.apply(param));
-		} catch (PolicyViolationException e) {
-			assertEquals("Failed superset_of check", e.getMessage());
-		}
-	}
+                try {
+                        supersetOf.apply(Collections.<String>emptyList());
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Failed superset_of check", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void supersetOfMissingTwoValues() {
+        @Test
+        void supersetOfMissingValue() {
 
-		List<String> config = Arrays.asList("ES256", "RS256");
+                List<String> config = Arrays.asList("ES256", "RS256");
 
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
-		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
-
-		List<String> param = Collections.singletonList("PS256");
-
-		try {
-			assertEquals(param, supersetOf.apply(param));
-		} catch (PolicyViolationException e) {
-			assertEquals("Failed superset_of check", e.getMessage());
-		}
-	}
-
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
+                supersetOf.configure(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
 
-	@Test
-	void supersetOfNoMetadataParameter()
-		throws Exception {
-		
-		List<String> config = Arrays.asList("ES256", "RS256");
-		
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
-		supersetOf.configure(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
+                List<String> param = Collections.singletonList("ES256");
 
-		assertNull(supersetOf.apply(null));
-	}
+                try {
+                        assertEquals(param, supersetOf.apply(param));
+                } catch (PolicyViolationException e) {
+                        assertEquals("Failed superset_of check", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void supersetOfUnsupportedTypeBoolean() {
+        @Test
+        void supersetOfMissingTwoValues() {
 
-		try {
-			assertNull(SupersetOfOperator.create(Arrays.asList("ES256", "RS256")).apply(true));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Unsupported type", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void supersetOfUnsupportedTypeNumber() {
-
-		try {
-			assertNull(SupersetOfOperator.create(Arrays.asList("ES256", "RS256")).apply(3.14));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Unsupported type", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void notConfigured()
-		throws Exception{
-		
-		try {
-			new SupersetOfOperator().apply(null);
-			fail();
-		} catch (IllegalStateException e) {
-			assertEquals("The operator must be configured", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void parseConfigurationStringArray()
-		throws Exception {
-		
-		List<String> config = Arrays.asList("ES256", "RS256");
-		
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.parseConfiguration(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
-		
-		assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
-		assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
-
-		assertEquals(config, supersetOf.apply(config));
-	}
-
-
-	@Test
-	void parseConfigurationNumberArray()
-		throws Exception {
-
-		List<Number> config = Arrays.asList((Number)1, 2, 3.14);
-
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.parseConfiguration(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
-
-		assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
-		assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
-
-		assertEquals(config, supersetOf.apply(config));
-	}
-
-
-	@Test
-	void parseConfigurationObjectArray()
-		throws Exception {
-
-		JSONObject o1 = new JSONObject();
-		o1.put("one", 1);
-
-		JSONObject o2 = new JSONObject();
-		o2.put("two", 2);
-
-		JSONObject o3 = new JSONObject();
-		o3.put("three", 3);
-
-		List<?> config = Arrays.asList(o1, o2, o3);
-
-		SupersetOfOperator supersetOf = new SupersetOfOperator();
-		supersetOf.parseConfiguration(config);
-		assertEquals(config, supersetOf.getConfiguredJSONArray());
-
-		assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
-		assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
-
-		assertEquals(config, supersetOf.apply(config));
-	}
-
-
-	@Test
-	void merge()
-		throws Exception {
-		
-		List<String> config_1 = Arrays.asList("openid", "eduperson", "phone");
-		List<String> config_2 = Arrays.asList("openid", "eduperson", "address");
-		
-		SupersetOfOperator o1 = new SupersetOfOperator();
-		o1.configure(config_1);
-		SupersetOfOperator o2 = new SupersetOfOperator();
-		o2.configure(config_2);
-
-		SupersetOfOperator merged = (SupersetOfOperator) o1.mergeSubordinate(o2);
-		
-		assertEquals(Arrays.asList("openid", "eduperson", "phone", "address"), merged.getConfiguredJSONArray());
-	}
-
-
-	@Test
-	void mergeNoIntersection()
-		throws Exception {
-		
-		List<String> config_1 = Arrays.asList("openid", "eduperson", "phone");
-		List<String> config_2 = Arrays.asList("email", "address");
-		
-		SupersetOfOperator o1 = new SupersetOfOperator();
-		o1.configure(config_1);
-		SupersetOfOperator o2 = new SupersetOfOperator();
-		o2.configure(config_2);
-
-		SupersetOfOperator merged = (SupersetOfOperator) o1.mergeSubordinate(o2);
-		
-		assertEquals(Arrays.asList("openid", "eduperson", "phone", "email", "address"), merged.getConfiguredJSONArray());
-	}
+                List<String> config = Arrays.asList("ES256", "RS256");
+
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
+                supersetOf.configure(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
+
+                List<String> param = Collections.singletonList("PS256");
+
+                try {
+                        assertEquals(param, supersetOf.apply(param));
+                } catch (PolicyViolationException e) {
+                        assertEquals("Failed superset_of check", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void supersetOfNoMetadataParameter()
+                throws Exception {
+
+                List<String> config = Arrays.asList("ES256", "RS256");
+
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                assertEquals(new OperatorName("superset_of"), supersetOf.getOperatorName());
+                supersetOf.configure(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
+
+                assertNull(supersetOf.apply(null));
+        }
+
+
+        @Test
+        void supersetOfUnsupportedTypeBoolean() {
+
+                try {
+                        assertNull(SupersetOfOperator.create(Arrays.asList("ES256", "RS256")).apply(true));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unsupported type", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void supersetOfUnsupportedTypeNumber() {
+
+                try {
+                        assertNull(SupersetOfOperator.create(Arrays.asList("ES256", "RS256")).apply(3.14));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Unsupported type", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void notConfigured()
+                throws Exception {
+
+                try {
+                        new SupersetOfOperator().apply(null);
+                        fail();
+                } catch (IllegalStateException e) {
+                        assertEquals("The operator must be configured", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseConfigurationStringArray()
+                throws Exception {
+
+                List<String> config = Arrays.asList("ES256", "RS256");
+
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                supersetOf.parseConfiguration(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
+
+                assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
+                assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
+
+                assertEquals(config, supersetOf.apply(config));
+        }
+
+
+        @Test
+        void parseConfigurationNumberArray()
+                throws Exception {
+
+                List<Number> config = Arrays.asList(1, 2, 3.14);
+
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                supersetOf.parseConfiguration(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
+
+                assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
+                assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
+
+                assertEquals(config, supersetOf.apply(config));
+        }
+
+
+        @Test
+        void parseConfigurationObjectArray()
+                throws Exception {
+
+                JSONObject o1 = new JSONObject();
+                o1.put("one", 1);
+
+                JSONObject o2 = new JSONObject();
+                o2.put("two", 2);
+
+                JSONObject o3 = new JSONObject();
+                o3.put("three", 3);
+
+                List<?> config = Arrays.asList(o1, o2, o3);
+
+                SupersetOfOperator supersetOf = new SupersetOfOperator();
+                supersetOf.parseConfiguration(config);
+                assertEquals(config, supersetOf.getConfiguredJSONArray());
+
+                assertEquals(supersetOf.getOperatorName().getValue(), supersetOf.toJSONObjectEntry().getKey());
+                assertEquals(config, supersetOf.toJSONObjectEntry().getValue());
+
+                assertEquals(config, supersetOf.apply(config));
+        }
+
+
+        @Test
+        void merge()
+                throws Exception {
+
+                List<String> config_1 = Arrays.asList("openid", "eduperson", "phone");
+                List<String> config_2 = Arrays.asList("openid", "eduperson", "address");
+
+                SupersetOfOperator o1 = new SupersetOfOperator();
+                o1.configure(config_1);
+                SupersetOfOperator o2 = new SupersetOfOperator();
+                o2.configure(config_2);
+
+                SupersetOfOperator merged = (SupersetOfOperator)o1.mergeSubordinate(o2);
+
+                assertEquals(Arrays.asList("openid", "eduperson", "phone", "address"), merged.getConfiguredJSONArray());
+        }
+
+
+        @Test
+        void mergeNoIntersection()
+                throws Exception {
+
+                List<String> config_1 = Arrays.asList("openid", "eduperson", "phone");
+                List<String> config_2 = Arrays.asList("email", "address");
+
+                SupersetOfOperator o1 = new SupersetOfOperator();
+                o1.configure(config_1);
+                SupersetOfOperator o2 = new SupersetOfOperator();
+                o2.configure(config_2);
+
+                SupersetOfOperator merged = (SupersetOfOperator)o1.mergeSubordinate(o2);
+
+                assertEquals(Arrays.asList("openid", "eduperson", "phone", "email", "address"), merged.getConfiguredJSONArray());
+        }
 }

@@ -37,24 +37,41 @@ import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkTest {
 
 
         private static final Issuer ISS = new Issuer("https://tm-issuer.example.com");
+
+
         private static final Subject SUB = new Subject("https://tm-holder.example.com");
+
+
         private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("https://tm-issuer.example.com/spec-xyz-compliant");
+
+
         private static final Date NOW = DateUtils.nowWithSecondsPrecision();
+
+
         private static final URI LOGO_URI = URI.create("https://tm-issuer.example.com/spec-xyz-compliant.png");
+
+
         private static final Date IAT = NOW;
+
+
         private static final Date EXP = new Date(NOW.getTime() + 3_600_1000);
+
+
         private static final URI REF = URI.create("https://tm-issuer.example.com/spec-xyz-compliant.pdf");
+
+
         private static final RSAKey RSA_JWK;
+
+
         private static final JWKSet JWK_SET;
+
 
         static {
                 try {
@@ -69,16 +86,17 @@ class TrustMarkTest {
         }
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals(TrustMark.JOSE_OBJECT_TYPE, new JOSEObjectType("trust-mark+jwt"));
+                assertEquals(TrustMark.JOSE_OBJECT_TYPE, new JOSEObjectType("trust-mark+jwt"));
                 assertEquals("application/trust-mark+jwt", TrustMark.CONTENT_TYPE.toString());
         }
 
 
-	@Test
-	void lifeCycleExpiring() throws Exception {
+        @Test
+        void lifeCycleExpiring()
+                throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 claimsSet.setLogoURI(LOGO_URI);
@@ -112,8 +130,9 @@ class TrustMarkTest {
         }
 
 
-	@Test
-	void lifeCycleNonExpiringPS256() throws Exception {
+        @Test
+        void lifeCycleNonExpiringPS256()
+                throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 
@@ -146,8 +165,8 @@ class TrustMarkTest {
         }
 
 
-	@Test
-	void signRequireKeyID() {
+        @Test
+        void signRequireKeyID() {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 
@@ -164,20 +183,21 @@ class TrustMarkTest {
         }
 
 
-	@Test
-	void parseIllegalJWT() {
+        @Test
+        void parseIllegalJWT() {
 
                 try {
                         TrustMark.parse("abc");
                         fail();
                 } catch (ParseException e) {
-                        assertEquals("Invalid trust mark: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters",  e.getMessage());
+                        assertEquals("Invalid trust mark: Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
                 }
         }
 
 
-	@Test
-	void parseWrongJOSEType() throws Exception {
+        @Test
+        void parseWrongJOSEType()
+                throws Exception {
 
                 TrustMarkDelegationClaimsSet delegationClaimsSet = new TrustMarkDelegationClaimsSet(
                         ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
@@ -192,8 +212,9 @@ class TrustMarkTest {
         }
 
 
-	@Test
-	void verifyInvalidSignature() throws Exception {
+        @Test
+        void verifyInvalidSignature()
+                throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 

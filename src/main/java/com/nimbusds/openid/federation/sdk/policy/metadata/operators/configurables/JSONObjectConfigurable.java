@@ -25,20 +25,20 @@ import net.minidev.json.JSONObject;
  * JSON object configurable.
  */
 public interface JSONObjectConfigurable extends Configurable {
-	
-	
-	/**
-	 * Configures.
-	 *
-	 * @param value The JSON object value. Must not be {@code null}.
-	 */
-	void configure(final JSONObject value);
-	
-	
-	/**
-	 * Gets the configured JSON object value.
-	 *
-	 * @return The JSON object value.
-	 */
-	JSONObject getConfiguredJSONObject();
+
+
+        /**
+         * Configures.
+         *
+         * @param value The JSON object value. Must not be {@code null}.
+         */
+        void configure(final JSONObject value);
+
+
+        /**
+         * Gets the configured JSON object value.
+         *
+         * @return The JSON object value.
+         */
+        JSONObject getConfiguredJSONObject();
 }

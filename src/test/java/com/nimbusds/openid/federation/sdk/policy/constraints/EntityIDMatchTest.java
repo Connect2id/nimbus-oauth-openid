@@ -19,61 +19,58 @@ package com.nimbusds.openid.federation.sdk.policy.constraints;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
-import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDSubtreeMatch;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class EntityIDMatchTest {
 
 
-	@Test
-	void parseExactMatch() throws Exception {
-		
-		EntityIDMatch c = EntityIDMatch.parse("https://example.com/federation");
+        @Test
+        void parseExactMatch()
+                throws Exception {
 
-		assertInstanceOf(EntityIDExactMatch.class, c);
-		EntityIDExactMatch exact = (EntityIDExactMatch)c;
-		assertEquals("https://example.com/federation", exact.toString());
-	}
+                EntityIDMatch c = EntityIDMatch.parse("https://example.com/federation");
 
-
-	@Test
-	void parseSubtreeMatch() throws Exception {
-
-		EntityIDMatch c = EntityIDMatch.parse("https://.example.com/federation");
-
-		assertInstanceOf(EntityIDSubtreeMatch.class, c);
-		EntityIDSubtreeMatch subtree = (EntityIDSubtreeMatch) c;
-		assertEquals("https://.example.com/federation", subtree.toString());
-	}
+                assertInstanceOf(EntityIDExactMatch.class, c);
+                EntityIDExactMatch exact = (EntityIDExactMatch)c;
+                assertEquals("https://example.com/federation", exact.toString());
+        }
 
 
-	@Test
-	void parseExceptionScheme() {
+        @Test
+        void parseSubtreeMatch()
+                throws Exception {
 
-		try {
-			EntityIDMatch.parse("ftp://example.com");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The entity ID must be a URI with https or http scheme", e.getMessage());
-		}
-	}
+                EntityIDMatch c = EntityIDMatch.parse("https://.example.com/federation");
+
+                assertInstanceOf(EntityIDSubtreeMatch.class, c);
+                EntityIDSubtreeMatch subtree = (EntityIDSubtreeMatch)c;
+                assertEquals("https://.example.com/federation", subtree.toString());
+        }
 
 
-	@Test
-	void parseExceptionNoHost() {
+        @Test
+        void parseExceptionScheme() {
 
-		try {
-			EntityIDMatch.parse("https:///");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The entity ID must be a URI with authority (hostname)", e.getMessage());
-		}
-	}
+                try {
+                        EntityIDMatch.parse("ftp://example.com");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The entity ID must be a URI with https or http scheme", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseExceptionNoHost() {
+
+                try {
+                        EntityIDMatch.parse("https:///");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The entity ID must be a URI with authority (hostname)", e.getMessage());
+                }
+        }
 }

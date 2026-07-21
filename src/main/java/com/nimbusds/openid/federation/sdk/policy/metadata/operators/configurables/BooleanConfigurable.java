@@ -22,20 +22,20 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.configurabl
  * JSON boolean ({@code true} / {@code false}) configurable.
  */
 public interface BooleanConfigurable extends Configurable {
-	
-	
-	/**
-	 * Configures.
-	 *
-	 * @param value The boolean value.
-	 */
-	void configure(final boolean value);
-	
-	
-	/**
-	 * Gets the configured boolean value.
-	 *
-	 * @return The boolean value.
-	 */
-	boolean getConfiguredBoolean();
+
+
+        /**
+         * Configures.
+         *
+         * @param value The boolean value.
+         */
+        void configure(final boolean value);
+
+
+        /**
+         * Gets the configured boolean value.
+         *
+         * @return The boolean value.
+         */
+        boolean getConfiguredBoolean();
 }

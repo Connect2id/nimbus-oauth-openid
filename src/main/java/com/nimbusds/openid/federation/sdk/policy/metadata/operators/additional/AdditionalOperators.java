@@ -32,18 +32,14 @@ import java.util.*;
 
 /**
  * Standard + additional policy operators schema.
- *
  * <p>Supports all {@link StandardOperators standard OpenID Fedederation 1.0
  * policy opearators} plus the following additional ones:
- *
  * <ul>
  *     <li>{@link GTEOperator gte} (greater-than-or-equal)
  *     <li>{@link LTEOperator lte} (less-than-or-equal)
  *     <li>{@link ExceptOperator except}
  * </ul>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.2.
  *     <li>Except Metadata Policy Operator for OpenID Federation 1.0 - draft 00
@@ -225,7 +221,6 @@ public class AdditionalOperators extends StandardOperators {
                 public static final ConditionalCombination INSTANCE = new Combination_OneOf_GTE();
 
 
-
                 private Combination_OneOf_GTE() {
                         super(OneOfOperator.NAME, GTEOperator.NAME);
                 }
@@ -239,7 +234,7 @@ public class AdditionalOperators extends StandardOperators {
                         for (Object item: oneOf.getConfiguredJSONArray()) {
                                 Number oneOfNumber;
                                 try {
-                                         oneOfNumber = JSONUtils.toNumber(item);
+                                        oneOfNumber = JSONUtils.toNumber(item);
                                 } catch (ParseException e) {
                                         throw new PolicyViolationException("The one_of values must be numbers", e);
                                 }
@@ -274,7 +269,7 @@ public class AdditionalOperators extends StandardOperators {
                         for (Object item: oneOf.getConfiguredJSONArray()) {
                                 Number oneOfNumber;
                                 try {
-                                         oneOfNumber = JSONUtils.toNumber(item);
+                                        oneOfNumber = JSONUtils.toNumber(item);
                                 } catch (ParseException e) {
                                         throw new PolicyViolationException("The one_of values must be numbers", e);
                                 }

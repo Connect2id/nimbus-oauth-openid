@@ -19,18 +19,14 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 
 import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ConditionalCombination;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
-import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class ConditionalCombinationTest {
 
@@ -41,6 +37,7 @@ class ConditionalCombinationTest {
                 CombinationAB() {
                         super(new OperatorName("a"), new OperatorName("b"));
                 }
+
 
                 @Override
                 public void ensureCombinationIsAllowed(Operator o1, Operator o2)
@@ -57,6 +54,7 @@ class ConditionalCombinationTest {
                         super(new OperatorName("a"), new OperatorName("c"));
                 }
 
+
                 @Override
                 public void ensureCombinationIsAllowed(Operator o1, Operator o2)
                         throws PolicyViolationException {
@@ -65,24 +63,24 @@ class ConditionalCombinationTest {
         }
 
 
-	@Test
-	void equality() {
+        @Test
+        void equality() {
 
                 assertEquals(new CombinationAB(), new CombinationAB());
                 assertEquals(new CombinationAB().hashCode(), new CombinationAB().hashCode());
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 assertNotSame(new CombinationAB(), new CombinationAC());
                 assertNotSame(new CombinationAB().hashCode(), new CombinationAC().hashCode());
         }
 
 
-	@Test
-	void staticGet() {
+        @Test
+        void staticGet() {
 
                 CombinationAB ab = new CombinationAB();
                 CombinationAC ac = new CombinationAC();

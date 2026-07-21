@@ -32,9 +32,7 @@ import java.util.Set;
 
 /**
  * Trust mark claims set.
- *
  * <p>Example claims set:
- *
  * <pre>
  * {
  *   "iss" : "https://swamid.sunet.se",
@@ -44,9 +42,7 @@ import java.util.Set;
  *   "id"  : "https://refeds.org/wp-content/uploads/2016/01/Sirtfi-1.0.pdf"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 7.1.
  * </ul>
@@ -54,182 +50,179 @@ import java.util.Set;
 public class TrustMarkClaimsSet extends CommonTrustMarkClaimsSet {
 
 
-	/**
-	 * The logo URI claim name.
-	 */
-	public static final String LOGO_URI_CLAIM_NAME = "logo_uri";
+        /**
+         * The logo URI claim name.
+         */
+        public static final String LOGO_URI_CLAIM_NAME = "logo_uri";
 
 
-	/**
-	 * The delegation claim name.
-	 */
-	public static final String DELEGATION_CLAIM_NAME = "delegation";
+        /**
+         * The delegation claim name.
+         */
+        public static final String DELEGATION_CLAIM_NAME = "delegation";
 
 
-	/**
-	 * The names of the standard top-level claims.
-	 */
-	private static final Set<String> STD_CLAIM_NAMES;
+        /**
+         * The names of the standard top-level claims.
+         */
+        private static final Set<String> STD_CLAIM_NAMES;
 
 
-	/**
-	 * The names of the required top-level claims.
-	 */
-	private static final Set<String> REQUIRED_CLAIM_NAMES;
-
-	static {
-		Set<String> stdClaimNames = new HashSet<>();
-		stdClaimNames.add(ISS_CLAIM_NAME);
-		stdClaimNames.add(SUB_CLAIM_NAME);
-		stdClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
-		stdClaimNames.add(IAT_CLAIM_NAME);
-		stdClaimNames.add(LOGO_URI_CLAIM_NAME);
-		stdClaimNames.add(EXP_CLAIM_NAME);
-		stdClaimNames.add(REF_CLAIM_NAME);
-		stdClaimNames.add(DELEGATION_CLAIM_NAME);
-		STD_CLAIM_NAMES = Collections.unmodifiableSet(stdClaimNames);
-
-		Set<String> requiredClaimNames = new HashSet<>();
-		requiredClaimNames.add(ISS_CLAIM_NAME);
-		requiredClaimNames.add(SUB_CLAIM_NAME);
-		requiredClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
-		requiredClaimNames.add(IAT_CLAIM_NAME);
-		REQUIRED_CLAIM_NAMES = Collections.unmodifiableSet(requiredClaimNames);
-	}
+        /**
+         * The names of the required top-level claims.
+         */
+        private static final Set<String> REQUIRED_CLAIM_NAMES;
 
 
-	/**
-	 * Gets the names of the standard top-level claims.
-	 *
-	 * @return The names of the standard top-level claims (read-only set).
-	 */
-	public static Set<String> getStandardClaimNames() {
+        static {
+                Set<String> stdClaimNames = new HashSet<>();
+                stdClaimNames.add(ISS_CLAIM_NAME);
+                stdClaimNames.add(SUB_CLAIM_NAME);
+                stdClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
+                stdClaimNames.add(IAT_CLAIM_NAME);
+                stdClaimNames.add(LOGO_URI_CLAIM_NAME);
+                stdClaimNames.add(EXP_CLAIM_NAME);
+                stdClaimNames.add(REF_CLAIM_NAME);
+                stdClaimNames.add(DELEGATION_CLAIM_NAME);
+                STD_CLAIM_NAMES = Collections.unmodifiableSet(stdClaimNames);
 
-		return STD_CLAIM_NAMES;
-	}
-
-
-	/**
-	 * Gets the names of the required top-level claims.
-	 *
-	 * @return The names of the required top-level claims (read-only set).
-	 */
-	public static Set<String> getRequiredClaimNames() {
-
-		return REQUIRED_CLAIM_NAMES;
-	}
-
-
-	/**
-	 * Creates a new trust mark claims set with the minimum required
-	 * claims.
-	 *
-	 * @param iss  The issuer. Must not be {@code null}.
-	 * @param sub  The subject. Must not be {@code null}.
-	 * @param type The type. Must not be {@code null}.
-	 * @param iat  The issue time. Must not be {@code null}.
-	 * @param exp  The expiration time, {@code null} if not specified.
-	 */
-	public TrustMarkClaimsSet(final Issuer iss,
-				  final Subject sub,
-				  final TrustMarkType type,
-				  final Date iat,
-				  final Date exp) {
-
-		super(iss, sub, type, iat, exp);
-	}
-	
-	
-	/**
-	 * Creates a new trust mark claims set from the specified JWT claims
-	 * set.
-	 *
-	 * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
-	 *
-	 * @throws ParseException If the JWT claims set doesn't represent a
-	 * 	                  valid trust mark claims set.
-	 */
-	public TrustMarkClaimsSet(final JWTClaimsSet jwtClaimsSet)
-		throws ParseException {
-		super(jwtClaimsSet);
-		validate();
-	}
+                Set<String> requiredClaimNames = new HashSet<>();
+                requiredClaimNames.add(ISS_CLAIM_NAME);
+                requiredClaimNames.add(SUB_CLAIM_NAME);
+                requiredClaimNames.add(TRUST_MARK_TYPE_CLAIM_NAME);
+                requiredClaimNames.add(IAT_CLAIM_NAME);
+                REQUIRED_CLAIM_NAMES = Collections.unmodifiableSet(requiredClaimNames);
+        }
 
 
-	@Override
-	protected void validate()
-		throws ParseException {
+        /**
+         * Gets the names of the standard top-level claims.
+         *
+         * @return The names of the standard top-level claims (read-only set).
+         */
+        public static Set<String> getStandardClaimNames() {
 
-		// iat, iss, sub, exp, trust_mark_type, ref
-		super.validate();
-
-		// logo_uri
-		if (getClaim(LOGO_URI_CLAIM_NAME) != null && getLogoURI() == null) {
-			throw new ParseException("Invalid " + LOGO_URI_CLAIM_NAME);
-		}
-
-		// delegation
-		if (getClaim(DELEGATION_CLAIM_NAME) != null && getDelegation() == null) {
-			throw new ParseException("Invalid " + DELEGATION_CLAIM_NAME);
-		}
-	}
-	
-	
-	/**
-	 * Gets the mark / logo URI. Corresponds to the {@code logo_uri} claim.
-	 *
-	 * @return The mark / logo URI, {@code null} if not specified or
-	 *         parsing failed.
-	 */
-	public URI getLogoURI() {
-		
-		return getURIClaim(LOGO_URI_CLAIM_NAME);
-	}
-	
-	
-	/**
-	 * Sets the mark / logo URI. Corresponds to the {@code logo_uri} claim.
-	 *
-	 * @param markURI The mark / logo URI, {@code null} if not specified.
-	 */
-	public void setLogoURI(final URI markURI) {
-		
-		setURIClaim(LOGO_URI_CLAIM_NAME, markURI);
-	}
+                return STD_CLAIM_NAMES;
+        }
 
 
-	/**
-	 * Gets the delegation. Corresponds to the {@code delegation} claim.
-	 *
-	 * @return The delegation, {@code null} if not specified or parsing
-	 *         failed.
-	 */
-	public TrustMarkDelegation getDelegation() {
+        /**
+         * Gets the names of the required top-level claims.
+         *
+         * @return The names of the required top-level claims (read-only set).
+         */
+        public static Set<String> getRequiredClaimNames() {
 
-		String jwtString = getStringClaim(DELEGATION_CLAIM_NAME);
-		if (jwtString == null) {
-			return null;
-		}
-
-		try {
-			return TrustMarkDelegation.parse(jwtString);
-		} catch (Exception e) {
-			return null;
-		}
-	}
+                return REQUIRED_CLAIM_NAMES;
+        }
 
 
-	/**
-	 * Sets the delegation. Corresponds to the {@code delegation} claim.
-	 *
-	 * @param delegation The delegation, {@code null} if not specified.
-	 */
-	public void setDelegation(final TrustMarkDelegation delegation) {
+        /**
+         * Creates a new trust mark claims set with the minimum required claims.
+         *
+         * @param iss  The issuer. Must not be {@code null}.
+         * @param sub  The subject. Must not be {@code null}.
+         * @param type The type. Must not be {@code null}.
+         * @param iat  The issue time. Must not be {@code null}.
+         * @param exp  The expiration time, {@code null} if not specified.
+         */
+        public TrustMarkClaimsSet(final Issuer iss,
+                                  final Subject sub,
+                                  final TrustMarkType type,
+                                  final Date iat,
+                                  final Date exp) {
 
-		if (delegation != null) {
-			setClaim(DELEGATION_CLAIM_NAME, delegation.getSignedJWT().serialize());
-		} else {
-			setClaim(DELEGATION_CLAIM_NAME, null);
-		}
-	}
+                super(iss, sub, type, iat, exp);
+        }
+
+
+        /**
+         * Creates a new trust mark claims set from the specified JWT claims set.
+         *
+         * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
+         *
+         * @throws ParseException If the JWT claims set doesn't represent a valid trust mark claims
+         *                        set.
+         */
+        public TrustMarkClaimsSet(final JWTClaimsSet jwtClaimsSet)
+                throws ParseException {
+                super(jwtClaimsSet);
+                validate();
+        }
+
+
+        @Override
+        protected void validate()
+                throws ParseException {
+
+                // iat, iss, sub, exp, trust_mark_type, ref
+                super.validate();
+
+                // logo_uri
+                if (getClaim(LOGO_URI_CLAIM_NAME) != null && getLogoURI() == null) {
+                        throw new ParseException("Invalid " + LOGO_URI_CLAIM_NAME);
+                }
+
+                // delegation
+                if (getClaim(DELEGATION_CLAIM_NAME) != null && getDelegation() == null) {
+                        throw new ParseException("Invalid " + DELEGATION_CLAIM_NAME);
+                }
+        }
+
+
+        /**
+         * Gets the mark / logo URI. Corresponds to the {@code logo_uri} claim.
+         *
+         * @return The mark / logo URI, {@code null} if not specified or parsing failed.
+         */
+        public URI getLogoURI() {
+
+                return getURIClaim(LOGO_URI_CLAIM_NAME);
+        }
+
+
+        /**
+         * Sets the mark / logo URI. Corresponds to the {@code logo_uri} claim.
+         *
+         * @param markURI The mark / logo URI, {@code null} if not specified.
+         */
+        public void setLogoURI(final URI markURI) {
+
+                setURIClaim(LOGO_URI_CLAIM_NAME, markURI);
+        }
+
+
+        /**
+         * Gets the delegation. Corresponds to the {@code delegation} claim.
+         *
+         * @return The delegation, {@code null} if not specified or parsing failed.
+         */
+        public TrustMarkDelegation getDelegation() {
+
+                String jwtString = getStringClaim(DELEGATION_CLAIM_NAME);
+                if (jwtString == null) {
+                        return null;
+                }
+
+                try {
+                        return TrustMarkDelegation.parse(jwtString);
+                } catch (Exception e) {
+                        return null;
+                }
+        }
+
+
+        /**
+         * Sets the delegation. Corresponds to the {@code delegation} claim.
+         *
+         * @param delegation The delegation, {@code null} if not specified.
+         */
+        public void setDelegation(final TrustMarkDelegation delegation) {
+
+                if (delegation != null) {
+                        setClaim(DELEGATION_CLAIM_NAME, delegation.getSignedJWT().serialize());
+                } else {
+                        setClaim(DELEGATION_CLAIM_NAME, null);
+                }
+        }
 }

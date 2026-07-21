@@ -18,12 +18,12 @@
 package com.nimbusds.openid.federation.sdk.trust.marks;
 
 import com.nimbusds.oauth2.sdk.util.cache.Cache;
+import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.CachingEntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
+import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import org.junit.jupiter.api.Test;
-import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
-import com.nimbusds.openid.federation.sdk.FederationSettings;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -32,84 +32,100 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 
+
 class TrustMarkVerifier_constructorTest {
 
-	private static final class TestCache implements Cache<EntityID, EntityConfiguration> {
 
-		private static final class Entry {
+        private static final class TestCache implements Cache<EntityID, EntityConfiguration> {
 
-			private final EntityConfiguration value;
 
-			private final Date instantExp;
+                private static final class Entry {
 
-			private Entry(final EntityConfiguration value, final Date instantExp) {
-				this.value = value;
-				this.instantExp = instantExp;
-			}
-		}
 
-		private final Map<EntityID, Entry> entries = new HashMap<>();
+                        private final EntityConfiguration value;
 
-		@Override
-		public EntityConfiguration get(final EntityID key) {
-			Entry entry = entries.get(key);
-			if (entry == null) {
-				return null;
-			}
-			if (new Date().after(entry.instantExp)) {
-				return null;
-			}
-			return entry.value;
-		}
 
-		@Override
-		public void put(final EntityID key, final EntityConfiguration value, final Date instantExp) {
-			entries.put(key, new Entry(value, instantExp));
-		}
-	}
+                        private final Date instantExp;
 
-	@Test
-	void constructorWithoutCache() {
 
-		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-		new TrustMarkVerifier(retriever);
-	}
+                        private Entry(final EntityConfiguration value, final Date instantExp) {
+                                this.value = value;
+                                this.instantExp = instantExp;
+                        }
+                }
 
-	@Test
-	void constructorWithCache() {
 
-		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-		new TrustMarkVerifier(new CachingEntityConfigurationRetriever(retriever, new TestCache()));
-	}
+                private final Map<EntityID, Entry> entries = new HashMap<>();
 
-	@Test
-	void constructorWithVerifySettings() {
 
-		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-		new TrustMarkVerifier(retriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
-	}
+                @Override
+                public EntityConfiguration get(final EntityID key) {
+                        Entry entry = entries.get(key);
+                        if (entry == null) {
+                                return null;
+                        }
+                        if (new Date().after(entry.instantExp)) {
+                                return null;
+                        }
+                        return entry.value;
+                }
 
-	@Test
-	void nullVerifySettingsRejected() {
 
-		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                @Override
+                public void put(final EntityID key,
+                                final EntityConfiguration value,
+                                final Date instantExp) {
+                        entries.put(key, new Entry(value, instantExp));
+                }
+        }
 
-		try {
-			new TrustMarkVerifier(retriever, null);
-			fail();
-		} catch (NullPointerException e) {
-			// Objects.requireNonNull — no application message to assert
-		}
-	}
 
-	@Test
-	void nullRetrieverRejected() {
+        @Test
+        void constructorWithoutCache() {
 
-		try {
-			new TrustMarkVerifier(null);
-			fail();
-		} catch (NullPointerException e) {
-			// Objects.requireNonNull — no application message to assert
-		}
-	}
+                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                new TrustMarkVerifier(retriever);
+        }
+
+
+        @Test
+        void constructorWithCache() {
+
+                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                new TrustMarkVerifier(new CachingEntityConfigurationRetriever(retriever, new TestCache()));
+        }
+
+
+        @Test
+        void constructorWithVerifySettings() {
+
+                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                new TrustMarkVerifier(retriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
+        }
+
+
+        @Test
+        void nullVerifySettingsRejected() {
+
+                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+
+                try {
+                        new TrustMarkVerifier(retriever, null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // Objects.requireNonNull — no application message to assert
+                }
+        }
+
+
+        @Test
+        void nullRetrieverRejected() {
+
+                try {
+                        new TrustMarkVerifier(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // Objects.requireNonNull — no application message to assert
+                }
+        }
 }

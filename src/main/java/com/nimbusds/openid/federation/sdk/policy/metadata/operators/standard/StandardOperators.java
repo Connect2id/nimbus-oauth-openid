@@ -31,9 +31,7 @@ import java.util.*;
 
 /**
  * The standard policy operators schema.
- *
  * <p>Supports all standard OpenID Federation 1.0 policy operators:
- *
  * <ul>
  *     <li>{@link ValueOperator value}
  *     <li>{@link AddOperator add}
@@ -43,11 +41,8 @@ import java.util.*;
  *     <li>{@link SupersetOfOperator superset_of}
  *     <li>{@link EssentialOperator essential}
  * </ul>
- *
  * <p>To support additional policy operators extend the methods of this class.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.1.
  * </ul>
@@ -55,25 +50,25 @@ import java.util.*;
 public class StandardOperators implements OperatorSchema {
 
 
-	/**
-	 * An instance of this class.
-	 */
-	public static final StandardOperators INSTANCE = new StandardOperators();
+        /**
+         * An instance of this class.
+         */
+        public static final StandardOperators INSTANCE = new StandardOperators();
 
 
-	private static final List<OperatorName> NAMES_IN_PROCESSING_ORDER =
-		Collections.unmodifiableList(
-			Arrays.asList(
-				ValueOperator.NAME,
-				AddOperator.NAME,
-				DefaultOperator.NAME,
-				OneOfOperator.NAME,
-				SubsetOfOperator.NAME,
-				SupersetOfOperator.NAME,
-				EssentialOperator.NAME));
+        private static final List<OperatorName> NAMES_IN_PROCESSING_ORDER =
+                Collections.unmodifiableList(
+                        Arrays.asList(
+                                ValueOperator.NAME,
+                                AddOperator.NAME,
+                                DefaultOperator.NAME,
+                                OneOfOperator.NAME,
+                                SubsetOfOperator.NAME,
+                                SupersetOfOperator.NAME,
+                                EssentialOperator.NAME));
 
 
-	private static final Set<Pair<OperatorName, OperatorName>> UNCONDITIONAL_COMBINATIONS = Collections.unmodifiableSet(
+        private static final Set<Pair<OperatorName, OperatorName>> UNCONDITIONAL_COMBINATIONS = Collections.unmodifiableSet(
                 new HashSet<>(
                         Arrays.asList(
                                 // add + default allowed unconditionally
@@ -87,225 +82,223 @@ public class StandardOperators implements OperatorSchema {
                                 new Pair<>(EssentialOperator.NAME, ValueOperator.NAME))));
 
 
-	@Override
-	public List<OperatorName> processingOrder() {
-		return NAMES_IN_PROCESSING_ORDER;
-	}
+        @Override
+        public List<OperatorName> processingOrder() {
+                return NAMES_IN_PROCESSING_ORDER;
+        }
 
 
-	@Override
-	public Operator createForName(final OperatorName name) {
+        @Override
+        public Operator createForName(final OperatorName name) {
 
-		if (ValueOperator.NAME.equals(name)) {
-			return new ValueOperator();
-		} else if (AddOperator.NAME.equals(name)) {
-			return new AddOperator();
-		} else if (DefaultOperator.NAME.equals(name)) {
-			return new DefaultOperator();
-		} else if (OneOfOperator.NAME.equals(name)) {
-			return new OneOfOperator();
-		} else if (SubsetOfOperator.NAME.equals(name)) {
-			return new SubsetOfOperator();
-		} else if (SupersetOfOperator.NAME.equals(name)) {
-			return new SupersetOfOperator();
-		} else if (EssentialOperator.NAME.equals(name)) {
-			return new EssentialOperator();
-		} else {
-			return null;
-		}
-	}
-
-
-	@Override
-	public Set<Pair<OperatorName, OperatorName>> unconditionalCombinations() {
-		return UNCONDITIONAL_COMBINATIONS;
-	}
+                if (ValueOperator.NAME.equals(name)) {
+                        return new ValueOperator();
+                } else if (AddOperator.NAME.equals(name)) {
+                        return new AddOperator();
+                } else if (DefaultOperator.NAME.equals(name)) {
+                        return new DefaultOperator();
+                } else if (OneOfOperator.NAME.equals(name)) {
+                        return new OneOfOperator();
+                } else if (SubsetOfOperator.NAME.equals(name)) {
+                        return new SubsetOfOperator();
+                } else if (SupersetOfOperator.NAME.equals(name)) {
+                        return new SupersetOfOperator();
+                } else if (EssentialOperator.NAME.equals(name)) {
+                        return new EssentialOperator();
+                } else {
+                        return null;
+                }
+        }
 
 
-	/**
-	 * Conditional {@code add} / {@code subset_of} operator combination.
-	 */
-	static class Combination_Add_SubsetOf extends ConditionalCombination {
+        @Override
+        public Set<Pair<OperatorName, OperatorName>> unconditionalCombinations() {
+                return UNCONDITIONAL_COMBINATIONS;
+        }
 
 
-		public static final ConditionalCombination INSTANCE = new Combination_Add_SubsetOf();
+        /**
+         * Conditional {@code add} / {@code subset_of} operator combination.
+         */
+        static class Combination_Add_SubsetOf extends ConditionalCombination {
 
 
-		private Combination_Add_SubsetOf() {
-			super(AddOperator.NAME, SubsetOfOperator.NAME);
-		}
-
-		@Override
-		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
-			throws PolicyViolationException {
-			AddOperator add = Utils.getOperatorByType(o1, o2, AddOperator.class);
-			SubsetOfOperator subsetOf = Utils.getOperatorByType(o1, o2, SubsetOfOperator.class);
-			// The values of "add" MUST be a subset of the values of "subset_of"
-			if (Utils.isSubset(add.getConfiguredJSONArray(), subsetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("The values of add must be a subset of the values of subset_of");
-		}
-	}
+                public static final ConditionalCombination INSTANCE = new Combination_Add_SubsetOf();
 
 
-	/**
-	 * Conditional {@code add} / {@code superset_of} operator combination.
-	 */
-	static class Combination_Add_SupersetOf extends ConditionalCombination {
+                private Combination_Add_SubsetOf() {
+                        super(AddOperator.NAME, SubsetOfOperator.NAME);
+                }
 
 
-		public static final ConditionalCombination INSTANCE = new Combination_Add_SupersetOf();
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        AddOperator add = Utils.getOperatorByType(o1, o2, AddOperator.class);
+                        SubsetOfOperator subsetOf = Utils.getOperatorByType(o1, o2, SubsetOfOperator.class);
+                        // The values of "add" MUST be a subset of the values of "subset_of"
+                        if (Utils.isSubset(add.getConfiguredJSONArray(), subsetOf.getConfiguredJSONArray())) {
+                                return;
+                        }
+                        throw new PolicyViolationException("The values of add must be a subset of the values of subset_of");
+                }
+        }
 
 
-		private Combination_Add_SupersetOf() {
-			super(AddOperator.NAME, SupersetOfOperator.NAME);
-		}
+        /**
+         * Conditional {@code add} / {@code superset_of} operator combination.
+         */
+        static class Combination_Add_SupersetOf extends ConditionalCombination {
 
 
-		@Override
-		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
-			throws PolicyViolationException {
-			AddOperator add = Utils.getOperatorByType(o1, o2, AddOperator.class);
-			SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
-			// The values of "add" MUST be a superset of the values of "superset_of"
-			if (Utils.isSuperset(add.getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("The values of add must be a superset of the values of superset_of");
-		}
-	}
+                public static final ConditionalCombination INSTANCE = new Combination_Add_SupersetOf();
 
 
-	/**
-	 * Conditional {@code default} / {@code one_of} operator combination.
-	 */
-	static class Combination_Default_OneOf extends ConditionalCombination {
+                private Combination_Add_SupersetOf() {
+                        super(AddOperator.NAME, SupersetOfOperator.NAME);
+                }
 
 
-		public static final ConditionalCombination INSTANCE = new Combination_Default_OneOf();
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        AddOperator add = Utils.getOperatorByType(o1, o2, AddOperator.class);
+                        SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
+                        // The values of "add" MUST be a superset of the values of "superset_of"
+                        if (Utils.isSuperset(add.getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
+                                return;
+                        }
+                        throw new PolicyViolationException("The values of add must be a superset of the values of superset_of");
+                }
+        }
 
 
-		private Combination_Default_OneOf() {
-			super(DefaultOperator.NAME, OneOfOperator.NAME);
-		}
+        /**
+         * Conditional {@code default} / {@code one_of} operator combination.
+         */
+        static class Combination_Default_OneOf extends ConditionalCombination {
 
 
-		@Override
-		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
-			throws PolicyViolationException {
-			DefaultOperator defaultOp = Utils.getOperatorByType(o1, o2, DefaultOperator.class);
-			OneOfOperator oneOf = Utils.getOperatorByType(o1, o2, OneOfOperator.class);
-			// The value of "default" MUST be among the "one_of" values
-			if (oneOf.getConfiguredJSONArray().contains(defaultOp.getConfiguredValue())) {
-				return;
-			}
-			throw new PolicyViolationException("The value of default must be among the one_of values");
-		}
-	}
+                public static final ConditionalCombination INSTANCE = new Combination_Default_OneOf();
 
 
-	/**
-	 * Conditional {@code default} / {@code subset_of} operator
-	 * combination.
-	 */
-	static class Combination_Default_SubsetOf extends ConditionalCombination {
+                private Combination_Default_OneOf() {
+                        super(DefaultOperator.NAME, OneOfOperator.NAME);
+                }
 
 
-		public static final ConditionalCombination INSTANCE = new Combination_Default_SubsetOf();
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        DefaultOperator defaultOp = Utils.getOperatorByType(o1, o2, DefaultOperator.class);
+                        OneOfOperator oneOf = Utils.getOperatorByType(o1, o2, OneOfOperator.class);
+                        // The value of "default" MUST be among the "one_of" values
+                        if (oneOf.getConfiguredJSONArray().contains(defaultOp.getConfiguredValue())) {
+                                return;
+                        }
+                        throw new PolicyViolationException("The value of default must be among the one_of values");
+                }
+        }
 
 
-		private Combination_Default_SubsetOf() {
-			super(DefaultOperator.NAME, SubsetOfOperator.NAME);
-		}
+        /**
+         * Conditional {@code default} / {@code subset_of} operator combination.
+         */
+        static class Combination_Default_SubsetOf extends ConditionalCombination {
 
 
-		@Override
-		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
-			throws PolicyViolationException {
-			DefaultOperator defaultOp = Utils.getOperatorByType(o1, o2, DefaultOperator.class);
-			SubsetOfOperator subsetOf = Utils.getOperatorByType(o1, o2, SubsetOfOperator.class);
-			// The values of "default" MUST be subset of the values of "subset_of"
-			if (Utils.isSubset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), subsetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("The values of default must be subset of the values of subset_of");
-		}
-	}
+                public static final ConditionalCombination INSTANCE = new Combination_Default_SubsetOf();
 
 
-	/**
-	 * Conditional {@code default} / {@code superset_of} operator
-	 * combination.
-	 */
-	static class Combination_Default_SupersetOf extends ConditionalCombination {
+                private Combination_Default_SubsetOf() {
+                        super(DefaultOperator.NAME, SubsetOfOperator.NAME);
+                }
 
 
-		public static final ConditionalCombination INSTANCE = new Combination_Default_SupersetOf();
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        DefaultOperator defaultOp = Utils.getOperatorByType(o1, o2, DefaultOperator.class);
+                        SubsetOfOperator subsetOf = Utils.getOperatorByType(o1, o2, SubsetOfOperator.class);
+                        // The values of "default" MUST be subset of the values of "subset_of"
+                        if (Utils.isSubset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), subsetOf.getConfiguredJSONArray())) {
+                                return;
+                        }
+                        throw new PolicyViolationException("The values of default must be subset of the values of subset_of");
+                }
+        }
 
 
-		private Combination_Default_SupersetOf() {
-			super(DefaultOperator.NAME, SupersetOfOperator.NAME);
-		}
+        /**
+         * Conditional {@code default} / {@code superset_of} operator combination.
+         */
+        static class Combination_Default_SupersetOf extends ConditionalCombination {
 
 
-		@Override
-		public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
-			throws PolicyViolationException {
-			DefaultOperator defaultOp = Utils.getOperatorByType(o1, o2, DefaultOperator.class);
-			SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
-			// The values of "default" MUST be a superset of the values of "superset_of"
-			if (Utils.isSuperset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), supersetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("The values of default must be a superset of the values of superset_of");
-		}
-	}
+                public static final ConditionalCombination INSTANCE = new Combination_Default_SupersetOf();
 
 
-	/**
-	 * Conditional {@code subset_of} / {@code superset_of} operator
-	 * combination.
-	 */
-	static class Combination_SubsetOf_SupersetOf extends ConditionalCombination {
+                private Combination_Default_SupersetOf() {
+                        super(DefaultOperator.NAME, SupersetOfOperator.NAME);
+                }
 
 
-		public static final ConditionalCombination INSTANCE = new Combination_SubsetOf_SupersetOf();
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        DefaultOperator defaultOp = Utils.getOperatorByType(o1, o2, DefaultOperator.class);
+                        SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
+                        // The values of "default" MUST be a superset of the values of "superset_of"
+                        if (Utils.isSuperset(Utils.configuredOperatorValueToList(defaultOp.getConfiguredValue()), supersetOf.getConfiguredJSONArray())) {
+                                return;
+                        }
+                        throw new PolicyViolationException("The values of default must be a superset of the values of superset_of");
+                }
+        }
 
 
-		private Combination_SubsetOf_SupersetOf() {
-			super(SubsetOfOperator.NAME, SupersetOfOperator.NAME);
-		}
+        /**
+         * Conditional {@code subset_of} / {@code superset_of} operator combination.
+         */
+        static class Combination_SubsetOf_SupersetOf extends ConditionalCombination {
 
 
-		@Override
-		public void ensureCombinationIsAllowed(final Operator o1,final Operator o2)
-			throws PolicyViolationException {
-			SubsetOfOperator subsetOf = Utils.getOperatorByType(o1, o2, SubsetOfOperator.class);
-			SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
-			// The values of "subset_of" MUST be a superset of the values of "superset_of"
-			if (Utils.isSuperset(subsetOf.getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
-				return;
-			}
-			throw new PolicyViolationException("The values of subset_of must be a superset of the values of superset_of");
-		}
-	}
+                public static final ConditionalCombination INSTANCE = new Combination_SubsetOf_SupersetOf();
 
 
-	@Override
-	public Set<ConditionalCombination> conditionalCombinations() {
+                private Combination_SubsetOf_SupersetOf() {
+                        super(SubsetOfOperator.NAME, SupersetOfOperator.NAME);
+                }
 
-		Set<ConditionalCombination> combinations = new HashSet<>();
 
-		combinations.add(Combination_Add_SubsetOf.INSTANCE);
-		combinations.add(Combination_Add_SupersetOf.INSTANCE);
+                @Override
+                public void ensureCombinationIsAllowed(final Operator o1, final Operator o2)
+                        throws PolicyViolationException {
+                        SubsetOfOperator subsetOf = Utils.getOperatorByType(o1, o2, SubsetOfOperator.class);
+                        SupersetOfOperator supersetOf = Utils.getOperatorByType(o1, o2, SupersetOfOperator.class);
+                        // The values of "subset_of" MUST be a superset of the values of "superset_of"
+                        if (Utils.isSuperset(subsetOf.getConfiguredJSONArray(), supersetOf.getConfiguredJSONArray())) {
+                                return;
+                        }
+                        throw new PolicyViolationException("The values of subset_of must be a superset of the values of superset_of");
+                }
+        }
 
-		combinations.add(Combination_Default_OneOf.INSTANCE);
-		combinations.add(Combination_Default_SubsetOf.INSTANCE);
-		combinations.add(Combination_Default_SupersetOf.INSTANCE);
 
-		combinations.add(Combination_SubsetOf_SupersetOf.INSTANCE);
+        @Override
+        public Set<ConditionalCombination> conditionalCombinations() {
 
-		return Collections.unmodifiableSet(combinations);
-	}
+                Set<ConditionalCombination> combinations = new HashSet<>();
+
+                combinations.add(Combination_Add_SubsetOf.INSTANCE);
+                combinations.add(Combination_Add_SupersetOf.INSTANCE);
+
+                combinations.add(Combination_Default_OneOf.INSTANCE);
+                combinations.add(Combination_Default_SubsetOf.INSTANCE);
+                combinations.add(Combination_Default_SupersetOf.INSTANCE);
+
+                combinations.add(Combination_SubsetOf_SupersetOf.INSTANCE);
+
+                return Collections.unmodifiableSet(combinations);
+        }
 }

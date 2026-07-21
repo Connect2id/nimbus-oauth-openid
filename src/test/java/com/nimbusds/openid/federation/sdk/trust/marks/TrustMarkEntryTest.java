@@ -28,110 +28,109 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkEntryTest {
 
 
-	@Test
-	void constructor() throws Exception {
-		
-		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
-			new Issuer("https://tm.example.com"),
-			new Subject("https://op.example.com"),
-			new TrustMarkType("tm-1"),
-			DateUtils.fromSecondsSinceEpoch(1000),
-			null);
+        @Test
+        void constructor()
+                throws Exception {
 
-		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
-		
-		TrustMarkEntry entry = new TrustMarkEntry(tm);
-		
-		assertEquals(claimsSet.getType(), entry.getType());
-		assertEquals(claimsSet.getType(), entry.getKey());
-		
-		assertEquals(tm, entry.getTrustMark());
-		assertEquals(tm, entry.getValue());
-		
-		try {
-			entry.setValue(tm);
-			fail();
-		} catch (UnsupportedOperationException e) {
-			assertNull(e.getMessage());
-		}
-		
-		JSONObject jsonObject = entry.toJSONObject();
-		assertEquals(claimsSet.getType().getValue(), jsonObject.get("trust_mark_type"));
-		assertEquals(tm.getSignedJWT().serialize(), jsonObject.get("trust_mark"));
-		assertEquals(2, jsonObject.size());
-		
-		entry = TrustMarkEntry.parse(jsonObject);
-		
-		assertEquals(claimsSet.getType(), entry.getType());
-		assertEquals(tm.getSignedJWT().serialize(), entry.getTrustMark().getSignedJWT().serialize());
-	}
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
+                        new Issuer("https://tm.example.com"),
+                        new Subject("https://op.example.com"),
+                        new TrustMarkType("tm-1"),
+                        DateUtils.fromSecondsSinceEpoch(1000),
+                        null);
 
+                TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
 
-	@Test
-	void parseIdAndTmIDDoNotMatch() throws Exception {
+                TrustMarkEntry entry = new TrustMarkEntry(tm);
 
-		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
-			new Issuer("https://tm.example.com"),
-			new Subject("https://op.example.com"),
-			new TrustMarkType("tm-1"),
-			DateUtils.fromSecondsSinceEpoch(1000),
-			null);
+                assertEquals(claimsSet.getType(), entry.getType());
+                assertEquals(claimsSet.getType(), entry.getKey());
 
-		TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+                assertEquals(tm, entry.getTrustMark());
+                assertEquals(tm, entry.getValue());
 
-		JSONObject jsonObject = tm.toEntry().toJSONObject();
-		jsonObject.put("trust_mark_type", UUID.randomUUID().toString()); // change ID
+                try {
+                        entry.setValue(tm);
+                        fail();
+                } catch (UnsupportedOperationException e) {
+                        assertNull(e.getMessage());
+                }
 
-		try {
-			TrustMarkEntry.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The trust_mark_type values do not match", e.getMessage());
-		}
-	}
+                JSONObject jsonObject = entry.toJSONObject();
+                assertEquals(claimsSet.getType().getValue(), jsonObject.get("trust_mark_type"));
+                assertEquals(tm.getSignedJWT().serialize(), jsonObject.get("trust_mark"));
+                assertEquals(2, jsonObject.size());
+
+                entry = TrustMarkEntry.parse(jsonObject);
+
+                assertEquals(claimsSet.getType(), entry.getType());
+                assertEquals(tm.getSignedJWT().serialize(), entry.getTrustMark().getSignedJWT().serialize());
+        }
 
 
-	@Test
-	void constructorNullTrustMark() {
-		assertThrows(NullPointerException.class, () -> {
-			new TrustMarkEntry(null);
-		});
-	}
+        @Test
+        void parseIdAndTmIDDoNotMatch()
+                throws Exception {
+
+                TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
+                        new Issuer("https://tm.example.com"),
+                        new Subject("https://op.example.com"),
+                        new TrustMarkType("tm-1"),
+                        DateUtils.fromSecondsSinceEpoch(1000),
+                        null);
+
+                TrustMark tm = TrustMark.sign(claimsSet, new RSAKeyGenerator(2048).keyIDFromThumbprint(true).generate());
+
+                JSONObject jsonObject = tm.toEntry().toJSONObject();
+                jsonObject.put("trust_mark_type", UUID.randomUUID().toString()); // change ID
+
+                try {
+                        TrustMarkEntry.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The trust_mark_type values do not match", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseRejectEmpty() {
-		
-		try {
-			TrustMarkEntry.parse(new JSONObject());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key trust_mark_type", e.getMessage());
-		}
-	}
+        @Test
+        void constructorNullTrustMark() {
+                assertThrows(NullPointerException.class, ()->{
+                        new TrustMarkEntry(null);
+                });
+        }
 
 
-	@Test
-	void parseIllegalJWT() {
-		
-		JSONObject o = new JSONObject();
-		o.put("trust_mark_type", UUID.randomUUID().toString());
-		o.put("trust_mark", "abc.def.ghi");
-		
-		try {
-			TrustMarkEntry.parse(o);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid trust mark: Invalid JWS header: Invalid JSON object", e.getMessage());
-		}
-	}
+        @Test
+        void parseRejectEmpty() {
+
+                try {
+                        TrustMarkEntry.parse(new JSONObject());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key trust_mark_type", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseIllegalJWT() {
+
+                JSONObject o = new JSONObject();
+                o.put("trust_mark_type", UUID.randomUUID().toString());
+                o.put("trust_mark", "abc.def.ghi");
+
+                try {
+                        TrustMarkEntry.parse(o);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid trust mark: Invalid JWS header: Invalid JSON object", e.getMessage());
+                }
+        }
 }

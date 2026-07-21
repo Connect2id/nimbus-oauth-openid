@@ -30,257 +30,269 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainRetrieverSettings;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class FederationSettingsTest {
 
-	private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
 
-	private static final RSAKey ANCHOR_JWK;
-	private static final JWKSet ANCHOR_JWK_SET;
+        private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
 
-	static {
-		try {
-			ANCHOR_JWK = new RSAKeyGenerator(2048)
-					.keyUse(KeyUse.SIGNATURE)
-					.keyID("a1")
-					.generate();
-			ANCHOR_JWK_SET = new JWKSet(ANCHOR_JWK.toPublicJWK());
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
 
-	private static Map<EntityID, JWKSet> anchorJWKMap() {
-		return Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET);
-	}
+        private static final RSAKey ANCHOR_JWK;
 
-	private static EntityConfiguration anchorEC() {
 
-		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
-				ANCHOR_ID,
-				DateUtils.fromSecondsSinceEpoch(nowTS),
-				DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
-				ANCHOR_JWK_SET.toPublicJWKSet());
+        private static final JWKSet ANCHOR_JWK_SET;
 
-		try {
-			return EntityConfiguration.sign(claims, ANCHOR_JWK);
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
 
-	@Test
-	void defaultPermittedJWSAlgs() {
+        static {
+                try {
+                        ANCHOR_JWK = new RSAKeyGenerator(2048)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .keyID("a1")
+                                .generate();
+                        ANCHOR_JWK_SET = new JWKSet(ANCHOR_JWK.toPublicJWK());
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
-		assertSame(JWSAlgorithm.RS256, FederationSettings.DEFAULT_JWS_ALG);
-		assertTrue(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS.contains(JWSAlgorithm.RS256));
-		assertFalse(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS.contains(JWSAlgorithm.ES256));
 
-		FederationSettings built = new FederationSettings.Builder(anchorJWKMap()).build();
-		assertTrue(built.getPermittedJWSAlgs().contains(JWSAlgorithm.RS256));
-		assertFalse(built.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
-		assertSame(TrustChainRetrieverSettings.DEFAULT, built.getTrustChainRetrieverSettings());
-	}
+        private static Map<EntityID, JWKSet> anchorJWKMap() {
+                return Collections.singletonMap(ANCHOR_ID, ANCHOR_JWK_SET);
+        }
 
-	@Test
-	void builderFromTrustAnchors() {
 
-		FederationSettings settings = new FederationSettings.Builder(anchorJWKMap()).build();
+        private static EntityConfiguration anchorEC() {
 
-		assertEquals(anchorJWKMap(), settings.getTrustAnchors());
-		assertNull(settings.getTrustAnchorEntityConfigurations());
-	}
+                long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+                        ANCHOR_ID,
+                        DateUtils.fromSecondsSinceEpoch(nowTS),
+                        DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+                        ANCHOR_JWK_SET.toPublicJWKSet());
 
-	@Test
-	void builderFromTrustAnchorEntityConfigurations() {
+                try {
+                        return EntityConfiguration.sign(claims, ANCHOR_JWK);
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
-		EntityConfiguration anchorEC = anchorEC();
-		FederationSettings settings = new FederationSettings.Builder(
-				Collections.singleton(anchorEC)).build();
 
-		assertNull(settings.getTrustAnchors());
-		assertEquals(anchorEC, settings.getTrustAnchorEntityConfigurations().get(ANCHOR_ID));
-	}
+        @Test
+        void defaultPermittedJWSAlgs() {
 
-	@Test
-	void customPermittedJWSAlgsAndRetrieverSettings() {
+                assertSame(JWSAlgorithm.RS256, FederationSettings.DEFAULT_JWS_ALG);
+                assertTrue(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS.contains(JWSAlgorithm.RS256));
+                assertFalse(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS.contains(JWSAlgorithm.ES256));
 
-		TrustChainRetrieverSettings retrieverSettings = new TrustChainRetrieverSettings.Builder()
-				.maxPathLength(5)
-				.build();
+                FederationSettings built = new FederationSettings.Builder(anchorJWKMap()).build();
+                assertTrue(built.getPermittedJWSAlgs().contains(JWSAlgorithm.RS256));
+                assertFalse(built.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
+                assertSame(TrustChainRetrieverSettings.DEFAULT, built.getTrustChainRetrieverSettings());
+        }
 
-		FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
-				.permittedJWSAlgs(Collections.singletonList(JWSAlgorithm.ES256))
-				.trustChainRetrieverSettings(retrieverSettings)
-				.build();
 
-		assertEquals(anchorJWKMap(), settings.getTrustAnchors());
-		assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
-		assertEquals(5, settings.getTrustChainRetrieverSettings().getMaxPathLength());
-	}
+        @Test
+        void builderFromTrustAnchors() {
 
-	@Test
-	void customPermittedJWSAlgs() {
+                FederationSettings settings = new FederationSettings.Builder(anchorJWKMap()).build();
 
-		FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
-				.permittedJWSAlgs(Arrays.asList(JWSAlgorithm.ES256, JWSAlgorithm.ES384))
-				.build();
+                assertEquals(anchorJWKMap(), settings.getTrustAnchors());
+                assertNull(settings.getTrustAnchorEntityConfigurations());
+        }
 
-		assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
-		assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES384));
-		assertFalse(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.RS256));
-	}
 
-	@Test
-	void emptyPermittedJWSAlgsNoOpUsesDefault() {
+        @Test
+        void builderFromTrustAnchorEntityConfigurations() {
 
-		FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
-				.permittedJWSAlgs(Collections.<JWSAlgorithm>emptyList())
-				.build();
+                EntityConfiguration anchorEC = anchorEC();
+                FederationSettings settings = new FederationSettings.Builder(
+                        Collections.singleton(anchorEC)).build();
 
-		assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.RS256));
-		assertFalse(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
-	}
+                assertNull(settings.getTrustAnchors());
+                assertEquals(anchorEC, settings.getTrustAnchorEntityConfigurations().get(ANCHOR_ID));
+        }
 
-	@Test
-	void nullTrustAnchorJWKSetRejected() {
 
-		try {
-			new FederationSettings.Builder(Collections.singletonMap(ANCHOR_ID, (JWKSet) null));
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchors map must not contain null JWK sets", e.getMessage());
-		}
-	}
+        @Test
+        void customPermittedJWSAlgsAndRetrieverSettings() {
 
-	@Test
-	void nullTrustAnchorEntityConfigurationJWKSetRejected() {
+                TrustChainRetrieverSettings retrieverSettings = new TrustChainRetrieverSettings.Builder()
+                        .maxPathLength(5)
+                        .build();
 
-		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
-				ANCHOR_ID,
-				DateUtils.fromSecondsSinceEpoch(nowTS),
-				DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
-				null);
+                FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
+                        .permittedJWSAlgs(Collections.singletonList(JWSAlgorithm.ES256))
+                        .trustChainRetrieverSettings(retrieverSettings)
+                        .build();
 
-		try {
-			EntityConfiguration ec = EntityConfiguration.sign(claims, ANCHOR_JWK);
-			new FederationSettings.Builder(Collections.singleton(ec));
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals(
-					"The trust anchor entity configuration must contain a JWK set: " + ANCHOR_ID,
-					e.getMessage());
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
+                assertEquals(anchorJWKMap(), settings.getTrustAnchors());
+                assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
+                assertEquals(5, settings.getTrustChainRetrieverSettings().getMaxPathLength());
+        }
 
-	@Test
-	void emptyTrustAnchorsMapRejected() {
 
-		try {
-			new FederationSettings.Builder(Collections.<EntityID, JWKSet>emptyMap());
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchors must not be empty", e.getMessage());
-		}
+        @Test
+        void customPermittedJWSAlgs() {
 
-		try {
-			new FederationSettings.Builder((Map<EntityID, JWKSet>) null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchors must not be empty", e.getMessage());
-		}
-	}
+                FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
+                        .permittedJWSAlgs(Arrays.asList(JWSAlgorithm.ES256, JWSAlgorithm.ES384))
+                        .build();
 
-	@Test
-	void emptyTrustAnchorEntityConfigurationsRejected() {
+                assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
+                assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES384));
+                assertFalse(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.RS256));
+        }
 
-		try {
-			new FederationSettings.Builder(Collections.<EntityConfiguration>emptySet());
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
-		}
-	}
 
-	@Test
-	void duplicateTrustAnchorEntityIDRejected() {
+        @Test
+        void emptyPermittedJWSAlgsNoOpUsesDefault() {
 
-		Set<EntityConfiguration> trustAnchorECs = new HashSet<>();
-		trustAnchorECs.add(anchorEC());
+                FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
+                        .permittedJWSAlgs(Collections.emptyList())
+                        .build();
 
-		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
-				ANCHOR_ID,
-				DateUtils.fromSecondsSinceEpoch(nowTS + 1),
-				DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
-				ANCHOR_JWK_SET.toPublicJWKSet());
-		try {
-			trustAnchorECs.add(EntityConfiguration.sign(claims, ANCHOR_JWK));
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
+                assertTrue(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.RS256));
+                assertFalse(settings.getPermittedJWSAlgs().contains(JWSAlgorithm.ES256));
+        }
 
-		try {
-			new FederationSettings.Builder(trustAnchorECs);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Duplicate trust anchor entity ID: " + ANCHOR_ID, e.getMessage());
-		}
-	}
 
-	@Test
-	void duplicateAlgorithm() {
+        @Test
+        void nullTrustAnchorJWKSetRejected() {
 
-		try {
-			new FederationSettings.Builder(anchorJWKMap())
-					.permittedJWSAlgs(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.RS256))
-					.build();
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("Duplicate JWS algorithm: RS256", e.getMessage());
-		}
-	}
+                try {
+                        new FederationSettings.Builder(Collections.singletonMap(ANCHOR_ID, null));
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The trust anchors map must not contain null JWK sets", e.getMessage());
+                }
+        }
 
-	@Test
-	void noneAlgorithm() {
 
-		try {
-			new FederationSettings.Builder(anchorJWKMap())
-					.permittedJWSAlgs(Collections.singletonList(JWSAlgorithm.parse("none")))
-					.build();
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("JWS algorithm must not be none", e.getMessage());
-		}
-	}
+        @Test
+        void nullTrustAnchorEntityConfigurationJWKSetRejected() {
 
-	@Test
-	void nullAlgorithmItem() {
+                long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+                        ANCHOR_ID,
+                        DateUtils.fromSecondsSinceEpoch(nowTS),
+                        DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+                        null);
 
-		try {
-			new FederationSettings.Builder(anchorJWKMap())
-					.permittedJWSAlgs(Arrays.asList(JWSAlgorithm.RS256, null))
-					.build();
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The collection must not contain null items", e.getMessage());
-		}
-	}
+                try {
+                        EntityConfiguration ec = EntityConfiguration.sign(claims, ANCHOR_JWK);
+                        new FederationSettings.Builder(Collections.singleton(ec));
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals(
+                                "The trust anchor entity configuration must contain a JWK set: " + ANCHOR_ID,
+                                e.getMessage());
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
+
+
+        @Test
+        void emptyTrustAnchorsMapRejected() {
+
+                try {
+                        new FederationSettings.Builder(Collections.emptyMap());
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The trust anchors must not be empty", e.getMessage());
+                }
+
+                try {
+                        new FederationSettings.Builder((Map<EntityID, JWKSet>)null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The trust anchors must not be empty", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void emptyTrustAnchorEntityConfigurationsRejected() {
+
+                try {
+                        new FederationSettings.Builder(Collections.emptySet());
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The trust anchor entity configurations must not be empty", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void duplicateTrustAnchorEntityIDRejected() {
+
+                Set<EntityConfiguration> trustAnchorECs = new HashSet<>();
+                trustAnchorECs.add(anchorEC());
+
+                long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
+                        ANCHOR_ID,
+                        DateUtils.fromSecondsSinceEpoch(nowTS + 1),
+                        DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
+                        ANCHOR_JWK_SET.toPublicJWKSet());
+                try {
+                        trustAnchorECs.add(EntityConfiguration.sign(claims, ANCHOR_JWK));
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+
+                try {
+                        new FederationSettings.Builder(trustAnchorECs);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("Duplicate trust anchor entity ID: " + ANCHOR_ID, e.getMessage());
+                }
+        }
+
+
+        @Test
+        void duplicateAlgorithm() {
+
+                try {
+                        new FederationSettings.Builder(anchorJWKMap())
+                                .permittedJWSAlgs(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.RS256))
+                                .build();
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("Duplicate JWS algorithm: RS256", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void noneAlgorithm() {
+
+                try {
+                        new FederationSettings.Builder(anchorJWKMap())
+                                .permittedJWSAlgs(Collections.singletonList(JWSAlgorithm.parse("none")))
+                                .build();
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("JWS algorithm must not be none", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void nullAlgorithmItem() {
+
+                try {
+                        new FederationSettings.Builder(anchorJWKMap())
+                                .permittedJWSAlgs(Arrays.asList(JWSAlgorithm.RS256, null))
+                                .build();
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The collection must not contain null items", e.getMessage());
+                }
+        }
 }

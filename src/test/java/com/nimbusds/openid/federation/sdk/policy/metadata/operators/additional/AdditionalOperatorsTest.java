@@ -26,34 +26,32 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class AdditionalOperatorsTest {
 
 
-	@Test
-	void processingOrder() {
+        @Test
+        void processingOrder() {
 
-                assertEquals(ValueOperator.NAME,      AdditionalOperators.INSTANCE.processingOrder().get(0));
-                assertEquals(AddOperator.NAME,        AdditionalOperators.INSTANCE.processingOrder().get(1));
-                assertEquals(DefaultOperator.NAME,    AdditionalOperators.INSTANCE.processingOrder().get(2));
-                assertEquals(OneOfOperator.NAME,      AdditionalOperators.INSTANCE.processingOrder().get(3));
-                assertEquals(GTEOperator.NAME,        AdditionalOperators.INSTANCE.processingOrder().get(4));
-                assertEquals(LTEOperator.NAME,        AdditionalOperators.INSTANCE.processingOrder().get(5));
-                assertEquals(SubsetOfOperator.NAME,   AdditionalOperators.INSTANCE.processingOrder().get(6));
+                assertEquals(ValueOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(0));
+                assertEquals(AddOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(1));
+                assertEquals(DefaultOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(2));
+                assertEquals(OneOfOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(3));
+                assertEquals(GTEOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(4));
+                assertEquals(LTEOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(5));
+                assertEquals(SubsetOfOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(6));
                 assertEquals(SupersetOfOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(7));
-                assertEquals(ExceptOperator.NAME,     AdditionalOperators.INSTANCE.processingOrder().get(8));
-                assertEquals(EssentialOperator.NAME,  AdditionalOperators.INSTANCE.processingOrder().get(9));
+                assertEquals(ExceptOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(8));
+                assertEquals(EssentialOperator.NAME, AdditionalOperators.INSTANCE.processingOrder().get(9));
 
                 assertEquals(10, AdditionalOperators.INSTANCE.processingOrder().size());
         }
 
 
-	@Test
-	void createForName() {
+        @Test
+        void createForName() {
 
                 // Std operators
                 for (OperatorName name: StandardOperators.INSTANCE.processingOrder()) {
@@ -68,8 +66,8 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void unconditionalCombinations() {
+        @Test
+        void unconditionalCombinations() {
 
                 assertTrue(AdditionalOperators.INSTANCE.unconditionalCombinations().contains(
                         new Pair<>(EssentialOperator.NAME, GTEOperator.NAME)));
@@ -99,8 +97,8 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void conditionalCombinations() {
+        @Test
+        void conditionalCombinations() {
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
                         AdditionalOperators.Combination_Default_GTE.INSTANCE));
@@ -133,9 +131,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationDefaultGTE()
-		throws Exception {
+        @Test
+        void combinationDefaultGTE()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, GTEOperator.NAME),
@@ -191,9 +189,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationDefaultLTE()
-		throws Exception {
+        @Test
+        void combinationDefaultLTE()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, LTEOperator.NAME),
@@ -250,9 +248,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationGTELTE()
-		throws Exception {
+        @Test
+        void combinationGTELTE()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(GTEOperator.NAME, LTEOperator.NAME),
@@ -308,9 +306,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationGTEOneOf()
-		throws Exception {
+        @Test
+        void combinationGTEOneOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(GTEOperator.NAME, OneOfOperator.NAME),
@@ -366,9 +364,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationLTEOneOf()
-		throws Exception {
+        @Test
+        void combinationLTEOneOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(LTEOperator.NAME, OneOfOperator.NAME),
@@ -424,9 +422,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationExceptValue()
-		throws Exception {
+        @Test
+        void combinationExceptValue()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, ValueOperator.NAME),
@@ -467,9 +465,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationExceptAdd()
-		throws Exception {
+        @Test
+        void combinationExceptAdd()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, AddOperator.NAME),
@@ -503,9 +501,9 @@ class AdditionalOperatorsTest {
         }
 
 
-	@Test
-	void combinationExceptSupersetOf()
-		throws Exception {
+        @Test
+        void combinationExceptSupersetOf()
+                throws Exception {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, SupersetOfOperator.NAME),

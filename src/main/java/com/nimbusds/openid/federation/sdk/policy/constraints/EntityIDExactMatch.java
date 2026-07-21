@@ -26,9 +26,7 @@ import java.util.Objects;
 
 /**
  * Entity ID exact match.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.2.2.
  *     <li>RFC 5280, section 4.2.1.10.
@@ -36,48 +34,51 @@ import java.util.Objects;
  */
 @Immutable
 public final class EntityIDExactMatch extends EntityIDMatch {
-	
-	
-	/**
-	 * The entity ID to match exactly.
-	 */
-	private final EntityID entityID;
 
 
-	/**
-	 * Creates a new entity ID exact match.
-	 *
-	 * @param entityID The entity ID to match exactly. Must not be
-	 *                 {@code null}.
-	 */
-	public EntityIDExactMatch(final EntityID entityID) {
-		this.entityID = Objects.requireNonNull(entityID);
-	}
+        /**
+         * The entity ID to match exactly.
+         */
+        private final EntityID entityID;
 
 
-	@Override
-	public boolean matches(final EntityID entityID) {
-		return this.entityID.equals(entityID);
-	}
+        /**
+         * Creates a new entity ID exact match.
+         *
+         * @param entityID The entity ID to match exactly. Must not be {@code null}.
+         */
+        public EntityIDExactMatch(final EntityID entityID) {
+                this.entityID = Objects.requireNonNull(entityID);
+        }
 
 
-	@Override
-	public String toString() {
-		return entityID.getValue();
-	}
+        @Override
+        public boolean matches(final EntityID entityID) {
+                return this.entityID.equals(entityID);
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof EntityIDExactMatch)) return false;
-		EntityIDExactMatch that = (EntityIDExactMatch) o;
-		return entityID.equals(that.entityID);
-	}
+        @Override
+        public String toString() {
+                return entityID.getValue();
+        }
 
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(entityID);
-	}
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof EntityIDExactMatch)) {
+                        return false;
+                }
+                EntityIDExactMatch that = (EntityIDExactMatch)o;
+                return entityID.equals(that.entityID);
+        }
+
+
+        @Override
+        public int hashCode() {
+                return Objects.hash(entityID);
+        }
 }

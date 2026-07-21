@@ -24,9 +24,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 /**
  * Historical keys response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.7.2.
  * </ul>
@@ -40,7 +38,7 @@ public abstract class HistoricalKeysResponse implements Response {
          * @return The historical keys success response.
          */
         public HistoricalKeysSuccessResponse toSuccessResponse() {
-                return (HistoricalKeysSuccessResponse) this;
+                return (HistoricalKeysSuccessResponse)this;
         }
 
 
@@ -50,7 +48,7 @@ public abstract class HistoricalKeysResponse implements Response {
          * @return The historical keys error response.
          */
         public HistoricalKeysErrorResponse toErrorResponse() {
-                return (HistoricalKeysErrorResponse) this;
+                return (HistoricalKeysErrorResponse)this;
         }
 
 

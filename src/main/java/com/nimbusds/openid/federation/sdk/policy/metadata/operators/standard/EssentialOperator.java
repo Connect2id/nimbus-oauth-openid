@@ -35,117 +35,109 @@ import java.util.Set;
 
 /**
  * {@code essential} operator.
- *
  * <p>Example policy:
- *
  * <pre>
  * "tos_uri" : { "essential" : true }
  * </pre>
- *
  * <p>Input:
- *
  * <pre>
  * "tos_uri" : "https://example.com/terms-of-service.html"
  * </pre>
- *
  * <p>Result:
- *
  * <pre>
  * "tos_uri" : "https://example.com/terms-of-service.html"
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.1.7.
  * </ul>
  */
 public class EssentialOperator implements Operator, BooleanConfigurable {
-	
-	
-	public static final OperatorName NAME = new OperatorName("essential");
 
 
-	/**
-	 * Creates a new {@code essential} operator with the specified
-	 * configuration.
-	 *
-	 * @param value {@code true} if the metadata parameter is essential,
-	 *              {@code false} if voluntary.
-	 *
-	 * @return The new operator.
-	 */
-	public static EssentialOperator create(final boolean value) {
-		EssentialOperator essential = new EssentialOperator();
-		essential.configure(value);
-		return essential;
-	}
-	
-	
-	private boolean isEssential = false;
-	
-	
-	@Override
-	public OperatorName getOperatorName() {
-		return NAME;
-	}
+        public static final OperatorName NAME = new OperatorName("essential");
 
 
-	@Override
-	public Set<ActionType> getActionTypes() {
-		return Collections.singleton(ActionType.CHECK);
-	}
-
-	@Override
-	public void configure(final boolean value) {
-		this.isEssential = value;
-	}
-	
-	
-	@Override
-	public void parseConfiguration(final Object jsonEntity)
-		throws ParseException {
-
-		try {
-			configure(JSONUtils.toBoolean(jsonEntity));
-		} catch (ParseException e) {
-			throw new ParseException("Illegal essential operator configuration");
-		}
-	}
-	
-	
-	@Override
-	public Map.Entry<String,Object> toJSONObjectEntry() {
-		return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredBoolean());
-	}
-	
-	
-	@Override
-	public boolean getConfiguredBoolean() {
-		return isEssential;
-	}
+        /**
+         * Creates a new {@code essential} operator with the specified configuration.
+         *
+         * @param value {@code true} if the metadata parameter is essential, {@code false} if
+         *              voluntary.
+         *
+         * @return The new operator.
+         */
+        public static EssentialOperator create(final boolean value) {
+                EssentialOperator essential = new EssentialOperator();
+                essential.configure(value);
+                return essential;
+        }
 
 
-	@Override
-	public Operator mergeSubordinate(final Operator other)
-		throws PolicyViolationException {
-		
-		EssentialOperator otherTyped = Utils.castForMerge(other, EssentialOperator.class);
-		EssentialOperator merged = new EssentialOperator();
-		// logical disjunction
-		merged.configure(getConfiguredBoolean() || otherTyped.getConfiguredBoolean());
-		return merged;
-	}
-	
-	
-	@Override
-	public Object apply(final Object value)
-		throws PolicyViolationException {
-	
-		if (isEssential && value == null) {
-			throw new PolicyViolationException("Failed essential check");
-		}
-		
-		return value;
-	}
+        private boolean isEssential = false;
+
+
+        @Override
+        public OperatorName getOperatorName() {
+                return NAME;
+        }
+
+
+        @Override
+        public Set<ActionType> getActionTypes() {
+                return Collections.singleton(ActionType.CHECK);
+        }
+
+
+        @Override
+        public void configure(final boolean value) {
+                this.isEssential = value;
+        }
+
+
+        @Override
+        public void parseConfiguration(final Object jsonEntity)
+                throws ParseException {
+
+                try {
+                        configure(JSONUtils.toBoolean(jsonEntity));
+                } catch (ParseException e) {
+                        throw new ParseException("Illegal essential operator configuration");
+                }
+        }
+
+
+        @Override
+        public Map.Entry<String, Object> toJSONObjectEntry() {
+                return new AbstractMap.SimpleImmutableEntry<>(getOperatorName().getValue(), getConfiguredBoolean());
+        }
+
+
+        @Override
+        public boolean getConfiguredBoolean() {
+                return isEssential;
+        }
+
+
+        @Override
+        public Operator mergeSubordinate(final Operator other)
+                throws PolicyViolationException {
+
+                EssentialOperator otherTyped = Utils.castForMerge(other, EssentialOperator.class);
+                EssentialOperator merged = new EssentialOperator();
+                // logical disjunction
+                merged.configure(getConfiguredBoolean() || otherTyped.getConfiguredBoolean());
+                return merged;
+        }
+
+
+        @Override
+        public Object apply(final Object value)
+                throws PolicyViolationException {
+
+                if (isEssential && value == null) {
+                        throw new PolicyViolationException("Failed essential check");
+                }
+
+                return value;
+        }
 }

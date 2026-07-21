@@ -41,8 +41,7 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
 
 
         /**
-         * Creates a new entity with metadata claims set with the minimum
-         * required claims.
+         * Creates a new entity with metadata claims set with the minimum required claims.
          *
          * @param iss The issuer. Must not be {@code null}.
          * @param sub The subject. Must not be {@code null}.
@@ -58,13 +57,13 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
 
 
         /**
-         * Creates a new entity with metadata statement claims set from the
-         * specified JWT claims set.
+         * Creates a new entity with metadata statement claims set from the specified JWT claims
+         * set.
          *
          * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
          *
-         * @throws ParseException If the JWT claims set doesn't represent a
-         *                        valid entity statement claims set.
+         * @throws ParseException If the JWT claims set doesn't represent a valid entity statement
+         *                        claims set.
          */
         protected EntityWithMetadataClaimsSet(final JWTClaimsSet jwtClaimsSet)
                 throws ParseException {
@@ -95,8 +94,7 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
          * Gets the entity types from the entity metadata.
          *
          * @return The entity types, as an unmodifiable set. The
-         *         {@link EntityType#FEDERATION_ENTITY federation_entity} type
-         *         is always included.
+         * {@link EntityType#FEDERATION_ENTITY federation_entity} type is always included.
          */
         public Set<EntityType> getEntityTypes() {
 
@@ -123,8 +121,7 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
          *
          * @param type The entity type. Must not be {@code null}.
          *
-         * @return The metadata, {@code null} if not specified or if parsing
-         *         failed.
+         * @return The metadata, {@code null} if not specified or if parsing failed.
          */
         public JSONObject getMetadata(final EntityType type) {
 
@@ -145,8 +142,8 @@ public abstract class EntityWithMetadataClaimsSet extends EntityIdentifiedClaims
         /**
          * Gets the federation entity metadata.
          *
-         * @return The federation entity metadata, {@code null} if not
-         *         specified or if parsing failed.
+         * @return The federation entity metadata, {@code null} if not specified or if parsing
+         * failed.
          */
         public ReadOnlyFederationEntityMetadata getFederationEntityMetadata() {
 

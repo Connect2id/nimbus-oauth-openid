@@ -25,8 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ActionTypeTest {
 
-	@Test
-	void constants() {
+
+        @Test
+        void constants() {
 
                 assertEquals("CHECK", ActionType.CHECK.name());
                 assertEquals("MODIFY", ActionType.MODIFY.name());
@@ -34,8 +35,8 @@ class ActionTypeTest {
         }
 
 
-	@Test
-	void bothConstant() {
+        @Test
+        void bothConstant() {
 
                 assertTrue(ActionType.BOTH.contains(ActionType.CHECK));
                 assertTrue(ActionType.BOTH.contains(ActionType.MODIFY));

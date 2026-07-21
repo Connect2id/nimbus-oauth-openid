@@ -24,26 +24,26 @@ package com.nimbusds.openid.federation.sdk.policy;
 public class PolicyViolationException extends Exception {
 
 
-	private static final long serialVersionUID = -1953769818688720916L;
+        private static final long serialVersionUID = -1953769818688720916L;
 
 
-	/**
-	 * Creates a new policy violation exception.
-	 *
-	 * @param message The exception message.
-	 */
-	public PolicyViolationException(final String message) {
-		super(message);
-	}
+        /**
+         * Creates a new policy violation exception.
+         *
+         * @param message The exception message.
+         */
+        public PolicyViolationException(final String message) {
+                super(message);
+        }
 
 
-	/**
-	 * Creates a new policy violation exception.
-	 *
-	 * @param message The exception message.
-	 * @param cause   The exception cause.
-	 */
-	public PolicyViolationException(final String message, final Throwable cause) {
-		super(message);
-	}
+        /**
+         * Creates a new policy violation exception.
+         *
+         * @param message The exception message.
+         * @param cause   The exception cause.
+         */
+        public PolicyViolationException(final String message, final Throwable cause) {
+                super(message);
+        }
 }

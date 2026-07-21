@@ -33,9 +33,7 @@ import java.util.Objects;
 
 /**
  * Subordinate statement.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 3.
  * </ul>
@@ -47,10 +45,8 @@ public final class SubordinateStatement extends EntityStatement {
         /**
          * Creates a new subordinate statement.
          *
-         * @param jwt       The subordinate statement as signed JWT. Must not be
-         *                  {@code null}.
-         * @param claimsSet The subordinate statement claims set. Must not be
-         *                  {@code null}.
+         * @param jwt       The subordinate statement as signed JWT. Must not be {@code null}.
+         * @param claimsSet The subordinate statement claims set. Must not be {@code null}.
          */
         private SubordinateStatement(final SignedJWT jwt,
                                      final SubordinateStatementClaimsSet claimsSet) {
@@ -60,17 +56,16 @@ public final class SubordinateStatement extends EntityStatement {
 
         @Override
         public SubordinateStatementClaimsSet getClaimsSet() {
-                return (SubordinateStatementClaimsSet) super.getClaimsSet();
+                return (SubordinateStatementClaimsSet)super.getClaimsSet();
         }
 
 
         /**
          * Signs the specified subordinate statement claims set.
          *
-         * @param claimsSet  The subordinate statement claims set. Must not be
+         * @param claimsSet  The subordinate statement claims set. Must not be {@code null}.
+         * @param signingJWK The private signing JWK. Must contain a key ID. Must not be
          *                   {@code null}.
-         * @param signingJWK The private signing JWK. Must contain a key ID.
-         *                   Must not be {@code null}.
          *
          * @return The signed subordinate statement.
          *
@@ -87,12 +82,11 @@ public final class SubordinateStatement extends EntityStatement {
         /**
          * Signs the specified subordinate statement claims set.
          *
-         * @param claimsSet  The subordinate statement claims set. Must not be
+         * @param claimsSet  The subordinate statement claims set. Must not be {@code null}.
+         * @param signingJWK The private signing JWK. Must contain a key ID. Must not be
          *                   {@code null}.
-         * @param signingJWK The private signing JWK. Must contain a key ID.
-         *                   Must not be {@code null}.
-         * @param jwsAlg     The signing algorithm. Must be supported by the
-         *                   JWK and not {@code null}.
+         * @param jwsAlg     The signing algorithm. Must be supported by the JWK and not
+         *                   {@code null}.
          *
          * @return The signed subordinate statement.
          *
@@ -131,8 +125,7 @@ public final class SubordinateStatement extends EntityStatement {
         /**
          * Parses a subordinate statement.
          *
-         * @param jwt The subordinate statement as a signed JWT. Must not be
-         *            {@code null}.
+         * @param jwt The subordinate statement as a signed JWT. Must not be {@code null}.
          *
          * @return The subordinate statement.
          *
@@ -158,8 +151,8 @@ public final class SubordinateStatement extends EntityStatement {
         /**
          * Parses a subordinate statement.
          *
-         * @param jwtString The subordinate statement as a signed JWT string.
-         *                  Must not be {@code null}.
+         * @param jwtString The subordinate statement as a signed JWT string. Must not be
+         *                  {@code null}.
          *
          * @return The subordinate statement.
          *

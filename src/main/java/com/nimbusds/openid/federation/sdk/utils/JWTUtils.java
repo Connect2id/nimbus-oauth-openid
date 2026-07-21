@@ -38,214 +38,211 @@ import java.util.Objects;
  * Federation JWT utilities.
  */
 public final class JWTUtils {
-	
-	
-	/**
-	 * Resolves the signing JWS algorithm for the specified JWK.
-	 *
-	 * @param jwk The JWK. Must not be {@code null}.
-	 *
-	 * @return The JWS algorithm.
-	 *
-	 * @throws JOSEException If the resolution failed.
-	 */
-	public static JWSAlgorithm resolveSigningAlgorithm(final JWK jwk)
-		throws JOSEException {
-
-		KeyType jwkType = jwk.getKeyType();
-
-		if (KeyType.RSA.equals(jwkType)) {
-			if (jwk.getAlgorithm() != null) {
-				return new JWSAlgorithm(jwk.getAlgorithm().getName());
-			} else {
-				return JWSAlgorithm.RS256; // assume RS256 as default
-			}
-		} else if (KeyType.EC.equals(jwkType)) {
-			ECKey ecJWK = jwk.toECKey();
-			if (jwk.getAlgorithm() != null) {
-				return new JWSAlgorithm(ecJWK.getAlgorithm().getName());
-			} else {
-				if (Curve.P_256.equals(ecJWK.getCurve())) {
-					return JWSAlgorithm.ES256;
-				} else if (Curve.P_384.equals(ecJWK.getCurve())) {
-					return JWSAlgorithm.ES384;
-				} else if (Curve.P_521.equals(ecJWK.getCurve())) {
-					return JWSAlgorithm.ES512;
-				} else if (Curve.SECP256K1.equals(ecJWK.getCurve())) {
-					return JWSAlgorithm.ES256K;
-				} else {
-					throw new JOSEException("Unsupported ECDSA curve: " + ecJWK.getCurve());
-				}
-			}
-		} else if (KeyType.OKP.equals(jwkType)){
-			OctetKeyPair okp = jwk.toOctetKeyPair();
-			if (Curve.Ed25519.equals(okp.getCurve())) {
-				return JWSAlgorithm.EdDSA;
-			} else {
-				throw new JOSEException("Unsupported EdDSA curve: " + okp.getCurve());
-			}
-		} else {
-			throw new JOSEException("Unsupported JWK type: " + jwkType);
-		}
-	}
 
 
-	/**
-	 * Signs the specified JWT claims set.
-	 *
-	 * @param signingJWK The signing JWK. Must not be {@code null}.
-	 * @param alg        The JWS algorithm. Must not be {@code null}.
-	 * @param type       The JOSE object type. Must not be {@code null}.
-	 * @param claimsSet  The JWT claims set.
-	 *
-	 * @return The signed JWT.
-	 *
-	 * @throws JOSEException If signing failed.
-	 */
-	public static SignedJWT sign(final JWK signingJWK,
-	                             final JWSAlgorithm alg,
-				     final JOSEObjectType type,
-				     final JWTClaimsSet claimsSet)
-		throws JOSEException{
+        /**
+         * Resolves the signing JWS algorithm for the specified JWK.
+         *
+         * @param jwk The JWK. Must not be {@code null}.
+         *
+         * @return The JWS algorithm.
+         *
+         * @throws JOSEException If the resolution failed.
+         */
+        public static JWSAlgorithm resolveSigningAlgorithm(final JWK jwk)
+                throws JOSEException {
 
-		if (signingJWK.getKeyID() == null) {
-			throw new JOSEException("The signing JWK must include a kid");
-		}
-		
-		JWSSigner jwsSigner = new DefaultJWSSignerFactory().createJWSSigner(signingJWK, alg);
+                KeyType jwkType = jwk.getKeyType();
 
-		JWSHeader jwsHeader = new JWSHeader.Builder(alg)
-			.type(Objects.requireNonNull(type))
-			.keyID(signingJWK.getKeyID())
-			.build();
+                if (KeyType.RSA.equals(jwkType)) {
+                        if (jwk.getAlgorithm() != null) {
+                                return new JWSAlgorithm(jwk.getAlgorithm().getName());
+                        } else {
+                                return JWSAlgorithm.RS256; // assume RS256 as default
+                        }
+                } else if (KeyType.EC.equals(jwkType)) {
+                        ECKey ecJWK = jwk.toECKey();
+                        if (jwk.getAlgorithm() != null) {
+                                return new JWSAlgorithm(ecJWK.getAlgorithm().getName());
+                        } else {
+                                if (Curve.P_256.equals(ecJWK.getCurve())) {
+                                        return JWSAlgorithm.ES256;
+                                } else if (Curve.P_384.equals(ecJWK.getCurve())) {
+                                        return JWSAlgorithm.ES384;
+                                } else if (Curve.P_521.equals(ecJWK.getCurve())) {
+                                        return JWSAlgorithm.ES512;
+                                } else if (Curve.SECP256K1.equals(ecJWK.getCurve())) {
+                                        return JWSAlgorithm.ES256K;
+                                } else {
+                                        throw new JOSEException("Unsupported ECDSA curve: " + ecJWK.getCurve());
+                                }
+                        }
+                } else if (KeyType.OKP.equals(jwkType)) {
+                        OctetKeyPair okp = jwk.toOctetKeyPair();
+                        if (Curve.Ed25519.equals(okp.getCurve())) {
+                                return JWSAlgorithm.EdDSA;
+                        } else {
+                                throw new JOSEException("Unsupported EdDSA curve: " + okp.getCurve());
+                        }
+                } else {
+                        throw new JOSEException("Unsupported JWK type: " + jwkType);
+                }
+        }
 
-		SignedJWT jwt = new SignedJWT(jwsHeader, claimsSet);
-		jwt.sign(jwsSigner);
-		return jwt;
-	}
+
+        /**
+         * Signs the specified JWT claims set.
+         *
+         * @param signingJWK The signing JWK. Must not be {@code null}.
+         * @param alg        The JWS algorithm. Must not be {@code null}.
+         * @param type       The JOSE object type. Must not be {@code null}.
+         * @param claimsSet  The JWT claims set.
+         *
+         * @return The signed JWT.
+         *
+         * @throws JOSEException If signing failed.
+         */
+        public static SignedJWT sign(final JWK signingJWK,
+                                     final JWSAlgorithm alg,
+                                     final JOSEObjectType type,
+                                     final JWTClaimsSet claimsSet)
+                throws JOSEException {
+
+                if (signingJWK.getKeyID() == null) {
+                        throw new JOSEException("The signing JWK must include a kid");
+                }
+
+                JWSSigner jwsSigner = new DefaultJWSSignerFactory().createJWSSigner(signingJWK, alg);
+
+                JWSHeader jwsHeader = new JWSHeader.Builder(alg)
+                        .type(Objects.requireNonNull(type))
+                        .keyID(signingJWK.getKeyID())
+                        .build();
+
+                SignedJWT jwt = new SignedJWT(jwsHeader, claimsSet);
+                jwt.sign(jwsSigner);
+                return jwt;
+        }
 
 
-	/**
+        /**
          * Verifies the signature of the specified JWT.
          *
          * @param jwt              The signed JWT. Must not be {@code null}.
-         * @param jwkSet           The JWK set for the signature verification.
-         *                         Must not be {@code null}.
-         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
+         * @param jwkSet           The JWK set for the signature verification. Must not be
          *                         {@code null}.
-	 *
-         * @return The thumbprint of the JWK used to successfully verify the
-         *         signature.
-	 *
-         * @throws BadJOSEException If the signature is invalid or the JWS
-         *                          algorithm is not permitted.
+         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be {@code null}.
+         *
+         * @return The thumbprint of the JWK used to successfully verify the signature.
+         *
+         * @throws BadJOSEException If the signature is invalid or the JWS algorithm is not
+         *                          permitted.
          * @throws JOSEException    If an internal JOSE exception occurred.
          */
-	public static Base64URL verifySignature(final SignedJWT jwt,
+        public static Base64URL verifySignature(final SignedJWT jwt,
                                                 final JWKSet jwkSet,
                                                 final List<JWSAlgorithm> permittedJWSAlgs)
-		throws BadJOSEException, JOSEException {
+                throws BadJOSEException, JOSEException {
 
-		Objects.requireNonNull(jwt);
-		Objects.requireNonNull(jwkSet);
-		Objects.requireNonNull(permittedJWSAlgs);
+                Objects.requireNonNull(jwt);
+                Objects.requireNonNull(jwkSet);
+                Objects.requireNonNull(permittedJWSAlgs);
 
-		JWSAlgorithm headerAlg = jwt.getHeader().getAlgorithm();
-		if (!permittedJWSAlgs.contains(headerAlg)) {
-			throw new BadJOSEException("JWT rejected: JWS algorithm not permitted: " + headerAlg);
-		}
+                JWSAlgorithm headerAlg = jwt.getHeader().getAlgorithm();
+                if (!permittedJWSAlgs.contains(headerAlg)) {
+                        throw new BadJOSEException("JWT rejected: JWS algorithm not permitted: " + headerAlg);
+                }
 
-		JWKMatcher jwkMatcher = JWKMatcher.forJWSHeader(jwt.getHeader());
-		if (jwkMatcher == null) {
-			throw new BadJOSEException("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found");
-		}
+                JWKMatcher jwkMatcher = JWKMatcher.forJWSHeader(jwt.getHeader());
+                if (jwkMatcher == null) {
+                        throw new BadJOSEException("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found");
+                }
 
-		List<JWK> jwkMatches = new JWKSelector(jwkMatcher).select(jwkSet);
-		
-		if (jwkMatches.isEmpty()) {
-			throw new BadJOSEException("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found");
-		}
+                List<JWK> jwkMatches = new JWKSelector(jwkMatcher).select(jwkSet);
 
-		JWSVerifierFactory verifierFactory = new DefaultJWSVerifierFactory();
+                if (jwkMatches.isEmpty()) {
+                        throw new BadJOSEException("JWT rejected: Another JOSE algorithm expected, or no matching key(s) found");
+                }
 
-		for (JWK candidateJWK: jwkMatches) {
+                JWSVerifierFactory verifierFactory = new DefaultJWSVerifierFactory();
 
-			if (candidateJWK instanceof AsymmetricJWK) {
-				PublicKey publicKey = ((AsymmetricJWK)candidateJWK).toPublicKey();
-				JWSVerifier jwsVerifier = verifierFactory.createJWSVerifier(jwt.getHeader(), publicKey);
-				if (jwt.verify(jwsVerifier)) {
-					// success
-					return candidateJWK.computeThumbprint();
-				}
-			}
-		}
+                for (JWK candidateJWK: jwkMatches) {
 
-		throw new BadJOSEException("JWT rejected: Invalid signature");
-	}
+                        if (candidateJWK instanceof AsymmetricJWK) {
+                                PublicKey publicKey = ((AsymmetricJWK)candidateJWK).toPublicKey();
+                                JWSVerifier jwsVerifier = verifierFactory.createJWSVerifier(jwt.getHeader(), publicKey);
+                                if (jwt.verify(jwsVerifier)) {
+                                        // success
+                                        return candidateJWK.computeThumbprint();
+                                }
+                        }
+                }
 
-
-	/**
-	 * Parses the claims of the specified signed JWT.
-	 *
-	 * @param jwt The signed JWT. Must not be {@code null}.
-	 *
-	 * @return The JWT claims set.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static JWTClaimsSet parseSignedJWTClaimsSet(final SignedJWT jwt)
-		throws ParseException {
-
-		try {
-			return requireSigned(jwt).getJWTClaimsSet();
-		} catch (java.text.ParseException e) {
-			throw new ParseException(e.getMessage(), e);
-		}
-	}
+                throw new BadJOSEException("JWT rejected: Invalid signature");
+        }
 
 
-	/**
-	 * Ensures the specified JWS header contains the specified type and a
-	 * key ID is present.
-	 *
-	 * @param header The JWS header. Must not be {@code null}.
-	 * @param type   The expected JOSE object type. Must not be
-	 *               {@code null}.
-	 *
-	 * @throws ParseException If the JWS header doesn't contain the
-	 *                        specified type and/or has no key ID.
-	 */
-	public static void ensureTypeAndKeyIDPresent(final JWSHeader header, final JOSEObjectType type)
-		throws ParseException {
+        /**
+         * Parses the claims of the specified signed JWT.
+         *
+         * @param jwt The signed JWT. Must not be {@code null}.
+         *
+         * @return The JWT claims set.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static JWTClaimsSet parseSignedJWTClaimsSet(final SignedJWT jwt)
+                throws ParseException {
 
-		if (! type.equals(header.getType())) {
-			throw new ParseException("Invalid or missing JWT typ (type) header");
-		}
-
-		if (header.getKeyID() == null) {
-			throw new ParseException("Missing JWT kid (key ID) header");
-		}
-	}
+                try {
+                        return requireSigned(jwt).getJWTClaimsSet();
+                } catch (java.text.ParseException e) {
+                        throw new ParseException(e.getMessage(), e);
+                }
+        }
 
 
-	/**
-	 * Requires the specified JWT to be in a signed state.
-	 *
-	 * @param jwt The signed JWT. Must not be {@code null}.
-	 *
-	 * @return The signed JWT.
-	 *
-	 * @throws IllegalArgumentException If the JWT is not in a signed
-	 *                                  state.
-	 */
-	public static SignedJWT requireSigned(final SignedJWT jwt) {
+        /**
+         * Ensures the specified JWS header contains the specified type and a key ID is present.
+         *
+         * @param header The JWS header. Must not be {@code null}.
+         * @param type   The expected JOSE object type. Must not be {@code null}.
+         *
+         * @throws ParseException If the JWS header doesn't contain the specified type and/or has no
+         *                        key ID.
+         */
+        public static void ensureTypeAndKeyIDPresent(final JWSHeader header,
+                                                     final JOSEObjectType type)
+                throws ParseException {
 
-		if (JWSObject.State.UNSIGNED.equals(jwt.getState())) {
-			throw new IllegalArgumentException("The JWT must be signed");
-		}
-		return jwt;
-	}
-	
-	
-	private JWTUtils() {}
+                if (!type.equals(header.getType())) {
+                        throw new ParseException("Invalid or missing JWT typ (type) header");
+                }
+
+                if (header.getKeyID() == null) {
+                        throw new ParseException("Missing JWT kid (key ID) header");
+                }
+        }
+
+
+        /**
+         * Requires the specified JWT to be in a signed state.
+         *
+         * @param jwt The signed JWT. Must not be {@code null}.
+         *
+         * @return The signed JWT.
+         *
+         * @throws IllegalArgumentException If the JWT is not in a signed state.
+         */
+        public static SignedJWT requireSigned(final SignedJWT jwt) {
+
+                if (JWSObject.State.UNSIGNED.equals(jwt.getState())) {
+                        throw new IllegalArgumentException("The JWT must be signed");
+                }
+                return jwt;
+        }
+
+
+        private JWTUtils() {
+        }
 }

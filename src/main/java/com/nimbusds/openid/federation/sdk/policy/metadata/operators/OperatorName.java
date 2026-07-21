@@ -25,53 +25,51 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Policy operator name.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.1.3.
  * </ul>
  */
 @Immutable
 public final class OperatorName extends Identifier {
-	
-	
-	private static final long serialVersionUID = 1496506482155366452L;
-	
-	
-	/**
-	 * Creates a new policy operator name.
-	 *
-	 * @param name The policy operator name.
-	 */
-	public OperatorName(final String name) {
-		super(name);
-	}
-	
-	
-	@Override
-	public boolean equals(final Object object) {
-		
-		return object instanceof OperatorName &&
-			this.toString().equals(object.toString());
-	}
 
 
-	/**
-	 * Parses an operator name from the specified string.
-	 *
-	 * @param value The string value. Must not be {@code null}.
-	 *
-	 * @return The operator name.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static OperatorName parse(final String value)
-		throws ParseException {
-		try {
-			return new OperatorName(value);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage());
-		}
-	}
+        private static final long serialVersionUID = 1496506482155366452L;
+
+
+        /**
+         * Creates a new policy operator name.
+         *
+         * @param name The policy operator name.
+         */
+        public OperatorName(final String name) {
+                super(name);
+        }
+
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof OperatorName &&
+                        this.toString().equals(object.toString());
+        }
+
+
+        /**
+         * Parses an operator name from the specified string.
+         *
+         * @param value The string value. Must not be {@code null}.
+         *
+         * @return The operator name.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static OperatorName parse(final String value)
+                throws ParseException {
+                try {
+                        return new OperatorName(value);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage());
+                }
+        }
 }

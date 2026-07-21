@@ -28,350 +28,347 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ValueOperatorTest {
 
 
-	@Test
-	void actionType() {
+        @Test
+        void actionType() {
 
-		assertEquals(Collections.singleton(ActionType.MODIFY), new ValueOperator().getActionTypes());
-	}
-
-
-	@Test
-	void operationName() {
-		
-		ValueOperator value = new ValueOperator();
-		assertEquals(new OperatorName("value"), value.getOperatorName());
-	}
+                assertEquals(Collections.singleton(ActionType.MODIFY), new ValueOperator().getActionTypes());
+        }
 
 
-	@Test
-	void nullConfig()
-		throws Exception {
+        @Test
+        void operationName() {
 
-		ValueOperator value = new ValueOperator();
-		value.configure(null);
-		assertNull(value.getConfiguredValue());
-
-		assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
-		assertNull(value.toJSONObjectEntry().getValue());
-
-		// No metadata parameter
-		assertNull(value.apply(null));
-
-		// Boolean metadata parameter
-		assertNull(value.apply(true));
-		assertNull(value.apply(false));
-
-		// String metadata parameter
-		assertNull(value.apply("RS256"));
-
-		// String array metadata parameter
-		assertNull(value.apply(Arrays.asList("RS256", "ES256")));
-
-		// JSON object metadata parameter
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("x_param", "123");
-		assertNull(value.apply(jsonObject));
-	}
+                ValueOperator value = new ValueOperator();
+                assertEquals(new OperatorName("value"), value.getOperatorName());
+        }
 
 
-	@Test
-	void booleanMetadataParameter()
-		throws Exception {
+        @Test
+        void nullConfig()
+                throws Exception {
 
-		for (boolean config: Arrays.asList(true, false)) {
+                ValueOperator value = new ValueOperator();
+                value.configure(null);
+                assertNull(value.getConfiguredValue());
 
-			ValueOperator value = new ValueOperator();
-			value.configure(config);
-			assertEquals(config, value.getConfiguredValue());
+                assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
+                assertNull(value.toJSONObjectEntry().getValue());
 
-			assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
-			assertEquals(config, value.toJSONObjectEntry().getValue());
+                // No metadata parameter
+                assertNull(value.apply(null));
 
-			assertEquals(config, value.apply(null));
-			assertEquals(config, value.apply(true));
-			assertEquals(config, value.apply(false));
-		}
-	}
+                // Boolean metadata parameter
+                assertNull(value.apply(true));
+                assertNull(value.apply(false));
 
+                // String metadata parameter
+                assertNull(value.apply("RS256"));
 
-	@Test
-	void numberMetadataParameter()
-		throws Exception {
-		
-		ValueOperator value = new ValueOperator();
-		int config = 200;
-		value.configure(config);
-		assertEquals(config, value.getConfiguredValue());
-		
-		assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
-		assertEquals(config, value.toJSONObjectEntry().getValue());
-		
-		assertEquals(config, value.apply(null));
-		assertEquals(config, value.apply("abc"));
-	}
+                // String array metadata parameter
+                assertNull(value.apply(Arrays.asList("RS256", "ES256")));
+
+                // JSON object metadata parameter
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("x_param", "123");
+                assertNull(value.apply(jsonObject));
+        }
 
 
-	@Test
-	void stringMetadataParameter()
-		throws Exception {
-		
-		ValueOperator value = new ValueOperator();
-		String config = "support@federation.example.com";
-		value.configure(config);
-		assertEquals(config, value.getConfiguredValue());
-		
-		assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
-		assertEquals("support@federation.example.com", value.toJSONObjectEntry().getValue());
-		
-		assertEquals(config, value.apply(null));
-		assertEquals(config, value.apply("abc"));
-	}
+        @Test
+        void booleanMetadataParameter()
+                throws Exception {
+
+                for (boolean config: Arrays.asList(true, false)) {
+
+                        ValueOperator value = new ValueOperator();
+                        value.configure(config);
+                        assertEquals(config, value.getConfiguredValue());
+
+                        assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
+                        assertEquals(config, value.toJSONObjectEntry().getValue());
+
+                        assertEquals(config, value.apply(null));
+                        assertEquals(config, value.apply(true));
+                        assertEquals(config, value.apply(false));
+                }
+        }
 
 
-	@Test
-	void stringArrayMetadataParameterParam()
-		throws Exception {
-		
-		ValueOperator value = new ValueOperator();
-		List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
-		value.configure(config);
-		assertEquals(config, value.getConfiguredValue());
-		
-		assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
-		assertEquals(config, value.toJSONObjectEntry().getValue());
-		
-		assertEquals(config, value.apply(null));
-		assertEquals(config, value.apply(Collections.singletonList("abc")));
-	}
+        @Test
+        void numberMetadataParameter()
+                throws Exception {
+
+                ValueOperator value = new ValueOperator();
+                int config = 200;
+                value.configure(config);
+                assertEquals(config, value.getConfiguredValue());
+
+                assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
+                assertEquals(config, value.toJSONObjectEntry().getValue());
+
+                assertEquals(config, value.apply(null));
+                assertEquals(config, value.apply("abc"));
+        }
 
 
-	@Test
-	void jsonObjectMetadataParameter()
-		throws Exception {
-		
-		ValueOperator value = new ValueOperator();
-		JSONObject config = new JSONObject();
-		config.put("x_param", "123");
-		value.configure(config);
-		assertEquals(config, value.getConfiguredValue());
-		
-		assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
-		assertEquals(config, value.toJSONObjectEntry().getValue());
-		
-		assertEquals(config, value.apply(null));
-		assertEquals(config, value.apply(Collections.singletonList("abc")));
-	}
+        @Test
+        void stringMetadataParameter()
+                throws Exception {
+
+                ValueOperator value = new ValueOperator();
+                String config = "support@federation.example.com";
+                value.configure(config);
+                assertEquals(config, value.getConfiguredValue());
+
+                assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
+                assertEquals("support@federation.example.com", value.toJSONObjectEntry().getValue());
+
+                assertEquals(config, value.apply(null));
+                assertEquals(config, value.apply("abc"));
+        }
 
 
-	@Test
-	void operatorNotConfigured()
-		throws Exception {
-		
-		try {
-			new ValueOperator().apply(null);
-			fail();
-		} catch (IllegalStateException e) {
-			assertEquals("The operator must be configured", e.getMessage());
-		}
+        @Test
+        void stringArrayMetadataParameterParam()
+                throws Exception {
 
-		try {
-			new ValueOperator().apply("RS256");
-			fail();
-		} catch (IllegalStateException e) {
-			assertEquals("The operator must be configured", e.getMessage());
-		}
-	}
+                ValueOperator value = new ValueOperator();
+                List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
+                value.configure(config);
+                assertEquals(config, value.getConfiguredValue());
+
+                assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
+                assertEquals(config, value.toJSONObjectEntry().getValue());
+
+                assertEquals(config, value.apply(null));
+                assertEquals(config, value.apply(Collections.singletonList("abc")));
+        }
 
 
-	@Test
-	void parseNullConfig()
-		throws Exception {
-		
-		ValueOperator value = new ValueOperator();
-		value.parseConfiguration(null);
-		assertNull(value.getConfiguredValue());
-	}
+        @Test
+        void jsonObjectMetadataParameter()
+                throws Exception {
+
+                ValueOperator value = new ValueOperator();
+                JSONObject config = new JSONObject();
+                config.put("x_param", "123");
+                value.configure(config);
+                assertEquals(config, value.getConfiguredValue());
+
+                assertEquals(value.getOperatorName().getValue(), value.toJSONObjectEntry().getKey());
+                assertEquals(config, value.toJSONObjectEntry().getValue());
+
+                assertEquals(config, value.apply(null));
+                assertEquals(config, value.apply(Collections.singletonList("abc")));
+        }
 
 
-	@Test
-	void parseBooleanConfig()
-		throws Exception {
+        @Test
+        void operatorNotConfigured()
+                throws Exception {
 
-		ValueOperator value = new ValueOperator();
-		value.parseConfiguration(true);
-		assertEquals(true, value.getConfiguredValue());
-	}
+                try {
+                        new ValueOperator().apply(null);
+                        fail();
+                } catch (IllegalStateException e) {
+                        assertEquals("The operator must be configured", e.getMessage());
+                }
 
-
-	@Test
-	void parseStringConfig()
-		throws Exception {
-		
-		ValueOperator value = new ValueOperator();
-		String config = "support@federation.example.com";
-		value.parseConfiguration(config);
-		assertEquals(config, value.getConfiguredValue());
-	}
-
-
-	@Test
-	void parseStringListConfig()
-		throws Exception {
-		
-		ValueOperator value = new ValueOperator();
-		List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
-		value.parseConfiguration(config);
-		assertEquals(config, value.getConfiguredValue());
-	}
+                try {
+                        new ValueOperator().apply("RS256");
+                        fail();
+                } catch (IllegalStateException e) {
+                        assertEquals("The operator must be configured", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseJSONObjectConfig()
-		throws Exception {
+        @Test
+        void parseNullConfig()
+                throws Exception {
 
-		ValueOperator value = new ValueOperator();
-		JSONObject config = new JSONObject();
-		config.put("x_param", "123");
-		value.parseConfiguration(config);
-		assertEquals(config, value.getConfiguredValue());
-	}
+                ValueOperator value = new ValueOperator();
+                value.parseConfiguration(null);
+                assertNull(value.getConfiguredValue());
+        }
 
 
-	@Test
-	void mergeBoolean()
-		throws Exception {
-	
-		ValueOperator merged = (ValueOperator) ValueOperator.create(true).mergeSubordinate(ValueOperator.create(true));
-		assertTrue((Boolean) merged.getConfiguredValue());
-		
-		try {
-			ValueOperator.create(true).mergeSubordinate(ValueOperator.create(false));
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Value mismatch", e.getMessage());
-		}
-	}
+        @Test
+        void parseBooleanConfig()
+                throws Exception {
+
+                ValueOperator value = new ValueOperator();
+                value.parseConfiguration(true);
+                assertEquals(true, value.getConfiguredValue());
+        }
 
 
-	@Test
-	void mergeNumber()
-		throws Exception {
-	
-		ValueOperator o1 = new ValueOperator();
-		o1.configure(400);
-		assertEquals(400, o1.getConfiguredValue());
-		
-		ValueOperator o2 = new ValueOperator();
-		o2.configure(400);
-		assertEquals(400, o2.getConfiguredValue());
-		
-		assertEquals(o1.getConfiguredValue(), o2.getConfiguredValue());
-		
-		ValueOperator merged = (ValueOperator) o1.mergeSubordinate(o2);
-		
-		assertEquals(400, merged.getConfiguredValue());
-		
-		ValueOperator o3 = new ValueOperator();
-		o3.configure(100);
-		
-		try {
-			o1.mergeSubordinate(o3);
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Value mismatch", e.getMessage());
-		}
-	}
+        @Test
+        void parseStringConfig()
+                throws Exception {
+
+                ValueOperator value = new ValueOperator();
+                String config = "support@federation.example.com";
+                value.parseConfiguration(config);
+                assertEquals(config, value.getConfiguredValue());
+        }
 
 
-	@Test
-	void mergeString()
-		throws Exception {
-	
-		ValueOperator o1 = new ValueOperator();
-		o1.configure("a");
-		
-		ValueOperator o2 = new ValueOperator();
-		o2.configure("a");
+        @Test
+        void parseStringListConfig()
+                throws Exception {
 
-		ValueOperator merged = (ValueOperator) o1.mergeSubordinate(o2);
-
-		assertEquals("a", merged.getConfiguredValue());
-		
-		ValueOperator o3 = new ValueOperator();
-		o3.configure("b");
-		
-		try {
-			o1.mergeSubordinate(o3);
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Value mismatch", e.getMessage());
-		}
-	}
+                ValueOperator value = new ValueOperator();
+                List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
+                value.parseConfiguration(config);
+                assertEquals(config, value.getConfiguredValue());
+        }
 
 
-	@Test
-	void mergeStringList()
-		throws Exception {
-	
-		ValueOperator o1 = new ValueOperator();
-		o1.configure(Arrays.asList("a", "b"));
-		
-		ValueOperator o2 = new ValueOperator();
-		o2.configure(Arrays.asList("a", "b"));
+        @Test
+        void parseJSONObjectConfig()
+                throws Exception {
 
-		ValueOperator merged = (ValueOperator) o1.mergeSubordinate(o2);
-
-		assertEquals(Arrays.asList("a", "b"), merged.getConfiguredValue());
-		
-		ValueOperator o3 = new ValueOperator();
-		o3.configure(Arrays.asList("c", "d"));
-		
-		try {
-			o1.mergeSubordinate(o3);
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Value mismatch", e.getMessage());
-		}
-	}
+                ValueOperator value = new ValueOperator();
+                JSONObject config = new JSONObject();
+                config.put("x_param", "123");
+                value.parseConfiguration(config);
+                assertEquals(config, value.getConfiguredValue());
+        }
 
 
-	@Test
-	void mergeJsonObject()
-		throws Exception {
-		
-		JSONObject jsonObject_1 = new JSONObject();
-		jsonObject_1.put("key-1", "value-1");
-		
-		JSONObject jsonObject_2 = new JSONObject();
-		jsonObject_2.put("key-2", "value-2");
-		
-		ValueOperator o1 = new ValueOperator();
-		o1.configure(jsonObject_1);
-		
-		ValueOperator o2 = new ValueOperator();
-		o2.configure(jsonObject_1);
+        @Test
+        void mergeBoolean()
+                throws Exception {
 
-		ValueOperator merged = (ValueOperator) o1.mergeSubordinate(o2);
+                ValueOperator merged = (ValueOperator)ValueOperator.create(true).mergeSubordinate(ValueOperator.create(true));
+                assertTrue((Boolean)merged.getConfiguredValue());
 
-		assertEquals(jsonObject_1, merged.getConfiguredValue());
-		
-		ValueOperator o3 = new ValueOperator();
-		o3.configure(jsonObject_2);
-		
-		try {
-			o1.mergeSubordinate(o3);
-			fail();
-		} catch (PolicyViolationException e) {
-			assertEquals("Value mismatch", e.getMessage());
-		}
-	}
+                try {
+                        ValueOperator.create(true).mergeSubordinate(ValueOperator.create(false));
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Value mismatch", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void mergeNumber()
+                throws Exception {
+
+                ValueOperator o1 = new ValueOperator();
+                o1.configure(400);
+                assertEquals(400, o1.getConfiguredValue());
+
+                ValueOperator o2 = new ValueOperator();
+                o2.configure(400);
+                assertEquals(400, o2.getConfiguredValue());
+
+                assertEquals(o1.getConfiguredValue(), o2.getConfiguredValue());
+
+                ValueOperator merged = (ValueOperator)o1.mergeSubordinate(o2);
+
+                assertEquals(400, merged.getConfiguredValue());
+
+                ValueOperator o3 = new ValueOperator();
+                o3.configure(100);
+
+                try {
+                        o1.mergeSubordinate(o3);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Value mismatch", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void mergeString()
+                throws Exception {
+
+                ValueOperator o1 = new ValueOperator();
+                o1.configure("a");
+
+                ValueOperator o2 = new ValueOperator();
+                o2.configure("a");
+
+                ValueOperator merged = (ValueOperator)o1.mergeSubordinate(o2);
+
+                assertEquals("a", merged.getConfiguredValue());
+
+                ValueOperator o3 = new ValueOperator();
+                o3.configure("b");
+
+                try {
+                        o1.mergeSubordinate(o3);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Value mismatch", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void mergeStringList()
+                throws Exception {
+
+                ValueOperator o1 = new ValueOperator();
+                o1.configure(Arrays.asList("a", "b"));
+
+                ValueOperator o2 = new ValueOperator();
+                o2.configure(Arrays.asList("a", "b"));
+
+                ValueOperator merged = (ValueOperator)o1.mergeSubordinate(o2);
+
+                assertEquals(Arrays.asList("a", "b"), merged.getConfiguredValue());
+
+                ValueOperator o3 = new ValueOperator();
+                o3.configure(Arrays.asList("c", "d"));
+
+                try {
+                        o1.mergeSubordinate(o3);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Value mismatch", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void mergeJsonObject()
+                throws Exception {
+
+                JSONObject jsonObject_1 = new JSONObject();
+                jsonObject_1.put("key-1", "value-1");
+
+                JSONObject jsonObject_2 = new JSONObject();
+                jsonObject_2.put("key-2", "value-2");
+
+                ValueOperator o1 = new ValueOperator();
+                o1.configure(jsonObject_1);
+
+                ValueOperator o2 = new ValueOperator();
+                o2.configure(jsonObject_1);
+
+                ValueOperator merged = (ValueOperator)o1.mergeSubordinate(o2);
+
+                assertEquals(jsonObject_1, merged.getConfiguredValue());
+
+                ValueOperator o3 = new ValueOperator();
+                o3.configure(jsonObject_2);
+
+                try {
+                        o1.mergeSubordinate(o3);
+                        fail();
+                } catch (PolicyViolationException e) {
+                        assertEquals("Value mismatch", e.getMessage());
+                }
+        }
 }

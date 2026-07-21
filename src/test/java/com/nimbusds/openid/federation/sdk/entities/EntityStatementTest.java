@@ -35,107 +35,126 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import org.junit.jupiter.api.Test;
 
 import java.util.Date;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class EntityStatementTest {
 
+
         private static final RSAKey RSA_JWK;
+
+
         private static final RSAKey SUPERIOR_RSA_JWK;
+
+
         private static final JWKSet JWK_SET;
+
+
         private static final Date IAT = DateUtils.nowWithSecondsPrecision();
+
+
         private static final Date EXP = new Date(IAT.getTime() + 60 * 60 * 1000);
+
 
         static {
                 try {
                         RSA_JWK = new RSAKeyGenerator(2048)
-                                        .keyIDFromThumbprint(true)
-                                        .keyUse(KeyUse.SIGNATURE)
-                                        .generate();
+                                .keyIDFromThumbprint(true)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .generate();
                         SUPERIOR_RSA_JWK = new RSAKeyGenerator(2048)
-                                        .keyIDFromThumbprint(true)
-                                        .keyUse(KeyUse.SIGNATURE)
-                                        .generate();
+                                .keyIDFromThumbprint(true)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .generate();
                         JWK_SET = new JWKSet(RSA_JWK);
                 } catch (JOSEException e) {
                         throw new RuntimeException(e);
                 }
         }
 
-        private static SignedJWT signWith(final JOSEObjectType type, final JWTClaimsSet claimsSet) throws Exception {
+
+        private static SignedJWT signWith(final JOSEObjectType type, final JWTClaimsSet claimsSet)
+                throws Exception {
 
                 SignedJWT jwt = new SignedJWT(
-                                new JWSHeader.Builder(JWSAlgorithm.RS256)
-                                                .type(type)
-                                                .keyID(RSA_JWK.getKeyID())
-                                                .build(),
-                                claimsSet);
+                        new JWSHeader.Builder(JWSAlgorithm.RS256)
+                                .type(type)
+                                .keyID(RSA_JWK.getKeyID())
+                                .build(),
+                        claimsSet);
                 jwt.sign(new RSASSASigner(RSA_JWK));
                 return jwt;
         }
 
-	@Test
-	void parseDispatchesToEntityConfiguration() throws Exception {
+
+        @Test
+        void parseDispatchesToEntityConfiguration()
+                throws Exception {
 
                 EntityID entity = new EntityID("https://op.example.com");
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
-                                entity, IAT, EXP, JWK_SET.toPublicJWKSet());
+                        entity, IAT, EXP, JWK_SET.toPublicJWKSet());
 
                 EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
 
                 EntityStatement statement = EntityStatement.parse(ec.getSignedJWT());
 
-		assertInstanceOf(EntityConfiguration.class, statement);
+                assertInstanceOf(EntityConfiguration.class, statement);
                 assertEquals(entity.getValue(), statement.getClaimsSet().getIssuer().getValue());
                 assertEquals(entity.getValue(), statement.getClaimsSet().getSubject().getValue());
         }
 
-	@Test
-	void parseDispatchesToSubordinateStatement() throws Exception {
+
+        @Test
+        void parseDispatchesToSubordinateStatement()
+                throws Exception {
 
                 Issuer iss = new Issuer("https://int.example.com");
                 Subject sub = new Subject("https://rp.example.com");
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
-                                iss, sub, IAT, EXP, JWK_SET.toPublicJWKSet());
+                        iss, sub, IAT, EXP, JWK_SET.toPublicJWKSet());
 
                 SubordinateStatement ss = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
 
                 EntityStatement statement = EntityStatement.parse(ss.getSignedJWT());
 
-		assertInstanceOf(SubordinateStatement.class, statement);
+                assertInstanceOf(SubordinateStatement.class, statement);
                 assertEquals(iss.getValue(), statement.getClaimsSet().getIssuer().getValue());
                 assertEquals(sub.getValue(), statement.getClaimsSet().getSubject().getValue());
         }
 
-	@Test
-	void parseRejectWrongType() throws Exception {
+
+        @Test
+        void parseRejectWrongType()
+                throws Exception {
 
                 SignedJWT jwt = signWith(
-                                new JOSEObjectType("wrong+jwt"),
-                                new JWTClaimsSet.Builder()
-                                                .issuer("https://op.example.com")
-                                                .subject("https://op.example.com")
-                                                .build());
+                        new JOSEObjectType("wrong+jwt"),
+                        new JWTClaimsSet.Builder()
+                                .issuer("https://op.example.com")
+                                .subject("https://op.example.com")
+                                .build());
 
                 try {
                         EntityStatement.parse(jwt);
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Invalid entity statement: Invalid or missing JWT typ (type) header",
-                                        e.getMessage());
+                                     e.getMessage());
                 }
         }
 
-	@Test
-	void parseRejectMissingIssuer() throws Exception {
+
+        @Test
+        void parseRejectMissingIssuer()
+                throws Exception {
 
                 SignedJWT jwt = signWith(
-                                EntityStatement.JOSE_OBJECT_TYPE,
-                                new JWTClaimsSet.Builder()
-                                                .subject("https://op.example.com")
-                                                .build());
+                        EntityStatement.JOSE_OBJECT_TYPE,
+                        new JWTClaimsSet.Builder()
+                                .subject("https://op.example.com")
+                                .build());
 
                 try {
                         EntityStatement.parse(jwt);
@@ -145,14 +164,16 @@ class EntityStatementTest {
                 }
         }
 
-	@Test
-	void parseRejectMissingSubject() throws Exception {
+
+        @Test
+        void parseRejectMissingSubject()
+                throws Exception {
 
                 SignedJWT jwt = signWith(
-                                EntityStatement.JOSE_OBJECT_TYPE,
-                                new JWTClaimsSet.Builder()
-                                                .issuer("https://op.example.com")
-                                                .build());
+                        EntityStatement.JOSE_OBJECT_TYPE,
+                        new JWTClaimsSet.Builder()
+                                .issuer("https://op.example.com")
+                                .build());
 
                 try {
                         EntityStatement.parse(jwt);
@@ -162,24 +183,27 @@ class EntityStatementTest {
                 }
         }
 
-	@Test
-	void parseRejectMalformedString() {
+
+        @Test
+        void parseRejectMalformedString() {
 
                 try {
                         EntityStatement.parse("a.b.c");
                         fail();
                 } catch (ParseException e) {
                         assertEquals("Invalid entity statement: Invalid JWS header: Invalid JSON object",
-                                        e.getMessage());
+                                     e.getMessage());
                 }
         }
 
-	@Test
-	void entityConfigurationEqualsAndHashCodeBasedOnSerializedJWT() throws Exception {
+
+        @Test
+        void entityConfigurationEqualsAndHashCodeBasedOnSerializedJWT()
+                throws Exception {
 
                 EntityID entity = new EntityID("https://op.example.com");
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
-                                entity, IAT, EXP, JWK_SET.toPublicJWKSet());
+                        entity, IAT, EXP, JWK_SET.toPublicJWKSet());
 
                 EntityConfiguration ec1 = EntityConfiguration.sign(claimsSet, RSA_JWK);
                 EntityConfiguration ec2 = EntityConfiguration.parse(ec1.getSignedJWT().serialize());
@@ -187,20 +211,22 @@ class EntityStatementTest {
                 assertEquals(ec1, ec2);
                 assertEquals(ec1.hashCode(), ec2.hashCode());
                 assertNotEquals(ec1, SubordinateStatement.sign(
-                                new SubordinateStatementClaimsSet(
-                                                new Issuer("https://ta.example.com"),
-                                                new Subject("https://rp.example.com"),
-                                                IAT, EXP, JWK_SET.toPublicJWKSet()),
-                                SUPERIOR_RSA_JWK));
+                        new SubordinateStatementClaimsSet(
+                                new Issuer("https://ta.example.com"),
+                                new Subject("https://rp.example.com"),
+                                IAT, EXP, JWK_SET.toPublicJWKSet()),
+                        SUPERIOR_RSA_JWK));
         }
 
-	@Test
-	void subordinateStatementEqualsAndHashCodeBasedOnSerializedJWT() throws Exception {
+
+        @Test
+        void subordinateStatementEqualsAndHashCodeBasedOnSerializedJWT()
+                throws Exception {
 
                 Issuer iss = new Issuer("https://int.example.com");
                 Subject sub = new Subject("https://rp.example.com");
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
-                                iss, sub, IAT, EXP, JWK_SET.toPublicJWKSet());
+                        iss, sub, IAT, EXP, JWK_SET.toPublicJWKSet());
 
                 SubordinateStatement ss1 = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
                 SubordinateStatement ss2 = SubordinateStatement.parse(ss1.getSignedJWT().serialize());

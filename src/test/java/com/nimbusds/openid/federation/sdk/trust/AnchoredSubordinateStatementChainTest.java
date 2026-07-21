@@ -32,24 +32,38 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 public class AnchoredSubordinateStatementChainTest {
 
 
         private static final EntityID TA = new EntityID("https://ta.example.com");
+
+
         private static final RSAKey TA_JWK;
+
+
         private static final JWKSet TA_JWK_SET;
 
+
         private static final EntityID LEAF = new EntityID("https://leaf.example.com");
+
+
         private static final RSAKey LEAF_JWK;
+
+
         private static final JWKSet LEAF_JWK_SET;
 
+
         private static final EntityID INTERMEDIATE = new EntityID("https://intermediate.example.com");
+
+
         private static final RSAKey INTERMEDIATE_JWK;
+
+
         private static final JWKSet INTERMEDIATE_JWK_SET;
+
 
         static {
                 try {
@@ -76,6 +90,7 @@ public class AnchoredSubordinateStatementChainTest {
                 }
         }
 
+
         public static EntityConfiguration createAnchorEC() {
 
                 Date now = new Date();
@@ -101,7 +116,8 @@ public class AnchoredSubordinateStatementChainTest {
         }
 
 
-        public static SubordinateStatement createSSAboutLeaf(final EntityID issuer, final RSAKey signingJWK) {
+        public static SubordinateStatement createSSAboutLeaf(final EntityID issuer,
+                                                             final RSAKey signingJWK) {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -122,7 +138,9 @@ public class AnchoredSubordinateStatementChainTest {
                 }
         }
 
-        public static SubordinateStatement createSSAboutIntermediate(final EntityID issuer, final RSAKey signingJWK) {
+
+        public static SubordinateStatement createSSAboutIntermediate(final EntityID issuer,
+                                                                     final RSAKey signingJWK) {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -144,8 +162,8 @@ public class AnchoredSubordinateStatementChainTest {
         }
 
 
-	@Test
-	void minimalChain() {
+        @Test
+        void minimalChain() {
 
                 SubordinateStatement ss = createSSAboutLeaf(TA, TA_JWK);
                 EntityConfiguration taEC = createAnchorEC();
@@ -156,8 +174,8 @@ public class AnchoredSubordinateStatementChainTest {
         }
 
 
-	@Test
-	void chainWithMultipleSubordinateStatements() {
+        @Test
+        void chainWithMultipleSubordinateStatements() {
 
                 SubordinateStatement ss_1 = createSSAboutLeaf(INTERMEDIATE, INTERMEDIATE_JWK);
                 SubordinateStatement ss_2 = createSSAboutIntermediate(TA, TA_JWK);
@@ -171,26 +189,26 @@ public class AnchoredSubordinateStatementChainTest {
         }
 
 
-	@Test
-	void nullSubordinateStatements() {
-		EntityConfiguration taEC = createAnchorEC();
-		assertThrows(NullPointerException.class, () -> {
-			new AnchoredSubordinateStatementChain(null, taEC);
-		});
-	}
+        @Test
+        void nullSubordinateStatements() {
+                EntityConfiguration taEC = createAnchorEC();
+                assertThrows(NullPointerException.class, ()->{
+                        new AnchoredSubordinateStatementChain(null, taEC);
+                });
+        }
 
 
-	@Test
-	void nullTrustAnchorEntityConfiguration() {
-		SubordinateStatement ss = createSSAboutLeaf(TA, TA_JWK);
-		assertThrows(NullPointerException.class, () -> {
-			new AnchoredSubordinateStatementChain(Collections.singletonList(ss), null);
-		});
-	}
+        @Test
+        void nullTrustAnchorEntityConfiguration() {
+                SubordinateStatement ss = createSSAboutLeaf(TA, TA_JWK);
+                assertThrows(NullPointerException.class, ()->{
+                        new AnchoredSubordinateStatementChain(Collections.singletonList(ss), null);
+                });
+        }
 
 
-	@Test
-	void emptySubordinateStatements() {
+        @Test
+        void emptySubordinateStatements() {
 
                 EntityConfiguration taEC = createAnchorEC();
                 try {

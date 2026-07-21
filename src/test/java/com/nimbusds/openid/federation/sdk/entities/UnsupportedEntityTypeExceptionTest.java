@@ -22,18 +22,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+
 class UnsupportedEntityTypeExceptionTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
                 UnsupportedEntityTypeException e = new UnsupportedEntityTypeException("test");
                 assertEquals("test", e.getMessage());
         }
 
 
-	@Test
-	void constructorNullMessage() {
+        @Test
+        void constructorNullMessage() {
                 UnsupportedEntityTypeException e = new UnsupportedEntityTypeException(null);
                 assertNull(e.getMessage());
         }

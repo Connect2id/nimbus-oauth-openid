@@ -31,12 +31,11 @@ import net.jcip.annotations.Immutable;
 import java.util.List;
 import java.util.Objects;
 
+
 /**
  * Entity configuration.
- *
  * <p>
  * Related specifications:
- *
  * <ul>
  * <li>OpenID Federation 1.0, section 3.
  * </ul>
@@ -44,54 +43,52 @@ import java.util.Objects;
 @Immutable
 public final class EntityConfiguration extends EntityStatement {
 
+
         /**
          * Creates a new entity configuration.
          *
-         * @param jwt       The entity configuration as signed JWT. Must not be
-         *                  {@code null}.
-         * @param claimsSet The entity configuration claims set. Must not be
-         *                  {@code null}.
+         * @param jwt       The entity configuration as signed JWT. Must not be {@code null}.
+         * @param claimsSet The entity configuration claims set. Must not be {@code null}.
          */
         private EntityConfiguration(final SignedJWT jwt,
-                        final EntityConfigurationClaimsSet claimsSet) {
+                                    final EntityConfigurationClaimsSet claimsSet) {
                 super(JWTUtils.requireSigned(jwt), Objects.requireNonNull(claimsSet));
         }
 
+
         @Override
         public EntityConfigurationClaimsSet getClaimsSet() {
-                return (EntityConfigurationClaimsSet) super.getClaimsSet();
+                return (EntityConfigurationClaimsSet)super.getClaimsSet();
         }
+
 
         /**
          * Signs the specified entity configuration claims set.
          *
-         * @param claimsSet  The entity configuration claims set. Must not be
-         *                   {@code null}.
-         * @param signingJWK The private signing JWK. Must contain a key ID. If the
-         *                   entity configuration claims set contains a JWK set, the
-         *                   signing JWK must be present in it. Must not be
-         *                   {@code null}.
+         * @param claimsSet  The entity configuration claims set. Must not be {@code null}.
+         * @param signingJWK The private signing JWK. Must contain a key ID. If the entity
+         *                   configuration claims set contains a JWK set, the signing JWK must be
+         *                   present in it. Must not be {@code null}.
          *
          * @return The signed entity configuration.
          *
          * @throws JOSEException If signing failed.
          */
         public static EntityConfiguration sign(final EntityConfigurationClaimsSet claimsSet,
-                        final JWK signingJWK)
-                        throws JOSEException {
+                                               final JWK signingJWK)
+                throws JOSEException {
 
                 return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
         }
 
+
         /**
          * Signs the specified entity configuration claims set.
          *
-         * @param claimsSet  The entity configuration claims set. Must not be
-         *                   {@code null}.
-         * @param signingJWK The private signing JWK. Must contain a key ID. If the
-         *                   entity configuration claims set contains a JWK set, the
-         *                   signing JWK must be present in it. Must not be
-         *                   {@code null}.
+         * @param claimsSet  The entity configuration claims set. Must not be {@code null}.
+         * @param signingJWK The private signing JWK. Must contain a key ID. If the entity
+         *                   configuration claims set contains a JWK set, the signing JWK must be
+         *                   present in it. Must not be {@code null}.
          * @param jwsAlg     The signing algorithm. Must be supported by the JWK and not
          *                   {@code null}.
          *
@@ -100,9 +97,9 @@ public final class EntityConfiguration extends EntityStatement {
          * @throws JOSEException If signing failed.
          */
         public static EntityConfiguration sign(final EntityConfigurationClaimsSet claimsSet,
-                        final JWK signingJWK,
-                        final JWSAlgorithm jwsAlg)
-                        throws JOSEException {
+                                               final JWK signingJWK,
+                                               final JWSAlgorithm jwsAlg)
+                throws JOSEException {
 
                 JWKSet entityJWKSet = claimsSet.getJWKSet();
 
@@ -112,34 +109,33 @@ public final class EntityConfiguration extends EntityStatement {
 
                 try {
                         return new EntityConfiguration(
-                                        JWTUtils.sign(
-                                                        signingJWK,
-                                                        jwsAlg,
-                                                        JOSE_OBJECT_TYPE,
-                                                        claimsSet.toJWTClaimsSet()),
-                                        claimsSet);
+                                JWTUtils.sign(
+                                        signingJWK,
+                                        jwsAlg,
+                                        JOSE_OBJECT_TYPE,
+                                        claimsSet.toJWTClaimsSet()),
+                                claimsSet);
                 } catch (ParseException e) {
                         throw new JOSEException(e.getMessage(), e);
                 }
         }
 
+
         /**
-         * Verifies the signature of this entity configuration using the JWK set
-         * contained in the entity configuration claims set.
+         * Verifies the signature of this entity configuration using the JWK set contained in the
+         * entity configuration claims set.
          *
-         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be
-         *                         {@code null}.
+         * @param permittedJWSAlgs The permitted JWS algorithms. Must not be {@code null}.
          *
-         * @return The SHA-256 thumbprint of the key used to successfully verify the
-         *         signature.
+         * @return The SHA-256 thumbprint of the key used to successfully verify the signature.
          *
-         * @throws BadJOSEException If the signature is invalid, the JWS algorithm is
-         *                          not permitted, or the entity configuration claims
-         *                          set does not contain a JWK set.
+         * @throws BadJOSEException If the signature is invalid, the JWS algorithm is not permitted,
+         *                          or the entity configuration claims set does not contain a JWK
+         *                          set.
          * @throws JOSEException    If an internal JOSE exception occurred.
          */
         public Base64URL verifySignature(final List<JWSAlgorithm> permittedJWSAlgs)
-                        throws BadJOSEException, JOSEException {
+                throws BadJOSEException, JOSEException {
 
                 Objects.requireNonNull(permittedJWSAlgs);
 
@@ -151,29 +147,30 @@ public final class EntityConfiguration extends EntityStatement {
                 return verifySignature(jwkSet, permittedJWSAlgs);
         }
 
+
         /**
          * Parses an entity configuration.
          *
-         * @param jwt The entity configuration as a signed JWT. Must not be
-         *            {@code null}.
+         * @param jwt The entity configuration as a signed JWT. Must not be {@code null}.
          *
          * @return The entity configuration.
          *
          * @throws ParseException If parsing failed.
          */
         public static EntityConfiguration parse(final SignedJWT jwt)
-                        throws ParseException {
+                throws ParseException {
 
                 try {
                         JWTUtils.ensureTypeAndKeyIDPresent(jwt.getHeader(), JOSE_OBJECT_TYPE);
                         return new EntityConfiguration(
-                                        jwt,
-                                        new EntityConfigurationClaimsSet(
-                                                        JWTUtils.parseSignedJWTClaimsSet(jwt)));
+                                jwt,
+                                new EntityConfigurationClaimsSet(
+                                        JWTUtils.parseSignedJWTClaimsSet(jwt)));
                 } catch (ParseException e) {
                         throw new ParseException("Illegal entity configuration: " + e.getMessage(), e);
                 }
         }
+
 
         /**
          * Parses an entity configuration.
@@ -186,7 +183,7 @@ public final class EntityConfiguration extends EntityStatement {
          * @throws ParseException If parsing failed.
          */
         public static EntityConfiguration parse(final String jwtString)
-                        throws ParseException {
+                throws ParseException {
 
                 try {
                         return parse(SignedJWT.parse(jwtString));

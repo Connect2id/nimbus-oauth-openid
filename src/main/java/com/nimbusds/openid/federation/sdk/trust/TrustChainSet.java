@@ -25,73 +25,72 @@ import java.util.HashSet;
 
 
 /**
- * {@link TrustChain Trust chain} set with methods to {@link #getShortest get
- * the shortest chain} and {@link #filter filter the chains according to path
- * length and entity ID constraints}.
+ * {@link TrustChain Trust chain} set with methods to {@link #getShortest get the shortest chain}
+ * and {@link #filter filter the chains according to path length and entity ID constraints}.
  */
 public class TrustChainSet extends HashSet<TrustChain> {
 
 
-	private static final long serialVersionUID = -2449324224888772451L;
+        private static final long serialVersionUID = -2449324224888772451L;
 
 
-	/**
-	 * Returns the shortest trust chain in this set.
-	 *
-	 * @return The shortest chain, {@code null} for an empty set.
-	 */
-	public TrustChain getShortest() {
+        /**
+         * Returns the shortest trust chain in this set.
+         *
+         * @return The shortest chain, {@code null} for an empty set.
+         */
+        public TrustChain getShortest() {
 
-		TrustChain shortest = null;
+                TrustChain shortest = null;
 
-		for (TrustChain chain: this) {
-			if (chain.length() == 1) {
-				return chain; // return immediately
-			} else if (shortest == null) {
-				shortest = chain; // record first
-			} else if (chain.length() < shortest.length()) {
-				shortest = chain;
-			}
-		}
+                for (TrustChain chain: this) {
+                        if (chain.length() == 1) {
+                                return chain; // return immediately
+                        } else if (shortest == null) {
+                                shortest = chain; // record first
+                        } else if (chain.length() < shortest.length()) {
+                                shortest = chain;
+                        }
+                }
 
-		return shortest;
-	}
+                return shortest;
+        }
 
 
-	/**
-	 * Filters this trust chain set according to the specified constraints.
-	 *
-	 * @param constraints The constraints. Must not be {@code null}.
-	 *
-	 * @return The filtered trust chain set.
-	 */
-	public TrustChainSet filter(final Constraints constraints) {
-		
-		TrustChainSet permitted = new TrustChainSet();
+        /**
+         * Filters this trust chain set according to the specified constraints.
+         *
+         * @param constraints The constraints. Must not be {@code null}.
+         *
+         * @return The filtered trust chain set.
+         */
+        public TrustChainSet filter(final Constraints constraints) {
 
-		chainLoop:
-		for (TrustChain chain: this) {
+                TrustChainSet permitted = new TrustChainSet();
 
-			// constraints.max_path_length
-			if (! constraints.isPermitted(chain.length() - 1)) {
-				continue;
-			}
+                chainLoop:
+                for (TrustChain chain: this) {
 
-			// constraints.naming_constraints
-			for (SubordinateStatement ss: chain.getSubordinateStatements()) {
-				if (! constraints.getNamingConstraints().isPermitted(ss.getClaimsSet().getSubjectEntityID())) {
-					continue chainLoop;
-				}
-			}
+                        // constraints.max_path_length
+                        if (!constraints.isPermitted(chain.length() - 1)) {
+                                continue;
+                        }
 
-			// constraints.allowed_entity_types
-			if (! constraints.getAllowedEntityTypes().areAllowed(chain.getSubjectEntityConfiguration().getClaimsSet().getEntityTypes())) {
-				continue;
-			}
+                        // constraints.naming_constraints
+                        for (SubordinateStatement ss: chain.getSubordinateStatements()) {
+                                if (!constraints.getNamingConstraints().isPermitted(ss.getClaimsSet().getSubjectEntityID())) {
+                                        continue chainLoop;
+                                }
+                        }
 
-			permitted.add(chain);
-		}
+                        // constraints.allowed_entity_types
+                        if (!constraints.getAllowedEntityTypes().areAllowed(chain.getSubjectEntityConfiguration().getClaimsSet().getEntityTypes())) {
+                                continue;
+                        }
 
-		return permitted;
-	}
+                        permitted.add(chain);
+                }
+
+                return permitted;
+        }
 }

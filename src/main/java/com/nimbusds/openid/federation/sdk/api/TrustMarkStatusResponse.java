@@ -25,9 +25,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 /**
  * Trust mark status response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.4.2.
  * </ul>
@@ -35,42 +33,41 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 public abstract class TrustMarkStatusResponse implements Response {
 
 
-	/**
-	 * Casts this response to a trust mark status success response.
-	 *
-	 * @return The trust mark status success response.
-	 */
-	public TrustMarkStatusSuccessResponse toSuccessResponse() {
-		return (TrustMarkStatusSuccessResponse) this;
-	}
+        /**
+         * Casts this response to a trust mark status success response.
+         *
+         * @return The trust mark status success response.
+         */
+        public TrustMarkStatusSuccessResponse toSuccessResponse() {
+                return (TrustMarkStatusSuccessResponse)this;
+        }
 
 
-	/**
-	 * Casts this response to a trust mark status error response.
-	 *
-	 * @return The trust mark status error response.
-	 */
-	public TrustMarkStatusErrorResponse toErrorResponse() {
-		return (TrustMarkStatusErrorResponse) this;
-	}
+        /**
+         * Casts this response to a trust mark status error response.
+         *
+         * @return The trust mark status error response.
+         */
+        public TrustMarkStatusErrorResponse toErrorResponse() {
+                return (TrustMarkStatusErrorResponse)this;
+        }
 
 
-	/**
-	 * Parses a trust mark status response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The trust mark status response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static TrustMarkStatusResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
-		if (httpResponse.indicatesSuccess()) {
-			return TrustMarkStatusSuccessResponse.parse(httpResponse);
-		} else {
-			return TrustMarkStatusErrorResponse.parse(httpResponse);
-		}
-	}
+        /**
+         * Parses a trust mark status response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The trust mark status response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static TrustMarkStatusResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+                if (httpResponse.indicatesSuccess()) {
+                        return TrustMarkStatusSuccessResponse.parse(httpResponse);
+                } else {
+                        return TrustMarkStatusErrorResponse.parse(httpResponse);
+                }
+        }
 }

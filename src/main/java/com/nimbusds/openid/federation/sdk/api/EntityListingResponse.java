@@ -24,11 +24,9 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
 /**
- * Entity listing response. Intended for subordinate entity and trustmarked
- * entity listing responses.
- *
+ * Entity listing response. Intended for subordinate entity and trustmarked entity listing
+ * responses.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, sections 8.2.2, 8.5.2.
  * </ul>
@@ -36,42 +34,42 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 public abstract class EntityListingResponse implements Response {
 
 
-	/**
-	 * Casts this response to a subordinate listing success response.
-	 *
-	 * @return The subordinate listing success response.
-	 */
-	public EntityListingSuccessResponse toSuccessResponse() {
-		return (EntityListingSuccessResponse)this;
-	}
+        /**
+         * Casts this response to a subordinate listing success response.
+         *
+         * @return The subordinate listing success response.
+         */
+        public EntityListingSuccessResponse toSuccessResponse() {
+                return (EntityListingSuccessResponse)this;
+        }
 
 
-	/**
-	 * Casts this response to a subordinate listing error response.
-	 *
-	 * @return The subordinate listing error response.
-	 */
-	public EntityListingErrorResponse toErrorResponse() {
-		return (EntityListingErrorResponse)this;
-	}
+        /**
+         * Casts this response to a subordinate listing error response.
+         *
+         * @return The subordinate listing error response.
+         */
+        public EntityListingErrorResponse toErrorResponse() {
+                return (EntityListingErrorResponse)this;
+        }
 
 
-	/**
-	 * Parses an entity listing response from the specified HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The entity listing response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static EntityListingResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Parses an entity listing response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The entity listing response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static EntityListingResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
 
-		if (httpResponse.indicatesSuccess()) {
-			return EntityListingSuccessResponse.parse(httpResponse);
-		} else {
-			return EntityListingErrorResponse.parse(httpResponse);
-		}
-	}
+                if (httpResponse.indicatesSuccess()) {
+                        return EntityListingSuccessResponse.parse(httpResponse);
+                } else {
+                        return EntityListingErrorResponse.parse(httpResponse);
+                }
+        }
 }

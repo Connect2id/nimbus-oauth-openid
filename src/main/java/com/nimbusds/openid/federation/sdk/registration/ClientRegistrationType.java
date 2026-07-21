@@ -23,11 +23,8 @@ import net.jcip.annotations.Immutable;
 
 
 /**
- * OpenID relying party / OAuth 2.0 client registration types in the context of
- * OpenID Federation.
- *
+ * OpenID relying party / OAuth 2.0 client registration types in the context of OpenID Federation.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 5.1.2.
  * </ul>
@@ -36,36 +33,35 @@ import net.jcip.annotations.Immutable;
 public final class ClientRegistrationType extends Identifier {
 
 
-	private static final long serialVersionUID = -6029640374256528635L;
-	
-	
-	/**
-	 * Automatic client registration.
-	 */
-	public static final ClientRegistrationType AUTOMATIC = new ClientRegistrationType("automatic");
+        private static final long serialVersionUID = -6029640374256528635L;
 
 
-	/**
-	 * Explicit client registration at a
-	 * {@code federation_registration_endpoint}.
-	 */
-	public static final ClientRegistrationType EXPLICIT = new ClientRegistrationType("explicit");
+        /**
+         * Automatic client registration.
+         */
+        public static final ClientRegistrationType AUTOMATIC = new ClientRegistrationType("automatic");
 
 
-	/**
-	 * Creates a new client registration type with the specified value.
-	 *
-	 * @param value The value. Must not be {@code null}.
-	 */
-	public ClientRegistrationType(final String value) {
-		super(value);
-	}
+        /**
+         * Explicit client registration at a {@code federation_registration_endpoint}.
+         */
+        public static final ClientRegistrationType EXPLICIT = new ClientRegistrationType("explicit");
 
 
-	@Override
-	public boolean equals(final Object object) {
+        /**
+         * Creates a new client registration type with the specified value.
+         *
+         * @param value The value. Must not be {@code null}.
+         */
+        public ClientRegistrationType(final String value) {
+                super(value);
+        }
 
-		return object instanceof ClientRegistrationType &&
-			this.toString().equals(object.toString());
-	}
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof ClientRegistrationType &&
+                        this.toString().equals(object.toString());
+        }
 }

@@ -42,27 +42,33 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ExplicitClientRegistrationStatementClaimsSetTest {
 
+
         private static final Issuer ISS = new Issuer("https://op.c2id.com");
+
 
         private static final Subject SUB = new Subject("https://rp.c2id.com");
 
+
         private static final Date IAT = DateUtils.nowWithSecondsPrecision();
+
 
         private static final Date EXP = new Date(IAT.getTime() + 3600_1000);
 
+
         private static final EntityID TRUST_ANCHOR_ID = new EntityID("https://ta.example.com");
+
 
         private static final EntityID AUTHORITY_HINT = new EntityID("https://int.example.com");
 
+
         private static final JWKSet JWK_SET;
+
 
         static {
                 try {
@@ -77,15 +83,15 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
                 assertEquals("trust_anchor", ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME);
         }
 
 
-	@Test
-	void standardClaimNames() {
+        @Test
+        void standardClaimNames() {
 
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.ISS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.SUB_CLAIM_NAME));
@@ -108,8 +114,8 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void requiredClaimNames() {
+        @Test
+        void requiredClaimNames() {
 
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.ISS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.SUB_CLAIM_NAME));
@@ -168,9 +174,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void forRP()
-		throws Exception {
+        @Test
+        void forRP()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -228,9 +234,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void forOAuthClient()
-		throws Exception {
+        @Test
+        void forOAuthClient()
+                throws Exception {
 
                 ClientInformation clientInfo = createClientInfo(SUB);
 
@@ -289,9 +295,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void withJWKSet()
-		throws Exception {
+        @Test
+        void withJWKSet()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -338,9 +344,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void withCrit()
-		throws Exception {
+        @Test
+        void withCrit()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -391,8 +397,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateInvalidAud() throws Exception {
+        @Test
+        void validateInvalidAud()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -403,7 +410,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
                 // break aud
-                claims.setAudience((Audience) null);
+                claims.setAudience((Audience)null);
 
                 try {
                         claims.toJWTClaimsSet();
@@ -413,7 +420,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
                 }
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
-                        .audience((String) null)
+                        .audience((String)null)
                         .build();
 
                 try {
@@ -425,8 +432,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateInvalidTrustAnchorID() throws Exception {
+        @Test
+        void validateInvalidTrustAnchorID()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -459,8 +467,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateInvalidTrustAuthorityHints() throws Exception {
+        @Test
+        void validateInvalidTrustAuthorityHints()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -493,8 +502,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateInvalidTrustAuthorityHintsGreaterThanOne() throws Exception {
+        @Test
+        void validateInvalidTrustAuthorityHintsGreaterThanOne()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -506,7 +516,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
 
                 // break authority_hints
                 claims.setClaim(ExplicitClientRegistrationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME,
-                        Arrays.asList(AUTHORITY_HINT.getValue(), AUTHORITY_HINT.getValue()));
+                                Arrays.asList(AUTHORITY_HINT.getValue(), AUTHORITY_HINT.getValue()));
 
                 try {
                         claims.toJWTClaimsSet();
@@ -517,7 +527,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
                         .claim(ExplicitClientRegistrationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME,
-                                Arrays.asList(AUTHORITY_HINT.getValue(), AUTHORITY_HINT.getValue()))
+                               Arrays.asList(AUTHORITY_HINT.getValue(), AUTHORITY_HINT.getValue()))
                         .build();
 
                 try {
@@ -529,8 +539,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateMissingMetadata() throws Exception {
+        @Test
+        void validateMissingMetadata()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -563,8 +574,8 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void getTrustAnchorIDParseException() {
+        @Test
+        void getTrustAnchorIDParseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -578,8 +589,8 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void getRPInformationParseException() {
+        @Test
+        void getRPInformationParseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -596,8 +607,8 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void getClientInformationParseException() {
+        @Test
+        void getClientInformationParseException() {
 
                 ClientInformation clientInfo = createClientInfo(SUB);
 
@@ -614,8 +625,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateMissingIssuer() throws Exception {
+        @Test
+        void validateMissingIssuer()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -626,7 +638,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
-                        .issuer((String) null)
+                        .issuer(null)
                         .build();
 
                 try {
@@ -638,8 +650,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateMissingSubject() throws Exception {
+        @Test
+        void validateMissingSubject()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -650,7 +663,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
-                        .subject((String) null)
+                        .subject(null)
                         .build();
 
                 try {
@@ -662,8 +675,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateMissingIssuedAtTime() throws Exception {
+        @Test
+        void validateMissingIssuedAtTime()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -674,7 +688,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
-                        .issueTime((Date) null)
+                        .issueTime(null)
                         .build();
 
                 try {
@@ -686,8 +700,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateMissingExpirationTime() throws Exception {
+        @Test
+        void validateMissingExpirationTime()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -698,7 +713,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
                 JWTClaimsSet jwtClaimsSet = claims.toJWTClaimsSet();
 
                 jwtClaimsSet = new JWTClaimsSet.Builder(jwtClaimsSet)
-                        .expirationTime((Date) null)
+                        .expirationTime(null)
                         .build();
 
                 try {
@@ -710,8 +725,8 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void getAuthorityHintParseException() {
+        @Test
+        void getAuthorityHintParseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -725,8 +740,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void getJWKSetParseException() throws Exception {
+        @Test
+        void getJWKSetParseException()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -740,8 +756,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateAudienceNotEqualToSubject() throws Exception {
+        @Test
+        void validateAudienceNotEqualToSubject()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -764,8 +781,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void withNullJWKSet() throws Exception {
+        @Test
+        void withNullJWKSet()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -784,8 +802,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateMetadataWithBothRPAndOAuthClient() throws Exception {
+        @Test
+        void validateMetadataWithBothRPAndOAuthClient()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
                 ClientInformation clientInfo = createClientInfo(SUB);
@@ -813,8 +832,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateEmptyMetadata() throws Exception {
+        @Test
+        void validateEmptyMetadata()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -837,8 +857,9 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-	@Test
-	void validateInvalidCrit() throws Exception {
+        @Test
+        void validateInvalidCrit()
+                throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 

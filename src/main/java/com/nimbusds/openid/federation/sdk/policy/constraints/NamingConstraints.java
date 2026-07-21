@@ -33,9 +33,7 @@ import java.util.Objects;
 
 /**
  * Naming constraints.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.2.2.
  * </ul>
@@ -65,10 +63,8 @@ public final class NamingConstraints implements JSONAware {
         /**
          * Creates a new naming constraints instance.
          *
-         * @param permittedEntityIDs The permitted entity IDs, {@code null} if
-         *                           not specified.
-         * @param excludedEntityIDs  The excluded entities, {@code null} if not
-         *                           specified.
+         * @param permittedEntityIDs The permitted entity IDs, {@code null} if not specified.
+         * @param excludedEntityIDs  The excluded entities, {@code null} if not specified.
          */
         public NamingConstraints(final List<EntityIDMatch> permittedEntityIDs,
                                  final List<EntityIDMatch> excludedEntityIDs) {
@@ -137,8 +133,7 @@ public final class NamingConstraints implements JSONAware {
 
 
         /**
-         * Returns a JSON object representation of this naming constraints
-         * instance.
+         * Returns a JSON object representation of this naming constraints instance.
          *
          * @return The JSON object.
          */
@@ -185,11 +180,16 @@ public final class NamingConstraints implements JSONAware {
 
         @Override
         public boolean equals(Object o) {
-                if (this == o) return true;
-                if (!(o instanceof NamingConstraints)) return false;
-                NamingConstraints that = (NamingConstraints) o;
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof NamingConstraints)) {
+                        return false;
+                }
+                NamingConstraints that = (NamingConstraints)o;
                 return Objects.equals(getPermittedEntityIDs(), that.getPermittedEntityIDs()) && Objects.equals(getExcludedEntityIDs(), that.getExcludedEntityIDs());
         }
+
 
         @Override
         public int hashCode() {

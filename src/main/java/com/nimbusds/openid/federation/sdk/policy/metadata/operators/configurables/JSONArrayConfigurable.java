@@ -25,20 +25,20 @@ import java.util.List;
  * JSON array configurable.
  */
 public interface JSONArrayConfigurable extends Configurable {
-	
-	
-	/**
-	 * Configures.
-	 *
-	 * @param value The JSON array value. Must not be {@code null}.
-	 */
-	void configure(final List<?> value);
-	
-	
-	/**
-	 * Gets the configured JSON array.
-	 *
-	 * @return The JSON array  value.
-	 */
-	List<?> getConfiguredJSONArray();
+
+
+        /**
+         * Configures.
+         *
+         * @param value The JSON array value. Must not be {@code null}.
+         */
+        void configure(final List<?> value);
+
+
+        /**
+         * Gets the configured JSON array.
+         *
+         * @return The JSON array  value.
+         */
+        List<?> getConfiguredJSONArray();
 }

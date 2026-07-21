@@ -36,10 +36,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -47,211 +44,223 @@ import static org.mockito.Mockito.when;
 class TrustMarkUtilsTest {
 
 
-	private static final RSAKey TM_SIGNING_JWK;
-
-	private static final EntityID TM1_ISSUER_ID = new EntityID("https://tm1.example.com");
-	private static final EntityID TM2_ISSUER_ID = new EntityID("https://tm2.example.com");
-	private static final EntityID SUBJECT_ID = new EntityID("https://rp.example.com");
-
-	private static final TrustMarkType TYPE_1 = new TrustMarkType("https://tm.example.com/badge-1");
-	private static final TrustMarkType TYPE_2 = new TrustMarkType("https://tm.example.com/badge-2");
-
-	private static final TrustMark TM_1;
-	private static final TrustMark TM_2;
-
-	static {
-		try {
-			TM_SIGNING_JWK = new RSAKeyGenerator(2048)
-					.keyUse(KeyUse.SIGNATURE)
-					.keyID("tm1")
-					.generate();
-
-			TM_1 = signedTrustMark(TM1_ISSUER_ID, SUBJECT_ID, TM_SIGNING_JWK, -10, null, TYPE_1);
-			TM_2 = signedTrustMark(TM2_ISSUER_ID, SUBJECT_ID, TM_SIGNING_JWK, -10, null, TYPE_2);
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
+        private static final RSAKey TM_SIGNING_JWK;
 
 
-	private static TrustMark signedTrustMark(final EntityID issuerID,
-			final EntityID subjectID,
-			final RSAKey signingJWK,
-			final long iatOffsetSeconds,
-			final Long expOffsetSeconds,
-			final TrustMarkType type)
-			throws JOSEException {
-
-		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS + iatOffsetSeconds);
-		Date exp = expOffsetSeconds != null
-				? DateUtils.fromSecondsSinceEpoch(nowTS + expOffsetSeconds)
-				: null;
-
-		TrustMarkClaimsSet claims = new TrustMarkClaimsSet(
-				new Issuer(issuerID.getValue()),
-				new Subject(subjectID.getValue()),
-				type,
-				iat,
-				exp);
-
-		return TrustMark.sign(claims, signingJWK);
-	}
+        private static final EntityID TM1_ISSUER_ID = new EntityID("https://tm1.example.com");
 
 
-	private static ClaimsSet mockClaimsSetWithTrustMarks(final JSONArray trustMarks) {
-
-		ClaimsSet claimsSet = mock(ClaimsSet.class);
-		when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
-				.thenReturn(trustMarks);
-		return claimsSet;
-	}
+        private static final EntityID TM2_ISSUER_ID = new EntityID("https://tm2.example.com");
 
 
-	private static JSONArray trustMarksArray(final TrustMark... trustMarks) {
-
-		JSONArray array = new JSONArray();
-		for (TrustMark trustMark : trustMarks) {
-			array.add(new TrustMarkEntry(trustMark).toJSONObject());
-		}
-		return array;
-	}
+        private static final EntityID SUBJECT_ID = new EntityID("https://rp.example.com");
 
 
-	@Test
-	void getTrustMarkJSONObjectsNoClaim() {
-
-		ClaimsSet claimsSet = mock(ClaimsSet.class);
-		when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
-				.thenReturn(null);
-
-		assertNull(TrustMarkUtils.getTrustMarkJSONObjects(claimsSet));
-	}
+        private static final TrustMarkType TYPE_1 = new TrustMarkType("https://tm.example.com/badge-1");
 
 
-	@Test
-	void getTrustMarkJSONObjectsInvalidArray() {
-
-		JSONArray invalid = new JSONArray();
-		invalid.add("not-an-object");
-
-		assertNull(TrustMarkUtils.getTrustMarkJSONObjects(mockClaimsSetWithTrustMarks(invalid)));
-	}
+        private static final TrustMarkType TYPE_2 = new TrustMarkType("https://tm.example.com/badge-2");
 
 
-	@Test
-	void getTrustMarkEntriesEmptyArray() {
-
-		assertNull(TrustMarkUtils.getTrustMarkEntries(mockClaimsSetWithTrustMarks(new JSONArray())));
-	}
+        private static final TrustMark TM_1;
 
 
-	@Test
-	void getTrustMarkEntriesSkipsInvalidEntries() {
-
-		JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
-
-		JSONObject invalid = new JSONObject();
-		invalid.put("trust_mark_type", TYPE_2.getValue());
-		invalid.put("trust_mark", "not-a-jwt");
-
-		JSONArray array = new JSONArray();
-		array.add(valid);
-		array.add(invalid);
-		array.add(null);
-
-		List<TrustMarkEntry> entries = TrustMarkUtils.getTrustMarkEntries(mockClaimsSetWithTrustMarks(array));
-		assertEquals(1, entries.size());
-		assertEquals(TM_1.getSignedJWT().serialize(),
-				entries.get(0).getTrustMark().getSignedJWT().serialize());
-	}
+        private static final TrustMark TM_2;
 
 
-	@Test
-	void getTrustMarkTypesSkipsInvalidTypes() {
+        static {
+                try {
+                        TM_SIGNING_JWK = new RSAKeyGenerator(2048)
+                                .keyUse(KeyUse.SIGNATURE)
+                                .keyID("tm1")
+                                .generate();
 
-		JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
-
-		JSONObject missingType = new JSONObject();
-		missingType.put("trust_mark", TM_2.getSignedJWT().serialize());
-
-		JSONArray array = new JSONArray();
-		array.add(valid);
-		array.add(missingType);
-
-		List<TrustMarkType> types = TrustMarkUtils.getTrustMarkTypes(mockClaimsSetWithTrustMarks(array));
-		assertEquals(Collections.singletonList(TYPE_1), types);
-	}
+                        TM_1 = signedTrustMark(TM1_ISSUER_ID, SUBJECT_ID, TM_SIGNING_JWK, -10, null, TYPE_1);
+                        TM_2 = signedTrustMark(TM2_ISSUER_ID, SUBJECT_ID, TM_SIGNING_JWK, -10, null, TYPE_2);
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
-	@Test
-	void getTrustMarkTypesNoClaim() {
+        private static TrustMark signedTrustMark(final EntityID issuerID,
+                                                 final EntityID subjectID,
+                                                 final RSAKey signingJWK,
+                                                 final long iatOffsetSeconds,
+                                                 final Long expOffsetSeconds,
+                                                 final TrustMarkType type)
+                throws JOSEException {
 
-		ClaimsSet claimsSet = mock(ClaimsSet.class);
-		when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
-				.thenReturn(null);
+                long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
+                Date iat = DateUtils.fromSecondsSinceEpoch(nowTS + iatOffsetSeconds);
+                Date exp = expOffsetSeconds != null
+                        ? DateUtils.fromSecondsSinceEpoch(nowTS + expOffsetSeconds)
+                        : null;
 
-		assertTrue(TrustMarkUtils.getTrustMarkTypes(claimsSet).isEmpty());
-	}
+                TrustMarkClaimsSet claims = new TrustMarkClaimsSet(
+                        new Issuer(issuerID.getValue()),
+                        new Subject(subjectID.getValue()),
+                        type,
+                        iat,
+                        exp);
 
-
-	@Test
-	void getTrustMarkByType() {
-
-		ClaimsSet claimsSet = mockClaimsSetWithTrustMarks(trustMarksArray(TM_1, TM_2));
-
-		assertEquals(TM_1.getSignedJWT().serialize(),
-				TrustMarkUtils.getTrustMarkByType(claimsSet, TYPE_1).getSignedJWT().serialize());
-		assertNull(TrustMarkUtils.getTrustMarkByType(claimsSet, new TrustMarkType("unknown")));
-	}
-
-
-	@Test
-	void getTrustMarksByType() {
-
-		ClaimsSet claimsSet = mockClaimsSetWithTrustMarks(trustMarksArray(TM_1, TM_2));
-
-		List<TrustMark> marks = TrustMarkUtils.getTrustMarksByType(claimsSet, TYPE_1);
-		assertEquals(1, marks.size());
-		assertEquals(TM_1.getSignedJWT().serialize(), marks.get(0).getSignedJWT().serialize());
-
-		assertTrue(TrustMarkUtils.getTrustMarksByType(claimsSet, new TrustMarkType("unknown")).isEmpty());
-
-		ClaimsSet emptyClaimsSet = mock(ClaimsSet.class);
-		when(emptyClaimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
-				.thenReturn(null);
-		assertTrue(TrustMarkUtils.getTrustMarksByType(emptyClaimsSet, TYPE_1).isEmpty());
-	}
+                return TrustMark.sign(claims, signingJWK);
+        }
 
 
-	@Test
-	void getTrustMarksByTypeSkipsInvalidEntries() {
+        private static ClaimsSet mockClaimsSetWithTrustMarks(final JSONArray trustMarks) {
 
-		JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
-
-		JSONObject wrongType = new TrustMarkEntry(TM_2).toJSONObject();
-		wrongType.put("trust_mark_type", TYPE_1.getValue());
-
-		JSONArray array = new JSONArray();
-		array.add(valid);
-		array.add(wrongType);
-
-		List<TrustMark> marks = TrustMarkUtils.getTrustMarksByType(
-				mockClaimsSetWithTrustMarks(array),
-				TYPE_1);
-		assertEquals(1, marks.size());
-		assertEquals(TM_1.getSignedJWT().serialize(), marks.get(0).getSignedJWT().serialize());
-	}
+                ClaimsSet claimsSet = mock(ClaimsSet.class);
+                when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
+                        .thenReturn(trustMarks);
+                return claimsSet;
+        }
 
 
-	@Test
-	void getTrustMarksByTypeNullType() {
+        private static JSONArray trustMarksArray(final TrustMark... trustMarks) {
 
-		try {
-			TrustMarkUtils.getTrustMarksByType(mock(ClaimsSet.class), null);
-			fail();
-		} catch (NullPointerException e) {
-			// Objects.requireNonNull — no application message to assert
-		}
-	}
+                JSONArray array = new JSONArray();
+                for (TrustMark trustMark: trustMarks) {
+                        array.add(new TrustMarkEntry(trustMark).toJSONObject());
+                }
+                return array;
+        }
+
+
+        @Test
+        void getTrustMarkJSONObjectsNoClaim() {
+
+                ClaimsSet claimsSet = mock(ClaimsSet.class);
+                when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
+                        .thenReturn(null);
+
+                assertNull(TrustMarkUtils.getTrustMarkJSONObjects(claimsSet));
+        }
+
+
+        @Test
+        void getTrustMarkJSONObjectsInvalidArray() {
+
+                JSONArray invalid = new JSONArray();
+                invalid.add("not-an-object");
+
+                assertNull(TrustMarkUtils.getTrustMarkJSONObjects(mockClaimsSetWithTrustMarks(invalid)));
+        }
+
+
+        @Test
+        void getTrustMarkEntriesEmptyArray() {
+
+                assertNull(TrustMarkUtils.getTrustMarkEntries(mockClaimsSetWithTrustMarks(new JSONArray())));
+        }
+
+
+        @Test
+        void getTrustMarkEntriesSkipsInvalidEntries() {
+
+                JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
+
+                JSONObject invalid = new JSONObject();
+                invalid.put("trust_mark_type", TYPE_2.getValue());
+                invalid.put("trust_mark", "not-a-jwt");
+
+                JSONArray array = new JSONArray();
+                array.add(valid);
+                array.add(invalid);
+                array.add(null);
+
+                List<TrustMarkEntry> entries = TrustMarkUtils.getTrustMarkEntries(mockClaimsSetWithTrustMarks(array));
+                assertEquals(1, entries.size());
+                assertEquals(TM_1.getSignedJWT().serialize(),
+                             entries.get(0).getTrustMark().getSignedJWT().serialize());
+        }
+
+
+        @Test
+        void getTrustMarkTypesSkipsInvalidTypes() {
+
+                JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
+
+                JSONObject missingType = new JSONObject();
+                missingType.put("trust_mark", TM_2.getSignedJWT().serialize());
+
+                JSONArray array = new JSONArray();
+                array.add(valid);
+                array.add(missingType);
+
+                List<TrustMarkType> types = TrustMarkUtils.getTrustMarkTypes(mockClaimsSetWithTrustMarks(array));
+                assertEquals(Collections.singletonList(TYPE_1), types);
+        }
+
+
+        @Test
+        void getTrustMarkTypesNoClaim() {
+
+                ClaimsSet claimsSet = mock(ClaimsSet.class);
+                when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
+                        .thenReturn(null);
+
+                assertTrue(TrustMarkUtils.getTrustMarkTypes(claimsSet).isEmpty());
+        }
+
+
+        @Test
+        void getTrustMarkByType() {
+
+                ClaimsSet claimsSet = mockClaimsSetWithTrustMarks(trustMarksArray(TM_1, TM_2));
+
+                assertEquals(TM_1.getSignedJWT().serialize(),
+                             TrustMarkUtils.getTrustMarkByType(claimsSet, TYPE_1).getSignedJWT().serialize());
+                assertNull(TrustMarkUtils.getTrustMarkByType(claimsSet, new TrustMarkType("unknown")));
+        }
+
+
+        @Test
+        void getTrustMarksByType() {
+
+                ClaimsSet claimsSet = mockClaimsSetWithTrustMarks(trustMarksArray(TM_1, TM_2));
+
+                List<TrustMark> marks = TrustMarkUtils.getTrustMarksByType(claimsSet, TYPE_1);
+                assertEquals(1, marks.size());
+                assertEquals(TM_1.getSignedJWT().serialize(), marks.get(0).getSignedJWT().serialize());
+
+                assertTrue(TrustMarkUtils.getTrustMarksByType(claimsSet, new TrustMarkType("unknown")).isEmpty());
+
+                ClaimsSet emptyClaimsSet = mock(ClaimsSet.class);
+                when(emptyClaimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
+                        .thenReturn(null);
+                assertTrue(TrustMarkUtils.getTrustMarksByType(emptyClaimsSet, TYPE_1).isEmpty());
+        }
+
+
+        @Test
+        void getTrustMarksByTypeSkipsInvalidEntries() {
+
+                JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
+
+                JSONObject wrongType = new TrustMarkEntry(TM_2).toJSONObject();
+                wrongType.put("trust_mark_type", TYPE_1.getValue());
+
+                JSONArray array = new JSONArray();
+                array.add(valid);
+                array.add(wrongType);
+
+                List<TrustMark> marks = TrustMarkUtils.getTrustMarksByType(
+                        mockClaimsSetWithTrustMarks(array),
+                        TYPE_1);
+                assertEquals(1, marks.size());
+                assertEquals(TM_1.getSignedJWT().serialize(), marks.get(0).getSignedJWT().serialize());
+        }
+
+
+        @Test
+        void getTrustMarksByTypeNullType() {
+
+                try {
+                        TrustMarkUtils.getTrustMarksByType(mock(ClaimsSet.class), null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // Objects.requireNonNull — no application message to assert
+                }
+        }
 }

@@ -31,12 +31,11 @@ import net.minidev.json.JSONObject;
 
 import java.util.*;
 
+
 /**
  * Entity configuration claims set.
- *
  * <p>
  * Standard claims:
- *
  * <ul>
  * <li>iss (required)
  * <li>sub (required)
@@ -50,10 +49,8 @@ import java.util.*;
  * <li>trust_mark_issuers (optional)
  * <li>trust_mark_owners (optional)
  * </ul>
- *
  * <p>
  * Example entity configuration claims set:
- *
  * <pre>
  * {
  *   "iss": "https://rp.sunet.se",
@@ -87,50 +84,56 @@ import java.util.*;
  *   "authority_hints": [ "https://edugain.org/federation" ]
  * }
  * </pre>
- *
  * <p>
  * Related specifications:
- *
  * <ul>
  * <li>OpenID Federation 1.0, section 3.1.2.
  * </ul>
  */
 public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
 
+
         /**
          * The authority hints claim name.
          */
         public static final String AUTHORITY_HINTS_CLAIM_NAME = "authority_hints";
+
 
         /**
          * The authority hints claim name.
          */
         public static final String TRUST_ANCHOR_HINTS_CLAIM_NAME = "trust_anchor_hints";
 
+
         /**
          * The trust marks claim name.
          */
         public static final String TRUST_MARKS_CLAIM_NAME = "trust_marks";
+
 
         /**
          * The trust mark issuers claim name.
          */
         public static final String TRUST_MARK_ISSUERS_CLAIM_NAME = "trust_mark_issuers";
 
+
         /**
          * The trust mark owners claim name.
          */
         public static final String TRUST_MARK_OWNERS_CLAIM_NAME = "trust_mark_owners";
+
 
         /**
          * The names of the standard top-level claims.
          */
         private static final Set<String> STD_CLAIM_NAMES;
 
+
         /**
          * The names of the required top-level claims.
          */
         private static final Set<String> REQUIRED_CLAIM_NAMES;
+
 
         static {
                 Set<String> stdClaimNames = new HashSet<>(EntityStatementClaimsSet.getStandardClaimNames());
@@ -145,6 +148,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 REQUIRED_CLAIM_NAMES = Collections.unmodifiableSet(requiredClaimNames);
         }
 
+
         /**
          * Gets the names of the standard top-level claims.
          *
@@ -154,6 +158,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
 
                 return STD_CLAIM_NAMES;
         }
+
 
         /**
          * Gets the names of the required top-level claims.
@@ -165,43 +170,43 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 return REQUIRED_CLAIM_NAMES;
         }
 
+
         /**
-         * Creates a new entity configuration claims set with the minimum required
-         * claims.
+         * Creates a new entity configuration claims set with the minimum required claims.
          *
          * @param entityID The issuer and subject. Must not be {@code null}.
          * @param iat      The issue time. Must not be {@code null}.
          * @param exp      The expiration time. Must not be {@code null}.
-         * @param jwks     The entity public JWK set. May be {@code null} for leaf
-         *                 entities when permitted by the OpenID Federation profile.
+         * @param jwks     The entity public JWK set. May be {@code null} for leaf entities when
+         *                 permitted by the OpenID Federation profile.
          */
         public EntityConfigurationClaimsSet(final EntityID entityID,
-                        final Date iat,
-                        final Date exp,
-                        final JWKSet jwks) {
+                                            final Date iat,
+                                            final Date exp,
+                                            final JWKSet jwks) {
                 super(entityID.toIssuer(), entityID.toSubject(), iat, exp, jwks);
         }
 
+
         /**
-         * Creates a new entity configuration claims set with the minimum required
-         * claims.
+         * Creates a new entity configuration claims set with the minimum required claims.
          *
          * @param sub  The subject (and issuer). Must not be {@code null}.
          * @param iat  The issue time. Must not be {@code null}.
          * @param exp  The expiration time. Must not be {@code null}.
-         * @param jwks The entity public JWK set. May be {@code null} for leaf entities
-         *             when permitted by the OpenID Federation profile.
+         * @param jwks The entity public JWK set. May be {@code null} for leaf entities when
+         *             permitted by the OpenID Federation profile.
          */
         public EntityConfigurationClaimsSet(final Subject sub,
-                        final Date iat,
-                        final Date exp,
-                        final JWKSet jwks) {
+                                            final Date iat,
+                                            final Date exp,
+                                            final JWKSet jwks) {
                 super(new Issuer(sub), sub, iat, exp, jwks);
         }
 
+
         /**
-         * Creates a new empty entity configuration claims set from the specified JWT
-         * claims set.
+         * Creates a new empty entity configuration claims set from the specified JWT claims set.
          *
          * @param jwtClaimsSet The claims set. Must not be {@code null}.
          *
@@ -209,14 +214,15 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
          *                        configuration claims set.
          */
         public EntityConfigurationClaimsSet(final JWTClaimsSet jwtClaimsSet)
-                        throws ParseException {
+                throws ParseException {
                 super(jwtClaimsSet);
                 validate();
         }
 
+
         @Override
         protected void validate()
-                        throws ParseException {
+                throws ParseException {
 
                 // iss, sub, iat, exp, jwks
                 super.validate();
@@ -224,7 +230,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 // iss == sub
                 if (!getIssuer().getValue().equals(getSubject().getValue())) {
                         throw new ParseException("Entity configuration " + ISS_CLAIM_NAME + " must be equal to "
-                                        + SUB_CLAIM_NAME);
+                                                         + SUB_CLAIM_NAME);
                 }
 
                 // authority_hints
@@ -234,7 +240,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
                 if (authorityHints != null && authorityHints.isEmpty()) {
                         throw new ParseException(
-                                        "Entity configuration " + AUTHORITY_HINTS_CLAIM_NAME + " must not be empty");
+                                "Entity configuration " + AUTHORITY_HINTS_CLAIM_NAME + " must not be empty");
                 }
 
                 // trust_anchor_hints
@@ -244,7 +250,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
                 if (trustAnchorHints != null && trustAnchorHints.isEmpty()) {
                         throw new ParseException(
-                                        "Entity configuration " + TRUST_ANCHOR_HINTS_CLAIM_NAME + " must not be empty");
+                                "Entity configuration " + TRUST_ANCHOR_HINTS_CLAIM_NAME + " must not be empty");
                 }
 
                 // trust_marks
@@ -268,31 +274,31 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 // claims not allowed in entity configuration
                 if (getClaim(SubordinateStatementClaimsSet.CONSTRAINTS_CLAIM_NAME) != null) {
                         throw new ParseException("Entity configuration must not include "
-                                        + SubordinateStatementClaimsSet.CONSTRAINTS_CLAIM_NAME);
+                                                         + SubordinateStatementClaimsSet.CONSTRAINTS_CLAIM_NAME);
                 }
 
                 if (getClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME) != null) {
                         throw new ParseException("Entity configuration must not include "
-                                        + SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME);
+                                                         + SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME);
                 }
 
                 if (getClaim(SubordinateStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME) != null) {
                         throw new ParseException("Entity configuration must not include "
-                                        + SubordinateStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME);
+                                                         + SubordinateStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME);
                 }
 
                 if (getClaim(SubordinateStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME) != null) {
                         throw new ParseException("Entity configuration must not include "
-                                        + SubordinateStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME);
+                                                         + SubordinateStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME);
                 }
         }
 
+
         /**
-         * Gets the entity IDs of the immediate superiors designated as authority hints.
-         * Corresponds to the {@code authority_hints} claim.
+         * Gets the entity IDs of the immediate superiors designated as authority hints. Corresponds
+         * to the {@code authority_hints} claim.
          *
-         * @return The authority hints, {@code null} for a trust anchor or if parsing
-         *         failed.
+         * @return The authority hints, {@code null} for a trust anchor or if parsing failed.
          */
         public List<EntityID> getAuthorityHints() {
 
@@ -304,18 +310,19 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
 
                 List<EntityID> superiors = new LinkedList<>();
-                for (String s : strings) {
+                for (String s: strings) {
                         superiors.add(new EntityID(s));
                 }
                 return superiors;
         }
 
+
         /**
-         * Sets the entity IDs of the immediate superiors designated as authority hints.
-         * Corresponds to the {@code authority_hints} claim.
+         * Sets the entity IDs of the immediate superiors designated as authority hints. Corresponds
+         * to the {@code authority_hints} claim.
          *
-         * @param authorityHints The authority hints, {@code null} or empty list for a
-         *                       trust anchor.
+         * @param authorityHints The authority hints, {@code null} or empty list for a trust
+         *                       anchor.
          */
         public void setAuthorityHints(final List<EntityID> authorityHints) {
 
@@ -327,12 +334,12 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
         }
 
+
         /**
-         * Gets the entity IDs of the trusted anchors. Corresponds to the
-         * {@code trust_anchor_hints} claim.
+         * Gets the entity IDs of the trusted anchors. Corresponds to the {@code trust_anchor_hints}
+         * claim.
          *
-         * @return The trust anchor hints, {@code null} for a trust anchor or if parsing
-         *         failed.
+         * @return The trust anchor hints, {@code null} for a trust anchor or if parsing failed.
          */
         public List<EntityID> getTrustAnchorHints() {
 
@@ -344,18 +351,19 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
 
                 List<EntityID> anchors = new LinkedList<>();
-                for (String s : strings) {
+                for (String s: strings) {
                         anchors.add(new EntityID(s));
                 }
                 return anchors;
         }
 
+
         /**
-         * Sets the entity IDs of the trusted anchors. Corresponds to the
-         * {@code trust_anchor_hints} claim.
+         * Sets the entity IDs of the trusted anchors. Corresponds to the {@code trust_anchor_hints}
+         * claim.
          *
-         * @param trustAnchorHints The trust anchor hints, {@code null} or empty list
-         *                         for a trust anchor.
+         * @param trustAnchorHints The trust anchor hints, {@code null} or empty list for a trust
+         *                         anchor.
          */
         public void setTrustAnchorHints(final List<EntityID> trustAnchorHints) {
 
@@ -367,6 +375,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
         }
 
+
         /**
          * Gets the trust marks. Corresponds to the {@code trust_marks} claim.
          *
@@ -377,9 +386,9 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 return TrustMarkUtils.getTrustMarkEntries(this);
         }
 
+
         /**
-         * Gets the trust mark types. The types are obtained from the
-         * {@code trust_marks} claim.
+         * Gets the trust mark types. The types are obtained from the {@code trust_marks} claim.
          *
          * @return The trust mark types, empty list if none found.
          */
@@ -388,9 +397,10 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 return TrustMarkUtils.getTrustMarkTypes(this);
         }
 
+
         /**
-         * Gets the first trust mark with the specified type. The trust mark is searched
-         * in the {@code trust_marks} claim.
+         * Gets the first trust mark with the specified type. The trust mark is searched in the
+         * {@code trust_marks} claim.
          *
          * @param type The trust mark type. Must not be {@code null}.
          *
@@ -401,9 +411,10 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 return TrustMarkUtils.getTrustMarkByType(this, type);
         }
 
+
         /**
-         * Gets the trust marks with the specified type. The trust marks are searched in
-         * the {@code trust_marks} claim.
+         * Gets the trust marks with the specified type. The trust marks are searched in the
+         * {@code trust_marks} claim.
          *
          * @param type The trust mark type. Must not be {@code null}.
          *
@@ -414,6 +425,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 return TrustMarkUtils.getTrustMarksByType(this, type);
         }
 
+
         /**
          * Sets the trust marks. Corresponds to the {@code trust_marks} claim.
          *
@@ -423,7 +435,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
 
                 if (trustMarks != null) {
                         JSONArray array = new JSONArray();
-                        for (TrustMarkEntry en : trustMarks) {
+                        for (TrustMarkEntry en: trustMarks) {
                                 array.add(en.toJSONObject());
                         }
                         setClaim(TRUST_MARKS_CLAIM_NAME, array);
@@ -432,12 +444,11 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
         }
 
+
         /**
-         * Gets the trust mark issuers. Corresponds to the {@code trust_mark_issuers}
-         * claim.
+         * Gets the trust mark issuers. Corresponds to the {@code trust_mark_issuers} claim.
          *
-         * @return The trust mark issuers, {@code null} if not specified or parsing
-         *         failed.
+         * @return The trust mark issuers, {@code null} if not specified or parsing failed.
          */
         public Map<TrustMarkType, List<EntityID>> getTrustMarkIssuers() {
 
@@ -447,10 +458,10 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
 
                 Map<TrustMarkType, List<EntityID>> tmIssuers = new LinkedHashMap<>();
-                for (String tmTypeString : o.keySet()) {
+                for (String tmTypeString: o.keySet()) {
                         try {
                                 List<EntityID> issuerList = new LinkedList<>();
-                                for (String entityIDString : JSONObjectUtils.getStringList(o, tmTypeString)) {
+                                for (String entityIDString: JSONObjectUtils.getStringList(o, tmTypeString)) {
                                         issuerList.add(EntityID.parse(entityIDString));
                                 }
                                 tmIssuers.put(TrustMarkType.parse(tmTypeString), issuerList);
@@ -461,9 +472,9 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 return tmIssuers;
         }
 
+
         /**
-         * Sets the trust marks issuers. Corresponds to the {@code trust_mark_issuers}
-         * claim.
+         * Sets the trust marks issuers. Corresponds to the {@code trust_mark_issuers} claim.
          *
          * @param tmIssuers The trust mark issuers, {@code null} if not specified.
          */
@@ -471,7 +482,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
 
                 if (tmIssuers != null) {
                         JSONObject jsonObject = new JSONObject();
-                        for (Map.Entry<TrustMarkType, List<EntityID>> en : tmIssuers.entrySet()) {
+                        for (Map.Entry<TrustMarkType, List<EntityID>> en: tmIssuers.entrySet()) {
                                 jsonObject.put(en.getKey().getValue(), EntityID.toStringList(en.getValue()));
                         }
                         setClaim(TRUST_MARK_ISSUERS_CLAIM_NAME, jsonObject);
@@ -480,12 +491,11 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 }
         }
 
+
         /**
-         * Gets the trust mark owners. Corresponds to the {@code trust_mark_owners}
-         * claim.
+         * Gets the trust mark owners. Corresponds to the {@code trust_mark_owners} claim.
          *
-         * @return The trust marks owners, {@code null} if not specified or parsing
-         *         failed.
+         * @return The trust marks owners, {@code null} if not specified or parsing failed.
          */
         public Map<TrustMarkType, TrustMarkOwner> getTrustMarkOwners() {
 
@@ -497,10 +507,10 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
 
                 Map<TrustMarkType, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
 
-                for (String idString : o.keySet()) {
+                for (String idString: o.keySet()) {
                         try {
                                 tmOwners.put(TrustMarkType.parse(idString),
-                                                TrustMarkOwner.parse(JSONObjectUtils.getJSONObject(o, idString)));
+                                             TrustMarkOwner.parse(JSONObjectUtils.getJSONObject(o, idString)));
                         } catch (ParseException e) {
                                 // continue
                         }
@@ -509,9 +519,9 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
                 return tmOwners;
         }
 
+
         /**
-         * Sets the trust mark owners. Corresponds to the {@code trust_mark_owners}
-         * claim.
+         * Sets the trust mark owners. Corresponds to the {@code trust_mark_owners} claim.
          *
          * @param tmOwners The trust mark owners, {@code null} if not specified.
          */
@@ -519,7 +529,7 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
 
                 if (tmOwners != null) {
                         JSONObject jsonObject = new JSONObject();
-                        for (Map.Entry<TrustMarkType, TrustMarkOwner> en : tmOwners.entrySet()) {
+                        for (Map.Entry<TrustMarkType, TrustMarkOwner> en: tmOwners.entrySet()) {
                                 jsonObject.put(en.getKey().getValue(), en.getValue().toJSONObject());
                         }
                         setClaim(TRUST_MARK_OWNERS_CLAIM_NAME, jsonObject);

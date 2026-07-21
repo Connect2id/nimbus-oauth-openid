@@ -22,20 +22,20 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.configurabl
  * Generic (any JSON type) configurable.
  */
 public interface GenericConfigurable extends Configurable {
-	
-	
-	/**
-	 * Configures.
-	 *
-	 * @param value The value.
-	 */
-	void configure(final Object value);
-	
-	
-	/**
-	 * Gets the configured value.
-	 *
-	 * @return The configured value.
-	 */
-	Object getConfiguredValue();
+
+
+        /**
+         * Configures.
+         *
+         * @param value The value.
+         */
+        void configure(final Object value);
+
+
+        /**
+         * Gets the configured value.
+         *
+         * @return The configured value.
+         */
+        Object getConfiguredValue();
 }

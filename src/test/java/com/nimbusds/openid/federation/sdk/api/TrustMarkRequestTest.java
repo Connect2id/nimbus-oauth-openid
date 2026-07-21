@@ -36,22 +36,30 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkRequestTest {
 
+
         private static final TrustMarkType TRUST_MARK_TYPE = new TrustMarkType("https://example.com/trustmark/001");
+
+
         private static final EntityID AUTHORITY = new EntityID("https://ta.example.com");
+
+
         private static final URI ENDPOINT = URI.create("https://ta.example.com/trust_mark");
+
+
         private static final Subject SUBJECT = new Subject("https://rp.example.com");
+
+
         private static final RSAKey CLIENT_JWK;
+
+
         private static final PrivateKeyJWT PRIVATE_KEY_JWT;
+
 
         static {
                 try {
@@ -76,8 +84,9 @@ class TrustMarkRequestTest {
         }
 
 
-	@Test
-	void lifeCycle() throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
                 TrustMarkRequest request = new TrustMarkRequest(ENDPOINT, TRUST_MARK_TYPE, SUBJECT);
                 assertEquals(ENDPOINT, request.getEndpointURI());
@@ -115,8 +124,9 @@ class TrustMarkRequestTest {
         }
 
 
-	@Test
-	void constructorWithPrivateKeyJWT() throws Exception {
+        @Test
+        void constructorWithPrivateKeyJWT()
+                throws Exception {
 
                 TrustMarkRequest request = new TrustMarkRequest(ENDPOINT, PRIVATE_KEY_JWT, TRUST_MARK_TYPE, SUBJECT);
                 assertEquals(ENDPOINT, request.getEndpointURI());
@@ -166,8 +176,8 @@ class TrustMarkRequestTest {
         }
 
 
-	@Test
-	void constructorNullEndpoint() {
+        @Test
+        void constructorNullEndpoint() {
                 TrustMarkRequest request = new TrustMarkRequest(null, TRUST_MARK_TYPE, SUBJECT);
                 assertNull(request.getEndpointURI());
                 assertNull(request.getPrivateKeyJWT());
@@ -176,22 +186,25 @@ class TrustMarkRequestTest {
                 assertEquals(SUBJECT.getValue(), request.getSubjectEntityID().getValue());
         }
 
-	@Test
-	void constructorNullTrustMarkType() {
-		assertThrows(NullPointerException.class, () -> {
-			new TrustMarkRequest(ENDPOINT, null, SUBJECT);
-		});
-	}
 
-	@Test
-	void constructorNullSubject() {
-		assertThrows(NullPointerException.class, () -> {
-			new TrustMarkRequest(ENDPOINT, TRUST_MARK_TYPE, null);
-		});
-	}
+        @Test
+        void constructorNullTrustMarkType() {
+                assertThrows(NullPointerException.class, ()->{
+                        new TrustMarkRequest(ENDPOINT, null, SUBJECT);
+                });
+        }
 
-	@Test
-	void parseMissingTrustMarkType() {
+
+        @Test
+        void constructorNullSubject() {
+                assertThrows(NullPointerException.class, ()->{
+                        new TrustMarkRequest(ENDPOINT, TRUST_MARK_TYPE, null);
+                });
+        }
+
+
+        @Test
+        void parseMissingTrustMarkType() {
                 Map<String, List<String>> params = new HashMap<>();
                 params.put("sub", Collections.singletonList("https://entity.example.com"));
 
@@ -203,8 +216,9 @@ class TrustMarkRequestTest {
                 }
         }
 
-	@Test
-	void parseBlankTrustMarkType() {
+
+        @Test
+        void parseBlankTrustMarkType() {
                 Map<String, List<String>> params = new HashMap<>();
                 params.put("trust_mark_type", Collections.singletonList(""));
                 params.put("sub", Collections.singletonList("https://entity.example.com"));
@@ -217,8 +231,9 @@ class TrustMarkRequestTest {
                 }
         }
 
-	@Test
-	void parseMissingSub() {
+
+        @Test
+        void parseMissingSub() {
                 Map<String, List<String>> params = new HashMap<>();
                 params.put("trust_mark_type", Collections.singletonList("https://example.com/trustmark/001"));
 
@@ -230,8 +245,9 @@ class TrustMarkRequestTest {
                 }
         }
 
-	@Test
-	void parseBlankSub() {
+
+        @Test
+        void parseBlankSub() {
                 Map<String, List<String>> params = new HashMap<>();
                 params.put("trust_mark_type", Collections.singletonList("https://example.com/trustmark/001"));
                 params.put("sub", Collections.singletonList(""));
@@ -244,10 +260,12 @@ class TrustMarkRequestTest {
                 }
         }
 
-	@Test
-	void parseFromHTTPRequestInvalidMethod() throws Exception {
+
+        @Test
+        void parseFromHTTPRequestInvalidMethod()
+                throws Exception {
                 HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT,
-                        new URI("https://example.com/trust_mark?trust_mark_type=https://example.com/trustmark/001&sub=https://entity.example.com"));
+                                                          new URI("https://example.com/trust_mark?trust_mark_type=https://example.com/trustmark/001&sub=https://entity.example.com"));
 
                 try {
                         TrustMarkRequest.parse(httpRequest);

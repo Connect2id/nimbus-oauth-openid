@@ -26,11 +26,9 @@ import java.util.Objects;
 
 
 /**
- * Entity listing error response. Intended for subordinate entity and
- * trustmarked entity listing responses.
- *
+ * Entity listing error response. Intended for subordinate entity and trustmarked entity listing
+ * responses.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, sections 8.2.2, 8.5.2.
  * </ul>
@@ -39,58 +37,57 @@ import java.util.Objects;
 public class EntityListingErrorResponse extends EntityListingResponse {
 
 
-	/**
-	 * The federation API error.
-	 */
-	private final FederationAPIError error;
+        /**
+         * The federation API error.
+         */
+        private final FederationAPIError error;
 
 
-	/**
-	 * Creates a new entity listing error response.
-	 *
-	 * @param error The federation API error. Must not be {@code null}.
-	 */
-	public EntityListingErrorResponse(final FederationAPIError error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * Creates a new entity listing error response.
+         *
+         * @param error The federation API error. Must not be {@code null}.
+         */
+        public EntityListingErrorResponse(final FederationAPIError error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	/**
-	 * Returns the federation API error.
-	 *
-	 * @return The federation API error.
-	 */
-	public FederationAPIError getErrorObject() {
-		return error;
-	}
+        /**
+         * Returns the federation API error.
+         *
+         * @return The federation API error.
+         */
+        public FederationAPIError getErrorObject() {
+                return error;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return false;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return false;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		return error.toHTTPResponse();
-	}
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                return error.toHTTPResponse();
+        }
 
 
-	/**
-	 * Parses an entity listing error response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The entity listing error response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static EntityListingErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Parses an entity listing error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The entity listing error response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static EntityListingErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
 
-		httpResponse.ensureStatusCodeNotOK();
-		return new EntityListingErrorResponse(FederationAPIError.parse(httpResponse));
-	}
+                httpResponse.ensureStatusCodeNotOK();
+                return new EntityListingErrorResponse(FederationAPIError.parse(httpResponse));
+        }
 }

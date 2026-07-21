@@ -22,69 +22,68 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class SubordinateListingErrorResponseTest {
 
 
-	@Test
-	void lifecycle() throws Exception {
+        @Test
+        void lifecycle()
+                throws Exception {
 
-		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Invalid trust_marked request parameter")
-			.withStatusCode(400);
+                FederationAPIError error = new FederationAPIError(
+                        "invalid_request",
+                        "Invalid trust_marked request parameter")
+                        .withStatusCode(400);
 
-		EntityListingErrorResponse response = new EntityListingErrorResponse(error);
-		assertEquals(error, response.getErrorObject());
-		assertFalse(response.indicatesSuccess());
+                EntityListingErrorResponse response = new EntityListingErrorResponse(error);
+                assertEquals(error, response.getErrorObject());
+                assertFalse(response.indicatesSuccess());
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
+                assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 
-		response = EntityListingErrorResponse.parse(httpResponse);
-		assertEquals(error, response.getErrorObject());
-		assertFalse(response.indicatesSuccess());
-	}
-
-
-	@Test
-	void rejectNullErrorObject() {
-		
-		try {
-			new EntityListingErrorResponse(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                response = EntityListingErrorResponse.parse(httpResponse);
+                assertEquals(error, response.getErrorObject());
+                assertFalse(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseRejectHTTPSuccess() {
+        @Test
+        void rejectNullErrorObject() {
 
-		try {
-			EntityListingErrorResponse.parse(new HTTPResponse(200));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
-		}
-	}
+                try {
+                        new EntityListingErrorResponse(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseNoErrorObject() throws Exception {
+        @Test
+        void parseRejectHTTPSuccess() {
 
-		EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
-		FederationAPIError error = response.getErrorObject();
-		assertEquals(400, error.getHTTPStatusCode());
-		assertNull(error.getDescription());
-		assertNull(error.getCode());
-	}
+                try {
+                        EntityListingErrorResponse.parse(new HTTPResponse(200));
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseNoErrorObject()
+                throws Exception {
+
+                EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
+                FederationAPIError error = response.getErrorObject();
+                assertEquals(400, error.getHTTPStatusCode());
+                assertNull(error.getDescription());
+                assertNull(error.getCode());
+        }
 }

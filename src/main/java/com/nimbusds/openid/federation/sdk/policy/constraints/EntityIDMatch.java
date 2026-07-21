@@ -24,56 +24,53 @@ import com.nimbusds.openid.federation.sdk.entities.EntityID;
 
 /**
  * Entity ID match.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 6.2.2.
  *     <li>RFC 5280, section 4.2.1.10.
  * </ul>
  */
 public abstract class EntityIDMatch {
-	
-	
-	/**
-	 * Matches an entity ID.
-	 *
-	 * @param entityID The entity ID to match. Must not be {@code null}.
-	 *
-	 * @return {@code true} if the entity ID matches, {@code false} if not.
-	 */
-	public abstract boolean matches(final EntityID entityID);
 
 
-	@Override
-	public abstract String toString();
+        /**
+         * Matches an entity ID.
+         *
+         * @param entityID The entity ID to match. Must not be {@code null}.
+         *
+         * @return {@code true} if the entity ID matches, {@code false} if not.
+         */
+        public abstract boolean matches(final EntityID entityID);
 
 
-	@Override
-	public abstract boolean equals(final Object other);
+        @Override
+        public abstract String toString();
 
 
-	/**
-	 * Parses an entity ID match from the specified value.
-	 *
-	 * @param value The value.
-	 *
-	 * @return The {@link EntityIDExactMatch} or
-	 *         {@link EntityIDSubtreeMatch}.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static EntityIDMatch parse(final String value)
-		throws ParseException {
+        @Override
+        public abstract boolean equals(final Object other);
 
-		try {
-			return new EntityIDSubtreeMatch(value);
-		} catch (IllegalArgumentException e) {
-			try {
-				return new EntityIDExactMatch(new EntityID(value));
-			} catch (IllegalArgumentException e2) {
-				throw new ParseException(e2.getMessage(), e2);
-			}
-		}
-	}
+
+        /**
+         * Parses an entity ID match from the specified value.
+         *
+         * @param value The value.
+         *
+         * @return The {@link EntityIDExactMatch} or {@link EntityIDSubtreeMatch}.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static EntityIDMatch parse(final String value)
+                throws ParseException {
+
+                try {
+                        return new EntityIDSubtreeMatch(value);
+                } catch (IllegalArgumentException e) {
+                        try {
+                                return new EntityIDExactMatch(new EntityID(value));
+                        } catch (IllegalArgumentException e2) {
+                                throw new ParseException(e2.getMessage(), e2);
+                        }
+                }
+        }
 }

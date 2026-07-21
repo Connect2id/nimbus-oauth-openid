@@ -24,15 +24,15 @@ package com.nimbusds.openid.federation.sdk.trust;
 public class InvalidEntityMetadataException extends Exception {
 
 
-	private static final long serialVersionUID = 7688764782255523588L;
+        private static final long serialVersionUID = 7688764782255523588L;
 
 
-	/**
-	 * Creates a new invalid entity metadata exception.
-	 *
-	 * @param message The exception message.
-	 */
-	public InvalidEntityMetadataException(final String message) {
-		super(message);
-	}
+        /**
+         * Creates a new invalid entity metadata exception.
+         *
+         * @param message The exception message.
+         */
+        public InvalidEntityMetadataException(final String message) {
+                super(message);
+        }
 }

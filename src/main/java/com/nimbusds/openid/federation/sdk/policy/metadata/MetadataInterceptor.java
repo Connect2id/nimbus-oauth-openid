@@ -24,41 +24,37 @@ import net.minidev.json.JSONObject;
 
 
 /**
- * Interceptor of entity type metadata before and after any metadata policies
- * are applied to it.
+ * Interceptor of entity type metadata before and after any metadata policies are applied to it.
  */
 public interface MetadataInterceptor {
 
 
         /**
-         * Intercepts the metadata for the specified entity type before any
-         * metadata policies are applied to it.
+         * Intercepts the metadata for the specified entity type before any metadata policies are
+         * applied to it.
          *
          * @param entityType The entity type. Must not be {@code null}.
          * @param metadata   The metadata.
          *
-         * @return The metadata to apply metadata policies on, may be modified.
-         *         Not {@code null}.
+         * @return The metadata to apply metadata policies on, may be modified. Not {@code null}.
          *
-         * @throws PolicyViolationException If the metadata is rejected due to
-         *                                  a policy violation.
+         * @throws PolicyViolationException If the metadata is rejected due to a policy violation.
          */
         JSONObject onIngress(final EntityType entityType, final JSONObject metadata)
                 throws PolicyViolationException;
 
 
         /**
-         * Intercepts the metadata for the specified entity type after any
-         * metadata policies are applied to it.
+         * Intercepts the metadata for the specified entity type after any metadata policies are
+         * applied to it.
          *
          * @param entityType The entity type. Must not be {@code null}.
          * @param metadata   The metadata.
          *
-         * @return The metadata to use after any metadata policies have been
-         *         applied to it, may be modified. Not {@code null}.
+         * @return The metadata to use after any metadata policies have been applied to it, may be
+         * modified. Not {@code null}.
          *
-         * @throws PolicyViolationException If the metadata is rejected due to
-         *                                  a policy violation.
+         * @throws PolicyViolationException If the metadata is rejected due to a policy violation.
          */
         JSONObject onEgress(final EntityType entityType, final JSONObject metadata)
                 throws PolicyViolationException;

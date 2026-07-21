@@ -26,196 +26,214 @@ import org.junit.jupiter.api.Test;
 import java.net.URI;
 import java.net.URISyntaxException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class EntityIDTest {
 
-	@Test
-	void uriConstructor() {
 
-		URI uri = URI.create("https://c2id.com");
-		EntityID entityID = new EntityID(uri);
-		assertEquals(uri.toString(), entityID.getValue());
-		assertEquals(uri, entityID.toURI());
-	}
+        @Test
+        void uriConstructor() {
 
-	@Test
-	void issuerConstructor() {
+                URI uri = URI.create("https://c2id.com");
+                EntityID entityID = new EntityID(uri);
+                assertEquals(uri.toString(), entityID.getValue());
+                assertEquals(uri, entityID.toURI());
+        }
 
-		URI uri = URI.create("https://c2id.com");
-		Issuer issuer = new Issuer(uri);
-		EntityID entityID = new EntityID(issuer);
-		assertEquals(issuer.getValue(), entityID.getValue());
-		assertEquals(uri, entityID.toURI());
-		assertEquals(issuer, entityID.toIssuer());
-	}
 
-	@Test
-	void subjectConstructor() {
+        @Test
+        void issuerConstructor() {
 
-		URI uri = URI.create("https://c2id.com");
-		Subject subject = new Subject(uri.toString());
-		EntityID entityID = new EntityID(subject);
-		assertEquals(subject.getValue(), entityID.getValue());
-		assertEquals(uri, entityID.toURI());
-		assertEquals(subject, entityID.toSubject());
-	}
+                URI uri = URI.create("https://c2id.com");
+                Issuer issuer = new Issuer(uri);
+                EntityID entityID = new EntityID(issuer);
+                assertEquals(issuer.getValue(), entityID.getValue());
+                assertEquals(uri, entityID.toURI());
+                assertEquals(issuer, entityID.toIssuer());
+        }
 
-	@Test
-	void clientIDConstructor() {
 
-		ClientID clientID = new ClientID("https://c2id.com");
-		EntityID entityID = new EntityID(clientID);
-		assertEquals(clientID, entityID.toClientID());
-	}
+        @Test
+        void subjectConstructor() {
 
-	@Test
-	void stringConstructor() {
+                URI uri = URI.create("https://c2id.com");
+                Subject subject = new Subject(uri.toString());
+                EntityID entityID = new EntityID(subject);
+                assertEquals(subject.getValue(), entityID.getValue());
+                assertEquals(uri, entityID.toURI());
+                assertEquals(subject, entityID.toSubject());
+        }
 
-		String value = "https://c2id.com";
 
-		EntityID id = new EntityID(value);
-		assertEquals(value, id.getValue());
-		assertEquals(value, id.toURI().toString());
+        @Test
+        void clientIDConstructor() {
 
-		assertEquals(id, new EntityID(value));
-		assertEquals(id.hashCode(), new EntityID(value).hashCode());
+                ClientID clientID = new ClientID("https://c2id.com");
+                EntityID entityID = new EntityID(clientID);
+                assertEquals(clientID, entityID.toClientID());
+        }
 
-		assertNotSame(id, new EntityID("https://op.example.com"));
-	}
 
-	@Test
-	void stringConstructorTrimSpaces() {
+        @Test
+        void stringConstructor() {
 
-		String value = " https://c2id.com ";
+                String value = "https://c2id.com";
 
-		EntityID id = new EntityID(value);
-		assertEquals(value.trim(), id.getValue());
-		assertEquals(value.trim(), id.toURI().toString());
+                EntityID id = new EntityID(value);
+                assertEquals(value, id.getValue());
+                assertEquals(value, id.toURI().toString());
 
-		assertEquals(id, new EntityID(value));
-		assertEquals(id.hashCode(), new EntityID(value).hashCode());
+                assertEquals(id, new EntityID(value));
+                assertEquals(id.hashCode(), new EntityID(value).hashCode());
 
-		assertNotSame(id, new EntityID("https://op.example.com"));
-	}
+                assertNotSame(id, new EntityID("https://op.example.com"));
+        }
 
-	@Test
-	void equals() {
 
-		EntityID id = new EntityID("https://c2id.com");
+        @Test
+        void stringConstructorTrimSpaces() {
 
-		assertEquals(id, new EntityID("https://c2id.com"));
-		assertNotEquals(id, new EntityID("https://op.example.com"));
-		assertNotEquals(null, id);
-		assertNotEquals("https://c2id.com", id);
-		assertEquals(id, id);
-	}
+                String value = " https://c2id.com ";
 
-	@Test
-	void notURI() {
+                EntityID id = new EntityID(value);
+                assertEquals(value.trim(), id.getValue());
+                assertEquals(value.trim(), id.toURI().toString());
 
-		try {
-			new EntityID("a b c");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The entity ID must be a URI", e.getMessage());
-			assertEquals("Illegal character in path at index 1: a b c", e.getCause().getMessage());
-		}
-	}
+                assertEquals(id, new EntityID(value));
+                assertEquals(id.hashCode(), new EntityID(value).hashCode());
 
-	@Test
-	void uriSchemeNotHTTPSHTTP() {
+                assertNotSame(id, new EntityID("https://op.example.com"));
+        }
 
-		try {
-			new EntityID("ftp://example.com");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The entity ID must be a URI with https or http scheme", e.getMessage());
-		}
-	}
 
-	@Test
-	void uriSchemeMissingAuthority() {
+        @Test
+        void equals() {
 
-		try {
-			new EntityID("https:///");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The entity ID must be a URI with authority (hostname)", e.getMessage());
-		}
-	}
+                EntityID id = new EntityID("https://c2id.com");
 
-	@Test
-	void parseFromStringNotURI() {
+                assertEquals(id, new EntityID("https://c2id.com"));
+                assertNotEquals(id, new EntityID("https://op.example.com"));
+                assertNotEquals(null, id);
+                assertNotEquals("https://c2id.com", id);
+                assertEquals(id, id);
+        }
 
-		try {
-			EntityID.parse("a b c");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The entity ID must be a URI", e.getMessage());
-			assertInstanceOf(IllegalArgumentException.class, e.getCause());
-			assertEquals("The entity ID must be a URI", e.getCause().getMessage());
-			assertInstanceOf(URISyntaxException.class, e.getCause().getCause());
-			assertEquals("Illegal character in path at index 1: a b c",
-					e.getCause().getCause().getMessage());
-		}
-	}
 
-	@Test
-	void parseFromNullString() {
+        @Test
+        void notURI() {
 
-		try {
-			EntityType.parse((String) null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                try {
+                        new EntityID("a b c");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The entity ID must be a URI", e.getMessage());
+                        assertEquals("Illegal character in path at index 1: a b c", e.getCause().getMessage());
+                }
+        }
 
-	@Test
-	void parseFromBlankString() {
 
-		try {
-			EntityType.parse(" ");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+        @Test
+        void uriSchemeNotHTTPSHTTP() {
 
-	@Test
-	void parseFromString() throws Exception {
+                try {
+                        new EntityID("ftp://example.com");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The entity ID must be a URI with https or http scheme", e.getMessage());
+                }
+        }
 
-		String value = "https://c2id.com";
 
-		assertEquals(value, EntityID.parse(value).getValue());
-	}
+        @Test
+        void uriSchemeMissingAuthority() {
 
-	@Test
-	void parseFromIssuer() throws Exception {
+                try {
+                        new EntityID("https:///");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The entity ID must be a URI with authority (hostname)", e.getMessage());
+                }
+        }
 
-		String value = "https://c2id.com";
 
-		assertEquals(value, EntityID.parse(new Issuer(value)).getValue());
-	}
+        @Test
+        void parseFromStringNotURI() {
 
-	@Test
-	void parseFromSubject() throws Exception {
+                try {
+                        EntityID.parse("a b c");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The entity ID must be a URI", e.getMessage());
+                        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+                        assertEquals("The entity ID must be a URI", e.getCause().getMessage());
+                        assertInstanceOf(URISyntaxException.class, e.getCause().getCause());
+                        assertEquals("Illegal character in path at index 1: a b c",
+                                     e.getCause().getCause().getMessage());
+                }
+        }
 
-		String value = "https://c2id.com";
 
-		assertEquals(value, EntityID.parse(new Subject(value)).getValue());
-	}
+        @Test
+        void parseFromNullString() {
 
-	@Test
-	void parseFromClientID() throws Exception {
+                try {
+                        EntityType.parse((String)null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 
-		String value = "https://c2id.com";
 
-		assertEquals(value, EntityID.parse(new ClientID(value)).getValue());
-	}
+        @Test
+        void parseFromBlankString() {
+
+                try {
+                        EntityType.parse(" ");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseFromString()
+                throws Exception {
+
+                String value = "https://c2id.com";
+
+                assertEquals(value, EntityID.parse(value).getValue());
+        }
+
+
+        @Test
+        void parseFromIssuer()
+                throws Exception {
+
+                String value = "https://c2id.com";
+
+                assertEquals(value, EntityID.parse(new Issuer(value)).getValue());
+        }
+
+
+        @Test
+        void parseFromSubject()
+                throws Exception {
+
+                String value = "https://c2id.com";
+
+                assertEquals(value, EntityID.parse(new Subject(value)).getValue());
+        }
+
+
+        @Test
+        void parseFromClientID()
+                throws Exception {
+
+                String value = "https://c2id.com";
+
+                assertEquals(value, EntityID.parse(new ClientID(value)).getValue());
+        }
 }

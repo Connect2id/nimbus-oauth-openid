@@ -22,69 +22,68 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TrustMarkStatusErrorResponseTest {
 
 
-	@Test
-	void lifecycle() throws Exception {
-		
-		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Missing required sub (subject) request parameter")
-			.withStatusCode(400);
+        @Test
+        void lifecycle()
+                throws Exception {
 
-		TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
-		assertEquals(error, response.getErrorObject());
-		assertFalse(response.indicatesSuccess());
+                FederationAPIError error = new FederationAPIError(
+                        "invalid_request",
+                        "Missing required sub (subject) request parameter")
+                        .withStatusCode(400);
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
-		
-		response = TrustMarkStatusErrorResponse.parse(httpResponse);
-		assertEquals(error, response.getErrorObject());
-		assertFalse(response.indicatesSuccess());
-	}
+                TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
+                assertEquals(error, response.getErrorObject());
+                assertFalse(response.indicatesSuccess());
 
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
+                assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
 
-	@Test
-	void rejectHTTPSuccess() {
-		
-		try {
-			TrustMarkStatusErrorResponse.parse(new HTTPResponse(200));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
-		}
-	}
+                response = TrustMarkStatusErrorResponse.parse(httpResponse);
+                assertEquals(error, response.getErrorObject());
+                assertFalse(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void noErrorObject() throws Exception {
-		
-		TrustMarkStatusErrorResponse response = TrustMarkStatusErrorResponse.parse(new HTTPResponse(400));
-		FederationAPIError error = response.getErrorObject();
-		assertEquals(400, error.getHTTPStatusCode());
-		assertNull(error.getDescription());
-		assertNull(error.getCode());
-	}
+        @Test
+        void rejectHTTPSuccess() {
+
+                try {
+                        TrustMarkStatusErrorResponse.parse(new HTTPResponse(200));
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void rejectNullErrorObject() {
-		
-		try {
-			new TrustMarkStatusErrorResponse(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+        @Test
+        void noErrorObject()
+                throws Exception {
+
+                TrustMarkStatusErrorResponse response = TrustMarkStatusErrorResponse.parse(new HTTPResponse(400));
+                FederationAPIError error = response.getErrorObject();
+                assertEquals(400, error.getHTTPStatusCode());
+                assertNull(error.getDescription());
+                assertNull(error.getCode());
+        }
+
+
+        @Test
+        void rejectNullErrorObject() {
+
+                try {
+                        new TrustMarkStatusErrorResponse(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 }

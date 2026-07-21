@@ -27,27 +27,29 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 class ClientRegistrationTypeTest {
 
 
-	@Test
-	void constants() {
-		
-		assertEquals("automatic", ClientRegistrationType.AUTOMATIC.getValue());
-		assertEquals("explicit", ClientRegistrationType.EXPLICIT.getValue());
-	}
+        @Test
+        void constants() {
 
-	@Test
-	void constructor() {
-		
-		ClientRegistrationType federationType = new ClientRegistrationType("automatic");
-		assertEquals("automatic", federationType.getValue());
+                assertEquals("automatic", ClientRegistrationType.AUTOMATIC.getValue());
+                assertEquals("explicit", ClientRegistrationType.EXPLICIT.getValue());
+        }
 
-		assertEquals(ClientRegistrationType.AUTOMATIC, federationType);
-		assertEquals(ClientRegistrationType.AUTOMATIC.hashCode(), federationType.hashCode());
-	}
 
-	@Test
-	void inequality() {
+        @Test
+        void constructor() {
 
-		assertNotEquals(ClientRegistrationType.AUTOMATIC, ClientRegistrationType.EXPLICIT);
-		assertNotEquals(ClientRegistrationType.AUTOMATIC.hashCode(), ClientRegistrationType.EXPLICIT.hashCode());
-	}
+                ClientRegistrationType federationType = new ClientRegistrationType("automatic");
+                assertEquals("automatic", federationType.getValue());
+
+                assertEquals(ClientRegistrationType.AUTOMATIC, federationType);
+                assertEquals(ClientRegistrationType.AUTOMATIC.hashCode(), federationType.hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotEquals(ClientRegistrationType.AUTOMATIC, ClientRegistrationType.EXPLICIT);
+                assertNotEquals(ClientRegistrationType.AUTOMATIC.hashCode(), ClientRegistrationType.EXPLICIT.hashCode());
+        }
 }

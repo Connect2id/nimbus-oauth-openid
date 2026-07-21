@@ -22,69 +22,68 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class HistoricalKeysErrorResponseTest {
 
 
-	@Test
-	void lifeCycle() throws Exception {
-		
-		FederationAPIError error = new FederationAPIError(
-			"server_error",
-			"Server Error")
-			.withStatusCode(500);
-		
-		HistoricalKeysErrorResponse response = new HistoricalKeysErrorResponse(error);
-		assertEquals(error, response.getErrorObject());
-		assertFalse(response.indicatesSuccess());
-		
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(500, httpResponse.getStatusCode());
-		assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
-		assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
-		
-		response = HistoricalKeysErrorResponse.parse(httpResponse);
-		assertEquals(error, response.getErrorObject());
-		assertFalse(response.indicatesSuccess());
-	}
+        @Test
+        void lifeCycle()
+                throws Exception {
+
+                FederationAPIError error = new FederationAPIError(
+                        "server_error",
+                        "Server Error")
+                        .withStatusCode(500);
+
+                HistoricalKeysErrorResponse response = new HistoricalKeysErrorResponse(error);
+                assertEquals(error, response.getErrorObject());
+                assertFalse(response.indicatesSuccess());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(500, httpResponse.getStatusCode());
+                assertEquals("application/json; charset=UTF-8", httpResponse.getEntityContentType().toString());
+                assertEquals(error.toJSONObject(), httpResponse.getBodyAsJSONObject());
+
+                response = HistoricalKeysErrorResponse.parse(httpResponse);
+                assertEquals(error, response.getErrorObject());
+                assertFalse(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void rejectHTTPSuccess() {
-		
-		try {
-			HistoricalKeysErrorResponse.parse(new HTTPResponse(200));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
-		}
-	}
+        @Test
+        void rejectHTTPSuccess() {
+
+                try {
+                        HistoricalKeysErrorResponse.parse(new HTTPResponse(200));
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void noErrorObject() throws Exception {
-		
-		HistoricalKeysErrorResponse response = HistoricalKeysErrorResponse.parse(new HTTPResponse(400));
-		FederationAPIError error = response.getErrorObject();
-		assertEquals(400, error.getHTTPStatusCode());
-		assertNull(error.getDescription());
-		assertNull(error.getCode());
-	}
+        @Test
+        void noErrorObject()
+                throws Exception {
+
+                HistoricalKeysErrorResponse response = HistoricalKeysErrorResponse.parse(new HTTPResponse(400));
+                FederationAPIError error = response.getErrorObject();
+                assertEquals(400, error.getHTTPStatusCode());
+                assertNull(error.getDescription());
+                assertNull(error.getCode());
+        }
 
 
-	@Test
-	void rejectNullErrorObject() {
-		
-		try {
-			new HistoricalKeysErrorResponse(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+        @Test
+        void rejectNullErrorObject() {
+
+                try {
+                        new HistoricalKeysErrorResponse(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 }

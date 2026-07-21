@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class InvalidTrustChainExceptionTest {
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
                 String message = "Test";
                 InvalidTrustChainException e = new InvalidTrustChainException(message);
@@ -35,16 +35,16 @@ class InvalidTrustChainExceptionTest {
         }
 
 
-	@Test
-	void stringConstructorNull() {
+        @Test
+        void stringConstructorNull() {
 
                 InvalidTrustChainException e = new InvalidTrustChainException(null);
                 assertNull(e.getMessage());
         }
 
 
-	@Test
-	void stringAndCauseConstructor() {
+        @Test
+        void stringAndCauseConstructor() {
 
                 String message = "Test";
                 Throwable cause = new Exception("Cause");
@@ -54,8 +54,8 @@ class InvalidTrustChainExceptionTest {
         }
 
 
-	@Test
-	void stringAndCauseConstructorNullNull() {
+        @Test
+        void stringAndCauseConstructorNullNull() {
 
                 InvalidTrustChainException e = new InvalidTrustChainException(null, null);
                 assertNull(e.getMessage());

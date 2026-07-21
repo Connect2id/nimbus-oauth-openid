@@ -28,9 +28,7 @@ import java.util.Objects;
 
 /**
  * Trust mark status success response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.4.2.
  * </ul>
@@ -39,66 +37,64 @@ import java.util.Objects;
 public class TrustMarkStatusSuccessResponse extends TrustMarkStatusResponse {
 
 
-	/**
-	 * The trust mark.
-	 */
-	private final TrustMarkStatusStatement statement;
-	
-	
-	/**
-	 * Creates a new trust mark status success response.
-	 *
-	 * @param statement The trust mark status statement. Must not be
-	 *                  {@code null}.
-	 */
-	public TrustMarkStatusSuccessResponse(final TrustMarkStatusStatement statement) {
-		this.statement = Objects.requireNonNull(statement);
-	}
+        /**
+         * The trust mark.
+         */
+        private final TrustMarkStatusStatement statement;
 
 
-	/**
-	 * Returns the trust mark status statement.
-	 *
-	 * @return The trust mark status statement.
-	 */
-	public TrustMarkStatusStatement getStatement() {
-		return statement;
-	}
+        /**
+         * Creates a new trust mark status success response.
+         *
+         * @param statement The trust mark status statement. Must not be {@code null}.
+         */
+        public TrustMarkStatusSuccessResponse(final TrustMarkStatusStatement statement) {
+                this.statement = Objects.requireNonNull(statement);
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return true;
-	}
+        /**
+         * Returns the trust mark status statement.
+         *
+         * @return The trust mark status statement.
+         */
+        public TrustMarkStatusStatement getStatement() {
+                return statement;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
-		httpResponse.setBody(getStatement().getSignedJWT().serialize());
-		return httpResponse;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return true;
+        }
 
 
-	/**
-	 * Parses a trust mark status success response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The trust mark status success response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static TrustMarkStatusSuccessResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        @Override
+        public HTTPResponse toHTTPResponse() {
 
-		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		httpResponse.ensureEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
-		return new TrustMarkStatusSuccessResponse(
-			TrustMarkStatusStatement.parse(httpResponse.getBodyAsSignedJWT())
-		);
-	}
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+                httpResponse.setEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
+                httpResponse.setBody(getStatement().getSignedJWT().serialize());
+                return httpResponse;
+        }
+
+
+        /**
+         * Parses a trust mark status success response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The trust mark status success response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static TrustMarkStatusSuccessResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
+                httpResponse.ensureEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
+                return new TrustMarkStatusSuccessResponse(
+                        TrustMarkStatusStatement.parse(httpResponse.getBodyAsSignedJWT())
+                );
+        }
 }

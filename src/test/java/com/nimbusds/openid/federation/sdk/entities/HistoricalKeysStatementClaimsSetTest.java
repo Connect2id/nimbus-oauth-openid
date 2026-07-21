@@ -31,11 +31,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class HistoricalKeysStatementClaimsSetTest {
@@ -44,8 +40,9 @@ public class HistoricalKeysStatementClaimsSetTest {
         public static final Date IAT = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
 
 
-	@Test
-	void constructorWithEntityID() throws Exception {
+        @Test
+        void constructorWithEntityID()
+                throws Exception {
 
                 EntityID entityID = new EntityID("https://example.com");
 
@@ -55,7 +52,7 @@ public class HistoricalKeysStatementClaimsSetTest {
                         .generate()
                         .toPublicJWK();
 
-                List<JWK> keys = Collections.singletonList((JWK) publicKey);
+                List<JWK> keys = Collections.singletonList(publicKey);
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(entityID, IAT, keys);
 
@@ -65,8 +62,10 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertEquals(publicKey.getKeyID(), claimsSet.getKeys().get(0).getKeyID());
         }
 
-	@Test
-	void constructor() throws Exception {
+
+        @Test
+        void constructor()
+                throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
 
@@ -76,7 +75,7 @@ public class HistoricalKeysStatementClaimsSetTest {
                         .generate()
                         .toPublicJWK();
 
-                List<JWK> keys = Collections.singletonList((JWK) publicKey);
+                List<JWK> keys = Collections.singletonList(publicKey);
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(issuer, IAT, keys);
 
@@ -86,8 +85,10 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertEquals(publicKey.getKeyID(), claimsSet.getKeys().get(0).getKeyID());
         }
 
-	@Test
-	void constructorRejectsPrivateKeys() throws Exception {
+
+        @Test
+        void constructorRejectsPrivateKeys()
+                throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
                 Date iat = new Date();
@@ -97,7 +98,7 @@ public class HistoricalKeysStatementClaimsSetTest {
                         .keyUse(KeyUse.SIGNATURE)
                         .generate();
 
-                List<JWK> keys = Collections.singletonList((JWK) privateKey);
+                List<JWK> keys = Collections.singletonList(privateKey);
 
                 try {
                         new HistoricalKeysStatementClaimsSet(issuer, iat, keys);
@@ -107,8 +108,10 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-	@Test
-	void constructorFromJWTClaimsSet() throws Exception {
+
+        @Test
+        void constructorFromJWTClaimsSet()
+                throws Exception {
 
                 RSAKey publicKey = new RSAKeyGenerator(2048)
                         .keyID("key-1")
@@ -133,8 +136,10 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertEquals(publicKey.getKeyID(), claimsSet.getKeys().get(0).getKeyID());
         }
 
-	@Test
-	void constructorFromJWTClaimsSetMissingIssuer() throws Exception {
+
+        @Test
+        void constructorFromJWTClaimsSetMissingIssuer()
+                throws Exception {
 
                 RSAKey publicKey = new RSAKeyGenerator(2048)
                         .keyID("key-1")
@@ -158,8 +163,10 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-	@Test
-	void constructorFromJWTClaimsSetMissingIat() throws Exception {
+
+        @Test
+        void constructorFromJWTClaimsSetMissingIat()
+                throws Exception {
 
                 RSAKey publicKey = new RSAKeyGenerator(2048)
                         .keyID("key-1")
@@ -183,8 +190,9 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-	@Test
-	void constructorFromJWTClaimsSetMissingKeys() {
+
+        @Test
+        void constructorFromJWTClaimsSetMissingKeys() {
 
                 JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                         .issuer("https://example.com")
@@ -199,8 +207,10 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-	@Test
-	void getKeysReturnsUnmodifiableList() throws Exception {
+
+        @Test
+        void getKeysReturnsUnmodifiableList()
+                throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
                 Date iat = new Date();
@@ -226,8 +236,10 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-	@Test
-	void toJWKSet() throws Exception {
+
+        @Test
+        void toJWKSet()
+                throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
                 Date iat = new Date();
@@ -238,7 +250,7 @@ public class HistoricalKeysStatementClaimsSetTest {
                         .generate()
                         .toPublicJWK();
 
-                List<JWK> keys = Collections.singletonList((JWK) publicKey);
+                List<JWK> keys = Collections.singletonList(publicKey);
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(issuer, iat, keys);
 
@@ -251,8 +263,9 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertNotNull(jwkSet.getAdditionalMembers().get("iat"));
         }
 
-	@Test
-	void getStandardClaimNames() {
+
+        @Test
+        void getStandardClaimNames() {
 
                 Set<String> standardClaimNames = HistoricalKeysStatementClaimsSet.getStandardClaimNames();
 
@@ -262,8 +275,9 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertTrue(standardClaimNames.contains("keys"));
         }
 
-	@Test
-	void getRequiredClaimNames() {
+
+        @Test
+        void getRequiredClaimNames() {
 
                 Set<String> requiredClaimNames = HistoricalKeysStatementClaimsSet.getRequiredClaimNames();
 

@@ -31,9 +31,7 @@ import java.util.Map;
 
 /**
  * Federation API request.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0.
  * </ul>
@@ -41,83 +39,80 @@ import java.util.Map;
 public abstract class FederationAPIRequest extends AbstractRequest {
 
 
-	/**
-	 * Optional {@code private_key_jwt} for authentication.
-	 */
-	protected final PrivateKeyJWT privateKeyJWT;
-	
-	
-	/**
-	 * Creates a new federation API request.
-	 *
-	 * @param endpoint The federation API endpoint. Must not be
-	 *                 {@code null}.
-	 */
-	public FederationAPIRequest(final URI endpoint) {
-		this(endpoint, null);
-	}
+        /**
+         * Optional {@code private_key_jwt} for authentication.
+         */
+        protected final PrivateKeyJWT privateKeyJWT;
 
 
-	/**
-	 * Creates a new federation API request.
-	 *
-	 * @param endpoint      The federation API endpoint. Must not be
-	 *                      {@code null}.
-	 * @param privateKeyJWT Optional {@code private_key_jwt}
-	 *                      authentication, {@code null} if none.
-	 */
-	public FederationAPIRequest(final URI endpoint,
-				    final PrivateKeyJWT privateKeyJWT) {
-		super(endpoint);
-		this.privateKeyJWT = privateKeyJWT;
-	}
+        /**
+         * Creates a new federation API request.
+         *
+         * @param endpoint The federation API endpoint. Must not be {@code null}.
+         */
+        public FederationAPIRequest(final URI endpoint) {
+                this(endpoint, null);
+        }
 
 
-	/**
-	 * Returns the {@code private_key_jwt} authentication.
-	 *
-	 * @return The {@code private_key_jwt} authentication, {@code null} if
-	 *         none.
-	 */
-	public PrivateKeyJWT getPrivateKeyJWT() {
-		return privateKeyJWT;
-	}
-	
-	
-	/**
-	 * Returns the request parameters.
-	 *
-	 * @return The request parameters.
-	 */
-	public abstract Map<String, List<String>> toParameters();
+        /**
+         * Creates a new federation API request.
+         *
+         * @param endpoint      The federation API endpoint. Must not be {@code null}.
+         * @param privateKeyJWT Optional {@code private_key_jwt} authentication, {@code null} if
+         *                      none.
+         */
+        public FederationAPIRequest(final URI endpoint,
+                                    final PrivateKeyJWT privateKeyJWT) {
+                super(endpoint);
+                this.privateKeyJWT = privateKeyJWT;
+        }
 
 
-	/**
-	 * Returns {@code true} if HTTP POST is required.
-	 *
-	 * @return {@code true} if HTTP POST is required, {@code false} implies
-	 *         the default HTTP GET.
-	 */
-	public boolean requiresPOST() {
-		return getPrivateKeyJWT() != null;
-	}
-	
-	
-	@Override
-	public HTTPRequest toHTTPRequest() {
+        /**
+         * Returns the {@code private_key_jwt} authentication.
+         *
+         * @return The {@code private_key_jwt} authentication, {@code null} if none.
+         */
+        public PrivateKeyJWT getPrivateKeyJWT() {
+                return privateKeyJWT;
+        }
 
-		if (requiresPOST()) {
-			HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-			httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-			if (getPrivateKeyJWT() != null) {
-				privateKeyJWT.applyTo(httpRequest);
-			}
-			httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
-			return httpRequest;
-		}
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
-		httpRequest.appendQueryParameters(toParameters());
-		return httpRequest;
-	}
+        /**
+         * Returns the request parameters.
+         *
+         * @return The request parameters.
+         */
+        public abstract Map<String, List<String>> toParameters();
+
+
+        /**
+         * Returns {@code true} if HTTP POST is required.
+         *
+         * @return {@code true} if HTTP POST is required, {@code false} implies the default HTTP
+         * GET.
+         */
+        public boolean requiresPOST() {
+                return getPrivateKeyJWT() != null;
+        }
+
+
+        @Override
+        public HTTPRequest toHTTPRequest() {
+
+                if (requiresPOST()) {
+                        HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
+                        httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                        if (getPrivateKeyJWT() != null) {
+                                privateKeyJWT.applyTo(httpRequest);
+                        }
+                        httpRequest.setBody(URLUtils.serializeParameters(toParameters()));
+                        return httpRequest;
+                }
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
+                httpRequest.appendQueryParameters(toParameters());
+                return httpRequest;
+        }
 }

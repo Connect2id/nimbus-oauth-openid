@@ -21,37 +21,34 @@ package com.nimbusds.openid.federation.sdk.policy.constraints;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class EntityIDExactMatchTest {
 
 
-	@Test
-	void match() {
-		
-		assertTrue(new EntityIDExactMatch(new EntityID("https://example.com")).matches(new EntityID("https://example.com")));
-	}
+        @Test
+        void match() {
+
+                assertTrue(new EntityIDExactMatch(new EntityID("https://example.com")).matches(new EntityID("https://example.com")));
+        }
 
 
-	@Test
-	void noMatch() {
-		
-		assertFalse(new EntityIDExactMatch(new EntityID("https://example.com")).matches(new EntityID("https://example.org")));
-	}
+        @Test
+        void noMatch() {
+
+                assertFalse(new EntityIDExactMatch(new EntityID("https://example.com")).matches(new EntityID("https://example.org")));
+        }
 
 
-	@Test
-	void notNull() {
-		
-		try {
-			new EntityIDExactMatch(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+        @Test
+        void notNull() {
+
+                try {
+                        new EntityIDExactMatch(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 }

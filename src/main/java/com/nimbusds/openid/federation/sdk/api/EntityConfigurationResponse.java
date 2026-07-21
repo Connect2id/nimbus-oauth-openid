@@ -25,9 +25,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 /**
  * Federation entity configuration response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 9.2.
  * </ul>
@@ -35,49 +33,45 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 public abstract class EntityConfigurationResponse implements Response {
 
 
-	/**
-	 * Casts this response to a federation entity configuration success
-	 * response.
-	 *
-	 * @return The federation entity configuration success response.
-	 */
-	public EntityConfigurationSuccessResponse toSuccessResponse() {
-		
-		return (EntityConfigurationSuccessResponse) this;
-	}
+        /**
+         * Casts this response to a federation entity configuration success response.
+         *
+         * @return The federation entity configuration success response.
+         */
+        public EntityConfigurationSuccessResponse toSuccessResponse() {
+
+                return (EntityConfigurationSuccessResponse)this;
+        }
 
 
-	/**
-	 * Casts this response to a federation entity configuration error
-	 * response.
-	 *
-	 * @return The federation entity configuration error response.
-	 */
-	public EntityConfigurationErrorResponse toErrorResponse() {
-		
-		return (EntityConfigurationErrorResponse) this;
-	}
+        /**
+         * Casts this response to a federation entity configuration error response.
+         *
+         * @return The federation entity configuration error response.
+         */
+        public EntityConfigurationErrorResponse toErrorResponse() {
+
+                return (EntityConfigurationErrorResponse)this;
+        }
 
 
-	/**
-	 * Parses a federation entity configuration response from the specified
-	 * HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The federation entity configuration success or error
-	 *         response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        federation entity configuration response.
-	 */
-	public static EntityConfigurationResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Parses a federation entity configuration response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The federation entity configuration success or error response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a federation entity
+         *                        configuration response.
+         */
+        public static EntityConfigurationResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
 
-		if (httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
-			return EntityConfigurationSuccessResponse.parse(httpResponse);
-		} else {
-			return EntityConfigurationErrorResponse.parse(httpResponse);
-		}
-	}
+                if (httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
+                        return EntityConfigurationSuccessResponse.parse(httpResponse);
+                } else {
+                        return EntityConfigurationErrorResponse.parse(httpResponse);
+                }
+        }
 }

@@ -27,24 +27,22 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ExceptOperatorTest {
 
 
-	@Test
-	void name() {
+        @Test
+        void name() {
 
                 assertEquals("except", ExceptOperator.NAME.getValue());
         }
 
 
-	@Test
-	void createAndApplyJsonArrayMetadata()
-		throws Exception {
+        @Test
+        void createAndApplyJsonArrayMetadata()
+                throws Exception {
 
                 ExceptOperator except = ExceptOperator.create(Collections.singletonList("implicit"));
                 assertEquals("except", except.getOperatorName().getValue());
@@ -54,7 +52,7 @@ class ExceptOperatorTest {
                 assertEquals("except", entry.getKey());
                 assertEquals(Collections.singletonList("implicit"), entry.getValue());
 
-                assertEquals(Collections.singletonList("authorization_code") ,except.apply(Collections.singletonList("authorization_code")));
+                assertEquals(Collections.singletonList("authorization_code"), except.apply(Collections.singletonList("authorization_code")));
                 assertEquals(Arrays.asList("authorization_code", "refresh_token"), except.apply(Arrays.asList("authorization_code", "refresh_token")));
                 assertEquals(Collections.emptyList(), except.apply(Collections.emptyList()));
 
@@ -65,9 +63,9 @@ class ExceptOperatorTest {
         }
 
 
-	@Test
-	void createAndApplyMultiValuedConfigJsonArrayMetadata()
-		throws Exception {
+        @Test
+        void createAndApplyMultiValuedConfigJsonArrayMetadata()
+                throws Exception {
 
                 ExceptOperator except = ExceptOperator.create(Arrays.asList("implicit", "client_credentials"));
                 assertEquals("except", except.getOperatorName().getValue());
@@ -77,7 +75,7 @@ class ExceptOperatorTest {
                 assertEquals("except", entry.getKey());
                 assertEquals(Arrays.asList("implicit", "client_credentials"), entry.getValue());
 
-                assertEquals(Collections.singletonList("authorization_code") ,except.apply(Collections.singletonList("authorization_code")));
+                assertEquals(Collections.singletonList("authorization_code"), except.apply(Collections.singletonList("authorization_code")));
                 assertEquals(Arrays.asList("authorization_code", "refresh_token"), except.apply(Arrays.asList("authorization_code", "refresh_token")));
                 assertEquals(Collections.emptyList(), except.apply(Collections.emptyList()));
 
@@ -90,9 +88,9 @@ class ExceptOperatorTest {
         }
 
 
-	@Test
-	void createAndApplyStringMetadata()
-		throws Exception {
+        @Test
+        void createAndApplyStringMetadata()
+                throws Exception {
 
                 ExceptOperator except = ExceptOperator.create(Collections.singletonList("RS256"));
                 assertEquals("except", except.getOperatorName().getValue());
@@ -102,7 +100,7 @@ class ExceptOperatorTest {
                 assertEquals("except", entry.getKey());
                 assertEquals(Collections.singletonList("RS256"), entry.getValue());
 
-                assertEquals("ES256" ,except.apply("ES256"));
+                assertEquals("ES256", except.apply("ES256"));
 
                 assertNull(except.apply(null));
 
@@ -115,8 +113,8 @@ class ExceptOperatorTest {
         }
 
 
-	@Test
-	void configure() {
+        @Test
+        void configure() {
 
                 ExceptOperator except = new ExceptOperator();
                 except.configure(Collections.singletonList("RS256"));
@@ -124,8 +122,8 @@ class ExceptOperatorTest {
         }
 
 
-	@Test
-	void configureNull() {
+        @Test
+        void configureNull() {
 
                 ExceptOperator except = new ExceptOperator();
                 try {
@@ -137,9 +135,9 @@ class ExceptOperatorTest {
         }
 
 
-	@Test
-	void parseConfiguration()
-		throws Exception {
+        @Test
+        void parseConfiguration()
+                throws Exception {
 
                 ExceptOperator except = new ExceptOperator();
                 except.parseConfiguration(Collections.singletonList("RS256"));
@@ -147,8 +145,8 @@ class ExceptOperatorTest {
         }
 
 
-	@Test
-	void parseConfigurationParseException() {
+        @Test
+        void parseConfigurationParseException() {
 
                 ExceptOperator except = new ExceptOperator();
                 try {
@@ -159,25 +157,26 @@ class ExceptOperatorTest {
                 }
         }
 
-	@Test
-	void merge()
-		throws Exception {
+
+        @Test
+        void merge()
+                throws Exception {
 
                 assertEquals(
                         Arrays.asList("implicit", "client_credentials"),
                         ((ExceptOperator)ExceptOperator.create(Collections.singletonList("implicit"))
-                                .mergeSubordinate(
-                                        ExceptOperator.create(Collections.singletonList("client_credentials"))
-                                ))
+                                                       .mergeSubordinate(
+                                                               ExceptOperator.create(Collections.singletonList("client_credentials"))
+                                                       ))
                                 .getConfiguredJSONArray()
                 );
 
                 assertEquals(
                         Arrays.asList("implicit", "client_credentials"),
                         ((ExceptOperator)ExceptOperator.create(Arrays.asList("implicit", "client_credentials"))
-                                .mergeSubordinate(
-                                        ExceptOperator.create(Collections.singletonList("client_credentials"))
-                                ))
+                                                       .mergeSubordinate(
+                                                               ExceptOperator.create(Collections.singletonList("client_credentials"))
+                                                       ))
                                 .getConfiguredJSONArray()
                 );
         }

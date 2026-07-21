@@ -46,8 +46,8 @@ abstract class CommonTrustMarkClaimsSet extends EntityIdentifiedClaimsSet {
 
 
         /**
-         * Creates a new common trust mark and trust mark delegation claims set
-         * with the minimum required claims.
+         * Creates a new common trust mark and trust mark delegation claims set with the minimum
+         * required claims.
          *
          * @param iss  The issuer. Must not be {@code null}.
          * @param sub  The subject. Must not be {@code null}.
@@ -67,13 +67,12 @@ abstract class CommonTrustMarkClaimsSet extends EntityIdentifiedClaimsSet {
 
 
         /**
-         * Creates a new common trust mark and trust mark delegation claims set
-         * from the specified JWT claims set.
+         * Creates a new common trust mark and trust mark delegation claims set from the specified
+         * JWT claims set.
          *
          * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
          *
-         * @throws ParseException If the JWT claims set doesn't represent a
-         * 	                  valid claims set.
+         * @throws ParseException If the JWT claims set doesn't represent a valid claims set.
          */
         public CommonTrustMarkClaimsSet(final JWTClaimsSet jwtClaimsSet)
                 throws ParseException {
@@ -120,8 +119,7 @@ abstract class CommonTrustMarkClaimsSet extends EntityIdentifiedClaimsSet {
         /**
          * Gets the reference URI. Corresponds to the {@code ref} claim.
          *
-         * @return The reference URI, {@code null} if not specified or parsing
-         *         failed.
+         * @return The reference URI, {@code null} if not specified or parsing failed.
          */
         public URI getReference() {
 

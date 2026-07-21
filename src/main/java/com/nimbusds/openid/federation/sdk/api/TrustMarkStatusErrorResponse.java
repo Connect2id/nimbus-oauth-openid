@@ -27,9 +27,7 @@ import java.util.Objects;
 
 /**
  * Trust mark status error response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Federation 1.0, section 8.4.2.
  * </ul>
@@ -38,57 +36,56 @@ import java.util.Objects;
 public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
 
 
-	/**
-	 * The federation API error.
-	 */
-	private final FederationAPIError error;
+        /**
+         * The federation API error.
+         */
+        private final FederationAPIError error;
 
 
-	/**
-	 * Creates a new trust mark status error response.
-	 *
-	 * @param error The federation API error. Must not be {@code null}.
-	 */
-	public TrustMarkStatusErrorResponse(final FederationAPIError error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * Creates a new trust mark status error response.
+         *
+         * @param error The federation API error. Must not be {@code null}.
+         */
+        public TrustMarkStatusErrorResponse(final FederationAPIError error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	/**
-	 * Returns the federation API error.
-	 *
-	 * @return The federation API error.
-	 */
-	public FederationAPIError getErrorObject() {
-		return error;
-	}
+        /**
+         * Returns the federation API error.
+         *
+         * @return The federation API error.
+         */
+        public FederationAPIError getErrorObject() {
+                return error;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return false;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return false;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		return error.toHTTPResponse();
-	}
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                return error.toHTTPResponse();
+        }
 
 
-	/**
-	 * Parses a trust mark status error response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The trust mark status error response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static TrustMarkStatusErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
-		httpResponse.ensureStatusCodeNotOK();
-		return new TrustMarkStatusErrorResponse(FederationAPIError.parse(httpResponse));
-	}
+        /**
+         * Parses a trust mark status error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The trust mark status error response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static TrustMarkStatusErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+                httpResponse.ensureStatusCodeNotOK();
+                return new TrustMarkStatusErrorResponse(FederationAPIError.parse(httpResponse));
+        }
 }

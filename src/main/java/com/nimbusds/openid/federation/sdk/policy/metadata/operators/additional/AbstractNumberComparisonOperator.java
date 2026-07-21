@@ -83,12 +83,12 @@ abstract class AbstractNumberComparisonOperator implements Operator, NumberConfi
          * @param n1 The first number, n1. Must not be {@code null}.
          * @param n2 The second number, n1. Must not be {@code null}.
          *
-         * @return {@code true} if the first number is greater than or equal
-         *         to the second, else {@code false}.
+         * @return {@code true} if the first number is greater than or equal to the second, else
+         * {@code false}.
          */
         static boolean isGreaterThanOrEqual(final Number n1, final Number n2) {
                 return BigDecimal.valueOf(n1.doubleValue())
-                        .compareTo(BigDecimal.valueOf(n2.doubleValue())) >= 0;
+                                 .compareTo(BigDecimal.valueOf(n2.doubleValue())) >= 0;
         }
 
 
@@ -98,11 +98,11 @@ abstract class AbstractNumberComparisonOperator implements Operator, NumberConfi
          * @param n1 The first number, n1. Must not be {@code null}.
          * @param n2 The second number, n1. Must not be {@code null}.
          *
-         * @return {@code true} if the first number is less than or equal to
-         *         the second, else {@code false}.
+         * @return {@code true} if the first number is less than or equal to the second, else
+         * {@code false}.
          */
         static boolean isLessThanOrEqual(final Number n1, final Number n2) {
                 return BigDecimal.valueOf(n1.doubleValue())
-                        .compareTo(BigDecimal.valueOf(n2.doubleValue())) <= 0;
+                                 .compareTo(BigDecimal.valueOf(n2.doubleValue())) <= 0;
         }
 }

@@ -31,71 +31,71 @@ import java.util.List;
 public class ResolveException extends GeneralException {
 
 
-	private static final long serialVersionUID = 1039304462191728890L;
+        private static final long serialVersionUID = 1039304462191728890L;
 
 
-	/**
-	 * For multiple causes.
-	 */
-	private List<Throwable> causes;
+        /**
+         * For multiple causes.
+         */
+        private List<Throwable> causes;
 
 
-	/**
-	 * Creates a new resolve exception.
-	 *
-	 * @param message The message.
-	 */
-	public ResolveException(final String message) {
-		super(message);
-	}
+        /**
+         * Creates a new resolve exception.
+         *
+         * @param message The message.
+         */
+        public ResolveException(final String message) {
+                super(message);
+        }
 
 
-	/**
-	 * Creates a new resolve exception.
-	 *
-	 * @param message The message.
-	 * @param cause   The cause.
-	 */
-	public ResolveException(final String message, final Throwable cause) {
-		super(message, cause);
-	}
+        /**
+         * Creates a new resolve exception.
+         *
+         * @param message The message.
+         * @param cause   The cause.
+         */
+        public ResolveException(final String message, final Throwable cause) {
+                super(message, cause);
+        }
 
 
-	/**
-	 * Creates a new resolve exception with potentially multiple causes.
-	 *
-	 * @param message The message.
-	 * @param causes  The causes, empty list or {@code null} if none.
-	 */
-	public ResolveException(final String message, final List<Throwable> causes) {
-		super(message);
-		this.causes = causes;
-	}
+        /**
+         * Creates a new resolve exception with potentially multiple causes.
+         *
+         * @param message The message.
+         * @param causes  The causes, empty list or {@code null} if none.
+         */
+        public ResolveException(final String message, final List<Throwable> causes) {
+                super(message);
+                this.causes = causes;
+        }
 
 
-	/**
-	 * Creates a new resolve exception.
-	 *
-	 * @param message     The message.
-	 * @param errorObject The error object.
-	 */
-	public ResolveException(final String message, final ErrorObject errorObject) {
-		super(message, errorObject);
-	}
+        /**
+         * Creates a new resolve exception.
+         *
+         * @param message     The message.
+         * @param errorObject The error object.
+         */
+        public ResolveException(final String message, final ErrorObject errorObject) {
+                super(message, errorObject);
+        }
 
 
-	/**
-	 * Returns the exception causes.
-	 *
-	 * @return The exception causes, empty list if none.
-	 */
-	public List<Throwable> getCauses() {
-		if (causes != null) {
-			return causes;
-		} else if (getCause() != null){
-			return Collections.singletonList(getCause());
-		} else {
-			return Collections.emptyList();
-		}
-	}
+        /**
+         * Returns the exception causes.
+         *
+         * @return The exception causes, empty list if none.
+         */
+        public List<Throwable> getCauses() {
+                if (causes != null) {
+                        return causes;
+                } else if (getCause() != null) {
+                        return Collections.singletonList(getCause());
+                } else {
+                        return Collections.emptyList();
+                }
+        }
 }

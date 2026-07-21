@@ -34,147 +34,142 @@ import java.util.Objects;
 public class Utils {
 
 
-	/**
-	 * Throws an {@link IllegalStateException} if the operator is not
-	 * configured.
-	 *
-	 * @param configValue The configured value, {@code null} if the
-	 *                     operator is not configured.
-	 */
-	public static void ensureOperatorIsConfigured(final Object configValue) {
-		if (configValue == null) {
-			throw new IllegalStateException("The operator must be configured");
-		}
-	}
-	
-	
-	/**
-	 * Casts an operator for a typed {@link Operator#mergeSubordinate}.
-	 *
-	 * @param op    The operator. Must not be {@code null}.
-	 * @param clazz The target class. Must not be {@code null}.
-	 * @param <T>   The return type.
-	 *
-	 * @return The cast policy operation.
-	 *
-	 * @throws PolicyViolationException If the cast failed.
-	 */
-	public static <T extends Operator> T castForMerge(final Operator op, final Class<T> clazz)
-		throws PolicyViolationException {
-
-		if (! clazz.isInstance(Objects.requireNonNull(op))) {
-			throw new PolicyViolationException("The policy must be " + clazz.getName());
-		}
-
-		return clazz.cast(op);
-	}
-	
-	
-	/**
-	 * Retrieves an operator of the specified type from a list.
-	 *
-	 * @param opList The operators list. May be {@code null}.
-	 * @param clazz  The target class. Must not be {@code null}.
-	 *
-	 * @return The first found operator of the specified type, {@code null}
-	 *         if not found.
-	 */
-	public static <T extends Operator> T getOperatorByType(final List<Operator> opList, final Class<T> clazz) {
-		
-		if (CollectionUtils.isEmpty(opList)) {
-			return null;
-		}
-		
-		for (Operator op: ListUtils.removeNullItems(opList)) {
-			if (clazz.isAssignableFrom(op.getClass())) {
-				return clazz.cast(op);
-			}
-		}
-		
-		return null;
-	}
+        /**
+         * Throws an {@link IllegalStateException} if the operator is not configured.
+         *
+         * @param configValue The configured value, {@code null} if the operator is not configured.
+         */
+        public static void ensureOperatorIsConfigured(final Object configValue) {
+                if (configValue == null) {
+                        throw new IllegalStateException("The operator must be configured");
+                }
+        }
 
 
-	/**
-	 * Returns the operator that matches the specified type.
-	 *
-	 * @param o1    The first operator. May be {@code null}.
-	 * @param o2    The second operator. May be {@code null}.
-	 * @param clazz The target class. Must not be {@code null}.
-	 *
-	 * @return The operator of the specified type.
-	 *
-	 * @throws PolicyViolationException If neither operator is of the
-	 *                                  expected type.
-	 */
-	public static <T extends Operator> T getOperatorByType(final Operator o1, final Operator o2, final Class<T> clazz)
-		throws PolicyViolationException {
+        /**
+         * Casts an operator for a typed {@link Operator#mergeSubordinate}.
+         *
+         * @param op    The operator. Must not be {@code null}.
+         * @param clazz The target class. Must not be {@code null}.
+         * @param <T>   The return type.
+         *
+         * @return The cast policy operation.
+         *
+         * @throws PolicyViolationException If the cast failed.
+         */
+        public static <T extends Operator> T castForMerge(final Operator op, final Class<T> clazz)
+                throws PolicyViolationException {
 
-		if (clazz.isInstance(o1)) {
-			return clazz.cast(o1);
-		} else if (clazz.isInstance(o2)) {
-			return clazz.cast(o2);
-		} else {
-			throw new PolicyViolationException("Unexpected operators");
-		}
-	}
+                if (!clazz.isInstance(Objects.requireNonNull(op))) {
+                        throw new PolicyViolationException("The policy must be " + clazz.getName());
+                }
+
+                return clazz.cast(op);
+        }
 
 
-	/**
-	 * Casts the specified configured operator value to a list.
-	 *
-	 * @param value The configured operator value. Must not be
-	 *              {@code null}.
-	 *
-	 * @return The list.
-	 *
-	 * @throws PolicyViolationException If the cast failed.
-	 */
-	public static List<?> configuredOperatorValueToList(final Object value)
-		throws PolicyViolationException {
+        /**
+         * Retrieves an operator of the specified type from a list.
+         *
+         * @param opList The operators list. May be {@code null}.
+         * @param clazz  The target class. Must not be {@code null}.
+         *
+         * @return The first found operator of the specified type, {@code null} if not found.
+         */
+        public static <T extends Operator> T getOperatorByType(final List<Operator> opList,
+                                                               final Class<T> clazz) {
 
-		if (value instanceof List) {
-			return (List<?>)value;
-		}
+                if (CollectionUtils.isEmpty(opList)) {
+                        return null;
+                }
 
-		throw new PolicyViolationException("The configured operator value is not an array");
-	}
+                for (Operator op: ListUtils.removeNullItems(opList)) {
+                        if (clazz.isAssignableFrom(op.getClass())) {
+                                return clazz.cast(op);
+                        }
+                }
 
-
-	/**
-	 * Returns {@code true} if the first collection is a subset of the
-	 * second collection.
-	 *
-	 * @param c1 The first collection. Must not be {@code null}.
-	 * @param c2 The second collection. Must not be {@code null}.
-	 *
-	 * @return {@code true} if the first collection is a subset of the
-	 *         second.
-	 */
-	public static boolean isSubset(final Collection<?> c1, Collection<?> c2) {
-
-		return c2.containsAll(c1);
-	}
+                return null;
+        }
 
 
-	/**
-	 * Returns {@code true} if the first collection is a superset of the
-	 * second collection.
-	 *
-	 * @param c1 The first collection. Must not be {@code null}.
-	 * @param c2 The second collection. Must not be {@code null}.
-	 *
-	 * @return {@code true} if the first collection is a superset of the
-	 *         second.
-	 */
-	public static boolean isSuperset(final Collection<?> c1, final Collection<?> c2) {
+        /**
+         * Returns the operator that matches the specified type.
+         *
+         * @param o1    The first operator. May be {@code null}.
+         * @param o2    The second operator. May be {@code null}.
+         * @param clazz The target class. Must not be {@code null}.
+         *
+         * @return The operator of the specified type.
+         *
+         * @throws PolicyViolationException If neither operator is of the expected type.
+         */
+        public static <T extends Operator> T getOperatorByType(final Operator o1,
+                                                               final Operator o2,
+                                                               final Class<T> clazz)
+                throws PolicyViolationException {
 
-		return c1.containsAll(c2);
-	}
-	
-	
-	/**
-	 * Prevents public instantiation.
-	 */
-	private Utils() {}
+                if (clazz.isInstance(o1)) {
+                        return clazz.cast(o1);
+                } else if (clazz.isInstance(o2)) {
+                        return clazz.cast(o2);
+                } else {
+                        throw new PolicyViolationException("Unexpected operators");
+                }
+        }
+
+
+        /**
+         * Casts the specified configured operator value to a list.
+         *
+         * @param value The configured operator value. Must not be {@code null}.
+         *
+         * @return The list.
+         *
+         * @throws PolicyViolationException If the cast failed.
+         */
+        public static List<?> configuredOperatorValueToList(final Object value)
+                throws PolicyViolationException {
+
+                if (value instanceof List) {
+                        return (List<?>)value;
+                }
+
+                throw new PolicyViolationException("The configured operator value is not an array");
+        }
+
+
+        /**
+         * Returns {@code true} if the first collection is a subset of the second collection.
+         *
+         * @param c1 The first collection. Must not be {@code null}.
+         * @param c2 The second collection. Must not be {@code null}.
+         *
+         * @return {@code true} if the first collection is a subset of the second.
+         */
+        public static boolean isSubset(final Collection<?> c1, Collection<?> c2) {
+
+                return c2.containsAll(c1);
+        }
+
+
+        /**
+         * Returns {@code true} if the first collection is a superset of the second collection.
+         *
+         * @param c1 The first collection. Must not be {@code null}.
+         * @param c2 The second collection. Must not be {@code null}.
+         *
+         * @return {@code true} if the first collection is a superset of the second.
+         */
+        public static boolean isSuperset(final Collection<?> c1, final Collection<?> c2) {
+
+                return c1.containsAll(c2);
+        }
+
+
+        /**
+         * Prevents public instantiation.
+         */
+        private Utils() {
+        }
 }

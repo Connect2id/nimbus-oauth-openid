@@ -24,72 +24,74 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class EntityConfigurationErrorResponseTest {
 
-	@Test
-	void withErrorCode()
-		throws Exception {
 
-		ErrorObject errorObject = OAuth2Error.SERVER_ERROR;
+        @Test
+        void withErrorCode()
+                throws Exception {
 
-		EntityConfigurationErrorResponse response = new EntityConfigurationErrorResponse(errorObject);
-		assertFalse(response.indicatesSuccess());
-		assertEquals(errorObject, response.getErrorObject());
+                ErrorObject errorObject = OAuth2Error.SERVER_ERROR;
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(500, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
-		assertEquals(errorObject.toJSONObject(), httpResponse.getBodyAsJSONObject());
+                EntityConfigurationErrorResponse response = new EntityConfigurationErrorResponse(errorObject);
+                assertFalse(response.indicatesSuccess());
+                assertEquals(errorObject, response.getErrorObject());
 
-		response = EntityConfigurationResponse.parse(httpResponse).toErrorResponse();
-		assertFalse(response.indicatesSuccess());
-		assertEquals(errorObject, response.getErrorObject());
-	}
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(500, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON, httpResponse.getEntityContentType());
+                assertEquals(errorObject.toJSONObject(), httpResponse.getBodyAsJSONObject());
 
-	@Test
-	void noErrorCode()
-		throws Exception {
+                response = EntityConfigurationResponse.parse(httpResponse).toErrorResponse();
+                assertFalse(response.indicatesSuccess());
+                assertEquals(errorObject, response.getErrorObject());
+        }
 
-		ErrorObject errorObject = new ErrorObject(null);
 
-		EntityConfigurationErrorResponse response = new EntityConfigurationErrorResponse(new ErrorObject(null));
-		assertFalse(response.indicatesSuccess());
-		assertEquals(errorObject, response.getErrorObject());
+        @Test
+        void noErrorCode()
+                throws Exception {
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertNull(httpResponse.getEntityContentType());
-		assertNull(httpResponse.getBody());
+                ErrorObject errorObject = new ErrorObject(null);
 
-		response = EntityConfigurationResponse.parse(httpResponse).toErrorResponse();
-		assertFalse(response.indicatesSuccess());
-		assertEquals(errorObject, response.getErrorObject());
-	}
+                EntityConfigurationErrorResponse response = new EntityConfigurationErrorResponse(new ErrorObject(null));
+                assertFalse(response.indicatesSuccess());
+                assertEquals(errorObject, response.getErrorObject());
 
-	@Test
-	void rejectHTTPSuccess() {
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertNull(httpResponse.getEntityContentType());
+                assertNull(httpResponse.getBody());
 
-		try {
-			EntityConfigurationErrorResponse.parse(new HTTPResponse(200));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
-		}
-	}
+                response = EntityConfigurationResponse.parse(httpResponse).toErrorResponse();
+                assertFalse(response.indicatesSuccess());
+                assertEquals(errorObject, response.getErrorObject());
+        }
 
-	@Test
-	void rejectNullErrorObject() {
 
-		try {
-			new EntityConfigurationErrorResponse(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+        @Test
+        void rejectHTTPSuccess() {
+
+                try {
+                        EntityConfigurationErrorResponse.parse(new HTTPResponse(200));
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Unexpected HTTP status code, must not be 200 (OK)", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void rejectNullErrorObject() {
+
+                try {
+                        new EntityConfigurationErrorResponse(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 }

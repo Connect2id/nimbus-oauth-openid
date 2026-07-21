@@ -32,21 +32,15 @@ import java.util.*;
 
 /**
  * {@code except} operator.
- *
  * <p>Example policy:
- *
  * <pre>
  * "grant_types" : { "except": [ "implicit" ] }
  * </pre>
- *
  * <p>Input:
- *
  * <pre>
  * "grant_types" : [ "implicit", "authorization_code" ]
  * </pre>
- *
  * <p>Result:
- *
  * <pre>
  * "grant_types" : [ "authorization_code" ]
  * </pre>
@@ -58,8 +52,7 @@ public class ExceptOperator extends AbstractSetBasedOperator {
 
 
         /**
-         * Creates a new {@code except} operator with the specified
-         * configuration.
+         * Creates a new {@code except} operator with the specified configuration.
          *
          * @param value The configured value. Must not be {@code null}.
          *
