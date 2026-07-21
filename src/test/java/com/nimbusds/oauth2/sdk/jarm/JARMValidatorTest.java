@@ -24,6 +24,7 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
+import java.time.Instant;
 import java.util.*;
 
 import com.nimbusds.jose.*;
@@ -64,7 +65,6 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import org.joda.time.Instant;
 import org.junit.jupiter.api.Test;
 
 
@@ -121,10 +121,10 @@ public class JARMValidatorTest {
 		JARMValidator jarmValidator = new JARMValidator(iss, clientID, JWSAlgorithm.RS256, new JWKSet());
 
 		JWTClaimsSet claimsSet = JARMUtils.toJWTClaimsSet(
-			iss,
-			clientID,
-			Instant.now().plus(1000L).toDate(),
-			SAMPLE_AUTHZ_RESPONSE);
+                        iss,
+                        clientID,
+                        Date.from(Instant.now().plusSeconds(1000L)),
+                        SAMPLE_AUTHZ_RESPONSE);
 
 		PlainJWT jarm = new PlainJWT(claimsSet);
 

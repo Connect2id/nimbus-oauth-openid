@@ -2774,4 +2774,8 @@ version 12.0 (unreleased)
     * Adds static CollectionUtils.ensureNonNullItems method.
     * Adds JOSEUtils class with static ensureNoNoneJWSAlg and toStringList
       methods.
+    * Removes all dependencies to OpenSAML 3.x and all classes and methods that
+      use its API. Removed classes: SAML2AssertionFactory,
+      SAML2AssertionValidator, SAML2Utils. Removed methods:
+      SAML2AssertionDetails.toSAML2Assertion, SAML2AssertionDetails.parse.
     * Migrates to JUnit 5.

@@ -26,8 +26,6 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.assertions.jwt.JWTAssertionDetails;
 import com.nimbusds.oauth2.sdk.assertions.jwt.JWTAssertionFactory;
-import com.nimbusds.oauth2.sdk.assertions.saml2.SAML2AssertionDetails;
-import com.nimbusds.oauth2.sdk.assertions.saml2.SAML2AssertionFactory;
 import com.nimbusds.oauth2.sdk.auth.*;
 import com.nimbusds.oauth2.sdk.ciba.AuthRequestID;
 import com.nimbusds.oauth2.sdk.ciba.CIBAGrant;
@@ -45,22 +43,13 @@ import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.nativesso.DeviceSecret;
 import org.junit.jupiter.api.Test;
-import org.opensaml.security.credential.BasicCredential;
-import org.opensaml.xmlsec.signature.support.SignatureConstants;
 
-import javax.crypto.spec.SecretKeySpec;
 import javax.net.ssl.SSLSocketFactory;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import java.net.URI;
 import java.net.URL;
 import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class TokenRequestTest {
@@ -1731,17 +1720,9 @@ public class TokenRequestTest {
 	void saml2BearerGrantConfidentialClient()
 		throws Exception {
 
-		Secret clientSecret = CLIENT_SECRET;
-		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, clientSecret);
+		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 
-		BasicCredential credential = new BasicCredential(new SecretKeySpec(new Secret().getValueBytes(), "HmacSha256"));
-		String samlAssertion = SAML2AssertionFactory.createAsString(new SAML2AssertionDetails(
-			new Issuer("123"),
-			new Subject("123"),
-			new Audience(ENDPOINT)),
-			SignatureConstants.ALGO_ID_MAC_HMAC_SHA256,
-			credential);
-		SAML2BearerGrant grant = new SAML2BearerGrant(Base64URL.encode(samlAssertion));
+		SAML2BearerGrant grant = new SAML2BearerGrant(new Base64URL("abc"));
 
 		TokenRequest request = new TokenRequest(ENDPOINT, clientAuth, grant);
 
@@ -1767,14 +1748,7 @@ public class TokenRequestTest {
 	void saml2BearerGrantPublicClient()
 		throws Exception {
 
-		BasicCredential credential = new BasicCredential(new SecretKeySpec(new Secret().getValueBytes(), "HmacSha256"));
-		String samlAssertion = SAML2AssertionFactory.createAsString(new SAML2AssertionDetails(
-				new Issuer("123"),
-				new Subject("123"),
-				new Audience(ENDPOINT)),
-			SignatureConstants.ALGO_ID_MAC_HMAC_SHA256,
-			credential);
-		SAML2BearerGrant grant = new SAML2BearerGrant(Base64URL.encode(samlAssertion));
+		SAML2BearerGrant grant = new SAML2BearerGrant(new Base64URL("abc"));
 
 		TokenRequest request = new TokenRequest(ENDPOINT, CLIENT_ID, grant);
 
@@ -1800,14 +1774,7 @@ public class TokenRequestTest {
 	void saml2BearerGrantUnregisteredClient()
 		throws Exception {
 
-		BasicCredential credential = new BasicCredential(new SecretKeySpec(new Secret().getValueBytes(), "HmacSha256"));
-		String samlAssertion = SAML2AssertionFactory.createAsString(new SAML2AssertionDetails(
-				new Issuer("123"),
-				new Subject("123"),
-				new Audience(ENDPOINT)),
-			SignatureConstants.ALGO_ID_MAC_HMAC_SHA256,
-			credential);
-		SAML2BearerGrant grant = new SAML2BearerGrant(Base64URL.encode(samlAssertion));
+		SAML2BearerGrant grant = new SAML2BearerGrant(new Base64URL("abc"));
 
 		TokenRequest request = new TokenRequest(ENDPOINT, grant);
 
