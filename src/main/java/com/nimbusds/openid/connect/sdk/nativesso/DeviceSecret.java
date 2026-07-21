@@ -24,9 +24,7 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Device secret.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Native SSO for Mobile Apps 1.0
  * </ul>
@@ -41,8 +39,7 @@ public final class DeviceSecret extends Identifier {
         /**
          * Creates a new device secret with the specified value.
          *
-         * @param value The device secret value. Must not be {@code null} or
-         *              empty string.
+         * @param value The device secret value. Must not be {@code null} or empty string.
          */
         public DeviceSecret(final String value) {
                 super(value);
@@ -60,16 +57,15 @@ public final class DeviceSecret extends Identifier {
         /**
          * Parses a device secret from the specified string.
          *
-         * @param s The string to parse, {@code null} or empty if no nonce is
-         *          specified.
+         * @param s The string to parse, {@code null} or empty if no nonce is specified.
          *
-         * @return The device string, {@code null} if the parsed string was
-         *         {@code null} or empty.
+         * @return The device string, {@code null} if the parsed string was {@code null} or empty.
          */
         public static DeviceSecret parse(final String s) {
 
-                if (StringUtils.isBlank(s))
+                if (StringUtils.isBlank(s)) {
                         return null;
+                }
 
                 return new DeviceSecret(s);
         }

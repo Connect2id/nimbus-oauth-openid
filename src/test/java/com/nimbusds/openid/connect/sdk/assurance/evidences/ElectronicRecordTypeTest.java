@@ -27,45 +27,45 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 class ElectronicRecordTypeTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("birth_register", ElectronicRecordType.BIRTH_REGISTER.getValue());
-		assertEquals("population_register", ElectronicRecordType.POPULATION_REGISTER.getValue());
-		assertEquals("voter_register", ElectronicRecordType.VOTER_REGISTER.getValue());
-		assertEquals("adoption_register", ElectronicRecordType.ADOPTION_REGISTER.getValue());
-		assertEquals("marriage_register", ElectronicRecordType.MARRIAGE_REGISTER.getValue());
-		assertEquals("education", ElectronicRecordType.EDUCATION.getValue());
-		assertEquals("military", ElectronicRecordType.MILITARY.getValue());
-		assertEquals("bank_account", ElectronicRecordType.BANK_ACCOUNT.getValue());
-		assertEquals("utility_account", ElectronicRecordType.UTILITY_ACCOUNT.getValue());
-		assertEquals("mortgage_account", ElectronicRecordType.MORTGAGE_ACCOUNT.getValue());
-		assertEquals("loan_account", ElectronicRecordType.LOAN_ACCOUNT.getValue());
-		assertEquals("tax", ElectronicRecordType.TAX.getValue());
-		assertEquals("social_security", ElectronicRecordType.SOCIAL_SECURITY.getValue());
-		assertEquals("prison_record", ElectronicRecordType.PRISON_RECORD.getValue());
-	}
-
-
-	@Test
-	void constructor() {
-
-		String value = "some_register";
-		ElectronicRecordType type = new ElectronicRecordType(value);
-		assertEquals(value, type.getValue());
-
-		assertEquals(type, new ElectronicRecordType(value));
-		assertEquals(type.hashCode(), new ElectronicRecordType(value).hashCode());
-	}
+                assertEquals("birth_register", ElectronicRecordType.BIRTH_REGISTER.getValue());
+                assertEquals("population_register", ElectronicRecordType.POPULATION_REGISTER.getValue());
+                assertEquals("voter_register", ElectronicRecordType.VOTER_REGISTER.getValue());
+                assertEquals("adoption_register", ElectronicRecordType.ADOPTION_REGISTER.getValue());
+                assertEquals("marriage_register", ElectronicRecordType.MARRIAGE_REGISTER.getValue());
+                assertEquals("education", ElectronicRecordType.EDUCATION.getValue());
+                assertEquals("military", ElectronicRecordType.MILITARY.getValue());
+                assertEquals("bank_account", ElectronicRecordType.BANK_ACCOUNT.getValue());
+                assertEquals("utility_account", ElectronicRecordType.UTILITY_ACCOUNT.getValue());
+                assertEquals("mortgage_account", ElectronicRecordType.MORTGAGE_ACCOUNT.getValue());
+                assertEquals("loan_account", ElectronicRecordType.LOAN_ACCOUNT.getValue());
+                assertEquals("tax", ElectronicRecordType.TAX.getValue());
+                assertEquals("social_security", ElectronicRecordType.SOCIAL_SECURITY.getValue());
+                assertEquals("prison_record", ElectronicRecordType.PRISON_RECORD.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void constructor() {
 
-		ElectronicRecordType a = new ElectronicRecordType("a");
-		ElectronicRecordType b = new ElectronicRecordType("b");
+                String value = "some_register";
+                ElectronicRecordType type = new ElectronicRecordType(value);
+                assertEquals(value, type.getValue());
 
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
+                assertEquals(type, new ElectronicRecordType(value));
+                assertEquals(type.hashCode(), new ElectronicRecordType(value).hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                ElectronicRecordType a = new ElectronicRecordType("a");
+                ElectronicRecordType b = new ElectronicRecordType("b");
+
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
 }

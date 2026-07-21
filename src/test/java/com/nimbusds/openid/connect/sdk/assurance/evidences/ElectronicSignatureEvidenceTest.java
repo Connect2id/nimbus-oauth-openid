@@ -18,96 +18,95 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ElectronicSignatureEvidenceTest {
 
 
-	private static final SignatureType QES = new SignatureType("QES");
+        private static final SignatureType QES = new SignatureType("QES");
 
 
-	@Test
-	void minimal() throws Exception {
+        @Test
+        void minimal()
+                throws Exception {
 
-		ElectronicSignatureEvidence evidence = new ElectronicSignatureEvidence(QES, null, null, null, null);
-		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
-		assertEquals(QES, evidence.getSignatureType());
-		assertNull(evidence.getIssuer());
-		assertNull(evidence.getCertificateSerialNumber());
-		assertNull(evidence.getCreationTime());
+                ElectronicSignatureEvidence evidence = new ElectronicSignatureEvidence(QES, null, null, null, null);
+                assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
+                assertEquals(QES, evidence.getSignatureType());
+                assertNull(evidence.getIssuer());
+                assertNull(evidence.getCertificateSerialNumber());
+                assertNull(evidence.getCreationTime());
 
-		JSONObject jsonObject = evidence.toJSONObject();
-		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE.getValue(), jsonObject.get("type"));
-		assertEquals(QES.getValue(), jsonObject.get("signature_type"));
-		assertEquals(2, jsonObject.size());
+                JSONObject jsonObject = evidence.toJSONObject();
+                assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE.getValue(), jsonObject.get("type"));
+                assertEquals(QES.getValue(), jsonObject.get("signature_type"));
+                assertEquals(2, jsonObject.size());
 
-		evidence = ElectronicSignatureEvidence.parse(jsonObject);
-		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
-		assertEquals(QES, evidence.getSignatureType());
-		assertNull(evidence.getIssuer());
-		assertNull(evidence.getCertificateSerialNumber());
-		assertNull(evidence.getCreationTime());
+                evidence = ElectronicSignatureEvidence.parse(jsonObject);
+                assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
+                assertEquals(QES, evidence.getSignatureType());
+                assertNull(evidence.getIssuer());
+                assertNull(evidence.getCertificateSerialNumber());
+                assertNull(evidence.getCreationTime());
 
-		assertEquals(evidence, ElectronicSignatureEvidence.parse(jsonObject), "Equality");
-		assertEquals(evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode(), "Hash code");
-	}
-
-
-	@Test
-	void methods() throws Exception {
-
-		Issuer issuer = new Issuer("QES issuer");
-		SerialNumber number = new SerialNumber("6efe7fa4-91d8-4821-9859-eaab40f321b6");
-		DateWithTimeZoneOffset ts = DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z");
-
-		ElectronicSignatureEvidence evidence = new ElectronicSignatureEvidence(QES, issuer, number, ts, null);
-		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
-		assertEquals(QES, evidence.getSignatureType());
-		assertEquals(issuer, evidence.getIssuer());
-		assertEquals(number, evidence.getCertificateSerialNumber());
-		assertEquals(ts, evidence.getCreationTime());
-		assertNull(evidence.getAttachments());
-
-		JSONObject jsonObject = evidence.toJSONObject();
-		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE.getValue(), jsonObject.get("type"));
-		assertEquals(QES.getValue(), jsonObject.get("signature_type"));
-		assertEquals(issuer.getValue(), jsonObject.get("issuer"));
-		assertEquals(number.getValue(), jsonObject.get("serial_number"));
-		assertEquals(ts.toISO8601String(), jsonObject.get("created_at"));
-		assertEquals(5, jsonObject.size());
-
-		evidence = ElectronicSignatureEvidence.parse(jsonObject);
-
-		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
-		assertEquals(QES, evidence.getSignatureType());
-		assertEquals(issuer, evidence.getIssuer());
-		assertEquals(number, evidence.getCertificateSerialNumber());
-		assertEquals(ts, evidence.getCreationTime());
-		assertNull(evidence.getAttachments());
-
-		assertEquals(evidence, ElectronicSignatureEvidence.parse(jsonObject), "Equality");
-		assertEquals(evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode(), "Hash code");
-	}
+                assertEquals(evidence, ElectronicSignatureEvidence.parse(jsonObject), "Equality");
+                assertEquals(evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode(), "Hash code");
+        }
 
 
-	@Test
-	void parseEmpty() {
+        @Test
+        void methods()
+                throws Exception {
 
-		try {
-			ElectronicSignatureEvidence.parse(new JSONObject());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key type", e.getMessage());
-		}
-	}
+                Issuer issuer = new Issuer("QES issuer");
+                SerialNumber number = new SerialNumber("6efe7fa4-91d8-4821-9859-eaab40f321b6");
+                DateWithTimeZoneOffset ts = DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z");
+
+                ElectronicSignatureEvidence evidence = new ElectronicSignatureEvidence(QES, issuer, number, ts, null);
+                assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
+                assertEquals(QES, evidence.getSignatureType());
+                assertEquals(issuer, evidence.getIssuer());
+                assertEquals(number, evidence.getCertificateSerialNumber());
+                assertEquals(ts, evidence.getCreationTime());
+                assertNull(evidence.getAttachments());
+
+                JSONObject jsonObject = evidence.toJSONObject();
+                assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE.getValue(), jsonObject.get("type"));
+                assertEquals(QES.getValue(), jsonObject.get("signature_type"));
+                assertEquals(issuer.getValue(), jsonObject.get("issuer"));
+                assertEquals(number.getValue(), jsonObject.get("serial_number"));
+                assertEquals(ts.toISO8601String(), jsonObject.get("created_at"));
+                assertEquals(5, jsonObject.size());
+
+                evidence = ElectronicSignatureEvidence.parse(jsonObject);
+
+                assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
+                assertEquals(QES, evidence.getSignatureType());
+                assertEquals(issuer, evidence.getIssuer());
+                assertEquals(number, evidence.getCertificateSerialNumber());
+                assertEquals(ts, evidence.getCreationTime());
+                assertNull(evidence.getAttachments());
+
+                assertEquals(evidence, ElectronicSignatureEvidence.parse(jsonObject), "Equality");
+                assertEquals(evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode(), "Hash code");
+        }
+
+
+        @Test
+        void parseEmpty() {
+
+                try {
+                        ElectronicSignatureEvidence.parse(new JSONObject());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key type", e.getMessage());
+                }
+        }
 }

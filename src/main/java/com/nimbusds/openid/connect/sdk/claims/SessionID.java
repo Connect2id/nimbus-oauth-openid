@@ -29,24 +29,24 @@ import net.jcip.annotations.Immutable;
 public final class SessionID extends Identifier {
 
 
-	private static final long serialVersionUID = -5364591694625967813L;
+        private static final long serialVersionUID = -5364591694625967813L;
 
 
-	/**
-	 * Creates a new session identifier.
-	 *
-	 * @param value The session identifer value. Must not be {@code null}.
-	 */
-	public SessionID(final String value) {
+        /**
+         * Creates a new session identifier.
+         *
+         * @param value The session identifer value. Must not be {@code null}.
+         */
+        public SessionID(final String value) {
 
-		super(value);
-	}
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof SessionID &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof SessionID &&
+                        this.toString().equals(object.toString());
+        }
 }

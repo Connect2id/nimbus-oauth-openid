@@ -22,11 +22,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+
 class DeviceSecretHashTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
                 String value = "aa1heg4TahGe6eiT";
 
@@ -39,8 +40,8 @@ class DeviceSecretHashTest {
         }
 
 
-	@Test
-	void rejectNullValue() {
+        @Test
+        void rejectNullValue() {
 
                 try {
                         new DeviceSecretHash(null);

@@ -27,27 +27,27 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 public abstract class ISO3166_1AlphaCountryCode extends CountryCode {
 
 
-	private static final long serialVersionUID = -3383887427716306419L;
+        private static final long serialVersionUID = -3383887427716306419L;
 
 
-	/**
-	 * Creates a new ISO 3166-1 alpha (letter-based) country code.
-	 * Normalises the code to upper case.
-	 *
-	 * @param value The country code value. Must be alphabetic.
-	 */
-	public ISO3166_1AlphaCountryCode(final String value) {
-		super(value.toUpperCase());
-		if (! StringUtils.isAlpha(value)) {
-			throw new IllegalArgumentException("The ISO 3166-1 alpha country code must consist of letters");
-		}
-	}
+        /**
+         * Creates a new ISO 3166-1 alpha (letter-based) country code. Normalises the code to upper
+         * case.
+         *
+         * @param value The country code value. Must be alphabetic.
+         */
+        public ISO3166_1AlphaCountryCode(final String value) {
+                super(value.toUpperCase());
+                if (!StringUtils.isAlpha(value)) {
+                        throw new IllegalArgumentException("The ISO 3166-1 alpha country code must consist of letters");
+                }
+        }
 
 
-	/**
-	 * Returns the country name.
-	 *
-	 * @return The country name, {@code null} if not available.
-	 */
-	public abstract String getCountryName();
+        /**
+         * Returns the country name.
+         *
+         * @return The country name, {@code null} if not available.
+         */
+        public abstract String getCountryName();
 }

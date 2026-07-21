@@ -18,18 +18,15 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.oauth2.sdk.id.State;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * State hash ({@code s_hash}).
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Financial Services – Financial API - Part 2: Read and Write API
  *         Security Profile
@@ -39,74 +36,72 @@ import com.nimbusds.oauth2.sdk.id.State;
 public class StateHash extends HashClaim {
 
 
-	private static final long serialVersionUID = 6043322975168115376L;
+        private static final long serialVersionUID = 6043322975168115376L;
 
 
-	/**
-	 * Creates a new state hash with the specified value.
-	 *
-	 * @param value The state hash value. Must not be {@code null}.
-	 */
-	public StateHash(final String value) {
+        /**
+         * Creates a new state hash with the specified value.
+         *
+         * @param value The state hash value. Must not be {@code null}.
+         */
+        public StateHash(final String value) {
 
-		super(value);
-	}
-
-
-	/**
-	 * Computes the hash for the specified state and reference JSON
-	 * Web Signature (JWS) algorithm.
-	 *
-	 * @param state The state. Must not be {@code null}.
-	 * @param alg   The reference JWS algorithm. Must not be {@code null}.
-	 *
-	 * @return The state hash, or {@code null} if the JWS algorithm is not
-	 *         supported.
-	 *
-	 * @deprecated Use {@link #compute(State, JWSAlgorithm, Curve)}
-	 * instead.
-	 */
-	@Deprecated
-	public static StateHash compute(final State state, final JWSAlgorithm alg) {
-
-		String value = computeValue(state, alg);
-
-		if (value == null)
-			return null;
-
-		return new StateHash(value);
-	}
+                super(value);
+        }
 
 
-	/**
-	 * Computes the hash for the specified state and reference JSON
-	 * Web Signature (JWS) algorithm.
-	 *
-	 * @param state The state. Must not be {@code null}.
-	 * @param alg   The reference JWS algorithm. Must not be {@code null}.
-	 * @param crv   The JWK curve used with the JWS algorithm, {@code null}
-	 *              if not applicable.
-	 *
-	 * @return The state hash, or {@code null} if the JWS algorithm is not
-	 *         supported.
-	 */
-	public static StateHash compute(final State state,
-					final JWSAlgorithm alg,
-					final Curve crv) {
+        /**
+         * Computes the hash for the specified state and reference JSON Web Signature (JWS)
+         * algorithm.
+         *
+         * @param state The state. Must not be {@code null}.
+         * @param alg   The reference JWS algorithm. Must not be {@code null}.
+         *
+         * @return The state hash, or {@code null} if the JWS algorithm is not supported.
+         *
+         * @deprecated Use {@link #compute(State, JWSAlgorithm, Curve)} instead.
+         */
+        @Deprecated
+        public static StateHash compute(final State state, final JWSAlgorithm alg) {
 
-		String value = computeValue(state, alg, crv);
+                String value = computeValue(state, alg);
 
-		if (value == null)
-			return null;
+                if (value == null) {
+                        return null;
+                }
 
-		return new StateHash(value);
-	}
+                return new StateHash(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        /**
+         * Computes the hash for the specified state and reference JSON Web Signature (JWS)
+         * algorithm.
+         *
+         * @param state The state. Must not be {@code null}.
+         * @param alg   The reference JWS algorithm. Must not be {@code null}.
+         * @param crv   The JWK curve used with the JWS algorithm, {@code null} if not applicable.
+         *
+         * @return The state hash, or {@code null} if the JWS algorithm is not supported.
+         */
+        public static StateHash compute(final State state,
+                                        final JWSAlgorithm alg,
+                                        final Curve crv) {
 
-		return object instanceof StateHash &&
-			this.toString().equals(object.toString());
-	}
+                String value = computeValue(state, alg, crv);
+
+                if (value == null) {
+                        return null;
+                }
+
+                return new StateHash(value);
+        }
+
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof StateHash &&
+                        this.toString().equals(object.toString());
+        }
 }

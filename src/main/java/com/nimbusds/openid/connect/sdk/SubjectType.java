@@ -24,9 +24,7 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 
 /**
  * Enumeration of the subject identifier types.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Core 1.0
  *     <li>OpenID Connect Ephermeral Subject Identifier 1.0
@@ -54,11 +52,9 @@ public enum SubjectType {
 
 
         /**
-         * Returns the string representation of this subject identifier
-         * type.
+         * Returns the string representation of this subject identifier type.
          *
-         * @return The string representation of this subject identifier
-         *         type.
+         * @return The string representation of this subject identifier type.
          */
         public String toString() {
 
@@ -73,14 +69,15 @@ public enum SubjectType {
          *
          * @return The subject identifier type.
          *
-         * @throws ParseException If the parsed string is {@code null} or
-         *                        doesn't match a subject identifier type.
+         * @throws ParseException If the parsed string is {@code null} or doesn't match a subject
+         *                        identifier type.
          */
         public static SubjectType parse(final String s)
                 throws ParseException {
 
-                if (StringUtils.isBlank(s))
+                if (StringUtils.isBlank(s)) {
                         throw new ParseException("Null or empty subject type string");
+                }
 
                 switch (s) {
                         case "pairwise":

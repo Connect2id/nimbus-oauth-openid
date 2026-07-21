@@ -18,9 +18,8 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
@@ -30,24 +29,23 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class Status extends Identifier {
 
 
-	private static final long serialVersionUID = 3002588396846440098L;
+        private static final long serialVersionUID = 3002588396846440098L;
 
 
-	/**
-	 * Creates a new status.
-	 *
-	 * @param value The status value. Must not be {@code null} or empty
-	 * 	        string.
-	 */
-	public Status(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new status.
+         *
+         * @param value The status value. Must not be {@code null} or empty string.
+         */
+        public Status(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof Status &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof Status &&
+                        this.toString().equals(object.toString());
+        }
 }

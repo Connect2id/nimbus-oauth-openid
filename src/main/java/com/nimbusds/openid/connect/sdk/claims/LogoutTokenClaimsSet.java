@@ -33,9 +33,7 @@ import java.util.*;
 
 /**
  * Back-channel logout token claims set, serialisable to a JSON object.
- *
  * <p>Example logout token claims set:
- *
  * <pre>
  * {
  *   "iss"    : "https://server.example.com",
@@ -48,9 +46,7 @@ import java.util.*;
  *   "events" : { "http://schemas.openid.net/event/backchannel-logout": { } }
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Back-Channel Logout 1.0
  *     <li>Security Event Token (SET) (RFC 8417)
@@ -59,252 +55,251 @@ import java.util.*;
 public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 
 
-	/**
-	 * The JWT ID claim name.
-	 */
-	public static final String JTI_CLAIM_NAME = "jti";
+        /**
+         * The JWT ID claim name.
+         */
+        public static final String JTI_CLAIM_NAME = "jti";
 
 
-	/**
-	 * The events claim name.
-	 */
-	public static final String EVENTS_CLAIM_NAME = "events";
+        /**
+         * The events claim name.
+         */
+        public static final String EVENTS_CLAIM_NAME = "events";
 
 
-	/**
-	 * The OpenID logout event type.
-	 */
-	public static final String EVENT_TYPE = "http://schemas.openid.net/event/backchannel-logout";
+        /**
+         * The OpenID logout event type.
+         */
+        public static final String EVENT_TYPE = "http://schemas.openid.net/event/backchannel-logout";
 
 
-	/**
-	 * The names of the standard top-level logout token claims.
-	 */
-	private static final Set<String> STD_CLAIM_NAMES;
+        /**
+         * The names of the standard top-level logout token claims.
+         */
+        private static final Set<String> STD_CLAIM_NAMES;
 
 
-	static {
-		Set<String> claimNames = new HashSet<>(CommonOIDCTokenClaimsSet.getStandardClaimNames());
-		claimNames.add(JTI_CLAIM_NAME);
-		claimNames.add(EVENTS_CLAIM_NAME);
-		STD_CLAIM_NAMES = Collections.unmodifiableSet(claimNames);
-	}
+        static {
+                Set<String> claimNames = new HashSet<>(CommonOIDCTokenClaimsSet.getStandardClaimNames());
+                claimNames.add(JTI_CLAIM_NAME);
+                claimNames.add(EVENTS_CLAIM_NAME);
+                STD_CLAIM_NAMES = Collections.unmodifiableSet(claimNames);
+        }
 
 
-	/**
-	 * Gets the names of the standard top-level logout token claims.
-	 *
-	 * @return The names of the standard top-level logout token claims
-	 *         (read-only set).
-	 */
-	public static Set<String> getStandardClaimNames() {
+        /**
+         * Gets the names of the standard top-level logout token claims.
+         *
+         * @return The names of the standard top-level logout token claims (read-only set).
+         */
+        public static Set<String> getStandardClaimNames() {
 
-		return STD_CLAIM_NAMES;
-	}
-
-
-	/**
-	 * Creates a new logout token claims set. Either the subject or the
-	 * session ID must be set, or both.
-	 *
-	 * @param iss The issuer. Must not be {@code null}.
-	 * @param sub The subject. Must not be {@code null} unless the session
-	 *            ID is set.
-	 * @param aud The audience. Must not be {@code null}.
-	 * @param iat The issue time. Must not be {@code null}.
-	 * @param exp The expiration time. Must not be {@code null}.
-	 * @param jti The JWT ID. Must not be {@code null}.
-	 * @param sid The session ID. Must not be {@code null} unless the
-	 *            subject is set.
-	 */
-	public LogoutTokenClaimsSet(final Issuer iss,
-				    final Subject sub,
-				    final List<Audience> aud,
-				    final Date iat,
-				    final Date exp,
-				    final JWTID jti,
-				    final SessionID sid) {
-
-		if (sub == null && sid == null) {
-			throw new IllegalArgumentException("Either the subject or the session ID must be set, or both");
-		}
-
-		setIssuer(Objects.requireNonNull(iss));
-		
-		if (sub != null) {
-			setSubject(sub);
-		}
-
-		JSONArray audList = new JSONArray();
-
-		for (Audience a: aud)
-			audList.add(a.getValue());
-
-		setClaim(AUD_CLAIM_NAME, audList);
-
-		setDateClaim(IAT_CLAIM_NAME, iat);
-
-		setDateClaim(EXP_CLAIM_NAME, exp);
-
-		setClaim(JTI_CLAIM_NAME, jti.getValue());
-
-		JSONObject events = new JSONObject();
-		events.put(EVENT_TYPE, new JSONObject());
-		setClaim(EVENTS_CLAIM_NAME, events);
-
-		if (sid != null) {
-			setClaim(SID_CLAIM_NAME, sid.getValue());
-		}
-	}
+                return STD_CLAIM_NAMES;
+        }
 
 
-	/**
-	 * Creates a new logout token claims set. Either the subject or the
-	 * session ID must be set, or both.
-	 *
-	 * @param iss The issuer. Must not be {@code null}.
-	 * @param sub The subject. Must not be {@code null} unless the session
-	 *            ID is set.
-	 * @param aud The audience. Must not be {@code null}.
-	 * @param iat The issue time. Must not be {@code null}.
-	 * @param jti The JWT ID. Must not be {@code null}.
-	 * @param sid The session ID. Must not be {@code null} unless the
-	 *            subject is set.
-	 */
-	@Deprecated
-	public LogoutTokenClaimsSet(final Issuer iss,
-				    final Subject sub,
-				    final List<Audience> aud,
-				    final Date iat,
-				    final JWTID jti,
-				    final SessionID sid) {
+        /**
+         * Creates a new logout token claims set. Either the subject or the session ID must be set,
+         * or both.
+         *
+         * @param iss The issuer. Must not be {@code null}.
+         * @param sub The subject. Must not be {@code null} unless the session ID is set.
+         * @param aud The audience. Must not be {@code null}.
+         * @param iat The issue time. Must not be {@code null}.
+         * @param exp The expiration time. Must not be {@code null}.
+         * @param jti The JWT ID. Must not be {@code null}.
+         * @param sid The session ID. Must not be {@code null} unless the subject is set.
+         */
+        public LogoutTokenClaimsSet(final Issuer iss,
+                                    final Subject sub,
+                                    final List<Audience> aud,
+                                    final Date iat,
+                                    final Date exp,
+                                    final JWTID jti,
+                                    final SessionID sid) {
 
-		this(iss, sub, aud, iat, null, jti, sid);
-	}
+                if (sub == null && sid == null) {
+                        throw new IllegalArgumentException("Either the subject or the session ID must be set, or both");
+                }
 
+                setIssuer(Objects.requireNonNull(iss));
 
-	/**
-	 * Creates a new logout token claims set from the specified JSON
-	 * object.
-	 *
-	 * @param jsonObject The JSON object. Must be verified to represent a
-	 *                   valid logout token claims set and not be
-	 *                   {@code null}.
-	 *
-	 * @throws ParseException If the JSON object doesn't represent a valid
-	 *                        logout token claims set.
-	 */
-	private LogoutTokenClaimsSet(final JSONObject jsonObject)
-		throws ParseException {
+                if (sub != null) {
+                        setSubject(sub);
+                }
 
-		super(jsonObject);
+                JSONArray audList = new JSONArray();
 
-		if (getStringClaim(ISS_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iss");
-		
-		if (getStringClaim(SUB_CLAIM_NAME) == null && getStringClaim(SID_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid sub and / or sid");
-		
-		if (getStringClaim(AUD_CLAIM_NAME) == null && getStringListClaim(AUD_CLAIM_NAME) == null ||
-			getStringListClaim(AUD_CLAIM_NAME) != null && getStringListClaim(AUD_CLAIM_NAME).isEmpty())
-			throw new ParseException("Missing or invalid aud");
-		
-		if (getDateClaim(IAT_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iat");
+                for (Audience a: aud) {
+                        audList.add(a.getValue());
+                }
 
-		if (getDateClaim(EXP_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid exp");
-		
-		if (getStringClaim(JTI_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid jti");
-		
-		if (getClaim(EVENTS_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid events");
-		
-		JSONObject events = getClaim(EVENTS_CLAIM_NAME, JSONObject.class);
+                setClaim(AUD_CLAIM_NAME, audList);
 
-		if (JSONObjectUtils.getJSONObject(events, EVENT_TYPE, null) == null) {
-			throw new ParseException("Missing event type " + EVENT_TYPE);
-		}
+                setDateClaim(IAT_CLAIM_NAME, iat);
 
-		if (jsonObject.containsKey("nonce")) {
-			throw new ParseException("Nonce is prohibited");
-		}
-	}
+                setDateClaim(EXP_CLAIM_NAME, exp);
+
+                setClaim(JTI_CLAIM_NAME, jti.getValue());
+
+                JSONObject events = new JSONObject();
+                events.put(EVENT_TYPE, new JSONObject());
+                setClaim(EVENTS_CLAIM_NAME, events);
+
+                if (sid != null) {
+                        setClaim(SID_CLAIM_NAME, sid.getValue());
+                }
+        }
 
 
-	/**
-	 * Creates a new logout token claims set from the specified JSON Web
-	 * Token (JWT) claims set.
-	 *
-	 * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
-	 *
-	 * @throws ParseException If the JWT claims set doesn't represent a
-	 *                        valid logout token claims set.
-	 */
-	public LogoutTokenClaimsSet(final JWTClaimsSet jwtClaimsSet)
-		throws ParseException {
+        /**
+         * Creates a new logout token claims set. Either the subject or the session ID must be set,
+         * or both.
+         *
+         * @param iss The issuer. Must not be {@code null}.
+         * @param sub The subject. Must not be {@code null} unless the session ID is set.
+         * @param aud The audience. Must not be {@code null}.
+         * @param iat The issue time. Must not be {@code null}.
+         * @param jti The JWT ID. Must not be {@code null}.
+         * @param sid The session ID. Must not be {@code null} unless the subject is set.
+         */
+        @Deprecated
+        public LogoutTokenClaimsSet(final Issuer iss,
+                                    final Subject sub,
+                                    final List<Audience> aud,
+                                    final Date iat,
+                                    final JWTID jti,
+                                    final SessionID sid) {
 
-		this(JSONObjectUtils.toJSONObject(jwtClaimsSet));
-	}
-
-
-	/**
-	 * Gets the JWT ID. Corresponds to the {@code jti} claim.
-	 *
-	 * @return The JWT ID.
-	 */
-	public JWTID getJWTID() {
-
-		return new JWTID(getStringClaim(JTI_CLAIM_NAME));
-	}
+                this(iss, sub, aud, iat, null, jti, sid);
+        }
 
 
-	@Override
-	public JSONObject toJSONObject() {
+        /**
+         * Creates a new logout token claims set from the specified JSON object.
+         *
+         * @param jsonObject The JSON object. Must be verified to represent a valid logout token
+         *                   claims set and not be {@code null}.
+         *
+         * @throws ParseException If the JSON object doesn't represent a valid logout token claims
+         *                        set.
+         */
+        private LogoutTokenClaimsSet(final JSONObject jsonObject)
+                throws ParseException {
 
-		if (getClaim("nonce") != null) {
-			throw new IllegalStateException("Nonce is prohibited");
-		}
+                super(jsonObject);
 
-		return super.toJSONObject();
-	}
+                if (getStringClaim(ISS_CLAIM_NAME) == null) {
+                        throw new ParseException("Missing or invalid iss");
+                }
+
+                if (getStringClaim(SUB_CLAIM_NAME) == null && getStringClaim(SID_CLAIM_NAME) == null) {
+                        throw new ParseException("Missing or invalid sub and / or sid");
+                }
+
+                if (getStringClaim(AUD_CLAIM_NAME) == null && getStringListClaim(AUD_CLAIM_NAME) == null ||
+                        getStringListClaim(AUD_CLAIM_NAME) != null && getStringListClaim(AUD_CLAIM_NAME).isEmpty()) {
+                        throw new ParseException("Missing or invalid aud");
+                }
+
+                if (getDateClaim(IAT_CLAIM_NAME) == null) {
+                        throw new ParseException("Missing or invalid iat");
+                }
+
+                if (getDateClaim(EXP_CLAIM_NAME) == null) {
+                        throw new ParseException("Missing or invalid exp");
+                }
+
+                if (getStringClaim(JTI_CLAIM_NAME) == null) {
+                        throw new ParseException("Missing or invalid jti");
+                }
+
+                if (getClaim(EVENTS_CLAIM_NAME) == null) {
+                        throw new ParseException("Missing or invalid events");
+                }
+
+                JSONObject events = getClaim(EVENTS_CLAIM_NAME, JSONObject.class);
+
+                if (JSONObjectUtils.getJSONObject(events, EVENT_TYPE, null) == null) {
+                        throw new ParseException("Missing event type " + EVENT_TYPE);
+                }
+
+                if (jsonObject.containsKey("nonce")) {
+                        throw new ParseException("Nonce is prohibited");
+                }
+        }
 
 
-	@Override
-	public JWTClaimsSet toJWTClaimsSet()
-		throws ParseException {
+        /**
+         * Creates a new logout token claims set from the specified JSON Web Token (JWT) claims
+         * set.
+         *
+         * @param jwtClaimsSet The JWT claims set. Must not be {@code null}.
+         *
+         * @throws ParseException If the JWT claims set doesn't represent a valid logout token
+         *                        claims set.
+         */
+        public LogoutTokenClaimsSet(final JWTClaimsSet jwtClaimsSet)
+                throws ParseException {
 
-		if (getClaim("nonce") != null) {
-			throw new ParseException("Nonce is prohibited");
-		}
-
-		return super.toJWTClaimsSet();
-	}
+                this(JSONObjectUtils.toJSONObject(jwtClaimsSet));
+        }
 
 
-	/**
-	 * Parses a logout token claims set from the specified JSON object
-	 * string.
-	 *
-	 * @param json The JSON object string to parse. Must not be
-	 *             {@code null}.
-	 *
-	 * @return The logout token claims set.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static LogoutTokenClaimsSet parse(final String json)
-		throws ParseException {
+        /**
+         * Gets the JWT ID. Corresponds to the {@code jti} claim.
+         *
+         * @return The JWT ID.
+         */
+        public JWTID getJWTID() {
 
-		JSONObject jsonObject = JSONObjectUtils.parse(json);
+                return new JWTID(getStringClaim(JTI_CLAIM_NAME));
+        }
 
-		try {
-			return new LogoutTokenClaimsSet(jsonObject);
 
-		} catch (IllegalArgumentException e) {
+        @Override
+        public JSONObject toJSONObject() {
 
-			throw new ParseException(e.getMessage(), e);
-		}
-	}
+                if (getClaim("nonce") != null) {
+                        throw new IllegalStateException("Nonce is prohibited");
+                }
+
+                return super.toJSONObject();
+        }
+
+
+        @Override
+        public JWTClaimsSet toJWTClaimsSet()
+                throws ParseException {
+
+                if (getClaim("nonce") != null) {
+                        throw new ParseException("Nonce is prohibited");
+                }
+
+                return super.toJWTClaimsSet();
+        }
+
+
+        /**
+         * Parses a logout token claims set from the specified JSON object string.
+         *
+         * @param json The JSON object string to parse. Must not be {@code null}.
+         *
+         * @return The logout token claims set.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static LogoutTokenClaimsSet parse(final String json)
+                throws ParseException {
+
+                JSONObject jsonObject = JSONObjectUtils.parse(json);
+
+                try {
+                        return new LogoutTokenClaimsSet(jsonObject);
+
+                } catch (IllegalArgumentException e) {
+
+                        throw new ParseException(e.getMessage(), e);
+                }
+        }
 }

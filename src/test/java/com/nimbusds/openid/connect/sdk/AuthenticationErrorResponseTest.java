@@ -34,200 +34,197 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class AuthenticationErrorResponseTest {
 
 
-	@Test
-	void standardErrors() {
+        @Test
+        void standardErrors() {
 
-		Set<ErrorObject> stdErrors = AuthenticationErrorResponse.getStandardErrors();
+                Set<ErrorObject> stdErrors = AuthenticationErrorResponse.getStandardErrors();
 
-		assertTrue(stdErrors.contains(OIDCError.INTERACTION_REQUIRED));
-		assertTrue(stdErrors.contains(OIDCError.LOGIN_REQUIRED));
-		assertTrue(stdErrors.contains(OIDCError.ACCOUNT_SELECTION_REQUIRED));
-		assertTrue(stdErrors.contains(OIDCError.CONSENT_REQUIRED));
-		assertTrue(stdErrors.contains(OIDCError.UNMET_AUTHENTICATION_REQUIREMENTS));
-		assertTrue(stdErrors.contains(OIDCError.REGISTRATION_NOT_SUPPORTED));
+                assertTrue(stdErrors.contains(OIDCError.INTERACTION_REQUIRED));
+                assertTrue(stdErrors.contains(OIDCError.LOGIN_REQUIRED));
+                assertTrue(stdErrors.contains(OIDCError.ACCOUNT_SELECTION_REQUIRED));
+                assertTrue(stdErrors.contains(OIDCError.CONSENT_REQUIRED));
+                assertTrue(stdErrors.contains(OIDCError.UNMET_AUTHENTICATION_REQUIREMENTS));
+                assertTrue(stdErrors.contains(OIDCError.REGISTRATION_NOT_SUPPORTED));
 
-		int numAuthzResponseErrors = AuthorizationErrorResponse.getStandardErrors().size();
+                int numAuthzResponseErrors = AuthorizationErrorResponse.getStandardErrors().size();
 
-		assertEquals(6, AuthenticationErrorResponse.getStandardErrors().size() - numAuthzResponseErrors);
-	}
-
-
-	@Test
-	void codeErrorResponse()
-		throws Exception {
-
-		URI redirectURI = new URI("https://client.com/cb");
-		ErrorObject error = OAuth2Error.ACCESS_DENIED;
-		State state = new State();
-
-		AuthenticationErrorResponse response = new AuthenticationErrorResponse(
-			redirectURI, error, state, ResponseMode.QUERY);
-
-		assertFalse(response.indicatesSuccess());
-		assertEquals(redirectURI, response.getRedirectionURI());
-		assertEquals(error, response.getErrorObject());
-		assertEquals(ResponseMode.QUERY, response.getResponseMode());
-		assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
-		assertEquals(state, response.getState());
-		assertNull(response.getIssuer());
-
-		URI responseURI = response.toURI();
-
-		String[] parts = responseURI.toString().split("\\?");
-		assertEquals(redirectURI.toString(), parts[0]);
-
-		assertNotNull(responseURI.getQuery());
-		assertNull(responseURI.getFragment());
-
-		response = AuthenticationErrorResponse.parse(responseURI);
-
-		assertFalse(response.indicatesSuccess());
-		assertEquals(redirectURI, response.getRedirectionURI());
-		assertEquals(error, response.getErrorObject());
-		assertEquals(state, response.getState());
-		assertNull(response.getIssuer());
-		assertNull(response.getResponseMode());
-		assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
-	}
+                assertEquals(6, AuthenticationErrorResponse.getStandardErrors().size() - numAuthzResponseErrors);
+        }
 
 
-	@Test
-	void codeErrorResponseWithIssuer()
-		throws Exception {
+        @Test
+        void codeErrorResponse()
+                throws Exception {
 
-		URI redirectURI = new URI("https://client.com/cb");
-		ErrorObject error = OAuth2Error.ACCESS_DENIED;
-		State state = new State();
-		Issuer issuer = new Issuer("https://login.c2id.com");
+                URI redirectURI = new URI("https://client.com/cb");
+                ErrorObject error = OAuth2Error.ACCESS_DENIED;
+                State state = new State();
 
-		AuthenticationErrorResponse response = new AuthenticationErrorResponse(
-			redirectURI, error, state, issuer, ResponseMode.QUERY);
+                AuthenticationErrorResponse response = new AuthenticationErrorResponse(
+                        redirectURI, error, state, ResponseMode.QUERY);
 
-		assertFalse(response.indicatesSuccess());
-		assertEquals(redirectURI, response.getRedirectionURI());
-		assertEquals(error, response.getErrorObject());
-		assertEquals(ResponseMode.QUERY, response.getResponseMode());
-		assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
-		assertEquals(state, response.getState());
-		assertEquals(issuer, response.getIssuer());
+                assertFalse(response.indicatesSuccess());
+                assertEquals(redirectURI, response.getRedirectionURI());
+                assertEquals(error, response.getErrorObject());
+                assertEquals(ResponseMode.QUERY, response.getResponseMode());
+                assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
+                assertEquals(state, response.getState());
+                assertNull(response.getIssuer());
 
-		URI responseURI = response.toURI();
+                URI responseURI = response.toURI();
 
-		String[] parts = responseURI.toString().split("\\?");
-		assertEquals(redirectURI.toString(), parts[0]);
+                String[] parts = responseURI.toString().split("\\?");
+                assertEquals(redirectURI.toString(), parts[0]);
 
-		assertNotNull(responseURI.getQuery());
-		assertNull(responseURI.getFragment());
+                assertNotNull(responseURI.getQuery());
+                assertNull(responseURI.getFragment());
 
-		response = AuthenticationErrorResponse.parse(responseURI);
+                response = AuthenticationErrorResponse.parse(responseURI);
 
-		assertFalse(response.indicatesSuccess());
-		assertEquals(redirectURI, response.getRedirectionURI());
-		assertEquals(error, response.getErrorObject());
-		assertEquals(state, response.getState());
-		assertEquals(issuer, response.getIssuer());
-		assertNull(response.getResponseMode());
-		assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
-	}
-
-
-	@Test
-	void iDTokenErrorResponse()
-		throws Exception {
-
-		URI redirectURI = new URI("https://client.com/cb");
-		ErrorObject error = OAuth2Error.ACCESS_DENIED;
-		State state = new State();
-
-		AuthenticationErrorResponse response = new AuthenticationErrorResponse(
-			redirectURI, error, state, ResponseMode.FRAGMENT);
-
-		assertFalse(response.indicatesSuccess());
-		assertEquals(redirectURI, response.getRedirectionURI());
-		assertEquals(error, response.getErrorObject());
-		assertEquals(ResponseMode.FRAGMENT, response.getResponseMode());
-		assertEquals(ResponseMode.FRAGMENT, response.impliedResponseMode());
-		assertEquals(state, response.getState());
-		assertNull(response.getIssuer());
-
-		URI responseURI = response.toURI();
-
-		String[] parts = responseURI.toString().split("#");
-		assertEquals(redirectURI.toString(), parts[0]);
-
-		assertNull(responseURI.getQuery());
-		assertNotNull(responseURI.getFragment());
-
-		response = AuthenticationErrorResponse.parse(responseURI);
-
-		assertFalse(response.indicatesSuccess());
-		assertEquals(redirectURI, response.getRedirectionURI());
-		assertEquals(error, response.getErrorObject());
-		assertEquals(state, response.getState());
-		assertNull(response.getIssuer());
-		assertNull(response.getResponseMode());
-		assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
-	}
+                assertFalse(response.indicatesSuccess());
+                assertEquals(redirectURI, response.getRedirectionURI());
+                assertEquals(error, response.getErrorObject());
+                assertEquals(state, response.getState());
+                assertNull(response.getIssuer());
+                assertNull(response.getResponseMode());
+                assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
+        }
 
 
-	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
-	@Test
-	void redirectionURIWithQueryString() {
+        @Test
+        void codeErrorResponseWithIssuer()
+                throws Exception {
 
-		URI redirectURI = URI.create("https://example.com/myservice/?action=oidccallback");
-		assertEquals("action=oidccallback", redirectURI.getQuery());
+                URI redirectURI = new URI("https://client.com/cb");
+                ErrorObject error = OAuth2Error.ACCESS_DENIED;
+                State state = new State();
+                Issuer issuer = new Issuer("https://login.c2id.com");
 
-		State state = new State();
+                AuthenticationErrorResponse response = new AuthenticationErrorResponse(
+                        redirectURI, error, state, issuer, ResponseMode.QUERY);
 
-		ErrorObject error = OAuth2Error.ACCESS_DENIED;
+                assertFalse(response.indicatesSuccess());
+                assertEquals(redirectURI, response.getRedirectionURI());
+                assertEquals(error, response.getErrorObject());
+                assertEquals(ResponseMode.QUERY, response.getResponseMode());
+                assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
+                assertEquals(state, response.getState());
+                assertEquals(issuer, response.getIssuer());
 
-		AuthenticationErrorResponse response = new AuthenticationErrorResponse(redirectURI, error, state, ResponseMode.QUERY);
+                URI responseURI = response.toURI();
 
-		Map<String,List<String>> params = response.toParameters();
-		assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getCode()), params.get("error"));
-		assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getDescription()), params.get("error_description"));
-		assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
-		assertEquals(3, params.size());
+                String[] parts = responseURI.toString().split("\\?");
+                assertEquals(redirectURI.toString(), parts[0]);
 
-		URI uri = response.toURI();
+                assertNotNull(responseURI.getQuery());
+                assertNull(responseURI.getFragment());
 
-		params = URLUtils.parseParameters(uri.getQuery());
-		assertEquals(Collections.singletonList("oidccallback"), params.get("action"));
-		assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getCode()), params.get("error"));
-		assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getDescription()), params.get("error_description"));
-		assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
-		assertEquals(4, params.size());
-	}
+                response = AuthenticationErrorResponse.parse(responseURI);
+
+                assertFalse(response.indicatesSuccess());
+                assertEquals(redirectURI, response.getRedirectionURI());
+                assertEquals(error, response.getErrorObject());
+                assertEquals(state, response.getState());
+                assertEquals(issuer, response.getIssuer());
+                assertNull(response.getResponseMode());
+                assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
+        }
 
 
-	@Test
-	void parseHttpRequest() throws Exception {
+        @Test
+        void iDTokenErrorResponse()
+                throws Exception {
 
-		AuthenticationErrorResponse response = new AuthenticationErrorResponse(
-			URI.create("https://example.com/cb"),
-			OAuth2Error.ACCESS_DENIED,
-			new State(),
-			ResponseMode.FORM_POST
-		);
+                URI redirectURI = new URI("https://client.com/cb");
+                ErrorObject error = OAuth2Error.ACCESS_DENIED;
+                State state = new State();
 
-		HTTPRequest httpRequest = response.toHTTPRequest();
+                AuthenticationErrorResponse response = new AuthenticationErrorResponse(
+                        redirectURI, error, state, ResponseMode.FRAGMENT);
 
-		AuthenticationErrorResponse parsedResponse = AuthenticationErrorResponse.parse(httpRequest);
+                assertFalse(response.indicatesSuccess());
+                assertEquals(redirectURI, response.getRedirectionURI());
+                assertEquals(error, response.getErrorObject());
+                assertEquals(ResponseMode.FRAGMENT, response.getResponseMode());
+                assertEquals(ResponseMode.FRAGMENT, response.impliedResponseMode());
+                assertEquals(state, response.getState());
+                assertNull(response.getIssuer());
 
-		assertEquals(response.getRedirectionURI(), parsedResponse.getRedirectionURI());
-		assertEquals(OAuth2Error.ACCESS_DENIED, parsedResponse.getErrorObject());
-		assertEquals(response.getState(), parsedResponse.getState());
-		assertNull(parsedResponse.getIssuer());
-		assertNull(parsedResponse.getResponseMode());
-	}
+                URI responseURI = response.toURI();
+
+                String[] parts = responseURI.toString().split("#");
+                assertEquals(redirectURI.toString(), parts[0]);
+
+                assertNull(responseURI.getQuery());
+                assertNotNull(responseURI.getFragment());
+
+                response = AuthenticationErrorResponse.parse(responseURI);
+
+                assertFalse(response.indicatesSuccess());
+                assertEquals(redirectURI, response.getRedirectionURI());
+                assertEquals(error, response.getErrorObject());
+                assertEquals(state, response.getState());
+                assertNull(response.getIssuer());
+                assertNull(response.getResponseMode());
+                assertEquals(ResponseMode.QUERY, response.impliedResponseMode());
+        }
+
+
+        // See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
+        @Test
+        void redirectionURIWithQueryString() {
+
+                URI redirectURI = URI.create("https://example.com/myservice/?action=oidccallback");
+                assertEquals("action=oidccallback", redirectURI.getQuery());
+
+                State state = new State();
+
+                ErrorObject error = OAuth2Error.ACCESS_DENIED;
+
+                AuthenticationErrorResponse response = new AuthenticationErrorResponse(redirectURI, error, state, ResponseMode.QUERY);
+
+                Map<String, List<String>> params = response.toParameters();
+                assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getCode()), params.get("error"));
+                assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getDescription()), params.get("error_description"));
+                assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
+                assertEquals(3, params.size());
+
+                URI uri = response.toURI();
+
+                params = URLUtils.parseParameters(uri.getQuery());
+                assertEquals(Collections.singletonList("oidccallback"), params.get("action"));
+                assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getCode()), params.get("error"));
+                assertEquals(Collections.singletonList(OAuth2Error.ACCESS_DENIED.getDescription()), params.get("error_description"));
+                assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
+                assertEquals(4, params.size());
+        }
+
+
+        @Test
+        void parseHttpRequest()
+                throws Exception {
+
+                AuthenticationErrorResponse response = new AuthenticationErrorResponse(
+                        URI.create("https://example.com/cb"),
+                        OAuth2Error.ACCESS_DENIED,
+                        new State(),
+                        ResponseMode.FORM_POST
+                );
+
+                HTTPRequest httpRequest = response.toHTTPRequest();
+
+                AuthenticationErrorResponse parsedResponse = AuthenticationErrorResponse.parse(httpRequest);
+
+                assertEquals(response.getRedirectionURI(), parsedResponse.getRedirectionURI());
+                assertEquals(OAuth2Error.ACCESS_DENIED, parsedResponse.getErrorObject());
+                assertEquals(response.getState(), parsedResponse.getState());
+                assertNull(parsedResponse.getIssuer());
+                assertNull(parsedResponse.getResponseMode());
+        }
 }

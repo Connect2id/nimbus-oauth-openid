@@ -20,38 +20,36 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class SerialNumberTest {
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertEquals(new SerialNumber("123"), new SerialNumber("123"));
-		assertEquals(new SerialNumber("123").hashCode(), new SerialNumber("123").hashCode());
-	}
-
-
-	@Test
-	void inequality() {
-
-		assertNotSame(new SerialNumber("123"), new SerialNumber("456"));
-		assertNotSame(new SerialNumber("123").hashCode(), new SerialNumber("456").hashCode());
-	}
+                assertEquals(new SerialNumber("123"), new SerialNumber("123"));
+                assertEquals(new SerialNumber("123").hashCode(), new SerialNumber("123").hashCode());
+        }
 
 
-	@Test
-	void rejectNull() {
+        @Test
+        void inequality() {
 
-		try {
-			new SerialNumber(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new SerialNumber("123"), new SerialNumber("456"));
+                assertNotSame(new SerialNumber("123").hashCode(), new SerialNumber("456").hashCode());
+        }
+
+
+        @Test
+        void rejectNull() {
+
+                try {
+                        new SerialNumber(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

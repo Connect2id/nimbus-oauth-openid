@@ -26,10 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ACRTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("phr", ACR.PHR.getValue());
-		assertEquals("phrh", ACR.PHRH.getValue());
-	}
+                assertEquals("phr", ACR.PHR.getValue());
+                assertEquals("phrh", ACR.PHRH.getValue());
+        }
 }

@@ -18,118 +18,117 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 import com.nimbusds.openid.connect.sdk.claims.Address;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DocumentIssuerTest {
 
 
-	@Test
-	void empty() throws Exception {
+        @Test
+        void empty()
+                throws Exception {
 
-		DocumentIssuer documentIssuer = new DocumentIssuer(null, null, null, null);
+                DocumentIssuer documentIssuer = new DocumentIssuer(null, null, null, null);
 
-		assertNull(documentIssuer.getName());
-		assertNull(documentIssuer.getAddress());
-		assertNull(documentIssuer.getCountryCode());
-		assertNull(documentIssuer.getJurisdiction());
+                assertNull(documentIssuer.getName());
+                assertNull(documentIssuer.getAddress());
+                assertNull(documentIssuer.getCountryCode());
+                assertNull(documentIssuer.getJurisdiction());
 
-		JSONObject jsonObject = documentIssuer.toJSONObject();
+                JSONObject jsonObject = documentIssuer.toJSONObject();
 
-		assertTrue(jsonObject.isEmpty());
+                assertTrue(jsonObject.isEmpty());
 
-		documentIssuer = DocumentIssuer.parse(jsonObject);
+                documentIssuer = DocumentIssuer.parse(jsonObject);
 
-		assertNull(documentIssuer.getName());
-		assertNull(documentIssuer.getAddress());
-		assertNull(documentIssuer.getCountryCode());
-		assertNull(documentIssuer.getJurisdiction());
-
-
-		assertEquals(documentIssuer, new DocumentIssuer(null, null, null, null));
-		assertEquals(documentIssuer.hashCode(), new DocumentIssuer(null, null, null, null).hashCode());
-	}
+                assertNull(documentIssuer.getName());
+                assertNull(documentIssuer.getAddress());
+                assertNull(documentIssuer.getCountryCode());
+                assertNull(documentIssuer.getJurisdiction());
 
 
-	@Test
-	void fullySet() throws Exception {
-
-		Name name = new Name("Alice");
-
-		Address address = new Address();
-		address.setStreetAddress("Some street");
-		address.setLocality("Some locality");
-		address.setPostalCode("1000");
-		address.setCountry("Wonderland");
-
-		CountryCode countryCode = new ISO3166_1Alpha2CountryCode("BG");
-		Jurisdiction jurisdiction = new Jurisdiction("BG-BUL");
-
-		DocumentIssuer documentIssuer = new DocumentIssuer(name, address, countryCode, jurisdiction);
-
-		assertEquals(name, documentIssuer.getName());
-		assertEquals(address, documentIssuer.getAddress());
-		assertEquals(countryCode, documentIssuer.getCountryCode());
-		assertEquals(jurisdiction, documentIssuer.getJurisdiction());
-
-		JSONObject jsonObject = documentIssuer.toJSONObject();
-		assertEquals(name.getValue(), jsonObject.get("name"));
-		assertEquals(address.getStreetAddress(), jsonObject.get("street_address"));
-		assertEquals(address.getLocality(), jsonObject.get("locality"));
-		assertEquals(address.getPostalCode(), jsonObject.get("postal_code"));
-		assertEquals(address.getCountry(), jsonObject.get("country"));
-		assertEquals(countryCode.getValue(), jsonObject.get("country_code"));
-		assertEquals(jurisdiction.getValue(), jsonObject.get("jurisdiction"));
-		assertEquals(7, jsonObject.size());
-
-		documentIssuer = DocumentIssuer.parse(jsonObject);
-		assertEquals(name, documentIssuer.getName());
-		assertEquals(address, documentIssuer.getAddress());
-		assertEquals(countryCode, documentIssuer.getCountryCode());
-		assertEquals(jurisdiction, documentIssuer.getJurisdiction());
-
-		assertEquals(documentIssuer, new DocumentIssuer(name, address, countryCode, jurisdiction));
-		assertEquals(documentIssuer.hashCode(), new DocumentIssuer(name, address, countryCode, jurisdiction).hashCode());
-	}
+                assertEquals(documentIssuer, new DocumentIssuer(null, null, null, null));
+                assertEquals(documentIssuer.hashCode(), new DocumentIssuer(null, null, null, null).hashCode());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void fullySet()
+                throws Exception {
 
-		DocumentIssuer a = new DocumentIssuer(new Name("Alice"), null, new ISO3166_1Alpha2CountryCode("BG"), null);
-		DocumentIssuer b = new DocumentIssuer(new Name("Bob"), null, new ISO3166_1Alpha2CountryCode("US"), null);
+                Name name = new Name("Alice");
 
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
+                Address address = new Address();
+                address.setStreetAddress("Some street");
+                address.setLocality("Some locality");
+                address.setPostalCode("1000");
+                address.setCountry("Wonderland");
+
+                CountryCode countryCode = new ISO3166_1Alpha2CountryCode("BG");
+                Jurisdiction jurisdiction = new Jurisdiction("BG-BUL");
+
+                DocumentIssuer documentIssuer = new DocumentIssuer(name, address, countryCode, jurisdiction);
+
+                assertEquals(name, documentIssuer.getName());
+                assertEquals(address, documentIssuer.getAddress());
+                assertEquals(countryCode, documentIssuer.getCountryCode());
+                assertEquals(jurisdiction, documentIssuer.getJurisdiction());
+
+                JSONObject jsonObject = documentIssuer.toJSONObject();
+                assertEquals(name.getValue(), jsonObject.get("name"));
+                assertEquals(address.getStreetAddress(), jsonObject.get("street_address"));
+                assertEquals(address.getLocality(), jsonObject.get("locality"));
+                assertEquals(address.getPostalCode(), jsonObject.get("postal_code"));
+                assertEquals(address.getCountry(), jsonObject.get("country"));
+                assertEquals(countryCode.getValue(), jsonObject.get("country_code"));
+                assertEquals(jurisdiction.getValue(), jsonObject.get("jurisdiction"));
+                assertEquals(7, jsonObject.size());
+
+                documentIssuer = DocumentIssuer.parse(jsonObject);
+                assertEquals(name, documentIssuer.getName());
+                assertEquals(address, documentIssuer.getAddress());
+                assertEquals(countryCode, documentIssuer.getCountryCode());
+                assertEquals(jurisdiction, documentIssuer.getJurisdiction());
+
+                assertEquals(documentIssuer, new DocumentIssuer(name, address, countryCode, jurisdiction));
+                assertEquals(documentIssuer.hashCode(), new DocumentIssuer(name, address, countryCode, jurisdiction).hashCode());
+        }
 
 
-	@Test
-	void parseExample() throws Exception {
+        @Test
+        void inequality() {
 
-		String json = "{" +
-			"\"name\": \"Stadt Augsburg\"," +
-			"\"country\": \"DE\"" +
-			"}";
+                DocumentIssuer a = new DocumentIssuer(new Name("Alice"), null, new ISO3166_1Alpha2CountryCode("BG"), null);
+                DocumentIssuer b = new DocumentIssuer(new Name("Bob"), null, new ISO3166_1Alpha2CountryCode("US"), null);
 
-		JSONObject jsonObject = JSONObjectUtils.parse(json);
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
 
-		DocumentIssuer documentIssuer = DocumentIssuer.parse(jsonObject);
 
-		assertEquals(new Name("Stadt Augsburg"), documentIssuer.getName());
-		assertEquals("DE", documentIssuer.getAddress().getCountry());
+        @Test
+        void parseExample()
+                throws Exception {
 
-		assertEquals(2, documentIssuer.toJSONObject().size());
-	}
+                String json = "{" +
+                        "\"name\": \"Stadt Augsburg\"," +
+                        "\"country\": \"DE\"" +
+                        "}";
+
+                JSONObject jsonObject = JSONObjectUtils.parse(json);
+
+                DocumentIssuer documentIssuer = DocumentIssuer.parse(jsonObject);
+
+                assertEquals(new Name("Stadt Augsburg"), documentIssuer.getName());
+                assertEquals("DE", documentIssuer.getAddress().getCountry());
+
+                assertEquals(2, documentIssuer.toJSONObject().size());
+        }
 }

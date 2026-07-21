@@ -18,73 +18,72 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.List;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.oauth2.sdk.AuthorizationRequest;
 import com.nimbusds.oauth2.sdk.ResponseType;
 import com.nimbusds.oauth2.sdk.Scope;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 class AuthenticationRequestDetectorTest {
 
 
-	@Test
-	void isLikelyOpenIDEmpty() {
+        @Test
+        void isLikelyOpenIDEmpty() {
 
-		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(Collections.<String, List<String>>emptyMap()));
-	}
-
-
-	@Test
-	void isLikelyOpenIDPlainMinimalOAuth() {
-
-		AuthorizationRequest request = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE),
-			new ClientID("123"))
-			.build();
-
-		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request));
-
-		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
-	}
+                assertFalse(AuthenticationRequestDetector.isLikelyOpenID(Collections.emptyMap()));
+        }
 
 
-	@Test
-	void isLikelyOpenIDPlainOAuthWithScope() {
+        @Test
+        void isLikelyOpenIDPlainMinimalOAuth() {
 
-		AuthorizationRequest request = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE),
-			new ClientID("123"))
-			.scope(new Scope("read", "write"))
-			.build();
+                AuthorizationRequest request = new AuthorizationRequest.Builder(
+                        new ResponseType(ResponseType.Value.CODE),
+                        new ClientID("123"))
+                        .build();
 
-		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request));
+                assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request));
 
-		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
-	}
+                assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
+        }
 
 
-	@Test
-	void isLikelyOpenIDMinimalOpenID() {
+        @Test
+        void isLikelyOpenIDPlainOAuthWithScope() {
 
-		AuthorizationRequest request = new AuthenticationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE),
-			new Scope("openid"),
-			new ClientID("123"),
-			URI.create("https://example.com/cb"))
-			.build();
+                AuthorizationRequest request = new AuthorizationRequest.Builder(
+                        new ResponseType(ResponseType.Value.CODE),
+                        new ClientID("123"))
+                        .scope(new Scope("read", "write"))
+                        .build();
 
-		assertTrue(AuthenticationRequestDetector.isLikelyOpenID(request));
+                assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request));
 
-		assertTrue(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
-	}
+                assertFalse(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
+        }
+
+
+        @Test
+        void isLikelyOpenIDMinimalOpenID() {
+
+                AuthorizationRequest request = new AuthenticationRequest.Builder(
+                        new ResponseType(ResponseType.Value.CODE),
+                        new Scope("openid"),
+                        new ClientID("123"),
+                        URI.create("https://example.com/cb"))
+                        .build();
+
+                assertTrue(AuthenticationRequestDetector.isLikelyOpenID(request));
+
+                assertTrue(AuthenticationRequestDetector.isLikelyOpenID(request.toParameters()));
+        }
 }

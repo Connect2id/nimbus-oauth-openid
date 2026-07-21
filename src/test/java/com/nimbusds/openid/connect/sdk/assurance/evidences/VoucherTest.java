@@ -18,84 +18,82 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
+import com.nimbusds.openid.connect.sdk.claims.Address;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.nimbusds.openid.connect.sdk.claims.Address;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class VoucherTest {
 
-	@Test
-	void minimal()
-		throws Exception {
 
-		Voucher voucher = new Voucher(null, null, null, null, null);
+        @Test
+        void minimal()
+                throws Exception {
 
-		assertNull(voucher.getName());
-		assertNull(voucher.getBirthdateString());
-		assertNull(voucher.getAddress());
-		assertNull(voucher.getOccupation());
-		assertNull(voucher.getOrganization());
+                Voucher voucher = new Voucher(null, null, null, null, null);
 
-		JSONObject jsonObject = voucher.toJSONObject();
-		assertTrue(jsonObject.isEmpty());
+                assertNull(voucher.getName());
+                assertNull(voucher.getBirthdateString());
+                assertNull(voucher.getAddress());
+                assertNull(voucher.getOccupation());
+                assertNull(voucher.getOrganization());
 
-		voucher = Voucher.parse(jsonObject);
+                JSONObject jsonObject = voucher.toJSONObject();
+                assertTrue(jsonObject.isEmpty());
 
-		assertNull(voucher.getName());
-		assertNull(voucher.getBirthdateString());
-		assertNull(voucher.getAddress());
-		assertNull(voucher.getOccupation());
-		assertNull(voucher.getOrganization());
+                voucher = Voucher.parse(jsonObject);
 
-		assertEquals(voucher, Voucher.parse(jsonObject), "Equality");
-		assertEquals(voucher.hashCode(), Voucher.parse(jsonObject).hashCode(), "Hash code");
-	}
+                assertNull(voucher.getName());
+                assertNull(voucher.getBirthdateString());
+                assertNull(voucher.getAddress());
+                assertNull(voucher.getOccupation());
+                assertNull(voucher.getOrganization());
+
+                assertEquals(voucher, Voucher.parse(jsonObject), "Equality");
+                assertEquals(voucher.hashCode(), Voucher.parse(jsonObject).hashCode(), "Hash code");
+        }
 
 
-	@Test
-	void fullySet()
-		throws Exception {
+        @Test
+        void fullySet()
+                throws Exception {
 
-		Name name = new Name("Some Name");
-		String birthdate = "1950-12-31";
-		Address address = new Address();
-		address.setPostalCode("4000");
-		address.setCountry("Bulgaria");
-		Occupation occupation = new Occupation("Some occupation");
-		Organization organization = new Organization("Some organization");
+                Name name = new Name("Some Name");
+                String birthdate = "1950-12-31";
+                Address address = new Address();
+                address.setPostalCode("4000");
+                address.setCountry("Bulgaria");
+                Occupation occupation = new Occupation("Some occupation");
+                Organization organization = new Organization("Some organization");
 
-		Voucher voucher = new Voucher(name, birthdate, address, occupation, organization);
+                Voucher voucher = new Voucher(name, birthdate, address, occupation, organization);
 
-		assertEquals(name, voucher.getName());
-		assertEquals(birthdate, voucher.getBirthdateString());
-		assertEquals(address, voucher.getAddress());
-		assertEquals(occupation, voucher.getOccupation());
-		assertEquals(organization, voucher.getOrganization());
+                assertEquals(name, voucher.getName());
+                assertEquals(birthdate, voucher.getBirthdateString());
+                assertEquals(address, voucher.getAddress());
+                assertEquals(occupation, voucher.getOccupation());
+                assertEquals(organization, voucher.getOrganization());
 
-		JSONObject jsonObject = voucher.toJSONObject();
-		assertEquals(name.getValue(), jsonObject.get("name"));
-		assertEquals(birthdate, jsonObject.get("birthdate"));
-		assertEquals(address.getPostalCode(), jsonObject.get("postal_code"));
-		assertEquals(address.getCountry(), jsonObject.get("country"));
-		assertEquals(occupation.getValue(), jsonObject.get("occupation"));
-		assertEquals(organization.getValue(), jsonObject.get("organization"));
-		assertEquals(6, jsonObject.size());
+                JSONObject jsonObject = voucher.toJSONObject();
+                assertEquals(name.getValue(), jsonObject.get("name"));
+                assertEquals(birthdate, jsonObject.get("birthdate"));
+                assertEquals(address.getPostalCode(), jsonObject.get("postal_code"));
+                assertEquals(address.getCountry(), jsonObject.get("country"));
+                assertEquals(occupation.getValue(), jsonObject.get("occupation"));
+                assertEquals(organization.getValue(), jsonObject.get("organization"));
+                assertEquals(6, jsonObject.size());
 
-		voucher = Voucher.parse(jsonObject);
+                voucher = Voucher.parse(jsonObject);
 
-		assertEquals(name, voucher.getName());
-		assertEquals(birthdate, voucher.getBirthdateString());
-		assertEquals(address, voucher.getAddress());
-		assertEquals(occupation, voucher.getOccupation());
-		assertEquals(organization, voucher.getOrganization());
+                assertEquals(name, voucher.getName());
+                assertEquals(birthdate, voucher.getBirthdateString());
+                assertEquals(address, voucher.getAddress());
+                assertEquals(occupation, voucher.getOccupation());
+                assertEquals(organization, voucher.getOrganization());
 
-		assertEquals(voucher, Voucher.parse(jsonObject), "Equality");
-		assertEquals(voucher.hashCode(), Voucher.parse(jsonObject).hashCode(), "Hash code");
-	}
+                assertEquals(voucher, Voucher.parse(jsonObject), "Equality");
+                assertEquals(voucher.hashCode(), Voucher.parse(jsonObject).hashCode(), "Hash code");
+        }
 }

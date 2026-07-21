@@ -18,75 +18,73 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
-import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jose.util.ByteUtils;
 import com.nimbusds.oauth2.sdk.id.State;
+import org.junit.jupiter.api.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class StateHashTest {
 
 
-	@Test
-	void compute()
-		throws Exception {
+        @Test
+        void compute()
+                throws Exception {
 
-		State state = new State("abc");
+                State state = new State("abc");
 
-		MessageDigest sha512 = MessageDigest.getInstance("SHA-512");
-		byte[] hash = sha512.digest(state.getValue().getBytes(StandardCharsets.US_ASCII));
+                MessageDigest sha512 = MessageDigest.getInstance("SHA-512");
+                byte[] hash = sha512.digest(state.getValue().getBytes(StandardCharsets.US_ASCII));
 
-		assertEquals(512, ByteUtils.bitLength(hash));
+                assertEquals(512, ByteUtils.bitLength(hash));
 
-		byte[] truncatedHash = ByteUtils.subArray(hash, 0, hash.length / 2);
+                byte[] truncatedHash = ByteUtils.subArray(hash, 0, hash.length / 2);
 
-		assertEquals(256, ByteUtils.bitLength(truncatedHash));
+                assertEquals(256, ByteUtils.bitLength(truncatedHash));
 
-		assertEquals(Base64URL.encode(truncatedHash).toString(), StateHash.compute(state, JWSAlgorithm.HS512).getValue());
-		assertEquals(Base64URL.encode(truncatedHash).toString(), StateHash.compute(state, JWSAlgorithm.HS512, null).getValue());
-	}
-
-
-	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	@Test
-	void computeWithSHA512EdDSA() {
-
-		State state = new State("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-
-		StateHash expectedHash = new StateHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
-
-		assertEquals(expectedHash, StateHash.compute(state, JWSAlgorithm.EdDSA, Curve.Ed25519));
-	}
+                assertEquals(Base64URL.encode(truncatedHash).toString(), StateHash.compute(state, JWSAlgorithm.HS512).getValue());
+                assertEquals(Base64URL.encode(truncatedHash).toString(), StateHash.compute(state, JWSAlgorithm.HS512, null).getValue());
+        }
 
 
-	@Test
-	void equality() {
+        // https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
+        @Test
+        void computeWithSHA512EdDSA() {
 
-		assertEquals(new StateHash("abc"), new StateHash("abc"));
-	}
+                State state = new State("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
+                StateHash expectedHash = new StateHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
 
-	@Test
-	void inequality() {
-
-		assertNotEquals(new StateHash("abc"), new StateHash("ABC"));
-		assertNotEquals(null, new StateHash("abc"));
-	}
+                assertEquals(expectedHash, StateHash.compute(state, JWSAlgorithm.EdDSA, Curve.Ed25519));
+        }
 
 
-	@Test
-	void unsupportedJWSAlg() {
+        @Test
+        void equality() {
 
-		assertNull(StateHash.compute(new State(), new JWSAlgorithm("no-such-alg")));
-		assertNull(StateHash.compute(new State(), new JWSAlgorithm("no-such-alg"), null));
-	}
+                assertEquals(new StateHash("abc"), new StateHash("abc"));
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotEquals(new StateHash("abc"), new StateHash("ABC"));
+                assertNotEquals(null, new StateHash("abc"));
+        }
+
+
+        @Test
+        void unsupportedJWSAlg() {
+
+                assertNull(StateHash.compute(new State(), new JWSAlgorithm("no-such-alg")));
+                assertNull(StateHash.compute(new State(), new JWSAlgorithm("no-such-alg"), null));
+        }
 }

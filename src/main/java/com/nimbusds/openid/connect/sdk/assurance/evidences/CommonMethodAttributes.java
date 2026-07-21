@@ -18,100 +18,99 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.openid.connect.sdk.assurance.Policy;
 import com.nimbusds.openid.connect.sdk.assurance.Procedure;
 import com.nimbusds.openid.connect.sdk.assurance.Status;
+import net.minidev.json.JSONObject;
 
 
 /**
- * Common attributes in a {@link ValidationMethod} and
- * {@link VerificationMethod}.
+ * Common attributes in a {@link ValidationMethod} and {@link VerificationMethod}.
  */
 class CommonMethodAttributes {
 
 
-	/**
-	 * The policy.
-	 */
-	private final Policy policy;
+        /**
+         * The policy.
+         */
+        private final Policy policy;
 
 
-	/**
-	 * The procedure.
-	 */
-	private final Procedure procedure;
+        /**
+         * The procedure.
+         */
+        private final Procedure procedure;
 
 
-	/**
-	 * The status.
-	 */
-	private final Status status;
+        /**
+         * The status.
+         */
+        private final Status status;
 
 
-	/**
-	 * Creates the common attributes for a validation or verification
-	 * method.
-	 *
-	 * @param policy    The policy, {@code null} if not specified.
-	 * @param procedure The procedure, {@code null} if not specified.
-	 * @param status    The status, {@code null} if not specified.
-	 */
-	CommonMethodAttributes(final Policy policy, final Procedure procedure, final Status status) {
-		this.policy = policy;
-		this.procedure = procedure;
-		this.status = status;
-	}
+        /**
+         * Creates the common attributes for a validation or verification method.
+         *
+         * @param policy    The policy, {@code null} if not specified.
+         * @param procedure The procedure, {@code null} if not specified.
+         * @param status    The status, {@code null} if not specified.
+         */
+        CommonMethodAttributes(final Policy policy,
+                               final Procedure procedure,
+                               final Status status) {
+                this.policy = policy;
+                this.procedure = procedure;
+                this.status = status;
+        }
 
 
-	/**
-	 * Returns the policy.
-	 *
-	 * @return The policy, {@code null} if not specified.
-	 */
-	public Policy getPolicy() {
-		return policy;
-	}
+        /**
+         * Returns the policy.
+         *
+         * @return The policy, {@code null} if not specified.
+         */
+        public Policy getPolicy() {
+                return policy;
+        }
 
 
-	/**
-	 * Returns the procedure.
-	 *
-	 * @return The procedure, {@code null} if not specified.
-	 */
-	public Procedure getProcedure() {
-		return procedure;
-	}
+        /**
+         * Returns the procedure.
+         *
+         * @return The procedure, {@code null} if not specified.
+         */
+        public Procedure getProcedure() {
+                return procedure;
+        }
 
 
-	/**
-	 * Returns the status.
-	 *
-	 * @return The status, {@code null} if not specified.
-	 */
-	public Status getStatus() {
-		return status;
-	}
+        /**
+         * Returns the status.
+         *
+         * @return The status, {@code null} if not specified.
+         */
+        public Status getStatus() {
+                return status;
+        }
 
 
-	/**
-	 * Returns a JSON object representation of the attributes.
-	 *
-	 * @return The JSON object.
-	 */
-	public JSONObject toJSONObject() {
+        /**
+         * Returns a JSON object representation of the attributes.
+         *
+         * @return The JSON object.
+         */
+        public JSONObject toJSONObject() {
 
-		JSONObject o = new JSONObject();
-		if (getPolicy() != null) {
-			o.put("policy", getPolicy().getValue());
-		}
-		if (getProcedure() != null) {
-			o.put("procedure", getProcedure().getValue());
-		}
-		if (getStatus() != null) {
-			o.put("status", getStatus().getValue());
-		}
-		return o;
-	}
+                JSONObject o = new JSONObject();
+                if (getPolicy() != null) {
+                        o.put("policy", getPolicy().getValue());
+                }
+                if (getProcedure() != null) {
+                        o.put("procedure", getProcedure().getValue());
+                }
+                if (getStatus() != null) {
+                        o.put("status", getStatus().getValue());
+                }
+                return o;
+        }
 }

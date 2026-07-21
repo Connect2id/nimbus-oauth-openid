@@ -27,149 +27,149 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DocumentDetailsTest {
 
 
-	@Test
-	void minimal() throws Exception {
+        @Test
+        void minimal()
+                throws Exception {
 
-		DocumentDetails details = new DocumentDetails(
-			DocumentType.IDCARD,
-			null,
-			null,
-			null,
-			null,
-			null,
-			null
-		);
+                DocumentDetails details = new DocumentDetails(
+                        DocumentType.IDCARD,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                );
 
-		assertEquals(DocumentType.IDCARD, details.getType());
-		assertNull(details.getDocumentNumber());
-		assertNull(details.getPersonalNumber());
-		assertNull(details.getSerialNumber());
-		assertNull(details.getDateOfIssuance());
-		assertNull(details.getDateOfExpiry());
-		assertNull(details.getIssuer());
+                assertEquals(DocumentType.IDCARD, details.getType());
+                assertNull(details.getDocumentNumber());
+                assertNull(details.getPersonalNumber());
+                assertNull(details.getSerialNumber());
+                assertNull(details.getDateOfIssuance());
+                assertNull(details.getDateOfExpiry());
+                assertNull(details.getIssuer());
 
-		JSONObject jsonObject = details.toJSONObject();
+                JSONObject jsonObject = details.toJSONObject();
 
-		assertEquals(DocumentType.IDCARD.getValue(), jsonObject.get("type"));
-		assertEquals(1, jsonObject.size());
+                assertEquals(DocumentType.IDCARD.getValue(), jsonObject.get("type"));
+                assertEquals(1, jsonObject.size());
 
-		details = DocumentDetails.parse(jsonObject);
+                details = DocumentDetails.parse(jsonObject);
 
-		assertEquals(DocumentType.IDCARD, details.getType());
-		assertNull(details.getDocumentNumber());
-		assertNull(details.getPersonalNumber());
-		assertNull(details.getSerialNumber());
-		assertNull(details.getDateOfIssuance());
-		assertNull(details.getDateOfExpiry());
-		assertNull(details.getIssuer());
+                assertEquals(DocumentType.IDCARD, details.getType());
+                assertNull(details.getDocumentNumber());
+                assertNull(details.getPersonalNumber());
+                assertNull(details.getSerialNumber());
+                assertNull(details.getDateOfIssuance());
+                assertNull(details.getDateOfExpiry());
+                assertNull(details.getIssuer());
 
-		assertEquals(details, DocumentDetails.parse(jsonObject));
-		assertEquals(details.hashCode(), DocumentDetails.parse(jsonObject).hashCode());
-	}
-
-
-	@Test
-	void fullySet() throws Exception {
-
-		DocumentNumber documentNumber = new DocumentNumber("123");
-		PersonalNumber personalNumber = new PersonalNumber("456");
-		SerialNumber serialNumber = new SerialNumber("789");
-		SimpleDate issueDate = new SimpleDate(2021, 12, 25);
-		SimpleDate expirationDate = new SimpleDate(2031, 12, 25);
-
-		Name name = new Name("Wonderland");
-		Address address = new Address();
-		address.setPostalCode("4000");
-		CountryCode countryCode = new ISO3166_1Alpha2CountryCode("WO");
-		Jurisdiction jurisdiction = new Jurisdiction("WO-WON");
-		DocumentIssuer documentIssuer = new DocumentIssuer(
-			name,
-			address,
-			countryCode,
-			jurisdiction
-		);
-
-		DocumentDetails details = new DocumentDetails(
-			DocumentType.IDCARD,
-			documentNumber,
-			personalNumber,
-			serialNumber,
-			issueDate,
-			expirationDate,
-			documentIssuer
-		);
-
-		assertEquals(DocumentType.IDCARD, details.getType());
-		assertEquals(documentNumber, details.getDocumentNumber());
-		assertEquals(personalNumber, details.getPersonalNumber());
-		assertEquals(serialNumber, details.getSerialNumber());
-		assertEquals(issueDate, details.getDateOfIssuance());
-		assertEquals(expirationDate, details.getDateOfExpiry());
-		assertEquals(documentIssuer, details.getIssuer());
-
-		JSONObject jsonObject = details.toJSONObject();
-		assertEquals(DocumentType.IDCARD.getValue(), jsonObject.get("type"));
-		assertEquals(documentNumber.getValue(), jsonObject.get("document_number"));
-		assertEquals(personalNumber.getValue(), jsonObject.get("personal_number"));
-		assertEquals(serialNumber.getValue(), jsonObject.get("serial_number"));
-		assertEquals(issueDate.toISO8601String(), jsonObject.get("date_of_issuance"));
-		assertEquals(expirationDate.toISO8601String(), jsonObject.get("date_of_expiry"));
-
-		JSONObject issuerObject = JSONObjectUtils.getJSONObject(jsonObject, "issuer");
-		assertEquals(name.getValue(), issuerObject.get("name"));
-		assertEquals(address.getPostalCode(), issuerObject.get("postal_code"));
-		assertEquals(countryCode.getValue(), issuerObject.get("country_code"));
-		assertEquals(jurisdiction.getValue(), issuerObject.get("jurisdiction"));
-		assertEquals(4, issuerObject.size());
-
-		assertEquals(7, jsonObject.size());
-
-		details = DocumentDetails.parse(jsonObject);
-
-		assertEquals(DocumentType.IDCARD, details.getType());
-		assertEquals(documentNumber, details.getDocumentNumber());
-		assertEquals(personalNumber, details.getPersonalNumber());
-		assertEquals(serialNumber, details.getSerialNumber());
-		assertEquals(issueDate, details.getDateOfIssuance());
-		assertEquals(expirationDate, details.getDateOfExpiry());
-		assertEquals(documentIssuer, details.getIssuer());
-
-		assertEquals(details, DocumentDetails.parse(jsonObject));
-		assertEquals(details.hashCode(), DocumentDetails.parse(jsonObject).hashCode());
-	}
+                assertEquals(details, DocumentDetails.parse(jsonObject));
+                assertEquals(details.hashCode(), DocumentDetails.parse(jsonObject).hashCode());
+        }
 
 
-	@Test
-	void parseMissingRequiredType() {
+        @Test
+        void fullySet()
+                throws Exception {
 
-		try {
-			DocumentDetails.parse(new JSONObject());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key type", e.getMessage());
-		}
-	}
+                DocumentNumber documentNumber = new DocumentNumber("123");
+                PersonalNumber personalNumber = new PersonalNumber("456");
+                SerialNumber serialNumber = new SerialNumber("789");
+                SimpleDate issueDate = new SimpleDate(2021, 12, 25);
+                SimpleDate expirationDate = new SimpleDate(2031, 12, 25);
+
+                Name name = new Name("Wonderland");
+                Address address = new Address();
+                address.setPostalCode("4000");
+                CountryCode countryCode = new ISO3166_1Alpha2CountryCode("WO");
+                Jurisdiction jurisdiction = new Jurisdiction("WO-WON");
+                DocumentIssuer documentIssuer = new DocumentIssuer(
+                        name,
+                        address,
+                        countryCode,
+                        jurisdiction
+                );
+
+                DocumentDetails details = new DocumentDetails(
+                        DocumentType.IDCARD,
+                        documentNumber,
+                        personalNumber,
+                        serialNumber,
+                        issueDate,
+                        expirationDate,
+                        documentIssuer
+                );
+
+                assertEquals(DocumentType.IDCARD, details.getType());
+                assertEquals(documentNumber, details.getDocumentNumber());
+                assertEquals(personalNumber, details.getPersonalNumber());
+                assertEquals(serialNumber, details.getSerialNumber());
+                assertEquals(issueDate, details.getDateOfIssuance());
+                assertEquals(expirationDate, details.getDateOfExpiry());
+                assertEquals(documentIssuer, details.getIssuer());
+
+                JSONObject jsonObject = details.toJSONObject();
+                assertEquals(DocumentType.IDCARD.getValue(), jsonObject.get("type"));
+                assertEquals(documentNumber.getValue(), jsonObject.get("document_number"));
+                assertEquals(personalNumber.getValue(), jsonObject.get("personal_number"));
+                assertEquals(serialNumber.getValue(), jsonObject.get("serial_number"));
+                assertEquals(issueDate.toISO8601String(), jsonObject.get("date_of_issuance"));
+                assertEquals(expirationDate.toISO8601String(), jsonObject.get("date_of_expiry"));
+
+                JSONObject issuerObject = JSONObjectUtils.getJSONObject(jsonObject, "issuer");
+                assertEquals(name.getValue(), issuerObject.get("name"));
+                assertEquals(address.getPostalCode(), issuerObject.get("postal_code"));
+                assertEquals(countryCode.getValue(), issuerObject.get("country_code"));
+                assertEquals(jurisdiction.getValue(), issuerObject.get("jurisdiction"));
+                assertEquals(4, issuerObject.size());
+
+                assertEquals(7, jsonObject.size());
+
+                details = DocumentDetails.parse(jsonObject);
+
+                assertEquals(DocumentType.IDCARD, details.getType());
+                assertEquals(documentNumber, details.getDocumentNumber());
+                assertEquals(personalNumber, details.getPersonalNumber());
+                assertEquals(serialNumber, details.getSerialNumber());
+                assertEquals(issueDate, details.getDateOfIssuance());
+                assertEquals(expirationDate, details.getDateOfExpiry());
+                assertEquals(documentIssuer, details.getIssuer());
+
+                assertEquals(details, DocumentDetails.parse(jsonObject));
+                assertEquals(details.hashCode(), DocumentDetails.parse(jsonObject).hashCode());
+        }
 
 
-	@Test
-	void parseRequiredTypeEmpty() {
+        @Test
+        void parseMissingRequiredType() {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("type", "");
+                try {
+                        DocumentDetails.parse(new JSONObject());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key type", e.getMessage());
+                }
+        }
 
-		try {
-			DocumentDetails.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Empty or blank JSON object member with key type", e.getMessage());
-		}
-	}
+
+        @Test
+        void parseRequiredTypeEmpty() {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("type", "");
+
+                try {
+                        DocumentDetails.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Empty or blank JSON object member with key type", e.getMessage());
+                }
+        }
 }

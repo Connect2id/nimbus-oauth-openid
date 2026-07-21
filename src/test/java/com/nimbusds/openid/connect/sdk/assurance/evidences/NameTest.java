@@ -20,38 +20,36 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class NameTest {
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertEquals(new Name("Alice"), new Name("Alice"));
-		assertEquals(new Name("Alice").hashCode(), new Name("Alice").hashCode());
-	}
-
-
-	@Test
-	void inequality() {
-
-		assertNotSame(new Name("Alice"), new Name("Bob"));
-		assertNotSame(new Name("Alice").hashCode(), new Name("Bob").hashCode());
-	}
+                assertEquals(new Name("Alice"), new Name("Alice"));
+                assertEquals(new Name("Alice").hashCode(), new Name("Alice").hashCode());
+        }
 
 
-	@Test
-	void rejectNull() {
+        @Test
+        void inequality() {
 
-		try {
-			new Name(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new Name("Alice"), new Name("Bob"));
+                assertNotSame(new Name("Alice").hashCode(), new Name("Bob").hashCode());
+        }
+
+
+        @Test
+        void rejectNull() {
+
+                try {
+                        new Name(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

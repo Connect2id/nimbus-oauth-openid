@@ -18,7 +18,10 @@
 package com.nimbusds.openid.connect.sdk.nativesso;
 
 import com.nimbusds.jwt.JWT;
-import com.nimbusds.oauth2.sdk.*;
+import com.nimbusds.oauth2.sdk.AuthorizationCodeGrant;
+import com.nimbusds.oauth2.sdk.ResponseType;
+import com.nimbusds.oauth2.sdk.Scope;
+import com.nimbusds.oauth2.sdk.TokenRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.ClientID;
@@ -37,9 +40,10 @@ import java.net.URI;
 class ExampleTest {
 
 
-	@Disabled
-	@Test
-	void exampleFlow() throws Exception {
+        @Disabled
+        @Test
+        void exampleFlow()
+                throws Exception {
 
                 ClientID nativeClient_1 = new ClientID("zae1Do9f");
                 URI nativeClient_1_redirectURI = URI.create("https://app.example.com/cb");
@@ -60,14 +64,14 @@ class ExampleTest {
 
                 AuthenticationResponse authResponse = AuthenticationResponseParser.parse(callback);
 
-                if (! authResponse.indicatesSuccess()) {
+                if (!authResponse.indicatesSuccess()) {
                         System.err.println("Login failed: " + authResponse.toErrorResponse().getErrorObject());
                         return;
                 }
 
                 AuthenticationSuccessResponse authSuccess = authResponse.toSuccessResponse();
 
-                if (! state.equals(authSuccess.getState())) {
+                if (!state.equals(authSuccess.getState())) {
                         System.err.println("State mismatch");
                         return;
                 }
@@ -82,7 +86,7 @@ class ExampleTest {
 
                 OIDCTokenResponse tokenResponse = OIDCTokenResponse.parse(httpResponse);
 
-                if (! tokenResponse.indicatesSuccess()) {
+                if (!tokenResponse.indicatesSuccess()) {
                         System.err.println(tokenResponse.toErrorResponse().getErrorObject());
                         return;
                 }
@@ -117,7 +121,7 @@ class ExampleTest {
 
                 tokenResponse = OIDCTokenResponse.parse(httpResponse);
 
-                if (! tokenResponse.indicatesSuccess()) {
+                if (!tokenResponse.indicatesSuccess()) {
                         System.err.println(tokenResponse.toErrorResponse().getErrorObject());
                         return;
                 }
@@ -129,7 +133,6 @@ class ExampleTest {
 
                 if (deviceSecret == null) {
                         System.out.println("Native SSO error");
-                        return;
                 }
 
 

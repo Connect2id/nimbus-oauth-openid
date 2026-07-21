@@ -18,23 +18,20 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.as.AuthorizationServerEndpointMetadata;
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONObject;
+
 import java.net.URI;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import net.minidev.json.JSONObject;
-
-import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.as.AuthorizationServerEndpointMetadata;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-
 
 /**
  * OpenID Provider (OP) endpoint metadata.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
@@ -49,185 +46,185 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
  */
 public class OIDCProviderEndpointMetadata extends AuthorizationServerEndpointMetadata implements ReadOnlyOIDCProviderEndpointMetadata {
 
-	/**
-	 * The registered parameter names.
-	 */
-	private static final Set<String> REGISTERED_PARAMETER_NAMES;
+
+        /**
+         * The registered parameter names.
+         */
+        private static final Set<String> REGISTERED_PARAMETER_NAMES;
 
 
-	static {
-		Set<String> p = new HashSet<>(AuthorizationServerEndpointMetadata.getRegisteredParameterNames());
-		p.add("userinfo_endpoint");
-		p.add("check_session_iframe");
-		p.add("end_session_endpoint");
-		REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
-	}
+        static {
+                Set<String> p = new HashSet<>(AuthorizationServerEndpointMetadata.getRegisteredParameterNames());
+                p.add("userinfo_endpoint");
+                p.add("check_session_iframe");
+                p.add("end_session_endpoint");
+                REGISTERED_PARAMETER_NAMES = Collections.unmodifiableSet(p);
+        }
 
 
-	/**
-	 * Gets the registered provider metadata parameter names for endpoints.
-	 *
-	 * @return The registered provider metadata parameter names for the
-	 *         endpoints, as an unmodifiable set.
-	 */
-	public static Set<String> getRegisteredParameterNames() {
+        /**
+         * Gets the registered provider metadata parameter names for endpoints.
+         *
+         * @return The registered provider metadata parameter names for the endpoints, as an
+         * unmodifiable set.
+         */
+        public static Set<String> getRegisteredParameterNames() {
 
-		return REGISTERED_PARAMETER_NAMES;
-	}
-
-
-	/**
-	 * The UserInfo endpoint.
-	 */
-	private URI userInfoEndpoint;
+                return REGISTERED_PARAMETER_NAMES;
+        }
 
 
-	/**
-	 * The cross-origin check session iframe.
-	 */
-	private URI checkSessionIframe;
+        /**
+         * The UserInfo endpoint.
+         */
+        private URI userInfoEndpoint;
 
 
-	/**
-	 * The logout endpoint.
-	 */
-	private URI endSessionEndpoint;
+        /**
+         * The cross-origin check session iframe.
+         */
+        private URI checkSessionIframe;
 
 
-	/**
-	 * Creates a new OpenID Connect provider endpoint metadata instance.
-	 */
-	public OIDCProviderEndpointMetadata() {
-	}
+        /**
+         * The logout endpoint.
+         */
+        private URI endSessionEndpoint;
 
 
-	/**
-	 * Converts an authorisation server endpoint metadata to an OpenID
-	 * Connect provider endpoint metadata instance.
-	 *
-	 * @param endpointMetadata The authorisation server endpoint metadata.
-	 *                         Must not be {@code null}.
-	 */
-	public OIDCProviderEndpointMetadata(final AuthorizationServerEndpointMetadata endpointMetadata) {
-
-		setAuthorizationEndpointURI(endpointMetadata.getAuthorizationEndpointURI());
-		setTokenEndpointURI(endpointMetadata.getTokenEndpointURI());
-		setRegistrationEndpointURI(endpointMetadata.getRegistrationEndpointURI());
-		setIntrospectionEndpointURI(endpointMetadata.getIntrospectionEndpointURI());
-		setRevocationEndpointURI(endpointMetadata.getRevocationEndpointURI());
-		setDeviceAuthorizationEndpointURI(endpointMetadata.getDeviceAuthorizationEndpointURI());
-		setBackChannelAuthenticationEndpointURI(endpointMetadata.getBackChannelAuthenticationEndpointURI());
-		setPushedAuthorizationRequestEndpointURI(endpointMetadata.getPushedAuthorizationRequestEndpointURI());
-		setRequestObjectEndpoint(endpointMetadata.getRequestObjectEndpoint());
-		setFederationRegistrationEndpointURI(endpointMetadata.getFederationRegistrationEndpointURI());
-	}
+        /**
+         * Creates a new OpenID Connect provider endpoint metadata instance.
+         */
+        public OIDCProviderEndpointMetadata() {
+        }
 
 
-	@Override
-	public URI getUserInfoEndpointURI() {
-		return userInfoEndpoint;
-	}
+        /**
+         * Converts an authorisation server endpoint metadata to an OpenID Connect provider endpoint
+         * metadata instance.
+         *
+         * @param endpointMetadata The authorisation server endpoint metadata. Must not be
+         *                         {@code null}.
+         */
+        public OIDCProviderEndpointMetadata(final AuthorizationServerEndpointMetadata endpointMetadata) {
+
+                setAuthorizationEndpointURI(endpointMetadata.getAuthorizationEndpointURI());
+                setTokenEndpointURI(endpointMetadata.getTokenEndpointURI());
+                setRegistrationEndpointURI(endpointMetadata.getRegistrationEndpointURI());
+                setIntrospectionEndpointURI(endpointMetadata.getIntrospectionEndpointURI());
+                setRevocationEndpointURI(endpointMetadata.getRevocationEndpointURI());
+                setDeviceAuthorizationEndpointURI(endpointMetadata.getDeviceAuthorizationEndpointURI());
+                setBackChannelAuthenticationEndpointURI(endpointMetadata.getBackChannelAuthenticationEndpointURI());
+                setPushedAuthorizationRequestEndpointURI(endpointMetadata.getPushedAuthorizationRequestEndpointURI());
+                setRequestObjectEndpoint(endpointMetadata.getRequestObjectEndpoint());
+                setFederationRegistrationEndpointURI(endpointMetadata.getFederationRegistrationEndpointURI());
+        }
 
 
-	/**
-	 * Sets the UserInfo endpoint URI. Corresponds the
-	 * {@code userinfo_endpoint} metadata field.
-	 *
-	 * @param userInfoEndpoint The UserInfo endpoint URI, {@code null} if
-	 *                         not specified.
-	 */
-	public void setUserInfoEndpointURI(final URI userInfoEndpoint) {
-		this.userInfoEndpoint = userInfoEndpoint;
-	}
+        @Override
+        public URI getUserInfoEndpointURI() {
+                return userInfoEndpoint;
+        }
 
 
-	@Override
-	public URI getCheckSessionIframeURI() {
-		return checkSessionIframe;
-	}
+        /**
+         * Sets the UserInfo endpoint URI. Corresponds the {@code userinfo_endpoint} metadata
+         * field.
+         *
+         * @param userInfoEndpoint The UserInfo endpoint URI, {@code null} if not specified.
+         */
+        public void setUserInfoEndpointURI(final URI userInfoEndpoint) {
+                this.userInfoEndpoint = userInfoEndpoint;
+        }
 
 
-	/**
-	 * Sets the cross-origin check session iframe URI. Corresponds to the
-	 * {@code check_session_iframe} metadata field.
-	 *
-	 * @param checkSessionIframe The check session iframe URI, {@code null}
-	 *                           if not specified.
-	 */
-	public void setCheckSessionIframeURI(final URI checkSessionIframe) {
-		this.checkSessionIframe = checkSessionIframe;
-	}
+        @Override
+        public URI getCheckSessionIframeURI() {
+                return checkSessionIframe;
+        }
 
 
-	@Override
-	public URI getEndSessionEndpointURI() {
-		return endSessionEndpoint;
-	}
+        /**
+         * Sets the cross-origin check session iframe URI. Corresponds to the
+         * {@code check_session_iframe} metadata field.
+         *
+         * @param checkSessionIframe The check session iframe URI, {@code null} if not specified.
+         */
+        public void setCheckSessionIframeURI(final URI checkSessionIframe) {
+                this.checkSessionIframe = checkSessionIframe;
+        }
 
 
-	/**
-	 * Sets the logout endpoint URI. Corresponds to the
-	 * {@code end_session_endpoint} metadata field.
-	 *
-	 * @param endSessionEndpoint The logoout endpoint URI, {@code null} if
-	 *                           not specified.
-	 */
-	public void setEndSessionEndpointURI(final URI endSessionEndpoint) {
-		this.endSessionEndpoint = endSessionEndpoint;
-	}
+        @Override
+        public URI getEndSessionEndpointURI() {
+                return endSessionEndpoint;
+        }
 
 
-	@Override
-	public JSONObject toJSONObject() {
-
-		JSONObject o = super.toJSONObject();
-
-		if (getUserInfoEndpointURI() != null)
-			o.put("userinfo_endpoint", getUserInfoEndpointURI().toString());
-
-		if (getCheckSessionIframeURI() != null)
-			o.put("check_session_iframe", getCheckSessionIframeURI().toString());
-
-		if (getEndSessionEndpointURI() != null)
-			o.put("end_session_endpoint", getEndSessionEndpointURI().toString());
-
-		return o;
-	}
+        /**
+         * Sets the logout endpoint URI. Corresponds to the {@code end_session_endpoint} metadata
+         * field.
+         *
+         * @param endSessionEndpoint The logoout endpoint URI, {@code null} if not specified.
+         */
+        public void setEndSessionEndpointURI(final URI endSessionEndpoint) {
+                this.endSessionEndpoint = endSessionEndpoint;
+        }
 
 
-	/**
-	 * Parses an OAuth 2.0 Authorisation Server endpoint metadata from the specified
-	 * JSON object.
-	 *
-	 * @param jsonObject The JSON object to parse. Must not be
-	 *                   {@code null}.
-	 *
-	 * @return The OAuth 2.0 Authorisation Server endpoint metadata.
-	 *
-	 * @throws ParseException If the JSON object couldn't be parsed to an
-	 *                        OAuth 2.0 Authorisation Server endpoint metadata.
-	 */
-	public static OIDCProviderEndpointMetadata parse(final JSONObject jsonObject)
-		throws ParseException {
+        @Override
+        public JSONObject toJSONObject() {
 
-		AuthorizationServerEndpointMetadata as = AuthorizationServerEndpointMetadata.parse(jsonObject);
+                JSONObject o = super.toJSONObject();
 
-		OIDCProviderEndpointMetadata op = new OIDCProviderEndpointMetadata();
+                if (getUserInfoEndpointURI() != null) {
+                        o.put("userinfo_endpoint", getUserInfoEndpointURI().toString());
+                }
 
-		op.setAuthorizationEndpointURI(as.getAuthorizationEndpointURI());
-		op.setTokenEndpointURI(as.getTokenEndpointURI());
-		op.setRegistrationEndpointURI(as.getRegistrationEndpointURI());
-		op.setIntrospectionEndpointURI(as.getIntrospectionEndpointURI());
-		op.setRevocationEndpointURI(as.getRevocationEndpointURI());
-		op.setDeviceAuthorizationEndpointURI(as.getDeviceAuthorizationEndpointURI());
-		op.setBackChannelAuthenticationEndpointURI(as.getBackChannelAuthenticationEndpointURI());
-		op.setPushedAuthorizationRequestEndpointURI(as.getPushedAuthorizationRequestEndpointURI());
-		op.setFederationRegistrationEndpointURI(as.getFederationRegistrationEndpointURI());
-		op.setRequestObjectEndpoint(as.getRequestObjectEndpoint());
-		op.userInfoEndpoint = JSONObjectUtils.getURI(jsonObject, "userinfo_endpoint", null);
-		op.checkSessionIframe = JSONObjectUtils.getURI(jsonObject, "check_session_iframe", null);
-		op.endSessionEndpoint = JSONObjectUtils.getURI(jsonObject, "end_session_endpoint", null);
+                if (getCheckSessionIframeURI() != null) {
+                        o.put("check_session_iframe", getCheckSessionIframeURI().toString());
+                }
 
-		return op;
-	}
+                if (getEndSessionEndpointURI() != null) {
+                        o.put("end_session_endpoint", getEndSessionEndpointURI().toString());
+                }
+
+                return o;
+        }
+
+
+        /**
+         * Parses an OAuth 2.0 Authorisation Server endpoint metadata from the specified JSON
+         * object.
+         *
+         * @param jsonObject The JSON object to parse. Must not be {@code null}.
+         *
+         * @return The OAuth 2.0 Authorisation Server endpoint metadata.
+         *
+         * @throws ParseException If the JSON object couldn't be parsed to an OAuth 2.0
+         *                        Authorisation Server endpoint metadata.
+         */
+        public static OIDCProviderEndpointMetadata parse(final JSONObject jsonObject)
+                throws ParseException {
+
+                AuthorizationServerEndpointMetadata as = AuthorizationServerEndpointMetadata.parse(jsonObject);
+
+                OIDCProviderEndpointMetadata op = new OIDCProviderEndpointMetadata();
+
+                op.setAuthorizationEndpointURI(as.getAuthorizationEndpointURI());
+                op.setTokenEndpointURI(as.getTokenEndpointURI());
+                op.setRegistrationEndpointURI(as.getRegistrationEndpointURI());
+                op.setIntrospectionEndpointURI(as.getIntrospectionEndpointURI());
+                op.setRevocationEndpointURI(as.getRevocationEndpointURI());
+                op.setDeviceAuthorizationEndpointURI(as.getDeviceAuthorizationEndpointURI());
+                op.setBackChannelAuthenticationEndpointURI(as.getBackChannelAuthenticationEndpointURI());
+                op.setPushedAuthorizationRequestEndpointURI(as.getPushedAuthorizationRequestEndpointURI());
+                op.setFederationRegistrationEndpointURI(as.getFederationRegistrationEndpointURI());
+                op.setRequestObjectEndpoint(as.getRequestObjectEndpoint());
+                op.userInfoEndpoint = JSONObjectUtils.getURI(jsonObject, "userinfo_endpoint", null);
+                op.checkSessionIframe = JSONObjectUtils.getURI(jsonObject, "check_session_iframe", null);
+                op.endSessionEndpoint = JSONObjectUtils.getURI(jsonObject, "end_session_endpoint", null);
+
+                return op;
+        }
 }

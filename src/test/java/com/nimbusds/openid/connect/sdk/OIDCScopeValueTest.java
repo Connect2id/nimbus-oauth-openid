@@ -27,9 +27,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -38,122 +36,122 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OIDCScopeValueTest {
 
 
-	@Test
-	void values() {
+        @Test
+        void values() {
 
-		assertEquals("openid", OIDCScopeValue.OPENID.getValue());
-		assertEquals("profile", OIDCScopeValue.PROFILE.getValue());
-		assertEquals("email", OIDCScopeValue.EMAIL.getValue());
-		assertEquals("address", OIDCScopeValue.ADDRESS.getValue());
-		assertEquals("phone", OIDCScopeValue.PHONE.getValue());
-		assertEquals("offline_access", OIDCScopeValue.OFFLINE_ACCESS.getValue());
+                assertEquals("openid", OIDCScopeValue.OPENID.getValue());
+                assertEquals("profile", OIDCScopeValue.PROFILE.getValue());
+                assertEquals("email", OIDCScopeValue.EMAIL.getValue());
+                assertEquals("address", OIDCScopeValue.ADDRESS.getValue());
+                assertEquals("phone", OIDCScopeValue.PHONE.getValue());
+                assertEquals("offline_access", OIDCScopeValue.OFFLINE_ACCESS.getValue());
 
-		assertEquals(6, OIDCScopeValue.values().length);
-	}
-
-
-	@Test
-	void toClaimsRequestJSON() {
-
-		JSONObject o = OIDCScopeValue.OPENID.toClaimsRequestJSONObject();
-		assertTrue(o.containsKey("sub"));
-		assertTrue((Boolean)((JSONObject)o.get("sub")).get("essential"));
-		assertEquals(1, o.size());
-
-		o = OIDCScopeValue.PROFILE.toClaimsRequestJSONObject();
-		assertTrue(o.containsKey("name"));
-		assertNull(o.get("name"));
-		assertTrue(o.containsKey("family_name"));
-		assertNull(o.get("family_name"));
-		assertTrue(o.containsKey("given_name"));
-		assertNull(o.get("given_name"));
-		assertTrue(o.containsKey("middle_name"));
-		assertNull(o.get("middle_name"));
-		assertTrue(o.containsKey("nickname"));
-		assertNull(o.get("nickname"));
-		assertTrue(o.containsKey("preferred_username"));
-		assertNull(o.get("preferred_username"));
-		assertTrue(o.containsKey("profile"));
-		assertNull(o.get("profile"));
-		assertTrue(o.containsKey("picture"));
-		assertNull(o.get("picture"));
-		assertTrue(o.containsKey("website"));
-		assertNull(o.get("website"));
-		assertTrue(o.containsKey("gender"));
-		assertNull(o.get("gender"));
-		assertTrue(o.containsKey("birthdate"));
-		assertNull(o.get("birthdate"));
-		assertTrue(o.containsKey("zoneinfo"));
-		assertNull(o.get("zoneinfo"));
-		assertTrue(o.containsKey("locale"));
-		assertNull(o.get("locale"));
-		assertTrue(o.containsKey("updated_at"));
-		assertNull(o.get("updated_at"));
-		assertEquals(14, o.size());
-
-		o = OIDCScopeValue.EMAIL.toClaimsRequestJSONObject();
-		assertTrue(o.containsKey("email"));
-		assertNull(o.get("email"));
-		assertTrue(o.containsKey("email_verified"));
-		assertNull(o.get("email_verified"));
-		assertEquals(2, o.size());
+                assertEquals(6, OIDCScopeValue.values().length);
+        }
 
 
-		o = OIDCScopeValue.ADDRESS.toClaimsRequestJSONObject();
-		assertTrue(o.containsKey("address"));
-		assertNull(o.get("address"));
-		assertEquals(1, o.size());
+        @Test
+        void toClaimsRequestJSON() {
 
-		o = OIDCScopeValue.PHONE.toClaimsRequestJSONObject();
-		assertTrue(o.containsKey("phone_number"));
-		assertNull(o.get("phone_number"));
-		assertTrue(o.containsKey("phone_number_verified"));
-		assertNull(o.get("phone_number_verified"));
-		assertEquals(2, o.size());
+                JSONObject o = OIDCScopeValue.OPENID.toClaimsRequestJSONObject();
+                assertTrue(o.containsKey("sub"));
+                assertTrue((Boolean)((JSONObject)o.get("sub")).get("essential"));
+                assertEquals(1, o.size());
 
-		assertNull(OIDCScopeValue.OFFLINE_ACCESS.toClaimsRequestJSONObject());
-	}
+                o = OIDCScopeValue.PROFILE.toClaimsRequestJSONObject();
+                assertTrue(o.containsKey("name"));
+                assertNull(o.get("name"));
+                assertTrue(o.containsKey("family_name"));
+                assertNull(o.get("family_name"));
+                assertTrue(o.containsKey("given_name"));
+                assertNull(o.get("given_name"));
+                assertTrue(o.containsKey("middle_name"));
+                assertNull(o.get("middle_name"));
+                assertTrue(o.containsKey("nickname"));
+                assertNull(o.get("nickname"));
+                assertTrue(o.containsKey("preferred_username"));
+                assertNull(o.get("preferred_username"));
+                assertTrue(o.containsKey("profile"));
+                assertNull(o.get("profile"));
+                assertTrue(o.containsKey("picture"));
+                assertNull(o.get("picture"));
+                assertTrue(o.containsKey("website"));
+                assertNull(o.get("website"));
+                assertTrue(o.containsKey("gender"));
+                assertNull(o.get("gender"));
+                assertTrue(o.containsKey("birthdate"));
+                assertNull(o.get("birthdate"));
+                assertTrue(o.containsKey("zoneinfo"));
+                assertNull(o.get("zoneinfo"));
+                assertTrue(o.containsKey("locale"));
+                assertNull(o.get("locale"));
+                assertTrue(o.containsKey("updated_at"));
+                assertNull(o.get("updated_at"));
+                assertEquals(14, o.size());
 
-
-	@Test
-	void resolveMethodsToEmpty() {
-
-		assertTrue(OIDCScopeValue.resolveClaimNames(null).isEmpty());
-		assertTrue(OIDCScopeValue.resolveClaimNames(null, null).isEmpty());
-
-		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope()).isEmpty());
-		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(), null).isEmpty());
-		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(), new HashMap<>()).isEmpty());
-	}
-
-
-	@Test
-	void resolveMethodsToSet() {
-
-		Set<String> claims = new HashSet<>(Arrays.asList("email", "email_verified"));
-
-		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read")));
-		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read"), null));
-		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read"), new HashMap<>()));
-	}
-
-
-	@Test
-	void resolveMethodsToSetWithCustomMap() {
-
-		HashMap<Scope.Value, Set<String>> map = new HashMap<>();
-		map.put(new Scope.Value("office"), new HashSet<>(Arrays.asList("floor", "location")));
-		map.put(new Scope.Value("geo"), new HashSet<>(Arrays.asList("geo_lat", "get_long")));
-
-		Set<String> claims = new HashSet<>(Arrays.asList("email", "email_verified", "geo_lat", "get_long"));
-
-		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read", "geo"), map));
-	}
+                o = OIDCScopeValue.EMAIL.toClaimsRequestJSONObject();
+                assertTrue(o.containsKey("email"));
+                assertNull(o.get("email"));
+                assertTrue(o.containsKey("email_verified"));
+                assertNull(o.get("email_verified"));
+                assertEquals(2, o.size());
 
 
-	@Test
-	void resolveMethodsOpenIDOfflineScope() {
+                o = OIDCScopeValue.ADDRESS.toClaimsRequestJSONObject();
+                assertTrue(o.containsKey("address"));
+                assertNull(o.get("address"));
+                assertEquals(1, o.size());
 
-		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(OIDCScopeValue.OPENID, OIDCScopeValue.OFFLINE_ACCESS)).isEmpty());
-	}
+                o = OIDCScopeValue.PHONE.toClaimsRequestJSONObject();
+                assertTrue(o.containsKey("phone_number"));
+                assertNull(o.get("phone_number"));
+                assertTrue(o.containsKey("phone_number_verified"));
+                assertNull(o.get("phone_number_verified"));
+                assertEquals(2, o.size());
+
+                assertNull(OIDCScopeValue.OFFLINE_ACCESS.toClaimsRequestJSONObject());
+        }
+
+
+        @Test
+        void resolveMethodsToEmpty() {
+
+                assertTrue(OIDCScopeValue.resolveClaimNames(null).isEmpty());
+                assertTrue(OIDCScopeValue.resolveClaimNames(null, null).isEmpty());
+
+                assertTrue(OIDCScopeValue.resolveClaimNames(new Scope()).isEmpty());
+                assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(), null).isEmpty());
+                assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(), new HashMap<>()).isEmpty());
+        }
+
+
+        @Test
+        void resolveMethodsToSet() {
+
+                Set<String> claims = new HashSet<>(Arrays.asList("email", "email_verified"));
+
+                assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read")));
+                assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read"), null));
+                assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read"), new HashMap<>()));
+        }
+
+
+        @Test
+        void resolveMethodsToSetWithCustomMap() {
+
+                HashMap<Scope.Value, Set<String>> map = new HashMap<>();
+                map.put(new Scope.Value("office"), new HashSet<>(Arrays.asList("floor", "location")));
+                map.put(new Scope.Value("geo"), new HashSet<>(Arrays.asList("geo_lat", "get_long")));
+
+                Set<String> claims = new HashSet<>(Arrays.asList("email", "email_verified", "geo_lat", "get_long"));
+
+                assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read", "geo"), map));
+        }
+
+
+        @Test
+        void resolveMethodsOpenIDOfflineScope() {
+
+                assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(OIDCScopeValue.OPENID, OIDCScopeValue.OFFLINE_ACCESS)).isEmpty());
+        }
 }

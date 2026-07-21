@@ -32,17 +32,12 @@ import java.util.Objects;
 
 /**
  * UserInfo success response.
- *
  * <p>The UserInfo claims may be passed as an unprotected JSON object or as a
- * plain, signed or encrypted JSON Web Token (JWT). Use the appropriate
- * constructor for that.
- *
+ * plain, signed or encrypted JSON Web Token (JWT). Use the appropriate constructor for that.
  * <p>Example UserInfo HTTP response:
- *
  * <pre>
  * HTTP/1.1 200 OK
  * Content-Type: application/json
- *
  * {
  *  "sub"         : "248289761001",
  *  "name"        : "Jane Doe"
@@ -52,206 +47,199 @@ import java.util.Objects;
  *  "picture"     : "http://example.com/janedoe/me.jpg"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Core 1.0
  * </ul>
  */
 @Immutable
 public class UserInfoSuccessResponse
-	extends UserInfoResponse
-	implements SuccessResponse {
+        extends UserInfoResponse
+        implements SuccessResponse {
 
 
-	/**
-	 * The UserInfo claims set, serialisable to a JSON object.
-	 */
-	private final UserInfo claimsSet;
+        /**
+         * The UserInfo claims set, serialisable to a JSON object.
+         */
+        private final UserInfo claimsSet;
 
 
-	/**
-	 * The UserInfo claims set, as plain, signed or encrypted JWT.
-	 */
-	private final JWT jwt;
+        /**
+         * The UserInfo claims set, as plain, signed or encrypted JWT.
+         */
+        private final JWT jwt;
 
 
-	/**
-	 * Creates a new UserInfo success response where the claims are
-	 * specified as an unprotected UserInfo claims set.
-	 *
-	 * @param claimsSet The UserInfo claims set. Must not be {@code null}.
-	 */
-	public UserInfoSuccessResponse(final UserInfo claimsSet) {
-		this.claimsSet = Objects.requireNonNull(claimsSet);
-		this.jwt = null;
-	}
+        /**
+         * Creates a new UserInfo success response where the claims are specified as an unprotected
+         * UserInfo claims set.
+         *
+         * @param claimsSet The UserInfo claims set. Must not be {@code null}.
+         */
+        public UserInfoSuccessResponse(final UserInfo claimsSet) {
+                this.claimsSet = Objects.requireNonNull(claimsSet);
+                this.jwt = null;
+        }
 
 
-	/**
-	 * Creates a new UserInfo success response where the claims are
-	 * specified as a plain, signed or encrypted JSON Web Token (JWT).
-	 *
-	 * @param jwt The UserInfo claims set. Must not be {@code null}.
-	 */
-	public UserInfoSuccessResponse(final JWT jwt) {
-		this.jwt = Objects.requireNonNull(jwt);
-		this.claimsSet = null;
-	}
+        /**
+         * Creates a new UserInfo success response where the claims are specified as a plain, signed
+         * or encrypted JSON Web Token (JWT).
+         *
+         * @param jwt The UserInfo claims set. Must not be {@code null}.
+         */
+        public UserInfoSuccessResponse(final JWT jwt) {
+                this.jwt = Objects.requireNonNull(jwt);
+                this.claimsSet = null;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return true;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return true;
+        }
 
 
-	/**
-	 * Gets the content type of this UserInfo response.
-	 *
-	 * @return The content type, according to the claims format.
-	 */
-	public ContentType getEntityContentType() {
+        /**
+         * Gets the content type of this UserInfo response.
+         *
+         * @return The content type, according to the claims format.
+         */
+        public ContentType getEntityContentType() {
 
-		if (claimsSet != null)
-			return ContentType.APPLICATION_JSON;
-		else
-			return ContentType.APPLICATION_JWT;
-	}
-
-
-	/**
-	 * Gets the UserInfo claims set as an unprotected UserInfo claims set.
-	 *
-	 * @return The UserInfo claims set, {@code null} if it was specified as
-	 *         JSON Web Token (JWT) instead.
-	 */
-	public UserInfo getUserInfo() {
-
-		return claimsSet;
-	}
+                if (claimsSet != null) {
+                        return ContentType.APPLICATION_JSON;
+                } else {
+                        return ContentType.APPLICATION_JWT;
+                }
+        }
 
 
-	/**
-	 * Gets the UserInfo claims set as a plain, signed or encrypted JSON
-	 * Web Token (JWT).
-	 *
-	 * @return The UserInfo claims set as a JSON Web Token (JWT),
-	 *         {@code null} if it was specified as an unprotected UserInfo
-	 *         claims set instead.
-	 */
-	public JWT getUserInfoJWT() {
+        /**
+         * Gets the UserInfo claims set as an unprotected UserInfo claims set.
+         *
+         * @return The UserInfo claims set, {@code null} if it was specified as JSON Web Token (JWT)
+         * instead.
+         */
+        public UserInfo getUserInfo() {
 
-		return jwt;
-	}
+                return claimsSet;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
+        /**
+         * Gets the UserInfo claims set as a plain, signed or encrypted JSON Web Token (JWT).
+         *
+         * @return The UserInfo claims set as a JSON Web Token (JWT), {@code null} if it was
+         * specified as an unprotected UserInfo claims set instead.
+         */
+        public JWT getUserInfoJWT() {
 
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-
-		httpResponse.setEntityContentType(getEntityContentType());
-
-		String content;
-
-		if (claimsSet != null) {
-
-			content = claimsSet.toJSONObject().toString();
-
-		} else {
-
-			try {
-				content = jwt.serialize();
-
-			} catch (IllegalStateException e) {
-
-				throw new SerializeException("Couldn't serialize UserInfo claims JWT: " +
-					                     e.getMessage(), e);
-			}
-		}
-
-		httpResponse.setBody(content);
-
-		return httpResponse;
-	}
+                return jwt;
+        }
 
 
-	/**
-	 * Parses a UserInfo response from the specified HTTP response.
-	 *
-	 * <p>Example HTTP response:
-	 *
-	 * <pre>
-	 * HTTP/1.1 200 OK
-	 * Content-Type: application/json
-	 *
-	 * {
-	 *  "sub"         : "248289761001",
-	 *  "name"        : "Jane Doe"
-	 *  "given_name"  : "Jane",
-	 *  "family_name" : "Doe",
-	 *  "email"       : "janedoe@example.com",
-	 *  "picture"     : "http://example.com/janedoe/me.jpg"
-	 * }
-	 * </pre>
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The UserInfo response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        UserInfo response.
-	 */
-	public static UserInfoSuccessResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        @Override
+        public HTTPResponse toHTTPResponse() {
 
-		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
 
-		httpResponse.ensureEntityContentType();
+                httpResponse.setEntityContentType(getEntityContentType());
 
-		ContentType ct = httpResponse.getEntityContentType();
+                String content;
 
-		UserInfoSuccessResponse response;
+                if (claimsSet != null) {
 
-		if (ct.matches(ContentType.APPLICATION_JSON)) {
+                        content = claimsSet.toJSONObject().toString();
 
-			UserInfo claimsSet;
+                } else {
 
-			try {
-				claimsSet = new UserInfo(httpResponse.getBodyAsJSONObject());
+                        try {
+                                content = jwt.serialize();
 
-			} catch (Exception e) {
+                        } catch (IllegalStateException e) {
 
-				throw new ParseException("Couldn't parse UserInfo claims: " +
-					                 e.getMessage(), e);
-			}
+                                throw new SerializeException("Couldn't serialize UserInfo claims JWT: " +
+                                                                     e.getMessage(), e);
+                        }
+                }
 
-			response = new UserInfoSuccessResponse(claimsSet);
+                httpResponse.setBody(content);
 
-		} else if (ct.matches(ContentType.APPLICATION_JWT)) {
+                return httpResponse;
+        }
 
-			JWT jwt;
 
-			try {
-				jwt = httpResponse.getBodyAsJWT();
+        /**
+         * Parses a UserInfo response from the specified HTTP response.
+         * <p>Example HTTP response:
+         * <pre>
+         * HTTP/1.1 200 OK
+         * Content-Type: application/json
+         * {
+         *  "sub"         : "248289761001",
+         *  "name"        : "Jane Doe"
+         *  "given_name"  : "Jane",
+         *  "family_name" : "Doe",
+         *  "email"       : "janedoe@example.com",
+         *  "picture"     : "http://example.com/janedoe/me.jpg"
+         * }
+         * </pre>
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The UserInfo response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a UserInfo response.
+         */
+        public static UserInfoSuccessResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
 
-			} catch (ParseException e) {
+                httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
 
-				throw new ParseException("Couldn't parse UserInfo claims JWT: " +
-					                 e.getMessage(), e);
-			}
+                httpResponse.ensureEntityContentType();
 
-			response = new UserInfoSuccessResponse(jwt);
+                ContentType ct = httpResponse.getEntityContentType();
 
-		} else {
-			throw new ParseException("Unexpected Content-Type, must be " +
-			                         ContentType.APPLICATION_JSON +
-						 " or " +
-						 ContentType.APPLICATION_JWT);
-		}
+                UserInfoSuccessResponse response;
 
-		return response;
-	}
+                if (ct.matches(ContentType.APPLICATION_JSON)) {
+
+                        UserInfo claimsSet;
+
+                        try {
+                                claimsSet = new UserInfo(httpResponse.getBodyAsJSONObject());
+
+                        } catch (Exception e) {
+
+                                throw new ParseException("Couldn't parse UserInfo claims: " +
+                                                                 e.getMessage(), e);
+                        }
+
+                        response = new UserInfoSuccessResponse(claimsSet);
+
+                } else if (ct.matches(ContentType.APPLICATION_JWT)) {
+
+                        JWT jwt;
+
+                        try {
+                                jwt = httpResponse.getBodyAsJWT();
+
+                        } catch (ParseException e) {
+
+                                throw new ParseException("Couldn't parse UserInfo claims JWT: " +
+                                                                 e.getMessage(), e);
+                        }
+
+                        response = new UserInfoSuccessResponse(jwt);
+
+                } else {
+                        throw new ParseException("Unexpected Content-Type, must be " +
+                                                         ContentType.APPLICATION_JSON +
+                                                         " or " +
+                                                         ContentType.APPLICATION_JWT);
+                }
+
+                return response;
+        }
 }

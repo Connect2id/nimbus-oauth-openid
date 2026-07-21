@@ -29,9 +29,7 @@ import java.net.URI;
 
 /**
  * OpenID Connect authentication response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Core 1.0
  * </ul>
@@ -39,69 +37,67 @@ import java.net.URI;
 public interface AuthenticationResponse extends Response {
 
 
-	/**
-	 * Returns the base redirection URI.
-	 *
-	 * @return The base redirection URI.
-	 */
-	URI getRedirectionURI();
+        /**
+         * Returns the base redirection URI.
+         *
+         * @return The base redirection URI.
+         */
+        URI getRedirectionURI();
 
 
-	/**
-	 * Returns the optional state.
-	 *
-	 * @return The state, {@code null} if not requested or if the response
-	 *         is JWT-secured in which case the state parameter may be
-	 *         included as a JWT claim.
-	 */
-	State getState();
+        /**
+         * Returns the optional state.
+         *
+         * @return The state, {@code null} if not requested or if the response is JWT-secured in
+         * which case the state parameter may be included as a JWT claim.
+         */
+        State getState();
 
 
-	/**
-	 * Returns the optional issuer.
-	 *
-	 * @return The issuer, {@code null} if not specified.
-	 */
-	Issuer getIssuer();
+        /**
+         * Returns the optional issuer.
+         *
+         * @return The issuer, {@code null} if not specified.
+         */
+        Issuer getIssuer();
 
 
-	/**
-	 * Returns the JSON Web Token (JWT) secured response.
-	 *
-	 * @return The JWT-secured response, {@code null} for a regular
-	 *         authorisation response.
-	 */
-	JWT getJWTResponse();
+        /**
+         * Returns the JSON Web Token (JWT) secured response.
+         *
+         * @return The JWT-secured response, {@code null} for a regular authorisation response.
+         */
+        JWT getJWTResponse();
 
 
-	/**
-	 * Returns the optional explicit response mode.
-	 *
-	 * @return The response mode, {@code null} if not specified.
-	 */
-	ResponseMode getResponseMode();
+        /**
+         * Returns the optional explicit response mode.
+         *
+         * @return The response mode, {@code null} if not specified.
+         */
+        ResponseMode getResponseMode();
 
 
-	/**
-	 * Determines the implied response mode.
-	 *
-	 * @return The implied response mode.
-	 */
-	ResponseMode impliedResponseMode();
+        /**
+         * Determines the implied response mode.
+         *
+         * @return The implied response mode.
+         */
+        ResponseMode impliedResponseMode();
 
 
-	/**
-	 * Casts this response to an authentication success response.
-	 *
-	 * @return The authentication success response.
-	 */
-	AuthenticationSuccessResponse toSuccessResponse();
+        /**
+         * Casts this response to an authentication success response.
+         *
+         * @return The authentication success response.
+         */
+        AuthenticationSuccessResponse toSuccessResponse();
 
 
-	/**
-	 * Casts this response to an authentication error response.
-	 *
-	 * @return The authentication error response.
-	 */
-	AuthenticationErrorResponse toErrorResponse();
+        /**
+         * Casts this response to an authentication error response.
+         *
+         * @return The authentication error response.
+         */
+        AuthenticationErrorResponse toErrorResponse();
 }

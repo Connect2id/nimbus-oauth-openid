@@ -18,16 +18,13 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * Vouch type.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  *     <li>https://bitbucket.org/openid/ekyc-ida/wiki/identifiers
@@ -37,37 +34,37 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class VouchType extends Identifier {
 
 
-	private static final long serialVersionUID = -701546295133681157L;
+        private static final long serialVersionUID = -701546295133681157L;
 
 
-	/**
-	 * A written / printed statement / letter from a recognised person or
-	 * authority regarding the identity of the user.
-	 */
-	public static final VouchType WRITTEN_ATTESTATION = new VouchType("written_attestation");
+        /**
+         * A written / printed statement / letter from a recognised person or authority regarding
+         * the identity of the user.
+         */
+        public static final VouchType WRITTEN_ATTESTATION = new VouchType("written_attestation");
 
 
-	/**
-	 * A statement from a recognised person or authority regarding the
-	 * identity of the user that was made and stored electronically.
-	 */
-	public static final VouchType DIGITAL_ATTESTATION = new VouchType("digital_attestation");
+        /**
+         * A statement from a recognised person or authority regarding the identity of the user that
+         * was made and stored electronically.
+         */
+        public static final VouchType DIGITAL_ATTESTATION = new VouchType("digital_attestation");
 
 
-	/**
-	 * Creates a new vouch type.
-	 *
-	 * @param value The vouch type value. Must not be {@code null}.
-	 */
-	public VouchType(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new vouch type.
+         *
+         * @param value The vouch type value. Must not be {@code null}.
+         */
+        public VouchType(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof VouchType &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof VouchType &&
+                        this.toString().equals(object.toString());
+        }
 }

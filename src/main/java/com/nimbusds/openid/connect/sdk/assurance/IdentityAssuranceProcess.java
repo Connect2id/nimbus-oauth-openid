@@ -18,14 +18,13 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import java.util.Objects;
-
-import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
+import net.jcip.annotations.Immutable;
+import net.minidev.json.JSONObject;
+
+import java.util.Objects;
 
 
 /**
@@ -35,147 +34,150 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 public final class IdentityAssuranceProcess {
 
 
-	/**
-	 * The policy.
-	 */
-	private final Policy policy;
+        /**
+         * The policy.
+         */
+        private final Policy policy;
 
 
-	/**
-	 * The procedure.
-	 */
-	private final Procedure procedure;
+        /**
+         * The procedure.
+         */
+        private final Procedure procedure;
 
 
-	/**
-	 * The status.
-	 */
-	private final Status status;
+        /**
+         * The status.
+         */
+        private final Status status;
 
 
-	/**
-	 * Creates a new identity assurance process. At least one assurance
-	 * process element must be specified.
-	 *
-	 * @param policy    The policy, {@code null} if not specified.
-	 * @param procedure The procedure, {@code null} if not specified.
-	 * @param status    The status, {@code null} if not specified.
-	 */
-	public IdentityAssuranceProcess(final Policy policy,
-					final Procedure procedure,
-					final Status status) {
+        /**
+         * Creates a new identity assurance process. At least one assurance process element must be
+         * specified.
+         *
+         * @param policy    The policy, {@code null} if not specified.
+         * @param procedure The procedure, {@code null} if not specified.
+         * @param status    The status, {@code null} if not specified.
+         */
+        public IdentityAssuranceProcess(final Policy policy,
+                                        final Procedure procedure,
+                                        final Status status) {
 
-		if (policy == null && procedure == null && status == null) {
-			throw new IllegalArgumentException("At least one assurance process element must be specified");
-		}
+                if (policy == null && procedure == null && status == null) {
+                        throw new IllegalArgumentException("At least one assurance process element must be specified");
+                }
 
-		this.policy = policy;
-		this.procedure = procedure;
-		this.status = status;
-	}
-
-
-	/**
-	 * Returns the policy.
-	 *
-	 * @return The policy, {@code null} if not specified.
-	 */
-	public Policy getPolicy() {
-		return policy;
-	}
+                this.policy = policy;
+                this.procedure = procedure;
+                this.status = status;
+        }
 
 
-	/**
-	 * Returns the procedure.
-	 *
-	 * @return The procedure, {@code null} if not specified.
-	 */
-	public Procedure getProcedure() {
-		return procedure;
-	}
+        /**
+         * Returns the policy.
+         *
+         * @return The policy, {@code null} if not specified.
+         */
+        public Policy getPolicy() {
+                return policy;
+        }
 
 
-	/**
-	 * Returns the status.
-	 *
-	 * @return The status, {@code null} if not specified.
-	 */
-	public Status getStatus() {
-		return status;
-	}
+        /**
+         * Returns the procedure.
+         *
+         * @return The procedure, {@code null} if not specified.
+         */
+        public Procedure getProcedure() {
+                return procedure;
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof IdentityAssuranceProcess)) return false;
-		IdentityAssuranceProcess that = (IdentityAssuranceProcess) o;
-		return Objects.equals(getPolicy(), that.getPolicy()) && Objects.equals(getProcedure(), that.getProcedure()) && Objects.equals(getStatus(), that.getStatus());
-	}
+        /**
+         * Returns the status.
+         *
+         * @return The status, {@code null} if not specified.
+         */
+        public Status getStatus() {
+                return status;
+        }
 
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(getPolicy(), getProcedure(), getStatus());
-	}
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof IdentityAssuranceProcess)) {
+                        return false;
+                }
+                IdentityAssuranceProcess that = (IdentityAssuranceProcess)o;
+                return Objects.equals(getPolicy(), that.getPolicy()) && Objects.equals(getProcedure(), that.getProcedure()) && Objects.equals(getStatus(), that.getStatus());
+        }
 
 
-	/**
-	 * Returns a JSON object representation of this identity assurance
-	 * process.
-	 *
-	 * @return The JSON object.
-	 */
-	public JSONObject toJSONObject() {
-
-		JSONObject o = new JSONObject();
-		if (policy != null) {
-			o.put("policy", policy.getValue());
-		}
-		if (procedure != null) {
-			o.put("procedure", procedure.getValue());
-		}
-		if (status != null) {
-			o.put("status", status.getValue());
-		}
-		return o;
-	}
+        @Override
+        public int hashCode() {
+                return Objects.hash(getPolicy(), getProcedure(), getStatus());
+        }
 
 
-	/**
-	 * Parses an identity assurance process from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object. Must not be {@code null}.
-	 *
-	 * @return The identity assurance process.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static IdentityAssuranceProcess parse(final JSONObject jsonObject)
-		throws ParseException {
+        /**
+         * Returns a JSON object representation of this identity assurance process.
+         *
+         * @return The JSON object.
+         */
+        public JSONObject toJSONObject() {
 
-		Policy policy = null;
-		String value = JSONObjectUtils.getString(jsonObject, "policy", null);
-		if (StringUtils.isNotBlank(value)) {
-			policy = new Policy(value);
-		}
+                JSONObject o = new JSONObject();
+                if (policy != null) {
+                        o.put("policy", policy.getValue());
+                }
+                if (procedure != null) {
+                        o.put("procedure", procedure.getValue());
+                }
+                if (status != null) {
+                        o.put("status", status.getValue());
+                }
+                return o;
+        }
 
-		Procedure procedure = null;
-		value = JSONObjectUtils.getString(jsonObject, "procedure", null);
-		if (StringUtils.isNotBlank(value)) {
-			procedure = new Procedure(value);
-		}
 
-		Status status = null;
-		value = JSONObjectUtils.getString(jsonObject, "status", null);
-		if (StringUtils.isNotBlank(value)) {
-			status = new Status(value);
-		}
+        /**
+         * Parses an identity assurance process from the specified JSON object.
+         *
+         * @param jsonObject The JSON object. Must not be {@code null}.
+         *
+         * @return The identity assurance process.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static IdentityAssuranceProcess parse(final JSONObject jsonObject)
+                throws ParseException {
 
-		try {
-			return new IdentityAssuranceProcess(policy, procedure, status);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage());
-		}
-	}
+                Policy policy = null;
+                String value = JSONObjectUtils.getString(jsonObject, "policy", null);
+                if (StringUtils.isNotBlank(value)) {
+                        policy = new Policy(value);
+                }
+
+                Procedure procedure = null;
+                value = JSONObjectUtils.getString(jsonObject, "procedure", null);
+                if (StringUtils.isNotBlank(value)) {
+                        procedure = new Procedure(value);
+                }
+
+                Status status = null;
+                value = JSONObjectUtils.getString(jsonObject, "status", null);
+                if (StringUtils.isNotBlank(value)) {
+                        status = new Status(value);
+                }
+
+                try {
+                        return new IdentityAssuranceProcess(policy, procedure, status);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage());
+                }
+        }
 }

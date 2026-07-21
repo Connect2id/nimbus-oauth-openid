@@ -21,11 +21,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
 class DeviceSSOScopeValueTest {
 
 
-	@Test
-	void constant() {
+        @Test
+        void constant() {
 
                 assertEquals("device_sso", DeviceSSOScopeValue.DEVICE_SSO.getValue());
         }

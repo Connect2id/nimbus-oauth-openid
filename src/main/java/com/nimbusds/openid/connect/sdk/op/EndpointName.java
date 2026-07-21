@@ -18,18 +18,14 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
- * OpenID provider endpoint name, used in specifying the applicable request
- * authentication methods in automatic registration in OpenID Connect
- * Federation 1.0.
- *
+ * OpenID provider endpoint name, used in specifying the applicable request authentication methods
+ * in automatic registration in OpenID Connect Federation 1.0.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Federation 1.0
  * </ul>
@@ -38,41 +34,42 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class EndpointName extends Identifier {
 
 
-	private static final long serialVersionUID = 1L;
+        private static final long serialVersionUID = 1L;
 
 
-	/**
-	 * Authorisation endpoint.
-	 */
-	public static final EndpointName AUTHORIZATION = new EndpointName("authorization_endpoint");
+        /**
+         * Authorisation endpoint.
+         */
+        public static final EndpointName AUTHORIZATION = new EndpointName("authorization_endpoint");
 
 
-	/**
-	 * Authorisation endpoint.
-	 */
-	@Deprecated
-	public static final EndpointName AR = new EndpointName("ar");
-
-	/**
-	 * Pushed authorisation request endpoint.
-	 */
-	public static final EndpointName PAR = new EndpointName("pushed_authorization_request_endpoint");
+        /**
+         * Authorisation endpoint.
+         */
+        @Deprecated
+        public static final EndpointName AR = new EndpointName("ar");
 
 
-	/**
-	 * Creates a new endpoint name.
-	 *
-	 * @param value The endpoint name. Must not be {@code null}.
-	 */
-	public EndpointName(final String value) {
-		super(value);
-	}
+        /**
+         * Pushed authorisation request endpoint.
+         */
+        public static final EndpointName PAR = new EndpointName("pushed_authorization_request_endpoint");
 
 
-	@Override
-	public boolean equals(final Object object) {
+        /**
+         * Creates a new endpoint name.
+         *
+         * @param value The endpoint name. Must not be {@code null}.
+         */
+        public EndpointName(final String value) {
+                super(value);
+        }
 
-		return object instanceof EndpointName &&
-			this.toString().equals(object.toString());
-	}
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof EndpointName &&
+                        this.toString().equals(object.toString());
+        }
 }

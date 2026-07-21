@@ -18,16 +18,13 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.ResponseType;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * OpenID Connect {@link #ID_TOKEN id_token} response type value constant.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Core 1.0
  *     <li>OAuth 2.0 Multiple Response Type Encoding Practices
@@ -38,21 +35,21 @@ import com.nimbusds.oauth2.sdk.ResponseType;
 public class OIDCResponseTypeValue {
 
 
-	/**
-	 * ID Token response type.
-	 */
-	public static final ResponseType.Value ID_TOKEN = new ResponseType.Value("id_token");
+        /**
+         * ID Token response type.
+         */
+        public static final ResponseType.Value ID_TOKEN = new ResponseType.Value("id_token");
 
 
-	/**
-	 * None response type, should not be combined with other response type
-	 * values.
-	 */
-	public static final ResponseType.Value NONE = new ResponseType.Value("none");
+        /**
+         * None response type, should not be combined with other response type values.
+         */
+        public static final ResponseType.Value NONE = new ResponseType.Value("none");
 
 
-	/**
-	 * Prevents public instantiation.
-	 */
-	private OIDCResponseTypeValue() { }
+        /**
+         * Prevents public instantiation.
+         */
+        private OIDCResponseTypeValue() {
+        }
 }

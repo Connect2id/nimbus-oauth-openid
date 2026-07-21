@@ -26,23 +26,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class EndpointNameTest {
 
 
-	@Test
-	void constants() {
-		assertEquals("authorization_endpoint", EndpointName.AUTHORIZATION.getValue());
-		assertEquals("ar", EndpointName.AR.getValue());
-		assertEquals("pushed_authorization_request_endpoint", EndpointName.PAR.getValue());
-	}
+        @Test
+        void constants() {
+                assertEquals("authorization_endpoint", EndpointName.AUTHORIZATION.getValue());
+                assertEquals("ar", EndpointName.AR.getValue());
+                assertEquals("pushed_authorization_request_endpoint", EndpointName.PAR.getValue());
+        }
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String name = "authorization_endpoint";
-		EndpointName endpointName = new EndpointName("authorization_endpoint");
-		assertEquals(name, endpointName.getValue());
-		assertEquals(name, endpointName.toString());
+                String name = "authorization_endpoint";
+                EndpointName endpointName = new EndpointName("authorization_endpoint");
+                assertEquals(name, endpointName.getValue());
+                assertEquals(name, endpointName.toString());
 
-		assertEquals(EndpointName.AUTHORIZATION, endpointName);
-		assertEquals(endpointName.hashCode(), EndpointName.AUTHORIZATION.hashCode());
-	}
+                assertEquals(EndpointName.AUTHORIZATION, endpointName);
+                assertEquals(endpointName.hashCode(), EndpointName.AUTHORIZATION.hashCode());
+        }
 }

@@ -18,9 +18,8 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
@@ -30,24 +29,23 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class Procedure extends Identifier {
 
 
-	private static final long serialVersionUID = 3002588396846440098L;
+        private static final long serialVersionUID = 3002588396846440098L;
 
 
-	/**
-	 * Creates a new procedure.
-	 *
-	 * @param value The procedure value. Must not be {@code null} or empty
-	 * 	        string.
-	 */
-	public Procedure(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new procedure.
+         *
+         * @param value The procedure value. Must not be {@code null} or empty string.
+         */
+        public Procedure(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof Procedure &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof Procedure &&
+                        this.toString().equals(object.toString());
+        }
 }

@@ -18,24 +18,20 @@
 package com.nimbusds.openid.connect.sdk.rp;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.client.ClientInformationResponse;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * OpenID Connect client information response.
- *
  * <p>Example HTTP response:
- *
  * <pre>
  * HTTP/1.1 200 OK
  * Content-Type: application/json
  * Cache-Control: no-store
  * Pragma: no-cache
- *
  * {
  *  "client_id"                       : "s6BhdRkqt3",
  *  "client_secret"                   :"ZJYCqe3GGRvdrudKyZS0XhGv_Z45DuKhCUk0gBR1vZk",
@@ -57,9 +53,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
  *  "request_uris"                    : ["https://client.example.org/rf.txt#qpXaRLh_n93TTR9F252ValdatUQvQiJi5BDub2BeznA"]
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Dynamic Client Registration 1.0
  *     <li>OAuth 2.0 Dynamic Client Registration Management Protocol (RFC 7592)
@@ -70,49 +64,47 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 public class OIDCClientInformationResponse extends ClientInformationResponse {
 
 
-	/**
-	 * Creates a new OpenID Connect client information response.
-	 *
-	 * @param clientInfo   The OpenID Connect client information. Must not
-	 *                     be {@code null}.
-	 * @param forNewClient {@code true} for a newly registered client,
-	 *                     {@code false} for a retrieved or updated client.
-	 */
-	public OIDCClientInformationResponse(final OIDCClientInformation clientInfo,
-					     final boolean forNewClient) {
+        /**
+         * Creates a new OpenID Connect client information response.
+         *
+         * @param clientInfo   The OpenID Connect client information. Must not be {@code null}.
+         * @param forNewClient {@code true} for a newly registered client, {@code false} for a
+         *                     retrieved or updated client.
+         */
+        public OIDCClientInformationResponse(final OIDCClientInformation clientInfo,
+                                             final boolean forNewClient) {
 
-		super(clientInfo, forNewClient);
-	}
-
-
-	/**
-	 * Gets the OpenID Connect client information.
-	 *
-	 * @return The OpenID Connect client information.
-	 */
-	public OIDCClientInformation getOIDCClientInformation() {
-
-		return (OIDCClientInformation)getClientInformation();
-	}
+                super(clientInfo, forNewClient);
+        }
 
 
-	/**
-	 * Parses an OpenID Connect client information response from the
-	 * specified HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The OpenID Connect client information response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an
-	 *                        OpenID Connect client information response.
-	 */
-	public static OIDCClientInformationResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Gets the OpenID Connect client information.
+         *
+         * @return The OpenID Connect client information.
+         */
+        public OIDCClientInformation getOIDCClientInformation() {
 
-		httpResponse.ensureStatusCode(HTTPResponse.SC_OK, HTTPResponse.SC_CREATED);
-		OIDCClientInformation clientInfo = OIDCClientInformation.parse(httpResponse.getContentAsJSONObject());
-		boolean forNewClient = HTTPResponse.SC_CREATED == httpResponse.getStatusCode();
-		return new OIDCClientInformationResponse(clientInfo, forNewClient);
-	}
+                return (OIDCClientInformation)getClientInformation();
+        }
+
+
+        /**
+         * Parses an OpenID Connect client information response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The OpenID Connect client information response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to an OpenID Connect
+         *                        client information response.
+         */
+        public static OIDCClientInformationResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCode(HTTPResponse.SC_OK, HTTPResponse.SC_CREATED);
+                OIDCClientInformation clientInfo = OIDCClientInformation.parse(httpResponse.getContentAsJSONObject());
+                boolean forNewClient = HTTPResponse.SC_CREATED == httpResponse.getStatusCode();
+                return new OIDCClientInformationResponse(clientInfo, forNewClient);
+        }
 }

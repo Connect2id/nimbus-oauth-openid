@@ -18,9 +18,9 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.util.UUID;
-
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -29,27 +29,27 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 class SessionIDTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		UUID uuid = UUID.randomUUID();
+                UUID uuid = UUID.randomUUID();
 
-		SessionID sid = new SessionID(uuid.toString());
+                SessionID sid = new SessionID(uuid.toString());
 
-		assertEquals(uuid.toString(), sid.getValue());
-	}
-
-
-	@Test
-	void equality() {
-
-		assertEquals(new SessionID("abc"), new SessionID("abc"));
-	}
+                assertEquals(uuid.toString(), sid.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void equality() {
 
-		assertNotEquals(new SessionID("abc"), new SessionID("def"));
-	}
+                assertEquals(new SessionID("abc"), new SessionID("abc"));
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotEquals(new SessionID("abc"), new SessionID("def"));
+        }
 }

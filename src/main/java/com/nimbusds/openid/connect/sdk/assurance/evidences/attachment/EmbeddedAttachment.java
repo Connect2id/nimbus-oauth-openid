@@ -30,9 +30,7 @@ import java.util.Objects;
 
 /**
  * Embedded attachment.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -41,82 +39,88 @@ import java.util.Objects;
 public class EmbeddedAttachment extends Attachment {
 
 
-	/**
-	 * The content.
-	 */
-	private final Content content;
+        /**
+         * The content.
+         */
+        private final Content content;
 
 
-	/**
-	 * Creates a new embedded attachment.
-	 *
-	 * @param content The content. Must not be {@code null}.
-	 */
-	public EmbeddedAttachment(final Content content) {
+        /**
+         * Creates a new embedded attachment.
+         *
+         * @param content The content. Must not be {@code null}.
+         */
+        public EmbeddedAttachment(final Content content) {
 
-		super(AttachmentType.EMBEDDED, content.getDescription());
-		this.content = content;
-	}
-
-
-	/**
-	 * Returns the content.
-	 *
-	 * @return The content.
-	 */
-	public Content getContent() {
-		return content;
-	}
+                super(AttachmentType.EMBEDDED, content.getDescription());
+                this.content = content;
+        }
 
 
-	@Override
-	public JSONObject toJSONObject() {
-		JSONObject o = super.toJSONObject();
-		o.put("content_type", getContent().getType().toString());
-		o.put("content", getContent().getBase64().toString());
-		return o;
-	}
+        /**
+         * Returns the content.
+         *
+         * @return The content.
+         */
+        public Content getContent() {
+                return content;
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof EmbeddedAttachment)) return false;
-		if (!super.equals(o)) return false;
-		EmbeddedAttachment that = (EmbeddedAttachment) o;
-		return getContent().equals(that.getContent());
-	}
+        @Override
+        public JSONObject toJSONObject() {
+                JSONObject o = super.toJSONObject();
+                o.put("content_type", getContent().getType().toString());
+                o.put("content", getContent().getBase64().toString());
+                return o;
+        }
 
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(super.hashCode(), getContent());
-	}
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof EmbeddedAttachment)) {
+                        return false;
+                }
+                if (!super.equals(o)) {
+                        return false;
+                }
+                EmbeddedAttachment that = (EmbeddedAttachment)o;
+                return getContent().equals(that.getContent());
+        }
 
 
-	/**
-	 * Parses an embedded attachment from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object. Must not be {@code null}.
-	 *
-	 * @return The embedded attachment.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static EmbeddedAttachment parse(final JSONObject jsonObject)
-		throws ParseException {
+        @Override
+        public int hashCode() {
+                return Objects.hash(super.hashCode(), getContent());
+        }
 
-		ContentType type;
-		try {
-			type = ContentType.parse(JSONObjectUtils.getString(jsonObject, "content_type"));
-		} catch (java.text.ParseException e) {
-			throw new ParseException("Invalid content_type: " + e.getMessage(), e);
-		}
 
-		Base64 base64 = Base64.from(JSONObjectUtils.getNonBlankString(jsonObject, "content"));
+        /**
+         * Parses an embedded attachment from the specified JSON object.
+         *
+         * @param jsonObject The JSON object. Must not be {@code null}.
+         *
+         * @return The embedded attachment.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static EmbeddedAttachment parse(final JSONObject jsonObject)
+                throws ParseException {
 
-		String description = JSONObjectUtils.getString(jsonObject, "desc", null);
+                ContentType type;
+                try {
+                        type = ContentType.parse(JSONObjectUtils.getString(jsonObject, "content_type"));
+                } catch (java.text.ParseException e) {
+                        throw new ParseException("Invalid content_type: " + e.getMessage(), e);
+                }
 
-		return new EmbeddedAttachment(new Content(type, base64, description));
-	}
+                Base64 base64 = Base64.from(JSONObjectUtils.getNonBlankString(jsonObject, "content"));
+
+                String description = JSONObjectUtils.getString(jsonObject, "desc", null);
+
+                return new EmbeddedAttachment(new Content(type, base64, description));
+        }
 }

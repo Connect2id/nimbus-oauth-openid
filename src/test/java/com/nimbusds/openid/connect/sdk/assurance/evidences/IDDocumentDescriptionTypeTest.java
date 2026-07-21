@@ -19,18 +19,18 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
 import org.junit.jupiter.api.Test;
-import com.nimbusds.openid.connect.sdk.assurance.evidences.IDDocumentType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-class IDDocumentDescriptionTypeTest  {
+class IDDocumentDescriptionTypeTest {
 
-	@Test
-	void value() {
 
-		String value = "spacedoc";
-		assertEquals(value, new IDDocumentType(value).getValue());
-		assertEquals(new IDDocumentType(value), new IDDocumentType(value));
-	}
+        @Test
+        void value() {
+
+                String value = "spacedoc";
+                assertEquals(value, new IDDocumentType(value).getValue());
+                assertEquals(new IDDocumentType(value), new IDDocumentType(value));
+        }
 }

@@ -18,106 +18,103 @@
 package com.nimbusds.openid.connect.sdk.rp;
 
 
-import java.net.URI;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.oauth2.sdk.client.ClientRegistrationErrorResponse;
 import com.nimbusds.oauth2.sdk.client.ClientRegistrationResponse;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class OIDCClientRegistrationResponseParserTest {
 
 
-	private static OIDCClientInformation createSampleOIDCClientInformation() {
+        private static OIDCClientInformation createSampleOIDCClientInformation() {
 
-		ClientID id = new ClientID("123");
-		OIDCClientMetadata metadata = new OIDCClientMetadata();
-		metadata.setRedirectionURI(URI.create("https://client.com/cb"));
-		URI regURI = URI.create("https://c2id.com/client-reg/123");
-		BearerAccessToken accessToken = new BearerAccessToken();
-		metadata.setName("My app");
-		metadata.applyDefaults();
+                ClientID id = new ClientID("123");
+                OIDCClientMetadata metadata = new OIDCClientMetadata();
+                metadata.setRedirectionURI(URI.create("https://client.com/cb"));
+                URI regURI = URI.create("https://c2id.com/client-reg/123");
+                BearerAccessToken accessToken = new BearerAccessToken();
+                metadata.setName("My app");
+                metadata.applyDefaults();
 
-		return new OIDCClientInformation(id, null, metadata, null, regURI, accessToken);
-	}
-
-
-	private static void validate(final OIDCClientInformation clientInfo, final OIDCClientInformationResponse response) {
-
-		assertEquals(clientInfo.getID(), response.getOIDCClientInformation().getID());
-		assertEquals(clientInfo.getMetadata().getName(), response.getOIDCClientInformation().getMetadata().getName());
-		assertNull(response.getOIDCClientInformation().getSecret());
-		assertNull(response.getOIDCClientInformation().getIDIssueDate());
-		assertEquals(clientInfo.getRegistrationURI(), response.getOIDCClientInformation().getRegistrationURI());
-		assertEquals(clientInfo.getRegistrationAccessToken().getValue(), response.getOIDCClientInformation().getRegistrationAccessToken().getValue());
-	}
+                return new OIDCClientInformation(id, null, metadata, null, regURI, accessToken);
+        }
 
 
-	@Test
-	void parseSuccess201()
-		throws Exception {
+        private static void validate(final OIDCClientInformation clientInfo,
+                                     final OIDCClientInformationResponse response) {
 
-		OIDCClientInformation clientInfo = createSampleOIDCClientInformation();
-
-		OIDCClientInformationResponse response = new OIDCClientInformationResponse(clientInfo, true);
-		assertTrue(response.isForNewClient());
-
-		assertTrue(response.indicatesSuccess());
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-
-		ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
-
-		assertTrue(regResponse.indicatesSuccess());
-		response = (OIDCClientInformationResponse)regResponse;
-		validate(clientInfo, response);
-	}
+                assertEquals(clientInfo.getID(), response.getOIDCClientInformation().getID());
+                assertEquals(clientInfo.getMetadata().getName(), response.getOIDCClientInformation().getMetadata().getName());
+                assertNull(response.getOIDCClientInformation().getSecret());
+                assertNull(response.getOIDCClientInformation().getIDIssueDate());
+                assertEquals(clientInfo.getRegistrationURI(), response.getOIDCClientInformation().getRegistrationURI());
+                assertEquals(clientInfo.getRegistrationAccessToken().getValue(), response.getOIDCClientInformation().getRegistrationAccessToken().getValue());
+        }
 
 
-	@Test
-	void parseSuccess200()
-		throws Exception {
+        @Test
+        void parseSuccess201()
+                throws Exception {
 
-		OIDCClientInformation clientInfo = createSampleOIDCClientInformation();
+                OIDCClientInformation clientInfo = createSampleOIDCClientInformation();
 
-		OIDCClientInformationResponse response = new OIDCClientInformationResponse(clientInfo, false);
-		assertFalse(response.isForNewClient());
+                OIDCClientInformationResponse response = new OIDCClientInformationResponse(clientInfo, true);
+                assertTrue(response.isForNewClient());
 
-		assertTrue(response.indicatesSuccess());
+                assertTrue(response.indicatesSuccess());
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-		ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
+                ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
 
-		assertTrue(regResponse.indicatesSuccess());
-		response = (OIDCClientInformationResponse)regResponse;
-		validate(clientInfo, response);
-	}
+                assertTrue(regResponse.indicatesSuccess());
+                response = (OIDCClientInformationResponse)regResponse;
+                validate(clientInfo, response);
+        }
 
 
-	@Test
-	void parseError()
-		throws Exception {
+        @Test
+        void parseSuccess200()
+                throws Exception {
 
-		ClientRegistrationErrorResponse response = new ClientRegistrationErrorResponse(BearerTokenError.INVALID_TOKEN);
-		assertFalse(response.indicatesSuccess());
+                OIDCClientInformation clientInfo = createSampleOIDCClientInformation();
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                OIDCClientInformationResponse response = new OIDCClientInformationResponse(clientInfo, false);
+                assertFalse(response.isForNewClient());
 
-		ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
+                assertTrue(response.indicatesSuccess());
 
-		assertFalse(regResponse.indicatesSuccess());
-		response = (ClientRegistrationErrorResponse)regResponse;
-		assertEquals(BearerTokenError.INVALID_TOKEN.getCode(), response.getErrorObject().getCode());
-	}
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
+
+                assertTrue(regResponse.indicatesSuccess());
+                response = (OIDCClientInformationResponse)regResponse;
+                validate(clientInfo, response);
+        }
+
+
+        @Test
+        void parseError()
+                throws Exception {
+
+                ClientRegistrationErrorResponse response = new ClientRegistrationErrorResponse(BearerTokenError.INVALID_TOKEN);
+                assertFalse(response.indicatesSuccess());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                ClientRegistrationResponse regResponse = OIDCClientRegistrationResponseParser.parse(httpResponse);
+
+                assertFalse(regResponse.indicatesSuccess());
+                response = (ClientRegistrationErrorResponse)regResponse;
+                assertEquals(BearerTokenError.INVALID_TOKEN.getCode(), response.getErrorObject().getCode());
+        }
 }

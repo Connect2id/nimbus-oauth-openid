@@ -33,16 +33,13 @@ import java.net.URI;
 
 /**
  * OpenID Connect client registration request.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * POST /connect/register HTTP/1.1
  * Content-Type: application/json
  * Accept: application/json
  * Host: server.example.com
  * Authorization: Bearer eyJhbGciOiJSUzI1NiJ9.eyJ ...
- *
  * {
  *  "application_type"                : "web",
  *  "redirect_uris"                   : [ "https://client.example.org/callback",
@@ -60,9 +57,7 @@ import java.net.URI;
  *  "request_uris"                    : [ "https://client.example.org/rf.txt#qpXaRLh_n93TTR9F252ValdatUQvQiJi5BDub2BeznA" ]
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Dynamic Client Registration 1.0
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
@@ -72,116 +67,111 @@ import java.net.URI;
 public class OIDCClientRegistrationRequest extends ClientRegistrationRequest {
 
 
-	/**
-	 * Creates a new OpenID Connect client registration request.
-	 *
-	 * @param endpoint    The URI of the client registration endpoint. May
-	 *                    be {@code null} if the {@link #toHTTPRequest()}
-	 *                    method is not going to be used.
-	 * @param metadata    The OpenID Connect client metadata. Must not be
-	 *                    {@code null} and must specify one or more
-	 *                    redirection URIs.
-	 * @param accessToken An OAuth 2.0 Bearer access token for the request,
-	 *                    {@code null} if none.
-	 */
-	public OIDCClientRegistrationRequest(final URI endpoint,
-		                             final OIDCClientMetadata metadata,
-		                             final BearerAccessToken accessToken) {
+        /**
+         * Creates a new OpenID Connect client registration request.
+         *
+         * @param endpoint    The URI of the client registration endpoint. May be {@code null} if
+         *                    the {@link #toHTTPRequest()} method is not going to be used.
+         * @param metadata    The OpenID Connect client metadata. Must not be {@code null} and must
+         *                    specify one or more redirection URIs.
+         * @param accessToken An OAuth 2.0 Bearer access token for the request, {@code null} if
+         *                    none.
+         */
+        public OIDCClientRegistrationRequest(final URI endpoint,
+                                             final OIDCClientMetadata metadata,
+                                             final BearerAccessToken accessToken) {
 
-		super(endpoint, metadata, accessToken);
-	}
+                super(endpoint, metadata, accessToken);
+        }
 
 
-	/**
-	 * Creates a new OpenID Connect client registration request with an
-	 * optional software statement.
-	 *
-	 * @param endpoint          The URI of the client registration
-	 *                          endpoint. May be {@code null} if the
-	 *                          {@link #toHTTPRequest()} method is not
-	 *                          going to be used.
-	 * @param metadata          The OpenID Connect client metadata. Must
-	 *                          not be {@code null} and must specify one or
-	 *                          more redirection URIs.
-	 * @param softwareStatement Optional software statement, as a signed
-	 *                          JWT with an {@code iss} claim; {@code null}
-	 *                          if not specified.
-	 * @param accessToken       An OAuth 2.0 Bearer access token for the
-	 *                          request, {@code null} if none.
-	 */
-	public OIDCClientRegistrationRequest(final URI endpoint,
-					     final OIDCClientMetadata metadata,
-					     final SignedJWT softwareStatement,
-					     final BearerAccessToken accessToken) {
+        /**
+         * Creates a new OpenID Connect client registration request with an optional software
+         * statement.
+         *
+         * @param endpoint          The URI of the client registration endpoint. May be {@code null}
+         *                          if the {@link #toHTTPRequest()} method is not going to be used.
+         * @param metadata          The OpenID Connect client metadata. Must not be {@code null} and
+         *                          must specify one or more redirection URIs.
+         * @param softwareStatement Optional software statement, as a signed JWT with an {@code iss}
+         *                          claim; {@code null} if not specified.
+         * @param accessToken       An OAuth 2.0 Bearer access token for the request, {@code null}
+         *                          if none.
+         */
+        public OIDCClientRegistrationRequest(final URI endpoint,
+                                             final OIDCClientMetadata metadata,
+                                             final SignedJWT softwareStatement,
+                                             final BearerAccessToken accessToken) {
 
-		super(endpoint, metadata, softwareStatement, accessToken);
-	}
+                super(endpoint, metadata, softwareStatement, accessToken);
+        }
 
 
-	/**
-	 * Gets the associated OpenID Connect client metadata.
-	 *
-	 * @return The OpenID Connect client metadata.
-	 */
-	public OIDCClientMetadata getOIDCClientMetadata() {
+        /**
+         * Gets the associated OpenID Connect client metadata.
+         *
+         * @return The OpenID Connect client metadata.
+         */
+        public OIDCClientMetadata getOIDCClientMetadata() {
 
-		return (OIDCClientMetadata)getClientMetadata();
-	}
+                return (OIDCClientMetadata)getClientMetadata();
+        }
 
 
-	/**
-	 * Parses an OpenID Connect client registration request from the
-	 * specified HTTP POST request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The OpenID Connect client registration request.
-	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to an
-	 *                        OpenID Connect client registration request.
-	 */
-	public static OIDCClientRegistrationRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        /**
+         * Parses an OpenID Connect client registration request from the specified HTTP POST
+         * request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The OpenID Connect client registration request.
+         *
+         * @throws ParseException If the HTTP request couldn't be parsed to an OpenID Connect client
+         *                        registration request.
+         */
+        public static OIDCClientRegistrationRequest parse(final HTTPRequest httpRequest)
+                throws ParseException {
 
-		httpRequest.ensureMethod(HTTPRequest.Method.POST);
+                httpRequest.ensureMethod(HTTPRequest.Method.POST);
 
-		// Get the JSON object content
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                // Get the JSON object content
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
 
-		// Extract the software statement if any
-		SignedJWT stmt = null;
+                // Extract the software statement if any
+                SignedJWT stmt = null;
 
-		if (jsonObject.containsKey("software_statement")) {
+                if (jsonObject.containsKey("software_statement")) {
 
-			try {
-				stmt = SignedJWT.parse(JSONObjectUtils.getNonBlankString(jsonObject, "software_statement"));
+                        try {
+                                stmt = SignedJWT.parse(JSONObjectUtils.getNonBlankString(jsonObject, "software_statement"));
 
-			} catch (java.text.ParseException e) {
+                        } catch (java.text.ParseException e) {
 
-				throw new ParseException("Invalid software statement JWT: " + e.getMessage());
-			}
+                                throw new ParseException("Invalid software statement JWT: " + e.getMessage());
+                        }
 
-			// Prevent the JWT from appearing in the metadata
-			jsonObject.remove("software_statement");
-		}
+                        // Prevent the JWT from appearing in the metadata
+                        jsonObject.remove("software_statement");
+                }
 
-		// Parse the client metadata
-		OIDCClientMetadata metadata = OIDCClientMetadata.parse(jsonObject);
+                // Parse the client metadata
+                OIDCClientMetadata metadata = OIDCClientMetadata.parse(jsonObject);
 
-		// Parse the optional bearer access token
-		BearerAccessToken accessToken = null;
+                // Parse the optional bearer access token
+                BearerAccessToken accessToken = null;
 
-		String authzHeaderValue = httpRequest.getAuthorization();
+                String authzHeaderValue = httpRequest.getAuthorization();
 
-		if (StringUtils.isNotBlank(authzHeaderValue))
-			accessToken = BearerAccessToken.parse(authzHeaderValue);
+                if (StringUtils.isNotBlank(authzHeaderValue)) {
+                        accessToken = BearerAccessToken.parse(authzHeaderValue);
+                }
 
-		URI endpointURI = httpRequest.getURI();
+                URI endpointURI = httpRequest.getURI();
 
-		try {
-			return new OIDCClientRegistrationRequest(endpointURI, metadata, stmt, accessToken);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage(), e);
-		}
-	}
+                try {
+                        return new OIDCClientRegistrationRequest(endpointURI, metadata, stmt, accessToken);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage(), e);
+                }
+        }
 }

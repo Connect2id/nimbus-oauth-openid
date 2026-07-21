@@ -54,218 +54,218 @@ import static org.junit.jupiter.api.Assertions.*;
 class BackChannelLogoutRequestTest {
 
 
-	private static final RSAKey RSA_JWK;
+        private static final RSAKey RSA_JWK;
 
 
-	private static final URI LOGOUT_ENDPOINT_URI = URI.create("https://rp.example.com/logout");
+        private static final URI LOGOUT_ENDPOINT_URI = URI.create("https://rp.example.com/logout");
 
 
-	private static final URL LOGOUT_ENDPOINT_URL;
+        private static final URL LOGOUT_ENDPOINT_URL;
 
 
-	static {
-		try {
-			KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
-			gen.initialize(2048);
-			KeyPair kp = gen.generateKeyPair();
-			RSA_JWK = new RSAKey.Builder((RSAPublicKey)kp.getPublic())
-				.privateKey((RSAPrivateKey)kp.getPrivate())
-				.keyIDFromThumbprint()
-				.build();
+        static {
+                try {
+                        KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+                        gen.initialize(2048);
+                        KeyPair kp = gen.generateKeyPair();
+                        RSA_JWK = new RSAKey.Builder((RSAPublicKey)kp.getPublic())
+                                .privateKey((RSAPrivateKey)kp.getPrivate())
+                                .keyIDFromThumbprint()
+                                .build();
 
-			LOGOUT_ENDPOINT_URL = LOGOUT_ENDPOINT_URI.toURL();
+                        LOGOUT_ENDPOINT_URL = LOGOUT_ENDPOINT_URI.toURL();
 
-		} catch (NoSuchAlgorithmException | JOSEException | MalformedURLException e) {
-			throw new RuntimeException(e);
-		}
-	}
-
-
-	private static JWTClaimsSet createLogoutTokenClaimsSet() {
-
-		LogoutTokenClaimsSet claimsSet = new LogoutTokenClaimsSet(
-			new Issuer(URI.create("https://c2id.com")),
-			new Subject("alice"),
-			new Audience("123").toSingleAudienceList(),
-			new Date(),
-			new JWTID(),
-			new SessionID(UUID.randomUUID().toString()));
-
-		try {
-			return claimsSet.toJWTClaimsSet();
-		} catch (ParseException e) {
-			throw new RuntimeException(e);
-		}
-	}
+                } catch (NoSuchAlgorithmException | JOSEException | MalformedURLException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
-	private static JWT createSignedLogoutToken() {
+        private static JWTClaimsSet createLogoutTokenClaimsSet() {
+
+                LogoutTokenClaimsSet claimsSet = new LogoutTokenClaimsSet(
+                        new Issuer(URI.create("https://c2id.com")),
+                        new Subject("alice"),
+                        new Audience("123").toSingleAudienceList(),
+                        new Date(),
+                        new JWTID(),
+                        new SessionID(UUID.randomUUID().toString()));
+
+                try {
+                        return claimsSet.toJWTClaimsSet();
+                } catch (ParseException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
-		SignedJWT jwt = new SignedJWT(
-			new JWSHeader.Builder(JWSAlgorithm.RS256)
-				.keyID(RSA_JWK.getKeyID())
-				.build(),
-			createLogoutTokenClaimsSet());
-
-		try {
-			jwt.sign(new RSASSASigner(RSA_JWK));
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-
-		return jwt;
-	}
+        private static JWT createSignedLogoutToken() {
 
 
-	@Test
-	void lifeCycle()
-		throws Exception {
+                SignedJWT jwt = new SignedJWT(
+                        new JWSHeader.Builder(JWSAlgorithm.RS256)
+                                .keyID(RSA_JWK.getKeyID())
+                                .build(),
+                        createLogoutTokenClaimsSet());
 
-		JWT logoutToken = createSignedLogoutToken();
+                try {
+                        jwt.sign(new RSASSASigner(RSA_JWK));
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
 
-		BackChannelLogoutRequest request = new BackChannelLogoutRequest(LOGOUT_ENDPOINT_URI, logoutToken);
-
-		assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
-		assertEquals(logoutToken, request.getLogoutToken());
-
-		Map<String,List<String>> params = request.toParameters();
-		assertEquals(Collections.singletonList(logoutToken.serialize()), params.get("logout_token"));
-		assertEquals(1, params.size());
-
-		HTTPRequest httpRequest = request.toHTTPRequest();
-
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
-		params = httpRequest.getBodyAsFormParameters();
-		assertEquals(Collections.singletonList(logoutToken.serialize()), params.get("logout_token"));
-		assertEquals(1, params.size());
-
-		// Parse from HTTP request
-		request = BackChannelLogoutRequest.parse(httpRequest);
-		assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
-		assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
-
-		// Parse from URI + parameters
-		request = BackChannelLogoutRequest.parse(LOGOUT_ENDPOINT_URI, params);
-		assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
-		assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
-
-		// Parse from parameters
-		request = BackChannelLogoutRequest.parse(params);
-		assertNull(request.getEndpointURI());
-		assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
-	}
+                return jwt;
+        }
 
 
-	@Test
-	void parseMissingParams() {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                JWT logoutToken = createSignedLogoutToken();
 
-		try {
-			BackChannelLogoutRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing logout_token parameter", e.getMessage());
-		}
-	}
+                BackChannelLogoutRequest request = new BackChannelLogoutRequest(LOGOUT_ENDPOINT_URI, logoutToken);
 
+                assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
+                assertEquals(logoutToken, request.getLogoutToken());
 
-	@Test
-	void parseInvalidJWT() {
+                Map<String, List<String>> params = request.toParameters();
+                assertEquals(Collections.singletonList(logoutToken.serialize()), params.get("logout_token"));
+                assertEquals(1, params.size());
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody("logout_token=ey...");
+                HTTPRequest httpRequest = request.toHTTPRequest();
 
-		try {
-			BackChannelLogoutRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid logout token: Invalid unsecured/JWS/JWE header: Invalid JSON object", e.getMessage());
-		}
-	}
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
+                params = httpRequest.getBodyAsFormParameters();
+                assertEquals(Collections.singletonList(logoutToken.serialize()), params.get("logout_token"));
+                assertEquals(1, params.size());
 
+                // Parse from HTTP request
+                request = BackChannelLogoutRequest.parse(httpRequest);
+                assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
+                assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
 
-	@Test
-	void rejectPlainJWTConstructor() {
+                // Parse from URI + parameters
+                request = BackChannelLogoutRequest.parse(LOGOUT_ENDPOINT_URI, params);
+                assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
+                assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
 
-		URI LOGOUT_ENDPOINT_URI = URI.create("https://rp.example.com/logout");
-
-		PlainJWT jwt = new PlainJWT(createLogoutTokenClaimsSet());
-
-		try {
-			new BackChannelLogoutRequest(LOGOUT_ENDPOINT_URI, jwt);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The logout token must not be unsecured (plain)", e.getMessage());
-		}
-	}
+                // Parse from parameters
+                request = BackChannelLogoutRequest.parse(params);
+                assertNull(request.getEndpointURI());
+                assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
+        }
 
 
-	@Test
-	void rejectPlainJWTParse() {
+        @Test
+        void parseMissingParams() {
 
-		PlainJWT jwt = new PlainJWT(createLogoutTokenClaimsSet());
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody("logout_token=" + jwt.serialize());
-
-		try {
-			BackChannelLogoutRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The logout token must not be unsecured (plain)", e.getMessage());
-		}
-	}
+                try {
+                        BackChannelLogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing logout_token parameter", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void rejectGET() {
+        @Test
+        void parseInvalidJWT() {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, LOGOUT_ENDPOINT_URL);
-		JWT logoutToken = createSignedLogoutToken();
-		httpRequest.appendQueryString("logout_token=" + logoutToken.serialize());
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setBody("logout_token=ey...");
 
-		try {
-			BackChannelLogoutRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("HTTP POST required", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void ignoreMissingContentType()
-		throws Exception {
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
-		JWT logoutToken = createSignedLogoutToken();
-		httpRequest.setBody("logout_token=" + logoutToken.serialize());
-
-		BackChannelLogoutRequest request = BackChannelLogoutRequest.parse(httpRequest);
-		assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
-		assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
-	}
+                try {
+                        BackChannelLogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid logout token: Invalid unsecured/JWS/JWE header: Invalid JSON object", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void ignoreMismatchedContentType()
-		throws Exception {
+        @Test
+        void rejectPlainJWTConstructor() {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-		JWT logoutToken = createSignedLogoutToken();
-		httpRequest.setBody("logout_token=" + logoutToken.serialize());
+                URI LOGOUT_ENDPOINT_URI = URI.create("https://rp.example.com/logout");
 
-		BackChannelLogoutRequest request = BackChannelLogoutRequest.parse(httpRequest);
-		assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
-		assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
-	}
+                PlainJWT jwt = new PlainJWT(createLogoutTokenClaimsSet());
+
+                try {
+                        new BackChannelLogoutRequest(LOGOUT_ENDPOINT_URI, jwt);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The logout token must not be unsecured (plain)", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void rejectPlainJWTParse() {
+
+                PlainJWT jwt = new PlainJWT(createLogoutTokenClaimsSet());
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setBody("logout_token=" + jwt.serialize());
+
+                try {
+                        BackChannelLogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The logout token must not be unsecured (plain)", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void rejectGET() {
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, LOGOUT_ENDPOINT_URL);
+                JWT logoutToken = createSignedLogoutToken();
+                httpRequest.appendQueryString("logout_token=" + logoutToken.serialize());
+
+                try {
+                        BackChannelLogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("HTTP POST required", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void ignoreMissingContentType()
+                throws Exception {
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
+                JWT logoutToken = createSignedLogoutToken();
+                httpRequest.setBody("logout_token=" + logoutToken.serialize());
+
+                BackChannelLogoutRequest request = BackChannelLogoutRequest.parse(httpRequest);
+                assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
+                assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
+        }
+
+
+        @Test
+        void ignoreMismatchedContentType()
+                throws Exception {
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+                JWT logoutToken = createSignedLogoutToken();
+                httpRequest.setBody("logout_token=" + logoutToken.serialize());
+
+                BackChannelLogoutRequest request = BackChannelLogoutRequest.parse(httpRequest);
+                assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
+                assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
+        }
 
 
         @Test

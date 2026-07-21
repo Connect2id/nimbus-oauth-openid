@@ -18,63 +18,63 @@
 package com.nimbusds.openid.connect.sdk.rp.statement;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.client.RegistrationError;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
 class InvalidSoftwareStatementExceptionTest {
 
 
-	@Test
-	void minimalConstructor_withMessage() {
+        @Test
+        void minimalConstructor_withMessage() {
 
-		String message = "Missing required software statement";
-		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(message);
-		assertEquals(message, e.getMessage());
-		assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
-		assertEquals(message, e.getErrorObject().getDescription());
-		assertNull(e.getErrorObject().getURI());
-	}
-
-
-	@Test
-	void minimalConstructor_nullMessage() {
-
-		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null);
-		assertNull(e.getMessage());
-		assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
-		assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getDescription(), e.getErrorObject().getDescription());
-		assertNull(e.getErrorObject().getURI());
-	}
+                String message = "Missing required software statement";
+                InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(message);
+                assertEquals(message, e.getMessage());
+                assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
+                assertEquals(message, e.getErrorObject().getDescription());
+                assertNull(e.getErrorObject().getURI());
+        }
 
 
-	@Test
-	void causeConstructor_withMessage() {
+        @Test
+        void minimalConstructor_nullMessage() {
 
-		String message = "Missing required software statement";
-		Throwable cause = new BadJOSEException("Invalid signature");
-		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(message, cause);
-		assertEquals(message, e.getMessage());
-		assertEquals(cause, e.getCause());
-		assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
-		assertEquals(message, e.getErrorObject().getDescription());
-		assertNull(e.getErrorObject().getURI());
-	}
+                InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null);
+                assertNull(e.getMessage());
+                assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
+                assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getDescription(), e.getErrorObject().getDescription());
+                assertNull(e.getErrorObject().getURI());
+        }
 
 
-	@Test
-	void causeConstructor_nullMessage() {
+        @Test
+        void causeConstructor_withMessage() {
 
-		Throwable cause = new BadJOSEException("Invalid signature");
-		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null, cause);
-		assertNull(e.getMessage());
-		assertEquals(cause, e.getCause());
-		assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
-		assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getDescription(), e.getErrorObject().getDescription());
-		assertNull(e.getErrorObject().getURI());
-	}
+                String message = "Missing required software statement";
+                Throwable cause = new BadJOSEException("Invalid signature");
+                InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(message, cause);
+                assertEquals(message, e.getMessage());
+                assertEquals(cause, e.getCause());
+                assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
+                assertEquals(message, e.getErrorObject().getDescription());
+                assertNull(e.getErrorObject().getURI());
+        }
+
+
+        @Test
+        void causeConstructor_nullMessage() {
+
+                Throwable cause = new BadJOSEException("Invalid signature");
+                InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null, cause);
+                assertNull(e.getMessage());
+                assertEquals(cause, e.getCause());
+                assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode(), e.getErrorObject().getCode());
+                assertEquals(RegistrationError.INVALID_SOFTWARE_STATEMENT.getDescription(), e.getErrorObject().getDescription());
+                assertNull(e.getErrorObject().getURI());
+        }
 }

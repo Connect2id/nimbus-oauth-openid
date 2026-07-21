@@ -18,16 +18,13 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * Personal number.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -36,24 +33,23 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class PersonalNumber extends Identifier {
 
 
-	private static final long serialVersionUID = -2649164370990279544L;
+        private static final long serialVersionUID = -2649164370990279544L;
 
 
-	/**
-	 * Creates a new personal number.
-	 *
-	 * @param value The number value. Must not be {@code null} or empty
-	 *              string.
-	 */
-	public PersonalNumber(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new personal number.
+         *
+         * @param value The number value. Must not be {@code null} or empty string.
+         */
+        public PersonalNumber(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof PersonalNumber &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof PersonalNumber &&
+                        this.toString().equals(object.toString());
+        }
 }

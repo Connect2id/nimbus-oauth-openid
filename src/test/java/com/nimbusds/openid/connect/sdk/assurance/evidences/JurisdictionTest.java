@@ -20,38 +20,36 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class JurisdictionTest {
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertEquals(new Jurisdiction("Mars"), new Jurisdiction("Mars"));
-		assertEquals(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Mars").hashCode());
-	}
-
-
-	@Test
-	void inequality() {
-
-		assertNotSame(new Jurisdiction("Mars"), new Jurisdiction("Venus"));
-		assertNotSame(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Venus").hashCode());
-	}
+                assertEquals(new Jurisdiction("Mars"), new Jurisdiction("Mars"));
+                assertEquals(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Mars").hashCode());
+        }
 
 
-	@Test
-	void rejectNull() {
+        @Test
+        void inequality() {
 
-		try {
-			new Jurisdiction(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new Jurisdiction("Mars"), new Jurisdiction("Venus"));
+                assertNotSame(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Venus").hashCode());
+        }
+
+
+        @Test
+        void rejectNull() {
+
+                try {
+                        new Jurisdiction(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

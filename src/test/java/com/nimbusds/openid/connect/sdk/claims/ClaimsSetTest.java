@@ -18,177 +18,177 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.util.*;
-
-import net.minidev.json.JSONArray;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONArray;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ClaimsSetTest {
 
 
-	@Test
-	void audienceList() throws Exception {
+        @Test
+        void audienceList()
+                throws Exception {
 
-		ClaimsSet claimsSet = new ClaimsSet();
+                ClaimsSet claimsSet = new ClaimsSet();
 
-		assertNull(claimsSet.getAudience());
+                assertNull(claimsSet.getAudience());
 
-		List<Audience> audienceList = new Audience("123").toSingleAudienceList();
-		claimsSet.setAudience(audienceList);
-		assertEquals(audienceList, claimsSet.getAudience());
+                List<Audience> audienceList = new Audience("123").toSingleAudienceList();
+                claimsSet.setAudience(audienceList);
+                assertEquals(audienceList, claimsSet.getAudience());
 
-		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
-		assertEquals(Collections.singletonList("123"), jwtClaimsSet.getAudience());
-		assertEquals(1, jwtClaimsSet.getClaims().size());
-	}
-
-
-	@Test
-	void dateHandling()
-		throws Exception {
-
-		ClaimsSet claimsSet = new ClaimsSet();
-		assertNull(claimsSet.getDateClaim("exp"));
-
-		Date exp = new Date();
-		claimsSet.setDateClaim("exp", exp);
-
-		Date expWithSecondPrecision = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(exp));
-		assertEquals(expWithSecondPrecision, claimsSet.getDateClaim("exp"));
-
-		JSONObject jsonObject = claimsSet.toJSONObject();
-		assertEquals(DateUtils.toSecondsSinceEpoch(exp), JSONObjectUtils.getLong(jsonObject, "exp"));
-
-		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
-		assertEquals(expWithSecondPrecision, jwtClaimsSet.getExpirationTime());
-
-		ClaimsSet newClaimsSet = new ClaimsSet(jsonObject);
-		assertEquals(expWithSecondPrecision, newClaimsSet.getDateClaim("exp"));
-	}
+                JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+                assertEquals(Collections.singletonList("123"), jwtClaimsSet.getAudience());
+                assertEquals(1, jwtClaimsSet.getClaims().size());
+        }
 
 
-	@Test
-	void getJSONArrayClaim() {
+        @Test
+        void dateHandling()
+                throws Exception {
 
-		JSONArray jsonArray = new JSONArray();
-		jsonArray.add("a");
-		jsonArray.add("b");
-		jsonArray.add("c");
+                ClaimsSet claimsSet = new ClaimsSet();
+                assertNull(claimsSet.getDateClaim("exp"));
 
-		ClaimsSet claimsSet = new ClaimsSet();
-		claimsSet.setClaim("array", jsonArray);
+                Date exp = new Date();
+                claimsSet.setDateClaim("exp", exp);
 
-		assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
+                Date expWithSecondPrecision = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(exp));
+                assertEquals(expWithSecondPrecision, claimsSet.getDateClaim("exp"));
 
-		Map<String, Object> o = claimsSet.toJSONObject();
-		assertEquals(jsonArray, o.get("array"));
+                JSONObject jsonObject = claimsSet.toJSONObject();
+                assertEquals(DateUtils.toSecondsSinceEpoch(exp), JSONObjectUtils.getLong(jsonObject, "exp"));
 
-		claimsSet = new ClaimsSet(new JSONObject(o));
-		assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
-	}
+                JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+                assertEquals(expWithSecondPrecision, jwtClaimsSet.getExpirationTime());
 
-
-	@Test
-	void getJSONArrayClaimViaJWTClaimsSet() throws Exception {
-
-		JSONArray jsonArray = new JSONArray();
-		jsonArray.add("a");
-		jsonArray.add("b");
-		jsonArray.add("c");
-
-		ClaimsSet claimsSet = new ClaimsSet();
-		claimsSet.setClaim("array", jsonArray);
-
-		assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
-
-		JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
-		assertEquals(jsonArray, jwtClaimsSet.getClaim("array"));
-
-		claimsSet = new ClaimsSet(new JSONObject(jwtClaimsSet.toJSONObject()));
-		assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
-	}
+                ClaimsSet newClaimsSet = new ClaimsSet(jsonObject);
+                assertEquals(expWithSecondPrecision, newClaimsSet.getDateClaim("exp"));
+        }
 
 
-	@Test
-	void equalityEmpty() {
+        @Test
+        void getJSONArrayClaim() {
 
-		assertEquals(new ClaimsSet(), new ClaimsSet());
-		assertEquals(new ClaimsSet().hashCode(), new ClaimsSet().hashCode());
-	}
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("a");
+                jsonArray.add("b");
+                jsonArray.add("c");
 
+                ClaimsSet claimsSet = new ClaimsSet();
+                claimsSet.setClaim("array", jsonArray);
 
-	@Test
-	void equalitySet() {
+                assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
 
-		ClaimsSet a = new ClaimsSet();
-		a.setIssuer(new Issuer("https://c2id.com"));
-		a.setClaim("name", "Alice");
+                Map<String, Object> o = claimsSet.toJSONObject();
+                assertEquals(jsonArray, o.get("array"));
 
-		ClaimsSet b = new ClaimsSet();
-		b.setIssuer(new Issuer("https://c2id.com"));
-		b.setClaim("name", "Alice");
-
-		assertEquals(a, b);
-		assertEquals(a.hashCode(), b.hashCode());
-	}
+                claimsSet = new ClaimsSet(new JSONObject(o));
+                assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void getJSONArrayClaimViaJWTClaimsSet()
+                throws Exception {
 
-		ClaimsSet a = new ClaimsSet();
-		a.setIssuer(new Issuer("https://c2id.com"));
-		a.setClaim("name", "Alice");
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("a");
+                jsonArray.add("b");
+                jsonArray.add("c");
 
-		ClaimsSet b = new ClaimsSet();
-		b.setIssuer(new Issuer("https://idp.example.com"));
-		b.setClaim("name", "Bob");
+                ClaimsSet claimsSet = new ClaimsSet();
+                claimsSet.setClaim("array", jsonArray);
 
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
+                assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
 
+                JWTClaimsSet jwtClaimsSet = claimsSet.toJWTClaimsSet();
+                assertEquals(jsonArray, jwtClaimsSet.getClaim("array"));
 
-	@Test
-	void testToString() {
-
-		ClaimsSet c = new ClaimsSet();
-		assertEquals("{}", c.toJSONString());
-		assertEquals(c.toJSONString(), c.toString());
-
-		Issuer issuer = new Issuer("https://c2id.com");
-		c.setIssuer(issuer);
-
-		assertEquals("{\"iss\":\"https:\\/\\/c2id.com\"}", c.toJSONString());
-		assertEquals(c.toJSONString(), c.toString());
-	}
+                claimsSet = new ClaimsSet(new JSONObject(jwtClaimsSet.toJSONObject()));
+                assertEquals(jsonArray, claimsSet.getJSONArrayClaim("array"));
+        }
 
 
-	@Test
-	void getStringSetClaim() {
+        @Test
+        void equalityEmpty() {
 
-		ClaimsSet c = new ClaimsSet();
+                assertEquals(new ClaimsSet(), new ClaimsSet());
+                assertEquals(new ClaimsSet().hashCode(), new ClaimsSet().hashCode());
+        }
 
-		assertNull(c.getStringSetClaim("x_claim"));
 
-		c.setClaim("x_claim", Arrays.asList("a", "b", "c"));
+        @Test
+        void equalitySet() {
 
-		assertEquals(Arrays.asList("a", "b", "c"), c.getStringListClaim("x_claim"));
-		assertEquals(new HashSet<>(Arrays.asList("a", "b", "c")), c.getStringSetClaim("x_claim"));
+                ClaimsSet a = new ClaimsSet();
+                a.setIssuer(new Issuer("https://c2id.com"));
+                a.setClaim("name", "Alice");
 
-		c.setClaim("x_claim", null);
+                ClaimsSet b = new ClaimsSet();
+                b.setIssuer(new Issuer("https://c2id.com"));
+                b.setClaim("name", "Alice");
 
-		assertNull(c.getStringSetClaim("x_claim"));
-	}
+                assertEquals(a, b);
+                assertEquals(a.hashCode(), b.hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                ClaimsSet a = new ClaimsSet();
+                a.setIssuer(new Issuer("https://c2id.com"));
+                a.setClaim("name", "Alice");
+
+                ClaimsSet b = new ClaimsSet();
+                b.setIssuer(new Issuer("https://idp.example.com"));
+                b.setClaim("name", "Bob");
+
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
+
+
+        @Test
+        void testToString() {
+
+                ClaimsSet c = new ClaimsSet();
+                assertEquals("{}", c.toJSONString());
+                assertEquals(c.toJSONString(), c.toString());
+
+                Issuer issuer = new Issuer("https://c2id.com");
+                c.setIssuer(issuer);
+
+                assertEquals("{\"iss\":\"https:\\/\\/c2id.com\"}", c.toJSONString());
+                assertEquals(c.toJSONString(), c.toString());
+        }
+
+
+        @Test
+        void getStringSetClaim() {
+
+                ClaimsSet c = new ClaimsSet();
+
+                assertNull(c.getStringSetClaim("x_claim"));
+
+                c.setClaim("x_claim", Arrays.asList("a", "b", "c"));
+
+                assertEquals(Arrays.asList("a", "b", "c"), c.getStringListClaim("x_claim"));
+                assertEquals(new HashSet<>(Arrays.asList("a", "b", "c")), c.getStringSetClaim("x_claim"));
+
+                c.setClaim("x_claim", null);
+
+                assertNull(c.getStringSetClaim("x_claim"));
+        }
 }

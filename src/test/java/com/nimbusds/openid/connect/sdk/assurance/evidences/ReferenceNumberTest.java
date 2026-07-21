@@ -20,38 +20,36 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ReferenceNumberTest {
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertEquals(new ReferenceNumber("123"), new ReferenceNumber("123"));
-		assertEquals(new ReferenceNumber("123").hashCode(), new ReferenceNumber("123").hashCode());
-	}
-
-
-	@Test
-	void inequality() {
-
-		assertNotSame(new ReferenceNumber("123"), new ReferenceNumber("456"));
-		assertNotSame(new ReferenceNumber("123").hashCode(), new ReferenceNumber("456").hashCode());
-	}
+                assertEquals(new ReferenceNumber("123"), new ReferenceNumber("123"));
+                assertEquals(new ReferenceNumber("123").hashCode(), new ReferenceNumber("123").hashCode());
+        }
 
 
-	@Test
-	void rejectNull() {
+        @Test
+        void inequality() {
 
-		try {
-			new ReferenceNumber(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new ReferenceNumber("123"), new ReferenceNumber("456"));
+                assertNotSame(new ReferenceNumber("123").hashCode(), new ReferenceNumber("456").hashCode());
+        }
+
+
+        @Test
+        void rejectNull() {
+
+                try {
+                        new ReferenceNumber(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

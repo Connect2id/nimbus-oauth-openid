@@ -24,9 +24,7 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 
 /**
  * Evidence attachment type.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -34,46 +32,46 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 public enum AttachmentType {
 
 
-	/**
-	 * Embedded attachment.
-	 */
-	EMBEDDED,
+        /**
+         * Embedded attachment.
+         */
+        EMBEDDED,
 
 
-	/**
-	 * External attachment.
-	 */
-	EXTERNAL;
+        /**
+         * External attachment.
+         */
+        EXTERNAL;
 
 
-	@Override
-	public String toString() {
-		return name().toLowerCase();
-	}
+        @Override
+        public String toString() {
+                return name().toLowerCase();
+        }
 
 
-	/**
-	 * Parses an attachment type from the specified string.
-	 *
-	 * @param s The string to parse. Must not be {@code null}.
-	 *
-	 * @return The attachment type.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static AttachmentType parse(final String s)
-		throws ParseException {
+        /**
+         * Parses an attachment type from the specified string.
+         *
+         * @param s The string to parse. Must not be {@code null}.
+         *
+         * @return The attachment type.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static AttachmentType parse(final String s)
+                throws ParseException {
 
-		if (StringUtils.isBlank(s)) {
-			throw new ParseException("Null or blank attachment type");
-		}
+                if (StringUtils.isBlank(s)) {
+                        throw new ParseException("Null or blank attachment type");
+                }
 
-		if (EMBEDDED.name().equalsIgnoreCase(s)) {
-			return EMBEDDED;
-		} else if (EXTERNAL.name().equalsIgnoreCase(s)) {
-			return EXTERNAL;
-		} else {
-			throw new ParseException("Invalid attachment type: " + s);
-		}
-	}
+                if (EMBEDDED.name().equalsIgnoreCase(s)) {
+                        return EMBEDDED;
+                } else if (EXTERNAL.name().equalsIgnoreCase(s)) {
+                        return EXTERNAL;
+                } else {
+                        throw new ParseException("Invalid attachment type: " + s);
+                }
+        }
 }

@@ -20,9 +20,7 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 /**
  * Enumeration of the claim requirement types.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Core 1.0
  * </ul>
@@ -30,14 +28,14 @@ package com.nimbusds.openid.connect.sdk.claims;
 public enum ClaimRequirement {
 
 
-	/**
-	 * Essential claim.
-	 */
-	ESSENTIAL,
+        /**
+         * Essential claim.
+         */
+        ESSENTIAL,
 
 
-	/**
-	 * Voluntary claim.
-	 */
-	VOLUNTARY
+        /**
+         * Voluntary claim.
+         */
+        VOLUNTARY
 }

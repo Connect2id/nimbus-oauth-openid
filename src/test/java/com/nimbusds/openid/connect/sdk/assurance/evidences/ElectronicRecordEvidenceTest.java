@@ -18,17 +18,6 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import java.net.URI;
-import java.util.Collections;
-import java.util.List;
-
-import net.minidev.json.JSONObject;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
@@ -38,122 +27,130 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Digest;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.ExternalAttachment;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgorithm;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ElectronicRecordEvidenceTest {
 
 
-	@Test
-	void minimal()
-		throws Exception {
+        @Test
+        void minimal()
+                throws Exception {
 
-		ElectronicRecordEvidence evidence = new ElectronicRecordEvidence(
-			null,
-			null,
-			null,
-			null,
-			null,
-			null
-		);
+                ElectronicRecordEvidence evidence = new ElectronicRecordEvidence(
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                );
 
-		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
-		assertNull(evidence.getValidationMethod());
-		assertNull(evidence.getVerificationMethod());
-		assertNull(evidence.getVerifier());
-		assertNull(evidence.getVerificationTime());
-		assertNull(evidence.getRecordDetails());
-		assertNull(evidence.getAttachments());
+                assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
+                assertNull(evidence.getValidationMethod());
+                assertNull(evidence.getVerificationMethod());
+                assertNull(evidence.getVerifier());
+                assertNull(evidence.getVerificationTime());
+                assertNull(evidence.getRecordDetails());
+                assertNull(evidence.getAttachments());
 
-		JSONObject jsonObject = evidence.toJSONObject();
-		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD.getValue(), jsonObject.get("type"));
-		assertEquals(1, jsonObject.size());
+                JSONObject jsonObject = evidence.toJSONObject();
+                assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD.getValue(), jsonObject.get("type"));
+                assertEquals(1, jsonObject.size());
 
-		evidence = ElectronicRecordEvidence.parse(jsonObject);
+                evidence = ElectronicRecordEvidence.parse(jsonObject);
 
-		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
-		assertNull(evidence.getValidationMethod());
-		assertNull(evidence.getVerificationMethod());
-		assertNull(evidence.getVerifier());
-		assertNull(evidence.getVerificationTime());
-		assertNull(evidence.getRecordDetails());
-		assertNull(evidence.getAttachments());
+                assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
+                assertNull(evidence.getValidationMethod());
+                assertNull(evidence.getVerificationMethod());
+                assertNull(evidence.getVerifier());
+                assertNull(evidence.getVerificationTime());
+                assertNull(evidence.getRecordDetails());
+                assertNull(evidence.getAttachments());
 
-		assertEquals(evidence, ElectronicRecordEvidence.parse(jsonObject), "Equality");
-		assertEquals(evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode(), "Hash code");
-	}
-
-
-	@Test
-	void fullySet()
-		throws Exception {
-
-		ValidationMethod validationMethod = new ValidationMethod(ValidationMethodType.VPIP, null, null, null);
-		VerificationMethod verificationMethod = new VerificationMethod(VerificationMethodType.PVP, null, null, null);
-		IdentityVerifier verifier = new IdentityVerifier("Some verifier org", null);
-		DateWithTimeZoneOffset time = DateWithTimeZoneOffset.parseISO8601String("2021-02-15T16:51Z");
-		ElectronicRecordDetails details = new ElectronicRecordDetails(ElectronicRecordType.BIRTH_REGISTER, null, null, null, null);
-
-		Attachment externalAttachment = new ExternalAttachment(
-			new URI("https://records.example.com/e9a6581d-c829-4adf-a58d-e5441e43a679"),
-			new BearerAccessToken("tieb3ueZietai2ee"),
-			60L,
-			new Digest(HashAlgorithm.SHA_256, new Base64("fNd59zjM4eW/wyVd7SXCMvR0dq5FJ1tFwNNVa+ThQHM=")),
-			"Record link"
-		);
-
-		List<Attachment> attachments = Collections.singletonList(externalAttachment);
-
-		ElectronicRecordEvidence evidence = new ElectronicRecordEvidence(
-			validationMethod,
-			verificationMethod,
-			verifier,
-			time,
-			details,
-			attachments
-		);
-
-		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
-		assertEquals(validationMethod, evidence.getValidationMethod());
-		assertEquals(verificationMethod, evidence.getVerificationMethod());
-		assertEquals(verifier, evidence.getVerifier());
-		assertEquals(time, evidence.getVerificationTime());
-		assertEquals(details, evidence.getRecordDetails());
-		assertEquals(attachments, evidence.getAttachments());
-
-		JSONObject jsonObject = evidence.toJSONObject();
-
-		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD.getValue(), jsonObject.get("type"));
-		assertEquals(validationMethod.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "validation_method"));
-		assertEquals(verificationMethod.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "verification_method"));
-		assertEquals(verifier.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "verifier"));
-		assertEquals(time.toISO8601String(), jsonObject.get("time"));
-		assertEquals(details.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "record"));
-		assertEquals(Collections.singletonList(externalAttachment.toJSONObject()), JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
-		assertEquals(7, jsonObject.size());
-
-		evidence = ElectronicRecordEvidence.parse(jsonObject);
-
-		assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
-		assertEquals(validationMethod, evidence.getValidationMethod());
-		assertEquals(verificationMethod, evidence.getVerificationMethod());
-		assertEquals(verifier, evidence.getVerifier());
-		assertEquals(time, evidence.getVerificationTime());
-		assertEquals(details, evidence.getRecordDetails());
-		assertEquals(attachments, evidence.getAttachments());
-
-		assertEquals(evidence, ElectronicRecordEvidence.parse(jsonObject), "Equality");
-		assertEquals(evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode(), "Equality");
-	}
+                assertEquals(evidence, ElectronicRecordEvidence.parse(jsonObject), "Equality");
+                assertEquals(evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode(), "Hash code");
+        }
 
 
-	@Test
-	void parseEmpty() {
+        @Test
+        void fullySet()
+                throws Exception {
 
-		try {
-			ElectronicRecordEvidence.parse(new JSONObject());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key type", e.getMessage());
-		}
-	}
+                ValidationMethod validationMethod = new ValidationMethod(ValidationMethodType.VPIP, null, null, null);
+                VerificationMethod verificationMethod = new VerificationMethod(VerificationMethodType.PVP, null, null, null);
+                IdentityVerifier verifier = new IdentityVerifier("Some verifier org", null);
+                DateWithTimeZoneOffset time = DateWithTimeZoneOffset.parseISO8601String("2021-02-15T16:51Z");
+                ElectronicRecordDetails details = new ElectronicRecordDetails(ElectronicRecordType.BIRTH_REGISTER, null, null, null, null);
+
+                Attachment externalAttachment = new ExternalAttachment(
+                        new URI("https://records.example.com/e9a6581d-c829-4adf-a58d-e5441e43a679"),
+                        new BearerAccessToken("tieb3ueZietai2ee"),
+                        60L,
+                        new Digest(HashAlgorithm.SHA_256, new Base64("fNd59zjM4eW/wyVd7SXCMvR0dq5FJ1tFwNNVa+ThQHM=")),
+                        "Record link"
+                );
+
+                List<Attachment> attachments = Collections.singletonList(externalAttachment);
+
+                ElectronicRecordEvidence evidence = new ElectronicRecordEvidence(
+                        validationMethod,
+                        verificationMethod,
+                        verifier,
+                        time,
+                        details,
+                        attachments
+                );
+
+                assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
+                assertEquals(validationMethod, evidence.getValidationMethod());
+                assertEquals(verificationMethod, evidence.getVerificationMethod());
+                assertEquals(verifier, evidence.getVerifier());
+                assertEquals(time, evidence.getVerificationTime());
+                assertEquals(details, evidence.getRecordDetails());
+                assertEquals(attachments, evidence.getAttachments());
+
+                JSONObject jsonObject = evidence.toJSONObject();
+
+                assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD.getValue(), jsonObject.get("type"));
+                assertEquals(validationMethod.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "validation_method"));
+                assertEquals(verificationMethod.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "verification_method"));
+                assertEquals(verifier.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "verifier"));
+                assertEquals(time.toISO8601String(), jsonObject.get("time"));
+                assertEquals(details.toJSONObject(), JSONObjectUtils.getJSONObject(jsonObject, "record"));
+                assertEquals(Collections.singletonList(externalAttachment.toJSONObject()), JSONObjectUtils.getJSONArray(jsonObject, "attachments"));
+                assertEquals(7, jsonObject.size());
+
+                evidence = ElectronicRecordEvidence.parse(jsonObject);
+
+                assertEquals(IdentityEvidenceType.ELECTRONIC_RECORD, evidence.getEvidenceType());
+                assertEquals(validationMethod, evidence.getValidationMethod());
+                assertEquals(verificationMethod, evidence.getVerificationMethod());
+                assertEquals(verifier, evidence.getVerifier());
+                assertEquals(time, evidence.getVerificationTime());
+                assertEquals(details, evidence.getRecordDetails());
+                assertEquals(attachments, evidence.getAttachments());
+
+                assertEquals(evidence, ElectronicRecordEvidence.parse(jsonObject), "Equality");
+                assertEquals(evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode(), "Equality");
+        }
+
+
+        @Test
+        void parseEmpty() {
+
+                try {
+                        ElectronicRecordEvidence.parse(new JSONObject());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key type", e.getMessage());
+                }
+        }
 }

@@ -34,39 +34,39 @@ import static org.junit.jupiter.api.Assertions.fail;
 class AccessTokenValidatorTest {
 
 
-	@Test
-	void valid()
-		throws Exception {
+        @Test
+        void valid()
+                throws Exception {
 
-		AccessToken token = new BearerAccessToken(32);
-		AccessTokenHash atHash = AccessTokenHash.compute(token, JWSAlgorithm.HS256);
-		AccessTokenValidator.validate(token, JWSAlgorithm.HS256, atHash);
-	}
-
-
-	@Test
-	void unsupportedAlg() {
-
-		AccessToken token = new BearerAccessToken(32);
-		AccessTokenHash atHash = AccessTokenHash.compute(token, JWSAlgorithm.HS256);
-		try {
-			AccessTokenValidator.validate(token, new JWSAlgorithm("none"), atHash);
-			fail();
-		} catch (InvalidHashException e) {
-			assertEquals("Access token hash (at_hash) mismatch", e.getMessage());
-		}
-	}
+                AccessToken token = new BearerAccessToken(32);
+                AccessTokenHash atHash = AccessTokenHash.compute(token, JWSAlgorithm.HS256);
+                AccessTokenValidator.validate(token, JWSAlgorithm.HS256, atHash);
+        }
 
 
-	@Test
-	void invalidHash() {
+        @Test
+        void unsupportedAlg() {
 
-		AccessToken token = new BearerAccessToken(32);
-		try {
-			AccessTokenValidator.validate(token, JWSAlgorithm.HS256, new AccessTokenHash("xxx"));
-			fail();
-		} catch (InvalidHashException e) {
-			assertEquals("Access token hash (at_hash) mismatch", e.getMessage());
-		}
-	}
+                AccessToken token = new BearerAccessToken(32);
+                AccessTokenHash atHash = AccessTokenHash.compute(token, JWSAlgorithm.HS256);
+                try {
+                        AccessTokenValidator.validate(token, new JWSAlgorithm("none"), atHash);
+                        fail();
+                } catch (InvalidHashException e) {
+                        assertEquals("Access token hash (at_hash) mismatch", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void invalidHash() {
+
+                AccessToken token = new BearerAccessToken(32);
+                try {
+                        AccessTokenValidator.validate(token, JWSAlgorithm.HS256, new AccessTokenHash("xxx"));
+                        fail();
+                } catch (InvalidHashException e) {
+                        assertEquals("Access token hash (at_hash) mismatch", e.getMessage());
+                }
+        }
 }

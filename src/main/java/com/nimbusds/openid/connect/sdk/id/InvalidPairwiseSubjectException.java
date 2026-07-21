@@ -24,26 +24,26 @@ package com.nimbusds.openid.connect.sdk.id;
 public class InvalidPairwiseSubjectException extends Exception {
 
 
-	private static final long serialVersionUID = 3292935320822130346L;
+        private static final long serialVersionUID = 3292935320822130346L;
 
 
-	/**
-	 * Creates a new invalid pairwise subject exception.
-	 *
-	 * @param message The exception message.
-	 */
-	public InvalidPairwiseSubjectException(final String message) {
-		super(message);
-	}
+        /**
+         * Creates a new invalid pairwise subject exception.
+         *
+         * @param message The exception message.
+         */
+        public InvalidPairwiseSubjectException(final String message) {
+                super(message);
+        }
 
 
-	/**
-	 * Creates a new invalid pairwise subject exception.
-	 *
-	 * @param message The exception message.
-	 * @param cause   The exception cause.
-	 */
-	public InvalidPairwiseSubjectException(final String message, final Throwable cause) {
-		super(message, cause);
-	}
+        /**
+         * Creates a new invalid pairwise subject exception.
+         *
+         * @param message The exception message.
+         * @param cause   The exception cause.
+         */
+        public InvalidPairwiseSubjectException(final String message, final Throwable cause) {
+                super(message, cause);
+        }
 }

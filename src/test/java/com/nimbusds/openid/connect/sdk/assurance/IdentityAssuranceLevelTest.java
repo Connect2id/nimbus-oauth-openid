@@ -27,44 +27,44 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 class IdentityAssuranceLevelTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("very_low", IdentityAssuranceLevel.VERY_LOW.getValue());
-		assertEquals("low", IdentityAssuranceLevel.LOW.getValue());
-		assertEquals("medium", IdentityAssuranceLevel.MEDIUM.getValue());
-		assertEquals("substantial", IdentityAssuranceLevel.SUBSTANTIAL.getValue());
-		assertEquals("high", IdentityAssuranceLevel.HIGH.getValue());
-		assertEquals("very_high", IdentityAssuranceLevel.VERY_HIGH.getValue());
-		assertEquals("ial1", IdentityAssuranceLevel.IAL1.getValue());
-		assertEquals("ial2", IdentityAssuranceLevel.IAL2.getValue());
-		assertEquals("ial3", IdentityAssuranceLevel.IAL3.getValue());
-		assertEquals("al2", IdentityAssuranceLevel.AL2.getValue());
-		assertEquals("al3", IdentityAssuranceLevel.AL3.getValue());
-	}
-
-
-	@Test
-	void constructor() {
-
-		String value = "level-x";
-		IdentityAssuranceLevel level = new IdentityAssuranceLevel(value);
-		assertEquals(value, level.getValue());
-	}
+                assertEquals("very_low", IdentityAssuranceLevel.VERY_LOW.getValue());
+                assertEquals("low", IdentityAssuranceLevel.LOW.getValue());
+                assertEquals("medium", IdentityAssuranceLevel.MEDIUM.getValue());
+                assertEquals("substantial", IdentityAssuranceLevel.SUBSTANTIAL.getValue());
+                assertEquals("high", IdentityAssuranceLevel.HIGH.getValue());
+                assertEquals("very_high", IdentityAssuranceLevel.VERY_HIGH.getValue());
+                assertEquals("ial1", IdentityAssuranceLevel.IAL1.getValue());
+                assertEquals("ial2", IdentityAssuranceLevel.IAL2.getValue());
+                assertEquals("ial3", IdentityAssuranceLevel.IAL3.getValue());
+                assertEquals("al2", IdentityAssuranceLevel.AL2.getValue());
+                assertEquals("al3", IdentityAssuranceLevel.AL3.getValue());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void constructor() {
 
-		assertEquals(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-x"));
-		assertEquals(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-x").hashCode());
-	}
+                String value = "level-x";
+                IdentityAssuranceLevel level = new IdentityAssuranceLevel(value);
+                assertEquals(value, level.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void equality() {
 
-		assertNotSame(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-y"));
-		assertNotSame(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-y").hashCode());
-	}
+                assertEquals(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-x"));
+                assertEquals(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-x").hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotSame(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-y"));
+                assertNotSame(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-y").hashCode());
+        }
 }

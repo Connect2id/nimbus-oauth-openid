@@ -28,11 +28,11 @@ public class DigestMismatchException extends Exception {
 
 
         /**
-	 * Creates a new digest mismatch exception.
-	 *
-	 * @param message The message, {@code null} if not specified.
-	 */
-	public DigestMismatchException(final String message) {
-		super(message);
-	}
+         * Creates a new digest mismatch exception.
+         *
+         * @param message The message, {@code null} if not specified.
+         */
+        public DigestMismatchException(final String message) {
+                super(message);
+        }
 }

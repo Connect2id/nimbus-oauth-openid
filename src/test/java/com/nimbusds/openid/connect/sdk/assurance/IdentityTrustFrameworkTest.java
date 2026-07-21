@@ -18,55 +18,55 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
-import org.junit.jupiter.api.Test;
 
 
 class IdentityTrustFrameworkTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("de_aml", IdentityTrustFramework.DE_AML.getValue());
-		assertEquals("eidas", IdentityTrustFramework.EIDAS.getValue());
-		assertEquals("nist_800_63A", IdentityTrustFramework.NIST_800_63A.getValue());
-		assertEquals("jp_aml", IdentityTrustFramework.JP_AML.getValue());
-		assertEquals("jp_mpiupa", IdentityTrustFramework.JP_MPIUPA.getValue());
-		assertEquals("cz_aml", IdentityTrustFramework.CZ_AML.getValue());
-		assertEquals("de_tkg111", IdentityTrustFramework.DE_TKG111.getValue());
-		assertEquals("be_itsme", IdentityTrustFramework.BE_ITSME.getValue());
-		assertEquals("se_bankid", IdentityTrustFramework.SE_BANKID.getValue());
-		assertEquals("it_spid", IdentityTrustFramework.IT_SPID.getValue());
-		assertEquals("nl_eHerkenning", IdentityTrustFramework.NL_EHERKENNING.getValue());
-		assertEquals("uk_tfida", IdentityTrustFramework.UK_TFIDA.getValue());
-		assertEquals("au_tdif", IdentityTrustFramework.AU_TDIF.getValue());
+                assertEquals("de_aml", IdentityTrustFramework.DE_AML.getValue());
+                assertEquals("eidas", IdentityTrustFramework.EIDAS.getValue());
+                assertEquals("nist_800_63A", IdentityTrustFramework.NIST_800_63A.getValue());
+                assertEquals("jp_aml", IdentityTrustFramework.JP_AML.getValue());
+                assertEquals("jp_mpiupa", IdentityTrustFramework.JP_MPIUPA.getValue());
+                assertEquals("cz_aml", IdentityTrustFramework.CZ_AML.getValue());
+                assertEquals("de_tkg111", IdentityTrustFramework.DE_TKG111.getValue());
+                assertEquals("be_itsme", IdentityTrustFramework.BE_ITSME.getValue());
+                assertEquals("se_bankid", IdentityTrustFramework.SE_BANKID.getValue());
+                assertEquals("it_spid", IdentityTrustFramework.IT_SPID.getValue());
+                assertEquals("nl_eHerkenning", IdentityTrustFramework.NL_EHERKENNING.getValue());
+                assertEquals("uk_tfida", IdentityTrustFramework.UK_TFIDA.getValue());
+                assertEquals("au_tdif", IdentityTrustFramework.AU_TDIF.getValue());
 
-		// deprecated
-		assertEquals("eidas_ial_substantial", IdentityTrustFramework.EIDAS_IAL_SUBSTANTIAL.getValue());
-		assertEquals("eidas_ial_high", IdentityTrustFramework.EIDAS_IAL_HIGH.getValue());
+                // deprecated
+                assertEquals("eidas_ial_substantial", IdentityTrustFramework.EIDAS_IAL_SUBSTANTIAL.getValue());
+                assertEquals("eidas_ial_high", IdentityTrustFramework.EIDAS_IAL_HIGH.getValue());
 
-		assertEquals("nist_800_63A_ial_2", IdentityTrustFramework.NIST_800_63A_IAL_2.getValue());
-		assertEquals("nist_800_63A_ial_3", IdentityTrustFramework.NIST_800_63A_IAL_3.getValue());
-	}
-
-
-	@Test
-	void value() {
-
-		String value = "tf0001";
-		IdentityTrustFramework tf = new IdentityTrustFramework(value);
-		assertEquals(value, tf.getValue());
-
-		assertEquals(tf, new IdentityTrustFramework(value));
-	}
+                assertEquals("nist_800_63A_ial_2", IdentityTrustFramework.NIST_800_63A_IAL_2.getValue());
+                assertEquals("nist_800_63A_ial_3", IdentityTrustFramework.NIST_800_63A_IAL_3.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void value() {
 
-		assertNotEquals(new IdentityTrustFramework("tf01"), new IdentityTrustFramework("TF01"));
-	}
+                String value = "tf0001";
+                IdentityTrustFramework tf = new IdentityTrustFramework(value);
+                assertEquals(value, tf.getValue());
+
+                assertEquals(tf, new IdentityTrustFramework(value));
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotEquals(new IdentityTrustFramework("tf01"), new IdentityTrustFramework("TF01"));
+        }
 }

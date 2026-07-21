@@ -20,38 +20,36 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class OrganizationTest {
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertEquals(new Occupation("Public records agency"), new Occupation("Public records agency"));
-		assertEquals(new Occupation("Public records agency").hashCode(), new Occupation("Public records agency").hashCode());
-	}
-
-
-	@Test
-	void inequality() {
-
-		assertNotSame(new Occupation("Public records agency"), new Occupation("Company XYZ"));
-		assertNotSame(new Occupation("Public records agency").hashCode(), new Occupation("Company XYZ").hashCode());
-	}
+                assertEquals(new Occupation("Public records agency"), new Occupation("Public records agency"));
+                assertEquals(new Occupation("Public records agency").hashCode(), new Occupation("Public records agency").hashCode());
+        }
 
 
-	@Test
-	void rejectNull() {
+        @Test
+        void inequality() {
 
-		try {
-			new Occupation(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new Occupation("Public records agency"), new Occupation("Company XYZ"));
+                assertNotSame(new Occupation("Public records agency").hashCode(), new Occupation("Company XYZ").hashCode());
+        }
+
+
+        @Test
+        void rejectNull() {
+
+                try {
+                        new Occupation(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

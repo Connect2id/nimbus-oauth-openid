@@ -29,10 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class OIDCResponseTypeTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("id_token", OIDCResponseTypeValue.ID_TOKEN.getValue());
-		assertEquals("none", OIDCResponseTypeValue.NONE.getValue());
-	}
+                assertEquals("id_token", OIDCResponseTypeValue.ID_TOKEN.getValue());
+                assertEquals("none", OIDCResponseTypeValue.NONE.getValue());
+        }
 }

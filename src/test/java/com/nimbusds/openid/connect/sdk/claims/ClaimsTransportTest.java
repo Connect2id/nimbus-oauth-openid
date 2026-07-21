@@ -29,18 +29,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ClaimsTransportTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("USERINFO", ClaimsTransport.USERINFO.name());
-		assertEquals("ID_TOKEN", ClaimsTransport.ID_TOKEN.name());
-		assertEquals(2, ClaimsTransport.values().length);
-	}
+                assertEquals("USERINFO", ClaimsTransport.USERINFO.name());
+                assertEquals("ID_TOKEN", ClaimsTransport.ID_TOKEN.name());
+                assertEquals(2, ClaimsTransport.values().length);
+        }
 
 
-	@Test
-	void testDefault() {
+        @Test
+        void testDefault() {
 
-		assertEquals(ClaimsTransport.USERINFO, ClaimsTransport.getDefault());
-	}
+                assertEquals(ClaimsTransport.USERINFO, ClaimsTransport.getDefault());
+        }
 }

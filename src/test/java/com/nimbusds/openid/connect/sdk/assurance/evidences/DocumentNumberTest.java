@@ -20,38 +20,36 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DocumentNumberTest {
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertEquals(new DocumentNumber("123"), new DocumentNumber("123"));
-		assertEquals(new DocumentNumber("123").hashCode(), new DocumentNumber("123").hashCode());
-	}
-
-
-	@Test
-	void inequality() {
-
-		assertNotSame(new DocumentNumber("123"), new DocumentNumber("456"));
-		assertNotSame(new DocumentNumber("123").hashCode(), new DocumentNumber("456").hashCode());
-	}
+                assertEquals(new DocumentNumber("123"), new DocumentNumber("123"));
+                assertEquals(new DocumentNumber("123").hashCode(), new DocumentNumber("123").hashCode());
+        }
 
 
-	@Test
-	void rejectNull() {
+        @Test
+        void inequality() {
 
-		try {
-			new DocumentNumber(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new DocumentNumber("123"), new DocumentNumber("456"));
+                assertNotSame(new DocumentNumber("123").hashCode(), new DocumentNumber("456").hashCode());
+        }
+
+
+        @Test
+        void rejectNull() {
+
+                try {
+                        new DocumentNumber(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

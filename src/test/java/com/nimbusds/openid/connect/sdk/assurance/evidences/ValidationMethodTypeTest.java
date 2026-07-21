@@ -19,7 +19,6 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
 import org.junit.jupiter.api.Test;
-import com.nimbusds.openid.connect.sdk.assurance.evidences.ValidationMethodType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -27,24 +26,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ValidationMethodTypeTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("vpip", ValidationMethodType.VPIP.getValue());
-		assertEquals("vpiruv", ValidationMethodType.VPIRUV.getValue());
-		assertEquals("vri", ValidationMethodType.VRI.getValue());
-		assertEquals("vdig", ValidationMethodType.VDIG.getValue());
-		assertEquals("vcrypt", ValidationMethodType.VCRYPT.getValue());
-		assertEquals("data", ValidationMethodType.DATA.getValue());
-	}
+                assertEquals("vpip", ValidationMethodType.VPIP.getValue());
+                assertEquals("vpiruv", ValidationMethodType.VPIRUV.getValue());
+                assertEquals("vri", ValidationMethodType.VRI.getValue());
+                assertEquals("vdig", ValidationMethodType.VDIG.getValue());
+                assertEquals("vcrypt", ValidationMethodType.VCRYPT.getValue());
+                assertEquals("data", ValidationMethodType.DATA.getValue());
+        }
 
 
-	@Test
-	void value() {
+        @Test
+        void value() {
 
-		String value = "abc";
-		assertEquals(value, new ValidationMethodType(value).getValue());
-		assertEquals(new ValidationMethodType(value), new ValidationMethodType(value));
-		assertEquals(new ValidationMethodType(value).hashCode(), new ValidationMethodType(value).hashCode());
-	}
+                String value = "abc";
+                assertEquals(value, new ValidationMethodType(value).getValue());
+                assertEquals(new ValidationMethodType(value), new ValidationMethodType(value));
+                assertEquals(new ValidationMethodType(value).hashCode(), new ValidationMethodType(value).hashCode());
+        }
 }

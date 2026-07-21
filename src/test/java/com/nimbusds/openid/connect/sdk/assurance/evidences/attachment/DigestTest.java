@@ -18,142 +18,138 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
+import com.nimbusds.jose.util.Base64;
+import com.nimbusds.oauth2.sdk.ParseException;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
 import static com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.ContentTest.SAMPLE_ID_CARD_JPEG;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
-import com.nimbusds.jose.util.Base64;
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DigestTest {
 
 
-	@Test
-	void getSetAndParse()
-		throws Exception {
+        @Test
+        void getSetAndParse()
+                throws Exception {
 
-		HashAlgorithm alg = HashAlgorithm.SHA_256;
-		Base64 value = new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
+                HashAlgorithm alg = HashAlgorithm.SHA_256;
+                Base64 value = new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
 
-		Digest digest = new Digest(alg, value);
-		assertEquals(alg, digest.getHashAlgorithm());
-		assertEquals(value, digest.getValue());
+                Digest digest = new Digest(alg, value);
+                assertEquals(alg, digest.getHashAlgorithm());
+                assertEquals(value, digest.getValue());
 
-		JSONObject jsonObject = digest.toJSONObject();
-		assertEquals(alg.getValue(), jsonObject.get("alg"));
-		assertEquals(value.toString(), jsonObject.get("value"));
-		assertEquals(2, jsonObject.size());
+                JSONObject jsonObject = digest.toJSONObject();
+                assertEquals(alg.getValue(), jsonObject.get("alg"));
+                assertEquals(value.toString(), jsonObject.get("value"));
+                assertEquals(2, jsonObject.size());
 
-		digest = Digest.parse(jsonObject);
-		assertEquals(alg, digest.getHashAlgorithm());
-		assertEquals(value, digest.getValue());
-	}
-
-
-	@Test
-	void equalityAndHashCode() {
-
-		HashAlgorithm alg = HashAlgorithm.SHA_256;
-		Base64 value = new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
-		Digest a = new Digest(alg, value);
-		Digest b = new Digest(alg, value);
-
-		assertEquals(a, b);
-		assertEquals(a.hashCode(), b.hashCode());
-	}
+                digest = Digest.parse(jsonObject);
+                assertEquals(alg, digest.getHashAlgorithm());
+                assertEquals(value, digest.getValue());
+        }
 
 
-	@Test
-	void inequalityAndHashCodeValuesDiffer() {
+        @Test
+        void equalityAndHashCode() {
 
-		Digest a = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
-		Digest b = new Digest(HashAlgorithm.SHA_256, new Base64("nVW19w6EVNWNQ8fmRCxrxqw4xLUs+T8eI0tpjZo820Bc"));
+                HashAlgorithm alg = HashAlgorithm.SHA_256;
+                Base64 value = new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
+                Digest a = new Digest(alg, value);
+                Digest b = new Digest(alg, value);
 
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
-
-
-	@Test
-	void inequalityAndHashCodeAlgorithmsDiffer() {
-
-		Digest a = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
-		Digest b = new Digest(HashAlgorithm.SHA_384, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
-
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
+                assertEquals(a, b);
+                assertEquals(a.hashCode(), b.hashCode());
+        }
 
 
-	@Test
-	void computeAndMatch()
-		throws Exception {
+        @Test
+        void inequalityAndHashCodeValuesDiffer() {
 
-		for (HashAlgorithm alg: Arrays.asList(HashAlgorithm.SHA_256, HashAlgorithm.SHA_384, HashAlgorithm.SHA_512)) {
+                Digest a = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
+                Digest b = new Digest(HashAlgorithm.SHA_256, new Base64("nVW19w6EVNWNQ8fmRCxrxqw4xLUs+T8eI0tpjZo820Bc"));
 
-			Digest digest = Digest.compute(alg, SAMPLE_ID_CARD_JPEG);
-
-			assertEquals(alg, digest.getHashAlgorithm());
-
-			byte[] expectedHashBytes = MessageDigest.getInstance(alg.getValue().toUpperCase()).digest(SAMPLE_ID_CARD_JPEG.decode());
-			Base64 expectedHashB64 = Base64.encode(expectedHashBytes);
-
-			assertEquals(expectedHashB64, digest.getValue());
-
-			assertTrue(digest.matches(SAMPLE_ID_CARD_JPEG));
-			assertFalse(digest.matches(new Base64("abc")));
-		}
-	}
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
 
 
-	@Test
-	void computeUnsupportedAlg() {
+        @Test
+        void inequalityAndHashCodeAlgorithmsDiffer() {
 
-		try {
-			Digest.compute(new HashAlgorithm("no-such-alg"), SAMPLE_ID_CARD_JPEG);
-			fail();
-		} catch (NoSuchAlgorithmException e) {
-			assertEquals("NO-SUCH-ALG MessageDigest not available", e.getMessage());
-		}
-	}
+                Digest a = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
+                Digest b = new Digest(HashAlgorithm.SHA_384, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
 
-
-	@Test
-	void parseMissingAlg() {
-
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("value", "i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
-
-		try {
-			Digest.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key alg", e.getMessage());
-		}
-	}
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
 
 
-	@Test
-	void parseMissingValue() {
+        @Test
+        void computeAndMatch()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("alg", "sha-256");
+                for (HashAlgorithm alg: Arrays.asList(HashAlgorithm.SHA_256, HashAlgorithm.SHA_384, HashAlgorithm.SHA_512)) {
 
-		try {
-			Digest.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key value", e.getMessage());
-		}
-	}
+                        Digest digest = Digest.compute(alg, SAMPLE_ID_CARD_JPEG);
+
+                        assertEquals(alg, digest.getHashAlgorithm());
+
+                        byte[] expectedHashBytes = MessageDigest.getInstance(alg.getValue().toUpperCase()).digest(SAMPLE_ID_CARD_JPEG.decode());
+                        Base64 expectedHashB64 = Base64.encode(expectedHashBytes);
+
+                        assertEquals(expectedHashB64, digest.getValue());
+
+                        assertTrue(digest.matches(SAMPLE_ID_CARD_JPEG));
+                        assertFalse(digest.matches(new Base64("abc")));
+                }
+        }
+
+
+        @Test
+        void computeUnsupportedAlg() {
+
+                try {
+                        Digest.compute(new HashAlgorithm("no-such-alg"), SAMPLE_ID_CARD_JPEG);
+                        fail();
+                } catch (NoSuchAlgorithmException e) {
+                        assertEquals("NO-SUCH-ALG MessageDigest not available", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseMissingAlg() {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("value", "i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
+
+                try {
+                        Digest.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key alg", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseMissingValue() {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("alg", "sha-256");
+
+                try {
+                        Digest.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key value", e.getMessage());
+                }
+        }
 }

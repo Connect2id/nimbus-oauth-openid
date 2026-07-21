@@ -18,52 +18,50 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 import com.nimbusds.openid.connect.sdk.claims.UserInfo;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class UserInfoResponseTest {
 
 
-	@Test
-	void parseSuccess()
-		throws Exception {
+        @Test
+        void parseSuccess()
+                throws Exception {
 
-		UserInfoSuccessResponse successResponse = new UserInfoSuccessResponse(new UserInfo(new Subject("alice")));
+                UserInfoSuccessResponse successResponse = new UserInfoSuccessResponse(new UserInfo(new Subject("alice")));
 
-		HTTPResponse httpResponse = successResponse.toHTTPResponse();
+                HTTPResponse httpResponse = successResponse.toHTTPResponse();
 
-		UserInfoResponse userInfoResponse = UserInfoResponse.parse(httpResponse);
+                UserInfoResponse userInfoResponse = UserInfoResponse.parse(httpResponse);
 
-		assertTrue(userInfoResponse.indicatesSuccess());
+                assertTrue(userInfoResponse.indicatesSuccess());
 
-		successResponse = userInfoResponse.toSuccessResponse();
+                successResponse = userInfoResponse.toSuccessResponse();
 
-		assertEquals(new Subject("alice"), successResponse.getUserInfo().getSubject());
-	}
+                assertEquals(new Subject("alice"), successResponse.getUserInfo().getSubject());
+        }
 
 
-	@Test
-	void parseBearerTokenError()
-		throws Exception {
+        @Test
+        void parseBearerTokenError()
+                throws Exception {
 
-		UserInfoErrorResponse errorResponse = new UserInfoErrorResponse(BearerTokenError.INVALID_TOKEN);
+                UserInfoErrorResponse errorResponse = new UserInfoErrorResponse(BearerTokenError.INVALID_TOKEN);
 
-		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
+                HTTPResponse httpResponse = errorResponse.toHTTPResponse();
 
-		UserInfoResponse userInfoResponse = UserInfoResponse.parse(httpResponse);
+                UserInfoResponse userInfoResponse = UserInfoResponse.parse(httpResponse);
 
-		assertFalse(userInfoResponse.indicatesSuccess());
+                assertFalse(userInfoResponse.indicatesSuccess());
 
-		errorResponse = userInfoResponse.toErrorResponse();
+                errorResponse = userInfoResponse.toErrorResponse();
 
-		assertEquals(BearerTokenError.INVALID_TOKEN, errorResponse.getErrorObject());
-	}
+                assertEquals(BearerTokenError.INVALID_TOKEN, errorResponse.getErrorObject());
+        }
 }

@@ -18,91 +18,89 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class MSISDNTest {
 
 
-	@Test
-	void maxLengthConstant() {
+        @Test
+        void maxLengthConstant() {
 
-		assertEquals(15, MSISDN.MAX_LENGTH);
-	}
-
-
-	@Test
-	void lifeCycle()
-		throws Exception {
-
-		String value = "919825098250";
-
-		MSISDN msisdn = new MSISDN(value);
-		assertEquals(value, msisdn.getValue());
-
-		msisdn = MSISDN.parse(msisdn.getValue());
-		assertEquals(value, msisdn.getValue());
-	}
+                assertEquals(15, MSISDN.MAX_LENGTH);
+        }
 
 
-	@Test
-	void numeric() {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
-		try {
-			new MSISDN("1a");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The MSISDN must be a numeric string", e.getMessage());
-		}
+                String value = "919825098250";
 
-		try {
-			MSISDN.parse("1a");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The MSISDN must be a numeric string", e.getMessage());
-		}
-	}
+                MSISDN msisdn = new MSISDN(value);
+                assertEquals(value, msisdn.getValue());
+
+                msisdn = MSISDN.parse(msisdn.getValue());
+                assertEquals(value, msisdn.getValue());
+        }
 
 
-	@Test
-	void tooLong() {
+        @Test
+        void numeric() {
 
-		String tooLong = "1234567890123456";
-		assertEquals(16, tooLong.length());
+                try {
+                        new MSISDN("1a");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The MSISDN must be a numeric string", e.getMessage());
+                }
 
-		try {
-			new MSISDN(tooLong);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The MSISDN must not contain more than 15 digits", e.getMessage());
-		}
-
-		try {
-			MSISDN.parse(tooLong);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The MSISDN must not contain more than 15 digits", e.getMessage());
-		}
-	}
+                try {
+                        MSISDN.parse("1a");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The MSISDN must be a numeric string", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void tooLong() {
 
-		assertEquals(new MSISDN("1"), new MSISDN("1"));
-		assertEquals(new MSISDN("1").hashCode(), new MSISDN("1").hashCode());
-	}
+                String tooLong = "1234567890123456";
+                assertEquals(16, tooLong.length());
+
+                try {
+                        new MSISDN(tooLong);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The MSISDN must not contain more than 15 digits", e.getMessage());
+                }
+
+                try {
+                        MSISDN.parse(tooLong);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The MSISDN must not contain more than 15 digits", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void equality() {
 
-		assertNotSame(new MSISDN("1"), new MSISDN("2"));
-		assertNotSame(new MSISDN("1").hashCode(), new MSISDN("2").hashCode());
-	}
+                assertEquals(new MSISDN("1"), new MSISDN("1"));
+                assertEquals(new MSISDN("1").hashCode(), new MSISDN("1").hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotSame(new MSISDN("1"), new MSISDN("2"));
+                assertNotSame(new MSISDN("1").hashCode(), new MSISDN("2").hashCode());
+        }
 }

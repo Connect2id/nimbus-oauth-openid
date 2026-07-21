@@ -26,19 +26,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class PolicyTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String value = "value";
-		Policy policy = new Policy(value);
-		assertEquals(value, policy.getValue());
-	}
+                String value = "value";
+                Policy policy = new Policy(value);
+                assertEquals(value, policy.getValue());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void equality() {
 
-		assertEquals(new Policy("1"), new Policy("1"));
-		assertEquals(new Policy("1").hashCode(), new Policy("1").hashCode());
-	}
+                assertEquals(new Policy("1"), new Policy("1"));
+                assertEquals(new Policy("1").hashCode(), new Policy("1").hashCode());
+        }
 }

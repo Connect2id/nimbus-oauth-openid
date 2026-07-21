@@ -18,145 +18,146 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.secevent.sdk.claims.TXN;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.secevent.sdk.claims.TXN;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class IdentityVerifierTest {
 
 
-	@Test
-	void nullParams() throws Exception {
+        @Test
+        void nullParams()
+                throws Exception {
 
-		IdentityVerifier verifier = new IdentityVerifier((Organization) null, null);
-		assertNull(verifier.getOrganizationEntity());
-		assertNull(verifier.getOrganizationString());
-		assertNull(verifier.getOrganization());
-		assertNull(verifier.getTXN());
+                IdentityVerifier verifier = new IdentityVerifier((Organization)null, null);
+                assertNull(verifier.getOrganizationEntity());
+                assertNull(verifier.getOrganizationString());
+                assertNull(verifier.getOrganization());
+                assertNull(verifier.getTXN());
 
-		JSONObject jsonObject = verifier.toJSONObject();
-		assertTrue(jsonObject.isEmpty());
+                JSONObject jsonObject = verifier.toJSONObject();
+                assertTrue(jsonObject.isEmpty());
 
-		verifier = IdentityVerifier.parse(jsonObject);
-		assertNull(verifier.getOrganizationEntity());
-		assertNull(verifier.getOrganizationString());
-		assertNull(verifier.getOrganization());
-		assertNull(verifier.getTXN());
+                verifier = IdentityVerifier.parse(jsonObject);
+                assertNull(verifier.getOrganizationEntity());
+                assertNull(verifier.getOrganizationString());
+                assertNull(verifier.getOrganization());
+                assertNull(verifier.getTXN());
 
-		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
-		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
-	}
-
-
-	@Test
-	void nullParamsDeprecatedConstructor() throws Exception {
-
-		IdentityVerifier verifier = new IdentityVerifier((String)null, null);
-		assertNull(verifier.getOrganizationEntity());
-		assertNull(verifier.getOrganizationString());
-		assertNull(verifier.getOrganization());
-		assertNull(verifier.getTXN());
-
-		JSONObject jsonObject = verifier.toJSONObject();
-		assertTrue(jsonObject.isEmpty());
-
-		verifier = IdentityVerifier.parse(jsonObject);
-		assertNull(verifier.getOrganizationEntity());
-		assertNull(verifier.getOrganizationString());
-		assertNull(verifier.getOrganization());
-		assertNull(verifier.getTXN());
-
-		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
-		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
-	}
+                assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+                assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
+        }
 
 
-	@Test
-	void allSetParams() throws Exception {
+        @Test
+        void nullParamsDeprecatedConstructor()
+                throws Exception {
 
-		Organization org = new Organization("example.com");
-		TXN txn = new TXN("c9155d5d-8b8d-4d85-8a0c-caae01032c1f");
-		IdentityVerifier verifier = new IdentityVerifier(org, txn);
-		assertEquals(org, verifier.getOrganizationEntity());
-		assertEquals(org.getValue(), verifier.getOrganizationString());
-		assertEquals(org.getValue(), verifier.getOrganization());
-		assertEquals(txn, verifier.getTXN());
+                IdentityVerifier verifier = new IdentityVerifier((String)null, null);
+                assertNull(verifier.getOrganizationEntity());
+                assertNull(verifier.getOrganizationString());
+                assertNull(verifier.getOrganization());
+                assertNull(verifier.getTXN());
 
-		JSONObject jsonObject = verifier.toJSONObject();
-		assertEquals(org.getValue(), jsonObject.get("organization"));
-		assertEquals(txn.getValue(), jsonObject.get("txn"));
-		assertEquals(2, jsonObject.size());
+                JSONObject jsonObject = verifier.toJSONObject();
+                assertTrue(jsonObject.isEmpty());
 
-		verifier = IdentityVerifier.parse(jsonObject);
+                verifier = IdentityVerifier.parse(jsonObject);
+                assertNull(verifier.getOrganizationEntity());
+                assertNull(verifier.getOrganizationString());
+                assertNull(verifier.getOrganization());
+                assertNull(verifier.getTXN());
 
-		assertEquals(org, verifier.getOrganizationEntity());
-		assertEquals(org.getValue(), verifier.getOrganizationString());
-		assertEquals(org.getValue(), verifier.getOrganization());
-		assertEquals(txn, verifier.getTXN());
-
-		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
-		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
-	}
+                assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+                assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
+        }
 
 
-	@Test
-	void allSetParamsDeprecatedConstructor() throws Exception {
+        @Test
+        void allSetParams()
+                throws Exception {
 
-		String orgString = "example.com";
-		TXN txn = new TXN("c9155d5d-8b8d-4d85-8a0c-caae01032c1f");
-		IdentityVerifier verifier = new IdentityVerifier(orgString, txn);
-		assertEquals(new Organization(orgString), verifier.getOrganizationEntity());
-		assertEquals(orgString, verifier.getOrganizationString());
-		assertEquals(orgString, verifier.getOrganization());
-		assertEquals(txn, verifier.getTXN());
+                Organization org = new Organization("example.com");
+                TXN txn = new TXN("c9155d5d-8b8d-4d85-8a0c-caae01032c1f");
+                IdentityVerifier verifier = new IdentityVerifier(org, txn);
+                assertEquals(org, verifier.getOrganizationEntity());
+                assertEquals(org.getValue(), verifier.getOrganizationString());
+                assertEquals(org.getValue(), verifier.getOrganization());
+                assertEquals(txn, verifier.getTXN());
 
-		JSONObject jsonObject = verifier.toJSONObject();
-		assertEquals(orgString, jsonObject.get("organization"));
-		assertEquals(txn.getValue(), jsonObject.get("txn"));
-		assertEquals(2, jsonObject.size());
+                JSONObject jsonObject = verifier.toJSONObject();
+                assertEquals(org.getValue(), jsonObject.get("organization"));
+                assertEquals(txn.getValue(), jsonObject.get("txn"));
+                assertEquals(2, jsonObject.size());
 
-		verifier = IdentityVerifier.parse(jsonObject);
+                verifier = IdentityVerifier.parse(jsonObject);
 
-		assertEquals(new Organization(orgString), verifier.getOrganizationEntity());
-		assertEquals(orgString, verifier.getOrganizationString());
-		assertEquals(orgString, verifier.getOrganization());
-		assertEquals(txn, verifier.getTXN());
+                assertEquals(org, verifier.getOrganizationEntity());
+                assertEquals(org.getValue(), verifier.getOrganizationString());
+                assertEquals(org.getValue(), verifier.getOrganization());
+                assertEquals(txn, verifier.getTXN());
 
-		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
-		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
-	}
-
-
-	@Test
-	void inequality() {
-
-		IdentityVerifier a = new IdentityVerifier(new Organization("a"), null);
-		IdentityVerifier b = new IdentityVerifier(new Organization("b"), null);
-
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
+                assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+                assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
+        }
 
 
-	@Test
-	void parseExample() throws Exception {
+        @Test
+        void allSetParamsDeprecatedConstructor()
+                throws Exception {
 
-		String json =
-			"{" +
-			"  \"organization\": \"Deutsche Post\"," +
-			"  \"txn\": \"1aa05779-0775-470f-a5c4-9f1f5e56cf06\"" +
-			"}";
+                String orgString = "example.com";
+                TXN txn = new TXN("c9155d5d-8b8d-4d85-8a0c-caae01032c1f");
+                IdentityVerifier verifier = new IdentityVerifier(orgString, txn);
+                assertEquals(new Organization(orgString), verifier.getOrganizationEntity());
+                assertEquals(orgString, verifier.getOrganizationString());
+                assertEquals(orgString, verifier.getOrganization());
+                assertEquals(txn, verifier.getTXN());
 
-		IdentityVerifier verifier = IdentityVerifier.parse(JSONObjectUtils.parse(json));
-		assertEquals(new Organization("Deutsche Post"), verifier.getOrganizationEntity());
-		assertEquals(new TXN("1aa05779-0775-470f-a5c4-9f1f5e56cf06"), verifier.getTXN());
-	}
+                JSONObject jsonObject = verifier.toJSONObject();
+                assertEquals(orgString, jsonObject.get("organization"));
+                assertEquals(txn.getValue(), jsonObject.get("txn"));
+                assertEquals(2, jsonObject.size());
+
+                verifier = IdentityVerifier.parse(jsonObject);
+
+                assertEquals(new Organization(orgString), verifier.getOrganizationEntity());
+                assertEquals(orgString, verifier.getOrganizationString());
+                assertEquals(orgString, verifier.getOrganization());
+                assertEquals(txn, verifier.getTXN());
+
+                assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+                assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
+        }
+
+
+        @Test
+        void inequality() {
+
+                IdentityVerifier a = new IdentityVerifier(new Organization("a"), null);
+                IdentityVerifier b = new IdentityVerifier(new Organization("b"), null);
+
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
+
+
+        @Test
+        void parseExample()
+                throws Exception {
+
+                String json =
+                        "{" +
+                                "  \"organization\": \"Deutsche Post\"," +
+                                "  \"txn\": \"1aa05779-0775-470f-a5c4-9f1f5e56cf06\"" +
+                                "}";
+
+                IdentityVerifier verifier = IdentityVerifier.parse(JSONObjectUtils.parse(json));
+                assertEquals(new Organization("Deutsche Post"), verifier.getOrganizationEntity());
+                assertEquals(new TXN("1aa05779-0775-470f-a5c4-9f1f5e56cf06"), verifier.getTXN());
+        }
 }

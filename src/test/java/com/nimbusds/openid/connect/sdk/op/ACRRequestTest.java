@@ -18,16 +18,6 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import java.net.URI;
-import java.util.*;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
 import com.nimbusds.oauth2.sdk.auth.Secret;
@@ -44,650 +34,656 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimRequirement;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ACRRequestTest {
 
 
-	@Test
-	void constructAndGet() {
+        @Test
+        void constructAndGet() {
 
-		List<ACR> essentialACRs = new ArrayList<>();
-		essentialACRs.add(new ACR("1"));
+                List<ACR> essentialACRs = new ArrayList<>();
+                essentialACRs.add(new ACR("1"));
 
-		List<ACR> voluntaryACRs = new ArrayList<>();
-		voluntaryACRs.add(new ACR("2"));
+                List<ACR> voluntaryACRs = new ArrayList<>();
+                voluntaryACRs.add(new ACR("2"));
 
-		ACRRequest req = new ACRRequest(essentialACRs, voluntaryACRs);
+                ACRRequest req = new ACRRequest(essentialACRs, voluntaryACRs);
 
-		assertEquals(essentialACRs, req.getEssentialACRs());
-		assertEquals(voluntaryACRs, req.getVoluntaryACRs());
+                assertEquals(essentialACRs, req.getEssentialACRs());
+                assertEquals(voluntaryACRs, req.getVoluntaryACRs());
 
-		assertEquals(1, req.getEssentialACRs().size());
-		assertEquals(1, req.getVoluntaryACRs().size());
+                assertEquals(1, req.getEssentialACRs().size());
+                assertEquals(1, req.getVoluntaryACRs().size());
 
-		assertFalse(req.isEmpty());
-	}
+                assertFalse(req.isEmpty());
+        }
 
 
-	@Test
-	void constructAndGetNull() {
+        @Test
+        void constructAndGetNull() {
 
-		ACRRequest req = new ACRRequest(null, null);
+                ACRRequest req = new ACRRequest(null, null);
 
-		assertNull(req.getEssentialACRs());
-		assertNull(req.getVoluntaryACRs());
+                assertNull(req.getEssentialACRs());
+                assertNull(req.getVoluntaryACRs());
 
-		assertTrue(req.isEmpty());
-	}
+                assertTrue(req.isEmpty());
+        }
 
 
-	@Test
-	void resolveOAuthRequest()
-		throws Exception {
+        @Test
+        void resolveOAuthRequest()
+                throws Exception {
 
-		AuthorizationRequest authzRequest = new AuthorizationRequest(
-			new URI("https://c2id.com/login"),
-			new ResponseType("token"),
-			new ClientID("abc"));
+                AuthorizationRequest authzRequest = new AuthorizationRequest(
+                        new URI("https://c2id.com/login"),
+                        new ResponseType("token"),
+                        new ClientID("abc"));
 
-		ACRRequest acrRequest = ACRRequest.resolve(authzRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authzRequest);
 
-		assertNull(acrRequest.getEssentialACRs());
-		assertNull(acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getVoluntaryACRs());
 
-		assertTrue(acrRequest.isEmpty());
-	}
+                assertTrue(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveCIBARequestOAuth() {
+        @Test
+        void resolveCIBARequestOAuth() {
 
-		CIBARequest cibaRequest = new CIBARequest.Builder(
-			new ClientSecretBasic(new ClientID(), new Secret()),
-			new Scope("read", "write"))
-			.loginHint("alice@example.com")
-			.build();
+                CIBARequest cibaRequest = new CIBARequest.Builder(
+                        new ClientSecretBasic(new ClientID(), new Secret()),
+                        new Scope("read", "write"))
+                        .loginHint("alice@example.com")
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(cibaRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(cibaRequest);
 
-		assertNull(acrRequest.getEssentialACRs());
-		assertNull(acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getVoluntaryACRs());
 
-		assertTrue(acrRequest.isEmpty());
-	}
+                assertTrue(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveCIBARequestOpenID() {
+        @Test
+        void resolveCIBARequestOpenID() {
 
-		CIBARequest cibaRequest = new CIBARequest.Builder(
-			new ClientSecretBasic(new ClientID(), new Secret()),
-			new Scope("openid"))
-			.loginHint("alice@example.com")
-			.build();
+                CIBARequest cibaRequest = new CIBARequest.Builder(
+                        new ClientSecretBasic(new ClientID(), new Secret()),
+                        new Scope("openid"))
+                        .loginHint("alice@example.com")
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(cibaRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(cibaRequest);
 
-		assertNull(acrRequest.getEssentialACRs());
-		assertNull(acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getVoluntaryACRs());
 
-		assertTrue(acrRequest.isEmpty());
-	}
+                assertTrue(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveCIBARequestOpenIDWithACRValues() {
+        @Test
+        void resolveCIBARequestOpenIDWithACRValues() {
 
-		CIBARequest cibaRequest = new CIBARequest.Builder(
-			new ClientSecretBasic(new ClientID(), new Secret()),
-			new Scope("openid"))
-			.loginHint("alice@example.com")
-			.acrValues(Collections.singletonList(new ACR("1")))
-			.build();
+                CIBARequest cibaRequest = new CIBARequest.Builder(
+                        new ClientSecretBasic(new ClientID(), new Secret()),
+                        new Scope("openid"))
+                        .loginHint("alice@example.com")
+                        .acrValues(Collections.singletonList(new ACR("1")))
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(cibaRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(cibaRequest);
 
-		assertNull(acrRequest.getEssentialACRs());
-		assertEquals(Collections.singletonList(new ACR("1")), acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getEssentialACRs());
+                assertEquals(Collections.singletonList(new ACR("1")), acrRequest.getVoluntaryACRs());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveOpenIDRequest()
-		throws Exception {
+        @Test
+        void resolveOpenIDRequest()
+                throws Exception {
 
-		AuthenticationRequest authRequest = new AuthenticationRequest(
-			new URI("https://c2id.com/login"),
-			new ResponseType("code"),
-			new Scope("openid", "profile"),
-			new ClientID("abc"),
-			new URI("https://example.com/in"),
-			new State(),
-			new Nonce());
+                AuthenticationRequest authRequest = new AuthenticationRequest(
+                        new URI("https://c2id.com/login"),
+                        new ResponseType("code"),
+                        new Scope("openid", "profile"),
+                        new ClientID("abc"),
+                        new URI("https://example.com/in"),
+                        new State(),
+                        new Nonce());
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		assertNull(acrRequest.getEssentialACRs());
-		assertNull(acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getVoluntaryACRs());
 
-		assertTrue(acrRequest.isEmpty());
-	}
+                assertTrue(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveTopLevelACRRequest()
-		throws Exception {
+        @Test
+        void resolveTopLevelACRRequest()
+                throws Exception {
 
-		List<ACR> acrValues = new ArrayList<>();
-		acrValues.add(new ACR("1"));
-		acrValues.add(new ACR("2"));
+                List<ACR> acrValues = new ArrayList<>();
+                acrValues.add(new ACR("1"));
+                acrValues.add(new ACR("2"));
 
-		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
-			new ResponseType("code"),
-			new Scope("openid", "profile"),
-			new ClientID("123"),
-			new URI("https://example.com/in")).
-			acrValues(acrValues).
-			build();
+                AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
+                        new ResponseType("code"),
+                        new Scope("openid", "profile"),
+                        new ClientID("123"),
+                        new URI("https://example.com/in")).
+                        acrValues(acrValues).
+                        build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		List<ACR> voluntaryACRs = acrRequest.getVoluntaryACRs();
+                List<ACR> voluntaryACRs = acrRequest.getVoluntaryACRs();
 
-		assertTrue(voluntaryACRs.contains(new ACR("1")));
-		assertTrue(voluntaryACRs.contains(new ACR("2")));
+                assertTrue(voluntaryACRs.contains(new ACR("1")));
+                assertTrue(voluntaryACRs.contains(new ACR("2")));
 
-		assertEquals(2, voluntaryACRs.size());
+                assertEquals(2, voluntaryACRs.size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveClaimsLevelEssentialACRRequest()
-		throws Exception {
+        @Test
+        void resolveClaimsLevelEssentialACRRequest()
+                throws Exception {
 
-		List<String> essentialACRs = new ArrayList<>();
-		essentialACRs.add("A");
-		essentialACRs.add("B");
+                List<String> essentialACRs = new ArrayList<>();
+                essentialACRs.add("A");
+                essentialACRs.add("B");
 
-		OIDCClaimsRequest claims = new OIDCClaimsRequest()
-			.withIDTokenClaimsRequest(
-				new ClaimsSetRequest()
-					.add(new ClaimsSetRequest.Entry("acr")
-						.withClaimRequirement(ClaimRequirement.ESSENTIAL)
-						.withValues(essentialACRs)));
+                OIDCClaimsRequest claims = new OIDCClaimsRequest()
+                        .withIDTokenClaimsRequest(
+                                new ClaimsSetRequest()
+                                        .add(new ClaimsSetRequest.Entry("acr")
+                                                     .withClaimRequirement(ClaimRequirement.ESSENTIAL)
+                                                     .withValues(essentialACRs)));
 
-		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
-			new ResponseType("code"),
-			new Scope("openid", "profile"),
-			new ClientID("123"),
-			new URI("https://example.com/in")).
-			claims(claims).
-			build();
+                AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
+                        new ResponseType("code"),
+                        new Scope("openid", "profile"),
+                        new ClientID("123"),
+                        new URI("https://example.com/in")).
+                        claims(claims).
+                        build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		assertTrue(acrRequest.getEssentialACRs().contains(new ACR("A")));
-		assertTrue(acrRequest.getEssentialACRs().contains(new ACR("B")));
-		assertEquals(2, acrRequest.getEssentialACRs().size());
+                assertTrue(acrRequest.getEssentialACRs().contains(new ACR("A")));
+                assertTrue(acrRequest.getEssentialACRs().contains(new ACR("B")));
+                assertEquals(2, acrRequest.getEssentialACRs().size());
 
-		assertNull(acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getVoluntaryACRs());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveClaimsLevelVoluntaryACRRequest()
-		throws Exception {
+        @Test
+        void resolveClaimsLevelVoluntaryACRRequest()
+                throws Exception {
 
-		List<String> essentialACRs = new ArrayList<>();
-		essentialACRs.add("A");
-		essentialACRs.add("B");
+                List<String> essentialACRs = new ArrayList<>();
+                essentialACRs.add("A");
+                essentialACRs.add("B");
 
-		OIDCClaimsRequest claims = new OIDCClaimsRequest()
-			.withIDTokenClaimsRequest(
-				new ClaimsSetRequest()
-					.add(new ClaimsSetRequest.Entry("acr")
-						.withClaimRequirement(ClaimRequirement.VOLUNTARY)
-						.withValues(essentialACRs)));
+                OIDCClaimsRequest claims = new OIDCClaimsRequest()
+                        .withIDTokenClaimsRequest(
+                                new ClaimsSetRequest()
+                                        .add(new ClaimsSetRequest.Entry("acr")
+                                                     .withClaimRequirement(ClaimRequirement.VOLUNTARY)
+                                                     .withValues(essentialACRs)));
 
-		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
-			new ResponseType("code"),
-			new Scope("openid", "profile"),
-			new ClientID("123"),
-			new URI("https://example.com/in"))
-			.claims(claims)
-			.build();
+                AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
+                        new ResponseType("code"),
+                        new Scope("openid", "profile"),
+                        new ClientID("123"),
+                        new URI("https://example.com/in"))
+                        .claims(claims)
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("A")));
-		assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("B")));
-		assertEquals(2, acrRequest.getVoluntaryACRs().size());
+                assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("A")));
+                assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("B")));
+                assertEquals(2, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void resolveMixedACRRequest()
-		throws Exception {
+        @Test
+        void resolveMixedACRRequest()
+                throws Exception {
 
-		List<ACR> acrValues = new ArrayList<>();
-		acrValues.add(new ACR("1"));
-		acrValues.add(new ACR("2"));
+                List<ACR> acrValues = new ArrayList<>();
+                acrValues.add(new ACR("1"));
+                acrValues.add(new ACR("2"));
 
-		List<String> essentialACRs = new ArrayList<>();
-		essentialACRs.add("A");
-		essentialACRs.add("B");
+                List<String> essentialACRs = new ArrayList<>();
+                essentialACRs.add("A");
+                essentialACRs.add("B");
 
-		OIDCClaimsRequest claims = new OIDCClaimsRequest()
-			.withIDTokenClaimsRequest(
-				new ClaimsSetRequest()
-					.add(new ClaimsSetRequest.Entry("acr")
-						.withClaimRequirement(ClaimRequirement.ESSENTIAL)
-						.withValues(essentialACRs)));
+                OIDCClaimsRequest claims = new OIDCClaimsRequest()
+                        .withIDTokenClaimsRequest(
+                                new ClaimsSetRequest()
+                                        .add(new ClaimsSetRequest.Entry("acr")
+                                                     .withClaimRequirement(ClaimRequirement.ESSENTIAL)
+                                                     .withValues(essentialACRs)));
 
-		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
-			new ResponseType("code"),
-			new Scope("openid", "profile"),
-			new ClientID("123"),
-			new URI("https://example.com/in"))
-			.acrValues(acrValues)
-			.claims(claims)
-			.build();
+                AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
+                        new ResponseType("code"),
+                        new Scope("openid", "profile"),
+                        new ClientID("123"),
+                        new URI("https://example.com/in"))
+                        .acrValues(acrValues)
+                        .claims(claims)
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		assertTrue(acrRequest.getEssentialACRs().contains(new ACR("A")));
-		assertTrue(acrRequest.getEssentialACRs().contains(new ACR("B")));
-		assertEquals(2, acrRequest.getEssentialACRs().size());
+                assertTrue(acrRequest.getEssentialACRs().contains(new ACR("A")));
+                assertTrue(acrRequest.getEssentialACRs().contains(new ACR("B")));
+                assertEquals(2, acrRequest.getEssentialACRs().size());
 
-		assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("1")));
-		assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("2")));
-		assertEquals(2, acrRequest.getVoluntaryACRs().size());
+                assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("1")));
+                assertTrue(acrRequest.getVoluntaryACRs().contains(new ACR("2")));
+                assertEquals(2, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRNothingToApply() {
+        @Test
+        void applyDefaultACRNothingToApply() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo);
 
-		assertTrue(acrRequest.isEmpty());
-	}
+                assertTrue(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRExplicitACRsEssential() {
+        @Test
+        void applyDefaultACRExplicitACRsEssential() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo);
 
-		assertEquals(new ACR("1"), acrRequest.getEssentialACRs().get(0));
-		assertEquals(1, acrRequest.getEssentialACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getEssentialACRs().get(0));
+                assertEquals(1, acrRequest.getEssentialACRs().size());
 
-		assertNull(acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getVoluntaryACRs());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRExplicitACRsVoluntary() {
+        @Test
+        void applyDefaultACRExplicitACRsVoluntary() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo);
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(1, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRExplicitACRsEssentialIgnoreRegisteredACRValue() {
+        @Test
+        void applyDefaultACRExplicitACRsEssentialIgnoreRegisteredACRValue() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("0")));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("0")));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo);
 
-		assertEquals(new ACR("1"), acrRequest.getEssentialACRs().get(0));
-		assertEquals(1, acrRequest.getEssentialACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getEssentialACRs().get(0));
+                assertEquals(1, acrRequest.getEssentialACRs().size());
 
-		assertNull(acrRequest.getVoluntaryACRs());
+                assertNull(acrRequest.getVoluntaryACRs());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRExplicitACRsVoluntaryIgnoreRegisteredACRValue() {
+        @Test
+        void applyDefaultACRExplicitACRsVoluntaryIgnoreRegisteredACRValue() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("0")));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("0")));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo);
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(1, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRApplyRegisteredACRValue() {
+        @Test
+        void applyDefaultACRApplyRegisteredACRValue() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("1")));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("1")));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo);
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(1, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRApplyRegisteredACRValuesMultiple() {
+        @Test
+        void applyDefaultACRApplyRegisteredACRValuesMultiple() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.setDefaultACRs(Arrays.asList(new ACR("1"), new ACR("2")));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.setDefaultACRs(Arrays.asList(new ACR("1"), new ACR("2")));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo);
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo);
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
-		assertEquals(2, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
+                assertEquals(2, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRApplyRegisteredACRValueIgnoreFallbackACRValue() {
+        @Test
+        void applyDefaultACRApplyRegisteredACRValueIgnoreFallbackACRValue() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("1")));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.setDefaultACRs(Collections.singletonList(new ACR("1")));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("0")));
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("0")));
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(1, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRApplyRegisteredACRValuesMultipleIgnoreFallbackACRValue() {
+        @Test
+        void applyDefaultACRApplyRegisteredACRValuesMultipleIgnoreFallbackACRValue() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.setDefaultACRs(Arrays.asList(new ACR("1"), new ACR("2")));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.setDefaultACRs(Arrays.asList(new ACR("1"), new ACR("2")));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("0")));
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("0")));
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
-		assertEquals(2, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
+                assertEquals(2, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRApplyFallbackACRValue() {
+        @Test
+        void applyDefaultACRApplyFallbackACRValue() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("1")));
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo, Collections.singletonList(new ACR("1")));
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(1, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(1, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void applyDefaultACRApplyFallbackACRValuesMultiple() {
+        @Test
+        void applyDefaultACRApplyFallbackACRValuesMultiple() {
 
-		// essential, voluntary
-		ACRRequest acrRequest = new ACRRequest(null, null);
+                // essential, voluntary
+                ACRRequest acrRequest = new ACRRequest(null, null);
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
-		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		clientMetadata.applyDefaults();
-		OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(Collections.singleton(GrantType.AUTHORIZATION_CODE));
+                clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                clientMetadata.applyDefaults();
+                OIDCClientInformation clientInfo = new OIDCClientInformation(new ClientID("123"), new Date(), clientMetadata, new Secret());
 
-		acrRequest = acrRequest.applyDefaultACRs(clientInfo, Arrays.asList(new ACR("1"), new ACR("2")));
+                acrRequest = acrRequest.applyDefaultACRs(clientInfo, Arrays.asList(new ACR("1"), new ACR("2")));
 
-		assertNull(acrRequest.getEssentialACRs());
+                assertNull(acrRequest.getEssentialACRs());
 
-		assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
-		assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
-		assertEquals(2, acrRequest.getVoluntaryACRs().size());
+                assertEquals(new ACR("1"), acrRequest.getVoluntaryACRs().get(0));
+                assertEquals(new ACR("2"), acrRequest.getVoluntaryACRs().get(1));
+                assertEquals(2, acrRequest.getVoluntaryACRs().size());
 
-		assertFalse(acrRequest.isEmpty());
-	}
+                assertFalse(acrRequest.isEmpty());
+        }
 
 
-	@Test
-	void ensureACRSupportNoEssentialACRsRequested()
-		throws Exception {
+        @Test
+        void ensureACRSupportNoEssentialACRsRequested()
+                throws Exception {
 
-		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
-			new ResponseType("code"),
-			new Scope("openid"),
-			new ClientID("123"),
-			URI.create("https://example.com/cb"))
-			.build();
+                AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
+                        new ResponseType("code"),
+                        new Scope("openid"),
+                        new ClientID("123"),
+                        URI.create("https://example.com/cb"))
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
-			new Issuer("https://c2id.com"),
-			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
-			URI.create("https://c2id.com/jwks.json"));
-		opMetadata.applyDefaults();
+                OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
+                        new Issuer("https://c2id.com"),
+                        Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
+                        URI.create("https://c2id.com/jwks.json"));
+                opMetadata.applyDefaults();
 
-		acrRequest.ensureACRSupport(authRequest, opMetadata);
-		acrRequest.ensureACRSupport(authRequest, opMetadata.getACRs());
-	}
+                acrRequest.ensureACRSupport(authRequest, opMetadata);
+                acrRequest.ensureACRSupport(authRequest, opMetadata.getACRs());
+        }
 
 
-	@Test
-	void ensureACRSupportNoEssentialACRsSupported() {
+        @Test
+        void ensureACRSupportNoEssentialACRsSupported() {
 
-		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
-			.withIDTokenClaimsRequest(
-				new ClaimsSetRequest()
-					.add(new ClaimsSetRequest.Entry("acr")
-						.withClaimRequirement(ClaimRequirement.ESSENTIAL)
-						.withValue("1"))
-		);
+                OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
+                        .withIDTokenClaimsRequest(
+                                new ClaimsSetRequest()
+                                        .add(new ClaimsSetRequest.Entry("acr")
+                                                     .withClaimRequirement(ClaimRequirement.ESSENTIAL)
+                                                     .withValue("1"))
+                        );
 
-		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
-			new ResponseType("code"),
-			new Scope("openid"),
-			new ClientID("123"),
-			URI.create("https://example.com/cb"))
-			.claims(claimsRequest)
-			.build();
+                AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
+                        new ResponseType("code"),
+                        new Scope("openid"),
+                        new ClientID("123"),
+                        URI.create("https://example.com/cb"))
+                        .claims(claimsRequest)
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
-			new Issuer("https://c2id.com"),
-			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
-			URI.create("https://c2id.com/jwks.json"));
-		opMetadata.applyDefaults();
+                OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
+                        new Issuer("https://c2id.com"),
+                        Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
+                        URI.create("https://c2id.com/jwks.json"));
+                opMetadata.applyDefaults();
 
-		try {
-			acrRequest.ensureACRSupport(authRequest, opMetadata);
-		} catch (GeneralException e) {
-			assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
-			assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
-			assertEquals("Requested essential ACR(s) not supported", e.getMessage());
-		}
+                try {
+                        acrRequest.ensureACRSupport(authRequest, opMetadata);
+                } catch (GeneralException e) {
+                        assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
+                        assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
+                        assertEquals("Requested essential ACR(s) not supported", e.getMessage());
+                }
 
-		try {
-			acrRequest.ensureACRSupport(authRequest, opMetadata.getACRs());
-		} catch (GeneralException e) {
-			assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
-			assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
-			assertEquals("Requested essential ACR(s) not supported", e.getMessage());
-		}
-	}
+                try {
+                        acrRequest.ensureACRSupport(authRequest, opMetadata.getACRs());
+                } catch (GeneralException e) {
+                        assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
+                        assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
+                        assertEquals("Requested essential ACR(s) not supported", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void ensureACRSupportEssentialACRsSupported() {
+        @Test
+        void ensureACRSupportEssentialACRsSupported() {
 
-		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
-			.withIDTokenClaimsRequest(
-				new ClaimsSetRequest()
-					.add(new ClaimsSetRequest.Entry("acr")
-						.withClaimRequirement(ClaimRequirement.ESSENTIAL)
-						.withValue("1"))
-			);
+                OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
+                        .withIDTokenClaimsRequest(
+                                new ClaimsSetRequest()
+                                        .add(new ClaimsSetRequest.Entry("acr")
+                                                     .withClaimRequirement(ClaimRequirement.ESSENTIAL)
+                                                     .withValue("1"))
+                        );
 
-		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
-			new ResponseType("code"),
-			new Scope("openid"),
-			new ClientID("123"),
-			URI.create("https://example.com/cb"))
-			.claims(claimsRequest)
-			.build();
+                AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
+                        new ResponseType("code"),
+                        new Scope("openid"),
+                        new ClientID("123"),
+                        URI.create("https://example.com/cb"))
+                        .claims(claimsRequest)
+                        .build();
 
-		ACRRequest acrRequest = ACRRequest.resolve(authRequest);
+                ACRRequest acrRequest = ACRRequest.resolve(authRequest);
 
-		OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
-			new Issuer("https://c2id.com"),
-			Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
-			URI.create("https://c2id.com/jwks.json"));
-		opMetadata.setACRs(Collections.singletonList(new ACR("1")));
-		opMetadata.applyDefaults();
+                OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(
+                        new Issuer("https://c2id.com"),
+                        Arrays.asList(SubjectType.PUBLIC, SubjectType.PAIRWISE),
+                        URI.create("https://c2id.com/jwks.json"));
+                opMetadata.setACRs(Collections.singletonList(new ACR("1")));
+                opMetadata.applyDefaults();
 
-		try {
-			acrRequest.ensureACRSupport(authRequest, opMetadata);
-		} catch (GeneralException e) {
-			assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
-			assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
-			assertEquals("Requested essential ACR(s) not supported", e.getMessage());
-		}
+                try {
+                        acrRequest.ensureACRSupport(authRequest, opMetadata);
+                } catch (GeneralException e) {
+                        assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
+                        assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
+                        assertEquals("Requested essential ACR(s) not supported", e.getMessage());
+                }
 
-		try {
-			acrRequest.ensureACRSupport(authRequest, opMetadata.getACRs());
-		} catch (GeneralException e) {
-			assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
-			assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
-			assertEquals("Requested essential ACR(s) not supported", e.getMessage());
-		}
-	}
+                try {
+                        acrRequest.ensureACRSupport(authRequest, opMetadata.getACRs());
+                } catch (GeneralException e) {
+                        assertEquals(OAuth2Error.ACCESS_DENIED, e.getErrorObject());
+                        assertEquals("Access denied by resource owner or authorization server: Requested essential ACR(s) not supported", e.getErrorObject().getDescription());
+                        assertEquals("Requested essential ACR(s) not supported", e.getMessage());
+                }
+        }
 }

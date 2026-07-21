@@ -26,19 +26,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class StatusTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String value = "value";
-		Status status = new Status(value);
-		assertEquals(value, status.getValue());
-	}
+                String value = "value";
+                Status status = new Status(value);
+                assertEquals(value, status.getValue());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void equality() {
 
-		assertEquals(new Status("1"), new Status("1"));
-		assertEquals(new Status("1").hashCode(), new Status("1").hashCode());
-	}
+                assertEquals(new Status("1"), new Status("1"));
+                assertEquals(new Status("1").hashCode(), new Status("1").hashCode());
+        }
 }

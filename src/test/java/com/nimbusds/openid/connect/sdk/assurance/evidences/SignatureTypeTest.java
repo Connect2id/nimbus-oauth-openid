@@ -27,24 +27,24 @@ import static org.junit.jupiter.api.Assertions.fail;
 class SignatureTypeTest {
 
 
-	@Test
-	void requireNonNull() {
+        @Test
+        void requireNonNull() {
 
-		try {
-			new SignatureType(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                try {
+                        new SignatureType(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void value() {
+        @Test
+        void value() {
 
-		String value = "abc";
-		assertEquals(value, new SignatureType(value).getValue());
-		assertEquals(new SignatureType(value), new SignatureType(value));
-		assertEquals(new SignatureType(value).hashCode(), new SignatureType(value).hashCode());
-	}
+                String value = "abc";
+                assertEquals(value, new SignatureType(value).getValue());
+                assertEquals(new SignatureType(value), new SignatureType(value));
+                assertEquals(new SignatureType(value).hashCode(), new SignatureType(value).hashCode());
+        }
 }

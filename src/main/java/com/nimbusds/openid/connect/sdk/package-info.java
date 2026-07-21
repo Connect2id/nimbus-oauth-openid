@@ -16,7 +16,6 @@
  */
 
 /**
- * Classes for representing, serialising and parsing core OpenID Connect
- * concepts.
+ * Classes for representing, serialising and parsing core OpenID Connect concepts.
  */
 package com.nimbusds.openid.connect.sdk;

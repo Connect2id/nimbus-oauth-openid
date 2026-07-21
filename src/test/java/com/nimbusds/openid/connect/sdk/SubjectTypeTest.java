@@ -28,35 +28,35 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class SubjectTypeTest {
 
 
-	@Test
-	void testToString() {
+        @Test
+        void testToString() {
 
-		assertEquals("pairwise", SubjectType.PAIRWISE.toString());
-		assertEquals("public", SubjectType.PUBLIC.toString());
-		assertEquals("ephemeral", SubjectType.EPHEMERAL.toString());
-	}
-
-
-	@Test
-	void parse()
-		throws Exception {
-
-		assertEquals(SubjectType.PAIRWISE, SubjectType.parse("pairwise"));
-		assertEquals(SubjectType.PUBLIC, SubjectType.parse("public"));
-		assertEquals(SubjectType.EPHEMERAL, SubjectType.parse("ephemeral"));
-	}
+                assertEquals("pairwise", SubjectType.PAIRWISE.toString());
+                assertEquals("public", SubjectType.PUBLIC.toString());
+                assertEquals("ephemeral", SubjectType.EPHEMERAL.toString());
+        }
 
 
-	@Test
-	void parseExceptionNull() {
-		assertThrows(ParseException.class, () ->
-			SubjectType.parse(null));
-	}
+        @Test
+        void parse()
+                throws Exception {
+
+                assertEquals(SubjectType.PAIRWISE, SubjectType.parse("pairwise"));
+                assertEquals(SubjectType.PUBLIC, SubjectType.parse("public"));
+                assertEquals(SubjectType.EPHEMERAL, SubjectType.parse("ephemeral"));
+        }
 
 
-	@Test
-	void parseInvalidConstant() {
-		assertThrows(ParseException.class, () ->
-			SubjectType.parse("abc"));
-	}
+        @Test
+        void parseExceptionNull() {
+                assertThrows(ParseException.class, ()->
+                        SubjectType.parse(null));
+        }
+
+
+        @Test
+        void parseInvalidConstant() {
+                assertThrows(ParseException.class, ()->
+                        SubjectType.parse("abc"));
+        }
 }

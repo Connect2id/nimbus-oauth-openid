@@ -19,7 +19,6 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
 import org.junit.jupiter.api.Test;
-import com.nimbusds.openid.connect.sdk.assurance.evidences.VerificationMethodType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -27,23 +26,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class VerificationMethodTypeTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("auth", VerificationMethodType.AUTH.getValue());
-		assertEquals("token", VerificationMethodType.TOKEN.getValue());
-		assertEquals("kbv", VerificationMethodType.KBV.getValue());
-		assertEquals("pvp", VerificationMethodType.PVP.getValue());
-		assertEquals("pvr", VerificationMethodType.PVR.getValue());
-	}
+                assertEquals("auth", VerificationMethodType.AUTH.getValue());
+                assertEquals("token", VerificationMethodType.TOKEN.getValue());
+                assertEquals("kbv", VerificationMethodType.KBV.getValue());
+                assertEquals("pvp", VerificationMethodType.PVP.getValue());
+                assertEquals("pvr", VerificationMethodType.PVR.getValue());
+        }
 
 
-	@Test
-	void value() {
+        @Test
+        void value() {
 
-		String value = "abc";
-		assertEquals(value, new VerificationMethodType(value).getValue());
-		assertEquals(new VerificationMethodType(value), new VerificationMethodType(value));
-		assertEquals(new VerificationMethodType(value).hashCode(), new VerificationMethodType(value).hashCode());
-	}
+                String value = "abc";
+                assertEquals(value, new VerificationMethodType(value).getValue());
+                assertEquals(new VerificationMethodType(value), new VerificationMethodType(value));
+                assertEquals(new VerificationMethodType(value).hashCode(), new VerificationMethodType(value).hashCode());
+        }
 }

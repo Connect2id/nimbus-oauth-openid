@@ -51,9 +51,7 @@ import java.util.Set;
 
 /**
  * Processor of software statements for client registrations.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
  * </ul>
@@ -61,285 +59,247 @@ import java.util.Set;
  * @param <C> Optional security context to pass to the underlying JWK source.
  */
 @ThreadSafe
-public class SoftwareStatementProcessor <C extends SecurityContext> {
+public class SoftwareStatementProcessor<C extends SecurityContext> {
 
 
-	private final boolean required;
+        private final boolean required;
 
 
-	private final DefaultJWTProcessor<C> processor;
+        private final DefaultJWTProcessor<C> processor;
 
 
-	/**
-	 * Creates a new software statement processor.
-	 *
-	 * @param issuer   The allowed software statement issuer. Must not be
-	 *                 {@code null}.
-	 * @param required If {@code true} the processed client metadata must
-	 *                 include a software statement and if missing this
-	 *                 will result in a {@code invalid_software_statement}
-	 *                 error. If {@code false} client metadata with missing
-	 *                 software statement will be returned unmodified by
-	 *                 the processor.
-	 * @param jwsAlgs  The allowed JWS algorithms of the software
-	 *                 statements. Must not be empty or {@code null}.
-	 * @param jwkSet   The public JWK set for verifying the software
-	 *                 statement signatures.
-	 */
-	public SoftwareStatementProcessor(final Issuer issuer,
-					  final boolean required,
-					  final Set<JWSAlgorithm> jwsAlgs,
-					  final JWKSet jwkSet) {
+        /**
+         * Creates a new software statement processor.
+         *
+         * @param issuer   The allowed software statement issuer. Must not be {@code null}.
+         * @param required If {@code true} the processed client metadata must include a software
+         *                 statement and if missing this will result in a
+         *                 {@code invalid_software_statement} error. If {@code false} client
+         *                 metadata with missing software statement will be returned unmodified by
+         *                 the processor.
+         * @param jwsAlgs  The allowed JWS algorithms of the software statements. Must not be empty
+         *                 or {@code null}.
+         * @param jwkSet   The public JWK set for verifying the software statement signatures.
+         */
+        public SoftwareStatementProcessor(final Issuer issuer,
+                                          final boolean required,
+                                          final Set<JWSAlgorithm> jwsAlgs,
+                                          final JWKSet jwkSet) {
 
-		this(issuer, required, jwsAlgs, new ImmutableJWKSet<>(jwkSet));
-	}
+                this(issuer, required, jwsAlgs, new ImmutableJWKSet<>(jwkSet));
+        }
 
 
-	/**
-	 * Creates a new software statement processor.
-	 *
-	 * @param issuer           The allowed software statement issuer. Must
-	 *                         not be {@code null}.
-	 * @param required         If {@code true} the processed client
-	 *                         metadata must include a software statement
-	 *                         and if missing this will result in a
-	 *                         {@code invalid_software_statement} error. If
-	 *                         {@code false} client metadata with missing
-	 *                         software statement will be returned
-	 *                         unmodified by the processor.
-	 * @param jwsAlgs          The allowed JWS algorithms of the software
-	 *                         statements. Must not be empty or
-	 *                         {@code null}.
-	 * @param jwkSetURL        The public JWK set URL for verifying the
-	 *                         software statement signatures.
-	 * @param connectTimeoutMs The HTTP connect timeout in milliseconds for
-	 *                         retrieving the JWK set, zero implies no
-	 *                         timeout (determined by the underlying HTTP
-	 *                         client).
-	 * @param readTimeoutMs    The HTTP read timeout in milliseconds for
-	 *                         retrieving the JWK set, zero implies no
-	 *                         timeout (determined by the underlying HTTP
-	 *                         client).
-	 * @param sizeLimitBytes   The HTTP entity size limit in bytes when
-	 *                         retrieving the JWK set, zero implies no
-	 *                         limit.
-	 */
-	public SoftwareStatementProcessor(final Issuer issuer,
-					  final boolean required,
-					  final Set<JWSAlgorithm> jwsAlgs,
-					  final URL jwkSetURL,
-					  final int connectTimeoutMs,
-					  final int readTimeoutMs,
-					  final int sizeLimitBytes) {
+        /**
+         * Creates a new software statement processor.
+         *
+         * @param issuer           The allowed software statement issuer. Must not be {@code null}.
+         * @param required         If {@code true} the processed client metadata must include a
+         *                         software statement and if missing this will result in a
+         *                         {@code invalid_software_statement} error. If {@code false} client
+         *                         metadata with missing software statement will be returned
+         *                         unmodified by the processor.
+         * @param jwsAlgs          The allowed JWS algorithms of the software statements. Must not
+         *                         be empty or {@code null}.
+         * @param jwkSetURL        The public JWK set URL for verifying the software statement
+         *                         signatures.
+         * @param connectTimeoutMs The HTTP connect timeout in milliseconds for retrieving the JWK
+         *                         set, zero implies no timeout (determined by the underlying HTTP
+         *                         client).
+         * @param readTimeoutMs    The HTTP read timeout in milliseconds for retrieving the JWK set,
+         *                         zero implies no timeout (determined by the underlying HTTP
+         *                         client).
+         * @param sizeLimitBytes   The HTTP entity size limit in bytes when retrieving the JWK set,
+         *                         zero implies no limit.
+         */
+        public SoftwareStatementProcessor(final Issuer issuer,
+                                          final boolean required,
+                                          final Set<JWSAlgorithm> jwsAlgs,
+                                          final URL jwkSetURL,
+                                          final int connectTimeoutMs,
+                                          final int readTimeoutMs,
+                                          final int sizeLimitBytes) {
 
-		this(issuer, required, jwsAlgs,
+                this(issuer, required, jwsAlgs,
                      new RemoteJWKSet<>(
                              jwkSetURL,
                              new DefaultResourceRetriever(
                                      connectTimeoutMs,
                                      readTimeoutMs,
                                      sizeLimitBytes)));
-	}
+        }
 
 
-	/**
-	 * Creates a new software statement processor.
-	 *
-	 * @param issuer    The allowed software statement issuer. Must not be
-	 *                  {@code null}.
-	 * @param required  If {@code true} the processed client metadata must
-	 *                  include a software statement and if missing this
-	 *                  will result in a {@code invalid_software_statement}
-	 *                  error. If {@code false} client metadata with
-	 *                  missing software statement will be returned
-	 *                  unmodified by the processor.
-	 * @param jwsAlgs   The allowed JWS algorithms of the software
-	 *                  statements. Must not be empty or {@code null}.
-	 * @param jwkSource The public JWK source to use for verifying the
-	 *                  software statement signatures.
-	 */
-	public SoftwareStatementProcessor(final Issuer issuer,
-					  final boolean required,
-					  final Set<JWSAlgorithm> jwsAlgs,
-					  final JWKSource<C> jwkSource) {
+        /**
+         * Creates a new software statement processor.
+         *
+         * @param issuer    The allowed software statement issuer. Must not be {@code null}.
+         * @param required  If {@code true} the processed client metadata must include a software
+         *                  statement and if missing this will result in a
+         *                  {@code invalid_software_statement} error. If {@code false} client
+         *                  metadata with missing software statement will be returned unmodified by
+         *                  the processor.
+         * @param jwsAlgs   The allowed JWS algorithms of the software statements. Must not be empty
+         *                  or {@code null}.
+         * @param jwkSource The public JWK source to use for verifying the software statement
+         *                  signatures.
+         */
+        public SoftwareStatementProcessor(final Issuer issuer,
+                                          final boolean required,
+                                          final Set<JWSAlgorithm> jwsAlgs,
+                                          final JWKSource<C> jwkSource) {
 
-		this(issuer, required, jwsAlgs, jwkSource, Collections.<String>emptySet());
-	}
+                this(issuer, required, jwsAlgs, jwkSource, Collections.emptySet());
+        }
 
 
-	/**
-	 * Creates a new software statement processor.
-	 *
-	 * @param issuer                   The allowed software statement
-	 *                                 issuer. Must not be {@code null}.
-	 * @param required                 If {@code true} the processed client
-	 *                                 metadata must include a software
-	 *                                 statement and if missing this will
-	 *                                 result in a
-	 *                                 {@code invalid_software_statement}
-	 *                                 error. If {@code false} client
-	 *                                 metadata with missing software
-	 *                                 statement will be returned
-	 *                                 unmodified by the processor.
-	 * @param jwsAlgs                  The allowed JWS algorithms of the
-	 *                                 software statements. Must not be
-	 *                                 empty or {@code null}.
-	 * @param jwkSource                The public JWK source to use for
-	 *                                 verifying the software statement
-	 *                                 signatures.
-	 * @param additionalRequiredClaims The names of any additional JWT
-	 *                                 claims other than "iss" (issuer)
-	 *                                 that must be present in the software
-	 *                                 statement, empty or {@code null} if
-	 *                                 none.
-	 */
-	@Deprecated
-	public SoftwareStatementProcessor(final Issuer issuer,
-					  final boolean required,
-					  final Set<JWSAlgorithm> jwsAlgs,
-					  final JWKSource<C> jwkSource,
-					  final Set<String> additionalRequiredClaims) {
+        /**
+         * Creates a new software statement processor.
+         *
+         * @param issuer                   The allowed software statement issuer. Must not be
+         *                                 {@code null}.
+         * @param required                 If {@code true} the processed client metadata must
+         *                                 include a software statement and if missing this will
+         *                                 result in a {@code invalid_software_statement} error. If
+         *                                 {@code false} client metadata with missing software
+         *                                 statement will be returned unmodified by the processor.
+         * @param jwsAlgs                  The allowed JWS algorithms of the software statements.
+         *                                 Must not be empty or {@code null}.
+         * @param jwkSource                The public JWK source to use for verifying the software
+         *                                 statement signatures.
+         * @param additionalRequiredClaims The names of any additional JWT claims other than "iss"
+         *                                 (issuer) that must be present in the software statement,
+         *                                 empty or {@code null} if none.
+         */
+        @Deprecated
+        public SoftwareStatementProcessor(final Issuer issuer,
+                                          final boolean required,
+                                          final Set<JWSAlgorithm> jwsAlgs,
+                                          final JWKSource<C> jwkSource,
+                                          final Set<String> additionalRequiredClaims) {
 
-		this(issuer, required, jwsAlgs, null, jwkSource, additionalRequiredClaims);
-	}
+                this(issuer, required, jwsAlgs, null, jwkSource, additionalRequiredClaims);
+        }
 
 
-	/**
-	 * Creates a new software statement processor.
-	 *
-	 * @param issuer                   The allowed software statement
-	 *                                 issuer. Must not be {@code null}.
-	 * @param required                 If {@code true} the processed client
-	 *                                 metadata must include a software
-	 *                                 statement and if missing this will
-	 *                                 result in a
-	 *                                 {@code invalid_software_statement}
-	 *                                 error. If {@code false} client
-	 *                                 metadata with missing software
-	 *                                 statement will be returned
-	 *                                 unmodified by the processor.
-	 * @param jwsAlgs                  The allowed JWS algorithms of the
-	 *                                 software statements. Must not be
-	 *                                 empty or {@code null}.
-	 * @param jwtTypes                 The allowed JWT "typ" (type) header
-	 *                                 values of the software statements,
-	 *                                 {@code null} or empty to accept
-	 *                                 {@code JWT} or none.
-	 * @param jwkSource                The public JWK source to use for
-	 *                                 verifying the software statement
-	 *                                 signatures.
-	 * @param additionalRequiredClaims The names of any additional JWT
-	 *                                 claims other than "iss" (issuer)
-	 *                                 that must be present in the software
-	 *                                 statement, empty or {@code null} if
-	 *                                 none.
-	 */
-	public SoftwareStatementProcessor(final Issuer issuer,
-					  final boolean required,
-					  final Set<JWSAlgorithm> jwsAlgs,
-					  final Set<JOSEObjectType> jwtTypes,
-					  final JWKSource<C> jwkSource,
-					  final Set<String> additionalRequiredClaims) {
+        /**
+         * Creates a new software statement processor.
+         *
+         * @param issuer                   The allowed software statement issuer. Must not be
+         *                                 {@code null}.
+         * @param required                 If {@code true} the processed client metadata must
+         *                                 include a software statement and if missing this will
+         *                                 result in a {@code invalid_software_statement} error. If
+         *                                 {@code false} client metadata with missing software
+         *                                 statement will be returned unmodified by the processor.
+         * @param jwsAlgs                  The allowed JWS algorithms of the software statements.
+         *                                 Must not be empty or {@code null}.
+         * @param jwtTypes                 The allowed JWT "typ" (type) header values of the
+         *                                 software statements, {@code null} or empty to accept
+         *                                 {@code JWT} or none.
+         * @param jwkSource                The public JWK source to use for verifying the software
+         *                                 statement signatures.
+         * @param additionalRequiredClaims The names of any additional JWT claims other than "iss"
+         *                                 (issuer) that must be present in the software statement,
+         *                                 empty or {@code null} if none.
+         */
+        public SoftwareStatementProcessor(final Issuer issuer,
+                                          final boolean required,
+                                          final Set<JWSAlgorithm> jwsAlgs,
+                                          final Set<JOSEObjectType> jwtTypes,
+                                          final JWKSource<C> jwkSource,
+                                          final Set<String> additionalRequiredClaims) {
 
-		this.required = required;
+                this.required = required;
 
-		Set<String> allRequiredClaims = new HashSet<>();
-		allRequiredClaims.add("iss");
-		if (CollectionUtils.isNotEmpty(additionalRequiredClaims)) {
-			allRequiredClaims.addAll(additionalRequiredClaims);
-		}
+                Set<String> allRequiredClaims = new HashSet<>();
+                allRequiredClaims.add("iss");
+                if (CollectionUtils.isNotEmpty(additionalRequiredClaims)) {
+                        allRequiredClaims.addAll(additionalRequiredClaims);
+                }
 
-		processor = new DefaultJWTProcessor<>();
+                processor = new DefaultJWTProcessor<>();
 
-		if (CollectionUtils.isNotEmpty(jwtTypes)) {
-			processor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(jwtTypes));
-		}
-		processor.setJWSKeySelector(new JWSVerificationKeySelector<>(jwsAlgs, jwkSource));
-		processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>(
+                if (CollectionUtils.isNotEmpty(jwtTypes)) {
+                        processor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(jwtTypes));
+                }
+                processor.setJWSKeySelector(new JWSVerificationKeySelector<>(jwsAlgs, jwkSource));
+                processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>(
                         new JWTClaimsSet.Builder()
                                 .issuer(issuer.getValue())
                                 .build(),
                         allRequiredClaims));
-	}
+        }
 
 
-	/**
-	 * Processes an optional software statement in the specified client
-	 * metadata.
-	 *
-	 * @param clientMetadata The client metadata, must not be {@code null}.
-	 *
-	 * @return The processed client metadata, with the merged software
-	 *         statement.
-	 *
-	 * @throws InvalidSoftwareStatementException On a invalid or missing
-	 *                                           required software
-	 *                                           statement.
-	 * @throws JOSEException                     On a internal JOSE
-	 *                                           signature verification
-	 *                                           exception.
-	 */
-	public OIDCClientMetadata process(final OIDCClientMetadata clientMetadata)
-		throws InvalidSoftwareStatementException, JOSEException {
+        /**
+         * Processes an optional software statement in the specified client metadata.
+         *
+         * @param clientMetadata The client metadata, must not be {@code null}.
+         *
+         * @return The processed client metadata, with the merged software statement.
+         *
+         * @throws InvalidSoftwareStatementException On a invalid or missing required software
+         *                                           statement.
+         * @throws JOSEException                     On a internal JOSE signature verification
+         *                                           exception.
+         */
+        public OIDCClientMetadata process(final OIDCClientMetadata clientMetadata)
+                throws InvalidSoftwareStatementException, JOSEException {
 
-		return process(clientMetadata, null);
-	}
+                return process(clientMetadata, null);
+        }
 
 
-	/**
-	 * Processes an optional software statement in the specified client
-	 * metadata.
-	 *
-	 * @param clientMetadata The client metadata, must not be {@code null}.
-	 * @param context        Optional security context to pass to the
-	 *                       underlying JWK source, {@code null} if not
-	 *                       specified.
-	 *
-	 * @return The processed client metadata, with the merged software
-	 *         statement.
-	 *
-	 * @throws InvalidSoftwareStatementException On a invalid or missing
-	 *                                           required software
-	 *                                           statement.
-	 * @throws JOSEException                     On a internal JOSE
-	 *                                           signature verification
-	 *                                           exception.
-	 */
-	public OIDCClientMetadata process(final OIDCClientMetadata clientMetadata, C context)
-		throws InvalidSoftwareStatementException, JOSEException {
+        /**
+         * Processes an optional software statement in the specified client metadata.
+         *
+         * @param clientMetadata The client metadata, must not be {@code null}.
+         * @param context        Optional security context to pass to the underlying JWK source,
+         *                       {@code null} if not specified.
+         *
+         * @return The processed client metadata, with the merged software statement.
+         *
+         * @throws InvalidSoftwareStatementException On a invalid or missing required software
+         *                                           statement.
+         * @throws JOSEException                     On a internal JOSE signature verification
+         *                                           exception.
+         */
+        public OIDCClientMetadata process(final OIDCClientMetadata clientMetadata, C context)
+                throws InvalidSoftwareStatementException, JOSEException {
 
-		SignedJWT softwareStatement = clientMetadata.getSoftwareStatement();
+                SignedJWT softwareStatement = clientMetadata.getSoftwareStatement();
 
-		if (softwareStatement == null) {
+                if (softwareStatement == null) {
 
-			if (required) {
-				throw new InvalidSoftwareStatementException("Missing required software statement");
-			}
+                        if (required) {
+                                throw new InvalidSoftwareStatementException("Missing required software statement");
+                        }
 
-			return clientMetadata;
-		}
+                        return clientMetadata;
+                }
 
-		JWTClaimsSet statementClaims;
-		try {
-			statementClaims = processor.process(softwareStatement, context);
-		} catch (BadJOSEException e) {
-			throw new InvalidSoftwareStatementException("Invalid software statement JWT: " + e.getMessage(), e);
-		} catch (RemoteKeySourceException e) {
-			throw new InvalidSoftwareStatementException("Software statement JWT validation failed: " + e.getMessage(), e);
-		}
+                JWTClaimsSet statementClaims;
+                try {
+                        statementClaims = processor.process(softwareStatement, context);
+                } catch (BadJOSEException e) {
+                        throw new InvalidSoftwareStatementException("Invalid software statement JWT: " + e.getMessage(), e);
+                } catch (RemoteKeySourceException e) {
+                        throw new InvalidSoftwareStatementException("Software statement JWT validation failed: " + e.getMessage(), e);
+                }
 
-		JSONObject mergedMetadataJSONObject = new JSONObject();
-		mergedMetadataJSONObject.putAll(clientMetadata.toJSONObject());
-		mergedMetadataJSONObject.remove("software_statement");
+                JSONObject mergedMetadataJSONObject = new JSONObject();
+                mergedMetadataJSONObject.putAll(clientMetadata.toJSONObject());
+                mergedMetadataJSONObject.remove("software_statement");
 
-		JSONObject statementJSONObject = JSONObjectUtils.toJSONObject(statementClaims);
-		statementJSONObject.remove("iss");
-		mergedMetadataJSONObject.putAll(statementJSONObject);
+                JSONObject statementJSONObject = JSONObjectUtils.toJSONObject(statementClaims);
+                statementJSONObject.remove("iss");
+                mergedMetadataJSONObject.putAll(statementJSONObject);
 
-		try {
-			return OIDCClientMetadata.parse(mergedMetadataJSONObject);
-		} catch (ParseException e) {
-			throw new InvalidSoftwareStatementException("Error merging software statement: " + e.getMessage(), e);
-		}
-	}
+                try {
+                        return OIDCClientMetadata.parse(mergedMetadataJSONObject);
+                } catch (ParseException e) {
+                        throw new InvalidSoftwareStatementException("Error merging software statement: " + e.getMessage(), e);
+                }
+        }
 }

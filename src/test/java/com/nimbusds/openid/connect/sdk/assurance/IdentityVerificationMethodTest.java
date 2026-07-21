@@ -18,8 +18,8 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.IdentityVerificationMethod;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -27,23 +27,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class IdentityVerificationMethodTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("eid", IdentityVerificationMethod.EID.getValue());
-		assertEquals("pipp", IdentityVerificationMethod.PIPP.getValue());
-		assertEquals("sripp", IdentityVerificationMethod.SRIPP.getValue());
-		assertEquals("uripp", IdentityVerificationMethod.URIPP.getValue());
-		assertEquals("onsite", IdentityVerificationMethod.ONSITE.getValue());
-	}
+                assertEquals("eid", IdentityVerificationMethod.EID.getValue());
+                assertEquals("pipp", IdentityVerificationMethod.PIPP.getValue());
+                assertEquals("sripp", IdentityVerificationMethod.SRIPP.getValue());
+                assertEquals("uripp", IdentityVerificationMethod.URIPP.getValue());
+                assertEquals("onsite", IdentityVerificationMethod.ONSITE.getValue());
+        }
 
 
-	@Test
-	void value() {
+        @Test
+        void value() {
 
-		String value = "abc";
-		assertEquals(value, new IdentityVerificationMethod(value).getValue());
-		assertEquals(new IdentityVerificationMethod(value), new IdentityVerificationMethod(value));
-		assertEquals(new IdentityVerificationMethod(value).hashCode(), new IdentityVerificationMethod(value).hashCode());
-	}
+                String value = "abc";
+                assertEquals(value, new IdentityVerificationMethod(value).getValue());
+                assertEquals(new IdentityVerificationMethod(value), new IdentityVerificationMethod(value));
+                assertEquals(new IdentityVerificationMethod(value).hashCode(), new IdentityVerificationMethod(value).hashCode());
+        }
 }

@@ -23,9 +23,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 /**
  * Enumeration of the claim types.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Core 1.0
  *     <li>OpenID Connect Discovery 1.0
@@ -33,50 +31,49 @@ import com.nimbusds.oauth2.sdk.ParseException;
  */
 public enum ClaimType {
 
-	/**
-	 * Claims that are directly asserted by the OpenID Connect provider.
-	 */
-	NORMAL,
+        /**
+         * Claims that are directly asserted by the OpenID Connect provider.
+         */
+        NORMAL,
 
 
-	/**
-	 * Claims that are asserted by a claims provider other than the
-	 * OpenID Connect Provider but are returned by OpenID Connect provider.
-	 */
-	AGGREGATED,
+        /**
+         * Claims that are asserted by a claims provider other than the OpenID Connect Provider but
+         * are returned by OpenID Connect provider.
+         */
+        AGGREGATED,
 
 
-	/**
-	 * Claims that are asserted by a claims provider other than the OpenID
-	 * Connect provider but are returned as references by the OpenID
-	 * Connect provider.
-	 */
-	DISTRIBUTED;
+        /**
+         * Claims that are asserted by a claims provider other than the OpenID Connect provider but
+         * are returned as references by the OpenID Connect provider.
+         */
+        DISTRIBUTED;
 
 
-	/**
-	 * Returns the string identifier of this claim type.
-	 *
-	 * @return The string identifier.
-	 */
-	@Override
-	public String toString() {
+        /**
+         * Returns the string identifier of this claim type.
+         *
+         * @return The string identifier.
+         */
+        @Override
+        public String toString() {
 
-		return super.toString().toLowerCase();
-	}
+                return super.toString().toLowerCase();
+        }
 
 
-	/**
-	 * Parses a claim type.
-	 *
-	 * @param s The string to parse. Must not be {@code null}.
-	 *
-	 * @return The claim type.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ClaimType parse(final String s)
-		throws ParseException {
+        /**
+         * Parses a claim type.
+         *
+         * @param s The string to parse. Must not be {@code null}.
+         *
+         * @return The claim type.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ClaimType parse(final String s)
+                throws ParseException {
 
                 switch (s) {
                         case "normal":
@@ -88,5 +85,5 @@ public enum ClaimType {
                 }
 
                 throw new ParseException("Unknow claim type: " + s);
-	}
+        }
 }

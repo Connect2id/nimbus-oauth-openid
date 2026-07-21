@@ -25,9 +25,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DeviceSecretTokenTest {
@@ -36,8 +34,9 @@ class DeviceSecretTokenTest {
         private static final DeviceSecret DEVICE_SECRET = new DeviceSecret("WYqFXK7Q4HFnJv0hiT3Fgw.-oVkvSXgalUuMQDfEsh1lw");
 
 
-	@Test
-	void lifeCycle() throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
                 DeviceSecretToken token = new DeviceSecretToken(DEVICE_SECRET);
                 assertEquals(DEVICE_SECRET, token.getDeviceSecret());
@@ -58,8 +57,8 @@ class DeviceSecretTokenTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 DeviceSecretToken t1 = new DeviceSecretToken(DEVICE_SECRET);
                 DeviceSecretToken t2 = new DeviceSecretToken(new DeviceSecret(UUID.randomUUID().toString()));
@@ -69,15 +68,16 @@ class DeviceSecretTokenTest {
         }
 
 
-	@Test
-	void parseNotFound() throws Exception {
+        @Test
+        void parseNotFound()
+                throws Exception {
 
                 assertNull(DeviceSecretToken.parse(new JSONObject()));
         }
 
 
-	@Test
-	void parseEmptyDeviceSecretString() {
+        @Test
+        void parseEmptyDeviceSecretString() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("device_secret", "");

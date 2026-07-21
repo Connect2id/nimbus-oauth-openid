@@ -27,37 +27,37 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 class GenderTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("female", Gender.FEMALE.getValue());
-		assertEquals("male", Gender.MALE.getValue());
-	}
-
-
-	@Test
-	void constructor() {
-
-		String value = "x";
-		Gender gender = new Gender(value);
-		assertEquals(value, gender.getValue());
-	}
+                assertEquals("female", Gender.FEMALE.getValue());
+                assertEquals("male", Gender.MALE.getValue());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void constructor() {
 
-		assertEquals(Gender.FEMALE, new Gender("female"));
-		assertEquals(Gender.MALE, new Gender("male"));
-
-		assertEquals(new Gender("female").hashCode(), Gender.FEMALE.hashCode());
-		assertEquals(new Gender("male").hashCode(), Gender.MALE.hashCode());
-	}
+                String value = "x";
+                Gender gender = new Gender(value);
+                assertEquals(value, gender.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void equality() {
 
-		assertNotSame(Gender.MALE, Gender.FEMALE);
-	}
+                assertEquals(Gender.FEMALE, new Gender("female"));
+                assertEquals(Gender.MALE, new Gender("male"));
+
+                assertEquals(new Gender("female").hashCode(), Gender.FEMALE.hashCode());
+                assertEquals(new Gender("male").hashCode(), Gender.MALE.hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotSame(Gender.MALE, Gender.FEMALE);
+        }
 }

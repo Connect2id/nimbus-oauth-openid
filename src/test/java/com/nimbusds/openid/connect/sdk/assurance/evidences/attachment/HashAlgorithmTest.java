@@ -20,65 +20,63 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class HashAlgorithmTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("sha-256", HashAlgorithm.SHA_256.getValue());
-		assertEquals("sha-384", HashAlgorithm.SHA_384.getValue());
-		assertEquals("sha-512", HashAlgorithm.SHA_512.getValue());
-	}
-
-
-	@Test
-	void constructor() {
-
-		String name = "sha-256-128";
-		HashAlgorithm alg = new HashAlgorithm(name);
-		assertEquals(name, alg.getValue());
-	}
+                assertEquals("sha-256", HashAlgorithm.SHA_256.getValue());
+                assertEquals("sha-384", HashAlgorithm.SHA_384.getValue());
+                assertEquals("sha-512", HashAlgorithm.SHA_512.getValue());
+        }
 
 
-	@Test
-	void normalizeToLowerCase() {
+        @Test
+        void constructor() {
 
-		String name = "SHA-256-128";
-		HashAlgorithm alg = new HashAlgorithm(name);
-		assertEquals(name.toLowerCase(), alg.getValue());
-	}
-
-
-	@Test
-	void notNull() {
-
-		try {
-			new HashAlgorithm(null);
-			fail();
-		} catch (NullPointerException e) {
-			// ok
-		}
-	}
+                String name = "sha-256-128";
+                HashAlgorithm alg = new HashAlgorithm(name);
+                assertEquals(name, alg.getValue());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void normalizeToLowerCase() {
 
-		assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("sha-256"));
-		assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-256"));
-	}
+                String name = "SHA-256-128";
+                HashAlgorithm alg = new HashAlgorithm(name);
+                assertEquals(name.toLowerCase(), alg.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void notNull() {
 
-		assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("sha-384"));
-		assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-384"));
-	}
+                try {
+                        new HashAlgorithm(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // ok
+                }
+        }
+
+
+        @Test
+        void equality() {
+
+                assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("sha-256"));
+                assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-256"));
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("sha-384"));
+                assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-384"));
+        }
 }

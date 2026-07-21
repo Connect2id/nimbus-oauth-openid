@@ -18,88 +18,85 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
-import java.net.URI;
-
-import net.minidev.json.JSONObject;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class AttachmentTest {
 
 
-	@Test
-	void parseEmbedded()
-		throws Exception {
+        @Test
+        void parseEmbedded()
+                throws Exception {
 
-		String json = "{" +
-			"  \"desc\": \"Front of id document\"," +
-			"  \"content_type\": \"image/png\"," +
-			"  \"content\": \"Wkd0bWFtVnlhWFI2Wlc0Mk16VER2RFUyY0RRMWFUbDBNelJ1TlRjd31dzdaM1pTQXJaWGRsTXpNZ2RETmxDZwo=\"" +
-			"}";
+                String json = "{" +
+                        "  \"desc\": \"Front of id document\"," +
+                        "  \"content_type\": \"image/png\"," +
+                        "  \"content\": \"Wkd0bWFtVnlhWFI2Wlc0Mk16VER2RFUyY0RRMWFUbDBNelJ1TlRjd31dzdaM1pTQXJaWGRsTXpNZ2RETmxDZwo=\"" +
+                        "}";
 
-		Attachment attachment = Attachment.parse(JSONObjectUtils.parse(json));
+                Attachment attachment = Attachment.parse(JSONObjectUtils.parse(json));
 
-		assertEquals(AttachmentType.EMBEDDED, attachment.getType());
+                assertEquals(AttachmentType.EMBEDDED, attachment.getType());
 
-		assertEquals("Front of id document", attachment.getDescriptionString());
+                assertEquals("Front of id document", attachment.getDescriptionString());
 
-		EmbeddedAttachment embeddedAttachment = attachment.toEmbeddedAttachment();
+                EmbeddedAttachment embeddedAttachment = attachment.toEmbeddedAttachment();
 
-		assertEquals(ContentType.IMAGE_PNG, embeddedAttachment.getContent().getType());
-		assertEquals(new Base64("Wkd0bWFtVnlhWFI2Wlc0Mk16VER2RFUyY0RRMWFUbDBNelJ1TlRjd31dzdaM1pTQXJaWGRsTXpNZ2RETmxDZwo="), embeddedAttachment.getContent().getBase64());
-	}
-
-
-	@Test
-	void parseExternal()
-		throws Exception {
-
-		String json = "{" +
-			"  \"desc\": \"Signed document\"," +
-			"  \"digest\": {" +
-			"    \"alg\": \"SHA-256\"," +
-			"    \"value\": \"i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8\"" +
-			"  }," +
-			"  \"url\": \"https://example.com/attachments/4Ag8IpOf95\"," +
-			"  \"access_token\": null," +
-			"  \"expires_in\": 30" +
-			"}";
-
-		Attachment attachment = Attachment.parse(JSONObjectUtils.parse(json));
-
-		assertEquals(AttachmentType.EXTERNAL, attachment.getType());
-
-		assertEquals("Signed document", attachment.getDescriptionString());
-
-		ExternalAttachment externalAttachment = attachment.toExternalAttachment();
-
-		Digest digest = externalAttachment.getDigest();
-		assertEquals(HashAlgorithm.SHA_256, digest.getHashAlgorithm());
-		assertEquals(new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"), digest.getValue());
-
-		assertEquals(new URI("https://example.com/attachments/4Ag8IpOf95"), externalAttachment.getURL());
-		assertNull(externalAttachment.getBearerAccessToken());
-		assertEquals(30L, externalAttachment.getExpiresIn());
-	}
+                assertEquals(ContentType.IMAGE_PNG, embeddedAttachment.getContent().getType());
+                assertEquals(new Base64("Wkd0bWFtVnlhWFI2Wlc0Mk16VER2RFUyY0RRMWFUbDBNelJ1TlRjd31dzdaM1pTQXJaWGRsTXpNZ2RETmxDZwo="), embeddedAttachment.getContent().getBase64());
+        }
 
 
-	@Test
-	void parseMissingParams() {
+        @Test
+        void parseExternal()
+                throws Exception {
 
-		try {
-			Attachment.parse(new JSONObject());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing required attachment parameter(s)", e.getMessage());
-		}
-	}
+                String json = "{" +
+                        "  \"desc\": \"Signed document\"," +
+                        "  \"digest\": {" +
+                        "    \"alg\": \"SHA-256\"," +
+                        "    \"value\": \"i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8\"" +
+                        "  }," +
+                        "  \"url\": \"https://example.com/attachments/4Ag8IpOf95\"," +
+                        "  \"access_token\": null," +
+                        "  \"expires_in\": 30" +
+                        "}";
+
+                Attachment attachment = Attachment.parse(JSONObjectUtils.parse(json));
+
+                assertEquals(AttachmentType.EXTERNAL, attachment.getType());
+
+                assertEquals("Signed document", attachment.getDescriptionString());
+
+                ExternalAttachment externalAttachment = attachment.toExternalAttachment();
+
+                Digest digest = externalAttachment.getDigest();
+                assertEquals(HashAlgorithm.SHA_256, digest.getHashAlgorithm());
+                assertEquals(new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"), digest.getValue());
+
+                assertEquals(new URI("https://example.com/attachments/4Ag8IpOf95"), externalAttachment.getURL());
+                assertNull(externalAttachment.getBearerAccessToken());
+                assertEquals(30L, externalAttachment.getExpiresIn());
+        }
+
+
+        @Test
+        void parseMissingParams() {
+
+                try {
+                        Attachment.parse(new JSONObject());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing required attachment parameter(s)", e.getMessage());
+                }
+        }
 }

@@ -18,7 +18,6 @@
 package com.nimbusds.openid.connect.sdk.rp;
 
 
-import com.nimbusds.openid.connect.sdk.rp.ApplicationType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,17 +29,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ApplicationTypeTest {
 
 
-	@Test
-	void identifiers() {
+        @Test
+        void identifiers() {
 
-		assertEquals("web", ApplicationType.WEB.toString());
-		assertEquals("native", ApplicationType.NATIVE.toString());
-	}
+                assertEquals("web", ApplicationType.WEB.toString());
+                assertEquals("native", ApplicationType.NATIVE.toString());
+        }
 
 
-	@Test
-	void testDefault() {
+        @Test
+        void testDefault() {
 
-		assertEquals(ApplicationType.WEB, ApplicationType.getDefault());
-	}
+                assertEquals(ApplicationType.WEB, ApplicationType.getDefault());
+        }
 }

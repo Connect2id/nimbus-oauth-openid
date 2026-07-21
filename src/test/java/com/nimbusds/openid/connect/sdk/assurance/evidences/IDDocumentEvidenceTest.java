@@ -18,71 +18,73 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
 class IDDocumentEvidenceTest {
 
 
-	@Test
-	void minimal() throws Exception {
+        @Test
+        void minimal()
+                throws Exception {
 
-		IDDocumentEvidence evidence = new IDDocumentEvidence(null, null, null, null);
+                IDDocumentEvidence evidence = new IDDocumentEvidence(null, null, null, null);
 
-		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
-		assertNull(evidence.getVerificationMethod());
-		assertNull(evidence.getVerifier());
-		assertNull(evidence.getVerificationTime());
-		assertNull(evidence.getIdentityDocument());
+                assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
+                assertNull(evidence.getVerificationMethod());
+                assertNull(evidence.getVerifier());
+                assertNull(evidence.getVerificationTime());
+                assertNull(evidence.getIdentityDocument());
 
-		JSONObject jsonObject = evidence.toJSONObject();
-		assertEquals("id_document", jsonObject.get("type"));
-		assertEquals(1, jsonObject.size());
+                JSONObject jsonObject = evidence.toJSONObject();
+                assertEquals("id_document", jsonObject.get("type"));
+                assertEquals(1, jsonObject.size());
 
-		evidence = IDDocumentEvidence.parse(jsonObject);
+                evidence = IDDocumentEvidence.parse(jsonObject);
 
-		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
-		assertNull(evidence.getVerificationMethod());
-		assertNull(evidence.getVerifier());
-		assertNull(evidence.getVerificationTime());
-		assertNull(evidence.getIdentityDocument());
-	}
+                assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
+                assertNull(evidence.getVerificationMethod());
+                assertNull(evidence.getVerifier());
+                assertNull(evidence.getVerificationTime());
+                assertNull(evidence.getIdentityDocument());
+        }
 
 
-	@Test
-	void someVariant() throws Exception {
+        @Test
+        void someVariant()
+                throws Exception {
 
-		IDDocumentDescription idDoc = new IDDocumentDescription(
-			IDDocumentType.IDCARD,
-			"123456",
-			"ID issuer",
-			new ISO3166_1Alpha2CountryCode("BG"),
-			new SimpleDate(2019, 12, 1),
-			new SimpleDate(2029, 11, 30)
-		);
+                IDDocumentDescription idDoc = new IDDocumentDescription(
+                        IDDocumentType.IDCARD,
+                        "123456",
+                        "ID issuer",
+                        new ISO3166_1Alpha2CountryCode("BG"),
+                        new SimpleDate(2019, 12, 1),
+                        new SimpleDate(2029, 11, 30)
+                );
 
-		IDDocumentEvidence evidence = new IDDocumentEvidence(IdentityVerificationMethod.PIPP, null, null, idDoc);
+                IDDocumentEvidence evidence = new IDDocumentEvidence(IdentityVerificationMethod.PIPP, null, null, idDoc);
 
-		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
-		assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
-		assertNull(evidence.getVerifier());
-		assertNull(evidence.getVerificationTime());
-		assertEquals(idDoc, evidence.getIdentityDocument());
+                assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
+                assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
+                assertNull(evidence.getVerifier());
+                assertNull(evidence.getVerificationTime());
+                assertEquals(idDoc, evidence.getIdentityDocument());
 
-		JSONObject jsonObject = evidence.toJSONObject();
+                JSONObject jsonObject = evidence.toJSONObject();
 
-		evidence = IDDocumentEvidence.parse(jsonObject);
+                evidence = IDDocumentEvidence.parse(jsonObject);
 
-		assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
-		assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
-		assertNull(evidence.getVerifier());
-		assertNull(evidence.getVerificationTime());
-		assertEquals(idDoc, evidence.getIdentityDocument());
-	}
+                assertEquals(IdentityEvidenceType.ID_DOCUMENT, evidence.getEvidenceType());
+                assertEquals(IdentityVerificationMethod.PIPP, evidence.getVerificationMethod());
+                assertNull(evidence.getVerifier());
+                assertNull(evidence.getVerificationTime());
+                assertEquals(idDoc, evidence.getIdentityDocument());
+        }
 }

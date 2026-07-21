@@ -18,21 +18,18 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
+import net.minidev.json.JSONObject;
+
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import net.minidev.json.JSONObject;
-
-import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
-
 
 /**
  * Birthplace claims set, serialisable to a JSON object.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -40,159 +37,159 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
 public final class Birthplace extends ClaimsSet {
 
 
-	/**
-	 * The country code claim name.
-	 */
-	public static final String COUNTRY_CLAIM_NAME = "country";
+        /**
+         * The country code claim name.
+         */
+        public static final String COUNTRY_CLAIM_NAME = "country";
 
 
-	/**
-	 * The region claim name.
-	 */
-	public static final String REGION_CLAIM_NAME = "region";
+        /**
+         * The region claim name.
+         */
+        public static final String REGION_CLAIM_NAME = "region";
 
 
-	/**
-	 * The locality claim name.
-	 */
-	public static final String LOCALITY_CLAIM_NAME = "locality";
+        /**
+         * The locality claim name.
+         */
+        public static final String LOCALITY_CLAIM_NAME = "locality";
 
 
-	/**
-	 * The names of the standard place of birth claims.
-	 */
-	private static final Set<String> stdClaimNames = new LinkedHashSet<>();
+        /**
+         * The names of the standard place of birth claims.
+         */
+        private static final Set<String> stdClaimNames = new LinkedHashSet<>();
 
 
-	static {
-		stdClaimNames.add(LOCALITY_CLAIM_NAME);
-		stdClaimNames.add(REGION_CLAIM_NAME);
-		stdClaimNames.add(COUNTRY_CLAIM_NAME);
-	}
+        static {
+                stdClaimNames.add(LOCALITY_CLAIM_NAME);
+                stdClaimNames.add(REGION_CLAIM_NAME);
+                stdClaimNames.add(COUNTRY_CLAIM_NAME);
+        }
 
 
-	/**
-	 * Gets the names of the standard birthplace claims.
-	 *
-	 * @return The names of the standard birthplace claims (read-only set).
-	 */
-	public static Set<String> getStandardClaimNames() {
+        /**
+         * Gets the names of the standard birthplace claims.
+         *
+         * @return The names of the standard birthplace claims (read-only set).
+         */
+        public static Set<String> getStandardClaimNames() {
 
-		return Collections.unmodifiableSet(stdClaimNames);
-	}
-
-
-	/**
-	 * Creates a new birthplace claims set.
-	 *
-	 * @param countryCode The country code, as ISO3166-1 or ISO3166-3 code,
-	 *                    {@code null} if not specified.
-	 * @param region      State, province, prefecture, or region component,
-	 *                    {@code null} if not specified.
-	 * @param locality    City or other locality, {@code null} if not
-	 *                    specified.
-	 */
-	public Birthplace(final CountryCode countryCode, final String region, final String locality) {
-
-		if (countryCode != null) {
-			setClaim(COUNTRY_CLAIM_NAME, countryCode.getValue());
-		}
-
-		setClaim(REGION_CLAIM_NAME, region);
-		setClaim(LOCALITY_CLAIM_NAME, locality);
-	}
+                return Collections.unmodifiableSet(stdClaimNames);
+        }
 
 
-	/**
-	 * Creates a new birthplace claims set from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object. Must not be {@code null}.
-	 */
-	public Birthplace(final JSONObject jsonObject) {
+        /**
+         * Creates a new birthplace claims set.
+         *
+         * @param countryCode The country code, as ISO3166-1 or ISO3166-3 code, {@code null} if not
+         *                    specified.
+         * @param region      State, province, prefecture, or region component, {@code null} if not
+         *                    specified.
+         * @param locality    City or other locality, {@code null} if not specified.
+         */
+        public Birthplace(final CountryCode countryCode,
+                          final String region,
+                          final String locality) {
 
-		super(jsonObject);
-	}
+                if (countryCode != null) {
+                        setClaim(COUNTRY_CLAIM_NAME, countryCode.getValue());
+                }
 
-
-	/**
-	 * Gets the country code.
-	 *
-	 * @return The country code, {@code null} if not specified or illegal
-	 *         ISO3166-1 or ISO3166-3 country code.
-	 */
-	public CountryCode getCountry() {
-
-		String code = getStringClaim(COUNTRY_CLAIM_NAME);
-		if (code == null) {
-			return null;
-		}
-
-		try {
-			return CountryCode.parse(code);
-		} catch (ParseException e) {
-			return null;
-		}
-	}
+                setClaim(REGION_CLAIM_NAME, region);
+                setClaim(LOCALITY_CLAIM_NAME, locality);
+        }
 
 
-	/**
-	 * Sets the country.
-	 *
-	 * @param country The country, {@code null} if not specified.
-	 */
-	public void setCountry(final CountryCode country) {
+        /**
+         * Creates a new birthplace claims set from the specified JSON object.
+         *
+         * @param jsonObject The JSON object. Must not be {@code null}.
+         */
+        public Birthplace(final JSONObject jsonObject) {
 
-		if (country != null) {
-			setClaim(COUNTRY_CLAIM_NAME, country.getValue());
-		} else {
-			setClaim(COUNTRY_CLAIM_NAME, null);
-		}
-	}
+                super(jsonObject);
+        }
 
 
-	/**
-	 * Gets the tate, province, prefecture, or region component.
-	 *
-	 * @return The state, province, prefecture, or region component,
-	 *         {@code null} if not specified.
-	 */
-	public String getRegion() {
+        /**
+         * Gets the country code.
+         *
+         * @return The country code, {@code null} if not specified or illegal ISO3166-1 or ISO3166-3
+         * country code.
+         */
+        public CountryCode getCountry() {
 
-		return getStringClaim(REGION_CLAIM_NAME);
-	}
+                String code = getStringClaim(COUNTRY_CLAIM_NAME);
+                if (code == null) {
+                        return null;
+                }
 
-
-	/**
-	 * Sets the tate, province, prefecture, or region component.
-	 *
-	 * @param region The state, province, prefecture, or region component,
-	 *               {@code null} if not specified.
-	 */
-	public void setRegion(final String region) {
-
-		setClaim(REGION_CLAIM_NAME, region);
-	}
+                try {
+                        return CountryCode.parse(code);
+                } catch (ParseException e) {
+                        return null;
+                }
+        }
 
 
-	/**
-	 * Gets the city or other locality.
-	 *
-	 * @return The city or other locality, {@code null} if not specified.
-	 */
-	public String getLocality() {
+        /**
+         * Sets the country.
+         *
+         * @param country The country, {@code null} if not specified.
+         */
+        public void setCountry(final CountryCode country) {
 
-		return getStringClaim(LOCALITY_CLAIM_NAME);
-	}
+                if (country != null) {
+                        setClaim(COUNTRY_CLAIM_NAME, country.getValue());
+                } else {
+                        setClaim(COUNTRY_CLAIM_NAME, null);
+                }
+        }
 
 
-	/**
-	 * Sets the city or other locality.
-	 *
-	 * @param locality The city or other locality, {@code null} if not
-	 *                 specified.
-	 */
-	public void setLocality(final String locality) {
+        /**
+         * Gets the tate, province, prefecture, or region component.
+         *
+         * @return The state, province, prefecture, or region component, {@code null} if not
+         * specified.
+         */
+        public String getRegion() {
 
-		setClaim(LOCALITY_CLAIM_NAME, locality);
-	}
+                return getStringClaim(REGION_CLAIM_NAME);
+        }
+
+
+        /**
+         * Sets the tate, province, prefecture, or region component.
+         *
+         * @param region The state, province, prefecture, or region component, {@code null} if not
+         *               specified.
+         */
+        public void setRegion(final String region) {
+
+                setClaim(REGION_CLAIM_NAME, region);
+        }
+
+
+        /**
+         * Gets the city or other locality.
+         *
+         * @return The city or other locality, {@code null} if not specified.
+         */
+        public String getLocality() {
+
+                return getStringClaim(LOCALITY_CLAIM_NAME);
+        }
+
+
+        /**
+         * Sets the city or other locality.
+         *
+         * @param locality The city or other locality, {@code null} if not specified.
+         */
+        public void setLocality(final String locality) {
+
+                setClaim(LOCALITY_CLAIM_NAME, locality);
+        }
 }

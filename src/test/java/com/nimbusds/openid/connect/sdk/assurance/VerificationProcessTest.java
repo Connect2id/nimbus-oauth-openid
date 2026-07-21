@@ -18,9 +18,9 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import java.util.UUID;
-
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -28,13 +28,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class VerificationProcessTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String value = UUID.randomUUID().toString();
-		VerificationProcess p = new VerificationProcess(value);
-		assertEquals(value, p.getValue());
+                String value = UUID.randomUUID().toString();
+                VerificationProcess p = new VerificationProcess(value);
+                assertEquals(value, p.getValue());
 
-		assertEquals(p, new VerificationProcess(value));
-	}
+                assertEquals(p, new VerificationProcess(value));
+        }
 }

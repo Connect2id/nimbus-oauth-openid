@@ -18,6 +18,17 @@
 package com.nimbusds.openid.connect.sdk.id;
 
 
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.util.Resource;
+import com.nimbusds.jose.util.ResourceRetriever;
+import com.nimbusds.oauth2.sdk.GeneralException;
+import com.nimbusds.oauth2.sdk.GrantType;
+import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
+import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
+import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import net.minidev.json.JSONArray;
+import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.net.SocketException;
 import java.net.URI;
@@ -27,301 +38,294 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import net.minidev.json.JSONArray;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.util.Resource;
-import com.nimbusds.jose.util.ResourceRetriever;
-import com.nimbusds.oauth2.sdk.GeneralException;
-import com.nimbusds.oauth2.sdk.GrantType;
-import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
-import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
-import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class SectorIDURIValidatorTest {
 
 
-	@Test
-	void success()
-		throws Exception {
+        @Test
+        void success()
+                throws Exception {
 
-		ResourceRetriever resourceRetriever = new ResourceRetriever() {
-			@Override
-			public Resource retrieveResource(URL url) throws IOException {
+                ResourceRetriever resourceRetriever = new ResourceRetriever() {
+                        @Override
+                        public Resource retrieveResource(URL url)
+                                throws IOException {
 
-				JSONArray jsonArray = new JSONArray();
-				jsonArray.add("https://myapp.com/callback");
-				jsonArray.add("https://yourapp.com/callback");
-				return new Resource(jsonArray.toJSONString(), "application/json");
-			}
-		};
+                                JSONArray jsonArray = new JSONArray();
+                                jsonArray.add("https://myapp.com/callback");
+                                jsonArray.add("https://yourapp.com/callback");
+                                return new Resource(jsonArray.toJSONString(), "application/json");
+                        }
+                };
 
-		SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
+                SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
 
-		assertEquals(resourceRetriever, v.getResourceRetriever());
+                assertEquals(resourceRetriever, v.getResourceRetriever());
 
-		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
+                Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
 
-		v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
-	}
+                v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
+        }
 
 
-	@Test
-	void retrievalFailed() {
+        @Test
+        void retrievalFailed() {
 
-		ResourceRetriever resourceRetriever = new ResourceRetriever() {
-			@Override
-			public Resource retrieveResource(URL url) throws IOException {
+                ResourceRetriever resourceRetriever = new ResourceRetriever() {
+                        @Override
+                        public Resource retrieveResource(URL url)
+                                throws IOException {
 
-				throw new SocketException("Timeout");
-			}
-		};
+                                throw new SocketException("Timeout");
+                        }
+                };
 
-		SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
+                SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
 
-		assertEquals(resourceRetriever, v.getResourceRetriever());
+                assertEquals(resourceRetriever, v.getResourceRetriever());
 
-		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
+                Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
 
-		try {
-			v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
-			fail();
-		} catch (GeneralException e) {
-			assertEquals("Couldn't retrieve the sector ID JSON document: Timeout", e.getMessage());
-		}
-	}
+                try {
+                        v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("Couldn't retrieve the sector ID JSON document: Timeout", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void missingContentType() {
+        @Test
+        void missingContentType() {
 
-		ResourceRetriever resourceRetriever = new ResourceRetriever() {
-			@Override
-			public Resource retrieveResource(URL url) throws IOException {
+                ResourceRetriever resourceRetriever = new ResourceRetriever() {
+                        @Override
+                        public Resource retrieveResource(URL url)
+                                throws IOException {
 
-				JSONArray jsonArray = new JSONArray();
-				jsonArray.add("https://myapp.com/callback");
-				jsonArray.add("https://yourapp.com/callback");
-				return new Resource(jsonArray.toJSONString(), null);
-			}
-		};
+                                JSONArray jsonArray = new JSONArray();
+                                jsonArray.add("https://myapp.com/callback");
+                                jsonArray.add("https://yourapp.com/callback");
+                                return new Resource(jsonArray.toJSONString(), null);
+                        }
+                };
 
-		SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
+                SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
 
-		assertEquals(resourceRetriever, v.getResourceRetriever());
+                assertEquals(resourceRetriever, v.getResourceRetriever());
 
-		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
+                Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
 
-		try {
-			v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
-			fail();
-		} catch (GeneralException e) {
-			assertEquals("Couldn't validate sector ID: Missing HTTP Content-Type", e.getMessage());
-		}
-	}
+                try {
+                        v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("Couldn't validate sector ID: Missing HTTP Content-Type", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void badContentType() {
+        @Test
+        void badContentType() {
 
-		ResourceRetriever resourceRetriever = new ResourceRetriever() {
-			@Override
-			public Resource retrieveResource(URL url) throws IOException {
+                ResourceRetriever resourceRetriever = new ResourceRetriever() {
+                        @Override
+                        public Resource retrieveResource(URL url)
+                                throws IOException {
 
-				JSONArray jsonArray = new JSONArray();
-				jsonArray.add("https://myapp.com/callback");
-				jsonArray.add("https://yourapp.com/callback");
-				return new Resource(jsonArray.toJSONString(), "text/plain");
-			}
-		};
+                                JSONArray jsonArray = new JSONArray();
+                                jsonArray.add("https://myapp.com/callback");
+                                jsonArray.add("https://yourapp.com/callback");
+                                return new Resource(jsonArray.toJSONString(), "text/plain");
+                        }
+                };
 
-		SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
+                SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
 
-		assertEquals(resourceRetriever, v.getResourceRetriever());
+                assertEquals(resourceRetriever, v.getResourceRetriever());
 
-		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
+                Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
 
-		try {
-			v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
-			fail();
-		} catch (GeneralException e) {
-			assertEquals("Couldn't validate sector ID: HTTP Content-Type must be application/json, found text/plain", e.getMessage());
-		}
-	}
+                try {
+                        v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("Couldn't validate sector ID: HTTP Content-Type must be application/json, found text/plain", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void badJSON() {
+        @Test
+        void badJSON() {
 
-		ResourceRetriever resourceRetriever = new ResourceRetriever() {
-			@Override
-			public Resource retrieveResource(URL url) throws IOException {
+                ResourceRetriever resourceRetriever = new ResourceRetriever() {
+                        @Override
+                        public Resource retrieveResource(URL url)
+                                throws IOException {
 
-				return new Resource("a b c", "application/json");
-			}
-		};
+                                return new Resource("a b c", "application/json");
+                        }
+                };
 
-		SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
+                SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
 
-		assertEquals(resourceRetriever, v.getResourceRetriever());
+                assertEquals(resourceRetriever, v.getResourceRetriever());
 
-		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
+                Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
 
-		try {
-			v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
-			fail();
-		} catch (GeneralException e) {
-			assertEquals("Invalid JSON", e.getMessage());
-		}
-	}
+                try {
+                        v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("Invalid JSON", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void redirectURINotFoundInSectorIDURI() {
+        @Test
+        void redirectURINotFoundInSectorIDURI() {
 
-		ResourceRetriever resourceRetriever = new ResourceRetriever() {
-			@Override
-			public Resource retrieveResource(URL url) throws IOException {
+                ResourceRetriever resourceRetriever = new ResourceRetriever() {
+                        @Override
+                        public Resource retrieveResource(URL url)
+                                throws IOException {
 
-				JSONArray jsonArray = new JSONArray();
-				jsonArray.add("https://myapp.com/callback");
-				return new Resource(jsonArray.toJSONString(), "application/json");
-			}
-		};
+                                JSONArray jsonArray = new JSONArray();
+                                jsonArray.add("https://myapp.com/callback");
+                                return new Resource(jsonArray.toJSONString(), "application/json");
+                        }
+                };
 
-		SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
+                SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
 
-		assertEquals(resourceRetriever, v.getResourceRetriever());
+                assertEquals(resourceRetriever, v.getResourceRetriever());
 
-		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
+                Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://myapp.com/callback"), URI.create("https://yourapp.com/callback")));
 
-		try {
-			v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
-			fail();
-		} catch (GeneralException e) {
-			assertEquals("Sector ID validation failed: URI https://yourapp.com/callback not present at sector ID URI https://example.com/apps.json", e.getMessage());
-		}
-	}
+                try {
+                        v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("Sector ID validation failed: URI https://yourapp.com/callback not present at sector ID URI https://example.com/apps.json", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void noneRedirectURIsInInSectorIDURI() {
+        @Test
+        void noneRedirectURIsInInSectorIDURI() {
 
-		ResourceRetriever resourceRetriever = new ResourceRetriever() {
-			@Override
-			public Resource retrieveResource(URL url) throws IOException {
-				return new Resource("[]", "application/json");
-			}
-		};
+                ResourceRetriever resourceRetriever = new ResourceRetriever() {
+                        @Override
+                        public Resource retrieveResource(URL url)
+                                throws IOException {
+                                return new Resource("[]", "application/json");
+                        }
+                };
 
-		SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
+                SectorIDURIValidator v = new SectorIDURIValidator(resourceRetriever);
 
-		assertEquals(resourceRetriever, v.getResourceRetriever());
+                assertEquals(resourceRetriever, v.getResourceRetriever());
 
-		Set<URI> redirectURIs = Collections.singleton(URI.create("https://myapp.com/callback"));
+                Set<URI> redirectURIs = Collections.singleton(URI.create("https://myapp.com/callback"));
 
-		try {
-			v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
-			fail();
-		} catch (GeneralException e) {
-			assertEquals("Sector ID validation failed: URI https://myapp.com/callback not present at sector ID URI https://example.com/apps.json", e.getMessage());
-		}
-	}
+                try {
+                        v.validate(URI.create("https://example.com/apps.json"), redirectURIs);
+                        fail();
+                } catch (GeneralException e) {
+                        assertEquals("Sector ID validation failed: URI https://myapp.com/callback not present at sector ID URI https://example.com/apps.json", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void collectURIsNone() {
+        @Test
+        void collectURIsNone() {
 
-		assertTrue(SectorIDURIValidator.collectURIsForValidation(new OIDCClientMetadata()).isEmpty());
-	}
+                assertTrue(SectorIDURIValidator.collectURIsForValidation(new OIDCClientMetadata()).isEmpty());
+        }
 
 
-	@Test
-	void collectURIsRedirectURI() {
+        @Test
+        void collectURIsRedirectURI() {
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setRedirectionURI(URI.create("https://rp.example.com"));
-		clientMetadata.applyDefaults();
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setRedirectionURI(URI.create("https://rp.example.com"));
+                clientMetadata.applyDefaults();
 
-		assertEquals(Collections.singleton(URI.create("https://rp.example.com")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
-	}
+                assertEquals(Collections.singleton(URI.create("https://rp.example.com")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
+        }
 
 
-	@Test
-	void collectURIsMultipleRedirectURIs() {
+        @Test
+        void collectURIsMultipleRedirectURIs() {
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://rp.example.com/cb-1"), URI.create("https://rp.example.com/cb-2")));
-		clientMetadata.setRedirectionURIs(redirectURIs);
-		clientMetadata.applyDefaults();
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://rp.example.com/cb-1"), URI.create("https://rp.example.com/cb-2")));
+                clientMetadata.setRedirectionURIs(redirectURIs);
+                clientMetadata.applyDefaults();
 
-		assertEquals(redirectURIs, SectorIDURIValidator.collectURIsForValidation(clientMetadata));
-	}
+                assertEquals(redirectURIs, SectorIDURIValidator.collectURIsForValidation(clientMetadata));
+        }
 
 
-	@Test
-	void collectURIsCIBAPoll() {
+        @Test
+        void collectURIsCIBAPoll() {
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.POLL);
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.POLL);
 
-		assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
+                assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
 
-		clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
+                clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
 
-		assertEquals(Collections.singleton(URI.create("https://rp.example.com/jwks.json")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
-	}
+                assertEquals(Collections.singleton(URI.create("https://rp.example.com/jwks.json")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
+        }
 
 
-	@Test
-	void collectURIsCIBAPing() {
+        @Test
+        void collectURIsCIBAPing() {
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PING);
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PING);
 
-		assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
+                assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
 
-		clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
+                clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
 
-		assertEquals(Collections.singleton(URI.create("https://rp.example.com/jwks.json")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
-	}
+                assertEquals(Collections.singleton(URI.create("https://rp.example.com/jwks.json")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
+        }
 
 
-	@Test
-	void collectURIsCIBAPush() {
+        @Test
+        void collectURIsCIBAPush() {
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PUSH);
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PUSH);
 
-		assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
+                assertTrue(SectorIDURIValidator.collectURIsForValidation(clientMetadata).isEmpty());
 
-		clientMetadata.setBackChannelClientNotificationEndpoint(URI.create("https://rp.example.com/ciba"));
+                clientMetadata.setBackChannelClientNotificationEndpoint(URI.create("https://rp.example.com/ciba"));
 
-		assertEquals(Collections.singleton(URI.create("https://rp.example.com/ciba")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
-	}
+                assertEquals(Collections.singleton(URI.create("https://rp.example.com/ciba")), SectorIDURIValidator.collectURIsForValidation(clientMetadata));
+        }
 
 
-	@Test
-	void collectURIsCodeGrantAndCIBA() {
+        @Test
+        void collectURIsCodeGrantAndCIBA() {
 
-		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
-		clientMetadata.setGrantTypes(new HashSet<>(Arrays.asList(GrantType.AUTHORIZATION_CODE, GrantType.CIBA)));
-		clientMetadata.setRedirectionURI(URI.create("https://rp.example.com/cb"));
-		clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
-		clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.PRIVATE_KEY_JWT);
-		clientMetadata.setTokenEndpointAuthJWSAlg(JWSAlgorithm.RS256);
-		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.POLL);
-		clientMetadata.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.RS256);
+                OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
+                clientMetadata.setGrantTypes(new HashSet<>(Arrays.asList(GrantType.AUTHORIZATION_CODE, GrantType.CIBA)));
+                clientMetadata.setRedirectionURI(URI.create("https://rp.example.com/cb"));
+                clientMetadata.setJWKSetURI(URI.create("https://rp.example.com/jwks.json"));
+                clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.PRIVATE_KEY_JWT);
+                clientMetadata.setTokenEndpointAuthJWSAlg(JWSAlgorithm.RS256);
+                clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.POLL);
+                clientMetadata.setBackChannelAuthRequestJWSAlg(JWSAlgorithm.RS256);
 
-		Set<URI> urisToValidate = SectorIDURIValidator.collectURIsForValidation(clientMetadata);
-		assertTrue(urisToValidate.contains(URI.create("https://rp.example.com/cb")));
-		assertTrue(urisToValidate.contains(URI.create("https://rp.example.com/jwks.json")));
-		assertEquals(2, urisToValidate.size());
-	}
+                Set<URI> urisToValidate = SectorIDURIValidator.collectURIsForValidation(clientMetadata);
+                assertTrue(urisToValidate.contains(URI.create("https://rp.example.com/cb")));
+                assertTrue(urisToValidate.contains(URI.create("https://rp.example.com/jwks.json")));
+                assertEquals(2, urisToValidate.size());
+        }
 }

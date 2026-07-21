@@ -18,131 +18,128 @@
 package com.nimbusds.openid.connect.sdk.id;
 
 
-import java.security.SecureRandom;
-
 import com.nimbusds.jose.crypto.bc.BouncyCastleProviderSingleton;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import org.junit.jupiter.api.Test;
 
+import java.security.SecureRandom;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class HashBasedPairwiseSubjectCodecTest {
 
 
-	@Test
-	void algConstant() {
-		assertEquals("SHA-256", HashBasedPairwiseSubjectCodec.HASH_ALGORITHM);
-	}
+        @Test
+        void algConstant() {
+                assertEquals("SHA-256", HashBasedPairwiseSubjectCodec.HASH_ALGORITHM);
+        }
 
 
-	@Test
-	void encode() {
+        @Test
+        void encode() {
 
-		// Generate salt
-		byte[] salt = new byte[16];
-		new SecureRandom().nextBytes(salt);
+                // Generate salt
+                byte[] salt = new byte[16];
+                new SecureRandom().nextBytes(salt);
 
-		HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
-		assertEquals(salt, codec.getSalt());
-		assertNull(codec.getProvider());
+                HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
+                assertEquals(salt, codec.getSalt());
+                assertNull(codec.getProvider());
 
-		SectorID sectorID = new SectorID("example.com");
-		Subject localSubject = new Subject("alice");
+                SectorID sectorID = new SectorID("example.com");
+                Subject localSubject = new Subject("alice");
 
-		Subject pairwiseSubject = codec.encode(sectorID, localSubject);
-//		System.out.println("Pairwise subject: " + pairwiseSubject);
-		assertEquals(256, new Base64URL(pairwiseSubject.getValue()).decode().length * 8);
-	}
-
-
-	@Test
-	void encodeWithNonURIAudienceAsSectorID() {
-
-		// Generate salt
-		byte[] salt = new byte[16];
-		new SecureRandom().nextBytes(salt);
-
-		HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
-		assertEquals(salt, codec.getSalt());
-		assertNull(codec.getProvider());
-
-		Audience audience = new Audience("3f7951a7-0aa4-43cd-835a-1d3f6d024c24");
-		SectorID sectorID = new SectorID(audience.getValue());
-		Subject localSubject = new Subject("alice");
-
-		Subject pairwiseSubject = codec.encode(sectorID, localSubject);
-//		System.out.println("Pairwise subject: " + pairwiseSubject);
-		assertEquals(256, new Base64URL(pairwiseSubject.getValue()).decode().length * 8);
-	}
+                Subject pairwiseSubject = codec.encode(sectorID, localSubject);
+                //		System.out.println("Pairwise subject: " + pairwiseSubject);
+                assertEquals(256, new Base64URL(pairwiseSubject.getValue()).decode().length * 8);
+        }
 
 
-	@Test
-	void constructorConsistency() {
+        @Test
+        void encodeWithNonURIAudienceAsSectorID() {
 
-		// Generate salt
-		byte[] salt = new byte[16];
-		new SecureRandom().nextBytes(salt);
+                // Generate salt
+                byte[] salt = new byte[16];
+                new SecureRandom().nextBytes(salt);
 
-		HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
-		assertEquals(salt, codec.getSalt());
-		assertNull(codec.getProvider());
+                HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
+                assertEquals(salt, codec.getSalt());
+                assertNull(codec.getProvider());
 
-		SectorID sectorID = new SectorID("example.com");
-		Subject localSubject = new Subject("alice");
+                Audience audience = new Audience("3f7951a7-0aa4-43cd-835a-1d3f6d024c24");
+                SectorID sectorID = new SectorID(audience.getValue());
+                Subject localSubject = new Subject("alice");
 
-		Subject s1 = codec.encode(sectorID, localSubject);
-
-		codec = new HashBasedPairwiseSubjectCodec(Base64URL.encode(salt));
-		Subject s2 = codec.encode(sectorID, localSubject);
-
-		assertEquals(s1, s2);
-	}
+                Subject pairwiseSubject = codec.encode(sectorID, localSubject);
+                //		System.out.println("Pairwise subject: " + pairwiseSubject);
+                assertEquals(256, new Base64URL(pairwiseSubject.getValue()).decode().length * 8);
+        }
 
 
-	@Test
-	void encodeWithProvider() {
+        @Test
+        void constructorConsistency() {
 
-		// Generate salt
-		byte[] salt = new byte[16];
-		new SecureRandom().nextBytes(salt);
+                // Generate salt
+                byte[] salt = new byte[16];
+                new SecureRandom().nextBytes(salt);
 
-		HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
-		assertEquals(salt, codec.getSalt());
-		assertNull(codec.getProvider());
+                HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
+                assertEquals(salt, codec.getSalt());
+                assertNull(codec.getProvider());
 
-		codec.setProvider(BouncyCastleProviderSingleton.getInstance());
-		assertEquals(BouncyCastleProviderSingleton.getInstance(), codec.getProvider());
+                SectorID sectorID = new SectorID("example.com");
+                Subject localSubject = new Subject("alice");
 
-		SectorID sectorID = new SectorID("example.com");
-		Subject localSubject = new Subject("alice");
+                Subject s1 = codec.encode(sectorID, localSubject);
 
-		Subject pairwiseSubject = codec.encode(sectorID, localSubject);
-//		System.out.println("Pairwise subject: " + pairwiseSubject);
-		assertEquals(256, new Base64URL(pairwiseSubject.getValue()).decode().length * 8);
-	}
+                codec = new HashBasedPairwiseSubjectCodec(Base64URL.encode(salt));
+                Subject s2 = codec.encode(sectorID, localSubject);
+
+                assertEquals(s1, s2);
+        }
 
 
-	@Test
-	void decode()
-		throws Exception {
+        @Test
+        void encodeWithProvider() {
 
-		// Generate salt
-		byte[] salt = new byte[16];
-		new SecureRandom().nextBytes(salt);
+                // Generate salt
+                byte[] salt = new byte[16];
+                new SecureRandom().nextBytes(salt);
 
-		HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
+                HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
+                assertEquals(salt, codec.getSalt());
+                assertNull(codec.getProvider());
 
-		try {
-			codec.decode(new Subject("xyz"));
-			fail();
-		} catch (UnsupportedOperationException e) {
-			assertEquals("Pairwise subject decoding is not supported", e.getMessage());
-		}
-	}
+                codec.setProvider(BouncyCastleProviderSingleton.getInstance());
+                assertEquals(BouncyCastleProviderSingleton.getInstance(), codec.getProvider());
+
+                SectorID sectorID = new SectorID("example.com");
+                Subject localSubject = new Subject("alice");
+
+                Subject pairwiseSubject = codec.encode(sectorID, localSubject);
+                //		System.out.println("Pairwise subject: " + pairwiseSubject);
+                assertEquals(256, new Base64URL(pairwiseSubject.getValue()).decode().length * 8);
+        }
+
+
+        @Test
+        void decode()
+                throws Exception {
+
+                // Generate salt
+                byte[] salt = new byte[16];
+                new SecureRandom().nextBytes(salt);
+
+                HashBasedPairwiseSubjectCodec codec = new HashBasedPairwiseSubjectCodec(salt);
+
+                try {
+                        codec.decode(new Subject("xyz"));
+                        fail();
+                } catch (UnsupportedOperationException e) {
+                        assertEquals("Pairwise subject decoding is not supported", e.getMessage());
+                }
+        }
 }

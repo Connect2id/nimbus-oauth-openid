@@ -24,25 +24,25 @@ package com.nimbusds.openid.connect.sdk.claims;
 public enum ClaimsTransport {
 
 
-	/**
-	 * The claims are returned at the UserInfo endpoint.
-	 */
-	USERINFO,
+        /**
+         * The claims are returned at the UserInfo endpoint.
+         */
+        USERINFO,
 
 
-	/**
-	 * The claims are returned with the ID token.
-	 */
-	ID_TOKEN;
+        /**
+         * The claims are returned with the ID token.
+         */
+        ID_TOKEN;
 
 
-	/**
-	 * Returns the default claims transport.
-	 *
-	 * @return The default claims transport.
-	 */
-	public static ClaimsTransport getDefault() {
+        /**
+         * Returns the default claims transport.
+         *
+         * @return The default claims transport.
+         */
+        public static ClaimsTransport getDefault() {
 
-		return USERINFO;
-	}
+                return USERINFO;
+        }
 }

@@ -30,71 +30,71 @@ import static org.junit.jupiter.api.Assertions.fail;
 class OIDCResponseTypeValidatorTest {
 
 
-	@Test
-	void pass() {
+        @Test
+        void pass() {
 
-		ResponseType rt = new ResponseType();
-		rt.add(ResponseType.Value.CODE);
+                ResponseType rt = new ResponseType();
+                rt.add(ResponseType.Value.CODE);
 
-		OIDCResponseTypeValidator.validate(rt);
-	}
-
-
-	@Test
-	void emptyResponseType() {
-
-		ResponseType rt = new ResponseType();
-
-		try {
-			OIDCResponseTypeValidator.validate(rt);
-
-			fail("Failed to raise exception");
-		} catch (IllegalArgumentException e) {
-			// ok
-		}
-	}
+                OIDCResponseTypeValidator.validate(rt);
+        }
 
 
-	@Test
-	void tokenOnlyResponseType() {
+        @Test
+        void emptyResponseType() {
 
-		ResponseType rt = new ResponseType();
-		rt.add(ResponseType.Value.TOKEN);
+                ResponseType rt = new ResponseType();
 
-		try {
-			OIDCResponseTypeValidator.validate(rt);
+                try {
+                        OIDCResponseTypeValidator.validate(rt);
 
-			fail("Failed to raise exception");
-		} catch (IllegalArgumentException e) {
-			// ok
-		}
-	}
-
-
-	@Test
-	void unsupportedResponseType() {
-
-		ResponseType rt = new ResponseType();
-		rt.add(new ResponseType.Value("abc"));
-
-		try {
-			OIDCResponseTypeValidator.validate(rt);
-
-			fail("Failed to raise exception");
-		} catch (IllegalArgumentException e) {
-			// ok
-		}
-	}
+                        fail("Failed to raise exception");
+                } catch (IllegalArgumentException e) {
+                        // ok
+                }
+        }
 
 
-	@Test
-	void codeTokenIDTokenResponseType() {
+        @Test
+        void tokenOnlyResponseType() {
 
-		ResponseType rt = new ResponseType();
-		rt.add(ResponseType.Value.CODE);
-		rt.add(ResponseType.Value.TOKEN);
-		rt.add(OIDCResponseTypeValue.ID_TOKEN);
+                ResponseType rt = new ResponseType();
+                rt.add(ResponseType.Value.TOKEN);
 
-		OIDCResponseTypeValidator.validate(rt);
-	}
+                try {
+                        OIDCResponseTypeValidator.validate(rt);
+
+                        fail("Failed to raise exception");
+                } catch (IllegalArgumentException e) {
+                        // ok
+                }
+        }
+
+
+        @Test
+        void unsupportedResponseType() {
+
+                ResponseType rt = new ResponseType();
+                rt.add(new ResponseType.Value("abc"));
+
+                try {
+                        OIDCResponseTypeValidator.validate(rt);
+
+                        fail("Failed to raise exception");
+                } catch (IllegalArgumentException e) {
+                        // ok
+                }
+        }
+
+
+        @Test
+        void codeTokenIDTokenResponseType() {
+
+                ResponseType rt = new ResponseType();
+                rt.add(ResponseType.Value.CODE);
+                rt.add(ResponseType.Value.TOKEN);
+                rt.add(OIDCResponseTypeValue.ID_TOKEN);
+
+                OIDCResponseTypeValidator.validate(rt);
+        }
 }

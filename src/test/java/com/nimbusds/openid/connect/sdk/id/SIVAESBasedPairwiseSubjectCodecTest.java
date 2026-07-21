@@ -18,241 +18,240 @@
 package com.nimbusds.openid.connect.sdk.id;
 
 
+import com.nimbusds.jose.util.ByteUtils;
+import com.nimbusds.oauth2.sdk.id.Subject;
+import org.junit.jupiter.api.Test;
+
+import javax.crypto.spec.SecretKeySpec;
 import java.net.URI;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Random;
-import javax.crypto.spec.SecretKeySpec;
 
-import com.nimbusds.jose.util.ByteUtils;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import com.nimbusds.oauth2.sdk.id.Subject;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class SIVAESBasedPairwiseSubjectCodecTest {
 
 
-	@Test
-	void withoutPadding()
-		throws Exception {
+        @Test
+        void withoutPadding()
+                throws Exception {
 
-		for (int keyBitSize: Arrays.asList(256, 384, 512)) {
+                for (int keyBitSize: Arrays.asList(256, 384, 512)) {
 
-			byte[] keyBytes = new byte[ByteUtils.byteLength(keyBitSize)];
-			new SecureRandom().nextBytes(keyBytes);
+                        byte[] keyBytes = new byte[ByteUtils.byteLength(keyBitSize)];
+                        new SecureRandom().nextBytes(keyBytes);
 
-			SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
-			assertArrayEquals(keyBytes, codec.getSecretKey().getEncoded());
-			assertEquals(-1, codec.getPadSubjectToLength());
+                        SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+                        assertArrayEquals(keyBytes, codec.getSecretKey().getEncoded());
+                        assertEquals(-1, codec.getPadSubjectToLength());
 
-			SectorID sectorID = new SectorID(URI.create("https://example.com"));
-			Subject subject = new Subject("alice");
+                        SectorID sectorID = new SectorID(URI.create("https://example.com"));
+                        Subject subject = new Subject("alice");
 
-			Subject pairwiseSubject = codec.encode(sectorID, subject);
+                        Subject pairwiseSubject = codec.encode(sectorID, subject);
 
-//			System.out.println("Pairwise subject (" + keyBitSize + " bit key): " + pairwiseSubject);
+                        //			System.out.println("Pairwise subject (" + keyBitSize + " bit key): " + pairwiseSubject);
 
-			// Repeat
-			for (int i = 0; i < 1000; i++) {
-				assertEquals(pairwiseSubject, codec.encode(sectorID, subject));
-			}
+                        // Repeat
+                        for (int i = 0; i < 1000; i++) {
+                                assertEquals(pairwiseSubject, codec.encode(sectorID, subject));
+                        }
 
-			assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
-			assertEquals(subject, codec.decode(pairwiseSubject).getValue());
-		}
-	}
-
-
-	@Test
-	void withPadding()
-		throws Exception {
-
-		for (int keyBitSize: Arrays.asList(256, 384, 512)) {
-
-			byte[] keyBytes = new byte[ByteUtils.byteLength(keyBitSize)];
-			new SecureRandom().nextBytes(keyBytes);
-
-			int padToLength = 8;
-
-			SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"), padToLength);
-			assertArrayEquals(keyBytes, codec.getSecretKey().getEncoded());
-			assertEquals(padToLength, codec.getPadSubjectToLength());
-
-			SectorID sectorID = new SectorID(URI.create("https://example.com"));
-
-			int  pairwiseSubjectLength = -1;
-
-			// Vary subject len from 1 to 8 chars
-			for (Subject subject: Arrays.asList(
-				new Subject("1"),
-				new Subject("12"),
-				new Subject("123"),
-				new Subject("1234"),
-				new Subject("12345"),
-				new Subject("123456"),
-				new Subject("1234567"),
-				new Subject("12345678"))) {
-
-				Subject pairwiseSubject = codec.encode(sectorID, subject);
-
-				if (pairwiseSubjectLength == -1) {
-					pairwiseSubjectLength = pairwiseSubject.getValue().length();
-				} else if (pairwiseSubjectLength != pairwiseSubject.getValue().length()) {
-					fail("Unexpected change in length");
-				}
-
-//				System.out.println("Pairwise subject (" + keyBitSize + " bit key): " + pairwiseSubject);
-
-				assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
-				assertEquals(subject, codec.decode(pairwiseSubject).getValue());
-			}
-
-			// Vary subject len from 9 to 11 chars
-			for (Subject subject: Arrays.asList(
-				new Subject("123456789"),
-				new Subject("1234567890"),
-				new Subject("12345678901"))) {
-
-				Subject pairwiseSubject = codec.encode(sectorID, subject);
-
-				assertTrue(pairwiseSubjectLength < pairwiseSubject.getValue().length());
-
-				pairwiseSubjectLength = pairwiseSubject.getValue().length();
-
-//				System.out.println("Pairwise subject (" + keyBitSize + " bit key): " + pairwiseSubject);
-
-				assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
-				assertEquals(subject, codec.decode(pairwiseSubject).getValue());
-			}
-		}
-	}
+                        assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
+                        assertEquals(subject, codec.decode(pairwiseSubject).getValue());
+                }
+        }
 
 
-	@Test
-	void unsupportedKeyLength() {
+        @Test
+        void withPadding()
+                throws Exception {
 
-		byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
-		new SecureRandom().nextBytes(keyBytes);
+                for (int keyBitSize: Arrays.asList(256, 384, 512)) {
 
-		try {
-			new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The SIV AES secret key length must be 256, 384 or 512 bits", e.getMessage());
-		}
-	}
+                        byte[] keyBytes = new byte[ByteUtils.byteLength(keyBitSize)];
+                        new SecureRandom().nextBytes(keyBytes);
 
+                        int padToLength = 8;
 
-	@Test
-	void withEscapedSeparatorChars()
-		throws Exception {
+                        SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"), padToLength);
+                        assertArrayEquals(keyBytes, codec.getSecretKey().getEncoded());
+                        assertEquals(padToLength, codec.getPadSubjectToLength());
 
-		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
-		new SecureRandom().nextBytes(keyBytes);
+                        SectorID sectorID = new SectorID(URI.create("https://example.com"));
 
-		SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+                        int pairwiseSubjectLength = -1;
 
-		SectorID sectorID = new SectorID(URI.create("https://example.com"));
-		Subject subject = new Subject("a|b|c");
+                        // Vary subject len from 1 to 8 chars
+                        for (Subject subject: Arrays.asList(
+                                new Subject("1"),
+                                new Subject("12"),
+                                new Subject("123"),
+                                new Subject("1234"),
+                                new Subject("12345"),
+                                new Subject("123456"),
+                                new Subject("1234567"),
+                                new Subject("12345678"))) {
 
-		Subject pairwiseSubject = codec.encode(sectorID, subject);
+                                Subject pairwiseSubject = codec.encode(sectorID, subject);
 
-		assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
-		assertEquals(subject, codec.decode(pairwiseSubject).getValue());
-	}
+                                if (pairwiseSubjectLength == -1) {
+                                        pairwiseSubjectLength = pairwiseSubject.getValue().length();
+                                } else if (pairwiseSubjectLength != pairwiseSubject.getValue().length()) {
+                                        fail("Unexpected change in length");
+                                }
 
+                                //				System.out.println("Pairwise subject (" + keyBitSize + " bit key): " + pairwiseSubject);
 
-	@Test
-	void randomLocalSubjectLength() throws Exception {
+                                assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
+                                assertEquals(subject, codec.decode(pairwiseSubject).getValue());
+                        }
 
-		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
-		new SecureRandom().nextBytes(keyBytes);
+                        // Vary subject len from 9 to 11 chars
+                        for (Subject subject: Arrays.asList(
+                                new Subject("123456789"),
+                                new Subject("1234567890"),
+                                new Subject("12345678901"))) {
 
-		SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+                                Subject pairwiseSubject = codec.encode(sectorID, subject);
 
-		for (int i=0; i < 100; i++) {
+                                assertTrue(pairwiseSubjectLength < pairwiseSubject.getValue().length());
 
-			int subByteLen = new Random().nextInt(11) + 1; // 1 .. 12
-			Subject localSubject = new Subject(subByteLen);
+                                pairwiseSubjectLength = pairwiseSubject.getValue().length();
 
-			Subject pairWiseSubject = codec.encode(new SectorID("example.com"), localSubject);
-//			System.out.println(pairWiseSubject);
-			assertEquals(localSubject, codec.decode(pairWiseSubject).getValue());
-		}
-	}
+                                //				System.out.println("Pairwise subject (" + keyBitSize + " bit key): " + pairwiseSubject);
 
-
-	@Test
-	void decryptFail() {
-
-		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
-		new SecureRandom().nextBytes(keyBytes);
-
-		SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
-		try {
-			codec.decode(new Subject("abcxyzabcxyzabcxyzabcxyzabcxyz"));
-			fail();
-		} catch (InvalidPairwiseSubjectException e) {
-			assertEquals("Decryption failed: authentication in SIV decryption failed", e.getMessage());
-		}
-	}
+                                assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
+                                assertEquals(subject, codec.decode(pairwiseSubject).getValue());
+                        }
+                }
+        }
 
 
-	@Test
-	void nullSecretKey() {
-		try {
-			new SIVAESBasedPairwiseSubjectCodec(null);
-			fail();
-		} catch (NullPointerException e) {
-			// ok
-		}
-	}
+        @Test
+        void unsupportedKeyLength() {
+
+                byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
+                new SecureRandom().nextBytes(keyBytes);
+
+                try {
+                        new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The SIV AES secret key length must be 256, 384 or 512 bits", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void nullSecretKeyWithPadding() {
-		try {
-			new SIVAESBasedPairwiseSubjectCodec(null, 10);
-			fail();
-		} catch (NullPointerException e) {
-			// ok
-		}
-	}
+        @Test
+        void withEscapedSeparatorChars()
+                throws Exception {
+
+                byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
+                new SecureRandom().nextBytes(keyBytes);
+
+                SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+
+                SectorID sectorID = new SectorID(URI.create("https://example.com"));
+                Subject subject = new Subject("a|b|c");
+
+                Subject pairwiseSubject = codec.encode(sectorID, subject);
+
+                assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
+                assertEquals(subject, codec.decode(pairwiseSubject).getValue());
+        }
 
 
-	@Test
-	void unsupportedKeyLengthUpdatedErrorMessage() {
-		byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
-		new SecureRandom().nextBytes(keyBytes);
+        @Test
+        void randomLocalSubjectLength()
+                throws Exception {
 
-		try {
-			new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The SIV AES secret key length must be 256, 384 or 512 bits", e.getMessage());
-		}
-	}
+                byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
+                new SecureRandom().nextBytes(keyBytes);
+
+                SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+
+                for (int i = 0; i < 100; i++) {
+
+                        int subByteLen = new Random().nextInt(11) + 1; // 1 .. 12
+                        Subject localSubject = new Subject(subByteLen);
+
+                        Subject pairWiseSubject = codec.encode(new SectorID("example.com"), localSubject);
+                        //			System.out.println(pairWiseSubject);
+                        assertEquals(localSubject, codec.decode(pairWiseSubject).getValue());
+                }
+        }
 
 
-	@Test
-	void padSubjectToLengthZero() throws Exception {
-		// padSubjectToLength = 0 should be valid (equivalent to -1)
-		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
-		new SecureRandom().nextBytes(keyBytes);
+        @Test
+        void decryptFail() {
 
-		SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"), 0);
-		assertEquals(0, codec.getPadSubjectToLength());
+                byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
+                new SecureRandom().nextBytes(keyBytes);
 
-		SectorID sectorID = new SectorID(URI.create("https://example.com"));
-		Subject subject = new Subject("alice");
+                SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+                try {
+                        codec.decode(new Subject("abcxyzabcxyzabcxyzabcxyzabcxyz"));
+                        fail();
+                } catch (InvalidPairwiseSubjectException e) {
+                        assertEquals("Decryption failed: authentication in SIV decryption failed", e.getMessage());
+                }
+        }
 
-		Subject pairwiseSubject = codec.encode(sectorID, subject);
-		assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
-		assertEquals(subject, codec.decode(pairwiseSubject).getValue());
-	}
+
+        @Test
+        void nullSecretKey() {
+                try {
+                        new SIVAESBasedPairwiseSubjectCodec(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        // ok
+                }
+        }
+
+
+        @Test
+        void nullSecretKeyWithPadding() {
+                try {
+                        new SIVAESBasedPairwiseSubjectCodec(null, 10);
+                        fail();
+                } catch (NullPointerException e) {
+                        // ok
+                }
+        }
+
+
+        @Test
+        void unsupportedKeyLengthUpdatedErrorMessage() {
+                byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
+                new SecureRandom().nextBytes(keyBytes);
+
+                try {
+                        new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"));
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The SIV AES secret key length must be 256, 384 or 512 bits", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void padSubjectToLengthZero()
+                throws Exception {
+                // padSubjectToLength = 0 should be valid (equivalent to -1)
+                byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
+                new SecureRandom().nextBytes(keyBytes);
+
+                SIVAESBasedPairwiseSubjectCodec codec = new SIVAESBasedPairwiseSubjectCodec(new SecretKeySpec(keyBytes, "AES"), 0);
+                assertEquals(0, codec.getPadSubjectToLength());
+
+                SectorID sectorID = new SectorID(URI.create("https://example.com"));
+                Subject subject = new Subject("alice");
+
+                Subject pairwiseSubject = codec.encode(sectorID, subject);
+                assertEquals(sectorID, codec.decode(pairwiseSubject).getKey());
+                assertEquals(subject, codec.decode(pairwiseSubject).getValue());
+        }
 }

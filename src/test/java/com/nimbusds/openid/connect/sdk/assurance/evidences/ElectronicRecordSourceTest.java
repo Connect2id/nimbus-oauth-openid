@@ -18,98 +18,96 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 import com.nimbusds.openid.connect.sdk.claims.Address;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ElectronicRecordSourceTest {
 
 
-	@Test
-	void empty() throws Exception {
+        @Test
+        void empty()
+                throws Exception {
 
-		ElectronicRecordSource documentIssuer = new ElectronicRecordSource(null, null, null, null);
+                ElectronicRecordSource documentIssuer = new ElectronicRecordSource(null, null, null, null);
 
-		assertNull(documentIssuer.getName());
-		assertNull(documentIssuer.getAddress());
-		assertNull(documentIssuer.getCountryCode());
-		assertNull(documentIssuer.getJurisdiction());
+                assertNull(documentIssuer.getName());
+                assertNull(documentIssuer.getAddress());
+                assertNull(documentIssuer.getCountryCode());
+                assertNull(documentIssuer.getJurisdiction());
 
-		JSONObject jsonObject = documentIssuer.toJSONObject();
+                JSONObject jsonObject = documentIssuer.toJSONObject();
 
-		assertTrue(jsonObject.isEmpty());
+                assertTrue(jsonObject.isEmpty());
 
-		documentIssuer = ElectronicRecordSource.parse(jsonObject);
+                documentIssuer = ElectronicRecordSource.parse(jsonObject);
 
-		assertNull(documentIssuer.getName());
-		assertNull(documentIssuer.getAddress());
-		assertNull(documentIssuer.getCountryCode());
-		assertNull(documentIssuer.getJurisdiction());
-
-
-		assertEquals(documentIssuer, new ElectronicRecordSource(null, null, null, null));
-		assertEquals(documentIssuer.hashCode(), new ElectronicRecordSource(null, null, null, null).hashCode());
-	}
+                assertNull(documentIssuer.getName());
+                assertNull(documentIssuer.getAddress());
+                assertNull(documentIssuer.getCountryCode());
+                assertNull(documentIssuer.getJurisdiction());
 
 
-	@Test
-	void fullySet() throws Exception {
-
-		Name name = new Name("Alice");
-
-		Address address = new Address();
-		address.setStreetAddress("Some street");
-		address.setLocality("Some locality");
-		address.setPostalCode("1000");
-		address.setCountry("Wonderland");
-
-		CountryCode countryCode = new ISO3166_1Alpha2CountryCode("BG");
-		Jurisdiction jurisdiction = new Jurisdiction("BG-BUL");
-
-		ElectronicRecordSource documentIssuer = new ElectronicRecordSource(name, address, countryCode, jurisdiction);
-
-		assertEquals(name, documentIssuer.getName());
-		assertEquals(address, documentIssuer.getAddress());
-		assertEquals(countryCode, documentIssuer.getCountryCode());
-		assertEquals(jurisdiction, documentIssuer.getJurisdiction());
-
-		JSONObject jsonObject = documentIssuer.toJSONObject();
-		assertEquals(name.getValue(), jsonObject.get("name"));
-		assertEquals(address.getStreetAddress(), jsonObject.get("street_address"));
-		assertEquals(address.getLocality(), jsonObject.get("locality"));
-		assertEquals(address.getPostalCode(), jsonObject.get("postal_code"));
-		assertEquals(address.getCountry(), jsonObject.get("country"));
-		assertEquals(countryCode.getValue(), jsonObject.get("country_code"));
-		assertEquals(jurisdiction.getValue(), jsonObject.get("jurisdiction"));
-		assertEquals(7, jsonObject.size());
-
-		documentIssuer = ElectronicRecordSource.parse(jsonObject);
-		assertEquals(name, documentIssuer.getName());
-		assertEquals(address, documentIssuer.getAddress());
-		assertEquals(countryCode, documentIssuer.getCountryCode());
-		assertEquals(jurisdiction, documentIssuer.getJurisdiction());
-
-		assertEquals(documentIssuer, new ElectronicRecordSource(name, address, countryCode, jurisdiction));
-		assertEquals(documentIssuer.hashCode(), new ElectronicRecordSource(name, address, countryCode, jurisdiction).hashCode());
-	}
+                assertEquals(documentIssuer, new ElectronicRecordSource(null, null, null, null));
+                assertEquals(documentIssuer.hashCode(), new ElectronicRecordSource(null, null, null, null).hashCode());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void fullySet()
+                throws Exception {
 
-		ElectronicRecordSource a = new ElectronicRecordSource(new Name("Alice"), null, new ISO3166_1Alpha2CountryCode("BG"), null);
-		ElectronicRecordSource b = new ElectronicRecordSource(new Name("Bob"), null, new ISO3166_1Alpha2CountryCode("US"), null);
+                Name name = new Name("Alice");
 
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
+                Address address = new Address();
+                address.setStreetAddress("Some street");
+                address.setLocality("Some locality");
+                address.setPostalCode("1000");
+                address.setCountry("Wonderland");
+
+                CountryCode countryCode = new ISO3166_1Alpha2CountryCode("BG");
+                Jurisdiction jurisdiction = new Jurisdiction("BG-BUL");
+
+                ElectronicRecordSource documentIssuer = new ElectronicRecordSource(name, address, countryCode, jurisdiction);
+
+                assertEquals(name, documentIssuer.getName());
+                assertEquals(address, documentIssuer.getAddress());
+                assertEquals(countryCode, documentIssuer.getCountryCode());
+                assertEquals(jurisdiction, documentIssuer.getJurisdiction());
+
+                JSONObject jsonObject = documentIssuer.toJSONObject();
+                assertEquals(name.getValue(), jsonObject.get("name"));
+                assertEquals(address.getStreetAddress(), jsonObject.get("street_address"));
+                assertEquals(address.getLocality(), jsonObject.get("locality"));
+                assertEquals(address.getPostalCode(), jsonObject.get("postal_code"));
+                assertEquals(address.getCountry(), jsonObject.get("country"));
+                assertEquals(countryCode.getValue(), jsonObject.get("country_code"));
+                assertEquals(jurisdiction.getValue(), jsonObject.get("jurisdiction"));
+                assertEquals(7, jsonObject.size());
+
+                documentIssuer = ElectronicRecordSource.parse(jsonObject);
+                assertEquals(name, documentIssuer.getName());
+                assertEquals(address, documentIssuer.getAddress());
+                assertEquals(countryCode, documentIssuer.getCountryCode());
+                assertEquals(jurisdiction, documentIssuer.getJurisdiction());
+
+                assertEquals(documentIssuer, new ElectronicRecordSource(name, address, countryCode, jurisdiction));
+                assertEquals(documentIssuer.hashCode(), new ElectronicRecordSource(name, address, countryCode, jurisdiction).hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                ElectronicRecordSource a = new ElectronicRecordSource(new Name("Alice"), null, new ISO3166_1Alpha2CountryCode("BG"), null);
+                ElectronicRecordSource b = new ElectronicRecordSource(new Name("Bob"), null, new ISO3166_1Alpha2CountryCode("US"), null);
+
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
 }

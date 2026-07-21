@@ -18,92 +18,92 @@
 package com.nimbusds.openid.connect.sdk.rp;
 
 
-import java.net.URI;
-import java.util.Date;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 class OIDCClientInformationResponseTest {
 
 
+        private static OIDCClientInformation createSampleClientInformation() {
 
-	private static OIDCClientInformation createSampleClientInformation() {
+                ClientID id = new ClientID("123");
+                Date issueDate = new Date(new Date().getTime() / 1000 * 1000);
+                OIDCClientMetadata metadata = new OIDCClientMetadata();
+                metadata.setRedirectionURI(URI.create("https://client.com/cb"));
+                metadata.applyDefaults();
+                Secret secret = new Secret();
+                BearerAccessToken accessToken = new BearerAccessToken();
+                URI uri = URI.create("https://c2id.com/client-reg/123");
 
-		ClientID id = new ClientID("123");
-		Date issueDate = new Date(new Date().getTime() / 1000 * 1000);
-		OIDCClientMetadata metadata = new OIDCClientMetadata();
-		metadata.setRedirectionURI(URI.create("https://client.com/cb"));
-		metadata.applyDefaults();
-		Secret secret = new Secret();
-		BearerAccessToken accessToken = new BearerAccessToken();
-		URI uri = URI.create("https://c2id.com/client-reg/123");
-
-		return new OIDCClientInformation(id, issueDate, metadata, secret, uri, accessToken);
-	}
-
-
-	private static void validate(OIDCClientInformation info, OIDCClientInformationResponse response) {
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(info.getID(), response.getClientInformation().getID());
-		assertEquals(info.getIDIssueDate(), response.getClientInformation().getIDIssueDate());
-		assertEquals(info.getMetadata().getRedirectionURI(), response.getClientInformation().getMetadata().getRedirectionURI());
-		assertEquals(info.getSecret().getValue(), response.getClientInformation().getSecret().getValue());
-		assertEquals(info.getRegistrationURI(), response.getClientInformation().getRegistrationURI());
-		assertEquals(info.getRegistrationAccessToken().getValue(), response.getClientInformation().getRegistrationAccessToken().getValue());
-	}
+                return new OIDCClientInformation(id, issueDate, metadata, secret, uri, accessToken);
+        }
 
 
-	@Test
-	void cycle201()
-		throws Exception {
+        private static void validate(OIDCClientInformation info,
+                                     OIDCClientInformationResponse response) {
 
-		OIDCClientInformation info = createSampleClientInformation();
-
-		boolean forNewClient = true;
-		OIDCClientInformationResponse response = new OIDCClientInformationResponse(info, forNewClient);
-		assertEquals(forNewClient, response.isForNewClient());
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(info, response.getOIDCClientInformation());
-		assertEquals(info, response.getClientInformation());
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-
-		response = OIDCClientInformationResponse.parse(httpResponse);
-		assertEquals(forNewClient, response.isForNewClient());
-
-		validate(info, response);
-	}
+                assertTrue(response.indicatesSuccess());
+                assertEquals(info.getID(), response.getClientInformation().getID());
+                assertEquals(info.getIDIssueDate(), response.getClientInformation().getIDIssueDate());
+                assertEquals(info.getMetadata().getRedirectionURI(), response.getClientInformation().getMetadata().getRedirectionURI());
+                assertEquals(info.getSecret().getValue(), response.getClientInformation().getSecret().getValue());
+                assertEquals(info.getRegistrationURI(), response.getClientInformation().getRegistrationURI());
+                assertEquals(info.getRegistrationAccessToken().getValue(), response.getClientInformation().getRegistrationAccessToken().getValue());
+        }
 
 
-	@Test
-	void cycle200()
-		throws Exception {
+        @Test
+        void cycle201()
+                throws Exception {
 
-		OIDCClientInformation info = createSampleClientInformation();
+                OIDCClientInformation info = createSampleClientInformation();
 
-		boolean forNewClient = false;
-		OIDCClientInformationResponse response = new OIDCClientInformationResponse(info, forNewClient);
-		assertEquals(forNewClient, response.isForNewClient());
+                boolean forNewClient = true;
+                OIDCClientInformationResponse response = new OIDCClientInformationResponse(info, forNewClient);
+                assertEquals(forNewClient, response.isForNewClient());
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(info, response.getOIDCClientInformation());
-		assertEquals(info, response.getClientInformation());
+                assertTrue(response.indicatesSuccess());
+                assertEquals(info, response.getOIDCClientInformation());
+                assertEquals(info, response.getClientInformation());
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-		response = OIDCClientInformationResponse.parse(httpResponse);
-		assertEquals(forNewClient, response.isForNewClient());
+                response = OIDCClientInformationResponse.parse(httpResponse);
+                assertEquals(forNewClient, response.isForNewClient());
 
-		validate(info, response);
-	}
+                validate(info, response);
+        }
+
+
+        @Test
+        void cycle200()
+                throws Exception {
+
+                OIDCClientInformation info = createSampleClientInformation();
+
+                boolean forNewClient = false;
+                OIDCClientInformationResponse response = new OIDCClientInformationResponse(info, forNewClient);
+                assertEquals(forNewClient, response.isForNewClient());
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(info, response.getOIDCClientInformation());
+                assertEquals(info, response.getClientInformation());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = OIDCClientInformationResponse.parse(httpResponse);
+                assertEquals(forNewClient, response.isForNewClient());
+
+                validate(info, response);
+        }
 }

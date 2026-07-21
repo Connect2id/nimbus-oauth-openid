@@ -18,16 +18,14 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import java.net.URI;
-
 import com.nimbusds.oauth2.sdk.as.ReadOnlyAuthorizationServerEndpointMetadata;
+
+import java.net.URI;
 
 
 /**
  * Read-only OpenID Provider (OP) endpoint metadata.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
@@ -42,29 +40,29 @@ import com.nimbusds.oauth2.sdk.as.ReadOnlyAuthorizationServerEndpointMetadata;
 public interface ReadOnlyOIDCProviderEndpointMetadata extends ReadOnlyAuthorizationServerEndpointMetadata {
 
 
-	/**
-	 * Gets the UserInfo endpoint URI. Corresponds the
-	 * {@code userinfo_endpoint} metadata field.
-	 *
-	 * @return The UserInfo endpoint URI, {@code null} if not specified.
-	 */
-	URI getUserInfoEndpointURI();
+        /**
+         * Gets the UserInfo endpoint URI. Corresponds the {@code userinfo_endpoint} metadata
+         * field.
+         *
+         * @return The UserInfo endpoint URI, {@code null} if not specified.
+         */
+        URI getUserInfoEndpointURI();
 
 
-	/**
-	 * Gets the cross-origin check session iframe URI. Corresponds to the
-	 * {@code check_session_iframe} metadata field.
-	 *
-	 * @return The check session iframe URI, {@code null} if not specified.
-	 */
-	URI getCheckSessionIframeURI();
+        /**
+         * Gets the cross-origin check session iframe URI. Corresponds to the
+         * {@code check_session_iframe} metadata field.
+         *
+         * @return The check session iframe URI, {@code null} if not specified.
+         */
+        URI getCheckSessionIframeURI();
 
 
-	/**
-	 * Gets the logout endpoint URI. Corresponds to the
-	 * {@code end_session_endpoint} metadata field.
-	 *
-	 * @return The logoout endpoint URI, {@code null} if not specified.
-	 */
-	URI getEndSessionEndpointURI();
+        /**
+         * Gets the logout endpoint URI. Corresponds to the {@code end_session_endpoint} metadata
+         * field.
+         *
+         * @return The logoout endpoint URI, {@code null} if not specified.
+         */
+        URI getEndSessionEndpointURI();
 }

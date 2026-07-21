@@ -18,27 +18,22 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import java.net.URI;
-
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.AbstractConfigurationRequest;
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import net.jcip.annotations.Immutable;
+
+import java.net.URI;
 
 
 /**
  * OpenID Provider (OP) configuration request.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * GET /.well-known/openid-configuration HTTP/1.1
  * Host: example.com
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Discovery 1.0
  * </ul>
@@ -47,33 +42,32 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 public class OIDCProviderConfigurationRequest extends AbstractConfigurationRequest {
 
 
-	/**
-	 * The well-known path for OpenID Provider metadata.
-	 */
-	public static final String OPENID_PROVIDER_WELL_KNOWN_PATH = "/.well-known/openid-configuration";
+        /**
+         * The well-known path for OpenID Provider metadata.
+         */
+        public static final String OPENID_PROVIDER_WELL_KNOWN_PATH = "/.well-known/openid-configuration";
 
 
-	/**
-	 * Creates a new OpenID Provider configuration request using the
-	 * {@link WellKnownPathComposeStrategy#POSTFIX postfix well-known path
-	 * composition strategy}.
-	 *
-	 * @param issuer The issuer. Must represent a valid URL.
-	 */
-	public OIDCProviderConfigurationRequest(final Issuer issuer) {
-		this(issuer, WellKnownPathComposeStrategy.POSTFIX);
-	}
+        /**
+         * Creates a new OpenID Provider configuration request using the
+         * {@link WellKnownPathComposeStrategy#POSTFIX postfix well-known path composition
+         * strategy}.
+         *
+         * @param issuer The issuer. Must represent a valid URL.
+         */
+        public OIDCProviderConfigurationRequest(final Issuer issuer) {
+                this(issuer, WellKnownPathComposeStrategy.POSTFIX);
+        }
 
 
-	/**
-	 * Creates a new OpenID Provider configuration request.
-	 *
-	 * @param issuer   The issuer. Must represent a valid URL.
-	 * @param strategy The well-known path composition strategy. Must not
-	 *                 be {@code null}.
-	 *
-	 */
-	public OIDCProviderConfigurationRequest(final Issuer issuer, final WellKnownPathComposeStrategy strategy) {
-		super(URI.create(issuer.getValue()), OPENID_PROVIDER_WELL_KNOWN_PATH, strategy);
-	}
+        /**
+         * Creates a new OpenID Provider configuration request.
+         *
+         * @param issuer   The issuer. Must represent a valid URL.
+         * @param strategy The well-known path composition strategy. Must not be {@code null}.
+         */
+        public OIDCProviderConfigurationRequest(final Issuer issuer,
+                                                final WellKnownPathComposeStrategy strategy) {
+                super(URI.create(issuer.getValue()), OPENID_PROVIDER_WELL_KNOWN_PATH, strategy);
+        }
 }

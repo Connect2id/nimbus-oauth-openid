@@ -18,12 +18,7 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JWSAlgorithm;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -33,84 +28,87 @@ import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.claims.UserInfo;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class UserInfoSuccessResponseTest {
 
 
-	@Test
-	void plain()
-		throws Exception {
+        @Test
+        void plain()
+                throws Exception {
 
-		UserInfo claims = new UserInfo(new Subject("alice"));
-		claims.setName("Alice Adams");
-		claims.setEmailAddress("alice@wonderland.net");
-		claims.setEmailVerified(true);
+                UserInfo claims = new UserInfo(new Subject("alice"));
+                claims.setName("Alice Adams");
+                claims.setEmailAddress("alice@wonderland.net");
+                claims.setEmailVerified(true);
 
-		UserInfoSuccessResponse response = new UserInfoSuccessResponse(claims);
+                UserInfoSuccessResponse response = new UserInfoSuccessResponse(claims);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals("application/json; charset=UTF-8", response.getEntityContentType().toString());
-		assertNull(response.getUserInfoJWT());
-		assertEquals(claims, response.getUserInfo());
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                assertTrue(response.indicatesSuccess());
+                assertEquals("application/json; charset=UTF-8", response.getEntityContentType().toString());
+                assertNull(response.getUserInfoJWT());
+                assertEquals(claims, response.getUserInfo());
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-		response = UserInfoSuccessResponse.parse(httpResponse);
+                response = UserInfoSuccessResponse.parse(httpResponse);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals("application/json; charset=UTF-8", response.getEntityContentType().toString());
-		assertNull(response.getUserInfoJWT());
+                assertTrue(response.indicatesSuccess());
+                assertEquals("application/json; charset=UTF-8", response.getEntityContentType().toString());
+                assertNull(response.getUserInfoJWT());
 
-		claims = response.getUserInfo();
+                claims = response.getUserInfo();
 
-		assertEquals("alice", claims.getSubject().getValue());
-		assertEquals("Alice Adams", claims.getName());
-		assertEquals("alice@wonderland.net", claims.getEmailAddress());
-		assertTrue(claims.getEmailVerified());
-	}
+                assertEquals("alice", claims.getSubject().getValue());
+                assertEquals("Alice Adams", claims.getName());
+                assertEquals("alice@wonderland.net", claims.getEmailAddress());
+                assertTrue(claims.getEmailVerified());
+        }
 
 
-	@Test
-	void jwt()
-		throws Exception {
+        @Test
+        void jwt()
+                throws Exception {
 
-		UserInfo claims = new UserInfo(new Subject("alice"));
-		claims.setName("Alice Adams");
-		claims.setEmailAddress("alice@wonderland.net");
-		claims.setEmailVerified(true);
+                UserInfo claims = new UserInfo(new Subject("alice"));
+                claims.setName("Alice Adams");
+                claims.setEmailAddress("alice@wonderland.net");
+                claims.setEmailVerified(true);
 
-		JWTClaimsSet claimsSet = claims.toJWTClaimsSet();
+                JWTClaimsSet claimsSet = claims.toJWTClaimsSet();
 
-		Secret secret = new Secret();
+                Secret secret = new Secret();
 
-		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claimsSet);
+                SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claimsSet);
 
-		jwt.sign(new MACSigner(secret.getValueBytes()));
+                jwt.sign(new MACSigner(secret.getValueBytes()));
 
-		UserInfoSuccessResponse response = new UserInfoSuccessResponse(jwt);
+                UserInfoSuccessResponse response = new UserInfoSuccessResponse(jwt);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(jwt, response.getUserInfoJWT());
-		assertEquals("application/jwt; charset=UTF-8", response.getEntityContentType().toString());
-		assertNull(response.getUserInfo());
+                assertTrue(response.indicatesSuccess());
+                assertEquals(jwt, response.getUserInfoJWT());
+                assertEquals("application/jwt; charset=UTF-8", response.getEntityContentType().toString());
+                assertNull(response.getUserInfo());
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-		response = UserInfoSuccessResponse.parse(httpResponse);
+                response = UserInfoSuccessResponse.parse(httpResponse);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals("application/jwt; charset=UTF-8", response.getEntityContentType().toString());
-		assertNull(response.getUserInfo());
+                assertTrue(response.indicatesSuccess());
+                assertEquals("application/jwt; charset=UTF-8", response.getEntityContentType().toString());
+                assertNull(response.getUserInfo());
 
-		jwt = (SignedJWT)response.getUserInfoJWT();
+                jwt = (SignedJWT)response.getUserInfoJWT();
 
-		assertEquals(JWSObject.State.SIGNED, jwt.getState());
+                assertEquals(JWSObject.State.SIGNED, jwt.getState());
 
-		claims = new UserInfo(response.getUserInfoJWT().getJWTClaimsSet());
+                claims = new UserInfo(response.getUserInfoJWT().getJWTClaimsSet());
 
-		assertEquals("alice", claims.getSubject().getValue());
-		assertEquals("Alice Adams", claims.getName());
-		assertEquals("alice@wonderland.net", claims.getEmailAddress());
-		assertTrue(claims.getEmailVerified());
-	}
+                assertEquals("alice", claims.getSubject().getValue());
+                assertEquals("Alice Adams", claims.getName());
+                assertEquals("alice@wonderland.net", claims.getEmailAddress());
+                assertTrue(claims.getEmailVerified());
+        }
 }

@@ -26,19 +26,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ProcedureTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String value = "value";
-		Procedure procedure = new Procedure(value);
-		assertEquals(value, procedure.getValue());
-	}
+                String value = "value";
+                Procedure procedure = new Procedure(value);
+                assertEquals(value, procedure.getValue());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void equality() {
 
-		assertEquals(new Procedure("1"), new Procedure("1"));
-		assertEquals(new Procedure("1").hashCode(), new Procedure("1").hashCode());
-	}
+                assertEquals(new Procedure("1"), new Procedure("1"));
+                assertEquals(new Procedure("1").hashCode(), new Procedure("1").hashCode());
+        }
 }

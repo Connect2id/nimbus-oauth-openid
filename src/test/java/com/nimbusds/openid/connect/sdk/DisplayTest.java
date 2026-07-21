@@ -18,8 +18,8 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -30,81 +30,82 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class DisplayTest {
 
-	@Test
-	void testToString() {
 
-		assertEquals("page", Display.PAGE.toString());
-		assertEquals("popup", Display.POPUP.toString());
-		assertEquals("touch", Display.TOUCH.toString());
-		assertEquals("wap", Display.WAP.toString());
-	}
+        @Test
+        void testToString() {
 
-
-	@Test
-	void testDefault() {
-
-		assertEquals(Display.PAGE, Display.getDefault());
-	}
+                assertEquals("page", Display.PAGE.toString());
+                assertEquals("popup", Display.POPUP.toString());
+                assertEquals("touch", Display.TOUCH.toString());
+                assertEquals("wap", Display.WAP.toString());
+        }
 
 
-	@Test
-	void parsePage()
-		throws Exception {
+        @Test
+        void testDefault() {
 
-		assertEquals(Display.PAGE, Display.parse("page"));
-	}
-
-
-	@Test
-	void parsePopup()
-		throws Exception {
-
-		assertEquals(Display.POPUP, Display.parse("popup"));
-	}
+                assertEquals(Display.PAGE, Display.getDefault());
+        }
 
 
-	@Test
-	void parseTouch()
-		throws Exception {
+        @Test
+        void parsePage()
+                throws Exception {
 
-		assertEquals(Display.TOUCH, Display.parse("touch"));
-	}
-
-
-	@Test
-	void parseWap()
-		throws Exception {
-
-		assertEquals(Display.WAP, Display.parse("wap"));
-	}
+                assertEquals(Display.PAGE, Display.parse("page"));
+        }
 
 
-	@Test
-	void parseNull()
-		throws Exception {
+        @Test
+        void parsePopup()
+                throws Exception {
 
-		assertEquals(Display.PAGE, Display.parse(null));
-	}
-
-
-	@Test
-	void parseEmptyString()
-		throws Exception {
-
-		assertEquals(Display.PAGE, Display.parse(""));
-	}
+                assertEquals(Display.POPUP, Display.parse("popup"));
+        }
 
 
-	@Test
-	void parseException() {
+        @Test
+        void parseTouch()
+                throws Exception {
 
-		try {
-			Display.parse("some-unsupported-display-type");
+                assertEquals(Display.TOUCH, Display.parse("touch"));
+        }
 
-			fail("Failed to throw parse exception");
 
-		} catch (ParseException e) {
-			// ok
-		}
-	}
+        @Test
+        void parseWap()
+                throws Exception {
+
+                assertEquals(Display.WAP, Display.parse("wap"));
+        }
+
+
+        @Test
+        void parseNull()
+                throws Exception {
+
+                assertEquals(Display.PAGE, Display.parse(null));
+        }
+
+
+        @Test
+        void parseEmptyString()
+                throws Exception {
+
+                assertEquals(Display.PAGE, Display.parse(""));
+        }
+
+
+        @Test
+        void parseException() {
+
+                try {
+                        Display.parse("some-unsupported-display-type");
+
+                        fail("Failed to throw parse exception");
+
+                } catch (ParseException e) {
+                        // ok
+                }
+        }
 }

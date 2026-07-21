@@ -20,38 +20,36 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class OccupationTest {
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertEquals(new Occupation("Record administrator"), new Occupation("Record administrator"));
-		assertEquals(new Occupation("Record administrator").hashCode(), new Occupation("Record administrator").hashCode());
-	}
-
-
-	@Test
-	void inequality() {
-
-		assertNotSame(new Occupation("Record administrator"), new Occupation("DB administrator"));
-		assertNotSame(new Occupation("Record administrator").hashCode(), new Occupation("DB administrator").hashCode());
-	}
+                assertEquals(new Occupation("Record administrator"), new Occupation("Record administrator"));
+                assertEquals(new Occupation("Record administrator").hashCode(), new Occupation("Record administrator").hashCode());
+        }
 
 
-	@Test
-	void rejectNull() {
+        @Test
+        void inequality() {
 
-		try {
-			new Occupation(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertNotSame(new Occupation("Record administrator"), new Occupation("DB administrator"));
+                assertNotSame(new Occupation("Record administrator").hashCode(), new Occupation("DB administrator").hashCode());
+        }
+
+
+        @Test
+        void rejectNull() {
+
+                try {
+                        new Occupation(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The value must not be null or blank", e.getMessage());
+                }
+        }
 }

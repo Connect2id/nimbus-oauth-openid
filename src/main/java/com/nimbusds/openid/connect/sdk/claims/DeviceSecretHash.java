@@ -24,9 +24,7 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Device secret hash ({@code ds_hash}).
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect Native SSO for Mobile Apps 1.0
  * </ul>
@@ -35,23 +33,23 @@ import net.jcip.annotations.Immutable;
 public class DeviceSecretHash extends Identifier {
 
 
-	private static final long serialVersionUID = 7571589899267568513L;
+        private static final long serialVersionUID = 7571589899267568513L;
 
 
-	/**
-	 * Creates a new device secret hash with the specified value.
-	 *
-	 * @param value The device secret hash value. Must not be {@code null}.
-	 */
-	public DeviceSecretHash(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new device secret hash with the specified value.
+         *
+         * @param value The device secret hash value. Must not be {@code null}.
+         */
+        public DeviceSecretHash(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof DeviceSecretHash &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof DeviceSecretHash &&
+                        this.toString().equals(object.toString());
+        }
 }

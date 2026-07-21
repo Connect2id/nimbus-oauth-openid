@@ -28,41 +28,41 @@ import com.nimbusds.oauth2.sdk.client.RegistrationError;
 public class InvalidSoftwareStatementException extends Exception {
 
 
-	private static final long serialVersionUID = -3170931736329757864L;
+        private static final long serialVersionUID = -3170931736329757864L;
 
 
-	/**
-	 * Creates a new invalid software statement exception.
-	 *
-	 * @param message The message, {@code null} if not specified.
-	 */
-	public InvalidSoftwareStatementException(final String message) {
-		this(message, null);
-	}
+        /**
+         * Creates a new invalid software statement exception.
+         *
+         * @param message The message, {@code null} if not specified.
+         */
+        public InvalidSoftwareStatementException(final String message) {
+                this(message, null);
+        }
 
 
-	/**
-	 * Creates a new invalid software statement exception.
-	 *
-	 * @param message The message, {@code null} if not specified.
-	 * @param cause   The error cause, {@code null} if not specified.
-	 */
-	public InvalidSoftwareStatementException(final String message, final Throwable cause) {
-		super(message, cause);
-	}
+        /**
+         * Creates a new invalid software statement exception.
+         *
+         * @param message The message, {@code null} if not specified.
+         * @param cause   The error cause, {@code null} if not specified.
+         */
+        public InvalidSoftwareStatementException(final String message, final Throwable cause) {
+                super(message, cause);
+        }
 
 
-	/**
-	 * Returns the error object to return, an instance of a
-	 * {@link RegistrationError#INVALID_SOFTWARE_STATEMENT}.
-	 *
-	 * @return The error object.
-	 */
-	public ErrorObject getErrorObject() {
-		if (getMessage() != null) {
-			return RegistrationError.INVALID_SOFTWARE_STATEMENT.setDescription(getMessage());
-		} else {
-			return RegistrationError.INVALID_SOFTWARE_STATEMENT;
-		}
-	}
+        /**
+         * Returns the error object to return, an instance of a
+         * {@link RegistrationError#INVALID_SOFTWARE_STATEMENT}.
+         *
+         * @return The error object.
+         */
+        public ErrorObject getErrorObject() {
+                if (getMessage() != null) {
+                        return RegistrationError.INVALID_SOFTWARE_STATEMENT.setDescription(getMessage());
+                } else {
+                        return RegistrationError.INVALID_SOFTWARE_STATEMENT;
+                }
+        }
 }

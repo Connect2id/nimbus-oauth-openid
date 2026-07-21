@@ -18,69 +18,72 @@
 package com.nimbusds.openid.connect.sdk;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
+import org.junit.jupiter.api.Test;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.nimbusds.oauth2.sdk.ErrorObject;
 
 
 class OIDCErrorTest {
 
 
-	@Test
-	void codes() throws Exception {
+        @Test
+        void codes()
+                throws Exception {
 
-		assertEquals("interaction_required", OIDCError.INTERACTION_REQUIRED.getCode());
-		assertEquals("login_required", OIDCError.LOGIN_REQUIRED.getCode());
-		assertEquals("account_selection_required", OIDCError.ACCOUNT_SELECTION_REQUIRED.getCode());
-		assertEquals("consent_required", OIDCError.CONSENT_REQUIRED.getCode());
-		assertEquals("unmet_authentication_requirements", OIDCError.UNMET_AUTHENTICATION_REQUIREMENTS.getCode());
-		assertEquals("registration_not_supported", OIDCError.REGISTRATION_NOT_SUPPORTED.getCode());
+                assertEquals("interaction_required", OIDCError.INTERACTION_REQUIRED.getCode());
+                assertEquals("login_required", OIDCError.LOGIN_REQUIRED.getCode());
+                assertEquals("account_selection_required", OIDCError.ACCOUNT_SELECTION_REQUIRED.getCode());
+                assertEquals("consent_required", OIDCError.CONSENT_REQUIRED.getCode());
+                assertEquals("unmet_authentication_requirements", OIDCError.UNMET_AUTHENTICATION_REQUIREMENTS.getCode());
+                assertEquals("registration_not_supported", OIDCError.REGISTRATION_NOT_SUPPORTED.getCode());
 
-		assertEquals(6, getErrorObjectConstants().size());
-	}
-
-
-	@Test
-	void errorCodeStringConstantsAreProvided() throws Exception {
-		Set<String> errorCodeStringConstants = getErrorCodeStringConstants();
-		Set<ErrorObject> errorObjectConstants = getErrorObjectConstants();
-		for (ErrorObject eo : errorObjectConstants) {
-			assertTrue(errorCodeStringConstants.contains(eo.getCode()));
-		}
-	}
+                assertEquals(6, getErrorObjectConstants().size());
+        }
 
 
-	private Set<String> getErrorCodeStringConstants() throws IllegalAccessException {
-		Field[] oidcErrorFields = OIDCError.class.getDeclaredFields();
-		Set<String> errorCodeStringConstants = new HashSet<>();
-		for (Field field : oidcErrorFields) {
-			if (field.getType().equals(String.class)
-				&& Modifier.isPublic(field.getModifiers())
-				&& Modifier.isFinal(field.getModifiers())
-				&& Modifier.isStatic(field.getModifiers())) {
-				errorCodeStringConstants.add((String) field.get(this));
-			}
-		}
-		return errorCodeStringConstants;
-	}
+        @Test
+        void errorCodeStringConstantsAreProvided()
+                throws Exception {
+                Set<String> errorCodeStringConstants = getErrorCodeStringConstants();
+                Set<ErrorObject> errorObjectConstants = getErrorObjectConstants();
+                for (ErrorObject eo: errorObjectConstants) {
+                        assertTrue(errorCodeStringConstants.contains(eo.getCode()));
+                }
+        }
 
 
-	private Set<ErrorObject> getErrorObjectConstants() throws IllegalAccessException {
-		Field[] oidcErrorFields = OIDCError.class.getDeclaredFields();
-		Set<ErrorObject> errorObjectConstants = new HashSet<>();
-		for (Field field : oidcErrorFields) {
-			if (field.getType().equals(ErrorObject.class)) {
-				errorObjectConstants.add((ErrorObject) field.get(this));
-			}
-		}
-		return errorObjectConstants;
-	}
+        private Set<String> getErrorCodeStringConstants()
+                throws IllegalAccessException {
+                Field[] oidcErrorFields = OIDCError.class.getDeclaredFields();
+                Set<String> errorCodeStringConstants = new HashSet<>();
+                for (Field field: oidcErrorFields) {
+                        if (field.getType().equals(String.class)
+                                && Modifier.isPublic(field.getModifiers())
+                                && Modifier.isFinal(field.getModifiers())
+                                && Modifier.isStatic(field.getModifiers())) {
+                                errorCodeStringConstants.add((String)field.get(this));
+                        }
+                }
+                return errorCodeStringConstants;
+        }
+
+
+        private Set<ErrorObject> getErrorObjectConstants()
+                throws IllegalAccessException {
+                Field[] oidcErrorFields = OIDCError.class.getDeclaredFields();
+                Set<ErrorObject> errorObjectConstants = new HashSet<>();
+                for (Field field: oidcErrorFields) {
+                        if (field.getType().equals(ErrorObject.class)) {
+                                errorObjectConstants.add((ErrorObject)field.get(this));
+                        }
+                }
+                return errorObjectConstants;
+        }
 }

@@ -18,95 +18,92 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
 import java.util.Arrays;
 
-import net.minidev.json.JSONObject;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class BirthplaceTest {
 
 
-	@Test
-	void constructorJsonObjectNoneSet() {
+        @Test
+        void constructorJsonObjectNoneSet() {
 
-		Birthplace birthplace = new Birthplace(new JSONObject());
-		assertNull(birthplace.getCountry());
-		assertNull(birthplace.getRegion());
-		assertNull(birthplace.getLocality());
+                Birthplace birthplace = new Birthplace(new JSONObject());
+                assertNull(birthplace.getCountry());
+                assertNull(birthplace.getRegion());
+                assertNull(birthplace.getLocality());
 
-		assertTrue(birthplace.toJSONObject().isEmpty());
-	}
-
-
-	@Test
-	void paramConstructorNoneSet() {
-
-		Birthplace birthplace = new Birthplace(null, null, null);
-		assertNull(birthplace.getCountry());
-		assertNull(birthplace.getRegion());
-		assertNull(birthplace.getLocality());
-	}
+                assertTrue(birthplace.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void paramConstructorAllSet() {
+        @Test
+        void paramConstructorNoneSet() {
 
-		for (CountryCode countryCode: Arrays.asList(
-			ISO3166_1Alpha2CountryCode.DE,
-			ISO3166_1Alpha3CountryCode.DEU,
-			ISO3166_3CountryCode.DDDE)) {
-
-			Birthplace birthplace = new Birthplace(countryCode, "Muster Region", "Musterstadt");
-			assertEquals(countryCode.getValue(), birthplace.getCountry().getValue());
-			assertEquals("Muster Region", birthplace.getRegion());
-			assertEquals("Musterstadt", birthplace.getLocality());
-
-			JSONObject jsonObject = birthplace.toJSONObject();
-			assertEquals(3, jsonObject.size());
-
-			birthplace = new Birthplace(jsonObject);
-			assertEquals(countryCode.getValue(), birthplace.getCountry().getValue());
-			assertEquals("Muster Region", birthplace.getRegion());
-			assertEquals("Musterstadt", birthplace.getLocality());
-		}
-	}
+                Birthplace birthplace = new Birthplace(null, null, null);
+                assertNull(birthplace.getCountry());
+                assertNull(birthplace.getRegion());
+                assertNull(birthplace.getLocality());
+        }
 
 
-	@Test
-	void gettersAndSetters() {
+        @Test
+        void paramConstructorAllSet() {
 
-		for (CountryCode countryCode: Arrays.asList(
-			ISO3166_1Alpha2CountryCode.DE,
-			ISO3166_1Alpha3CountryCode.DEU,
-			ISO3166_3CountryCode.DDDE)) {
+                for (CountryCode countryCode: Arrays.asList(
+                        ISO3166_1Alpha2CountryCode.DE,
+                        ISO3166_1Alpha3CountryCode.DEU,
+                        ISO3166_3CountryCode.DDDE)) {
 
-			Birthplace birthplace = new Birthplace(new JSONObject());
+                        Birthplace birthplace = new Birthplace(countryCode, "Muster Region", "Musterstadt");
+                        assertEquals(countryCode.getValue(), birthplace.getCountry().getValue());
+                        assertEquals("Muster Region", birthplace.getRegion());
+                        assertEquals("Musterstadt", birthplace.getLocality());
 
-			birthplace.setCountry(countryCode);
-			assertEquals(countryCode, birthplace.getCountry());
+                        JSONObject jsonObject = birthplace.toJSONObject();
+                        assertEquals(3, jsonObject.size());
 
-			birthplace.setCountry(null);
-			assertNull(birthplace.getCountry());
+                        birthplace = new Birthplace(jsonObject);
+                        assertEquals(countryCode.getValue(), birthplace.getCountry().getValue());
+                        assertEquals("Muster Region", birthplace.getRegion());
+                        assertEquals("Musterstadt", birthplace.getLocality());
+                }
+        }
 
-			birthplace.setRegion("Muster Region");
-			assertEquals("Muster Region", birthplace.getRegion());
 
-			birthplace.setRegion(null);
-			assertNull(birthplace.getRegion());
+        @Test
+        void gettersAndSetters() {
 
-			birthplace.setLocality("Musterstadt");
-			assertEquals("Musterstadt", birthplace.getLocality());
+                for (CountryCode countryCode: Arrays.asList(
+                        ISO3166_1Alpha2CountryCode.DE,
+                        ISO3166_1Alpha3CountryCode.DEU,
+                        ISO3166_3CountryCode.DDDE)) {
 
-			birthplace.setLocality(null);
-			assertNull(birthplace.getLocality());
+                        Birthplace birthplace = new Birthplace(new JSONObject());
 
-			assertTrue(birthplace.toJSONObject().isEmpty());
-		}
-	}
+                        birthplace.setCountry(countryCode);
+                        assertEquals(countryCode, birthplace.getCountry());
+
+                        birthplace.setCountry(null);
+                        assertNull(birthplace.getCountry());
+
+                        birthplace.setRegion("Muster Region");
+                        assertEquals("Muster Region", birthplace.getRegion());
+
+                        birthplace.setRegion(null);
+                        assertNull(birthplace.getRegion());
+
+                        birthplace.setLocality("Musterstadt");
+                        assertEquals("Musterstadt", birthplace.getLocality());
+
+                        birthplace.setLocality(null);
+                        assertNull(birthplace.getLocality());
+
+                        assertTrue(birthplace.toJSONObject().isEmpty());
+                }
+        }
 }

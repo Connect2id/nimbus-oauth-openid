@@ -18,16 +18,13 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * Jurisdiction.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -36,24 +33,23 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class Jurisdiction extends Identifier {
 
 
-	private static final long serialVersionUID = 7101336010692838093L;
+        private static final long serialVersionUID = 7101336010692838093L;
 
 
-	/**
-	 * Creates a new jurisdiction.
-	 *
-	 * @param value The jurisdiction value. Must not be {@code null} or
-	 *              empty string.
-	 */
-	public Jurisdiction(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new jurisdiction.
+         *
+         * @param value The jurisdiction value. Must not be {@code null} or empty string.
+         */
+        public Jurisdiction(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof Jurisdiction &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof Jurisdiction &&
+                        this.toString().equals(object.toString());
+        }
 }

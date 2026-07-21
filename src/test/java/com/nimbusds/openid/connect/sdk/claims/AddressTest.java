@@ -18,323 +18,325 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha3CountryCode;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class AddressTest {
 
 
-	private static final String FORMATTED = "Formatted";
+        private static final String FORMATTED = "Formatted";
 
-	private static final String STREET_ADDRESS = "StreetAddress";
 
-	private static final String LOCALITY = "Locality";
+        private static final String STREET_ADDRESS = "StreetAddress";
 
-	private static final String REGION = "Region";
 
-	private static final String POSTAL_CODE = "4000";
+        private static final String LOCALITY = "Locality";
 
-	private static final String COUNTRY = "Country";
 
-	private static final CountryCode COUNTRY_CODE = new ISO3166_1Alpha3CountryCode("BUL");
+        private static final String REGION = "Region";
 
 
-	@Test
-	void empty()
-		throws Exception {
+        private static final String POSTAL_CODE = "4000";
 
-		Address address = new Address();
 
-		assertNull(address.getFormatted());
-		assertNull(address.getStreetAddress());
-		assertNull(address.getLocality());
-		assertNull(address.getRegion());
-		assertNull(address.getPostalCode());
-		assertNull(address.getCountry());
-		assertNull(address.getCountryCode());
+        private static final String COUNTRY = "Country";
 
-		assertTrue(address.toJSONObject().isEmpty());
-		String json = address.toJSONString();
-		assertEquals("{}", json);
 
-		address = Address.parse(json);
+        private static final CountryCode COUNTRY_CODE = new ISO3166_1Alpha3CountryCode("BUL");
 
-		assertNull(address.getFormatted());
-		assertNull(address.getStreetAddress());
-		assertNull(address.getLocality());
-		assertNull(address.getRegion());
-		assertNull(address.getPostalCode());
-		assertNull(address.getCountry());
-		assertNull(address.getCountryCode());
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+        @Test
+        void empty()
+                throws Exception {
 
+                Address address = new Address();
 
-	@Test
-	void claimFormatted() {
+                assertNull(address.getFormatted());
+                assertNull(address.getStreetAddress());
+                assertNull(address.getLocality());
+                assertNull(address.getRegion());
+                assertNull(address.getPostalCode());
+                assertNull(address.getCountry());
+                assertNull(address.getCountryCode());
 
-		Address address = new Address();
+                assertTrue(address.toJSONObject().isEmpty());
+                String json = address.toJSONString();
+                assertEquals("{}", json);
 
-		assertNull(address.getFormatted());
-		address.setFormatted(FORMATTED);
-		assertEquals(FORMATTED, address.getFormatted());
-		address.setFormatted(null);
-		assertNull(address.getFormatted());
+                address = Address.parse(json);
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+                assertNull(address.getFormatted());
+                assertNull(address.getStreetAddress());
+                assertNull(address.getLocality());
+                assertNull(address.getRegion());
+                assertNull(address.getPostalCode());
+                assertNull(address.getCountry());
+                assertNull(address.getCountryCode());
 
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
-	@Test
-	void claimJSONFormatted()
-		throws Exception {
 
-		Address address = new Address();
+        @Test
+        void claimFormatted() {
 
-		address.setFormatted(FORMATTED);
+                Address address = new Address();
 
-		String json = address.toJSONString();
-		assertEquals("{\"formatted\":\"" + FORMATTED + "\"}", json);
+                assertNull(address.getFormatted());
+                address.setFormatted(FORMATTED);
+                assertEquals(FORMATTED, address.getFormatted());
+                address.setFormatted(null);
+                assertNull(address.getFormatted());
 
-		address = Address.parse(json);
-		assertEquals(FORMATTED, address.getFormatted());
-	}
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void claimStreetAddress() {
+        @Test
+        void claimJSONFormatted()
+                throws Exception {
 
-		Address address = new Address();
+                Address address = new Address();
 
-		assertNull(address.getStreetAddress());
-		address.setStreetAddress(STREET_ADDRESS);
-		assertEquals(STREET_ADDRESS, address.getStreetAddress());
-		address.setStreetAddress(null);
-		assertNull(address.getStreetAddress());
+                address.setFormatted(FORMATTED);
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+                String json = address.toJSONString();
+                assertEquals("{\"formatted\":\"" + FORMATTED + "\"}", json);
 
+                address = Address.parse(json);
+                assertEquals(FORMATTED, address.getFormatted());
+        }
 
-	@Test
-	void claimJSONStreetAddress()
-		throws Exception {
 
-		Address address = new Address();
+        @Test
+        void claimStreetAddress() {
 
-		address.setStreetAddress(STREET_ADDRESS);
+                Address address = new Address();
 
-		String json = address.toJSONString();
-		assertEquals("{\"street_address\":\"" + STREET_ADDRESS + "\"}", json);
+                assertNull(address.getStreetAddress());
+                address.setStreetAddress(STREET_ADDRESS);
+                assertEquals(STREET_ADDRESS, address.getStreetAddress());
+                address.setStreetAddress(null);
+                assertNull(address.getStreetAddress());
 
-		address = Address.parse(json);
-		assertEquals(STREET_ADDRESS, address.getStreetAddress());
-	}
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void claimLocality() {
+        @Test
+        void claimJSONStreetAddress()
+                throws Exception {
 
-		Address address = new Address();
+                Address address = new Address();
 
-		assertNull(address.getLocality());
-		address.setLocality(LOCALITY);
-		assertEquals(LOCALITY, address.getLocality());
-		address.setLocality(null);
-		assertNull(address.getLocality());
+                address.setStreetAddress(STREET_ADDRESS);
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+                String json = address.toJSONString();
+                assertEquals("{\"street_address\":\"" + STREET_ADDRESS + "\"}", json);
 
+                address = Address.parse(json);
+                assertEquals(STREET_ADDRESS, address.getStreetAddress());
+        }
 
-	@Test
-	void claimJSONLocality()
-		throws Exception {
 
-		Address address = new Address();
+        @Test
+        void claimLocality() {
 
-		address.setLocality(LOCALITY);
+                Address address = new Address();
 
-		String json = address.toJSONString();
-		assertEquals("{\"locality\":\"" + LOCALITY+ "\"}", json);
+                assertNull(address.getLocality());
+                address.setLocality(LOCALITY);
+                assertEquals(LOCALITY, address.getLocality());
+                address.setLocality(null);
+                assertNull(address.getLocality());
 
-		address = Address.parse(json);
-		assertEquals(LOCALITY, address.getLocality());
-	}
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void claimRegion() {
+        @Test
+        void claimJSONLocality()
+                throws Exception {
 
-		Address address = new Address();
+                Address address = new Address();
 
-		assertNull(address.getRegion());
-		address.setRegion(REGION);
-		assertEquals(REGION, address.getRegion());
-		address.setRegion(null);
-		assertNull(address.getRegion());
+                address.setLocality(LOCALITY);
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+                String json = address.toJSONString();
+                assertEquals("{\"locality\":\"" + LOCALITY + "\"}", json);
 
+                address = Address.parse(json);
+                assertEquals(LOCALITY, address.getLocality());
+        }
 
-	@Test
-	void claimJSONRegion()
-		throws Exception {
 
-		Address address = new Address();
+        @Test
+        void claimRegion() {
 
-		address.setRegion(REGION);
+                Address address = new Address();
 
-		String json = address.toJSONString();
-		assertEquals("{\"region\":\"" + REGION + "\"}", json);
+                assertNull(address.getRegion());
+                address.setRegion(REGION);
+                assertEquals(REGION, address.getRegion());
+                address.setRegion(null);
+                assertNull(address.getRegion());
 
-		address = Address.parse(json);
-		assertEquals(REGION, address.getRegion());
-	}
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void claimPostalCode() {
+        @Test
+        void claimJSONRegion()
+                throws Exception {
 
-		Address address = new Address();
+                Address address = new Address();
 
-		assertNull(address.getPostalCode());
-		address.setPostalCode(POSTAL_CODE);
-		assertEquals(POSTAL_CODE, address.getPostalCode());
-		address.setPostalCode(null);
-		assertNull(address.getPostalCode());
+                address.setRegion(REGION);
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+                String json = address.toJSONString();
+                assertEquals("{\"region\":\"" + REGION + "\"}", json);
 
+                address = Address.parse(json);
+                assertEquals(REGION, address.getRegion());
+        }
 
-	@Test
-	void claimJSONPostalCode()
-		throws Exception {
 
-		Address address = new Address();
+        @Test
+        void claimPostalCode() {
 
-		address.setPostalCode(POSTAL_CODE);
+                Address address = new Address();
 
-		String json = address.toJSONString();
-		assertEquals("{\"postal_code\":\"" + POSTAL_CODE + "\"}", json);
+                assertNull(address.getPostalCode());
+                address.setPostalCode(POSTAL_CODE);
+                assertEquals(POSTAL_CODE, address.getPostalCode());
+                address.setPostalCode(null);
+                assertNull(address.getPostalCode());
 
-		address = Address.parse(json);
-		assertEquals(POSTAL_CODE, address.getPostalCode());
-	}
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void claimCountry() {
+        @Test
+        void claimJSONPostalCode()
+                throws Exception {
 
-		Address address = new Address();
+                Address address = new Address();
 
-		assertNull(address.getCountry());
-		address.setCountry(COUNTRY);
-		assertEquals(COUNTRY, address.getCountry());
-		address.setCountry(null);
-		assertNull(address.getCountry());
+                address.setPostalCode(POSTAL_CODE);
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+                String json = address.toJSONString();
+                assertEquals("{\"postal_code\":\"" + POSTAL_CODE + "\"}", json);
 
+                address = Address.parse(json);
+                assertEquals(POSTAL_CODE, address.getPostalCode());
+        }
 
-	@Test
-	void claimJSONCountry()
-		throws Exception {
 
-		Address address = new Address();
+        @Test
+        void claimCountry() {
 
-		address.setCountry(COUNTRY);
+                Address address = new Address();
 
-		String json = address.toJSONString();
-		assertEquals("{\"country\":\"" + COUNTRY + "\"}", json);
+                assertNull(address.getCountry());
+                address.setCountry(COUNTRY);
+                assertEquals(COUNTRY, address.getCountry());
+                address.setCountry(null);
+                assertNull(address.getCountry());
 
-		address = Address.parse(json);
-		assertEquals(COUNTRY, address.getCountry());
-	}
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void claimCountryCode() {
+        @Test
+        void claimJSONCountry()
+                throws Exception {
 
-		Address address = new Address();
+                Address address = new Address();
 
-		assertNull(address.getCountryCode());
-		address.setCountryCode(COUNTRY_CODE);
-		assertEquals(COUNTRY_CODE, address.getCountryCode());
-		address.setCountryCode(null);
-		assertNull(address.getCountryCode());
+                address.setCountry(COUNTRY);
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+                String json = address.toJSONString();
+                assertEquals("{\"country\":\"" + COUNTRY + "\"}", json);
 
+                address = Address.parse(json);
+                assertEquals(COUNTRY, address.getCountry());
+        }
 
-	@Test
-	void claimJSONCountryCode()
-		throws Exception {
 
-		Address address = new Address();
+        @Test
+        void claimCountryCode() {
 
-		address.setCountryCode(COUNTRY_CODE);
+                Address address = new Address();
 
-		String json = address.toJSONString();
-		assertEquals("{\"country_code\":\"" + COUNTRY_CODE + "\"}", json);
+                assertNull(address.getCountryCode());
+                address.setCountryCode(COUNTRY_CODE);
+                assertEquals(COUNTRY_CODE, address.getCountryCode());
+                address.setCountryCode(null);
+                assertNull(address.getCountryCode());
 
-		address = Address.parse(json);
-		assertEquals(COUNTRY_CODE, address.getCountryCode());
-	}
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void claimJSONCountryCodeIllegal()
-		throws Exception {
+        @Test
+        void claimJSONCountryCode()
+                throws Exception {
 
-		String illegalCountryCode = "ABCDE";
+                Address address = new Address();
 
-		try {
-			CountryCode.parse(illegalCountryCode);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The country code must be 3, 2 or 4 letters", e.getMessage());
-		}
+                address.setCountryCode(COUNTRY_CODE);
 
-		String json = "{\"country_code\":\"" + illegalCountryCode + "\"}";
+                String json = address.toJSONString();
+                assertEquals("{\"country_code\":\"" + COUNTRY_CODE + "\"}", json);
 
-		Address address = Address.parse(json);
-		assertNull(address.getCountryCode());
-	}
+                address = Address.parse(json);
+                assertEquals(COUNTRY_CODE, address.getCountryCode());
+        }
 
 
-	@Test
-	void parseNull() {
+        @Test
+        void claimJSONCountryCodeIllegal()
+                throws Exception {
 
-		try {
-			Address.parse(null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The JSON string must not be null", e.getMessage());
-		}
-	}
+                String illegalCountryCode = "ABCDE";
 
+                try {
+                        CountryCode.parse(illegalCountryCode);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The country code must be 3, 2 or 4 letters", e.getMessage());
+                }
 
-	@Test
-	void parseEmpty()
-		throws Exception {
+                String json = "{\"country_code\":\"" + illegalCountryCode + "\"}";
 
-		Address address = Address.parse("{}");
+                Address address = Address.parse(json);
+                assertNull(address.getCountryCode());
+        }
 
-		assertTrue(address.toJSONObject().isEmpty());
-	}
+
+        @Test
+        void parseNull() {
+
+                try {
+                        Address.parse(null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The JSON string must not be null", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseEmpty()
+                throws Exception {
+
+                Address address = Address.parse("{}");
+
+                assertTrue(address.toJSONObject().isEmpty());
+        }
 }

@@ -27,26 +27,26 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 class VouchTypeTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("written_attestation", VouchType.WRITTEN_ATTESTATION.getValue());
-		assertEquals("digital_attestation", VouchType.DIGITAL_ATTESTATION.getValue());
-	}
-
-
-	@Test
-	void equalityAndHashCode() {
-
-		assertEquals(VouchType.WRITTEN_ATTESTATION, new VouchType("written_attestation"));
-		assertEquals(new VouchType("written_attestation").hashCode(), VouchType.WRITTEN_ATTESTATION.hashCode());
-	}
+                assertEquals("written_attestation", VouchType.WRITTEN_ATTESTATION.getValue());
+                assertEquals("digital_attestation", VouchType.DIGITAL_ATTESTATION.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertNotSame(VouchType.WRITTEN_ATTESTATION, VouchType.DIGITAL_ATTESTATION);
-		assertNotSame(VouchType.WRITTEN_ATTESTATION.hashCode(), VouchType.DIGITAL_ATTESTATION.hashCode());
-	}
+                assertEquals(VouchType.WRITTEN_ATTESTATION, new VouchType("written_attestation"));
+                assertEquals(new VouchType("written_attestation").hashCode(), VouchType.WRITTEN_ATTESTATION.hashCode());
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotSame(VouchType.WRITTEN_ATTESTATION, VouchType.DIGITAL_ATTESTATION);
+                assertNotSame(VouchType.WRITTEN_ATTESTATION.hashCode(), VouchType.DIGITAL_ATTESTATION.hashCode());
+        }
 }

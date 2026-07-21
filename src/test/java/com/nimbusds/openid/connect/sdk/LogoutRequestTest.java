@@ -42,456 +42,455 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class LogoutRequestTest {
 
 
-	private static JWT createIDTokenHint()
-		throws ParseException {
+        private static JWT createIDTokenHint()
+                throws ParseException {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		Subject sub = new Subject("alice");
-		List<Audience> audList = new Audience("123").toSingleAudienceList();
-		Date exp = new Date(2000L);
-		Date iat = new Date(1000L);
+                Issuer iss = new Issuer("https://c2id.com");
+                Subject sub = new Subject("alice");
+                List<Audience> audList = new Audience("123").toSingleAudienceList();
+                Date exp = new Date(2000L);
+                Date iat = new Date(1000L);
 
-		IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(iss, sub, audList, exp, iat);
+                IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(iss, sub, audList, exp, iat);
 
-		SignedJWT idToken = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), claimsSet.toJWTClaimsSet());
-		try {
-			idToken.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-		return idToken;
-	}
+                SignedJWT idToken = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), claimsSet.toJWTClaimsSet());
+                try {
+                        idToken.sign(new RSASSASigner(new RSAKeyGenerator(2048).generate()));
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+                return idToken;
+        }
 
 
-	@Test
-	void minimal() {
+        @Test
+        void minimal() {
 
-		URI endpoint = URI.create("https://c2id.com/logout");
-		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
-		assertNull(logoutRequest.getIDTokenHint());
-		assertNull(logoutRequest.getLogoutHint());
-		assertNull(logoutRequest.getClientID());
-		assertNull(logoutRequest.getPostLogoutRedirectionURI());
-		assertNull(logoutRequest.getState());
-		assertNull(logoutRequest.getUILocales());
-		assertEquals(endpoint, logoutRequest.getEndpointURI());
-
-		String query = logoutRequest.toQueryString();
-		assertEquals("", query);
-
-		URI request = logoutRequest.toURI();
-		assertEquals("https://c2id.com/logout", request.toString());
-	}
-
-
-	@Test
-	void withIDTokenHint()
-		throws Exception {
-
-		JWT idToken = createIDTokenHint();
-
-		URI endpoint = new URI("https://c2id.com/logout");
-
-		LogoutRequest request = new LogoutRequest(endpoint, idToken);
-
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(idToken, request.getIDTokenHint());
-		assertNull(request.getLogoutHint());
-		assertNull(request.getClientID());
-		assertNull(request.getPostLogoutRedirectionURI());
-		assertNull(request.getState());
-		assertNull(request.getUILocales());
+                URI endpoint = URI.create("https://c2id.com/logout");
+                LogoutRequest logoutRequest = new LogoutRequest(endpoint);
+                assertNull(logoutRequest.getIDTokenHint());
+                assertNull(logoutRequest.getLogoutHint());
+                assertNull(logoutRequest.getClientID());
+                assertNull(logoutRequest.getPostLogoutRedirectionURI());
+                assertNull(logoutRequest.getState());
+                assertNull(logoutRequest.getUILocales());
+                assertEquals(endpoint, logoutRequest.getEndpointURI());
+
+                String query = logoutRequest.toQueryString();
+                assertEquals("", query);
+
+                URI request = logoutRequest.toURI();
+                assertEquals("https://c2id.com/logout", request.toString());
+        }
+
+
+        @Test
+        void withIDTokenHint()
+                throws Exception {
+
+                JWT idToken = createIDTokenHint();
+
+                URI endpoint = new URI("https://c2id.com/logout");
+
+                LogoutRequest request = new LogoutRequest(endpoint, idToken);
+
+                assertEquals(endpoint, request.getEndpointURI());
+                assertEquals(idToken, request.getIDTokenHint());
+                assertNull(request.getLogoutHint());
+                assertNull(request.getClientID());
+                assertNull(request.getPostLogoutRedirectionURI());
+                assertNull(request.getState());
+                assertNull(request.getUILocales());
 
-		assertEquals(endpoint + "?id_token_hint=" + idToken.serialize(), request.toURI().toString());
+                assertEquals(endpoint + "?id_token_hint=" + idToken.serialize(), request.toURI().toString());
 
-		HTTPRequest httpRequest = request.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
-
-		request = LogoutRequest.parse(httpRequest);
-
-		assertEquals(JWSAlgorithm.RS256, request.getIDTokenHint().getHeader().getAlgorithm());
-		assertEquals(idToken.getJWTClaimsSet().getIssuer(), request.getIDTokenHint().getJWTClaimsSet().getIssuer());
-		assertEquals(idToken.getJWTClaimsSet().getSubject(), request.getIDTokenHint().getJWTClaimsSet().getSubject());
-		assertEquals(idToken.getJWTClaimsSet().getAudience().get(0), request.getIDTokenHint().getJWTClaimsSet().getAudience().get(0));
-		assertEquals(idToken.getJWTClaimsSet().getExpirationTime(), request.getIDTokenHint().getJWTClaimsSet().getExpirationTime());
-		assertEquals(idToken.getJWTClaimsSet().getIssueTime(), request.getIDTokenHint().getJWTClaimsSet().getIssueTime());
-		assertNull(request.getLogoutHint());
-		assertNull(request.getClientID());
-		assertNull(request.getPostLogoutRedirectionURI());
-		assertNull(request.getState());
-		assertNull(request.getUILocales());
-	}
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED, httpRequest.getEntityContentType());
+
+                request = LogoutRequest.parse(httpRequest);
+
+                assertEquals(JWSAlgorithm.RS256, request.getIDTokenHint().getHeader().getAlgorithm());
+                assertEquals(idToken.getJWTClaimsSet().getIssuer(), request.getIDTokenHint().getJWTClaimsSet().getIssuer());
+                assertEquals(idToken.getJWTClaimsSet().getSubject(), request.getIDTokenHint().getJWTClaimsSet().getSubject());
+                assertEquals(idToken.getJWTClaimsSet().getAudience().get(0), request.getIDTokenHint().getJWTClaimsSet().getAudience().get(0));
+                assertEquals(idToken.getJWTClaimsSet().getExpirationTime(), request.getIDTokenHint().getJWTClaimsSet().getExpirationTime());
+                assertEquals(idToken.getJWTClaimsSet().getIssueTime(), request.getIDTokenHint().getJWTClaimsSet().getIssueTime());
+                assertNull(request.getLogoutHint());
+                assertNull(request.getClientID());
+                assertNull(request.getPostLogoutRedirectionURI());
+                assertNull(request.getState());
+                assertNull(request.getUILocales());
+        }
 
 
-	@Test
-	void fullConstructor()
-		throws Exception {
+        @Test
+        void fullConstructor()
+                throws Exception {
 
-		JWT idToken = createIDTokenHint();
+                JWT idToken = createIDTokenHint();
 
-		String logoutHint = "alice@example.com";
+                String logoutHint = "alice@example.com";
 
-		ClientID clientID = new ClientID("123");
+                ClientID clientID = new ClientID("123");
 
-		URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
-		State state = new State();
+                URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
+                State state = new State();
 
-		List<LangTag> uiLocales = Arrays.asList(new LangTag("bg"), new LangTag("en"));
+                List<LangTag> uiLocales = Arrays.asList(new LangTag("bg"), new LangTag("en"));
 
-		URI endpoint = new URI("https://c2id.com/logout");
+                URI endpoint = new URI("https://c2id.com/logout");
 
-		LogoutRequest request = new LogoutRequest(endpoint, idToken, logoutHint, clientID, postLogoutRedirectURI, state, uiLocales);
+                LogoutRequest request = new LogoutRequest(endpoint, idToken, logoutHint, clientID, postLogoutRedirectURI, state, uiLocales);
 
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(idToken, request.getIDTokenHint());
-		assertEquals(logoutHint, request.getLogoutHint());
-		assertEquals(clientID, request.getClientID());
-		assertEquals(postLogoutRedirectURI, request.getPostLogoutRedirectionURI());
-		assertEquals(state, request.getState());
-		assertEquals(uiLocales, request.getUILocales());
+                assertEquals(endpoint, request.getEndpointURI());
+                assertEquals(idToken, request.getIDTokenHint());
+                assertEquals(logoutHint, request.getLogoutHint());
+                assertEquals(clientID, request.getClientID());
+                assertEquals(postLogoutRedirectURI, request.getPostLogoutRedirectionURI());
+                assertEquals(state, request.getState());
+                assertEquals(uiLocales, request.getUILocales());
 
-		Map<String,List<String>> params = request.toParameters();
-		assertEquals(Collections.singletonList(idToken.serialize()), params.get("id_token_hint"));
-		assertEquals(Collections.singletonList(logoutHint), params.get("logout_hint"));
-		assertEquals(Collections.singletonList(clientID.getValue()), params.get("client_id"));
-		assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), params.get("post_logout_redirect_uri"));
-		assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
-		assertEquals(Collections.singletonList(LangTagUtils.concat(uiLocales)), params.get("ui_locales"));
-		assertEquals(6, params.size());
+                Map<String, List<String>> params = request.toParameters();
+                assertEquals(Collections.singletonList(idToken.serialize()), params.get("id_token_hint"));
+                assertEquals(Collections.singletonList(logoutHint), params.get("logout_hint"));
+                assertEquals(Collections.singletonList(clientID.getValue()), params.get("client_id"));
+                assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), params.get("post_logout_redirect_uri"));
+                assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
+                assertEquals(Collections.singletonList(LangTagUtils.concat(uiLocales)), params.get("ui_locales"));
+                assertEquals(6, params.size());
 
-		URI outputURI = request.toURI();
+                URI outputURI = request.toURI();
 
-		assertTrue(outputURI.toString().startsWith("https://c2id.com/logout"));
-		params = URLUtils.parseParameters(outputURI.getQuery());
-		assertEquals(Collections.singletonList(idToken.serialize()), params.get("id_token_hint"));
-		assertEquals(Collections.singletonList(logoutHint), params.get("logout_hint"));
-		assertEquals(Collections.singletonList(clientID.getValue()), params.get("client_id"));
-		assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), params.get("post_logout_redirect_uri"));
-		assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
-		assertEquals(Collections.singletonList(LangTagUtils.concat(uiLocales)), params.get("ui_locales"));
-		assertEquals(6, params.size());
+                assertTrue(outputURI.toString().startsWith("https://c2id.com/logout"));
+                params = URLUtils.parseParameters(outputURI.getQuery());
+                assertEquals(Collections.singletonList(idToken.serialize()), params.get("id_token_hint"));
+                assertEquals(Collections.singletonList(logoutHint), params.get("logout_hint"));
+                assertEquals(Collections.singletonList(clientID.getValue()), params.get("client_id"));
+                assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), params.get("post_logout_redirect_uri"));
+                assertEquals(Collections.singletonList(state.getValue()), params.get("state"));
+                assertEquals(Collections.singletonList(LangTagUtils.concat(uiLocales)), params.get("ui_locales"));
+                assertEquals(6, params.size());
 
-		request = LogoutRequest.parse(outputURI);
+                request = LogoutRequest.parse(outputURI);
 
-		assertEquals(endpoint, request.getEndpointURI());
-		assertEquals(idToken.serialize(), request.getIDTokenHint().serialize());
-		assertEquals(logoutHint, request.getLogoutHint());
-		assertEquals(clientID, request.getClientID());
-		assertEquals(postLogoutRedirectURI, request.getPostLogoutRedirectionURI());
-		assertEquals(state, request.getState());
-		assertEquals(uiLocales, request.getUILocales());
-	}
+                assertEquals(endpoint, request.getEndpointURI());
+                assertEquals(idToken.serialize(), request.getIDTokenHint().serialize());
+                assertEquals(logoutHint, request.getLogoutHint());
+                assertEquals(clientID, request.getClientID());
+                assertEquals(postLogoutRedirectURI, request.getPostLogoutRedirectionURI());
+                assertEquals(state, request.getState());
+                assertEquals(uiLocales, request.getUILocales());
+        }
 
 
-	@Test
-	void rejectUnsignedIDToken()
-		throws Exception {
+        @Test
+        void rejectUnsignedIDToken()
+                throws Exception {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		Subject sub = new Subject("alice");
-		List<Audience> audList = new Audience("123").toSingleAudienceList();
-		Date exp = new Date(2000L);
-		Date iat = new Date(1000L);
+                Issuer iss = new Issuer("https://c2id.com");
+                Subject sub = new Subject("alice");
+                List<Audience> audList = new Audience("123").toSingleAudienceList();
+                Date exp = new Date(2000L);
+                Date iat = new Date(1000L);
 
-		IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(iss, sub, audList, exp, iat);
+                IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(iss, sub, audList, exp, iat);
 
-		SignedJWT idToken = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claimsSet.toJWTClaimsSet());
+                SignedJWT idToken = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claimsSet.toJWTClaimsSet());
 
-		URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
+                URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
 
-		URI endpoint = new URI("https://c2id.com/logout");
+                URI endpoint = new URI("https://c2id.com/logout");
 
-		try {
-			new LogoutRequest(endpoint, idToken, postLogoutRedirectURI, null).toQueryString();
-			fail();
-		} catch (SerializeException e) {
-			// ok
-		}
-	}
+                try {
+                        new LogoutRequest(endpoint, idToken, postLogoutRedirectURI, null).toQueryString();
+                        fail();
+                } catch (SerializeException e) {
+                        // ok
+                }
+        }
 
 
-	@Test
-	void rejectStateWithoutRedirectionURI()
-		throws Exception {
+        @Test
+        void rejectStateWithoutRedirectionURI()
+                throws Exception {
 
-		JWT idToken = createIDTokenHint();
+                JWT idToken = createIDTokenHint();
 
-		URI endpoint = new URI("https://c2id.com/logout");
+                URI endpoint = new URI("https://c2id.com/logout");
 
-		try {
-			new LogoutRequest(endpoint, idToken, null, new State());
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The state parameter requires a post-logout redirection URI", e.getMessage());
-		}
-	}
+                try {
+                        new LogoutRequest(endpoint, idToken, null, new State());
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The state parameter requires a post-logout redirection URI", e.getMessage());
+                }
+        }
 
 
-	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
-	@Test
-	void parseWithEncodedEqualsChar()
-		throws Exception {
+        // See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
+        @Test
+        void parseWithEncodedEqualsChar()
+                throws Exception {
 
-		JWT idToken = createIDTokenHint();
+                JWT idToken = createIDTokenHint();
 
-		URI postLogoutRedirectURI = URI.create("https://client.com/post-logout?app=123");
+                URI postLogoutRedirectURI = URI.create("https://client.com/post-logout?app=123");
 
-		String encodedPostLogoutRedirectURI = URLEncoder.encode(postLogoutRedirectURI.toString(), "UTF-8");
+                String encodedPostLogoutRedirectURI = URLEncoder.encode(postLogoutRedirectURI.toString(), "UTF-8");
 
-		URI requestURI = URI.create("https://server.example.com/logout?" +
-			"id_token_hint=" + idToken.serialize() +
-			"&post_logout_redirect_uri=" + encodedPostLogoutRedirectURI);
+                URI requestURI = URI.create("https://server.example.com/logout?" +
+                                                    "id_token_hint=" + idToken.serialize() +
+                                                    "&post_logout_redirect_uri=" + encodedPostLogoutRedirectURI);
 
-		LogoutRequest request = LogoutRequest.parse(requestURI);
+                LogoutRequest request = LogoutRequest.parse(requestURI);
 
-		assertEquals(postLogoutRedirectURI, request.getPostLogoutRedirectionURI());
-		assertNull(request.getState());
-		assertNotNull(request.getIDTokenHint());
-		assertEquals("https://server.example.com/logout", request.getEndpointURI().toString());
-	}
+                assertEquals(postLogoutRedirectURI, request.getPostLogoutRedirectionURI());
+                assertNull(request.getState());
+                assertNotNull(request.getIDTokenHint());
+                assertEquals("https://server.example.com/logout", request.getEndpointURI().toString());
+        }
 
 
-	@Test
-	void parseWithInvalidIDTokenHint() {
+        @Test
+        void parseWithInvalidIDTokenHint() {
 
-		URI requestURI = URI.create("https://server.example.com/logout?id_token_hint=XXX");
+                URI requestURI = URI.create("https://server.example.com/logout?id_token_hint=XXX");
 
-		try {
-			LogoutRequest.parse(requestURI);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid id_token_hint: Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
-		}
-	}
+                try {
+                        LogoutRequest.parse(requestURI);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid id_token_hint: Invalid JWT serialization: Missing dot delimiter(s)", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseWithInvalidUILocalesLangTag() {
+        @Test
+        void parseWithInvalidUILocalesLangTag() {
 
-		URI requestURI = URI.create("https://server.example.com/logout?ui_locales=ZZZZ");
+                URI requestURI = URI.create("https://server.example.com/logout?ui_locales=ZZZZ");
 
-		try {
-			LogoutRequest.parse(requestURI);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid ui_locales parameter: Either the primary language or the extended language subtags, or both must be defined", e.getMessage());
-		}
-	}
+                try {
+                        LogoutRequest.parse(requestURI);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid ui_locales parameter: Either the primary language or the extended language subtags, or both must be defined", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseHttpGET()
-		throws Exception {
+        @Test
+        void parseHttpGET()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/logout"));
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/logout"));
 
-		JWT idTokenHint = createIDTokenHint();
+                JWT idTokenHint = createIDTokenHint();
 
-		Map<String, List<String>> params = new LinkedHashMap<>();
-		params.put("id_token_hint", Collections.singletonList(idTokenHint.serialize()));
-		httpRequest.appendQueryParameters(params);
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("id_token_hint", Collections.singletonList(idTokenHint.serialize()));
+                httpRequest.appendQueryParameters(params);
 
-		LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
-		assertEquals(idTokenHint.serialize(), logoutRequest.getIDTokenHint().serialize());
-		assertEquals(1, logoutRequest.toParameters().size());
-	}
+                LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
+                assertEquals(idTokenHint.serialize(), logoutRequest.getIDTokenHint().serialize());
+                assertEquals(1, logoutRequest.toParameters().size());
+        }
 
 
-	@Test
-	void parseHttpGETNoParams()
-		throws Exception {
+        @Test
+        void parseHttpGETNoParams()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/logout"));
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/logout"));
 
-		LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
-		assertTrue(logoutRequest.toParameters().isEmpty());
-	}
+                LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
+                assertTrue(logoutRequest.toParameters().isEmpty());
+        }
 
 
-	@Test
-	void parseHttpPOSTNoParams()
-		throws Exception {
+        @Test
+        void parseHttpPOSTNoParams()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 
-		LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
-		assertTrue(logoutRequest.toParameters().isEmpty());
-	}
+                LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
+                assertTrue(logoutRequest.toParameters().isEmpty());
+        }
 
 
-	@Test
-	void parseHttpPOSTBlankBody()
-		throws Exception {
+        @Test
+        void parseHttpPOSTBlankBody()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody(" ");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setBody(" ");
 
-		LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
-		assertTrue(logoutRequest.toParameters().isEmpty());
-	}
+                LogoutRequest logoutRequest = LogoutRequest.parse(httpRequest);
+                assertTrue(logoutRequest.toParameters().isEmpty());
+        }
 
 
-	@Test
-	void parseHttpPOSTMissingContentTypeHeader()
-		throws Exception {
+        @Test
+        void parseHttpPOSTMissingContentTypeHeader()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
 
-		try {
-			LogoutRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing HTTP Content-Type header", e.getMessage());
-		}
-	}
+                try {
+                        LogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing HTTP Content-Type header", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseHttpPOSTIllegalContentTypeHeader()
-		throws Exception {
+        @Test
+        void parseHttpPOSTIllegalContentTypeHeader()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 
-		try {
-			LogoutRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/x-www-form-urlencoded, received application/json", e.getMessage());
-		}
-	}
+                try {
+                        LogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/x-www-form-urlencoded, received application/json", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseUnsupportedHTTPMethod()
-		throws Exception {
+        @Test
+        void parseUnsupportedHTTPMethod()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, new URL("http://localhost/logout"));
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, new URL("http://localhost/logout"));
 
-		try {
-			LogoutRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP request method must be POST or GET", e.getMessage());
-		}
-	}
+                try {
+                        LogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP request method must be POST or GET", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void nullParseNullQueryString()
-		throws Exception {
+        @Test
+        void nullParseNullQueryString()
+                throws Exception {
 
-		LogoutRequest request = LogoutRequest.parse((String)null);
-		assertNull(request.getIDTokenHint());
-		assertNull(request.getPostLogoutRedirectionURI());
-		assertNull(request.getState());
+                LogoutRequest request = LogoutRequest.parse((String)null);
+                assertNull(request.getIDTokenHint());
+                assertNull(request.getPostLogoutRedirectionURI());
+                assertNull(request.getState());
 
-		request = LogoutRequest.parse((URI)null, (String)null);
-		assertNull(request.getIDTokenHint());
-		assertNull(request.getPostLogoutRedirectionURI());
-		assertNull(request.getState());
-	}
+                request = LogoutRequest.parse(null, (String)null);
+                assertNull(request.getIDTokenHint());
+                assertNull(request.getPostLogoutRedirectionURI());
+                assertNull(request.getState());
+        }
 
 
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
-	@Test
-	void toHTTPRequestEndpointWithQueryParamsMinimal() throws Exception {
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
+        @Test
+        void toHTTPRequestEndpointWithQueryParamsMinimal()
+                throws Exception {
 
-		String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
-		String encodedQuery = URLEncoder.encode(query, "utf-8");
+                String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
+                String encodedQuery = URLEncoder.encode(query, "utf-8");
                 URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?" + encodedQuery);
-		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
+                LogoutRequest logoutRequest = new LogoutRequest(endpoint);
 
-		assertTrue(logoutRequest.toParameters().isEmpty());
+                assertTrue(logoutRequest.toParameters().isEmpty());
 
-		URI finalURI = logoutRequest.toURI();
-		assertEquals(URIUtils.getBaseURI(endpoint), URIUtils.getBaseURI(finalURI));
-		Map<String,List<String>> queryParams = URLUtils.parseParameters(finalURI.getRawQuery());
+                URI finalURI = logoutRequest.toURI();
+                assertEquals(URIUtils.getBaseURI(endpoint), URIUtils.getBaseURI(finalURI));
+                Map<String, List<String>> queryParams = URLUtils.parseParameters(finalURI.getRawQuery());
 
-		assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
-		assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
-		assertEquals(2, queryParams.size());
-	}
+                assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
+                assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
+                assertEquals(2, queryParams.size());
+        }
 
 
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
-	@Test
-	void toHTTPRequestEndpointWithQueryParamsWithParam() throws Exception {
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
+        @Test
+        void toHTTPRequestEndpointWithQueryParamsWithParam()
+                throws Exception {
 
-		String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
-		String encodedQuery = URLEncoder.encode(query, "utf-8");
+                String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
+                String encodedQuery = URLEncoder.encode(query, "utf-8");
                 URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?" + encodedQuery);
-		JWT idToken = createIDTokenHint();
-		URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
-		State state = new State();
-		LogoutRequest logoutRequest = new LogoutRequest(endpoint, idToken, postLogoutRedirectURI, state);
+                JWT idToken = createIDTokenHint();
+                URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
+                State state = new State();
+                LogoutRequest logoutRequest = new LogoutRequest(endpoint, idToken, postLogoutRedirectURI, state);
 
-		assertEquals(3, logoutRequest.toParameters().size());
+                assertEquals(3, logoutRequest.toParameters().size());
 
-		URI finalURI = logoutRequest.toURI();
-		assertEquals(URIUtils.getBaseURI(endpoint), URIUtils.getBaseURI(finalURI));
-		Map<String,List<String>> queryParams = URLUtils.parseParameters(finalURI.getRawQuery());
+                URI finalURI = logoutRequest.toURI();
+                assertEquals(URIUtils.getBaseURI(endpoint), URIUtils.getBaseURI(finalURI));
+                Map<String, List<String>> queryParams = URLUtils.parseParameters(finalURI.getRawQuery());
 
-		assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
-		assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
-		assertEquals(Collections.singletonList(idToken.serialize()), queryParams.get("id_token_hint"));
-		assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), queryParams.get("post_logout_redirect_uri"));
-		assertEquals(Collections.singletonList(state.getValue()), queryParams.get("state"));
-		assertEquals(5, queryParams.size());
-	}
-
-
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/286
-	@Test
-	void toURIEndpointWithQueryParamsMinimal() {
-
-		URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?client_id=my-id&logout_uri=com.myclientapp://myclient/logout");
-		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
-
-		assertTrue(logoutRequest.toParameters().isEmpty());
-
-		URI uri = logoutRequest.toURI();
-		Map<String,List<String>> queryParams = URLUtils.parseParameters(uri.getQuery());
-
-		assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
-		assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
-		assertEquals(2, queryParams.size());
-	}
+                assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
+                assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
+                assertEquals(Collections.singletonList(idToken.serialize()), queryParams.get("id_token_hint"));
+                assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), queryParams.get("post_logout_redirect_uri"));
+                assertEquals(Collections.singletonList(state.getValue()), queryParams.get("state"));
+                assertEquals(5, queryParams.size());
+        }
 
 
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/286
-	@Test
-	void toURIEndpointWithQueryParamsWithParam() throws Exception {
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/286
+        @Test
+        void toURIEndpointWithQueryParamsMinimal() {
 
-		URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?client_id=my-id&logout_uri=com.myclientapp://myclient/logout");
-		JWT idToken = createIDTokenHint();
-		URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
-		State state = new State();
-		LogoutRequest logoutRequest = new LogoutRequest(endpoint, idToken, postLogoutRedirectURI, state);
+                URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?client_id=my-id&logout_uri=com.myclientapp://myclient/logout");
+                LogoutRequest logoutRequest = new LogoutRequest(endpoint);
 
-		assertEquals(3, logoutRequest.toParameters().size());
+                assertTrue(logoutRequest.toParameters().isEmpty());
 
-		URI uri = logoutRequest.toURI();
-		Map<String,List<String>> queryParams = URLUtils.parseParameters(uri.getQuery());
+                URI uri = logoutRequest.toURI();
+                Map<String, List<String>> queryParams = URLUtils.parseParameters(uri.getQuery());
 
-		assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
-		assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
-		assertEquals(Collections.singletonList(idToken.serialize()), queryParams.get("id_token_hint"));
-		assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), queryParams.get("post_logout_redirect_uri"));
-		assertEquals(Collections.singletonList(state.getValue()), queryParams.get("state"));
-		assertEquals(5, queryParams.size());
-	}
+                assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
+                assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
+                assertEquals(2, queryParams.size());
+        }
+
+
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/286
+        @Test
+        void toURIEndpointWithQueryParamsWithParam()
+                throws Exception {
+
+                URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?client_id=my-id&logout_uri=com.myclientapp://myclient/logout");
+                JWT idToken = createIDTokenHint();
+                URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
+                State state = new State();
+                LogoutRequest logoutRequest = new LogoutRequest(endpoint, idToken, postLogoutRedirectURI, state);
+
+                assertEquals(3, logoutRequest.toParameters().size());
+
+                URI uri = logoutRequest.toURI();
+                Map<String, List<String>> queryParams = URLUtils.parseParameters(uri.getQuery());
+
+                assertEquals(Collections.singletonList("my-id"), queryParams.get("client_id"));
+                assertEquals(Collections.singletonList("com.myclientapp://myclient/logout"), queryParams.get("logout_uri"));
+                assertEquals(Collections.singletonList(idToken.serialize()), queryParams.get("id_token_hint"));
+                assertEquals(Collections.singletonList(postLogoutRedirectURI.toString()), queryParams.get("post_logout_redirect_uri"));
+                assertEquals(Collections.singletonList(state.getValue()), queryParams.get("state"));
+                assertEquals(5, queryParams.size());
+        }
 }

@@ -18,20 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import java.util.Objects;
-
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.claims.Address;
+import net.minidev.json.JSONObject;
+
+import java.util.Objects;
 
 
 /**
  * Document issuer.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -39,58 +36,59 @@ import com.nimbusds.openid.connect.sdk.claims.Address;
 public class DocumentIssuer extends CommonOriginatorAttributes {
 
 
-	/**
-	 * Creates a new document issuer.
-	 *
-	 * @param name         The issuer name, {@code null} if not specified.
-	 * @param address      The issuer address elements, {@code null} if not
-	 *                     specified.
-	 * @param countryCode  The issuer country code, {@code null} if not
-	 *                     specified.
-	 * @param jurisdiction The issuer jurisdiction, {@code null} if not
-	 *                     specified.
-	 */
-	public DocumentIssuer(final Name name,
-			      final Address address,
-			      final CountryCode countryCode,
-			      final Jurisdiction jurisdiction) {
+        /**
+         * Creates a new document issuer.
+         *
+         * @param name         The issuer name, {@code null} if not specified.
+         * @param address      The issuer address elements, {@code null} if not specified.
+         * @param countryCode  The issuer country code, {@code null} if not specified.
+         * @param jurisdiction The issuer jurisdiction, {@code null} if not specified.
+         */
+        public DocumentIssuer(final Name name,
+                              final Address address,
+                              final CountryCode countryCode,
+                              final Jurisdiction jurisdiction) {
 
-		super(name, address, countryCode, jurisdiction);
-	}
+                super(name, address, countryCode, jurisdiction);
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof DocumentIssuer)) return false;
-		DocumentIssuer that = (DocumentIssuer) o;
-		return Objects.equals(
-			getName(), that.getName()) &&
-			Objects.equals(getAddress(), that.getAddress()) &&
-			Objects.equals(getCountryCode(), that.getCountryCode()) &&
-			Objects.equals(getJurisdiction(), that.getJurisdiction());
-	}
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof DocumentIssuer)) {
+                        return false;
+                }
+                DocumentIssuer that = (DocumentIssuer)o;
+                return Objects.equals(
+                        getName(), that.getName()) &&
+                        Objects.equals(getAddress(), that.getAddress()) &&
+                        Objects.equals(getCountryCode(), that.getCountryCode()) &&
+                        Objects.equals(getJurisdiction(), that.getJurisdiction());
+        }
 
 
-	/**
-	 * Parses a document issuer from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object. Must not be {@code null}.
-	 *
-	 * @return The document issuer.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static DocumentIssuer parse(final JSONObject jsonObject)
-		throws ParseException {
+        /**
+         * Parses a document issuer from the specified JSON object.
+         *
+         * @param jsonObject The JSON object. Must not be {@code null}.
+         *
+         * @return The document issuer.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static DocumentIssuer parse(final JSONObject jsonObject)
+                throws ParseException {
 
-		CommonOriginatorAttributes commonOriginatorAttributes = CommonOriginatorAttributes.parse(jsonObject);
+                CommonOriginatorAttributes commonOriginatorAttributes = CommonOriginatorAttributes.parse(jsonObject);
 
-		return new DocumentIssuer(
-			commonOriginatorAttributes.getName(),
-			commonOriginatorAttributes.getAddress(),
-			commonOriginatorAttributes.getCountryCode(),
-			commonOriginatorAttributes.getJurisdiction()
-		);
-	}
+                return new DocumentIssuer(
+                        commonOriginatorAttributes.getName(),
+                        commonOriginatorAttributes.getAddress(),
+                        commonOriginatorAttributes.getCountryCode(),
+                        commonOriginatorAttributes.getJurisdiction()
+                );
+        }
 }

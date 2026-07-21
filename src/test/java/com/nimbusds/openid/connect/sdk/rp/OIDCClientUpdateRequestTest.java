@@ -18,15 +18,15 @@
 package com.nimbusds.openid.connect.sdk.rp;
 
 
-import java.net.URI;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
@@ -35,43 +35,43 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 class OIDCClientUpdateRequestTest {
 
 
-	@Test
-	void cycle()
-		throws Exception {
+        @Test
+        void cycle()
+                throws Exception {
 
-		URI uri = new URI("https://c2id.com/client-reg/123");
-		ClientID clientID = new ClientID("123");
-		BearerAccessToken accessToken = new BearerAccessToken();
-		OIDCClientMetadata metadata = new OIDCClientMetadata();
-		metadata.setRedirectionURI(new URI("https://client.com/cb"));
-		metadata.setName("My app");
-		metadata.applyDefaults();
-		Secret secret = new Secret();
+                URI uri = new URI("https://c2id.com/client-reg/123");
+                ClientID clientID = new ClientID("123");
+                BearerAccessToken accessToken = new BearerAccessToken();
+                OIDCClientMetadata metadata = new OIDCClientMetadata();
+                metadata.setRedirectionURI(new URI("https://client.com/cb"));
+                metadata.setName("My app");
+                metadata.applyDefaults();
+                Secret secret = new Secret();
 
-		OIDCClientUpdateRequest request = new OIDCClientUpdateRequest(
-			uri,
-			clientID,
-			accessToken,
-			metadata,
-			secret);
+                OIDCClientUpdateRequest request = new OIDCClientUpdateRequest(
+                        uri,
+                        clientID,
+                        accessToken,
+                        metadata,
+                        secret);
 
-		assertEquals(uri, request.getEndpointURI());
-		assertEquals(clientID, request.getClientID());
-		assertEquals(accessToken, request.getAccessToken());
-		assertEquals(metadata, request.getOIDCClientMetadata());
-		assertEquals(metadata, request.getClientMetadata());
-		assertEquals(secret, request.getClientSecret());
+                assertEquals(uri, request.getEndpointURI());
+                assertEquals(clientID, request.getClientID());
+                assertEquals(accessToken, request.getAccessToken());
+                assertEquals(metadata, request.getOIDCClientMetadata());
+                assertEquals(metadata, request.getClientMetadata());
+                assertEquals(secret, request.getClientSecret());
 
 
-		HTTPRequest httpRequest = request.toHTTPRequest();
+                HTTPRequest httpRequest = request.toHTTPRequest();
 
-		request = OIDCClientUpdateRequest.parse(httpRequest);
+                request = OIDCClientUpdateRequest.parse(httpRequest);
 
-		assertEquals(uri.toString(), request.getEndpointURI().toString());
-		assertEquals(clientID.getValue(), request.getClientID().getValue());
-		assertEquals(accessToken.getValue(), request.getAccessToken().getValue());
-		assertEquals("https://client.com/cb", request.getClientMetadata().getRedirectionURIs().iterator().next().toString());
-		assertEquals("My app", request.getClientMetadata().getName());
-		assertEquals(secret.getValue(), request.getClientSecret().getValue());
-	}
+                assertEquals(uri.toString(), request.getEndpointURI().toString());
+                assertEquals(clientID.getValue(), request.getClientID().getValue());
+                assertEquals(accessToken.getValue(), request.getAccessToken().getValue());
+                assertEquals("https://client.com/cb", request.getClientMetadata().getRedirectionURIs().iterator().next().toString());
+                assertEquals("My app", request.getClientMetadata().getName());
+                assertEquals(secret.getValue(), request.getClientSecret().getValue());
+        }
 }

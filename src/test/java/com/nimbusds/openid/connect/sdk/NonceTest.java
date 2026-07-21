@@ -18,99 +18,94 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
-
 import com.nimbusds.oauth2.sdk.ResponseType;
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class NonceTest {
 
 
-	@Test
-	void defaultConstructor() {
+        @Test
+        void defaultConstructor() {
 
-		Nonce nonce = new Nonce();
+                Nonce nonce = new Nonce();
 
-		System.out.println("Generated nonce: " + nonce);
+                System.out.println("Generated nonce: " + nonce);
 
-		assertEquals(Identifier.DEFAULT_BYTE_LENGTH, new Base64(nonce.getValue()).decode().length);
-	}
-
-
-	@Test
-	void intConstructor() {
-
-		Nonce nonce =  new Nonce(1);
-		assertEquals(1, new Base64(nonce.getValue()).decode().length);
-	}
+                assertEquals(Identifier.DEFAULT_BYTE_LENGTH, new Base64(nonce.getValue()).decode().length);
+        }
 
 
-	@Test
-	void intConstructorZero() {
+        @Test
+        void intConstructor() {
 
-		try {
-			new Nonce(0);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The byte length must be a positive integer", e.getMessage());
-		}
-	}
+                Nonce nonce = new Nonce(1);
+                assertEquals(1, new Base64(nonce.getValue()).decode().length);
+        }
 
 
-	@Test
-	void intConstructorNegative() {
+        @Test
+        void intConstructorZero() {
 
-		try {
-			new Nonce(-1);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The byte length must be a positive integer", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void equality() {
-
-		Nonce n1 = new Nonce("abc");
-		Nonce n2 = new Nonce("abc");
-
-		assertEquals(n1, n2);
-	}
+                try {
+                        new Nonce(0);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The byte length must be a positive integer", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void intConstructorNegative() {
 
-		Nonce n1 = new Nonce("abc");
-		Nonce n2 = new Nonce("xyz");
+                try {
+                        new Nonce(-1);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The byte length must be a positive integer", e.getMessage());
+                }
+        }
 
-		assertNotEquals(n1, n2);
-	}
+
+        @Test
+        void equality() {
+
+                Nonce n1 = new Nonce("abc");
+                Nonce n2 = new Nonce("abc");
+
+                assertEquals(n1, n2);
+        }
 
 
-	@Test
-	void nonceRequirement() {
+        @Test
+        void inequality() {
 
-		// code flow
-		assertFalse(Nonce.isRequired(ResponseType.CODE));
+                Nonce n1 = new Nonce("abc");
+                Nonce n2 = new Nonce("xyz");
 
-		// implicit
-		assertTrue(Nonce.isRequired(ResponseType.IDTOKEN));
-		assertTrue(Nonce.isRequired(ResponseType.IDTOKEN_TOKEN));
-		assertFalse(Nonce.isRequired(ResponseType.TOKEN)); // OAuth 2.0 only
+                assertNotEquals(n1, n2);
+        }
 
-		// hybrid
-		assertTrue(Nonce.isRequired(ResponseType.CODE_IDTOKEN));
-		assertTrue(Nonce.isRequired(ResponseType.CODE_IDTOKEN_TOKEN));
-		assertFalse(Nonce.isRequired(ResponseType.CODE_TOKEN));
-	}
+
+        @Test
+        void nonceRequirement() {
+
+                // code flow
+                assertFalse(Nonce.isRequired(ResponseType.CODE));
+
+                // implicit
+                assertTrue(Nonce.isRequired(ResponseType.IDTOKEN));
+                assertTrue(Nonce.isRequired(ResponseType.IDTOKEN_TOKEN));
+                assertFalse(Nonce.isRequired(ResponseType.TOKEN)); // OAuth 2.0 only
+
+                // hybrid
+                assertTrue(Nonce.isRequired(ResponseType.CODE_IDTOKEN));
+                assertTrue(Nonce.isRequired(ResponseType.CODE_IDTOKEN_TOKEN));
+                assertFalse(Nonce.isRequired(ResponseType.CODE_TOKEN));
+        }
 }

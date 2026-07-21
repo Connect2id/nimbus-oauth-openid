@@ -18,21 +18,18 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
-import net.minidev.json.JSONAware;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.assurance.IdentityVerification;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSet;
 import com.nimbusds.openid.connect.sdk.claims.PersonClaims;
+import net.minidev.json.JSONAware;
+import net.minidev.json.JSONObject;
 
 
 /**
  * Verified claims set.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -40,110 +37,108 @@ import com.nimbusds.openid.connect.sdk.claims.PersonClaims;
 public class VerifiedClaimsSet implements JSONAware {
 
 
-	/**
-	 * The verification element.
-	 */
-	public static final String VERIFICATION_ELEMENT = "verification";
+        /**
+         * The verification element.
+         */
+        public static final String VERIFICATION_ELEMENT = "verification";
 
 
-	/**
-	 * The claims element.
-	 */
-	public static final String CLAIMS_ELEMENT = "claims";
+        /**
+         * The claims element.
+         */
+        public static final String CLAIMS_ELEMENT = "claims";
 
 
-	/**
-	 * The identity verification.
-	 */
-	private final IdentityVerification identityVerification;
+        /**
+         * The identity verification.
+         */
+        private final IdentityVerification identityVerification;
 
 
-	/**
-	 * The verified claims.
-	 */
-	private final ClaimsSet claimsSet;
+        /**
+         * The verified claims.
+         */
+        private final ClaimsSet claimsSet;
 
 
-	/**
-	 * Creates a new verified claims set.
-	 *
-	 * @param verification The identity verification. Must not be
-	 *                     {@code null}.
-	 * @param claims       The verified claims. Must not be {@code null}.
-	 */
-	public VerifiedClaimsSet(final IdentityVerification verification,
-				 final ClaimsSet claims) {
+        /**
+         * Creates a new verified claims set.
+         *
+         * @param verification The identity verification. Must not be {@code null}.
+         * @param claims       The verified claims. Must not be {@code null}.
+         */
+        public VerifiedClaimsSet(final IdentityVerification verification,
+                                 final ClaimsSet claims) {
 
-		if (verification == null) {
-			throw new IllegalArgumentException("The verification must not be null");
-		}
-		identityVerification = verification;
+                if (verification == null) {
+                        throw new IllegalArgumentException("The verification must not be null");
+                }
+                identityVerification = verification;
 
-		if (claims == null) {
-			throw new IllegalArgumentException("The claims must not be null");
-		}
-		claimsSet = claims;
-	}
-
-
-	/**
-	 * Returns the identity verification.
-	 *
-	 * @return The identity verification.
-	 */
-	public IdentityVerification getVerification() {
-
-		return identityVerification;
-	}
+                if (claims == null) {
+                        throw new IllegalArgumentException("The claims must not be null");
+                }
+                claimsSet = claims;
+        }
 
 
-	/**
-	 * Returns the verified claims.
-	 *
-	 * @return The verified claims wrapped in a person claims object for
-	 *         convenience.
-	 */
-	public PersonClaims getClaimsSet() {
+        /**
+         * Returns the identity verification.
+         *
+         * @return The identity verification.
+         */
+        public IdentityVerification getVerification() {
 
-		return new PersonClaims(claimsSet.toJSONObject());
-	}
-
-
-	/**
-	 * Returns a JSON object representation of this verified claims set.
-	 *
-	 * @return The JSON object.
-	 */
-	public JSONObject toJSONObject() {
-
-		JSONObject o = new JSONObject();
-		o.put(VERIFICATION_ELEMENT, identityVerification.toJSONObject());
-		o.put(CLAIMS_ELEMENT, claimsSet.toJSONObject());
-		return o;
-	}
+                return identityVerification;
+        }
 
 
-	@Override
-	public String toJSONString() {
+        /**
+         * Returns the verified claims.
+         *
+         * @return The verified claims wrapped in a person claims object for convenience.
+         */
+        public PersonClaims getClaimsSet() {
 
-		return toJSONObject().toJSONString();
-	}
+                return new PersonClaims(claimsSet.toJSONObject());
+        }
 
 
-	/**
-	 * Parses a verified claims set from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object to parse.
-	 *
-	 * @return The verifier claims set.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static VerifiedClaimsSet parse(final JSONObject jsonObject)
-		throws ParseException {
+        /**
+         * Returns a JSON object representation of this verified claims set.
+         *
+         * @return The JSON object.
+         */
+        public JSONObject toJSONObject() {
 
-		return new VerifiedClaimsSet(
-			IdentityVerification.parse(JSONObjectUtils.getJSONObject(jsonObject, VERIFICATION_ELEMENT)),
-			new PersonClaims(JSONObjectUtils.getJSONObject(jsonObject, CLAIMS_ELEMENT)));
-	}
+                JSONObject o = new JSONObject();
+                o.put(VERIFICATION_ELEMENT, identityVerification.toJSONObject());
+                o.put(CLAIMS_ELEMENT, claimsSet.toJSONObject());
+                return o;
+        }
+
+
+        @Override
+        public String toJSONString() {
+
+                return toJSONObject().toJSONString();
+        }
+
+
+        /**
+         * Parses a verified claims set from the specified JSON object.
+         *
+         * @param jsonObject The JSON object to parse.
+         *
+         * @return The verifier claims set.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static VerifiedClaimsSet parse(final JSONObject jsonObject)
+                throws ParseException {
+
+                return new VerifiedClaimsSet(
+                        IdentityVerification.parse(JSONObjectUtils.getJSONObject(jsonObject, VERIFICATION_ELEMENT)),
+                        new PersonClaims(JSONObjectUtils.getJSONObject(jsonObject, CLAIMS_ELEMENT)));
+        }
 }

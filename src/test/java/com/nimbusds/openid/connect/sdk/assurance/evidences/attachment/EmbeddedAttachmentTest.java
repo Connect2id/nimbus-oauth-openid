@@ -22,207 +22,204 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class EmbeddedAttachmentTest {
 
 
-	@Test
-	void lifeCycle()
-		throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
-		String description = "John Doe ID card";
+                String description = "John Doe ID card";
 
-		EmbeddedAttachment attachment = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, description));
+                EmbeddedAttachment attachment = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, description));
 
-		assertEquals(AttachmentType.EMBEDDED, attachment.getType());
-		assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
-		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
-		assertEquals(description, attachment.getDescriptionString());
+                assertEquals(AttachmentType.EMBEDDED, attachment.getType());
+                assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
+                assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
+                assertEquals(description, attachment.getDescriptionString());
 
-		JSONObject jsonObject = attachment.toJSONObject();
-		assertEquals(ContentTest.IMAGE_JPG.toString(), jsonObject.get("content_type"));
-		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG.toString(), jsonObject.get("content"));
-		assertEquals(description, jsonObject.get("desc"));
-		assertEquals(3, jsonObject.size());
+                JSONObject jsonObject = attachment.toJSONObject();
+                assertEquals(ContentTest.IMAGE_JPG.toString(), jsonObject.get("content_type"));
+                assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG.toString(), jsonObject.get("content"));
+                assertEquals(description, jsonObject.get("desc"));
+                assertEquals(3, jsonObject.size());
 
-		attachment = EmbeddedAttachment.parse(jsonObject);
+                attachment = EmbeddedAttachment.parse(jsonObject);
 
-		assertEquals(AttachmentType.EMBEDDED, attachment.getType());
-		assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
-		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
-		assertEquals(description, attachment.getDescriptionString());
+                assertEquals(AttachmentType.EMBEDDED, attachment.getType());
+                assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
+                assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
+                assertEquals(description, attachment.getDescriptionString());
 
-		assertEquals(attachment, EmbeddedAttachment.parse(jsonObject));
-		assertEquals(attachment.hashCode(), EmbeddedAttachment.parse(jsonObject).hashCode());
-	}
-
-
-	@Test
-	void lifeCycleNoDesc()
-		throws Exception {
-
-		EmbeddedAttachment attachment = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, null));
-
-		assertEquals(AttachmentType.EMBEDDED, attachment.getType());
-		assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
-		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
-		assertNull(attachment.getDescriptionString());
-
-		JSONObject jsonObject = attachment.toJSONObject();
-		assertEquals(ContentTest.IMAGE_JPG.toString(), jsonObject.get("content_type"));
-		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG.toString(), jsonObject.get("content"));
-		assertEquals(2, jsonObject.size());
-
-		attachment = EmbeddedAttachment.parse(jsonObject);
-
-		assertEquals(AttachmentType.EMBEDDED, attachment.getType());
-		assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
-		assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
-		assertNull(attachment.getDescriptionString());
-
-		assertEquals(attachment, EmbeddedAttachment.parse(jsonObject));
-		assertEquals(attachment.hashCode(), EmbeddedAttachment.parse(jsonObject).hashCode());
-	}
+                assertEquals(attachment, EmbeddedAttachment.parse(jsonObject));
+                assertEquals(attachment.hashCode(), EmbeddedAttachment.parse(jsonObject).hashCode());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void lifeCycleNoDesc()
+                throws Exception {
 
-		EmbeddedAttachment a = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, null));
-		EmbeddedAttachment b = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, "Some description"));
+                EmbeddedAttachment attachment = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, null));
 
-		assertNotSame(a, b);
-		assertNotSame(a.hashCode(), b.hashCode());
-	}
+                assertEquals(AttachmentType.EMBEDDED, attachment.getType());
+                assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
+                assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
+                assertNull(attachment.getDescriptionString());
 
+                JSONObject jsonObject = attachment.toJSONObject();
+                assertEquals(ContentTest.IMAGE_JPG.toString(), jsonObject.get("content_type"));
+                assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG.toString(), jsonObject.get("content"));
+                assertEquals(2, jsonObject.size());
 
-	@Test
-	void constructorContentTypeMustBeDefined() {
+                attachment = EmbeddedAttachment.parse(jsonObject);
 
-		try {
-			new EmbeddedAttachment(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertEquals("Cannot invoke \"com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Content.getDescription()\" because \"content\" is null", e.getMessage());
-		}
-	}
+                assertEquals(AttachmentType.EMBEDDED, attachment.getType());
+                assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
+                assertEquals(ContentTest.SAMPLE_ID_CARD_JPEG, attachment.getContent().getBase64());
+                assertNull(attachment.getDescriptionString());
 
-
-	@Test
-	void parseMissingContentType() {
-
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("content", ContentTest.SAMPLE_ID_CARD_JPEG.toString());
-
-		try {
-			EmbeddedAttachment.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key content_type", e.getMessage());
-		}
-	}
+                assertEquals(attachment, EmbeddedAttachment.parse(jsonObject));
+                assertEquals(attachment.hashCode(), EmbeddedAttachment.parse(jsonObject).hashCode());
+        }
 
 
-	@Test
-	void parseEmptyContentType() {
+        @Test
+        void inequality() {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("content_type", "");
-		jsonObject.put("content", ContentTest.SAMPLE_ID_CARD_JPEG.toString());
+                EmbeddedAttachment a = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, null));
+                EmbeddedAttachment b = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, "Some description"));
 
-		try {
-			EmbeddedAttachment.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid content_type: Null or empty content type string", e.getMessage());
-		}
-	}
+                assertNotSame(a, b);
+                assertNotSame(a.hashCode(), b.hashCode());
+        }
 
 
-	@Test
-	void parseBlankContentType() {
+        @Test
+        void constructorContentTypeMustBeDefined() {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("content_type", " ");
-		jsonObject.put("content", ContentTest.SAMPLE_ID_CARD_JPEG.toString());
-
-		try {
-			EmbeddedAttachment.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid content_type: Null or empty content type string", e.getMessage());
-		}
-	}
+                try {
+                        new EmbeddedAttachment(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertEquals("Cannot invoke \"com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Content.getDescription()\" because \"content\" is null", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseMissingContent() {
+        @Test
+        void parseMissingContentType() {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("content", ContentTest.SAMPLE_ID_CARD_JPEG.toString());
 
-		try {
-			EmbeddedAttachment.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key content", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void parseEmptyContent() {
-
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
-		jsonObject.put("content", "");
-
-		try {
-			EmbeddedAttachment.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Empty or blank JSON object member with key content", e.getMessage());
-		}
-	}
+                try {
+                        EmbeddedAttachment.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key content_type", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseBlankContent() {
+        @Test
+        void parseEmptyContentType() {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
-		jsonObject.put("content", "");
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("content_type", "");
+                jsonObject.put("content", ContentTest.SAMPLE_ID_CARD_JPEG.toString());
 
-		try {
-			EmbeddedAttachment.parse(jsonObject);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Empty or blank JSON object member with key content", e.getMessage());
-		}
-	}
+                try {
+                        EmbeddedAttachment.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid content_type: Null or empty content type string", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseInvalidContentB64()
-		throws Exception {
+        @Test
+        void parseBlankContentType() {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
-		jsonObject.put("content", "{}{}{}");
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("content_type", " ");
+                jsonObject.put("content", ContentTest.SAMPLE_ID_CARD_JPEG.toString());
 
-		EmbeddedAttachment attachment = EmbeddedAttachment.parse(jsonObject);
+                try {
+                        EmbeddedAttachment.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid content_type: Null or empty content type string", e.getMessage());
+                }
+        }
 
-		assertEquals(AttachmentType.EMBEDDED, attachment.getType());
-		assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
-		assertEquals("{}{}{}", attachment.getContent().getBase64().toString());
-		assertNull(attachment.getDescriptionString());
 
-		byte[] contentBytes = attachment.getContent().getBase64().decode();
-		assertEquals(0, contentBytes.length);
-	}
+        @Test
+        void parseMissingContent() {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
+
+                try {
+                        EmbeddedAttachment.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key content", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseEmptyContent() {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
+                jsonObject.put("content", "");
+
+                try {
+                        EmbeddedAttachment.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Empty or blank JSON object member with key content", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseBlankContent() {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
+                jsonObject.put("content", "");
+
+                try {
+                        EmbeddedAttachment.parse(jsonObject);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Empty or blank JSON object member with key content", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseInvalidContentB64()
+                throws Exception {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
+                jsonObject.put("content", "{}{}{}");
+
+                EmbeddedAttachment attachment = EmbeddedAttachment.parse(jsonObject);
+
+                assertEquals(AttachmentType.EMBEDDED, attachment.getType());
+                assertEquals(ContentTest.IMAGE_JPG, attachment.getContent().getType());
+                assertEquals("{}{}{}", attachment.getContent().getBase64().toString());
+                assertNull(attachment.getDescriptionString());
+
+                byte[] contentBytes = attachment.getContent().getBase64().decode();
+                assertEquals(0, contentBytes.length);
+        }
 }

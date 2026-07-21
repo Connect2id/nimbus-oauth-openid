@@ -18,143 +18,140 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.util.Arrays;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.oauth2.sdk.AuthorizationCode;
 import com.nimbusds.oauth2.sdk.ResponseType;
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class CodeHashTest {
 
 
-	@Test
-	void computeAgainstSpecExample() {
+        @Test
+        void computeAgainstSpecExample() {
 
-		AuthorizationCode code = new AuthorizationCode("Qcb0Orv1zh30vL1MPRsbm-diHiMwcLyZvn1arpZv-Jxf_11jnpEX3Tgfvk");
+                AuthorizationCode code = new AuthorizationCode("Qcb0Orv1zh30vL1MPRsbm-diHiMwcLyZvn1arpZv-Jxf_11jnpEX3Tgfvk");
 
-		assertEquals(new CodeHash("LDktKdoQak3Pk0cnXxCltA"), CodeHash.compute(code, JWSAlgorithm.RS256));
-		assertEquals(new CodeHash("LDktKdoQak3Pk0cnXxCltA"), CodeHash.compute(code, JWSAlgorithm.RS256, null));
-	}
-
-
-	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	@Test
-	void computeWithSHA256() {
-
-		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-
-		CodeHash expectedHash = new CodeHash("xsZZrUssMXjL3FBlzoSh2g");
-
-		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
-			JWSAlgorithm.HS256,
-			JWSAlgorithm.RS256,
-			JWSAlgorithm.PS256,
-			JWSAlgorithm.ES256,
-			JWSAlgorithm.ES256K)) {
-
-			assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm));
-			assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm, null));
-		}
-	}
+                assertEquals(new CodeHash("LDktKdoQak3Pk0cnXxCltA"), CodeHash.compute(code, JWSAlgorithm.RS256));
+                assertEquals(new CodeHash("LDktKdoQak3Pk0cnXxCltA"), CodeHash.compute(code, JWSAlgorithm.RS256, null));
+        }
 
 
-	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	@Test
-	void computeWithSHA384() {
+        // https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
+        @Test
+        void computeWithSHA256() {
 
-		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
+                AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
-		CodeHash expectedHash = new CodeHash("adt46pcdiB-l6eTNifgoVM-5AIJAxq84");
+                CodeHash expectedHash = new CodeHash("xsZZrUssMXjL3FBlzoSh2g");
 
-		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
-			JWSAlgorithm.HS384,
-			JWSAlgorithm.RS384,
-			JWSAlgorithm.PS384,
-			JWSAlgorithm.ES384)) {
+                for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
+                        JWSAlgorithm.HS256,
+                        JWSAlgorithm.RS256,
+                        JWSAlgorithm.PS256,
+                        JWSAlgorithm.ES256,
+                        JWSAlgorithm.ES256K)) {
 
-			assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm));
-			assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm, null));
-		}
-	}
-
-
-	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	@Test
-	void computeWithSHA512() {
-
-		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-
-		CodeHash expectedHash = new CodeHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
-
-		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
-			JWSAlgorithm.HS512,
-			JWSAlgorithm.RS512,
-			JWSAlgorithm.PS512,
-			JWSAlgorithm.ES512)) {
-
-			assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm));
-			assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm, null));
-		}
-	}
-
-	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	@Test
-	void computeWithSHA512EdDSA() {
-
-		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
-
-		CodeHash expectedHash = new CodeHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
-
-		assertEquals(expectedHash, CodeHash.compute(code, JWSAlgorithm.EdDSA, Curve.Ed25519));
-	}
+                        assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm));
+                        assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm, null));
+                }
+        }
 
 
-	@Test
-	void equality() {
+        // https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
+        @Test
+        void computeWithSHA384() {
 
-		AuthorizationCode code = new AuthorizationCode();
+                AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
-		assertEquals(CodeHash.compute(code, JWSAlgorithm.HS512), CodeHash.compute(code, JWSAlgorithm.HS512));
-		assertEquals(CodeHash.compute(code, JWSAlgorithm.HS512, null), CodeHash.compute(code, JWSAlgorithm.HS512, null));
-	}
+                CodeHash expectedHash = new CodeHash("adt46pcdiB-l6eTNifgoVM-5AIJAxq84");
+
+                for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
+                        JWSAlgorithm.HS384,
+                        JWSAlgorithm.RS384,
+                        JWSAlgorithm.PS384,
+                        JWSAlgorithm.ES384)) {
+
+                        assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm));
+                        assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm, null));
+                }
+        }
 
 
-	@Test
-	void unsupportedJWSAlg() {
+        // https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
+        @Test
+        void computeWithSHA512() {
 
-		AuthorizationCode code = new AuthorizationCode();
+                AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
-		assertNull(CodeHash.compute(code, new JWSAlgorithm("no-such-alg")));
-		assertNull(CodeHash.compute(code, new JWSAlgorithm("no-such-alg"), null));
-	}
+                CodeHash expectedHash = new CodeHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
+
+                for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
+                        JWSAlgorithm.HS512,
+                        JWSAlgorithm.RS512,
+                        JWSAlgorithm.PS512,
+                        JWSAlgorithm.ES512)) {
+
+                        assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm));
+                        assertEquals(expectedHash, CodeHash.compute(code, jwsAlgorithm, null));
+                }
+        }
 
 
-	@Test
-	void iDTokenRequirement()
-		throws Exception {
+        // https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
+        @Test
+        void computeWithSHA512EdDSA() {
 
-		// code flow
-		// http://openid.net/specs/openid-connect-core-1_0.html#CodeIDToken
-		assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code")));
+                AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
-		// implicit flow
-		// http://openid.net/specs/openid-connect-core-1_0.html#ImplicitIDToken
-		assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("id_token")));
-		assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("id_token token")));
+                CodeHash expectedHash = new CodeHash("p2LHG4H-8pYDc0hyVOo3iIHvZJUqe9tbj3jESOuXbkY");
 
-		// hybrid flow
-		// http://openid.net/specs/openid-connect-core-1_0.html#HybridIDToken
-		assertTrue(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code id_token")));
-		assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code token")));
-		assertTrue(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code id_token token")));
-	}
+                assertEquals(expectedHash, CodeHash.compute(code, JWSAlgorithm.EdDSA, Curve.Ed25519));
+        }
+
+
+        @Test
+        void equality() {
+
+                AuthorizationCode code = new AuthorizationCode();
+
+                assertEquals(CodeHash.compute(code, JWSAlgorithm.HS512), CodeHash.compute(code, JWSAlgorithm.HS512));
+                assertEquals(CodeHash.compute(code, JWSAlgorithm.HS512, null), CodeHash.compute(code, JWSAlgorithm.HS512, null));
+        }
+
+
+        @Test
+        void unsupportedJWSAlg() {
+
+                AuthorizationCode code = new AuthorizationCode();
+
+                assertNull(CodeHash.compute(code, new JWSAlgorithm("no-such-alg")));
+                assertNull(CodeHash.compute(code, new JWSAlgorithm("no-such-alg"), null));
+        }
+
+
+        @Test
+        void iDTokenRequirement()
+                throws Exception {
+
+                // code flow
+                // http://openid.net/specs/openid-connect-core-1_0.html#CodeIDToken
+                assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code")));
+
+                // implicit flow
+                // http://openid.net/specs/openid-connect-core-1_0.html#ImplicitIDToken
+                assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("id_token")));
+                assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("id_token token")));
+
+                // hybrid flow
+                // http://openid.net/specs/openid-connect-core-1_0.html#HybridIDToken
+                assertTrue(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code id_token")));
+                assertFalse(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code token")));
+                assertTrue(CodeHash.isRequiredInIDTokenClaims(ResponseType.parse("code id_token token")));
+        }
 }

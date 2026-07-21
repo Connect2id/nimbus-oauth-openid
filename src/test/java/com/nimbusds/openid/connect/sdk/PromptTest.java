@@ -18,149 +18,148 @@
 package com.nimbusds.openid.connect.sdk;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
+
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class PromptTest {
 
 
-	@Test
-	void promptTypeValues() throws Exception {
+        @Test
+        void promptTypeValues()
+                throws Exception {
 
-		List<String> names = Arrays.asList("login", "consent", "select_account", "none", "create");
+                List<String> names = Arrays.asList("login", "consent", "select_account", "none", "create");
 
-		for (Prompt.Type type: Prompt.Type.values()) {
-			assertEquals(type, Prompt.Type.valueOf(type.name()));
-			assertEquals(type, Prompt.Type.parse(type.toString()));
-			assertTrue(names.contains(type.toString()));
-		}
-	}
-
-
-	@Test
-	void run()
-		throws Exception {
-
-		Prompt p = new Prompt();
-		p.add(Prompt.Type.CONSENT);
-		p.add(Prompt.Type.LOGIN);
-
-		assertTrue(p.isValid());
-
-		String s = p.toString();
-
-		p = Prompt.parse(s);
-
-		assertTrue(p.contains(Prompt.Type.CONSENT));
-		assertTrue(p.contains(Prompt.Type.LOGIN));
-		assertEquals(2, p.size());
-	}
+                for (Prompt.Type type: Prompt.Type.values()) {
+                        assertEquals(type, Prompt.Type.valueOf(type.name()));
+                        assertEquals(type, Prompt.Type.parse(type.toString()));
+                        assertTrue(names.contains(type.toString()));
+                }
+        }
 
 
-	@Test
-	void varargConstructor() {
+        @Test
+        void run()
+                throws Exception {
 
-		Prompt p = new Prompt(Prompt.Type.LOGIN, Prompt.Type.CONSENT, Prompt.Type.SELECT_ACCOUNT);
+                Prompt p = new Prompt();
+                p.add(Prompt.Type.CONSENT);
+                p.add(Prompt.Type.LOGIN);
 
-		assertTrue(p.contains(Prompt.Type.LOGIN));
-		assertTrue(p.contains(Prompt.Type.CONSENT));
-		assertTrue(p.contains(Prompt.Type.SELECT_ACCOUNT));
+                assertTrue(p.isValid());
 
-		assertEquals(3, p.size());
+                String s = p.toString();
 
-		assertTrue(p.isValid());
-	}
+                p = Prompt.parse(s);
 
-
-	@Test
-	void varargStringConstructor() {
-
-		Prompt p = new Prompt("login", "consent", "select_account");
-
-		assertTrue(p.contains(Prompt.Type.LOGIN));
-		assertTrue(p.contains(Prompt.Type.CONSENT));
-		assertTrue(p.contains(Prompt.Type.SELECT_ACCOUNT));
-
-		assertEquals(3, p.size());
-
-		assertTrue(p.isValid());
-	}
+                assertTrue(p.contains(Prompt.Type.CONSENT));
+                assertTrue(p.contains(Prompt.Type.LOGIN));
+                assertEquals(2, p.size());
+        }
 
 
-	@Test
-	void listSerializationAndParsing()
-		throws Exception {
+        @Test
+        void varargConstructor() {
 
-		Prompt p = new Prompt();
-		p.add(Prompt.Type.CONSENT);
-		p.add(Prompt.Type.LOGIN);
+                Prompt p = new Prompt(Prompt.Type.LOGIN, Prompt.Type.CONSENT, Prompt.Type.SELECT_ACCOUNT);
 
-		assertTrue(p.isValid());
+                assertTrue(p.contains(Prompt.Type.LOGIN));
+                assertTrue(p.contains(Prompt.Type.CONSENT));
+                assertTrue(p.contains(Prompt.Type.SELECT_ACCOUNT));
 
-		List<String> list = p.toStringList();
+                assertEquals(3, p.size());
 
-		assertTrue(list.contains("consent"));
-		assertTrue(list.contains("login"));
-		assertEquals(2, list.size());
-
-		p = Prompt.parse(list);
-
-		assertTrue(p.contains(Prompt.Type.CONSENT));
-		assertTrue(p.contains(Prompt.Type.LOGIN));
-		assertEquals(2, p.size());
-	}
+                assertTrue(p.isValid());
+        }
 
 
-	@Test
-	void parsePromptCreate() throws Exception {
+        @Test
+        void varargStringConstructor() {
 
-		assertEquals("create", Prompt.Type.CREATE.toString());
+                Prompt p = new Prompt("login", "consent", "select_account");
 
-		assertEquals(Prompt.Type.CREATE, Prompt.Type.parse("create"));
+                assertTrue(p.contains(Prompt.Type.LOGIN));
+                assertTrue(p.contains(Prompt.Type.CONSENT));
+                assertTrue(p.contains(Prompt.Type.SELECT_ACCOUNT));
 
-		Prompt prompt = Prompt.parse("create");
-		assertEquals(new Prompt(Prompt.Type.CREATE), prompt);
-	}
+                assertEquals(3, p.size());
+
+                assertTrue(p.isValid());
+        }
 
 
-	@Test
-	void parseInvalidPrompt() {
+        @Test
+        void listSerializationAndParsing()
+                throws Exception {
 
-		try {
-			Prompt.parse("none login");
-			fail("Failed to raise exception on none login");
-		} catch (ParseException ex) {
-			// ok
-		}
+                Prompt p = new Prompt();
+                p.add(Prompt.Type.CONSENT);
+                p.add(Prompt.Type.LOGIN);
 
-		try {
-			Prompt.parse("none consent");
-			fail("Failed to raise exception on none consent");
-		} catch (ParseException ex) {
-			// ok
-		}
+                assertTrue(p.isValid());
 
-		try {
-			Prompt.parse("none select_account");
-			fail("Failed to raise exception on none select_account");
-		} catch (ParseException ex) {
-			// ok
-		}
+                List<String> list = p.toStringList();
 
-		try {
-			Prompt.parse("none login consent select_account");
-			fail("Failed to raise exception on none consent select_account");
-		} catch (ParseException ex) {
-			// ok
-		}
-	}
+                assertTrue(list.contains("consent"));
+                assertTrue(list.contains("login"));
+                assertEquals(2, list.size());
+
+                p = Prompt.parse(list);
+
+                assertTrue(p.contains(Prompt.Type.CONSENT));
+                assertTrue(p.contains(Prompt.Type.LOGIN));
+                assertEquals(2, p.size());
+        }
+
+
+        @Test
+        void parsePromptCreate()
+                throws Exception {
+
+                assertEquals("create", Prompt.Type.CREATE.toString());
+
+                assertEquals(Prompt.Type.CREATE, Prompt.Type.parse("create"));
+
+                Prompt prompt = Prompt.parse("create");
+                assertEquals(new Prompt(Prompt.Type.CREATE), prompt);
+        }
+
+
+        @Test
+        void parseInvalidPrompt() {
+
+                try {
+                        Prompt.parse("none login");
+                        fail("Failed to raise exception on none login");
+                } catch (ParseException ex) {
+                        // ok
+                }
+
+                try {
+                        Prompt.parse("none consent");
+                        fail("Failed to raise exception on none consent");
+                } catch (ParseException ex) {
+                        // ok
+                }
+
+                try {
+                        Prompt.parse("none select_account");
+                        fail("Failed to raise exception on none select_account");
+                } catch (ParseException ex) {
+                        // ok
+                }
+
+                try {
+                        Prompt.parse("none login consent select_account");
+                        fail("Failed to raise exception on none consent select_account");
+                } catch (ParseException ex) {
+                        // ok
+                }
+        }
 }

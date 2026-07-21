@@ -18,16 +18,13 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * Verification process identifier.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -36,24 +33,24 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class VerificationProcess extends Identifier {
 
 
-	private static final long serialVersionUID = -6981905244217816233L;
+        private static final long serialVersionUID = -6981905244217816233L;
 
 
-	/**
-	 * Creates a new verification process identifier.
-	 *
-	 * @param value The verification process identifier value. Must not be
-	 *              {@code null} or empty string.
-	 */
-	public VerificationProcess(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new verification process identifier.
+         *
+         * @param value The verification process identifier value. Must not be {@code null} or empty
+         *              string.
+         */
+        public VerificationProcess(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof VerificationProcess &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof VerificationProcess &&
+                        this.toString().equals(object.toString());
+        }
 }

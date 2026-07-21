@@ -24,9 +24,7 @@ import net.minidev.json.JSONObject;
 /**
  * The {@code verification} sub-element within an OpenID Connect
  * {@link VerifiedClaimsSetRequest request for verified claims}.
- *
  * <p>Example:
- *
  * <pre>
  * {
  *   "trust_framework": null,
@@ -44,9 +42,7 @@ import net.minidev.json.JSONObject;
  *   ]
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OpenID Connect for Identity Assurance 1.0
  * </ul>
@@ -54,30 +50,28 @@ import net.minidev.json.JSONObject;
 public interface VerificationSpec {
 
 
-	/**
-	 * Returns a JSON object representation of the verification element.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * {
-	 *   "trust_framework": null,
-	 *   "time": null,
-	 *   "evidence": [
-	 *     {
-	 *       "type": {
-	 *         "value": "document"
-	 *       },
-	 *       "method": null,
-	 *       "document_details": {
-	 *         "type": null
-	 *       }
-	 *     }
-	 *   ]
-	 * }
-	 * </pre>
-	 *
-	 * @return The JSON object.
-	 */
-	JSONObject toJSONObject();
+        /**
+         * Returns a JSON object representation of the verification element.
+         * <p>Example:
+         * <pre>
+         * {
+         *   "trust_framework": null,
+         *   "time": null,
+         *   "evidence": [
+         *     {
+         *       "type": {
+         *         "value": "document"
+         *       },
+         *       "method": null,
+         *       "document_details": {
+         *         "type": null
+         *       }
+         *     }
+         *   ]
+         * }
+         * </pre>
+         *
+         * @return The JSON object.
+         */
+        JSONObject toJSONObject();
 }

@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class DeviceSecretTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
                 String value = "aix5tahwo7De";
                 DeviceSecret deviceSecret = new DeviceSecret(value);
@@ -38,8 +38,8 @@ class DeviceSecretTest {
         }
 
 
-	@Test
-	void parse() {
+        @Test
+        void parse() {
 
                 String value = "aix5tahwo7De";
                 DeviceSecret deviceSecret = DeviceSecret.parse(value);
@@ -51,22 +51,22 @@ class DeviceSecretTest {
         }
 
 
-	@Test
-	void parseNull() {
+        @Test
+        void parseNull() {
 
                 assertNull(DeviceSecret.parse(null));
         }
 
 
-	@Test
-	void parseEmpty() {
+        @Test
+        void parseEmpty() {
 
                 assertNull(DeviceSecret.parse(""));
         }
 
 
-	@Test
-	void parseBlank() {
+        @Test
+        void parseBlank() {
 
                 assertNull(DeviceSecret.parse(" "));
         }

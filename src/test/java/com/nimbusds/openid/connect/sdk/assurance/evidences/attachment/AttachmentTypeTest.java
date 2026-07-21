@@ -18,8 +18,8 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -28,75 +28,75 @@ import static org.junit.jupiter.api.Assertions.fail;
 class AttachmentTypeTest {
 
 
-	@Test
-	void testEnum() {
+        @Test
+        void testEnum() {
 
-		assertEquals("EMBEDDED", AttachmentType.EMBEDDED.name());
-		assertEquals("embedded", AttachmentType.EMBEDDED.toString());
+                assertEquals("EMBEDDED", AttachmentType.EMBEDDED.name());
+                assertEquals("embedded", AttachmentType.EMBEDDED.toString());
 
-		assertEquals("EXTERNAL", AttachmentType.EXTERNAL.name());
-		assertEquals("external", AttachmentType.EXTERNAL.toString());
+                assertEquals("EXTERNAL", AttachmentType.EXTERNAL.name());
+                assertEquals("external", AttachmentType.EXTERNAL.toString());
 
-		assertEquals(2, AttachmentType.values().length);
-	}
-
-
-	@Test
-	void parse()
-		throws Exception {
-
-		assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("embedded"));
-		assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("EMBEDDED"));
-
-		assertEquals(AttachmentType.EXTERNAL, AttachmentType.parse("external"));
-		assertEquals(AttachmentType.EXTERNAL, AttachmentType.parse("EXTERNAL"));
-	}
+                assertEquals(2, AttachmentType.values().length);
+        }
 
 
-	@Test
-	void parseNull() {
+        @Test
+        void parse()
+                throws Exception {
 
-		try {
-			AttachmentType.parse(null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Null or blank attachment type", e.getMessage());
-		}
-	}
+                assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("embedded"));
+                assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("EMBEDDED"));
 
-
-	@Test
-	void parseEmpty() {
-
-		try {
-			AttachmentType.parse("");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Null or blank attachment type", e.getMessage());
-		}
-	}
+                assertEquals(AttachmentType.EXTERNAL, AttachmentType.parse("external"));
+                assertEquals(AttachmentType.EXTERNAL, AttachmentType.parse("EXTERNAL"));
+        }
 
 
-	@Test
-	void parseBlank() {
+        @Test
+        void parseNull() {
 
-		try {
-			AttachmentType.parse(" ");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Null or blank attachment type", e.getMessage());
-		}
-	}
+                try {
+                        AttachmentType.parse(null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Null or blank attachment type", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseInvalid() {
+        @Test
+        void parseEmpty() {
 
-		try {
-			AttachmentType.parse("xxx");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid attachment type: xxx", e.getMessage());
-		}
-	}
+                try {
+                        AttachmentType.parse("");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Null or blank attachment type", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseBlank() {
+
+                try {
+                        AttachmentType.parse(" ");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Null or blank attachment type", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseInvalid() {
+
+                try {
+                        AttachmentType.parse("xxx");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid attachment type: xxx", e.getMessage());
+                }
+        }
 }

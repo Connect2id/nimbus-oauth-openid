@@ -18,9 +18,9 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.util.Set;
-
 import net.minidev.json.JSONObject;
+
+import java.util.Set;
 
 
 /**
@@ -29,67 +29,67 @@ import net.minidev.json.JSONObject;
 abstract class ExternalClaims {
 
 
-	/**
-	 * Identifier for the claims source.
-	 */
-	private final String sourceID;
+        /**
+         * Identifier for the claims source.
+         */
+        private final String sourceID;
 
 
-	/**
-	 * The claim names.
-	 */
-	private final Set<String> names;
+        /**
+         * The claim names.
+         */
+        private final Set<String> names;
 
 
-	/**
-	 * Creates a new external OpenID claims instance.
-	 *
-	 * @param sourceID Identifier for the claims source. Must not be
-	 *                 {@code null} or empty string.
-	 * @param names    The claim names. Must not be {@code null} or empty.
-	 */
-	protected ExternalClaims(final String sourceID, final Set<String> names) {
+        /**
+         * Creates a new external OpenID claims instance.
+         *
+         * @param sourceID Identifier for the claims source. Must not be {@code null} or empty
+         *                 string.
+         * @param names    The claim names. Must not be {@code null} or empty.
+         */
+        protected ExternalClaims(final String sourceID, final Set<String> names) {
 
-		if (sourceID == null || sourceID.trim().isEmpty()) {
-			throw new IllegalArgumentException("The claims source identifier must not be null or empty");
-		}
+                if (sourceID == null || sourceID.trim().isEmpty()) {
+                        throw new IllegalArgumentException("The claims source identifier must not be null or empty");
+                }
 
-		this.sourceID = sourceID;
+                this.sourceID = sourceID;
 
-		if (names == null || names.isEmpty()) {
-			throw new IllegalArgumentException("The claim names must not be null or empty");
-		}
+                if (names == null || names.isEmpty()) {
+                        throw new IllegalArgumentException("The claim names must not be null or empty");
+                }
 
-		this.names = names;
-	}
-
-
-	/**
-	 * Returns the identifier for this claims source.
-	 *
-	 * @return The source identifier.
-	 */
-	public String getSourceID() {
-
-		return sourceID;
-	}
+                this.names = names;
+        }
 
 
-	/**
-	 * Returns the claim names.
-	 *
-	 * @return The claim names.
-	 */
-	public Set<String> getNames() {
+        /**
+         * Returns the identifier for this claims source.
+         *
+         * @return The source identifier.
+         */
+        public String getSourceID() {
 
-		return names;
-	}
+                return sourceID;
+        }
 
 
-	/**
-	 * Merges this external claims instance into the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object. Must not be {@code null}.
-	 */
-	abstract void mergeInto(final JSONObject jsonObject);
+        /**
+         * Returns the claim names.
+         *
+         * @return The claim names.
+         */
+        public Set<String> getNames() {
+
+                return names;
+        }
+
+
+        /**
+         * Merges this external claims instance into the specified JSON object.
+         *
+         * @param jsonObject The JSON object. Must not be {@code null}.
+         */
+        abstract void mergeInto(final JSONObject jsonObject);
 }

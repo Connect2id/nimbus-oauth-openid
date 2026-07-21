@@ -33,39 +33,39 @@ import static org.junit.jupiter.api.Assertions.fail;
 class AuthorizationCodeValidatorTest {
 
 
-	@Test
-	void success()
-		throws Exception {
+        @Test
+        void success()
+                throws Exception {
 
-		AuthorizationCode code = new AuthorizationCode(16);
-		CodeHash codeHash = CodeHash.compute(code, JWSAlgorithm.RS256);
-		AuthorizationCodeValidator.validate(code, JWSAlgorithm.RS256, codeHash);
-	}
-
-
-	@Test
-	void unsupportedAlg() {
-
-		AuthorizationCode code = new AuthorizationCode(16);
-		CodeHash codeHash = CodeHash.compute(code, JWSAlgorithm.RS256);
-		try {
-			AuthorizationCodeValidator.validate(code, new JWSAlgorithm("none"), codeHash);
-			fail();
-		} catch (InvalidHashException e) {
-			assertEquals("Authorization code hash (c_hash) mismatch", e.getMessage());
-		}
-	}
+                AuthorizationCode code = new AuthorizationCode(16);
+                CodeHash codeHash = CodeHash.compute(code, JWSAlgorithm.RS256);
+                AuthorizationCodeValidator.validate(code, JWSAlgorithm.RS256, codeHash);
+        }
 
 
-	@Test
-	void invalidHash() {
+        @Test
+        void unsupportedAlg() {
 
-		AuthorizationCode code = new AuthorizationCode(16);
-		try {
-			AuthorizationCodeValidator.validate(code, JWSAlgorithm.RS256, new CodeHash("xxx"));
-			fail();
-		} catch (InvalidHashException e) {
-			assertEquals("Authorization code hash (c_hash) mismatch", e.getMessage());
-		}
-	}
+                AuthorizationCode code = new AuthorizationCode(16);
+                CodeHash codeHash = CodeHash.compute(code, JWSAlgorithm.RS256);
+                try {
+                        AuthorizationCodeValidator.validate(code, new JWSAlgorithm("none"), codeHash);
+                        fail();
+                } catch (InvalidHashException e) {
+                        assertEquals("Authorization code hash (c_hash) mismatch", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void invalidHash() {
+
+                AuthorizationCode code = new AuthorizationCode(16);
+                try {
+                        AuthorizationCodeValidator.validate(code, JWSAlgorithm.RS256, new CodeHash("xxx"));
+                        fail();
+                } catch (InvalidHashException e) {
+                        assertEquals("Authorization code hash (c_hash) mismatch", e.getMessage());
+                }
+        }
 }

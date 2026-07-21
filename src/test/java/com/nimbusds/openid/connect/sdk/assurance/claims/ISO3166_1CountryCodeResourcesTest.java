@@ -18,90 +18,87 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
+import com.nimbusds.oauth2.sdk.util.StringUtils;
+import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.nimbusds.oauth2.sdk.util.StringUtils;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ISO3166_1CountryCodeResourcesTest {
 
 
-	private Properties loadCodes(int len) {
+        private Properties loadCodes(int len) {
 
-		Properties properties = new Properties();
-		try {
+                Properties properties = new Properties();
+                try {
 
-			InputStream is = getClass().getClassLoader().getResourceAsStream("iso3166_1alpha" + len + "-codes.properties");
-			properties.load(is);
-		} catch (IOException e) {
-			throw new RuntimeException(e);
-		}
-		return properties;
-	}
-
-
-	@Test
-	void test2LetterCodes() {
-
-		Properties codes = loadCodes(2);
-
-		assertEquals(249, codes.size());
-
-		for (String alpha2Code: codes.stringPropertyNames()) {
-
-			assertEquals(2, alpha2Code.length());
-			String countryName = codes.getProperty(alpha2Code);
-			assertTrue(StringUtils.isNotBlank(countryName));
-
-			ISO3166_1Alpha2CountryCode isoAlpha2Code = new ISO3166_1Alpha2CountryCode(alpha2Code);
-			assertEquals(countryName, isoAlpha2Code.getCountryName());
-
-			ISO3166_1Alpha3CountryCode isoAlpha3Code = isoAlpha2Code.toAlpha3CountryCode();
-			assertEquals(countryName, isoAlpha3Code.getCountryName());
-		}
-	}
+                        InputStream is = getClass().getClassLoader().getResourceAsStream("iso3166_1alpha" + len + "-codes.properties");
+                        properties.load(is);
+                } catch (IOException e) {
+                        throw new RuntimeException(e);
+                }
+                return properties;
+        }
 
 
-	@Test
-	void test3LetterCodes() {
+        @Test
+        void test2LetterCodes() {
 
-		Properties codes = loadCodes(3);
+                Properties codes = loadCodes(2);
 
-		assertEquals(249, codes.size());
+                assertEquals(249, codes.size());
 
-		for (String alpha3Code: codes.stringPropertyNames()) {
+                for (String alpha2Code: codes.stringPropertyNames()) {
 
-			assertEquals(3, alpha3Code.length());
-			String countryName = codes.getProperty(alpha3Code);
-			assertTrue(StringUtils.isNotBlank(countryName));
+                        assertEquals(2, alpha2Code.length());
+                        String countryName = codes.getProperty(alpha2Code);
+                        assertTrue(StringUtils.isNotBlank(countryName));
 
-			ISO3166_1Alpha3CountryCode isoAlpha3Code = new ISO3166_1Alpha3CountryCode(alpha3Code);
-			assertEquals(countryName, isoAlpha3Code.getCountryName());
+                        ISO3166_1Alpha2CountryCode isoAlpha2Code = new ISO3166_1Alpha2CountryCode(alpha2Code);
+                        assertEquals(countryName, isoAlpha2Code.getCountryName());
 
-			ISO3166_1Alpha2CountryCode isoAlpha2Code = isoAlpha3Code.toAlpha2CountryCode();
-			assertEquals(countryName, isoAlpha2Code.getCountryName());
-		}
-	}
+                        ISO3166_1Alpha3CountryCode isoAlpha3Code = isoAlpha2Code.toAlpha3CountryCode();
+                        assertEquals(countryName, isoAlpha3Code.getCountryName());
+                }
+        }
 
 
-	@Test
-	void crossCheck() {
+        @Test
+        void test3LetterCodes() {
 
-		Properties codes2 = loadCodes(2);
-		Properties codes3 = loadCodes(3);
+                Properties codes = loadCodes(3);
 
-		for (String code2: codes2.stringPropertyNames()) {
-			String countryName = codes2.getProperty(code2);
-			assertNotNull(countryName);
-			assertTrue(codes3.containsValue(countryName));
-		}
-	}
+                assertEquals(249, codes.size());
+
+                for (String alpha3Code: codes.stringPropertyNames()) {
+
+                        assertEquals(3, alpha3Code.length());
+                        String countryName = codes.getProperty(alpha3Code);
+                        assertTrue(StringUtils.isNotBlank(countryName));
+
+                        ISO3166_1Alpha3CountryCode isoAlpha3Code = new ISO3166_1Alpha3CountryCode(alpha3Code);
+                        assertEquals(countryName, isoAlpha3Code.getCountryName());
+
+                        ISO3166_1Alpha2CountryCode isoAlpha2Code = isoAlpha3Code.toAlpha2CountryCode();
+                        assertEquals(countryName, isoAlpha2Code.getCountryName());
+                }
+        }
+
+
+        @Test
+        void crossCheck() {
+
+                Properties codes2 = loadCodes(2);
+                Properties codes3 = loadCodes(3);
+
+                for (String code2: codes2.stringPropertyNames()) {
+                        String countryName = codes2.getProperty(code2);
+                        assertNotNull(countryName);
+                        assertTrue(codes3.containsValue(countryName));
+                }
+        }
 }

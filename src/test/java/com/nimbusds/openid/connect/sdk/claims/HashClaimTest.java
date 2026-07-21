@@ -18,72 +18,72 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.jwk.Curve;
+import org.junit.jupiter.api.Test;
+
 import java.security.MessageDigest;
 import java.util.Arrays;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.jwk.Curve;
 
 
 class HashClaimTest {
 
 
-	@Test
-	void getMessageDigestInstanceSHA256() {
+        @Test
+        void getMessageDigestInstanceSHA256() {
 
-		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
-			JWSAlgorithm.HS256,
-			JWSAlgorithm.RS256,
-			JWSAlgorithm.PS256,
-			JWSAlgorithm.ES256,
-			JWSAlgorithm.ES256K)) {
+                for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
+                        JWSAlgorithm.HS256,
+                        JWSAlgorithm.RS256,
+                        JWSAlgorithm.PS256,
+                        JWSAlgorithm.ES256,
+                        JWSAlgorithm.ES256K)) {
 
-			MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
+                        MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
 
-			assertEquals("SHA-256", md.getAlgorithm());
-		}
-	}
-
-
-	@Test
-	void getMessageDigestInstanceSHA384() {
-
-		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
-			JWSAlgorithm.HS384,
-			JWSAlgorithm.RS384,
-			JWSAlgorithm.PS384,
-			JWSAlgorithm.ES384)) {
-
-			MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
-
-			assertEquals("SHA-384", md.getAlgorithm());
-		}
-	}
+                        assertEquals("SHA-256", md.getAlgorithm());
+                }
+        }
 
 
-	@Test
-	void getMessageDigestInstanceSHA512() {
+        @Test
+        void getMessageDigestInstanceSHA384() {
 
-		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
-			JWSAlgorithm.HS512,
-			JWSAlgorithm.RS512,
-			JWSAlgorithm.PS512,
-			JWSAlgorithm.ES512)) {
+                for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
+                        JWSAlgorithm.HS384,
+                        JWSAlgorithm.RS384,
+                        JWSAlgorithm.PS384,
+                        JWSAlgorithm.ES384)) {
 
-			MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
+                        MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
 
-			assertEquals("SHA-512", md.getAlgorithm());
-		}
-	}
+                        assertEquals("SHA-384", md.getAlgorithm());
+                }
+        }
 
 
-	@Test
-	void getMessageDigestInstanceSHA512EdDSA() {
+        @Test
+        void getMessageDigestInstanceSHA512() {
 
-		MessageDigest md = HashClaim.getMessageDigestInstance(JWSAlgorithm.EdDSA, Curve.Ed25519);
-		assertEquals("SHA-512", md.getAlgorithm());
-	}
+                for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
+                        JWSAlgorithm.HS512,
+                        JWSAlgorithm.RS512,
+                        JWSAlgorithm.PS512,
+                        JWSAlgorithm.ES512)) {
+
+                        MessageDigest md = HashClaim.getMessageDigestInstance(jwsAlgorithm);
+
+                        assertEquals("SHA-512", md.getAlgorithm());
+                }
+        }
+
+
+        @Test
+        void getMessageDigestInstanceSHA512EdDSA() {
+
+                MessageDigest md = HashClaim.getMessageDigestInstance(JWSAlgorithm.EdDSA, Curve.Ed25519);
+                assertEquals("SHA-512", md.getAlgorithm());
+        }
 }

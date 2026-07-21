@@ -18,97 +18,98 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class CountryCodeTest {
 
 
-	@Test
-	void parse2() throws Exception {
+        @Test
+        void parse2()
+                throws Exception {
 
-		CountryCode countryCode = CountryCode.parse("BG");
-		assertEquals(2, countryCode.length());
-		ISO3166_1Alpha2CountryCode iso3166_1Alpha2CountryCode = countryCode.toISO3166_1Alpha2CountryCode();
-		assertEquals("BG", iso3166_1Alpha2CountryCode.getValue());
+                CountryCode countryCode = CountryCode.parse("BG");
+                assertEquals(2, countryCode.length());
+                ISO3166_1Alpha2CountryCode iso3166_1Alpha2CountryCode = countryCode.toISO3166_1Alpha2CountryCode();
+                assertEquals("BG", iso3166_1Alpha2CountryCode.getValue());
 
-		try {
-			countryCode.toISO3166_1Alpha3CountryCode();
-			fail();
-		} catch (ClassCastException e) {
-			assertTrue(e.getMessage().contains("cannot be cast"));
-		}
+                try {
+                        countryCode.toISO3166_1Alpha3CountryCode();
+                        fail();
+                } catch (ClassCastException e) {
+                        assertTrue(e.getMessage().contains("cannot be cast"));
+                }
 
-		try {
-			countryCode.toISO3166_3CountryCode();
-			fail();
-		} catch (ClassCastException e) {
-			assertTrue(e.getMessage().contains("cannot be cast"));
-		}
-	}
-
-
-	@Test
-	void parse3() throws Exception {
-
-		CountryCode countryCode = CountryCode.parse("SWE");
-		assertEquals(3, countryCode.length());
-		ISO3166_1Alpha3CountryCode iso3166_1Alpha3CountryCode = countryCode.toISO3166_1Alpha3CountryCode();
-		assertEquals("SWE", iso3166_1Alpha3CountryCode.getValue());
-
-		try {
-			countryCode.toISO3166_1Alpha2CountryCode();
-			fail();
-		} catch (ClassCastException e) {
-			assertTrue(e.getMessage().contains("cannot be cast"));
-		}
-
-		try {
-			countryCode.toISO3166_3CountryCode();
-			fail();
-		} catch (ClassCastException e) {
-			assertTrue(e.getMessage().contains("cannot be cast"));
-		}
-	}
+                try {
+                        countryCode.toISO3166_3CountryCode();
+                        fail();
+                } catch (ClassCastException e) {
+                        assertTrue(e.getMessage().contains("cannot be cast"));
+                }
+        }
 
 
-	@Test
-	void parse4() throws Exception {
+        @Test
+        void parse3()
+                throws Exception {
 
-		CountryCode countryCode = CountryCode.parse("CSHH");
-		assertEquals(4, countryCode.length());
-		ISO3166_3CountryCode iso3166_3CountryCode = countryCode.toISO3166_3CountryCode();
-		assertEquals("CSHH", iso3166_3CountryCode.getValue());
+                CountryCode countryCode = CountryCode.parse("SWE");
+                assertEquals(3, countryCode.length());
+                ISO3166_1Alpha3CountryCode iso3166_1Alpha3CountryCode = countryCode.toISO3166_1Alpha3CountryCode();
+                assertEquals("SWE", iso3166_1Alpha3CountryCode.getValue());
 
-		try {
-			countryCode.toISO3166_1Alpha3CountryCode();
-			fail();
-		} catch (ClassCastException e) {
-			assertTrue(e.getMessage().contains("cannot be cast"));
-		}
+                try {
+                        countryCode.toISO3166_1Alpha2CountryCode();
+                        fail();
+                } catch (ClassCastException e) {
+                        assertTrue(e.getMessage().contains("cannot be cast"));
+                }
 
-		try {
-			countryCode.toISO3166_1Alpha2CountryCode();
-			fail();
-		} catch (ClassCastException e) {
-			assertTrue(e.getMessage().contains("cannot be cast"));
-		}
-	}
+                try {
+                        countryCode.toISO3166_3CountryCode();
+                        fail();
+                } catch (ClassCastException e) {
+                        assertTrue(e.getMessage().contains("cannot be cast"));
+                }
+        }
 
 
-	@Test
-	void parseException() {
+        @Test
+        void parse4()
+                throws Exception {
 
-		try {
-			CountryCode.parse("ABCDE");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The country code must be 3, 2 or 4 letters", e.getMessage());
-		}
-	}
+                CountryCode countryCode = CountryCode.parse("CSHH");
+                assertEquals(4, countryCode.length());
+                ISO3166_3CountryCode iso3166_3CountryCode = countryCode.toISO3166_3CountryCode();
+                assertEquals("CSHH", iso3166_3CountryCode.getValue());
+
+                try {
+                        countryCode.toISO3166_1Alpha3CountryCode();
+                        fail();
+                } catch (ClassCastException e) {
+                        assertTrue(e.getMessage().contains("cannot be cast"));
+                }
+
+                try {
+                        countryCode.toISO3166_1Alpha2CountryCode();
+                        fail();
+                } catch (ClassCastException e) {
+                        assertTrue(e.getMessage().contains("cannot be cast"));
+                }
+        }
+
+
+        @Test
+        void parseException() {
+
+                try {
+                        CountryCode.parse("ABCDE");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The country code must be 3, 2 or 4 letters", e.getMessage());
+                }
+        }
 }
