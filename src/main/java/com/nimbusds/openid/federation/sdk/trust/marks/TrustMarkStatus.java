@@ -25,10 +25,10 @@ import net.jcip.annotations.Immutable;
 /**
  * Trust mark status.
  * <p>Related specifications:
- * *
- * * <ul>
- * *     <li>OpenID Federation 1.0, section 8.4.2.
- * * </ul>
+ *
+ * <ul>
+ *     <li>OpenID Federation 1.0, section 8.4.2.
+ * </ul>
  */
 @Immutable
 public final class TrustMarkStatus extends Identifier {
