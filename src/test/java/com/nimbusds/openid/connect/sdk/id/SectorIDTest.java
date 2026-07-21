@@ -20,22 +20,27 @@ package com.nimbusds.openid.connect.sdk.id;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 
 
-public class SectorIDTest extends TestCase {
+class SectorIDTest {
 
 
-	public void testEnsureHTTPScheme_pass() {
+	@Test
+	void ensureHTTPSchemePass() {
 
 		SectorID.ensureHTTPScheme(URI.create("https://example.com/callbacks.json"));
 	}
 
 
-	public void testEnsureHTTPScheme_fail() {
+	@Test
+	void ensureHTTPSchemeFail() {
 
 		String msg = null;
 		try {
@@ -56,13 +61,15 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testEnsureHostComponent_pass() {
+	@Test
+	void ensureHostComponentPass() {
 
 		assertEquals("example.com", SectorID.ensureHostComponent(URI.create("https://example.com/callback")));
 	}
 
 
-	public void testEnsureHostComponent_fail() {
+	@Test
+	void ensureHostComponentFail() {
 
 		String msg = null;
 		try {
@@ -83,7 +90,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testStringConstructor() {
+	@Test
+	void stringConstructor() {
 
 		String host = "example.com";
 		SectorID sectorID = new SectorID(host);
@@ -91,7 +99,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testURIConstructor_https() {
+	@Test
+	void uriConstructorHttps() {
 
 		URI url = URI.create("https://example.com/sector.json");
 		SectorID sectorID = new SectorID(url);
@@ -99,7 +108,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testURIConstructor_http() {
+	@Test
+	void uriConstructorHttp() {
 
 		URI url = URI.create("http://example.com/sector.json");
 		SectorID sectorID = new SectorID(url);
@@ -107,7 +117,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testURIConstructor_missingHost() {
+	@Test
+	void uriConstructorMissingHost() {
 
 		try {
 			new SectorID(URI.create("https:///path/a/b/c"));
@@ -118,7 +129,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testAudienceConstructor() {
+	@Test
+	void audienceConstructor() {
 
 		Audience audience = new Audience("3f7951a7-0aa4-43cd-835a-1d3f6d024c24");
 		SectorID sectorID = new SectorID(audience);
@@ -126,7 +138,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testIdentifierConstructor() {
+	@Test
+	void identifierConstructor() {
 
 		Identifier identifier = new Identifier("cae3Otae");
 		SectorID sectorID = new SectorID(identifier);
@@ -134,7 +147,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		SectorID a = new SectorID("https://rp.example.com/a/b/c");
 		SectorID b = new SectorID("https://rp.example.com/a/b/c");
@@ -144,7 +158,8 @@ public class SectorIDTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		SectorID a = new SectorID("https://rp.example.com/b");
 		SectorID b = new SectorID("https://rp.example.com/a");

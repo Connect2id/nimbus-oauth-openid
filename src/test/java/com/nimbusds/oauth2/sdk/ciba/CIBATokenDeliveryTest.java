@@ -20,7 +20,12 @@ package com.nimbusds.oauth2.sdk.ciba;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jwt.JWT;
@@ -35,7 +40,7 @@ import com.nimbusds.oauth2.sdk.token.Tokens;
 import com.nimbusds.openid.connect.sdk.token.OIDCTokens;
 
 
-public class CIBATokenDeliveryTest extends TestCase {
+class CIBATokenDeliveryTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
@@ -74,8 +79,9 @@ public class CIBATokenDeliveryTest extends TestCase {
 	}
 
 
-	public void testLifeCycleOAuth()
-		throws ParseException {
+	@Test
+	void lifeCycleOAuth()
+		throws Exception {
 
 		Tokens tokens = new Tokens(ACCESS_TOKEN, REFRESH_TOKEN);
 
@@ -106,8 +112,9 @@ public class CIBATokenDeliveryTest extends TestCase {
 	}
 
 
-	public void testLifeCycleOpenIDConnect()
-		throws ParseException {
+	@Test
+	void lifeCycleOpenIDConnect()
+		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(ID_TOKEN, ACCESS_TOKEN, REFRESH_TOKEN);
 
@@ -138,7 +145,8 @@ public class CIBATokenDeliveryTest extends TestCase {
 	}
 
 
-	public void testParse_requirePOST() {
+	@Test
+	void parseRequirePOST() {
 		try {
 			CIBAErrorDelivery.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
@@ -148,7 +156,8 @@ public class CIBATokenDeliveryTest extends TestCase {
 	}
 
 
-	public void testParse_requireClientNotificationToken() {
+	@Test
+	void parseRequireClientNotificationToken() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -162,7 +171,8 @@ public class CIBATokenDeliveryTest extends TestCase {
 	}
 
 
-	public void testParse_requireAuthReqID() {
+	@Test
+	void parseRequireAuthReqID() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setAuthorization(CLIENT_NOTIFICATION_TOKEN.toAuthorizationHeader());

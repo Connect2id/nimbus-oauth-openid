@@ -31,14 +31,18 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TrustMarkDelegationTest extends TestCase {
+
+class TrustMarkDelegationTest {
 
         private static final Issuer ISS = new Issuer("https://registry.example.com/companies");
         private static final Subject SUB = new Subject("https://tm-issuer.example.com");
@@ -63,14 +67,16 @@ public class TrustMarkDelegationTest extends TestCase {
         }
 
 
-        public void testConstants() {
+	@Test
+	void constants() {
 
-                assertEquals(new JOSEObjectType("trust-mark-delegation+jwt"), TrustMarkDelegation.JOSE_OBJECT_TYPE);
+		assertEquals(TrustMarkDelegation.JOSE_OBJECT_TYPE, new JOSEObjectType("trust-mark-delegation+jwt"));
                 assertEquals("application/trust-mark-delegation+jwt", TrustMarkDelegation.CONTENT_TYPE.toString());
         }
 
 
-        public void testLifeCycle() throws Exception {
+	@Test
+	void lifeCycle() throws Exception {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 claimsSet.setReference(REF);
@@ -96,7 +102,8 @@ public class TrustMarkDelegationTest extends TestCase {
         }
 
 
-        public void testLifeCycle_PS256() throws Exception {
+	@Test
+	void lifeCyclePS256() throws Exception {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 claimsSet.setReference(REF);
@@ -123,7 +130,8 @@ public class TrustMarkDelegationTest extends TestCase {
         }
 
 
-        public void testParse_illegalJWT() {
+	@Test
+	void parseIllegalJWT() {
 
                 try {
                         TrustMarkDelegation.parse("abc");
@@ -134,7 +142,8 @@ public class TrustMarkDelegationTest extends TestCase {
         }
 
 
-        public void testParse_wrongJOSEType() throws Exception {
+	@Test
+	void parseWrongJOSEType() throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 TrustMark trustMark = TrustMark.sign(claimsSet, RSA_JWK);
@@ -148,7 +157,8 @@ public class TrustMarkDelegationTest extends TestCase {
         }
 
 
-        public void testVerify_invalidSignature() throws Exception {
+	@Test
+	void verifyInvalidSignature() throws Exception {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 

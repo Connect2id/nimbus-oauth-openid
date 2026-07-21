@@ -26,10 +26,8 @@ import java.util.Date;
 import java.util.List;
 import javax.net.ssl.SSLSocketFactory;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
@@ -39,13 +37,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
+import org.junit.jupiter.api.Test;
 
 
-public class TLSUtilsTest {
+class TLSUtilsTest {
 
 
 	@Test
-	public void testHTTPSRequestWithCustomTrustStore_CA()
+	void httpsRequestWithCustomTrustStoreCA()
 		throws Exception {
 
 		List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/connect2id-com-chain.pem"));
@@ -73,7 +72,7 @@ public class TLSUtilsTest {
 
 
 	@Test
-	public void testHTTPSRequestWithCustomTrustStore_siteCertOnly()
+	void httpsRequestWithCustomTrustStoreSiteCertOnly()
 		throws Exception {
 
 		// PEM cert chain needs to be updated once a year
@@ -103,7 +102,7 @@ public class TLSUtilsTest {
 
 
 	@Test
-	public void testHTTPSRequestWithCustomKeyStore_selfSignedClientCert()
+	void httpsRequestWithCustomKeyStoreSelfSignedClientCert()
 		throws Exception {
 
 //		System.setProperty("javax.net.debug", "ssl,handshake");
@@ -132,7 +131,7 @@ public class TLSUtilsTest {
 
 
 	@Test
-	public void testHTTPSRequestWithCustomKeyStore_selfSignedClientCert_noKeyPassword()
+	void httpsRequestWithCustomKeyStoreSelfSignedClientCertNoKeyPassword()
 		throws Exception {
 
 //		System.setProperty("javax.net.debug", "ssl,handshake");
@@ -161,7 +160,7 @@ public class TLSUtilsTest {
 
 
 	@Test
-	public void testRequest_noTrustStore_noKeyStore()
+	void requestNoTrustStoreNoKeyStore()
 		throws Exception {
 
 		SSLSocketFactory sslSocketFactory = TLSUtils.createSSLSocketFactory(null);

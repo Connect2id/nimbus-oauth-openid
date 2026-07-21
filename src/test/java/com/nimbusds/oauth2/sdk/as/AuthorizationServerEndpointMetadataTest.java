@@ -19,19 +19,21 @@ package com.nimbusds.oauth2.sdk.as;
 
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Set;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 
-public class AuthorizationServerEndpointMetadataTest extends TestCase {
+class AuthorizationServerEndpointMetadataTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = AuthorizationServerEndpointMetadata.getRegisteredParameterNames();
 
@@ -49,7 +51,8 @@ public class AuthorizationServerEndpointMetadataTest extends TestCase {
 	}
 
 
-	public void testEmpty() throws ParseException {
+	@Test
+	void empty() throws Exception {
 
 		AuthorizationServerEndpointMetadata endpointMetadata = new AuthorizationServerEndpointMetadata();
 
@@ -82,7 +85,8 @@ public class AuthorizationServerEndpointMetadataTest extends TestCase {
 	}
 
 
-	public void testGetterAndSetters() throws ParseException, URISyntaxException {
+	@Test
+	void getterAndSetters() throws Exception {
 
 		AuthorizationServerEndpointMetadata endpointMetadata = new AuthorizationServerEndpointMetadata();
 
@@ -119,7 +123,7 @@ public class AuthorizationServerEndpointMetadataTest extends TestCase {
 		JSONObject jsonObject = endpointMetadata.toJSONObject();
 
 		for (String paramName: AuthorizationServerEndpointMetadata.getRegisteredParameterNames()) {
-			assertTrue(paramName, jsonObject.containsKey(paramName));
+			assertTrue(jsonObject.containsKey(paramName), paramName);
 		}
 
 		endpointMetadata = AuthorizationServerEndpointMetadata.parse(jsonObject);

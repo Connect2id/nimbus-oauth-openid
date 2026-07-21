@@ -18,18 +18,20 @@
 package com.nimbusds.oauth2.sdk.dpop;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JOSEObjectType;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class DPoPProofFactoryTest extends TestCase {
+
+class DPoPProofFactoryTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
-		assertEquals(new JOSEObjectType("dpop+jwt"), DPoPProofFactory.TYPE);
+		assertEquals(DPoPProofFactory.TYPE, new JOSEObjectType("dpop+jwt"));
 
-		assertEquals(96 / 8, DPoPProofFactory.MINIMAL_JTI_BYTE_LENGTH);
+		assertEquals(DPoPProofFactory.MINIMAL_JTI_BYTE_LENGTH, 96 / 8);
 	}
 }

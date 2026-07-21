@@ -21,15 +21,16 @@ package com.nimbusds.oauth2.sdk.client;
 import java.net.URI;
 import java.util.Date;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
-public class ClientRegistrationResponseTest extends TestCase {
+class ClientRegistrationResponseTest {
 
 
 	private static ClientInformation createSampleClientInformation() {
@@ -45,7 +46,8 @@ public class ClientRegistrationResponseTest extends TestCase {
 
 
 	// for new client
-	public void testToCreatedResponse()
+	@Test
+	void toCreatedResponse()
 		throws Exception {
 
 		ClientInformation clientInfo = createSampleClientInformation();
@@ -66,7 +68,8 @@ public class ClientRegistrationResponseTest extends TestCase {
 
 
 	// for retrieved or updated client
-	public void testToSuccessResponse()
+	@Test
+	void toSuccessResponse()
 		throws Exception {
 
 		ClientInformation clientInfo = createSampleClientInformation();
@@ -86,7 +89,8 @@ public class ClientRegistrationResponseTest extends TestCase {
 	}
 
 
-	public void testToErrorResponse()
+	@Test
+	void toErrorResponse()
 		throws Exception {
 
 		ClientRegistrationErrorResponse clientRegErrorResponse = new ClientRegistrationErrorResponse(OAuth2Error.INVALID_REQUEST);

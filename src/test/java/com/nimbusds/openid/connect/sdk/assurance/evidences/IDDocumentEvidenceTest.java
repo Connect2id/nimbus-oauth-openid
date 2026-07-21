@@ -18,22 +18,20 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import net.minidev.json.JSONObject;
-import org.junit.Test;
-
-import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 
 
-public class IDDocumentEvidenceTest {
+class IDDocumentEvidenceTest {
 
 
 	@Test
-	public void minimal() throws ParseException {
+	void minimal() throws Exception {
 
 		IDDocumentEvidence evidence = new IDDocumentEvidence(null, null, null, null);
 
@@ -58,7 +56,7 @@ public class IDDocumentEvidenceTest {
 
 
 	@Test
-	public void someVariant() throws ParseException {
+	void someVariant() throws Exception {
 
 		IDDocumentDescription idDoc = new IDDocumentDescription(
 			IDDocumentType.IDCARD,

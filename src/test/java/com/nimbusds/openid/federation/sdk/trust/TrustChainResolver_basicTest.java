@@ -28,17 +28,16 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 import java.util.function.Consumer;
 
-import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class TrustChainResolver_basicTest {
+class TrustChainResolver_basicTest {
 
 	private static final RSAKey ANCHOR_JWK;
 	private static final JWKSet ANCHOR_JWK_SET;
@@ -341,8 +340,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_disallowedJWSAlgorithm()
-			throws Exception {
+	void resolveDisallowedJWSAlgorithm()
+		throws Exception {
 
 		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
 		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
@@ -366,8 +365,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_byEntityID_oneStep()
-			throws Exception {
+	void resolveByEntityIDOneStep()
+		throws Exception {
 
 		// Given
 		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
@@ -396,8 +395,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_byEntityConfiguration_oneStep()
-			throws Exception {
+	void resolveByEntityConfigurationOneStep()
+		throws Exception {
 
 		// Given
 		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
@@ -428,8 +427,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_forwardsEntityType()
-			throws Exception {
+	void resolveForwardsEntityType()
+		throws Exception {
 
 		// Given
 		TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
@@ -448,8 +447,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_unsupportedEntityType()
-			throws Exception {
+	void resolveUnsupportedEntityType()
+		throws Exception {
 
 		// Given
 		UnsupportedEntityTypeException unsupportedEntityType = new UnsupportedEntityTypeException(
@@ -472,8 +471,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_targetIsTrustAnchor()
-			throws Exception {
+	void resolveTargetIsTrustAnchor()
+		throws Exception {
 
 		// Given
 		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock().create();
@@ -491,8 +490,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_emptyFetch_noExceptions()
-			throws Exception {
+	void resolveEmptyFetchNoExceptions()
+		throws Exception {
 
 		// Given
 		TrustChainRetriever chainRetriever = new TrustChainRetrieverMock()
@@ -512,8 +511,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_emptyFetch_singleException()
-			throws Exception {
+	void resolveEmptyFetchSingleException()
+		throws Exception {
 
 		// Given
 		ResolveException exception = new ResolveException("Fetch failed");
@@ -534,8 +533,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_emptyFetch_multipleExceptions()
-			throws Exception {
+	void resolveEmptyFetchMultipleExceptions()
+		throws Exception {
 
 		// Given
 		List<Throwable> exceptions = new LinkedList<>();
@@ -559,8 +558,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_chainOutsideValidityWindow()
-			throws Exception {
+	void resolveChainOutsideValidityWindow()
+		throws Exception {
 
 		// Given
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
@@ -605,8 +604,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_noTrustAnchorJWK()
-			throws Exception {
+	void resolveNoTrustAnchorJWK()
+		throws Exception {
 
 		// Given — resolver configured with ANCHOR_ID only; chain ends at OTHER_ANCHOR_ID
 		EntityConfiguration otherAnchorEC = mockEC(OTHER_ANCHOR_ID)
@@ -647,8 +646,8 @@ public class TrustChainResolver_basicTest {
 	}
 
 	@Test
-	public void testResolve_signatureVerificationFailed()
-			throws Exception {
+	void resolveSignatureVerificationFailed()
+		throws Exception {
 
 		// Given — chain signed with ANCHOR_JWK; resolver configured with a different
 		// anchor key

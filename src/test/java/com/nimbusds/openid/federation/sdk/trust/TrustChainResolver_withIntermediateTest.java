@@ -27,7 +27,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -35,14 +35,11 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.ArgumentMatchers.notNull;
-import static org.mockito.Matchers.eq;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.*;
 
-public class TrustChainResolver_withIntermediateTest {
+class TrustChainResolver_withIntermediateTest {
 
 	private static final RSAKey ANCHOR_JWK;
 	private static final JWKSet ANCHOR_JWK_SET;
@@ -317,8 +314,8 @@ public class TrustChainResolver_withIntermediateTest {
 	}
 
 	@Test
-	public void testResolve_byEntityID_twoSteps()
-			throws Exception {
+	void resolveByEntityIDTwoSteps()
+		throws Exception {
 
 		// Given
 		TrustChainSet chainsFromRetriever = createValidTwoStepTrustChainSet();
@@ -348,8 +345,8 @@ public class TrustChainResolver_withIntermediateTest {
 	}
 
 	@Test
-	public void testResolve_byEntityConfiguration_twoSteps()
-			throws Exception {
+	void resolveByEntityConfigurationTwoSteps()
+		throws Exception {
 
 		// Given
 		TrustChainSet chainsFromRetriever = createValidTwoStepTrustChainSet();
@@ -383,8 +380,8 @@ public class TrustChainResolver_withIntermediateTest {
 	}
 
 	@Test
-	public void testResolve_twoVerifiedChains()
-			throws Exception {
+	void resolveTwoVerifiedChains()
+		throws Exception {
 
 		// Given
 		TrustChainSet chainsFromRetriever = new TrustChainSet();
@@ -408,8 +405,8 @@ public class TrustChainResolver_withIntermediateTest {
 	}
 
 	@Test
-	public void testResolve_twoChains_oneFailsVerification()
-			throws Exception {
+	void resolveTwoChainsOneFailsVerification()
+		throws Exception {
 
 		// Given — second chain: anchor SS signed with wrong key
 		TrustChainSet validChain = createValidTwoStepTrustChainSet();
@@ -448,8 +445,8 @@ public class TrustChainResolver_withIntermediateTest {
 	}
 
 	@Test
-	public void testResolve_twoChains_allFailVerification()
-			throws Exception {
+	void resolveTwoChainsAllFailVerification()
+		throws Exception {
 
 		// Given — both chains: anchor SS signed with wrong key
 		TrustChainSet validChain = createValidTwoStepTrustChainSet();

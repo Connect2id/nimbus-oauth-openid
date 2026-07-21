@@ -19,22 +19,27 @@ package com.nimbusds.openid.connect.sdk;
 
 
 import com.nimbusds.oauth2.sdk.Scope;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 /**
  * Tests the OpenID Connect scope value class.
  */
-public class OIDCScopeValueTest extends TestCase {
+class OIDCScopeValueTest {
 
 
-	public void testValues() {
+	@Test
+	void values() {
 
 		assertEquals("openid", OIDCScopeValue.OPENID.getValue());
 		assertEquals("profile", OIDCScopeValue.PROFILE.getValue());
@@ -47,7 +52,8 @@ public class OIDCScopeValueTest extends TestCase {
 	}
 
 
-	public void testToClaimsRequestJSON() {
+	@Test
+	void toClaimsRequestJSON() {
 
 		JSONObject o = OIDCScopeValue.OPENID.toClaimsRequestJSONObject();
 		assertTrue(o.containsKey("sub"));
@@ -109,7 +115,8 @@ public class OIDCScopeValueTest extends TestCase {
 	}
 
 
-	public void testResolveMethods_toEmpty() {
+	@Test
+	void resolveMethodsToEmpty() {
 
 		assertTrue(OIDCScopeValue.resolveClaimNames(null).isEmpty());
 		assertTrue(OIDCScopeValue.resolveClaimNames(null, null).isEmpty());
@@ -120,7 +127,8 @@ public class OIDCScopeValueTest extends TestCase {
 	}
 
 
-	public void testResolveMethods_toSet() {
+	@Test
+	void resolveMethodsToSet() {
 
 		Set<String> claims = new HashSet<>(Arrays.asList("email", "email_verified"));
 
@@ -130,7 +138,8 @@ public class OIDCScopeValueTest extends TestCase {
 	}
 
 
-	public void testResolveMethods_toSet_withCustomMap() {
+	@Test
+	void resolveMethodsToSetWithCustomMap() {
 
 		HashMap<Scope.Value, Set<String>> map = new HashMap<>();
 		map.put(new Scope.Value("office"), new HashSet<>(Arrays.asList("floor", "location")));
@@ -142,7 +151,8 @@ public class OIDCScopeValueTest extends TestCase {
 	}
 
 
-	public void testResolveMethods_openID_offlineScope() {
+	@Test
+	void resolveMethodsOpenIDOfflineScope() {
 
 		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(OIDCScopeValue.OPENID, OIDCScopeValue.OFFLINE_ACCESS)).isEmpty());
 	}

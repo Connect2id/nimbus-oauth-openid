@@ -35,17 +35,21 @@ import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.claims.IDTokenClaimsSet;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-import java.io.UnsupportedEncodingException;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class LogoutRequestTest extends TestCase {
+
+class LogoutRequestTest {
 
 
 	private static JWT createIDTokenHint()
@@ -69,7 +73,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testMinimal() {
+	@Test
+	void minimal() {
 
 		URI endpoint = URI.create("https://c2id.com/logout");
 		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
@@ -89,7 +94,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testWithIDTokenHint()
+	@Test
+	void withIDTokenHint()
 		throws Exception {
 
 		JWT idToken = createIDTokenHint();
@@ -128,7 +134,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testFullConstructor()
+	@Test
+	void fullConstructor()
 		throws Exception {
 
 		JWT idToken = createIDTokenHint();
@@ -187,7 +194,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testRejectUnsignedIDToken()
+	@Test
+	void rejectUnsignedIDToken()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -213,7 +221,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testRejectStateWithoutRedirectionURI()
+	@Test
+	void rejectStateWithoutRedirectionURI()
 		throws Exception {
 
 		JWT idToken = createIDTokenHint();
@@ -230,7 +239,8 @@ public class LogoutRequestTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
-	public void testParseWithEncodedEqualsChar()
+	@Test
+	void parseWithEncodedEqualsChar()
 		throws Exception {
 
 		JWT idToken = createIDTokenHint();
@@ -252,7 +262,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParseWithInvalidIDTokenHint() {
+	@Test
+	void parseWithInvalidIDTokenHint() {
 
 		URI requestURI = URI.create("https://server.example.com/logout?id_token_hint=XXX");
 
@@ -265,7 +276,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParseWithInvalidUILocalesLangTag() {
+	@Test
+	void parseWithInvalidUILocalesLangTag() {
 
 		URI requestURI = URI.create("https://server.example.com/logout?ui_locales=ZZZZ");
 
@@ -278,8 +290,9 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParse_httpGET()
-		throws MalformedURLException, ParseException {
+	@Test
+	void parseHttpGET()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/logout"));
 
@@ -295,8 +308,9 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParse_httpGET_noParams()
-		throws MalformedURLException, ParseException {
+	@Test
+	void parseHttpGETNoParams()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/logout"));
 
@@ -305,8 +319,9 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParse_httpPOST_noParams()
-		throws MalformedURLException, ParseException {
+	@Test
+	void parseHttpPOSTNoParams()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -316,8 +331,9 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParse_httpPOST_blankBody()
-		throws MalformedURLException, ParseException {
+	@Test
+	void parseHttpPOSTBlankBody()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -328,8 +344,9 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParse_httpPOST_missingContentTypeHeader()
-		throws MalformedURLException, ParseException {
+	@Test
+	void parseHttpPOSTMissingContentTypeHeader()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
 
@@ -342,8 +359,9 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParse_httpPOST_illegalContentTypeHeader()
-		throws MalformedURLException, ParseException {
+	@Test
+	void parseHttpPOSTIllegalContentTypeHeader()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost/logout"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -357,8 +375,9 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParse_unsupportedHTTPMethod()
-		throws MalformedURLException {
+	@Test
+	void parseUnsupportedHTTPMethod()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, new URL("http://localhost/logout"));
 
@@ -371,7 +390,8 @@ public class LogoutRequestTest extends TestCase {
 	}
 
 
-	public void testNullParseNullQueryString()
+	@Test
+	void nullParseNullQueryString()
 		throws Exception {
 
 		LogoutRequest request = LogoutRequest.parse((String)null);
@@ -387,7 +407,8 @@ public class LogoutRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
-	public void testToHTTPRequest_endpointWithQueryParams_minimal() throws UnsupportedEncodingException {
+	@Test
+	void toHTTPRequestEndpointWithQueryParamsMinimal() throws Exception {
 
 		String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
 		String encodedQuery = URLEncoder.encode(query, "utf-8");;
@@ -407,7 +428,8 @@ public class LogoutRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/285/logoutrequest-creates-invalid-uris-when
-	public void testToHTTPRequest_endpointWithQueryParams_withParam() throws Exception {
+	@Test
+	void toHTTPRequestEndpointWithQueryParamsWithParam() throws Exception {
 
 		String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
 		String encodedQuery = URLEncoder.encode(query, "utf-8");;
@@ -433,7 +455,8 @@ public class LogoutRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/286
-	public void testToURI_endpointWithQueryParams_minimal() {
+	@Test
+	void toURIEndpointWithQueryParamsMinimal() {
 
 		URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?client_id=my-id&logout_uri=com.myclientapp://myclient/logout");
 		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
@@ -450,7 +473,8 @@ public class LogoutRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/286
-	public void testToURI_endpointWithQueryParams_withParam() throws Exception {
+	@Test
+	void toURIEndpointWithQueryParamsWithParam() throws Exception {
 
 		URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?client_id=my-id&logout_uri=com.myclientapp://myclient/logout");
 		JWT idToken = createIDTokenHint();

@@ -18,16 +18,20 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
 /**
  * Tests the scope token class.
  */
-public class ScopeValueTest extends TestCase {
+class ScopeValueTest {
 
 
-	public void testMinimalConstructor() {
+	@Test
+	void minimalConstructor() {
 
 		Scope.Value t = new Scope.Value("read");
 
@@ -37,7 +41,8 @@ public class ScopeValueTest extends TestCase {
 	}
 
 
-	public void testFullConstructor() {
+	@Test
+	void fullConstructor() {
 
 		Scope.Value t = new Scope.Value("write", Scope.Value.Requirement.OPTIONAL);
 
@@ -47,11 +52,12 @@ public class ScopeValueTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		Scope.Value t1 = new Scope.Value("read");
 		Scope.Value t2 = new Scope.Value("read");
 
-		assertTrue(t1.equals(t2));
+		assertEquals(t1, t2);
 	}
 }

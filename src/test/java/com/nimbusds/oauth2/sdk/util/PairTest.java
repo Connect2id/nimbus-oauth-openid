@@ -17,14 +17,21 @@
 
 package com.nimbusds.oauth2.sdk.util;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.io.Serializable;
 
-public class PairTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class PairTest {
 
 
-        public void testUse() {
+	@Test
+	void use() {
 
                 String left = "one";
                 Number right = 1;
@@ -40,13 +47,14 @@ public class PairTest extends TestCase {
                 assertEquals(pair, new Pair<>(right, left));
                 assertEquals(pair.hashCode(), new Pair<>(right, left).hashCode());
 
-                assertTrue(pair instanceof Serializable);
+		assertInstanceOf(Serializable.class, pair);
 
                 assertEquals("{one,1}", pair.toString());
         }
 
 
-        public void testLeftMustNotBeNull() {
+	@Test
+	void leftMustNotBeNull() {
                 try {
                         new Pair<String, Number>(null, 1);
                         fail();
@@ -56,7 +64,8 @@ public class PairTest extends TestCase {
         }
 
 
-        public void testRightMustNotBeNull() {
+	@Test
+	void rightMustNotBeNull() {
                 try {
                         new Pair<String, Number>("one", null);
                         fail();
@@ -65,7 +74,8 @@ public class PairTest extends TestCase {
                 }
         }
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 Pair<String, Integer> p1 = new Pair<>("one", 1);
                 Pair<String, Integer> p2 = new Pair<>("two", 2);

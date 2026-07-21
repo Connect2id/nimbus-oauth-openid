@@ -18,27 +18,34 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class SerialNumberTest extends TestCase {
+class SerialNumberTest {
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		assertEquals(new SerialNumber("123"), new SerialNumber("123"));
 		assertEquals(new SerialNumber("123").hashCode(), new SerialNumber("123").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(new SerialNumber("123"), new SerialNumber("456"));
 		assertNotSame(new SerialNumber("123").hashCode(), new SerialNumber("456").hashCode());
 	}
 
 
-	public void testRejectNull() {
+	@Test
+	void rejectNull() {
 
 		try {
 			new SerialNumber(null);

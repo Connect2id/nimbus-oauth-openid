@@ -27,14 +27,16 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.trust.marks.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static org.junit.Assert.*;
 
-
-public class TrustMarkStatusSuccessResponseTest {
+class TrustMarkStatusSuccessResponseTest {
 
 
 	private static final RSAKey RSA_JWK;
@@ -62,8 +64,8 @@ public class TrustMarkStatusSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testLifecycle()
+	@Test
+	void lifecycle()
 		throws Exception {
 
 		TrustMarkStatusClaimsSet trustMarkStatusClaimsSet = new TrustMarkStatusClaimsSet(
@@ -90,8 +92,8 @@ public class TrustMarkStatusSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testParse_rejectNotOK() {
+	@Test
+	void parseRejectNotOK() {
 		
 		try {
 			TrustMarkStatusSuccessResponse.parse(new HTTPResponse(400));
@@ -103,7 +105,7 @@ public class TrustMarkStatusSuccessResponseTest {
 
 
 	@Test
-	public void testParse_missingContentType() throws JOSEException {
+	void parseMissingContentType() throws Exception {
 
 		TrustMarkStatusClaimsSet trustMarkStatusClaimsSet = new TrustMarkStatusClaimsSet(
 			ISSUER,
@@ -127,7 +129,7 @@ public class TrustMarkStatusSuccessResponseTest {
 
 
 	@Test
-	public void testParse_invalidJWT() {
+	void parseInvalidJWT() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
@@ -143,7 +145,7 @@ public class TrustMarkStatusSuccessResponseTest {
 
 
 	@Test
-	public void testParse_emptyBody() {
+	void parseEmptyBody() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(TrustMarkStatusStatement.CONTENT_TYPE);
@@ -158,9 +160,11 @@ public class TrustMarkStatusSuccessResponseTest {
 	}
 
 
-	@Test(expected = NullPointerException.class)
-	public void testConstructor_nullStatement() {
+	@Test
+	void constructorNullStatement() {
+		assertThrows(NullPointerException.class, () -> {
 
-		new TrustMarkStatusSuccessResponse(null);
+			new TrustMarkStatusSuccessResponse(null);
+		});
 	}
 }

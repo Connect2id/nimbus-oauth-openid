@@ -22,15 +22,22 @@ import java.net.URI;
 import java.util.*;
 
 import com.nimbusds.oauth2.sdk.token.AccessToken;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 
-public class DistributedClaimsTest extends TestCase {
+class DistributedClaimsTest {
 
 
-	public void testMinimalConstructor() {
+	@Test
+	void minimalConstructor() {
 
 		Set<String> names = new HashSet<>(Arrays.asList("email", "email_verified"));
 		URI endpoint = URI.create("https://claims-provider.com");
@@ -59,7 +66,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor_noAccessToken() {
+	@Test
+	void minimalConstructorNoAccessToken() {
 
 		Set<String> names = new HashSet<>(Arrays.asList("email", "email_verified"));
 		URI endpoint = URI.create("https://claims-provider.com");
@@ -86,7 +94,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testMainConstructor() {
+	@Test
+	void mainConstructor() {
 
 		String sourceID = "src1";
 		Set<String> names = new HashSet<>(Arrays.asList("email", "email_verified"));
@@ -116,7 +125,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testMainConstructor_noAccessToken() {
+	@Test
+	void mainConstructorNoAccessToken() {
 
 		String sourceID = "src1";
 		Set<String> names = new HashSet<>(Arrays.asList("email", "email_verified"));
@@ -144,7 +154,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testMergeTwoSources() {
+	@Test
+	void mergeTwoSources() {
 
 		String sourceID1 = "src1";
 		Set<String> names1 = new HashSet<>(Arrays.asList("email", "email_verified"));
@@ -193,7 +204,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectNullSourceID() {
+	@Test
+	void rejectNullSourceID() {
 
 		try {
 			new DistributedClaims(null, Collections.singleton("score"), URI.create("https://provider.com"), new BearerAccessToken());
@@ -204,7 +216,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectEmptySourceID() {
+	@Test
+	void rejectEmptySourceID() {
 
 		try {
 			new DistributedClaims("", Collections.singleton("score"), URI.create("https://provider.com"), new BearerAccessToken());
@@ -215,7 +228,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectNullNames() {
+	@Test
+	void rejectNullNames() {
 
 		try {
 			new DistributedClaims("src1", null, URI.create("https://provider.com"), new BearerAccessToken());
@@ -226,7 +240,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectEmptyNames() {
+	@Test
+	void rejectEmptyNames() {
 
 		try {
 			new DistributedClaims("src1", Collections.<String>emptySet(), URI.create("https://provider.com"), new BearerAccessToken());
@@ -237,7 +252,8 @@ public class DistributedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectNullEndpoint() {
+	@Test
+	void rejectNullEndpoint() {
 
 		try {
 			new DistributedClaims("src1", Collections.singleton("score"), null, new BearerAccessToken());

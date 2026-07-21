@@ -18,13 +18,16 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class StatusTest extends TestCase {
+class StatusTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = "value";
 		Status status = new Status(value);
@@ -32,7 +35,8 @@ public class StatusTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new Status("1"), new Status("1"));
 		assertEquals(new Status("1").hashCode(), new Status("1").hashCode());

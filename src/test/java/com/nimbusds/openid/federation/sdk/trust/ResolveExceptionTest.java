@@ -24,15 +24,20 @@ import java.util.Collections;
 import java.util.List;
 
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
-import junit.framework.TestCase;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ErrorObject;
 
 
-public class ResolveExceptionTest extends TestCase {
+class ResolveExceptionTest {
 
 
-	public void testMessageConstructor() {
+	@Test
+	void messageConstructor() {
 
 		String msg = "Message";
 		ResolveException e = new ResolveException(msg);
@@ -40,7 +45,8 @@ public class ResolveExceptionTest extends TestCase {
 		assertTrue(e.getCauses().isEmpty());
 	}
 
-	public void testErrorObjectConstructor() {
+	@Test
+	void errorObjectConstructor() {
 
 		String msg = "Message";
 		ErrorObject errorObject = new ErrorObject("invalid_request");
@@ -49,7 +55,8 @@ public class ResolveExceptionTest extends TestCase {
 		assertEquals(errorObject, e.getErrorObject());
 	}
 
-	public void testMessageWithCauseConstructor() {
+	@Test
+	void messageWithCauseConstructor() {
 
 		String msg = "Message";
 		Throwable cause = new IOException("HTTP timeout");
@@ -59,7 +66,8 @@ public class ResolveExceptionTest extends TestCase {
 		assertEquals(Collections.singletonList(cause), e.getCauses());
 	}
 
-	public void testMessageWithMultipleCausesConstructor() {
+	@Test
+	void messageWithMultipleCausesConstructor() {
 
 		String msg = "Message";
 		Throwable cause1 = new IOException("HTTP timeout");

@@ -20,7 +20,10 @@ package com.nimbusds.oauth2.sdk;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.State;
@@ -29,10 +32,11 @@ import com.nimbusds.oauth2.sdk.id.State;
 /**
  * Tests the general exception class.
  */
-public class GeneralExceptionTest extends TestCase {
+class GeneralExceptionTest {
 
 
-	public void testConstructor1() {
+	@Test
+	void constructor1() {
 
 		GeneralException e = new GeneralException("message");
 		assertEquals("message", e.getMessage());
@@ -44,7 +48,8 @@ public class GeneralExceptionTest extends TestCase {
 	}
 
 
-	public void testConstructor2() {
+	@Test
+	void constructor2() {
 
 		GeneralException e = new GeneralException("message", new IllegalArgumentException());
 		assertEquals("message", e.getMessage());
@@ -56,7 +61,8 @@ public class GeneralExceptionTest extends TestCase {
 	}
 
 
-	public void testConstructor3() {
+	@Test
+	void constructor3() {
 
 		GeneralException e = new GeneralException("message", OAuth2Error.INVALID_REQUEST, new IllegalArgumentException());
 		assertEquals("message", e.getMessage());
@@ -68,7 +74,8 @@ public class GeneralExceptionTest extends TestCase {
 	}
 
 
-	public void testConstructor4()
+	@Test
+	void constructor4()
 		throws Exception {
 
 		GeneralException e = new GeneralException(
@@ -88,7 +95,8 @@ public class GeneralExceptionTest extends TestCase {
 	}
 
 
-	public void testConstructor5()
+	@Test
+	void constructor5()
 		throws Exception {
 
 		GeneralException e = new GeneralException(
@@ -109,7 +117,8 @@ public class GeneralExceptionTest extends TestCase {
 	}
 
 
-	public void testErrorObjectConstructor() {
+	@Test
+	void errorObjectConstructor() {
 
 		GeneralException e = new GeneralException(OAuth2Error.INVALID_GRANT.setDescription("Invalid code"));
 

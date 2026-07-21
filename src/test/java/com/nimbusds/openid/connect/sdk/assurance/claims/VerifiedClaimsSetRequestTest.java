@@ -21,19 +21,26 @@ package com.nimbusds.openid.connect.sdk.assurance.claims;
 import java.util.Collection;
 import java.util.Collections;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.claims.ClaimRequirement;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 
 
-public class VerifiedClaimsSetRequestTest extends TestCase {
+class VerifiedClaimsSetRequestTest {
 
 
-	public void testDefaultConstructor() throws ParseException {
+	@Test
+	void defaultConstructor() throws Exception {
 
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest();
 		assertTrue(request.getEntries().isEmpty());
@@ -65,7 +72,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntriesConstructor_entriesNotNull() {
+	@Test
+	void entriesConstructorEntriesNotNull() {
 
 		boolean exceptionDetected = false;
 		try {
@@ -79,7 +87,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntriesConstructor() throws ParseException {
+	@Test
+	void entriesConstructor() throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name");
 		Collection<ClaimsSetRequest.Entry> collection = Collections.singletonList(entry);
@@ -103,7 +112,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testDelete_langTagArg() {
+	@Test
+	void deleteLangTagArg() {
 
 		JSONObject verification = new JSONObject();
 		verification.put("trust_framework", "eidas_ial_high");
@@ -120,7 +130,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testDelete_forAllLangTags() {
+	@Test
+	void deleteForAllLangTags() {
 
 		JSONObject verification = new JSONObject();
 		verification.put("trust_framework", "eidas_ial_high");
@@ -137,7 +148,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testShorthandAdd() {
+	@Test
+	void shorthandAdd() {
 
 		JSONObject verification = new JSONObject();
 		verification.put("trust_framework", "eidas_ial_high");
@@ -157,7 +169,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectEmptyClaimsObject() {
+	@Test
+	void parseRejectEmptyClaimsObject() {
 
 		String json = "{" +
 			"   \"verification\": {" +
@@ -176,7 +189,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParseExample() throws ParseException {
+	@Test
+	void parseExample() throws Exception {
 
 		String json = "{\n" +
 			"   \"verification\": {\n" +

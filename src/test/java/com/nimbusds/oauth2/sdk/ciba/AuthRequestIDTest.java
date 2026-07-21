@@ -22,23 +22,29 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class AuthRequestIDTest extends TestCase {
+class AuthRequestIDTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals(16, AuthRequestID.MIN_BYTE_LENGTH);
 		assertEquals(20, AuthRequestID.RECOMMENDED_BYTE_LENGTH);
 	}
 
 
-	public void testDefaultConstructor() throws ParseException {
+	@Test
+	void defaultConstructor() throws Exception {
 
 		AuthRequestID authRequestID = new AuthRequestID();
 		assertEquals(AuthRequestID.RECOMMENDED_BYTE_LENGTH, new Base64URL(authRequestID.getValue()).decode().length);
@@ -47,7 +53,8 @@ public class AuthRequestIDTest extends TestCase {
 	}
 
 
-	public void testDefaultConstructorRandomness() {
+	@Test
+	void defaultConstructorRandomness() {
 		// Simple check
 		Set<String> values = new HashSet<>();
 
@@ -59,7 +66,8 @@ public class AuthRequestIDTest extends TestCase {
 	}
 
 
-	public void testByteLengthConstructor() throws ParseException {
+	@Test
+	void byteLengthConstructor() throws Exception {
 
 		int byteLength = 16;
 		AuthRequestID authRequestID = new AuthRequestID(byteLength);
@@ -69,7 +77,8 @@ public class AuthRequestIDTest extends TestCase {
 	}
 
 
-	public void testStringConstructor() throws ParseException {
+	@Test
+	void stringConstructor() throws Exception {
 
 		// GUUID
 		String value = "1c266114-a1be-4252-8ad1-04986c5b9ac1";
@@ -81,7 +90,8 @@ public class AuthRequestIDTest extends TestCase {
 	}
 
 
-	public void testStringConstructor_acceptBase64URL() throws ParseException {
+	@Test
+	void stringConstructorAcceptBase64URL() throws Exception {
 
 		// Generate some long b64URL-safe string
 		AuthRequestID b64URL = new AuthRequestID(256);
@@ -92,7 +102,8 @@ public class AuthRequestIDTest extends TestCase {
 	}
 
 
-	public void testRejectIllegalChars() {
+	@Test
+	void rejectIllegalChars() {
 
 		for (String val: Arrays.asList("+", "*", "!", "@", "#")) {
 
@@ -115,14 +126,16 @@ public class AuthRequestIDTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new AuthRequestID("abcdef"), new AuthRequestID("abcdef"));
 		assertEquals(new AuthRequestID("abcdef").hashCode(), new AuthRequestID("abcdef").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(new AuthRequestID("abcdef"), new AuthRequestID("ABCDEF"));
 		assertNotSame(new AuthRequestID("abcdef").hashCode(), new AuthRequestID("ABCDEF").hashCode());

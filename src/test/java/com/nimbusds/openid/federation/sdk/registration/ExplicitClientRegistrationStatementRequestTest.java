@@ -31,20 +31,20 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class ExplicitClientRegistrationStatementRequestTest {
+class ExplicitClientRegistrationStatementRequestTest {
 
 
 	private static final EntityID ANCHOR_ID = new EntityID("https://federation.example.com");
@@ -108,8 +108,8 @@ public class ExplicitClientRegistrationStatementRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_withEC()
+	@Test
+	void lifeCycleWithEC()
 		throws Exception {
 		
 		EntityConfigurationClaimsSet ecClaims = createRPEntityConfigurationClaimsSet();
@@ -135,8 +135,8 @@ public class ExplicitClientRegistrationStatementRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_withTrustChain()
+	@Test
+	void lifeCycleWithTrustChain()
 		throws Exception {
 
 		EntityConfigurationClaimsSet ecClaims = createRPEntityConfigurationClaimsSet();
@@ -169,9 +169,9 @@ public class ExplicitClientRegistrationStatementRequestTest {
 	}
 
 
-        @Test
-        public void testParse_methodNotPOST()
-                throws MalformedURLException, InvalidTrustChainException {
+	@Test
+	void parseMethodNotPOST()
+		throws Exception {
 		
 		try {
 			ExplicitClientRegistrationRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, URI.create("https://c2id.com/federation/clients").toURL()));
@@ -182,8 +182,8 @@ public class ExplicitClientRegistrationStatementRequestTest {
 	}
 
 
-        @Test
-        public void testParse_contentTypeHeaderMissing()
+	@Test
+	void parseContentTypeHeaderMissing()
 		throws Exception {
 		
 		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
@@ -203,8 +203,8 @@ public class ExplicitClientRegistrationStatementRequestTest {
 	}
 
 
-        @Test
-        public void testParse_withEC_invalidContentTypeHeader()
+	@Test
+	void parseWithECInvalidContentTypeHeader()
 		throws Exception {
 		
 		EntityConfigurationClaimsSet claimsSet = createRPEntityConfigurationClaimsSet();
@@ -225,8 +225,8 @@ public class ExplicitClientRegistrationStatementRequestTest {
 	}
 
 
-        @Test
-        public void testParse_withEC_invalidSignedJWT()
+	@Test
+	void parseWithECInvalidSignedJWT()
 		throws Exception {
 		
 		URI endpoint = URI.create("https://c2id.com/federation/clients");

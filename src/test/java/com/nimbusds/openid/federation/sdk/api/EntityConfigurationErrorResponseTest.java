@@ -22,15 +22,18 @@ import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class EntityConfigurationErrorResponseTest {
+class EntityConfigurationErrorResponseTest {
 
 	@Test
-	public void testWithErrorCode()
-			throws Exception {
+	void withErrorCode()
+		throws Exception {
 
 		ErrorObject errorObject = OAuth2Error.SERVER_ERROR;
 
@@ -49,8 +52,8 @@ public class EntityConfigurationErrorResponseTest {
 	}
 
 	@Test
-	public void testNoErrorCode()
-			throws Exception {
+	void noErrorCode()
+		throws Exception {
 
 		ErrorObject errorObject = new ErrorObject(null);
 
@@ -69,7 +72,7 @@ public class EntityConfigurationErrorResponseTest {
 	}
 
 	@Test
-	public void testRejectHTTPSuccess() {
+	void rejectHTTPSuccess() {
 
 		try {
 			EntityConfigurationErrorResponse.parse(new HTTPResponse(200));
@@ -80,7 +83,7 @@ public class EntityConfigurationErrorResponseTest {
 	}
 
 	@Test
-	public void testRejectNullErrorObject() {
+	void rejectNullErrorObject() {
 
 		try {
 			new EntityConfigurationErrorResponse(null);

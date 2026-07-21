@@ -22,19 +22,19 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.trust.marks.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static org.junit.Assert.*;
 
-
-public class TrustMarkStatusResponseTest {
+class TrustMarkStatusResponseTest {
 
 
 	private static final RSAKey RSA_JWK;
@@ -62,9 +62,9 @@ public class TrustMarkStatusResponseTest {
 	}
 
 
-        @Test
-        public void testParseSuccess()
-                throws Exception {
+	@Test
+	void parseSuccess()
+		throws Exception {
 
 		TrustMarkStatusClaimsSet trustMarkStatusClaimsSet = new TrustMarkStatusClaimsSet(
 			ISSUER,
@@ -87,8 +87,8 @@ public class TrustMarkStatusResponseTest {
 	}
 
 
-        @Test
-        public void testParseError() throws ParseException {
+	@Test
+	void parseError() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",

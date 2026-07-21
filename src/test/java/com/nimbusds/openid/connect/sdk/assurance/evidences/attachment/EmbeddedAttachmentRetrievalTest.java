@@ -22,33 +22,34 @@ import java.io.IOException;
 import java.net.URI;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
-public class EmbeddedAttachmentRetrievalTest {
+class EmbeddedAttachmentRetrievalTest {
 
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 
 		initJadler();
 	}
 
 
-	@After
-	public void tearDown() {
+	@AfterEach
+	void tearDown() {
 		closeJadler();
 	}
 
 
 	@Test
-	public void retrieveWithToken_200()
+	void retrieveWithToken_200()
 		throws Exception {
 
 		String path = "/Gu1ail4a";
@@ -83,7 +84,7 @@ public class EmbeddedAttachmentRetrievalTest {
 
 
 	@Test
-	public void retrieveNoTokenNoDescription_200()
+	void retrieveNoTokenNoDescription_200()
 		throws Exception {
 
 		String path = "/ahVoechohtu9bohzaici9ieph5feaf6o";
@@ -115,7 +116,7 @@ public class EmbeddedAttachmentRetrievalTest {
 
 
 	@Test
-	public void retrieve_missingContentInResponse()
+	void retrieve_missingContentInResponse()
 		throws Exception {
 
 		String path = "/ahVoechohtu9bohzaici9ieph5feaf6o";
@@ -148,7 +149,7 @@ public class EmbeddedAttachmentRetrievalTest {
 
 
 	@Test
-	public void retrieve_missingContentTypeInResponse()
+	void retrieve_missingContentTypeInResponse()
 		throws Exception {
 
 		String path = "/ahVoechohtu9bohzaici9ieph5feaf6o";
@@ -180,7 +181,7 @@ public class EmbeddedAttachmentRetrievalTest {
 
 
 	@Test
-	public void retrieve_404()
+	void retrieve_404()
 		throws Exception {
 
 		String path = "/Gu1ail4a";
@@ -211,7 +212,7 @@ public class EmbeddedAttachmentRetrievalTest {
 
 
 	@Test
-	public void retrieve_digestMismatch()
+	void retrieve_digestMismatch()
 		throws Exception {
 
 		String path = "/Gu1ail4a";

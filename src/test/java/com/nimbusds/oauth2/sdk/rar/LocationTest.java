@@ -17,14 +17,19 @@
 
 package com.nimbusds.oauth2.sdk.rar;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
-public class LocationTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class LocationTest {
 
 
-        public void testURIConstructor() {
+	@Test
+	void uriConstructor() {
 
                 URI uri = URI.create("https://demo.c2id.com/userinfo");
 
@@ -38,7 +43,8 @@ public class LocationTest extends TestCase {
         }
 
 
-        public void testStringConstructor() {
+	@Test
+	void stringConstructor() {
 
                 String value = "%location_123";
 
@@ -52,11 +58,12 @@ public class LocationTest extends TestCase {
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 assertNotSame(new Location("rs_1"), new Location("rs_2"));
                 assertNotSame(new Location("rs_1").hashCode(), new Location("rs_2").hashCode());
 
-                assertNotSame(new Location("rs_1"), "rs_2");
+		assertNotSame("rs_2", new Location("rs_1"));
         }
 }

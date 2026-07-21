@@ -18,7 +18,6 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jose.jwk.RSAKey;
@@ -28,24 +27,24 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import junit.framework.TestCase;
-import org.bouncycastle.operator.OperatorCreationException;
-import org.junit.Assert;
+import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PublicKey;
-import java.security.cert.CertificateEncodingException;
 import java.security.cert.X509Certificate;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
-import java.text.ParseException;
 import java.util.Collections;
 import java.util.Date;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class X509CertificateUtilsTest extends TestCase {
+
+public class X509CertificateUtilsTest {
 
 
 	public static final RSAPublicKey RSA_PUBLIC_KEY;
@@ -69,7 +68,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testHasMatchingIssuerAndSubject_true()
+	@Test
+	void hasMatchingIssuerAndSubjectTrue()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateCertificate(
@@ -82,7 +82,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testHasMatchingIssuerAndSubject_false()
+	@Test
+	void hasMatchingIssuerAndSubjectFalse()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateCertificate(
@@ -95,7 +96,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testIsSelfIssued_positive()
+	@Test
+	void isSelfIssuedPositive()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateSelfSignedCertificate(
@@ -109,7 +111,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testIsSelfIssued_negative()
+	@Test
+	void isSelfIssuedNegative()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateCertificate(
@@ -124,7 +127,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testPublicKeyMatches()
+	@Test
+	void publicKeyMatches()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateCertificate(
@@ -138,7 +142,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testPublicKeyMatches_false()
+	@Test
+	void publicKeyMatchesFalse()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateCertificate(
@@ -157,7 +162,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testPublicKeyMatches_viaJWK()
+	@Test
+	void publicKeyMatchesViaJWK()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateCertificate(
@@ -173,7 +179,8 @@ public class X509CertificateUtilsTest extends TestCase {
 	}
 
 
-	public void testGenerate_signRSA()
+	@Test
+	void generateSignRSA()
 		throws Exception {
 
 		Date now = new Date();
@@ -191,12 +198,13 @@ public class X509CertificateUtilsTest extends TestCase {
 		assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
 		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
 
-		Assert.assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
+		assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
 		cert.verify(RSA_PUBLIC_KEY);
 	}
 
 
-	public void testGenerate_signECDSA()
+	@Test
+	void generateSignECDSA()
 		throws Exception {
 
 		Date now = new Date();
@@ -216,12 +224,13 @@ public class X509CertificateUtilsTest extends TestCase {
 		assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
 		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
 
-		Assert.assertArrayEquals(ecJWK.toECPublicKey().getEncoded(), cert.getPublicKey().getEncoded());
+		assertArrayEquals(ecJWK.toECPublicKey().getEncoded(), cert.getPublicKey().getEncoded());
 		cert.verify(ecJWK.toPublicKey());
 	}
 
 
-	public void testGenerateSelfSigned()
+	@Test
+	void generateSelfSigned()
 		throws Exception {
 
 		Date now = new Date();
@@ -238,12 +247,13 @@ public class X509CertificateUtilsTest extends TestCase {
 		assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
 		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
 
-		Assert.assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
+		assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
 		cert.verify(RSA_PUBLIC_KEY);
 	}
 
 
-	public void testEntraID_addCertToJWK() throws ParseException, JOSEException, IOException, OperatorCreationException, CertificateEncodingException {
+	@Test
+	void entraIDAddCertToJWK() throws Exception {
 
 		// Parse the RSA JWK
 		String jwkString =

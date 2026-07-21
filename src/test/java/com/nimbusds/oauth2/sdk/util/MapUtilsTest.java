@@ -21,13 +21,17 @@ package com.nimbusds.oauth2.sdk.util;
 import java.util.HashMap;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class MapUtilsTest extends TestCase {
+class MapUtilsTest {
 
 
-	public void testIsEmpty() {
+	@Test
+	void isEmpty() {
 
 		assertTrue(MapUtils.isEmpty(null));
 		assertTrue(MapUtils.isEmpty(new HashMap<>()));
@@ -38,7 +42,8 @@ public class MapUtilsTest extends TestCase {
 	}
 
 
-	public void testIsNotEmpty() {
+	@Test
+	void isNotEmpty() {
 
 		Map<String,String> someMap = new HashMap<>();
 		someMap.put("k1", "v1");

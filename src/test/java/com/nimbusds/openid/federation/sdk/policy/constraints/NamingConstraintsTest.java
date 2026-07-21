@@ -17,24 +17,27 @@
 
 package com.nimbusds.openid.federation.sdk.policy.constraints;
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDSubtreeMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.NamingConstraints;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class NamingConstraintsTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class NamingConstraintsTest {
 
 
-        public void testNone() throws ParseException {
+	@Test
+	void none() throws Exception {
 
                 for (NamingConstraints namingConstraints: Arrays.asList(
                         new NamingConstraints(null, null),
@@ -58,7 +61,8 @@ public class NamingConstraintsTest extends TestCase {
         }
 
 
-        public void testWithPermitted() throws ParseException {
+	@Test
+	void withPermitted() throws Exception {
 
                 List<EntityIDMatch> permitted = Collections.singletonList(
                         (EntityIDMatch) new EntityIDSubtreeMatch("https://.example.com")
@@ -81,7 +85,8 @@ public class NamingConstraintsTest extends TestCase {
         }
 
 
-        public void testWithExcluded() throws ParseException {
+	@Test
+	void withExcluded() throws Exception {
 
                 List<EntityIDMatch> excluded = Collections.singletonList(
                         (EntityIDMatch) new EntityIDExactMatch(new EntityID("https://op.example.com"))

@@ -21,15 +21,20 @@ package com.nimbusds.openid.connect.sdk;
 import java.util.Arrays;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class PromptTest extends TestCase {
+class PromptTest {
 
 
-	public void testPromptTypeValues() throws ParseException {
+	@Test
+	void promptTypeValues() throws Exception {
 
 		List<String> names = Arrays.asList("login", "consent", "select_account", "none", "create");
 
@@ -41,7 +46,8 @@ public class PromptTest extends TestCase {
 	}
 
 
-	public void testRun()
+	@Test
+	void run()
 		throws Exception {
 
 		Prompt p = new Prompt();
@@ -60,7 +66,8 @@ public class PromptTest extends TestCase {
 	}
 
 
-	public void testVarargConstructor() {
+	@Test
+	void varargConstructor() {
 
 		Prompt p = new Prompt(Prompt.Type.LOGIN, Prompt.Type.CONSENT, Prompt.Type.SELECT_ACCOUNT);
 
@@ -74,7 +81,8 @@ public class PromptTest extends TestCase {
 	}
 
 
-	public void testVarargStringConstructor() {
+	@Test
+	void varargStringConstructor() {
 
 		Prompt p = new Prompt("login", "consent", "select_account");
 
@@ -88,7 +96,8 @@ public class PromptTest extends TestCase {
 	}
 
 
-	public void testListSerializationAndParsing()
+	@Test
+	void listSerializationAndParsing()
 		throws Exception {
 
 		Prompt p = new Prompt();
@@ -111,7 +120,8 @@ public class PromptTest extends TestCase {
 	}
 
 
-	public void testParsePromptCreate() throws ParseException {
+	@Test
+	void parsePromptCreate() throws Exception {
 
 		assertEquals("create", Prompt.Type.CREATE.toString());
 
@@ -122,7 +132,8 @@ public class PromptTest extends TestCase {
 	}
 
 
-	public void testParseInvalidPrompt() {
+	@Test
+	void parseInvalidPrompt() {
 
 		try {
 			Prompt.parse("none login");

@@ -17,12 +17,16 @@
 
 package com.nimbusds.oauth2.sdk.rar;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class DataTypeTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+
+class DataTypeTest {
 
 
-        public void testStringConstructor() {
+	@Test
+	void stringConstructor() {
 
                 String value = "photo";
 
@@ -35,7 +39,8 @@ public class DataTypeTest extends TestCase {
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 assertNotSame(new DataType("photo"), new DataType("email"));
                 assertNotSame(new DataType("photo").hashCode(), new DataType("email").hashCode());

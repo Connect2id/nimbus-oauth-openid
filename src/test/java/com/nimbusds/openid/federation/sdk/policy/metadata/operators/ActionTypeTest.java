@@ -17,16 +17,16 @@
 
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class ActionTypeTest {
+class ActionTypeTest {
 
-        @Test
-        public void testConstants() {
+	@Test
+	void constants() {
 
                 assertEquals("CHECK", ActionType.CHECK.name());
                 assertEquals("MODIFY", ActionType.MODIFY.name());
@@ -34,8 +34,8 @@ public class ActionTypeTest {
         }
 
 
-        @Test
-        public void testBothConstant() {
+	@Test
+	void bothConstant() {
 
                 assertTrue(ActionType.BOTH.contains(ActionType.CHECK));
                 assertTrue(ActionType.BOTH.contains(ActionType.MODIFY));

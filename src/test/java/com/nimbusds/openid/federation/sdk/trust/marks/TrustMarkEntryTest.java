@@ -18,25 +18,27 @@
 package com.nimbusds.openid.federation.sdk.trust.marks;
 
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TrustMarkEntryTest {
+class TrustMarkEntryTest {
 
 
-        @Test
-        public void testConstructor() throws JOSEException, ParseException {
+	@Test
+	void constructor() throws Exception {
 		
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
@@ -74,8 +76,8 @@ public class TrustMarkEntryTest {
 	}
 
 
-        @Test
-        public void testParse_id_and_tmID_doNotMatch() throws JOSEException {
+	@Test
+	void parseIdAndTmIDDoNotMatch() throws Exception {
 
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
 			new Issuer("https://tm.example.com"),
@@ -98,14 +100,16 @@ public class TrustMarkEntryTest {
 	}
 
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_nullTrustMark() {
-		new TrustMarkEntry(null);
+	@Test
+	void constructorNullTrustMark() {
+		assertThrows(NullPointerException.class, () -> {
+			new TrustMarkEntry(null);
+		});
 	}
 
 
-        @Test
-        public void testParse_rejectEmpty() {
+	@Test
+	void parseRejectEmpty() {
 		
 		try {
 			TrustMarkEntry.parse(new JSONObject());
@@ -116,8 +120,8 @@ public class TrustMarkEntryTest {
 	}
 
 
-        @Test
-        public void testParse_illegalJWT() {
+	@Test
+	void parseIllegalJWT() {
 		
 		JSONObject o = new JSONObject();
 		o.put("trust_mark_type", UUID.randomUUID().toString());

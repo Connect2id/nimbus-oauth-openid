@@ -22,24 +22,31 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class DefaultOperatorTest extends TestCase {
+
+class DefaultOperatorTest {
 
 
-	public void testActionType() {
+	@Test
+	void actionType() {
 
 		assertEquals(Collections.singleton(ActionType.MODIFY), new DefaultOperator().getActionTypes());
 	}
-	
-	
-	public void testBooleanMetadataParameter()
-		throws PolicyViolationException {
+
+
+	@Test
+	void booleanMetadataParameter()
+		throws Exception {
 
 		for (boolean config: Arrays.asList(true, false)) {
 
@@ -56,10 +63,11 @@ public class DefaultOperatorTest extends TestCase {
 			assertFalse((Boolean) defaultOp.apply(false));
 		}
 	}
-	
 
-	public void testStringMetadataParameter()
-		throws PolicyViolationException {
+
+	@Test
+	void stringMetadataParameter()
+		throws Exception {
 		
 		DefaultOperator defaultOp = new DefaultOperator();
 		assertEquals(new OperatorName("default"), defaultOp.getOperatorName());
@@ -73,10 +81,11 @@ public class DefaultOperatorTest extends TestCase {
 		assertEquals(config, defaultOp.apply(null));
 		assertEquals("admin@example.com", defaultOp.apply("admin@example.com"));
 	}
-	
 
-	public void testStringListMetadataParameter()
-		throws PolicyViolationException {
+
+	@Test
+	void stringListMetadataParameter()
+		throws Exception {
 		
 		DefaultOperator defaultOp = new DefaultOperator();
 		assertEquals(new OperatorName("default"), defaultOp.getOperatorName());
@@ -92,7 +101,8 @@ public class DefaultOperatorTest extends TestCase {
 	}
 
 
-	public void testValueMustNotBeNull() {
+	@Test
+	void valueMustNotBeNull() {
 
 		try {
 			DefaultOperator.create(null);
@@ -109,10 +119,11 @@ public class DefaultOperatorTest extends TestCase {
 			assertEquals("The default value must not be null", e.getMessage());
 		}
 	}
-	
-	
-	public void testIllegalState()
-		throws PolicyViolationException {
+
+
+	@Test
+	void illegalState()
+		throws Exception {
 		
 		try {
 			new DefaultOperator().apply(null);
@@ -121,28 +132,31 @@ public class DefaultOperatorTest extends TestCase {
 			assertEquals("The operator must be configured", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseBooleanConfiguration()
-		throws ParseException {
+
+
+	@Test
+	void parseBooleanConfiguration()
+		throws Exception {
 		
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.parseConfiguration(true);
 		assertEquals(true, defaultOp.getConfiguredValue());
 	}
-	
-	
-	public void testParseStringConfiguration()
-		throws ParseException {
+
+
+	@Test
+	void parseStringConfiguration()
+		throws Exception {
 		
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.parseConfiguration("support@federation.example.com");
 		assertEquals("support@federation.example.com", defaultOp.getConfiguredValue());
 	}
-	
-	
-	public void testParseStringListConfiguration()
-		throws ParseException {
+
+
+	@Test
+	void parseStringListConfiguration()
+		throws Exception {
 		
 		DefaultOperator defaultOp = new DefaultOperator();
 		List<String> stringListParam = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
@@ -151,7 +165,8 @@ public class DefaultOperatorTest extends TestCase {
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		try {
@@ -161,9 +176,10 @@ public class DefaultOperatorTest extends TestCase {
 			assertEquals("The default value must not be null", e.getMessage());
 		}
 	}
-	
-	
-	public void testMerge_boolean() throws PolicyViolationException {
+
+
+	@Test
+	void mergeBoolean() throws Exception {
 		
 		DefaultOperator merged = (DefaultOperator) DefaultOperator.create(true).mergeSubordinate(DefaultOperator.create(true));
 		assertEquals(true, merged.getConfiguredValue());
@@ -175,9 +191,10 @@ public class DefaultOperatorTest extends TestCase {
 			assertEquals("Subordinate default operator does not match", e.getMessage());
 		}
 	}
-	
-	
-	public void testMerge_string() throws PolicyViolationException {
+
+
+	@Test
+	void mergeString() throws Exception {
 		
 		DefaultOperator merged = (DefaultOperator) DefaultOperator.create("a").mergeSubordinate(DefaultOperator.create("a"));
 		assertEquals("a", merged.getConfiguredValue());
@@ -189,9 +206,10 @@ public class DefaultOperatorTest extends TestCase {
 			assertEquals("Subordinate default operator does not match", e.getMessage());
 		}
 	}
-	
-	
-	public void testMerge_stringList() throws PolicyViolationException {
+
+
+	@Test
+	void mergeStringList() throws Exception {
 		
 		DefaultOperator merged = (DefaultOperator) DefaultOperator.create(Arrays.asList("a", "b"))
 			.mergeSubordinate(DefaultOperator.create(Arrays.asList("a", "b")));

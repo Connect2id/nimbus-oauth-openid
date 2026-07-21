@@ -18,22 +18,23 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.dpop.DPoPUtils;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class DPoPProofContextTest {
+class DPoPProofContextTest {
 
 
-        @Test
-        public void testConstructor() {
+	@Test
+	void constructor() {
 
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		DPoPProofContext context = new DPoPProofContext(issuer);
@@ -43,8 +44,8 @@ public class DPoPProofContextTest {
 	}
 
 
-        @Test
-        public void testWithAccessToken() throws JOSEException {
+	@Test
+	void withAccessToken() throws Exception {
 
 		DPoPIssuer issuer = new DPoPIssuer("123");
 		AccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
@@ -64,7 +65,7 @@ public class DPoPProofContextTest {
 
 
 	@Test
-	public void testWithJWTClaimsSet() {
+	void withJWTClaimsSet() {
 
 		DPoPIssuer issuer = new DPoPIssuer("123");
 
@@ -85,8 +86,8 @@ public class DPoPProofContextTest {
 	}
 
 
-        @Test
-        public void testConstructor_rejectNullIssuer() {
+	@Test
+	void constructorRejectNullIssuer() {
 
 		NullPointerException exception = null;
 		try {

@@ -22,12 +22,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 
 
-public class ISO3166_1CountryCodeResourcesTest extends TestCase {
+class ISO3166_1CountryCodeResourcesTest {
 
 
 	private Properties loadCodes(int len) {
@@ -44,7 +48,8 @@ public class ISO3166_1CountryCodeResourcesTest extends TestCase {
 	}
 
 
-	public void test2LetterCodes() {
+	@Test
+	void test2LetterCodes() {
 
 		Properties codes = loadCodes(2);
 
@@ -65,7 +70,8 @@ public class ISO3166_1CountryCodeResourcesTest extends TestCase {
 	}
 
 
-	public void test3LetterCodes() {
+	@Test
+	void test3LetterCodes() {
 
 		Properties codes = loadCodes(3);
 
@@ -86,7 +92,8 @@ public class ISO3166_1CountryCodeResourcesTest extends TestCase {
 	}
 
 
-	public void testCrossCheck() {
+	@Test
+	void crossCheck() {
 
 		Properties codes2 = loadCodes(2);
 		Properties codes3 = loadCodes(3);

@@ -21,20 +21,27 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class AuthorizationDetailTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class AuthorizationDetailTest {
 
 
-        public void testMinimal()
-                throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
 
@@ -55,8 +62,9 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testAllStandardFields()
-                throws ParseException {
+	@Test
+	void allStandardFields()
+		throws Exception {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
                 List<Location> locations = Arrays.asList(new Location("rs1"), new Location("rs2"));
@@ -103,7 +111,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testBuilderMethods_nulls() {
+	@Test
+	void builderMethodsNulls() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
                 List<Location> locations = Arrays.asList(new Location("rs1"), new Location("rs2"));
@@ -141,7 +150,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testBuilderCustomField() {
+	@Test
+	void builderCustomField() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
                 String ref = "d0b3b92b-dddd-437d-a23e-faabc55f9647";
@@ -160,7 +170,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testEmptyIdentifier() {
+	@Test
+	void emptyIdentifier() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
 
@@ -172,7 +183,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testBlankIdentifier() {
+	@Test
+	void blankIdentifier() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
 
@@ -184,7 +196,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testGetStringField_illegalValue() throws ParseException {
+	@Test
+	void getStringFieldIllegalValue() throws Exception {
 
                 String json =
                         "{" +
@@ -202,7 +215,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testGetJSONObjectField_illegalValue() throws ParseException {
+	@Test
+	void getJSONObjectFieldIllegalValue() throws Exception {
 
                 String json =
                         "{" +
@@ -220,9 +234,10 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        // https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
-        public void testParse_exampleFigure2()
-                throws ParseException {
+	// https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
+	@Test
+	void parseExampleFigure2()
+		throws Exception {
 
                 String json =
                         "{" +
@@ -279,9 +294,10 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        // https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
-        public void testBuild_exampleFigure2()
-                throws ParseException {
+	// https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
+	@Test
+	void buildExampleFigure2()
+		throws Exception {
 
                 String json =
                         "{" +
@@ -330,7 +346,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testParse_missingType() {
+	@Test
+	void parseMissingType() {
 
                 try {
                         AuthorizationDetail.parse(new JSONObject());
@@ -341,7 +358,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testParse_illegalType() {
+	@Test
+	void parseIllegalType() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", 123); // must be string
@@ -355,7 +373,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testParse_emptyType() {
+	@Test
+	void parseEmptyType() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", ""); // must be string
@@ -369,7 +388,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testParse_blankType() {
+	@Test
+	void parseBlankType() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", " "); // must be string
@@ -383,9 +403,9 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-
-        public void testParseArray_exampleFigure9()
-                throws ParseException {
+	@Test
+	void parseArrayExampleFigure9()
+		throws Exception {
 
                 String json = "[" +
                         "   {" +
@@ -462,8 +482,9 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testArray_serialize_parse()
-                throws ParseException {
+	@Test
+	void arraySerializeParse()
+		throws Exception {
 
                 AuthorizationDetail detail_1 = new AuthorizationDetail.Builder(new AuthorizationType("api_1"))
                         .build();
@@ -484,15 +505,17 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testParseArray_empty()
-                throws ParseException {
+	@Test
+	void parseArrayEmpty()
+		throws Exception {
 
                 assertTrue(AuthorizationDetail.parseList(Collections.<JSONObject>emptyList()).isEmpty());
         }
 
 
-        public void testParseArray_illegalObjects()
-                throws ParseException {
+	@Test
+	void parseArrayIllegalObjects()
+		throws Exception {
 
                 String json = "[{},{}]";
 
@@ -515,7 +538,8 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testParseArray_illegalJSON() {
+	@Test
+	void parseArrayIllegalJSON() {
 
                 try {
                         AuthorizationDetail.parseList("xxx");
@@ -526,13 +550,14 @@ public class AuthorizationDetailTest extends TestCase {
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 AuthorizationDetail detail_1 = new AuthorizationDetail.Builder(new AuthorizationType("account_information")).build();
                 AuthorizationDetail detail_2 = new AuthorizationDetail.Builder(new AuthorizationType("payment_initiation")).build();
 
                 assertNotSame(detail_1, detail_2);
 
-                assertNotSame(detail_1, "abc");
+		assertNotSame("abc", detail_1);
         }
 }

@@ -18,13 +18,17 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class StringUtilsTest extends TestCase {
+class StringUtilsTest {
 
 
-	public void testIsAlpha() {
+	@Test
+	void isAlpha() {
 
 		String s = "TheQuickBrownFoxJumpsOverTheLazyDog";
 
@@ -39,7 +43,8 @@ public class StringUtilsTest extends TestCase {
 	}
 
 
-	public void testIsNumeric() {
+	@Test
+	void isNumeric() {
 
 		String s = "1234567890";
 

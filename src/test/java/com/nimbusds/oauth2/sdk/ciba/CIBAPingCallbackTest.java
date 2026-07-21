@@ -18,19 +18,23 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import java.net.MalformedURLException;
 import java.net.URI;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
-public class CIBAPingCallbackTest extends TestCase {
+class CIBAPingCallbackTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
@@ -40,8 +44,9 @@ public class CIBAPingCallbackTest extends TestCase {
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
 
 
-	public void testLifeCycle()
-		throws MalformedURLException, ParseException {
+	@Test
+	void lifeCycle()
+		throws Exception {
 
 		CIBAPingCallback pingCallback = new CIBAPingCallback(
 			ENDPOINT,
@@ -72,7 +77,8 @@ public class CIBAPingCallbackTest extends TestCase {
 	}
 
 
-	public void testAuthRequestIDNotNull() {
+	@Test
+	void authRequestIDNotNull() {
 		NullPointerException exception = null;
 		try {
 			new CIBAPingCallback(
@@ -87,8 +93,9 @@ public class CIBAPingCallbackTest extends TestCase {
 	}
 
 
-	public void testParse_requirePOST()
-		throws MalformedURLException {
+	@Test
+	void parseRequirePOST()
+		throws Exception {
 
 		try {
 			CIBAPingCallback.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT.toURL()));
@@ -99,8 +106,9 @@ public class CIBAPingCallbackTest extends TestCase {
 	}
 
 
-	public void testParse_missingContentType()
-		throws MalformedURLException {
+	@Test
+	void parseMissingContentType()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
 
@@ -113,8 +121,9 @@ public class CIBAPingCallbackTest extends TestCase {
 	}
 
 
-	public void testParse_applicationJSON()
-		throws MalformedURLException {
+	@Test
+	void parseApplicationJSON()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
 		httpRequest.setEntityContentType(ContentType.TEXT_PLAIN);
@@ -128,8 +137,9 @@ public class CIBAPingCallbackTest extends TestCase {
 	}
 
 
-	public void testParse_missingToken()
-		throws MalformedURLException {
+	@Test
+	void parseMissingToken()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -143,8 +153,9 @@ public class CIBAPingCallbackTest extends TestCase {
 	}
 
 
-	public void testParse_missingAuthReqID()
-		throws MalformedURLException {
+	@Test
+	void parseMissingAuthReqID()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT.toURL());
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);

@@ -25,18 +25,18 @@ import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class JWTUtils_verifySignature_permittedJWSAlgsTest {
+class JWTUtils_verifySignature_permittedJWSAlgsTest {
 
 	@Test
-	public void testVerifySignature_permittedAlg()
+	void verifySignaturePermittedAlg()
 		throws Exception {
 
 		EntityConfiguration ec = EntityConfiguration.sign(
@@ -51,7 +51,7 @@ public class JWTUtils_verifySignature_permittedJWSAlgsTest {
 	}
 
 	@Test
-	public void testVerifySignature_disallowedAlg()
+	void verifySignatureDisallowedAlg()
 		throws Exception {
 
 		EntityConfiguration ec = EntityConfiguration.sign(
@@ -69,7 +69,7 @@ public class JWTUtils_verifySignature_permittedJWSAlgsTest {
 	}
 
 	@Test
-	public void testVerifySignature_nullArgs()
+	void verifySignatureNullArgs()
 		throws Exception {
 
 		EntityConfiguration ec;

@@ -17,17 +17,17 @@
 
 package com.nimbusds.openid.federation.sdk.trust;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-
-
-public class InvalidTrustChainExceptionTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-        @Test
-        public void testStringConstructor() {
+class InvalidTrustChainExceptionTest {
+
+
+	@Test
+	void stringConstructor() {
 
                 String message = "Test";
                 InvalidTrustChainException e = new InvalidTrustChainException(message);
@@ -35,16 +35,16 @@ public class InvalidTrustChainExceptionTest {
         }
 
 
-        @Test
-        public void testStringConstructor_null() {
+	@Test
+	void stringConstructorNull() {
 
                 InvalidTrustChainException e = new InvalidTrustChainException(null);
                 assertNull(e.getMessage());
         }
 
 
-        @Test
-        public void testStringAndCauseConstructor() {
+	@Test
+	void stringAndCauseConstructor() {
 
                 String message = "Test";
                 Throwable cause = new Exception("Cause");
@@ -54,8 +54,8 @@ public class InvalidTrustChainExceptionTest {
         }
 
 
-        @Test
-        public void testStringAndCauseConstructor_null_null() {
+	@Test
+	void stringAndCauseConstructorNullNull() {
 
                 InvalidTrustChainException e = new InvalidTrustChainException(null, null);
                 assertNull(e.getMessage());

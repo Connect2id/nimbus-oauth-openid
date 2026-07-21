@@ -21,16 +21,22 @@ package com.nimbusds.oauth2.sdk;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * Tests the token introspection error class.
  */
-public class TokenIntrospectionErrorResponseTest extends TestCase {
+class TokenIntrospectionErrorResponseTest {
 
 
-	public void testStdErrors() {
+	@Test
+	void stdErrors() {
 
 		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
 		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_CLIENT));
@@ -44,7 +50,8 @@ public class TokenIntrospectionErrorResponseTest extends TestCase {
 	}
 
 
-	public void testNoErrorObject() {
+	@Test
+	void noErrorObject() {
 
 		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(null);
 		assertFalse(errorResponse.indicatesSuccess());
@@ -56,8 +63,9 @@ public class TokenIntrospectionErrorResponseTest extends TestCase {
 	}
 
 
-	public void testInvalidClientAuth()
-		throws ParseException {
+	@Test
+	void invalidClientAuth()
+		throws Exception {
 
 		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(OAuth2Error.INVALID_CLIENT);
 		assertFalse(errorResponse.indicatesSuccess());
@@ -67,8 +75,8 @@ public class TokenIntrospectionErrorResponseTest extends TestCase {
 
 		assertEquals(401, httpResponse.getStatusCode());
 		assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
-		assertTrue(OAuth2Error.INVALID_CLIENT.getCode().equals(ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode()));
-		assertTrue(OAuth2Error.INVALID_CLIENT.getDescription().equals(ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription()));
+		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode());
+		assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription());
 
 		errorResponse = TokenIntrospectionErrorResponse.parse(httpResponse);
 
@@ -77,8 +85,9 @@ public class TokenIntrospectionErrorResponseTest extends TestCase {
 	}
 
 
-	public void testInvalidClientAuthz()
-		throws ParseException {
+	@Test
+	void invalidClientAuthz()
+		throws Exception {
 
 		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(BearerTokenError.INVALID_TOKEN);
 		assertFalse(errorResponse.indicatesSuccess());
@@ -89,8 +98,8 @@ public class TokenIntrospectionErrorResponseTest extends TestCase {
 		assertEquals(401, httpResponse.getStatusCode());
 		assertEquals(BearerTokenError.INVALID_TOKEN.toWWWAuthenticateHeader(), httpResponse.getWWWAuthenticate());
 		assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
-		assertTrue(BearerTokenError.INVALID_TOKEN.getCode().equals(ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode()));
-		assertTrue(BearerTokenError.INVALID_TOKEN.getDescription().equals(ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription()));
+		assertEquals(BearerTokenError.INVALID_TOKEN.getCode(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode());
+		assertEquals(BearerTokenError.INVALID_TOKEN.getDescription(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription());
 
 		errorResponse = TokenIntrospectionErrorResponse.parse(httpResponse);
 

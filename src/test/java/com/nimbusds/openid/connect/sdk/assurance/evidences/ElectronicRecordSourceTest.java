@@ -18,19 +18,24 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 import com.nimbusds.openid.connect.sdk.claims.Address;
 
 
-public class ElectronicRecordSourceTest extends TestCase {
+class ElectronicRecordSourceTest {
 
 
-	public void testEmpty() throws ParseException {
+	@Test
+	void empty() throws Exception {
 
 		ElectronicRecordSource documentIssuer = new ElectronicRecordSource(null, null, null, null);
 
@@ -56,7 +61,8 @@ public class ElectronicRecordSourceTest extends TestCase {
 	}
 
 
-	public void testFullySet() throws ParseException {
+	@Test
+	void fullySet() throws Exception {
 
 		Name name = new Name("Alice");
 
@@ -97,7 +103,8 @@ public class ElectronicRecordSourceTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		ElectronicRecordSource a = new ElectronicRecordSource(new Name("Alice"), null, new ISO3166_1Alpha2CountryCode("BG"), null);
 		ElectronicRecordSource b = new ElectronicRecordSource(new Name("Bob"), null, new ISO3166_1Alpha2CountryCode("US"), null);

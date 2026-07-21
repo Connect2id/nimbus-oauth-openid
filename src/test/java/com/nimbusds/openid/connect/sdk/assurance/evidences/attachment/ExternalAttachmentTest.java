@@ -19,22 +19,27 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
 import java.net.URI;
-import java.net.URISyntaxException;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
-public class ExternalAttachmentTest extends TestCase {
+class ExternalAttachmentTest {
 
 
-	public void testMinimal()
-		throws URISyntaxException, ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		URI url = new URI("https://example.com/attachments/4Ag8IpOf95");
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
@@ -77,8 +82,9 @@ public class ExternalAttachmentTest extends TestCase {
 	}
 
 
-	public void testWithAccessTokenNoExpiration()
-		throws URISyntaxException, ParseException {
+	@Test
+	void withAccessTokenNoExpiration()
+		throws Exception {
 
 		URI url = new URI("https://example.com/attachments/4Ag8IpOf95");
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
@@ -123,8 +129,9 @@ public class ExternalAttachmentTest extends TestCase {
 	}
 
 
-	public void testFullySet()
-		throws URISyntaxException, ParseException {
+	@Test
+	void fullySet()
+		throws Exception {
 
 		URI url = new URI("https://example.com/attachments/4Ag8IpOf95");
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
@@ -172,7 +179,8 @@ public class ExternalAttachmentTest extends TestCase {
 	}
 
 
-	public void testInequality() throws URISyntaxException {
+	@Test
+	void inequality() throws Exception {
 
 
 		Digest digest = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
@@ -185,7 +193,8 @@ public class ExternalAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_rejectsZeroExpiresIn() {
+	@Test
+	void parseRejectsZeroExpiresIn() {
 
 		String json =
 			"{" +
@@ -208,7 +217,8 @@ public class ExternalAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_rejectsNegativeExpiresIn() {
+	@Test
+	void parseRejectsNegativeExpiresIn() {
 
 		String json =
 			"{" +
@@ -231,7 +241,8 @@ public class ExternalAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_empty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			ExternalAttachment.parse(new JSONObject());

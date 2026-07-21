@@ -18,13 +18,19 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class GrantTypeTest extends TestCase {
+class GrantTypeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("authorization_code", GrantType.AUTHORIZATION_CODE.toString());
 		assertEquals("implicit", GrantType.IMPLICIT.toString());
@@ -39,7 +45,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testShortNames() {
+	@Test
+	void shortNames() {
 
 		assertEquals("code", GrantType.AUTHORIZATION_CODE.getShortName());
 		assertEquals("implicit", GrantType.IMPLICIT.getShortName());
@@ -54,7 +61,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testClientAuthRequirement() {
+	@Test
+	void clientAuthRequirement() {
 
 		assertFalse(GrantType.AUTHORIZATION_CODE.requiresClientAuthentication());
 		assertFalse(GrantType.IMPLICIT.requiresClientAuthentication());
@@ -69,7 +77,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testClientIDRequirement() {
+	@Test
+	void clientIDRequirement() {
 
 		assertTrue(GrantType.AUTHORIZATION_CODE.requiresClientID());
 		assertTrue(GrantType.IMPLICIT.requiresClientID());
@@ -84,7 +93,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testScopeParameterRequirementInTokenRequests() {
+	@Test
+	void scopeParameterRequirementInTokenRequests() {
 
 		assertEquals(ParameterRequirement.NOT_ALLOWED, GrantType.AUTHORIZATION_CODE.getScopeRequirementInTokenRequest());
 		assertEquals(ParameterRequirement.NOT_ALLOWED, GrantType.IMPLICIT.getScopeRequirementInTokenRequest());
@@ -99,7 +109,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testRequestParameters() {
+	@Test
+	void requestParameters() {
 
 		assertTrue(GrantType.AUTHORIZATION_CODE.getRequestParameterNames().contains("code"));
 		assertTrue(GrantType.AUTHORIZATION_CODE.getRequestParameterNames().contains("redirect_uri"));
@@ -136,7 +147,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor() {
+	@Test
+	void minimalConstructor() {
 
 		GrantType grantType = new GrantType("custom");
 		assertEquals("custom", grantType.getValue());
@@ -146,8 +158,9 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testParseStandard()
-		throws ParseException {
+	@Test
+	void parseStandard()
+		throws Exception {
 
 		assertEquals(GrantType.AUTHORIZATION_CODE, GrantType.parse(GrantType.AUTHORIZATION_CODE.getValue()));
 		assertEquals(GrantType.IMPLICIT, GrantType.parse(GrantType.IMPLICIT.getValue()));
@@ -162,8 +175,9 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testParseCustomGrant()
-		throws ParseException {
+	@Test
+	void parseCustomGrant()
+		throws Exception {
 
 		GrantType grantType = GrantType.parse("custom");
 
@@ -174,7 +188,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 
 		try {
 			GrantType.parse(null);
@@ -186,7 +201,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			GrantType.parse("");
@@ -198,7 +214,8 @@ public class GrantTypeTest extends TestCase {
 	}
 
 
-	public void testParseBlank() {
+	@Test
+	void parseBlank() {
 
 		try {
 			GrantType.parse(" ");

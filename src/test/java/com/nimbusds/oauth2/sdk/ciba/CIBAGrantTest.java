@@ -23,22 +23,28 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.oauth2.sdk.GrantType;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class CIBAGrantTest extends TestCase {
+class CIBAGrantTest {
 
 
-	public void testGrantTypeConstant() {
+	@Test
+	void grantTypeConstant() {
 
 		assertEquals(GrantType.CIBA, CIBAGrant.GRANT_TYPE);
 	}
 
 
-	public void testConstructParseLifeCycle() throws ParseException {
+	@Test
+	void constructParseLifeCycle() throws Exception {
 
 		AuthRequestID authRequestID = new AuthRequestID();
 
@@ -57,7 +63,8 @@ public class CIBAGrantTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		AuthRequestID authRequestID = new AuthRequestID();
 
@@ -69,7 +76,8 @@ public class CIBAGrantTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		CIBAGrant cg1 = new CIBAGrant(new AuthRequestID());
 		CIBAGrant cg2 = new CIBAGrant(new AuthRequestID());
@@ -79,7 +87,8 @@ public class CIBAGrantTest extends TestCase {
 	}
 
 
-	public void testParse_missingGrantType() {
+	@Test
+	void parseMissingGrantType() {
 
 		Map<String, List<String>> params = new HashMap<>();
 
@@ -92,7 +101,8 @@ public class CIBAGrantTest extends TestCase {
 	}
 
 
-	public void testParse_invalidGrantType() {
+	@Test
+	void parseInvalidGrantType() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
@@ -106,7 +116,8 @@ public class CIBAGrantTest extends TestCase {
 	}
 
 
-	public void testParse_missingAuthReqID() {
+	@Test
+	void parseMissingAuthReqID() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
@@ -120,22 +131,8 @@ public class CIBAGrantTest extends TestCase {
 	}
 
 
-	public void testParse_emptyAuthReqID() {
-
-		Map<String, List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
-		params.put("auth_req_id", Collections.singletonList(""));
-
-		try {
-			CIBAGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing or empty auth_req_id parameter", e.getMessage());
-		}
-	}
-
-
-	public void testParse_blankAuthReqID() {
+	@Test
+	void parseEmptyAuthReqID() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
@@ -150,7 +147,24 @@ public class CIBAGrantTest extends TestCase {
 	}
 
 
-	public void testParse_illegalAuthReqID() {
+	@Test
+	void parseBlankAuthReqID() {
+
+		Map<String, List<String>> params = new HashMap<>();
+		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));
+		params.put("auth_req_id", Collections.singletonList(""));
+
+		try {
+			CIBAGrant.parse(params);
+			fail();
+		} catch (ParseException e) {
+			assertEquals("Missing or empty auth_req_id parameter", e.getMessage());
+		}
+	}
+
+
+	@Test
+	void parseIllegalAuthReqID() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.CIBA.getValue()));

@@ -19,16 +19,17 @@ package com.nimbusds.openid.connect.sdk;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-
-
-public class SubjectTypeTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
-        @Test
-        public void testToString() {
+class SubjectTypeTest {
+
+
+	@Test
+	void testToString() {
 
 		assertEquals("pairwise", SubjectType.PAIRWISE.toString());
 		assertEquals("public", SubjectType.PUBLIC.toString());
@@ -36,9 +37,9 @@ public class SubjectTypeTest {
 	}
 
 
-        @Test
-        public void testParse()
-		throws ParseException {
+	@Test
+	void parse()
+		throws Exception {
 
 		assertEquals(SubjectType.PAIRWISE, SubjectType.parse("pairwise"));
 		assertEquals(SubjectType.PUBLIC, SubjectType.parse("public"));
@@ -46,16 +47,16 @@ public class SubjectTypeTest {
 	}
 
 
-        @Test(expected = ParseException.class)
-        public void testParseExceptionNull()
-		throws ParseException {
-		SubjectType.parse(null);
+	@Test
+	void parseExceptionNull() {
+		assertThrows(ParseException.class, () ->
+			SubjectType.parse(null));
 	}
 
 
-        @Test(expected = ParseException.class)
-        public void testParseInvalidConstant()
-		throws ParseException {
-		SubjectType.parse("abc");
+	@Test
+	void parseInvalidConstant() {
+		assertThrows(ParseException.class, () ->
+			SubjectType.parse("abc"));
 	}
 }

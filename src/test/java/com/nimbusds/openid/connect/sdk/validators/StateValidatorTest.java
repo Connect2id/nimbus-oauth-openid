@@ -21,17 +21,21 @@ package com.nimbusds.openid.connect.sdk.validators;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.openid.connect.sdk.claims.StateHash;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * Tests the state hash validator.
  */
-public class StateValidatorTest extends TestCase {
+class StateValidatorTest {
 
 
-	public void testValid()
-		throws InvalidHashException {
+	@Test
+	void valid()
+		throws Exception {
 
 		State state = new State();
 		StateHash sHash = StateHash.compute(state, JWSAlgorithm.HS256);
@@ -39,7 +43,8 @@ public class StateValidatorTest extends TestCase {
 	}
 
 
-	public void testUnsupportedAlg() {
+	@Test
+	void unsupportedAlg() {
 
 		State state = new State();
 		StateHash sHash = StateHash.compute(state, JWSAlgorithm.HS256);
@@ -52,7 +57,8 @@ public class StateValidatorTest extends TestCase {
 	}
 
 
-	public void testInvalidHash() {
+	@Test
+	void invalidHash() {
 
 		State state = new State();
 		try {

@@ -21,16 +21,20 @@ package com.nimbusds.oauth2.sdk.util.date;
 import java.util.Date;
 import java.util.TimeZone;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.jwt.util.DateUtils;
-import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class DateWithTimeZoneOffsetTest extends TestCase {
+class DateWithTimeZoneOffsetTest {
 
 
-	public void testWithUTC() throws ParseException {
+	@Test
+	void withUTC() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -47,7 +51,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithPositiveOffset() throws ParseException {
+	@Test
+	void withPositiveOffset() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -64,7 +69,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithPositiveOffset_minutes() throws ParseException {
+	@Test
+	void withPositiveOffsetMinutes() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -81,7 +87,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithPositiveOffset_minutesOnly() throws ParseException {
+	@Test
+	void withPositiveOffsetMinutesOnly() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -98,7 +105,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithPositiveOffset_10h() throws ParseException {
+	@Test
+	void withPositiveOffset10h() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -115,7 +123,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithNegativeOffset() throws ParseException {
+	@Test
+	void withNegativeOffset() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -132,7 +141,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithNegativeOffset_minutes() throws ParseException {
+	@Test
+	void withNegativeOffsetMinutes() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -149,7 +159,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithNegativeOffset_minutesOnly() throws ParseException {
+	@Test
+	void withNegativeOffsetMinutesOnly() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -166,7 +177,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testWithNegativeOffset_10h() throws ParseException {
+	@Test
+	void withNegativeOffset10h() throws Exception {
 
 		// 2019-11-01T16:19:43Z
 		Date date = DateUtils.fromSecondsSinceEpoch(1572625183L);
@@ -183,7 +195,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testParseUTC_Z() throws ParseException {
+	@Test
+	void parseUTCZ() throws Exception {
 
 		DateWithTimeZoneOffset dtz = DateWithTimeZoneOffset.parseISO8601String("2019-11-01T16:19:43Z");
 		assertEquals(DateUtils.fromSecondsSinceEpoch(1572625183L), dtz.getDate());
@@ -192,7 +205,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testParseWithHourTimezoneOffset() throws ParseException {
+	@Test
+	void parseWithHourTimezoneOffset() throws Exception {
 
 		DateWithTimeZoneOffset dtz = DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25:43+01");
 		assertEquals(1335201943000L, dtz.getDate().getTime());
@@ -203,7 +217,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testParseWithTimezoneOffsetNoColon() throws ParseException {
+	@Test
+	void parseWithTimezoneOffsetNoColon() throws Exception {
 
 		DateWithTimeZoneOffset dtz = DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25:43+0100");
 		assertEquals(1335201943000L, dtz.getDate().getTime());
@@ -214,7 +229,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testParseWithMilliseconds() throws ParseException {
+	@Test
+	void parseWithMilliseconds() throws Exception {
 
 		DateWithTimeZoneOffset dtz = DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25:43.511+01:00");
 		assertEquals(1335201943511L, dtz.getDate().getTime());
@@ -225,7 +241,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testParseWithMinutesOnly() throws ParseException {
+	@Test
+	void parseWithMinutesOnly() throws Exception {
 
 		DateWithTimeZoneOffset dtz = DateWithTimeZoneOffset.parseISO8601String("2012-04-23T18:25Z");
 		assertEquals(1335205500000L, dtz.getDate().getTime());
@@ -236,7 +253,8 @@ public class DateWithTimeZoneOffsetTest extends TestCase {
 	}
 
 
-	public void testConstructorWithTimezoneArg() {
+	@Test
+	void constructorWithTimezoneArg() {
 
 		Date date = new Date(1575494059423L);
 		TimeZone tz = TimeZone.getTimeZone("CET");

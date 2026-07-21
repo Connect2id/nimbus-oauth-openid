@@ -24,7 +24,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -32,8 +32,9 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class AnchoredSubordinateStatementChainTest {
 
@@ -143,8 +144,8 @@ public class AnchoredSubordinateStatementChainTest {
         }
 
 
-        @Test
-        public void testMinimalChain() {
+	@Test
+	void minimalChain() {
 
                 SubordinateStatement ss = createSSAboutLeaf(TA, TA_JWK);
                 EntityConfiguration taEC = createAnchorEC();
@@ -155,8 +156,8 @@ public class AnchoredSubordinateStatementChainTest {
         }
 
 
-        @Test
-        public void testChainWithMultipleSubordinateStatements() {
+	@Test
+	void chainWithMultipleSubordinateStatements() {
 
                 SubordinateStatement ss_1 = createSSAboutLeaf(INTERMEDIATE, INTERMEDIATE_JWK);
                 SubordinateStatement ss_2 = createSSAboutIntermediate(TA, TA_JWK);
@@ -170,24 +171,26 @@ public class AnchoredSubordinateStatementChainTest {
         }
 
 
-        @Test(expected = NullPointerException.class)
-        public void testNullSubordinateStatements() {
-
-                EntityConfiguration taEC = createAnchorEC();
-                new AnchoredSubordinateStatementChain(null, taEC);
-        }
-
-
-        @Test(expected = NullPointerException.class)
-        public void testNullTrustAnchorEntityConfiguration() {
-
-                SubordinateStatement ss = createSSAboutLeaf(TA, TA_JWK);
-                new AnchoredSubordinateStatementChain(Collections.singletonList(ss), null);
-        }
+	@Test
+	void nullSubordinateStatements() {
+		EntityConfiguration taEC = createAnchorEC();
+		assertThrows(NullPointerException.class, () -> {
+			new AnchoredSubordinateStatementChain(null, taEC);
+		});
+	}
 
 
-        @Test
-        public void testEmptySubordinateStatements() {
+	@Test
+	void nullTrustAnchorEntityConfiguration() {
+		SubordinateStatement ss = createSSAboutLeaf(TA, TA_JWK);
+		assertThrows(NullPointerException.class, () -> {
+			new AnchoredSubordinateStatementChain(Collections.singletonList(ss), null);
+		});
+	}
+
+
+	@Test
+	void emptySubordinateStatements() {
 
                 EntityConfiguration taEC = createAnchorEC();
                 try {

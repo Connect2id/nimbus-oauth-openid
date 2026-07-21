@@ -18,15 +18,18 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AttachmentTypeTest extends TestCase {
+
+class AttachmentTypeTest {
 
 
-	public void testEnum() {
+	@Test
+	void testEnum() {
 
 		assertEquals("EMBEDDED", AttachmentType.EMBEDDED.name());
 		assertEquals("embedded", AttachmentType.EMBEDDED.toString());
@@ -38,8 +41,9 @@ public class AttachmentTypeTest extends TestCase {
 	}
 
 
-	public void testParse()
-		throws ParseException {
+	@Test
+	void parse()
+		throws Exception {
 
 		assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("embedded"));
 		assertEquals(AttachmentType.EMBEDDED, AttachmentType.parse("EMBEDDED"));
@@ -49,7 +53,8 @@ public class AttachmentTypeTest extends TestCase {
 	}
 
 
-	public void testParse_null() {
+	@Test
+	void parseNull() {
 
 		try {
 			AttachmentType.parse(null);
@@ -60,7 +65,8 @@ public class AttachmentTypeTest extends TestCase {
 	}
 
 
-	public void testParse_empty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			AttachmentType.parse("");
@@ -71,7 +77,8 @@ public class AttachmentTypeTest extends TestCase {
 	}
 
 
-	public void testParse_blank() {
+	@Test
+	void parseBlank() {
 
 		try {
 			AttachmentType.parse(" ");
@@ -82,7 +89,8 @@ public class AttachmentTypeTest extends TestCase {
 	}
 
 
-	public void testParse_invalid() {
+	@Test
+	void parseInvalid() {
 
 		try {
 			AttachmentType.parse("xxx");

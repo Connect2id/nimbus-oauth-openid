@@ -25,7 +25,6 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
-import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
@@ -38,12 +37,18 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 import com.nimbusds.jwt.util.DateUtils;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import org.junit.Test;
-import static org.junit.Assert.*;
-
-public class SubordinateStatementClaimsSetTest {
+class SubordinateStatementClaimsSetTest {
 
     private static final String ISS_VALUE = "https://int.example.com";
     private static final String SUB_VALUE = "https://rp.example.com";
@@ -63,8 +68,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testClaimNames() {
+	@Test
+	void claimNames() {
         assertEquals("iss", SubordinateStatementClaimsSet.ISS_CLAIM_NAME);
         assertEquals("sub", SubordinateStatementClaimsSet.SUB_CLAIM_NAME);
         assertEquals("iat", SubordinateStatementClaimsSet.IAT_CLAIM_NAME);
@@ -126,8 +131,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testInvalidJWTClaimsSet() {
+	@Test
+	void invalidJWTClaimsSet() {
         try {
             new SubordinateStatementClaimsSet(new JWTClaimsSet.Builder().build());
             fail();
@@ -136,8 +141,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testConstructor_rejectsJwksWithPrivateKeys() {
+	@Test
+	void constructorRejectsJwksWithPrivateKeys() {
 
         try {
             new SubordinateStatementClaimsSet(
@@ -152,58 +157,68 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test(expected = NullPointerException.class)
-    public void testConstructor_rejectNullIssuer_asEntityID() {
-        new SubordinateStatementClaimsSet(
-                (EntityID) null,
-                new EntityID(SUB_VALUE),
-                new Date(),
-                new Date(),
-                JWK_SET.toPublicJWKSet());
-    }
+	@Test
+	void constructorRejectNullIssuerAsEntityID() {
+	    assertThrows(NullPointerException.class, () -> {
+			new SubordinateStatementClaimsSet(
+				(EntityID) null,
+				new EntityID(SUB_VALUE),
+				new Date(),
+				new Date(),
+				JWK_SET.toPublicJWKSet());
+		});
+	}
 
-    @Test(expected = NullPointerException.class)
-    public void testConstructor_rejectNullSubject_asEntityID() {
-        new SubordinateStatementClaimsSet(
-                new EntityID(ISS_VALUE),
-                (EntityID) null,
-                new Date(),
-                new Date(),
-                JWK_SET.toPublicJWKSet());
-    }
+	@Test
+	void constructorRejectNullSubjectAsEntityID() {
+	    assertThrows(NullPointerException.class, () -> {
+			new SubordinateStatementClaimsSet(
+				new EntityID(ISS_VALUE),
+				(EntityID) null,
+				new Date(),
+				new Date(),
+				JWK_SET.toPublicJWKSet());
+		});
+	}
 
-    @Test(expected = NullPointerException.class)
-    public void testConstructor_rejectNullIatTime() {
-        new SubordinateStatementClaimsSet(
-                new EntityID(ISS_VALUE),
-                new EntityID(SUB_VALUE),
-                null,
-                new Date(),
-                JWK_SET.toPublicJWKSet());
-    }
+	@Test
+	void constructorRejectNullIatTime() {
+	    assertThrows(NullPointerException.class, () -> {
+			new SubordinateStatementClaimsSet(
+				new EntityID(ISS_VALUE),
+				new EntityID(SUB_VALUE),
+				null,
+				new Date(),
+				JWK_SET.toPublicJWKSet());
+		});
+	}
 
-    @Test(expected = NullPointerException.class)
-    public void testConstructor_rejectNullExpTime() {
-        new SubordinateStatementClaimsSet(
-                new EntityID(ISS_VALUE),
-                new EntityID(SUB_VALUE),
-                new Date(),
-                null,
-                JWK_SET.toPublicJWKSet());
-    }
+	@Test
+	void constructorRejectNullExpTime() {
+	    assertThrows(NullPointerException.class, () -> {
+			new SubordinateStatementClaimsSet(
+				new EntityID(ISS_VALUE),
+				new EntityID(SUB_VALUE),
+				new Date(),
+				null,
+				JWK_SET.toPublicJWKSet());
+		});
+	}
 
-    @Test(expected = NullPointerException.class)
-    public void testConstructor_rejectNullJwks() {
-        new SubordinateStatementClaimsSet(
-                new EntityID(ISS_VALUE),
-                new EntityID(SUB_VALUE),
-                new Date(),
-                new Date(),
-                null);
-    }
+	@Test
+	void constructorRejectNullJwks() {
+	    assertThrows(NullPointerException.class, () -> {
+			new SubordinateStatementClaimsSet(
+				new EntityID(ISS_VALUE),
+				new EntityID(SUB_VALUE),
+				new Date(),
+				new Date(),
+				null);
+		});
+	}
 
-    @Test
-    public void testConstructor_rejectSameIssAndSub() {
+	@Test
+	void constructorRejectSameIssAndSub() {
         try {
             new SubordinateStatementClaimsSet(
                     new EntityID(ISS_VALUE),
@@ -217,8 +232,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testMinimal() {
+	@Test
+	void minimal() {
         Date issDate = DateUtils.nowWithSecondsPrecision();
         Date expDate = DateUtils.fromSecondsSinceEpoch(issDate.getTime() / 1000 + 60 * 60 * 1000);
 
@@ -236,8 +251,8 @@ public class SubordinateStatementClaimsSetTest {
         assertEquals(JWK_SET.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
     }
 
-    @Test
-    public void testIsWithinValidityWindow() {
+	@Test
+	void isWithinValidityWindow() {
 
         Date now = DateUtils.nowWithSecondsPrecision();
         Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
@@ -286,8 +301,8 @@ public class SubordinateStatementClaimsSetTest {
                 .claim(SubordinateStatementClaimsSet.JWKS_CLAIM_NAME, publicJWKSet.toJSONObject());
     }
 
-    @Test
-    public void testValidate_happyPath() throws ParseException {
+	@Test
+	void validateHappyPath() throws Exception {
         JWKSet publicJWKSet = new JWKSet(RSA_JWK).toPublicJWKSet();
         Date iat = DateUtils.nowWithSecondsPrecision();
         Date exp = new Date(iat.getTime() + 60 * 60 * 1000);
@@ -311,8 +326,8 @@ public class SubordinateStatementClaimsSetTest {
         assertEquals(publicJWKSet.toJSONObject(), claimsSet.getJWKSet().toJSONObject());
     }
 
-    @Test
-    public void testValidate_issAndSubEqual() {
+	@Test
+	void validateIssAndSubEqual() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .subject(ISS_VALUE)
                 .build();
@@ -324,8 +339,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_invalidConstraints() {
+	@Test
+	void validateInvalidConstraints() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(SubordinateStatementClaimsSet.CONSTRAINTS_CLAIM_NAME, "not-an-object")
                 .build();
@@ -337,8 +352,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_invalidMetadataPolicy() {
+	@Test
+	void validateInvalidMetadataPolicy() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, "not-an-object")
                 .build();
@@ -351,8 +366,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_invalidMetadataPolicyCrit() {
+	@Test
+	void validateInvalidMetadataPolicyCrit() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(SubordinateStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME, "not-a-list")
                 .build();
@@ -365,8 +380,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_invalidSourceEndpoint() {
+	@Test
+	void validateInvalidSourceEndpoint() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(SubordinateStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME, 123)
                 .build();
@@ -379,8 +394,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_rejectsAuthorityHintsClaim() {
+	@Test
+	void validateRejectsAuthorityHintsClaim() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(EntityConfigurationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME,
                         Collections.singletonList("https://anchor.example.com"))
@@ -395,8 +410,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_rejectsTrustAnchorHintsClaim() {
+	@Test
+	void validateRejectsTrustAnchorHintsClaim() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(EntityConfigurationClaimsSet.TRUST_ANCHOR_HINTS_CLAIM_NAME,
                         Collections.singletonList("https://anchor.example.com"))
@@ -411,8 +426,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_rejectsTrustMarksClaim() {
+	@Test
+	void validateRejectsTrustMarksClaim() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME, Collections.emptyList())
                 .build();
@@ -426,8 +441,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_rejectsTrustMarkIssuersClaim() {
+	@Test
+	void validateRejectsTrustMarkIssuersClaim() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(EntityConfigurationClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME, new JSONObject())
                 .build();
@@ -441,8 +456,8 @@ public class SubordinateStatementClaimsSetTest {
         }
     }
 
-    @Test
-    public void testValidate_rejectsTrustMarkOwnersClaim() {
+	@Test
+	void validateRejectsTrustMarkOwnersClaim() {
         JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                 .claim(EntityConfigurationClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME, new JSONObject())
                 .build();
@@ -475,8 +490,8 @@ public class SubordinateStatementClaimsSetTest {
                 new JWKSet(RSA_JWK).toPublicJWKSet());
     }
 
-    @Test
-    public void testMetadata_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void metadataSetGetAndRoundtrip() throws Exception {
         JSONObject rpMetadata = new JSONObject();
         rpMetadata.put("redirect_uris",
                 Collections.singletonList("https://rp.example.com/cb"));
@@ -495,8 +510,8 @@ public class SubordinateStatementClaimsSetTest {
         assertNull(claimsSet.getMetadata(EntityType.OPENID_RELYING_PARTY));
     }
 
-    @Test
-    public void testCrit_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void critSetGetAndRoundtrip() throws Exception {
         Set<String> crit = new HashSet<>(Arrays.asList("jti", "custom_claim"));
 
         SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
@@ -513,8 +528,8 @@ public class SubordinateStatementClaimsSetTest {
         assertNull(claimsSet.getCriticalExtensionClaims());
     }
 
-    @Test
-    public void testConstraints_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void constraintsSetGetAndRoundtrip() throws Exception {
         Constraints constraints = new Constraints(2);
 
         SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();
@@ -531,9 +546,9 @@ public class SubordinateStatementClaimsSetTest {
         assertNull(claimsSet.getConstraints());
     }
 
-    @Test
-    public void testMetadataPolicy_setGetAndRoundtrip()
-            throws ParseException, PolicyViolationException {
+	@Test
+	void metadataPolicySetGetAndRoundtrip()
+		throws Exception {
         SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("RS256", "ES256"));
         MetadataParameterPolicy paramPolicy = new MetadataParameterPolicy(
                 "id_token_signing_alg_values_supported", subsetOf);
@@ -559,8 +574,8 @@ public class SubordinateStatementClaimsSetTest {
         assertNull(claimsSet.getMetadataPolicy(EntityType.OPENID_PROVIDER));
     }
 
-    @Test
-    public void testMetadataPolicyCrit_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void metadataPolicyCritSetGetAndRoundtrip() throws Exception {
         Set<OperatorName> critOperators = new HashSet<>(Arrays.asList(
                 SubsetOfOperator.NAME,
                 new OperatorName("custom_op")));
@@ -579,8 +594,8 @@ public class SubordinateStatementClaimsSetTest {
         assertNull(claimsSet.getCriticalMetadataPolicyExtensions());
     }
 
-    @Test
-    public void testSourceEndpoint_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void sourceEndpointSetGetAndRoundtrip() throws Exception {
         URI sourceURI = URI.create("https://feide.no/federation_api/fetch");
 
         SubordinateStatementClaimsSet claimsSet = newValidClaimsSet();

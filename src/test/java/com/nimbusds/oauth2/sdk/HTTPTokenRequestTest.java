@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.Map;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
@@ -37,28 +37,28 @@ import com.nimbusds.oauth2.sdk.token.Tokens;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 
-public class HTTPTokenRequestTest {
+class HTTPTokenRequestTest {
 
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		initJadler();
 	}
 
 
-	@After
-	public void tearDown() {
+	@AfterEach
+	void tearDown() {
 		closeJadler();
 	}
 
 
 	@Test
-	public void testPOST()
+	void post()
 		throws Exception {
 
 		final AuthorizationCodeGrant codeGrant = new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://example.com/cb"));

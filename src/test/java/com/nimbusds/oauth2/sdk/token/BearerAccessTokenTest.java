@@ -26,8 +26,8 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URL;
 import java.util.Collections;
@@ -35,11 +35,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class BearerAccessTokenTest extends TestCase {
+
+class BearerAccessTokenTest {
 
 
-	public void testGenerateConstructor() {
+	@Test
+	void generateConstructor() {
 
 		AccessToken token = new BearerAccessToken();
 
@@ -55,7 +62,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testGenerateConstructor_bytes() {
+	@Test
+	void generateConstructorBytes() {
 
 		AccessToken token = new BearerAccessToken(12);
 
@@ -72,7 +80,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testGenerateConstructor_lifetime_scope() {
+	@Test
+	void generateConstructorLifetimeScope() {
 
 		Scope scope = Scope.parse("read write");
 
@@ -91,7 +100,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testGenerateConstructor_bytes_lifetime_scope() {
+	@Test
+	void generateConstructorBytesLifetimeScope() {
 
 		Scope scope = Scope.parse("read write");
 
@@ -110,7 +120,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testValueConstructor()
+	@Test
+	void valueConstructor()
 		throws Exception {
 
 		AccessToken token = new BearerAccessToken("abc");
@@ -141,7 +152,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testValueConstructor_lifetime_scope()
+	@Test
+	void valueConstructorLifetimeScope()
 		throws Exception {
 
 		Scope scope = Scope.parse("read write");
@@ -178,7 +190,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testValueConstructor_lifetime_scope_uri()
+	@Test
+	void valueConstructorLifetimeScopeUri()
 		throws Exception {
 
 		Scope scope = Scope.parse("read write");
@@ -217,7 +230,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testValueConstructor_lifetime_scope_rar_uri()
+	@Test
+	void valueConstructorLifetimeScopeRarUri()
 		throws Exception {
 
 		Scope scope = Scope.parse("read write");
@@ -262,8 +276,9 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader()
-		throws ParseException {
+	@Test
+	void parseFromHeader()
+		throws Exception {
 
 		AccessToken token = AccessToken.parse("Bearer abc");
 
@@ -277,8 +292,9 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_caseInsensitive()
-		throws ParseException {
+	@Test
+	void parseFromHeaderCaseInsensitive()
+		throws Exception {
 
 		AccessToken token = AccessToken.parse("BEARER abc");
 
@@ -292,7 +308,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_missing() {
+	@Test
+	void parseFromHeaderMissing() {
 
 		try {
 			AccessToken.parse((String)null);
@@ -304,7 +321,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_missingName() {
+	@Test
+	void parseFromHeaderMissingName() {
 
 		try {
 			AccessToken.parse("abc");
@@ -316,7 +334,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_missingValue() {
+	@Test
+	void parseFromHeaderMissingValue() {
 
 		try {
 			AccessToken.parse("Bearer ", AccessTokenType.BEARER);
@@ -340,7 +359,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromQueryParameters()
+	@Test
+	void parseFromQueryParameters()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -350,7 +370,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromQueryParameters_missing() {
+	@Test
+	void parseFromQueryParametersMissing() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("some_param", Collections.singletonList("abc"));
@@ -366,7 +387,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromQueryParameters_empty() {
+	@Test
+	void parseFromQueryParametersEmpty() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("access_token", Collections.singletonList(""));
@@ -382,7 +404,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPRequest()
+	@Test
+	void parseFromHTTPRequest()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/reg/123"));
@@ -394,7 +417,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPRequest_missing()
+	@Test
+	void parseFromHTTPRequestMissing()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/reg/123"));
@@ -409,7 +433,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPRequest_invalid()
+	@Test
+	void parseFromHTTPRequestInvalid()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://c2id.com/reg/123"));
@@ -425,7 +450,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromJSONObject_invalidAuthorizationDetails() {
+	@Test
+	void parseFromJSONObjectInvalidAuthorizationDetails() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("access_token", "abc");
@@ -441,7 +467,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromJSONObject_invalidIssuedTokenType() {
+	@Test
+	void parseFromJSONObjectInvalidIssuedTokenType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("access_token", "abc");
@@ -457,7 +484,8 @@ public class BearerAccessTokenTest extends TestCase {
 	}
 
 
-	public void testCustomParameters() {
+	@Test
+	void customParameters() {
 
 		BearerAccessToken token = new BearerAccessToken("abc");
 

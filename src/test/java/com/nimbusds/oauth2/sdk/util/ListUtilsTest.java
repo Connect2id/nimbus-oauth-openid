@@ -22,19 +22,24 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-public class ListUtilsTest extends TestCase {
+class ListUtilsTest {
 
 
-	public void testRemoveNullItems_null() {
+	@Test
+	void removeNullItemsNull() {
 
 		assertNull(ListUtils.removeNullItems(null));
 	}
 
 
-	public void testRemoveNullItems_empty() {
+	@Test
+	void removeNullItemsEmpty() {
 
 		List<String> list = Collections.emptyList();
 
@@ -42,7 +47,8 @@ public class ListUtilsTest extends TestCase {
 	}
 
 
-	public void testRemoveNullItems_noneRemoved() {
+	@Test
+	void removeNullItemsNoneRemoved() {
 
 		List<String> list = Arrays.asList("a", "b", "c");
 
@@ -50,7 +56,8 @@ public class ListUtilsTest extends TestCase {
 	}
 
 
-	public void testRemoveNullItems_oneRemoved() {
+	@Test
+	void removeNullItemsOneRemoved() {
 
 		List<String> list = Arrays.asList("a", "b", null, "d");
 

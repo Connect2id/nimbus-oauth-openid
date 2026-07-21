@@ -18,15 +18,19 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class RequestObjectPOSTErrorResponseTest extends TestCase {
+
+class RequestObjectPOSTErrorResponseTest {
 
 
-	public void testLifeCycle() throws ParseException {
+	@Test
+	void lifeCycle() throws Exception {
 
 		RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);
 
@@ -51,7 +55,8 @@ public class RequestObjectPOSTErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParseRejectHTTP2xx() {
+	@Test
+	void parseRejectHTTP2xx() {
 
 		for (int statusCode = 200; statusCode < 300; statusCode++) {
 			try {

@@ -23,15 +23,19 @@ import java.lang.reflect.Modifier;
 import java.util.HashSet;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.oauth2.sdk.ErrorObject;
 
 
-public class OIDCErrorTest extends TestCase {
+class OIDCErrorTest {
 
 
-	public void testCodes() throws IllegalAccessException {
+	@Test
+	void codes() throws Exception {
 
 		assertEquals("interaction_required", OIDCError.INTERACTION_REQUIRED.getCode());
 		assertEquals("login_required", OIDCError.LOGIN_REQUIRED.getCode());
@@ -44,7 +48,8 @@ public class OIDCErrorTest extends TestCase {
 	}
 
 
-	public void testErrorCodeStringConstantsAreProvided() throws IllegalAccessException {
+	@Test
+	void errorCodeStringConstantsAreProvided() throws Exception {
 		Set<String> errorCodeStringConstants = getErrorCodeStringConstants();
 		Set<ErrorObject> errorObjectConstants = getErrorObjectConstants();
 		for (ErrorObject eo : errorObjectConstants) {

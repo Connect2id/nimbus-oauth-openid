@@ -20,13 +20,18 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class OperatorNameTest extends TestCase {
-	
-	
-	public void testConstructor() throws ParseException {
+class OperatorNameTest {
+
+
+	@Test
+	void constructor() throws Exception {
 		
 		OperatorName subsetOf = new OperatorName("subset_of");
 		assertEquals("subset_of", subsetOf.getValue());
@@ -37,16 +42,18 @@ public class OperatorNameTest extends TestCase {
 
 		assertEquals(subsetOf, OperatorName.parse(subsetOf.getValue()));
 	}
-	
-	
-	public void testInequality() {
+
+
+	@Test
+	void inequality() {
 		
 		assertNotSame(new OperatorName("value"), new OperatorName("VALUE"));
 		assertNotSame(new OperatorName("value").hashCode(), new OperatorName("VALUE").hashCode());
 	}
 
 
-	public void testEmptyOperatorName() {
+	@Test
+	void emptyOperatorName() {
 
 		try {
 			new OperatorName("");
@@ -57,7 +64,8 @@ public class OperatorNameTest extends TestCase {
 	}
 
 
-	public void testParseEmptyOperatorName() {
+	@Test
+	void parseEmptyOperatorName() {
 
 		try {
 			OperatorName.parse("");

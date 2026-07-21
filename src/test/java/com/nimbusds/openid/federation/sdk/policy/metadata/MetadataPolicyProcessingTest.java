@@ -17,25 +17,29 @@
 
 package com.nimbusds.openid.federation.sdk.policy.metadata;
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSchema;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-public class MetadataPolicyProcessingTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class MetadataPolicyProcessingTest {
 
 
-        public void testOrder_default_subsetOf()
-                throws PolicyViolationException {
+	@Test
+	void orderDefaultSubsetOf()
+		throws Exception {
 
                 DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("code", "code id_token"));
                 SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("code", "code id_token"));
@@ -46,12 +50,13 @@ public class MetadataPolicyProcessingTest extends TestCase {
                         grantTypes = (List<?>) operator.apply(grantTypes);
                 }
 
-                assertNull("Metadata parameter is removed", grantTypes);
+                assertNull(grantTypes, "Metadata parameter is removed");
         }
 
 
-        public void testOrder_subsetOf_default()
-                throws PolicyViolationException {
+	@Test
+	void orderSubsetOfDefault()
+		throws Exception {
 
                 DefaultOperator defaultOp = DefaultOperator.create(Arrays.asList("code", "code id_token"));
                 SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("code", "code id_token"));
@@ -66,8 +71,9 @@ public class MetadataPolicyProcessingTest extends TestCase {
         }
 
 
-        public void testOrder_default_subsetOf_withMerge()
-                throws ParseException, PolicyViolationException {
+	@Test
+	void orderDefaultSubsetOfWithMerge()
+		throws Exception {
 
                 String federationRpPolicyJSON =
                         "{" +
@@ -98,8 +104,9 @@ public class MetadataPolicyProcessingTest extends TestCase {
         }
 
 
-        public void testOrder_subsetOf_default_withMerge()
-                throws ParseException, PolicyViolationException {
+	@Test
+	void orderSubsetOfDefaultWithMerge()
+		throws Exception {
 
                 String federationRpPolicyJSON =
                         "{" +

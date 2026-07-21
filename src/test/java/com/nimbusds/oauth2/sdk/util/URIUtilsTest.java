@@ -19,19 +19,25 @@ package com.nimbusds.oauth2.sdk.util;
 
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class URIUtilsTest extends TestCase {
+class URIUtilsTest {
 
 
-	public void testGetBaseURISame()
-		throws URISyntaxException {
+	@Test
+	void getBaseURISame()
+		throws Exception {
 
 		URI uri = new URI("http://client.example.com:8080/endpoints/openid/connect/cb");
 
@@ -41,8 +47,9 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testGetBaseURISame_encodedPath()
-		throws URISyntaxException {
+	@Test
+	void getBaseURISameEncodedPath()
+		throws Exception {
 
 		URI uri = new URI("http://client.example.com:8080/endpoints/openid/connect/some%20cb");
 
@@ -52,8 +59,9 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testGetBaseURITrim()
-		throws URISyntaxException {
+	@Test
+	void getBaseURITrim()
+		throws Exception {
 
 		URI uri = new URI("http://client.example.com:8080/endpoints/openid/connect/cb?param1=one&param2=two");
 
@@ -63,7 +71,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testRemoveTrailingSlash() {
+	@Test
+	void removeTrailingSlash() {
 
 		URI uri = URI.create("https://example.com/");
 
@@ -71,7 +80,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testRemoveTrailingSlash_notFound() {
+	@Test
+	void removeTrailingSlashNotFound() {
 
 		URI uri = URI.create("https://example.com");
 
@@ -79,7 +89,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testStripQueryString() {
+	@Test
+	void stripQueryString() {
 
 		// Null safe
 		assertNull(URIUtils.stripQueryString(null));
@@ -92,7 +103,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testPrependSlashIfMissing() {
+	@Test
+	void prependSlashIfMissing() {
 
 		assertNull(URIUtils.prependLeadingSlashIfMissing(null));
 
@@ -108,7 +120,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testStringLeadingSlashIfPresent() {
+	@Test
+	void stringLeadingSlashIfPresent() {
 
 		assertNull(URIUtils.stripLeadingSlashIfPresent(null));
 
@@ -134,7 +147,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testJoinPathComponents() {
+	@Test
+	void joinPathComponents() {
 
 		assertNull(URIUtils.joinPathComponents(null, null));
 
@@ -160,7 +174,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testPrependPath() {
+	@Test
+	void prependPath() {
 
 		assertNull(URIUtils.prependPath(null, "/"));
 		assertNull(URIUtils.prependPath(null, null));
@@ -222,7 +237,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSchemeIsHTTPS() {
+	@Test
+	void ensureSchemeIsHTTPS() {
 
 		URIUtils.ensureSchemeIsHTTPS(null);
 		URIUtils.ensureSchemeIsHTTPS(URI.create("https://example.com"));
@@ -253,7 +269,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSchemeIsHTTPSorHTTP() {
+	@Test
+	void ensureSchemeIsHTTPSorHTTP() {
 
 		URIUtils.ensureSchemeIsHTTPSorHTTP(null);
 		URIUtils.ensureSchemeIsHTTPSorHTTP(URI.create("https://example.com"));
@@ -279,7 +296,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSchemeIsNotProhibited() {
+	@Test
+	void ensureSchemeIsNotProhibited() {
 
 		URIUtils.ensureSchemeIsNotProhibited(null, null);
 		URIUtils.ensureSchemeIsNotProhibited(null, new HashSet<String>());
@@ -298,7 +316,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureQueryIsNotProhibited() {
+	@Test
+	void ensureQueryIsNotProhibited() {
 
 		URIUtils.ensureQueryIsNotProhibited(null, null);
 		URIUtils.ensureQueryIsNotProhibited(null, new HashSet<String>());
@@ -317,7 +336,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testToStringList() {
+	@Test
+	void toStringList() {
 
 		assertNull(URIUtils.toStringList(null));
 		assertNull(URIUtils.toStringList(null, true));
@@ -372,7 +392,8 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
-	public void testIsLocalhost() {
+	@Test
+	void isLocalhost() {
 
 		assertFalse(URIUtils.isLocalHost(URI.create("https:///path")));
 		assertFalse(URIUtils.isLocalHost(URI.create("https://c2id.com/path")));

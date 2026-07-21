@@ -18,20 +18,25 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 import com.nimbusds.openid.connect.sdk.claims.Address;
 
 
-public class DocumentIssuerTest extends TestCase {
+class DocumentIssuerTest {
 
 
-	public void testEmpty() throws ParseException {
+	@Test
+	void empty() throws Exception {
 
 		DocumentIssuer documentIssuer = new DocumentIssuer(null, null, null, null);
 
@@ -57,7 +62,8 @@ public class DocumentIssuerTest extends TestCase {
 	}
 
 
-	public void testFullySet() throws ParseException {
+	@Test
+	void fullySet() throws Exception {
 
 		Name name = new Name("Alice");
 
@@ -98,7 +104,8 @@ public class DocumentIssuerTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		DocumentIssuer a = new DocumentIssuer(new Name("Alice"), null, new ISO3166_1Alpha2CountryCode("BG"), null);
 		DocumentIssuer b = new DocumentIssuer(new Name("Bob"), null, new ISO3166_1Alpha2CountryCode("US"), null);
@@ -108,7 +115,8 @@ public class DocumentIssuerTest extends TestCase {
 	}
 
 
-	public void testParseExample() throws ParseException {
+	@Test
+	void parseExample() throws Exception {
 
 		String json = "{" +
 			"\"name\": \"Stadt Augsburg\"," +

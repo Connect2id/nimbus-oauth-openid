@@ -23,8 +23,8 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtilsTest;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.URI;
@@ -34,14 +34,21 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 /**
  * Tests the HTTP to / from Servlet request / response.
  */
-public class ServletUtilsTest extends TestCase {
+class ServletUtilsTest {
 
 
-	public void testConstructFromServletRequestWithJSONEntityBody()
+	@Test
+	void constructFromServletRequestWithJSONEntityBody()
 		throws Exception {
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -69,7 +76,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testConstructFromServletRequestWithMultiValuedHeader()
+	@Test
+	void constructFromServletRequestWithMultiValuedHeader()
 		throws Exception {
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -98,7 +106,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testConstructFromServletRequestWithClientIPAddress()
+	@Test
+	void constructFromServletRequestWithClientIPAddress()
 		throws Exception {
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -121,7 +130,8 @@ public class ServletUtilsTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/376/servletutilscreatehttprequest-issue-with
-	public void testConstructFromServletRequestWithJettyStyleIPv6AddressFormatting()
+	@Test
+	void constructFromServletRequestWithJettyStyleIPv6AddressFormatting()
 		throws Exception {
 
 		String localIPv6Address = "FE80:0000:0000:0000:0202:B3FF:FE1E:8329";
@@ -143,7 +153,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testConstructWithSelfSignedClientCertificate()
+	@Test
+	void constructWithSelfSignedClientCertificate()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();
@@ -175,7 +186,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testConstructWithClientCertificate()
+	@Test
+	void constructWithClientCertificate()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateCertificate(
@@ -208,11 +220,12 @@ public class ServletUtilsTest extends TestCase {
 		assertEquals(1, jsonObject.size());
 		assertEquals(cert, httpRequest.getClientX509Certificate());
 		assertEquals("CN=456", httpRequest.getClientX509CertificateSubjectDN());
-		assertNull("Root not recorded for non-self-signed cert", httpRequest.getClientX509CertificateRootDN());
+		assertNull(httpRequest.getClientX509CertificateRootDN(), "Root not recorded for non-self-signed cert");
 	}
 
 
-	public void testConstructFromServletRequestURLEncoded()
+	@Test
+	void constructFromServletRequestURLEncoded()
 		throws Exception {
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -238,7 +251,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testConstructFromServletRequestWithQueryString()
+	@Test
+	void constructFromServletRequestWithQueryString()
 		throws Exception {
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -260,7 +274,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testServletRequestWithExceededEntityLengthLimit() {
+	@Test
+	void servletRequestWithExceededEntityLengthLimit() {
 
 		MockServletRequest servletRequest = new MockServletRequest();
 		servletRequest.setMethod("POST");
@@ -285,7 +300,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testServletRequestWithinEntityLengthLimit()
+	@Test
+	void servletRequestWithinEntityLengthLimit()
 		throws Exception {
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -307,7 +323,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testRedirectApplyToServletResponse()
+	@Test
+	void redirectApplyToServletResponse()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(302);
@@ -323,7 +340,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testJSONContentApplyToServletResponse()
+	@Test
+	void jsonContentApplyToServletResponse()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -346,7 +364,8 @@ public class ServletUtilsTest extends TestCase {
 
 
 	// iss #211
-	public void testRequestWithNullLocalAddress()
+	@Test
+	void requestWithNullLocalAddress()
 		throws Exception {
 
 		MockServletRequest servletRequest = new MockServletRequest();
@@ -371,13 +390,15 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testExtractClientCertificate_none() {
+	@Test
+	void extractClientCertificateNone() {
 
 		assertNull(ServletUtils.extractClientX509Certificate(new MockServletRequest()));
 	}
 
 
-	public void testExtractClientCertificate_emptyArray() {
+	@Test
+	void extractClientCertificateEmptyArray() {
 
 		MockServletRequest servletRequest = new MockServletRequest();
 		servletRequest.setAttribute("javax.servlet.request.X509Certificate", new X509Certificate[]{});
@@ -386,7 +407,8 @@ public class ServletUtilsTest extends TestCase {
 	}
 
 
-	public void testExtractClientCertificate_onePresent()
+	@Test
+	void extractClientCertificateOnePresent()
 		throws Exception {
 
 		X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();

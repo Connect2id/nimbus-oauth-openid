@@ -38,16 +38,19 @@ import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class DPoPCommonVerifierTest {
+class DPoPCommonVerifierTest {
 
 
 	private static final ECKey EC_JWK;
@@ -64,14 +67,14 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testSupportedJWSAlgorithms() {
+	@Test
+	void supportedJWSAlgorithms() {
 
 		Set<JWSAlgorithm> jwsAlgorithms = new HashSet<>();
 		jwsAlgorithms.addAll(JWSAlgorithm.Family.RSA);
 		jwsAlgorithms.addAll(JWSAlgorithm.Family.EC);
 
-		assertEquals(jwsAlgorithms, DPoPCommonVerifier.SUPPORTED_JWS_ALGORITHMS);
+		assertEquals(DPoPCommonVerifier.SUPPORTED_JWS_ALGORITHMS, jwsAlgorithms);
 
 		int maxClockSkew = 2;
 		int maxAge = 10;
@@ -97,8 +100,8 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testForTokenEndpoint_ES256() throws Exception {
+	@Test
+	void forTokenEndpointES256() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
@@ -357,8 +360,8 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testForProtectedResource() throws Exception {
+	@Test
+	void forProtectedResource() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/userinfo");
@@ -486,8 +489,8 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testWithoutSingleUseChecker() throws Exception {
+	@Test
+	void withoutSingleUseChecker() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
@@ -524,8 +527,8 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testIllegalHTTPMethod() throws Exception {
+	@Test
+	void illegalHTTPMethod() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
@@ -569,8 +572,8 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testNUllURI() throws Exception {
+	@Test
+	void nUllURI() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
@@ -611,8 +614,8 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testURI_queryAndFragmentIgnored() throws Exception {
+	@Test
+	void uriQueryAndFragmentIgnored() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
@@ -646,8 +649,8 @@ public class DPoPCommonVerifierTest {
 	}
 
 
-        @Test
-        public void testWithoutSingleUseChecker_mainConstructor() throws Exception {
+	@Test
+	void withoutSingleUseCheckerMainConstructor() throws Exception {
 
                 Set<JWSAlgorithm> jwsAlgorithms = Collections.singleton(JWSAlgorithm.ES256);
 
@@ -700,8 +703,8 @@ public class DPoPCommonVerifierTest {
         }
 
 
-        @Test
-        public void testWithoutSingleUseChecker_deprecatedConstructor() throws Exception {
+	@Test
+	void withoutSingleUseCheckerDeprecatedConstructor() throws Exception {
 
                 Set<JWSAlgorithm> jwsAlgorithms = Collections.singleton(JWSAlgorithm.ES256);
 

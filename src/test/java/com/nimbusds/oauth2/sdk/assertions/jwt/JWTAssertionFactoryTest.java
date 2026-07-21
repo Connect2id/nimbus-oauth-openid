@@ -38,7 +38,7 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.security.Provider;
 import java.security.cert.X509Certificate;
@@ -47,14 +47,19 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 /**
  * Tests the JWT assertion factory.
  */
-public class JWTAssertionFactoryTest extends TestCase {
+class JWTAssertionFactoryTest {
 
 
-	public void testSupportedJWA() {
+	@Test
+	void supportedJWA() {
 
 		assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.HMAC_SHA));
 		assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.RSA));
@@ -68,7 +73,8 @@ public class JWTAssertionFactoryTest extends TestCase {
 	}
 
 
-	public void testCreateSigned_RSA256() throws Exception {
+	@Test
+	void createSignedRSA256() throws Exception {
 
 		Issuer op = new Issuer("https://c2id.com");
 
@@ -127,7 +133,8 @@ public class JWTAssertionFactoryTest extends TestCase {
 	}
 
 
-	public void testCreateSigned_ES256K() throws Exception {
+	@Test
+	void createSignedES256K() throws Exception {
 
 		Issuer op = new Issuer("https://c2id.com");
 
@@ -164,7 +171,8 @@ public class JWTAssertionFactoryTest extends TestCase {
 	}
 
 
-	public void testCreateSigned_unsupportedJWSAlg() throws Exception {
+	@Test
+	void createSignedUnsupportedJWSAlg() throws Exception {
 
 		Issuer op = new Issuer("https://c2id.com");
 

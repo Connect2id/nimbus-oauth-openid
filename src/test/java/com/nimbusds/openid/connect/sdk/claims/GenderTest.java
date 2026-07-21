@@ -18,20 +18,25 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 
-public class GenderTest extends TestCase {
+class GenderTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("female", Gender.FEMALE.getValue());
 		assertEquals("male", Gender.MALE.getValue());
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = "x";
 		Gender gender = new Gender(value);
@@ -39,17 +44,19 @@ public class GenderTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertEquals(new Gender("female"), Gender.FEMALE);
-		assertEquals(new Gender("male"), Gender.MALE);
+		assertEquals(Gender.FEMALE, new Gender("female"));
+		assertEquals(Gender.MALE, new Gender("male"));
 
 		assertEquals(new Gender("female").hashCode(), Gender.FEMALE.hashCode());
 		assertEquals(new Gender("male").hashCode(), Gender.MALE.hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(Gender.MALE, Gender.FEMALE);
 	}

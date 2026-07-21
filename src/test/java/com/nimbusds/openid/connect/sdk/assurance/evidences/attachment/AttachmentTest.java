@@ -19,22 +19,26 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
 import java.net.URI;
-import java.net.URISyntaxException;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
-public class AttachmentTest extends TestCase {
+class AttachmentTest {
 
 
-	public void testParse_embedded()
-		throws ParseException {
+	@Test
+	void parseEmbedded()
+		throws Exception {
 
 		String json = "{" +
 			"  \"desc\": \"Front of id document\"," +
@@ -55,8 +59,9 @@ public class AttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_external()
-		throws ParseException, URISyntaxException {
+	@Test
+	void parseExternal()
+		throws Exception {
 
 		String json = "{" +
 			"  \"desc\": \"Signed document\"," +
@@ -87,7 +92,8 @@ public class AttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_missingParams() {
+	@Test
+	void parseMissingParams() {
 
 		try {
 			Attachment.parse(new JSONObject());

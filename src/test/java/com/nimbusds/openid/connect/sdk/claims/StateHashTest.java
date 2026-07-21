@@ -21,10 +21,11 @@ package com.nimbusds.openid.connect.sdk.claims;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.util.Base64URL;
@@ -32,10 +33,11 @@ import com.nimbusds.jose.util.ByteUtils;
 import com.nimbusds.oauth2.sdk.id.State;
 
 
-public class StateHashTest extends TestCase {
+class StateHashTest {
 
 
-	public void testCompute()
+	@Test
+	void compute()
 		throws Exception {
 
 		State state = new State("abc");
@@ -55,7 +57,8 @@ public class StateHashTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA512_EdDSA() {
+	@Test
+	void computeWithSHA512EdDSA() {
 
 		State state = new State("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -65,20 +68,23 @@ public class StateHashTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new StateHash("abc"), new StateHash("abc"));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(new StateHash("abc"), new StateHash("ABC"));
 		assertNotEquals(null, new StateHash("abc"));
 	}
 
 
-	public void testUnsupportedJWSAlg() {
+	@Test
+	void unsupportedJWSAlg() {
 
 		assertNull(StateHash.compute(new State(), new JWSAlgorithm("no-such-alg")));
 		assertNull(StateHash.compute(new State(), new JWSAlgorithm("no-such-alg"), null));

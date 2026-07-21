@@ -19,7 +19,6 @@ package com.nimbusds.openid.connect.sdk;
 
 
 import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSSigner;
@@ -32,7 +31,6 @@ import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.*;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
@@ -55,13 +53,12 @@ import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 import org.apache.commons.lang.RandomStringUtils;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.security.KeyPair;
@@ -69,8 +66,14 @@ import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AuthenticationRequestTest extends TestCase {
+
+class AuthenticationRequestTest {
 
 
 	private final static String EXAMPLE_JWT_STRING =
@@ -80,7 +83,8 @@ public class AuthenticationRequestTest extends TestCase {
      		"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		assertTrue(AuthenticationRequest.getRegisteredParameterNames().contains("response_type"));
 		assertTrue(AuthenticationRequest.getRegisteredParameterNames().contains("response_mode"));
@@ -114,7 +118,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor()
+	@Test
+	void minimalConstructor()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/login/");
@@ -231,7 +236,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testAltParse()
+	@Test
+	void altParse()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/login/");
@@ -295,7 +301,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testExtendedConstructor_withCustomParams()
+	@Test
+	void extendedConstructorWithCustomParams()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/login/");
@@ -397,12 +404,12 @@ public class AuthenticationRequestTest extends TestCase {
 		assertEquals(rm, request.getResponseMode());
 		assertEquals(ResponseMode.FORM_POST, request.impliedResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		Prompt promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(dpopJKT, request.getDPoPJWKThumbprintConfirmation());
 
@@ -411,14 +418,14 @@ public class AuthenticationRequestTest extends TestCase {
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale de-DE", claimsLocales.get(0), LangTag.parse("de-DE"));
-		assertEquals("Claims locale de-AT", claimsLocales.get(1), LangTag.parse("de-AT"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("de-DE"), "Claims locale de-DE");
+		assertEquals(claimsLocales.get(1), LangTag.parse("de-AT"), "Claims locale de-AT");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -476,12 +483,12 @@ public class AuthenticationRequestTest extends TestCase {
 		assertEquals(rm, request.getResponseMode());
 		assertEquals(ResponseMode.FORM_POST, request.impliedResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(dpopJKT, request.getDPoPJWKThumbprintConfirmation());
 
@@ -490,14 +497,14 @@ public class AuthenticationRequestTest extends TestCase {
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale de-DE", claimsLocales.get(0), LangTag.parse("de-DE"));
-		assertEquals("Claims locale de-AT", claimsLocales.get(1), LangTag.parse("de-AT"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("de-DE"), "Claims locale de-DE");
+		assertEquals(claimsLocales.get(1), LangTag.parse("de-AT"), "Claims locale de-AT");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -529,7 +536,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testDeprecatedExtendedConstructor_withCustomParams()
+	@Test
+	void deprecatedExtendedConstructorWithCustomParams()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/login/");
@@ -626,24 +634,24 @@ public class AuthenticationRequestTest extends TestCase {
 		assertEquals(rm, request.getResponseMode());
 		assertEquals(ResponseMode.FORM_POST, request.impliedResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		Prompt promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale de-DE", claimsLocales.get(0), LangTag.parse("de-DE"));
-		assertEquals("Claims locale de-AT", claimsLocales.get(1), LangTag.parse("de-AT"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("de-DE"), "Claims locale de-DE");
+		assertEquals(claimsLocales.get(1), LangTag.parse("de-AT"), "Claims locale de-AT");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -699,24 +707,24 @@ public class AuthenticationRequestTest extends TestCase {
 		assertEquals(rm, request.getResponseMode());
 		assertEquals(ResponseMode.FORM_POST, request.impliedResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale de-DE", claimsLocales.get(0), LangTag.parse("de-DE"));
-		assertEquals("Claims locale de-AT", claimsLocales.get(1), LangTag.parse("de-AT"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("de-DE"), "Claims locale de-DE");
+		assertEquals(claimsLocales.get(1), LangTag.parse("de-AT"), "Claims locale de-AT");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -747,7 +755,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testRequestObjectConstructor()
+	@Test
+	void requestObjectConstructor()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/login");
@@ -827,24 +836,24 @@ public class AuthenticationRequestTest extends TestCase {
 
 		assertNull(request.getResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		Prompt promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale en-US", claimsLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("Claims locale en-US", claimsLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("en-US"), "Claims locale en-US");
+		assertEquals(claimsLocales.get(1), LangTag.parse("en-GB"), "Claims locale en-US");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -895,24 +904,24 @@ public class AuthenticationRequestTest extends TestCase {
 
 		assertNull(request.getResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale en-US", claimsLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("Claims locale en-US", claimsLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("en-US"), "Claims locale en-US");
+		assertEquals(claimsLocales.get(1), LangTag.parse("en-GB"), "Claims locale en-US");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -933,7 +942,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testRequestURIConstructor()
+	@Test
+	void requestURIConstructor()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/login/");
@@ -1013,24 +1023,24 @@ public class AuthenticationRequestTest extends TestCase {
 
 		assertNull(request.getResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		Prompt promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale en-US", claimsLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("Claims locale en-US", claimsLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("en-US"), "Claims locale en-US");
+		assertEquals(claimsLocales.get(1), LangTag.parse("en-GB"), "Claims locale en-US");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -1081,24 +1091,24 @@ public class AuthenticationRequestTest extends TestCase {
 
 		assertNull(request.getResponseMode());
 
-		assertEquals("Display checK", Display.POPUP, request.getDisplay());
+		assertEquals(Display.POPUP, request.getDisplay(), "Display checK");
 
 		promptOut = request.getPrompt();
-		assertTrue("Prompt login", promptOut.contains(Prompt.Type.LOGIN));
-		assertTrue("Prompt consent", promptOut.contains(Prompt.Type.CONSENT));
-		assertEquals("Prompt size", 2, promptOut.size());
+		assertTrue(promptOut.contains(Prompt.Type.LOGIN), "Prompt login");
+		assertTrue(promptOut.contains(Prompt.Type.CONSENT), "Prompt consent");
+		assertEquals(2, promptOut.size(), "Prompt size");
 
 		assertEquals(3600, request.getMaxAge());
 
 		uiLocales = request.getUILocales();
-		assertEquals("UI locale en-US", uiLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("UI locale en-GB", uiLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("UI locales size", 2, uiLocales.size());
+		assertEquals(uiLocales.get(0), LangTag.parse("en-US"), "UI locale en-US");
+		assertEquals(uiLocales.get(1), LangTag.parse("en-GB"), "UI locale en-GB");
+		assertEquals(2, uiLocales.size(), "UI locales size");
 
 		claimsLocales = request.getClaimsLocales();
-		assertEquals("Claims locale en-US", claimsLocales.get(0), LangTag.parse("en-US"));
-		assertEquals("Claims locale en-US", claimsLocales.get(1), LangTag.parse("en-GB"));
-		assertEquals("Claims locales size", 2, claimsLocales.size());
+		assertEquals(claimsLocales.get(0), LangTag.parse("en-US"), "Claims locale en-US");
+		assertEquals(claimsLocales.get(1), LangTag.parse("en-GB"), "Claims locale en-US");
+		assertEquals(2, claimsLocales.size(), "Claims locales size");
 
 		assertEquals(EXAMPLE_JWT_STRING, request.getIDTokenHint().getParsedString());
 
@@ -1119,7 +1129,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimal()
+	@Test
+	void builderMinimal()
 		throws Exception {
 
 		AuthenticationRequest request = new AuthenticationRequest.Builder(
@@ -1158,7 +1169,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFull()
+	@Test
+	void builderFull()
 		throws Exception {
 
 		List<ACR> acrValues = new LinkedList<>();
@@ -1239,7 +1251,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithWithRequestObject()
+	@Test
+	void builderWithWithRequestObject()
 		throws Exception {
 
 		AuthenticationRequest request = new AuthenticationRequest.Builder(
@@ -1262,7 +1275,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithRequestURI()
+	@Test
+	void builderWithRequestURI()
 		throws Exception {
 
 		AuthenticationRequest request = new AuthenticationRequest.Builder(
@@ -1285,7 +1299,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderPromptTypesVarArg() {
+	@Test
+	void builderPromptTypesVarArg() {
 
 		Scope scope = new Scope(OIDCScopeValue.OPENID);
 		ClientID clientID = new ClientID("123");
@@ -1357,7 +1372,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidResponseType() {
+	@Test
+	void parseInvalidResponseType() {
 
 		AuthenticationRequest request = new AuthenticationRequest.Builder(
 			ResponseType.CODE,
@@ -1381,8 +1397,9 @@ public class AuthenticationRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/345/token-and-authz-request-must-fail-with-400
-	public void testParse_repeatedParameter_clientID()
-		throws URISyntaxException {
+	@Test
+	void parseRepeatedParameterClientID()
+		throws Exception {
 
 		URI uri = new URI("https://c2id.com/authz/");
 
@@ -1412,7 +1429,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseMissingRedirectionURI() {
+	@Test
+	void parseMissingRedirectionURI() {
 
 		String query = "response_type=id_token%20token" +
 			"&client_id=s6BhdRkqt3" +
@@ -1433,7 +1451,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseMissingScope() {
+	@Test
+	void parseMissingScope() {
 
 		String query = "response_type=id_token%20token" +
 			"&client_id=s6BhdRkqt3" +
@@ -1453,7 +1472,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseMissingScopeOpenIDValue() {
+	@Test
+	void parseMissingScopeOpenIDValue() {
 
 		String query = "response_type=code" +
 			"&client_id=s6BhdRkqt3" +
@@ -1474,7 +1494,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidDisplay() {
+	@Test
+	void parseInvalidDisplay() {
 
 		String query = "response_type=code" +
 			"&client_id=s6BhdRkqt3" +
@@ -1496,7 +1517,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidMaxAge() {
+	@Test
+	void parseInvalidMaxAge() {
 
 		String query =
 			"response_type=code" +
@@ -1519,7 +1541,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidIDTokenHint() {
+	@Test
+	void parseInvalidIDTokenHint() {
 
 		String query = "response_type=code" +
 			"&client_id=s6BhdRkqt3" +
@@ -1540,7 +1563,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseFromURI()
+	@Test
+	void parseFromURI()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/login?" +
@@ -1566,7 +1590,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseRequestURIWithRedirectURI()
+	@Test
+	void parseRequestURIWithRedirectURI()
 		throws Exception {
 
 		// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issue/113/authenticationrequest-fails-to-parse
@@ -1593,7 +1618,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseRequestURI_missingClientID() {
+	@Test
+	void parseRequestURIMissingClientID() {
 
 		try {
 			AuthenticationRequest.parse(URI.create("https://c2id.com/login?request_uri=https%3A%2F%2Fexample.org%2Frequest.jwt"));
@@ -1605,7 +1631,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseRequestObject_missingClientID() {
+	@Test
+	void parseRequestObjectMissingClientID() {
 
 		try {
 			AuthenticationRequest.parse(URI.create("https://c2id.com/login?request=eyJhbGciOiJub25lIn0.eyJyZXNwb25zZV90eXBlIjoiY29kZSIsImNsaWVudF9pZCI6IjEyMyJ9."));
@@ -1617,7 +1644,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithRedirectURIInRequestURI()
+	@Test
+	void builderWithRedirectURIInRequestURI()
 		throws Exception {
 
 		AuthenticationRequest request = new AuthenticationRequest.Builder(
@@ -1641,7 +1669,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testNonceRequirement()
+	@Test
+	void nonceRequirement()
 		throws Exception {
 
 		// See https://bitbucket.org/openid/connect/issues/972/nonce-requirement-in-hybrid-auth-request
@@ -1807,7 +1836,8 @@ public class AuthenticationRequestTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
-	public void testParseWithEncodedEqualsChar()
+	@Test
+	void parseWithEncodedEqualsChar()
 		throws Exception {
 
 		URI redirectURI = URI.create("https://client.com/in?app=123");
@@ -1833,7 +1863,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParsePKCEExample()
+	@Test
+	void parsePKCEExample()
 		throws Exception {
 
 		URI redirectURI = URI.create("https://client.com/cb");
@@ -1863,7 +1894,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParsePromptCreate() throws ParseException {
+	@Test
+	void parsePromptCreate() throws Exception {
 
 		AuthorizationRequest request = new AuthenticationRequest.Builder(
 			new ResponseType("code"), new Scope("openid"), new ClientID("123"), URI.create("https://example.com/cb"))
@@ -1879,7 +1911,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseUnknownPrompt() {
+	@Test
+	void parseUnknownPrompt() {
 
 		AuthorizationRequest request = new AuthenticationRequest.Builder(
 			new ResponseType("code"), new Scope("openid"), new ClientID("123"), URI.create("https://example.com/cb"))
@@ -1896,7 +1929,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseWithCustomParams()
+	@Test
+	void parseWithCustomParams()
 		throws Exception {
 
 		String q = "https://example.com:9091/oidc-login?client_id=am6bae3a&response_type=id_token+token&redirect_uri=https%3A%2F%2Fexample.com%3A9090%2Fexample%2FimplicitFlow&scope=openid&nonce=CvJam5c9fpY&claims=%7B%22id_token%22%3A%7B%22given_name%22%3Anull%2C%22family_name%22%3Anull%7D%7D&language=zh&context=MS-GLOBAL01&response_mode=json";
@@ -1918,7 +1952,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseIllegalClaimsCase() {
+	@Test
+	void parseIllegalClaimsCase() {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
 			ResponseType.CODE,
@@ -1943,7 +1978,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testSignedAuthRequest()
+	@Test
+	void signedAuthRequest()
 		throws Exception {
 
 		JWTClaimsSet jwtClaims = new JWTClaimsSet.Builder()
@@ -2000,7 +2036,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_PKCE_null() {
+	@Test
+	void builderPKCENull() {
 
 		AuthenticationRequest request = new AuthenticationRequest.Builder(
 			new ResponseType("code"),
@@ -2024,7 +2061,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_PKCE_null_deprecated() {
+	@Test
+	void builderPKCENullDeprecated() {
 
 		AuthenticationRequest request = new AuthenticationRequest.Builder(
 			new ResponseType("code"),
@@ -2048,7 +2086,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_PKCE_plain_default() {
+	@Test
+	void builderPKCEPlainDefault() {
 
 		CodeVerifier pkceVerifier = new CodeVerifier();
 
@@ -2074,7 +2113,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_PKCE_plain() {
+	@Test
+	void builderPKCEPlain() {
 
 		CodeVerifier pkceVerifier = new CodeVerifier();
 
@@ -2100,7 +2140,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_PKCE_S256() {
+	@Test
+	void builderPKCES256() {
 
 		CodeVerifier pkceVerifier = new CodeVerifier();
 
@@ -2126,7 +2167,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithOneResource() {
+	@Test
+	void builderWithOneResource() {
 
 		URI resource = URI.create("https://api.example.com");
 
@@ -2153,7 +2195,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testResponseTypeCodeTokenMustNotRequireNonce() {
+	@Test
+	void responseTypeCodeTokenMustNotRequireNonce() {
 
 		new AuthenticationRequest.Builder(
 			new ResponseType("code", "token"),
@@ -2165,7 +2208,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testCopyConstructorBuilder_requestObject()
+	@Test
+	void copyConstructorBuilderRequestObject()
 		throws Exception {
 
 		ClaimsRequest claims = new ClaimsRequest();
@@ -2228,7 +2272,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testCopyConstructorBuilder_requestURI()
+	@Test
+	void copyConstructorBuilderRequestURI()
 		throws Exception {
 
 		ClaimsRequest claims = new ClaimsRequest();
@@ -2291,7 +2336,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testQueryParamsInEndpoint()
+	@Test
+	void queryParamsInEndpoint()
 		throws Exception {
 
 		URI endpoint = new URI("https://c2id.com/login?foo=bar");
@@ -2332,7 +2378,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet() throws java.text.ParseException {
+	@Test
+	void toJWTClaimsSet() throws Exception {
 
 		AuthenticationRequest ar = new AuthenticationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -2354,7 +2401,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_withMaxAge() throws java.text.ParseException {
+	@Test
+	void toJWTClaimsSetWithMaxAge() throws Exception {
 
 		AuthenticationRequest ar = new AuthenticationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -2378,7 +2426,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_withMaxAge_withMultipleResourceParams() throws java.text.ParseException {
+	@Test
+	void toJWTClaimsSetWithMaxAgeWithMultipleResourceParams() throws Exception {
 
 		AuthenticationRequest ar = new AuthenticationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -2406,7 +2455,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_requestURI_minimal() throws ParseException {
+	@Test
+	void builderRequestURIMinimal() throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		URI requestURI = URI.create("urn:requests:ahy4ohgo");
@@ -2434,7 +2484,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_requestURI_coreTopLevelParams() {
+	@Test
+	void builderRequestURICoreTopLevelParams() {
 
 		URI requestURI = URI.create("urn:requests:ahy4ohgo");
 		ResponseType rt = new ResponseType("code");
@@ -2486,7 +2537,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_requestObject_minimal() throws ParseException {
+	@Test
+	void builderRequestObjectMinimal() throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -2519,7 +2571,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testRequestObject_hybridFlow_formPost() throws Exception {
+	@Test
+	void requestObjectHybridFlowFormPost() throws Exception {
 
 		Issuer op = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("kgt26u4ulfdxm");
@@ -2567,7 +2620,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_nullResponseType() {
+	@Test
+	void builderNullResponseType() {
 
 		try {
 			new AuthenticationRequest.Builder(null, new Scope("openid"), new ClientID("123"), URI.create("https://example.com/cb"));
@@ -2578,7 +2632,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_nullScope() {
+	@Test
+	void builderNullScope() {
 
 		try {
 			new AuthenticationRequest.Builder(new ResponseType("code"), null, new ClientID("123"), URI.create("https://example.com/cb"));
@@ -2589,7 +2644,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_missingOpenIDScopeValue() {
+	@Test
+	void builderMissingOpenIDScopeValue() {
 
 		try {
 			new AuthenticationRequest.Builder(new ResponseType("code"), new Scope("email"), new ClientID("123"), URI.create("https://example.com/cb"));
@@ -2600,7 +2656,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_nullClientID() {
+	@Test
+	void builderNullClientID() {
 
 		try {
 			new AuthenticationRequest.Builder(new ResponseType("code"), new Scope("openid"), null, URI.create("https://example.com/cb"));
@@ -2611,7 +2668,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testRAR() throws ParseException {
+	@Test
+	void rar() throws Exception {
 
 		ResponseType responseType = ResponseType.CODE;
 		ClientID clientID = new ClientID("123");
@@ -2643,7 +2701,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testRAR_parseException_missingType() {
+	@Test
+	void rarParseExceptionMissingType() {
 
 		ResponseType responseType = ResponseType.CODE;
 		ClientID clientID = new ClientID("123");
@@ -2665,7 +2724,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testRAR_parseException_invalidJSON() {
+	@Test
+	void rarParseExceptionInvalidJSON() {
 
 		ResponseType responseType = ResponseType.CODE;
 		ClientID clientID = new ClientID("123");
@@ -2688,7 +2748,8 @@ public class AuthenticationRequestTest extends TestCase {
 
 
 	// dpop
-	public void testDPoP() throws ParseException {
+	@Test
+	void dPoP() throws Exception {
 
 		JWKThumbprintConfirmation dpopJKT = new JWKThumbprintConfirmation(new Base64URL("NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"));
 
@@ -2719,7 +2780,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_trustChain() throws Exception {
+	@Test
+	void builderTrustChain() throws Exception {
 
 		ResponseType responseType = ResponseType.CODE;
 		Scope scope = new Scope("openid");
@@ -2763,7 +2825,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParse_trustChainParseException() throws JOSEException {
+	@Test
+	void parseTrustChainParseException() throws Exception {
 
 		ResponseType responseType = ResponseType.CODE;
 		Scope scope = new Scope("openid");
@@ -2790,7 +2853,8 @@ public class AuthenticationRequestTest extends TestCase {
 
 
 	// purpose
-	public void testPurposeParameter() throws LangTagException, ParseException {
+	@Test
+	void purposeParameter() throws Exception {
 
 		CodeVerifier pkceVerifier = new CodeVerifier();
 
@@ -2818,14 +2882,16 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testPurposeLimitConstants() {
+	@Test
+	void purposeLimitConstants() {
 
 		assertEquals(3, AuthenticationRequest.PURPOSE_MIN_LENGTH);
 		assertEquals(300, AuthenticationRequest.PURPOSE_MAX_LENGTH);
 	}
 
 
-	public void testPurposeMinLength() throws ParseException {
+	@Test
+	void purposeMinLength() throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -2844,7 +2910,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testPurposeMaxLength() throws ParseException {
+	@Test
+	void purposeMaxLength() throws Exception {
 
 		String purpose = RandomStringUtils.random(300);
 		assertEquals(300, purpose.length());
@@ -2866,7 +2933,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testPurposeTooShort() {
+	@Test
+	void purposeTooShort() {
 
 		try {
 			new AuthenticationRequest.Builder(
@@ -2884,7 +2952,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testPurposeTooLong() {
+	@Test
+	void purposeTooLong() {
 
 		String purpose = RandomStringUtils.random(301);
 		assertEquals(301, purpose.length());
@@ -2905,7 +2974,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testPurposeParseTooShort() {
+	@Test
+	void purposeParseTooShort() {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -2948,7 +3018,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_basicExample()
+	@Test
+	void identityAssuranceBasicExample()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
@@ -2986,7 +3057,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_basicExample_deprecatedAPI()
+	@Test
+	void identityAssuranceBasicExampleDeprecatedAPI()
 		throws Exception {
 
 		JSONObject verification = new JSONObject();
@@ -3028,7 +3100,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_verificationElement()
+	@Test
+	void identityAssuranceVerificationElement()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
@@ -3056,7 +3129,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_basicExample_deprecated()
+	@Test
+	void identityAssuranceBasicExampleDeprecated()
 		throws Exception {
 
 		JSONObject verification = new JSONObject();
@@ -3096,7 +3170,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_verificationElement_deprecated()
+	@Test
+	void identityAssuranceVerificationElementDeprecated()
 		throws Exception {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
@@ -3123,7 +3198,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_invalidRequestOnEmptyClaimsObject()
+	@Test
+	void identityAssuranceInvalidRequestOnEmptyClaimsObject()
 		throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
@@ -3159,7 +3235,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testFAPIExample()
+	@Test
+	void fapiExample()
 		throws Exception {
 
 		// Create the client RSA public / private key pair and store it securely.
@@ -3234,7 +3311,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testFederation_requestObject()
+	@Test
+	void federationRequestObject()
 		throws Exception {
 
 		// The OpenID provider authorisation endpoint
@@ -3295,7 +3373,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testToHTTPRequest_POST_thenParse() throws ParseException {
+	@Test
+	void toHTTPRequestPOSTThenParse() throws Exception {
 
 		AuthenticationRequest request = new AuthenticationRequest(
 			URI.create("https://c2id.com/login"),
@@ -3316,7 +3395,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testToHTTPRequest_GET_thenParse() throws ParseException {
+	@Test
+	void toHTTPRequestGETThenParse() throws Exception {
 
 		AuthenticationRequest request = new AuthenticationRequest(
 			URI.create("https://c2id.com/login"),
@@ -3338,7 +3418,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testToHTTPRequest_unexpectedMethod() {
+	@Test
+	void toHTTPRequestUnexpectedMethod() {
 
 		AuthenticationRequest request = new AuthenticationRequest(
 			URI.create("https://c2id.com/login"),
@@ -3358,7 +3439,8 @@ public class AuthenticationRequestTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_unexpectedMethod() {
+	@Test
+	void parseHTTPRequestUnexpectedMethod() {
 
 		AuthenticationRequest request = new AuthenticationRequest(
 			URI.create("https://c2id.com/login"),

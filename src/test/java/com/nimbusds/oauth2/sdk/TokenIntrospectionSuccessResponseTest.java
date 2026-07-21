@@ -32,8 +32,8 @@ import com.nimbusds.oauth2.sdk.rar.Location;
 import com.nimbusds.oauth2.sdk.token.AccessTokenType;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -41,11 +41,18 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TokenIntrospectionSuccessResponseTest extends TestCase {
+
+class TokenIntrospectionSuccessResponseTest {
 
 
-	public void testExample()
+	@Test
+	void example()
 		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
@@ -101,7 +108,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimal_active()
+	@Test
+	void builderMinimalActive()
 		throws Exception {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
@@ -155,7 +163,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimal_inactive()
+	@Test
+	void builderMinimalInactive()
 		throws Exception {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(false)
@@ -220,7 +229,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testBuilder_complete()
+	@Test
+	void builderComplete()
 		throws Exception {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
@@ -285,7 +295,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testBuilder_deprecatedCnfX5t()
+	@Test
+	void builderDeprecatedCnfX5t()
 		throws Exception {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
@@ -314,7 +325,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testMutualTLSExample()
+	@Test
+	void mutualTLSExample()
 		throws Exception {
 
 		String json = "{" +
@@ -341,7 +353,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testCopyConstructorBuilder() {
+	@Test
+	void copyConstructorBuilder() {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
@@ -361,7 +374,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testGetParameters() throws ParseException {
+	@Test
+	void getParameters() throws Exception {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
@@ -370,7 +384,7 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 			.build();
 
 		JSONObject parameters = response.getParameters();
-		assertEquals(true, JSONObjectUtils.getBoolean(parameters, "active"));
+		assertTrue(JSONObjectUtils.getBoolean(parameters, "active"));
 		assertEquals(response.getIssuer().getValue(), JSONObjectUtils.getString(parameters, "iss"));
 		assertEquals(response.getSubject().getValue(), JSONObjectUtils.getString(parameters, "sub"));
 		assertEquals(response.getScope().toString(), JSONObjectUtils.getString(parameters, "scope"));
@@ -384,7 +398,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testGetStringParameter() {
+	@Test
+	void getStringParameter() {
 
 		Date iat = new Date();
 
@@ -400,8 +415,9 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testGetBooleanParameter()
-		throws ParseException {
+	@Test
+	void getBooleanParameter()
+		throws Exception {
 
 		Date iat = new Date();
 
@@ -421,7 +437,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testGetNumberParameter() {
+	@Test
+	void getNumberParameter() {
 
 		Date iat = new Date(new Date().getTime() / 1000 * 1000);
 
@@ -438,7 +455,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testGetStringListParameter() {
+	@Test
+	void getStringListParameter() {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.issuer(new Issuer("https://c2id.com"))
@@ -453,7 +471,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testGetJSONObjectParameter() {
+	@Test
+	void getJSONObjectParameter() {
 
 		JSONObject data = new JSONObject();
 		data.put("ip", "192.168.0.1");
@@ -471,7 +490,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testDPoP() throws ParseException {
+	@Test
+	void dPoP() throws Exception {
 
 		Base64URL jkt = new Base64URL("0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I");
 		JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(jkt);
@@ -503,7 +523,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testDPoP_none() {
+	@Test
+	void dPoPNone() {
 
 		Subject subject = new Subject("alice");
 		Scope scope = new Scope("read", "write");
@@ -517,7 +538,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testDPoP_builder_null() {
+	@Test
+	void dPoPBuilderNull() {
 
 		Subject subject = new Subject("alice");
 		Scope scope = new Scope("read", "write");
@@ -532,7 +554,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testDPoP_example() throws ParseException {
+	@Test
+	void dPoPExample() throws Exception {
 
 		String json = "{" +
 			"\"active\": true," +
@@ -558,7 +581,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testRAR_example() throws ParseException {
+	@Test
+	void rarExample() throws Exception {
 
 		String json = "{" +
 			"   \"active\": true," +
@@ -642,7 +666,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testRFC9470Example() throws ParseException {
+	@Test
+	void rfc9470Example() throws Exception {
 
 		String json =
 			"{" +
@@ -673,7 +698,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testMultipleAudiences() throws Exception {
+	@Test
+	void multipleAudiences() throws Exception {
 
 		String json = "{" +
 			"\"active\": true," +
@@ -697,7 +723,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testEmptyScope() {
+	@Test
+	void emptyScope() {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.scope(new Scope())
@@ -712,7 +739,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testMultipleAuthorizationDetails() throws Exception {
+	@Test
+	void multipleAuthorizationDetails() throws Exception {
 
 		AuthorizationDetail detail1 = new AuthorizationDetail.Builder(new AuthorizationType("payment"))
 			.build();
@@ -738,7 +766,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testCustomParametersPreservation() throws Exception {
+	@Test
+	void customParametersPreservation() throws Exception {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.parameter("custom_param_1", "value_1")
@@ -759,7 +788,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testBuilderAllNullOptionalParameters() {
+	@Test
+	void builderAllNullOptionalParameters() {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.scope(null)
@@ -800,7 +830,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseInvalidActiveParameter() {
+	@Test
+	void parseInvalidActiveParameter() {
 
 		String json = "{\"active\": \"not-a-boolean\"}";
 
@@ -813,7 +844,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testNotBeforeTimeInMinimalResponse() throws Exception {
+	@Test
+	void notBeforeTimeInMinimalResponse() throws Exception {
 
 		Date nbf = DateUtils.fromSecondsSinceEpoch(1234567890L);
 
@@ -832,7 +864,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testACRParameter() throws Exception {
+	@Test
+	void acrParameter() throws Exception {
 
 		TokenIntrospectionSuccessResponse response = new TokenIntrospectionSuccessResponse.Builder(true)
 			.parameter("acr", "urn:mace:incommon:iap:silver")
@@ -849,7 +882,8 @@ public class TokenIntrospectionSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseNegativeAuthTime() throws ParseException {
+	@Test
+	void parseNegativeAuthTime() throws Exception {
 
 		String json =
 			"{" +

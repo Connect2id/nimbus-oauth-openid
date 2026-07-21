@@ -18,16 +18,19 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-public class ActorTest extends TestCase {
+class ActorTest {
 
 
-	public void testMinimalConstructor()
-		throws ParseException {
+	@Test
+	void minimalConstructor()
+		throws Exception {
 
 		Actor actor = new Actor(new Subject("claire"));
 		assertEquals("claire", actor.getSubject().getValue());
@@ -54,8 +57,9 @@ public class ActorTest extends TestCase {
 	}
 
 
-	public void testFullConstructor()
-		throws ParseException {
+	@Test
+	void fullConstructor()
+		throws Exception {
 
 		Actor parent = new Actor(new Subject("cindy"));
 
@@ -90,8 +94,9 @@ public class ActorTest extends TestCase {
 	}
 
 
-	public void testParseEmptyTopLevel()
-		throws ParseException {
+	@Test
+	void parseEmptyTopLevel()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 
@@ -99,7 +104,8 @@ public class ActorTest extends TestCase {
 	}
 
 
-	public void testToString() {
+	@Test
+	void testToString() {
 
 		Actor actor = new Actor(new Subject("claire"));
 
@@ -107,7 +113,8 @@ public class ActorTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new Actor(new Subject("claire")), new Actor(new Subject("claire")));
 

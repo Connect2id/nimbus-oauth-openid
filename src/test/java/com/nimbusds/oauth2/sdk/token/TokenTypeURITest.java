@@ -3,15 +3,20 @@ package com.nimbusds.oauth2.sdk.token;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class TokenTypeURITest extends TestCase {
+class TokenTypeURITest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals(URI.create("urn:ietf:params:oauth:token-type:access_token"), TokenTypeURI.ACCESS_TOKEN.getURI());
 		assertEquals(URI.create("urn:ietf:params:oauth:token-type:refresh_token"), TokenTypeURI.REFRESH_TOKEN.getURI());
@@ -23,13 +28,15 @@ public class TokenTypeURITest extends TestCase {
 	}
 
 
-	public void testToString() {
+	@Test
+	void testToString() {
 
 		assertEquals("urn:ietf:params:oauth:token-type:access_token", TokenTypeURI.ACCESS_TOKEN.toString());
 	}
 
 
-	public void testParseKnownUri() throws ParseException {
+	@Test
+	void parseKnownUri() throws Exception {
 
 		TokenTypeURI tokenTypeURI1 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:access_token");
 		TokenTypeURI tokenTypeURI2 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:access_token");
@@ -39,7 +46,8 @@ public class TokenTypeURITest extends TestCase {
 	}
 
 
-	public void testParseUnknownUri() throws ParseException {
+	@Test
+	void parseUnknownUri() throws Exception {
 
 		TokenTypeURI tokenTypeURI1 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:unknown_token");
 		TokenTypeURI tokenTypeURI2 = TokenTypeURI.parse("urn:ietf:params:oauth:token-type:unknown_token");
@@ -49,18 +57,20 @@ public class TokenTypeURITest extends TestCase {
 	}
 
 
-	public void testParseNullUri() {
+	@Test
+	void parseNullUri() {
 		try {
 			TokenTypeURI.parse(null);
 			fail();
 		} catch (Exception e) {
-			assertTrue(e instanceof IllegalArgumentException);
+			assertInstanceOf(IllegalArgumentException.class, e);
 			assertEquals("The URI value must not be null", e.getMessage());
 		}
 	}
 
 
-	public void testParseIllegalUri() {
+	@Test
+	void parseIllegalUri() {
 		try {
 			TokenTypeURI.parse("a b");
 			fail();

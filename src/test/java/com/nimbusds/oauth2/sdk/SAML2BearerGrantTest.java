@@ -22,18 +22,20 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.jose.util.Base64URL;
 
 
 /**
  * Tests the SAML 2.0 bearer grant.
  */
-public class SAML2BearerGrantTest extends TestCase {
+class SAML2BearerGrantTest {
 
 
-	public void testConstructorAndParser()
+	@Test
+	void constructorAndParser()
 		throws Exception {
 
 		Base64URL assertion = new Base64URL("abc"); // dummy XML assertion

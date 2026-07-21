@@ -18,30 +18,36 @@
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class SubsetOfOperatorTest extends TestCase {
+
+class SubsetOfOperatorTest {
 
 
-	public void testActionType() {
+	@Test
+	void actionType() {
 
 		assertEquals(new HashSet<>(Arrays.asList(ActionType.CHECK, ActionType.MODIFY)), new SubsetOfOperator().getActionTypes());
 	}
-	
-	
-	public void testSubset_noMetadataParameter()
-		throws PolicyViolationException {
+
+
+	@Test
+	void subsetNoMetadataParameter()
+		throws Exception {
 		
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 		
@@ -54,8 +60,9 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testSubset_1()
-		throws PolicyViolationException {
+	@Test
+	void subset1()
+		throws Exception {
 
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 
@@ -70,8 +77,9 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testSubset_2()
-		throws PolicyViolationException {
+	@Test
+	void subset2()
+		throws Exception {
 
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 
@@ -86,8 +94,9 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testSubset_3()
-		throws PolicyViolationException {
+	@Test
+	void subset3()
+		throws Exception {
 
 		List<String> config = Collections.singletonList("code");
 
@@ -102,8 +111,9 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testSubset_4()
-		throws PolicyViolationException {
+	@Test
+	void subset4()
+		throws Exception {
 
 		List<Number> config = Collections.singletonList((Number) 1);
 
@@ -116,10 +126,11 @@ public class SubsetOfOperatorTest extends TestCase {
 
 		assertEquals(Collections.singletonList((Number) 1), subsetOf.apply(param));
 	}
-	
-	
-	public void testSubset_emptyIntersection()
-		throws PolicyViolationException {
+
+
+	@Test
+	void subsetEmptyIntersection()
+		throws Exception {
 
 		List<String> config = Arrays.asList("code", "code id_token");
 
@@ -134,8 +145,9 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testSubset_parameterEqualsConfig()
-		throws PolicyViolationException {
+	@Test
+	void subsetParameterEqualsConfig()
+		throws Exception {
 
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 
@@ -150,7 +162,8 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testSubset_unsupportedType_boolean() {
+	@Test
+	void subsetUnsupportedTypeBoolean() {
 
 		try {
 			SubsetOfOperator.create(Arrays.asList("code", "code token", "code id_token"))
@@ -162,7 +175,8 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testSubset_unsupportedType_number() {
+	@Test
+	void subsetUnsupportedTypeNumber() {
 
 		try {
 			SubsetOfOperator.create(Arrays.asList("code", "code token", "code id_token"))
@@ -174,8 +188,9 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testEmptyConfiguration()
-		throws PolicyViolationException {
+	@Test
+	void emptyConfiguration()
+		throws Exception {
 
 		SubsetOfOperator subsetOf = new SubsetOfOperator();
 		subsetOf.configure(Collections.<String>emptyList());
@@ -183,10 +198,11 @@ public class SubsetOfOperatorTest extends TestCase {
 
 		assertNull(subsetOf.apply(Arrays.asList("code", "id_token")));
 	}
-	
-	
-	public void testSubset_emptyParameter()
-		throws PolicyViolationException {
+
+
+	@Test
+	void subsetEmptyParameter()
+		throws Exception {
 		
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 		
@@ -197,10 +213,11 @@ public class SubsetOfOperatorTest extends TestCase {
 		
 		assertNull(subsetOf.apply(Collections.<String>emptyList()));
 	}
-	
-	
-	public void testSubset_noParameter()
-		throws PolicyViolationException {
+
+
+	@Test
+	void subsetNoParameter()
+		throws Exception {
 		
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 		
@@ -211,10 +228,11 @@ public class SubsetOfOperatorTest extends TestCase {
 		
 		assertNull(subsetOf.apply(null));
 	}
-	
-	
-	public void testNotConfigured()
-		throws PolicyViolationException {
+
+
+	@Test
+	void notConfigured()
+		throws Exception {
 		
 		try {
 			new SubsetOfOperator().apply(null);
@@ -223,10 +241,11 @@ public class SubsetOfOperatorTest extends TestCase {
 			assertEquals("The operator must be configured", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseConfiguration_stringArray()
-		throws ParseException, PolicyViolationException {
+
+
+	@Test
+	void parseConfigurationStringArray()
+		throws Exception {
 		
 		List<String> config = Arrays.asList("code", "code token", "code id_token");
 		
@@ -241,8 +260,9 @@ public class SubsetOfOperatorTest extends TestCase {
 	}
 
 
-	public void testParseConfiguration_objectArray()
-		throws ParseException, PolicyViolationException {
+	@Test
+	void parseConfigurationObjectArray()
+		throws Exception {
 
 		JSONObject o1 = new JSONObject();
 		o1.put("one", 1);
@@ -267,10 +287,11 @@ public class SubsetOfOperatorTest extends TestCase {
 
 		assertEquals(Arrays.asList(o1, o2), subsetOf.apply(Arrays.asList(o1, o2, o4)));
 	}
-	
-	
-	public void testMerge()
-		throws PolicyViolationException {
+
+
+	@Test
+	void merge()
+		throws Exception {
 		
 		List<String> config_1 = Arrays.asList("openid", "eduperson", "phone");
 		List<String> config_2 = Arrays.asList("openid", "eduperson", "address");
@@ -284,9 +305,10 @@ public class SubsetOfOperatorTest extends TestCase {
 		
 		assertEquals(Arrays.asList("openid", "eduperson"), merged.getConfiguredJSONArray());
 	}
-	
-	
-	public void testMerge_noIntersection() {
+
+
+	@Test
+	void mergeNoIntersection() {
 		
 		List<String> config_1 = Arrays.asList("openid", "eduperson", "phone");
 		List<String> config_2 = Arrays.asList("email", "address");

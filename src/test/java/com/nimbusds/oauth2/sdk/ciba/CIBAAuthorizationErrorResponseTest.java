@@ -3,17 +3,22 @@ package com.nimbusds.oauth2.sdk.ciba;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class CIBAAuthorizationErrorResponseTest extends TestCase{
+class CIBAAuthorizationErrorResponseTest{
 
 
-	public void testStdErrors() {
+	@Test
+	void stdErrors() {
 
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_SCOPE));;
@@ -30,8 +35,9 @@ public class CIBAAuthorizationErrorResponseTest extends TestCase{
 	}
 
 
-	public void testToHTTPResponse()
-			throws Exception {
+	@Test
+	void toHTTPResponse()
+		throws Exception {
 
 		HTTPResponse httpResponse =
 			new CIBAErrorResponse(OAuth2Error.INVALID_SCOPE).toHTTPResponse();
@@ -49,30 +55,28 @@ public class CIBAAuthorizationErrorResponseTest extends TestCase{
 	}
 
 
-	public void testSerialization() {
+	@Test
+	void serialization() {
 		CIBAErrorResponse httpResponse = new CIBAErrorResponse(OAuth2Error.INVALID_SCOPE);
 
 		HTTPResponse httpResponse2 = httpResponse.toHTTPResponse();
 		JSONObject jsonObject = httpResponse.toJSONObject();
 
-		try {
+		Assertions.assertDoesNotThrow(() -> {
 			CIBAErrorResponse parse = CIBAErrorResponse.parse(jsonObject);
 			assertEquals(httpResponse.getErrorObject(), parse.getErrorObject());
 
-		} catch (ParseException e) {
-			fail();
-		}
+		});
 
-		try {
+		Assertions.assertDoesNotThrow(() -> {
 			CIBAErrorResponse parse = CIBAErrorResponse.parse(httpResponse2);
 			assertEquals(httpResponse.getErrorObject(), parse.getErrorObject());
-		} catch (ParseException e) {
-			fail();
-		}
+		});
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		HTTPResponse httpResponse =

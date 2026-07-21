@@ -22,16 +22,21 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.openid.connect.sdk.OIDCClaimsRequest;
 
 
-public class JWTClaimsSetUtilsTest extends TestCase {
+class JWTClaimsSetUtilsTest {
 
 
-	public void testToMultiValueParameters_roundTrip() {
+	@Test
+	void toMultiValueParametersRoundTrip() {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.issuer("123")
@@ -54,7 +59,8 @@ public class JWTClaimsSetUtilsTest extends TestCase {
 	}
 
 
-	public void testToMultiValueParameters_skipNullClaim() {
+	@Test
+	void toMultiValueParametersSkipNullClaim() {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.claim("xyz", null)
@@ -66,7 +72,8 @@ public class JWTClaimsSetUtilsTest extends TestCase {
 
 
 	// http://openid.net/specs/openid-connect-core-1_0.html#RequestObject
-	public void testToMultiValueParameters_OIDC_requestObjectExample()
+	@Test
+	void toMultiValueParametersOIDCRequestObjectExample()
 		throws Exception {
 
 		String json =

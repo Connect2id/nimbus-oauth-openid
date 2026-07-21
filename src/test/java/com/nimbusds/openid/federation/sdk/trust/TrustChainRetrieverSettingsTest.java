@@ -17,15 +17,18 @@
 
 package com.nimbusds.openid.federation.sdk.trust;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TrustChainRetrieverSettingsTest {
+class TrustChainRetrieverSettingsTest {
 
 
-        @Test
-        public void testConstants() {
+	@Test
+	void constants() {
 
                 assertEquals(3, TrustChainRetrieverSettings.DEFAULT_MAX_PATH_LENGTH);
                 assertEquals(2, TrustChainRetrieverSettings.DEFAULT_MAX_AUTHORITY_HINTS);
@@ -36,8 +39,8 @@ public class TrustChainRetrieverSettingsTest {
         }
 
 
-        @Test
-        public void testWithSpecifiedValues() {
+	@Test
+	void withSpecifiedValues() {
 
                 int maxPathLength = 5;
                 int maxAuthorityHints = 3;
@@ -52,8 +55,8 @@ public class TrustChainRetrieverSettingsTest {
         }
 
 
-        @Test
-        public void testStopOnNoMatchingTrustAnchorHints() {
+	@Test
+	void stopOnNoMatchingTrustAnchorHints() {
 
                 assertEquals(
                         TrustChainRetrieverSettings.DEFAULT_STOP_ON_NO_MATCHING_TRUST_ANCHOR_HINTS,
@@ -72,8 +75,8 @@ public class TrustChainRetrieverSettingsTest {
         }
 
 
-        @Test
-        public void testBuilder_fromExistingSettings() {
+	@Test
+	void builderFromExistingSettings() {
 
                 TrustChainRetrieverSettings custom = new TrustChainRetrieverSettings.Builder()
                         .maxPathLength(5)
@@ -89,8 +92,8 @@ public class TrustChainRetrieverSettingsTest {
         }
 
 
-        @Test
-        public void testIllegalMaxPathLength() {
+	@Test
+	void illegalMaxPathLength() {
 
                 try {
                         new TrustChainRetrieverSettings.Builder()
@@ -103,8 +106,8 @@ public class TrustChainRetrieverSettingsTest {
         }
 
 
-        @Test
-        public void testIllegalMaxAuthorityHints() {
+	@Test
+	void illegalMaxAuthorityHints() {
 
                 try {
                         new TrustChainRetrieverSettings.Builder()

@@ -21,7 +21,13 @@ package com.nimbusds.oauth2.sdk.auth;
 import java.net.URI;
 import java.util.*;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -40,10 +46,11 @@ import com.nimbusds.oauth2.sdk.id.JWTID;
 /**
  * Tests the client secret JWT authentication class.
  */
-public class ClientSecretJWTTest extends TestCase {
+class ClientSecretJWTTest {
 
 
-	public void testSupportedJWAs() {
+	@Test
+	void supportedJWAs() {
 
 		Set<JWSAlgorithm> algs = ClientSecretJWT.supportedJWAs();
 
@@ -54,7 +61,8 @@ public class ClientSecretJWTTest extends TestCase {
 	}
 
 
-	public void testLifeCycle()
+	@Test
+	void lifeCycle()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://sts.c2id.com");
@@ -96,7 +104,7 @@ public class ClientSecretJWTTest extends TestCase {
 
 			jwt = clientSecretJWT.getClientAssertion();
 
-			assertEquals(jwt.getState(), JWSObject.State.SIGNED);
+			assertEquals(JWSObject.State.SIGNED, jwt.getState());
 
 			MACVerifier verifier = new MACVerifier(secret.getValueBytes());
 
@@ -123,7 +131,8 @@ public class ClientSecretJWTTest extends TestCase {
 	}
 
 
-	public void testWithJWTHelper()
+	@Test
+	void withJWTHelper()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://sts.c2id.com");
@@ -166,7 +175,8 @@ public class ClientSecretJWTTest extends TestCase {
 	}
 
 
-	public void testParse_clientIDMismatch()
+	@Test
+	void parseClientIDMismatch()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");

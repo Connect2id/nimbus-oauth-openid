@@ -18,21 +18,26 @@
 package com.nimbusds.openid.connect.sdk.nativesso;
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class DeviceSecretTokenTest extends TestCase {
+
+class DeviceSecretTokenTest {
 
 
         private static final DeviceSecret DEVICE_SECRET = new DeviceSecret("WYqFXK7Q4HFnJv0hiT3Fgw.-oVkvSXgalUuMQDfEsh1lw");
 
 
-        public void testLifeCycle() throws Exception {
+	@Test
+	void lifeCycle() throws Exception {
 
                 DeviceSecretToken token = new DeviceSecretToken(DEVICE_SECRET);
                 assertEquals(DEVICE_SECRET, token.getDeviceSecret());
@@ -53,7 +58,8 @@ public class DeviceSecretTokenTest extends TestCase {
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 DeviceSecretToken t1 = new DeviceSecretToken(DEVICE_SECRET);
                 DeviceSecretToken t2 = new DeviceSecretToken(new DeviceSecret(UUID.randomUUID().toString()));
@@ -63,13 +69,15 @@ public class DeviceSecretTokenTest extends TestCase {
         }
 
 
-        public void testParseNotFound() throws ParseException {
+	@Test
+	void parseNotFound() throws Exception {
 
                 assertNull(DeviceSecretToken.parse(new JSONObject()));
         }
 
 
-        public void testParseEmptyDeviceSecretString() {
+	@Test
+	void parseEmptyDeviceSecretString() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("device_secret", "");

@@ -24,23 +24,30 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class LogoutTokenClaimsSetTest extends TestCase {
+
+class LogoutTokenClaimsSetTest {
 
 
-	public void testEventTypeConstant() {
+	@Test
+	void eventTypeConstant() {
 
 		assertEquals("http://schemas.openid.net/event/backchannel-logout", LogoutTokenClaimsSet.EVENT_TYPE);
 	}
 
 
-	public void testStandardClaimNames() {
+	@Test
+	void standardClaimNames() {
 
 		Set<String> claimNames = LogoutTokenClaimsSet.getStandardClaimNames();
 		assertTrue(claimNames.contains("iss"));
@@ -55,7 +62,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testWithSubject()
+	@Test
+	void withSubject()
 		throws Exception {
 
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
@@ -108,7 +116,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testWithSubject_deprecatedConstructor_noExp()
+	@Test
+	void withSubjectDeprecatedConstructorNoExp()
 		throws Exception {
 
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
@@ -148,7 +157,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testWithSessionID()
+	@Test
+	void withSessionID()
 		throws Exception {
 
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
@@ -200,7 +210,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testWithSessionID_deprecatedConstructor_noExp()
+	@Test
+	void withSessionIDDeprecatedConstructorNoExp()
 		throws Exception {
 
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
@@ -240,7 +251,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testWithSubjectAndSessionID()
+	@Test
+	void withSubjectAndSessionID()
 		throws Exception {
 
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
@@ -296,7 +308,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testNonceProhibited_output() {
+	@Test
+	void nonceProhibitedOutput() {
 
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
 		Subject sub = new Subject("alice");
@@ -324,8 +337,9 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testNonceProhibited_parse()
-		throws ParseException {
+	@Test
+	void nonceProhibitedParse()
+		throws Exception {
 
 		Issuer iss = new Issuer(URI.create("https://c2id.com"));
 		Subject sub = new Subject("alice");
@@ -361,7 +375,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testConstructorSubAndSIDMissing() {
+	@Test
+	void constructorSubAndSIDMissing() {
 
 		try {
 			new LogoutTokenClaimsSet(
@@ -379,7 +394,8 @@ public class LogoutTokenClaimsSetTest extends TestCase {
 	}
 
 
-	public void testParseEventTypeMissing() {
+	@Test
+	void parseEventTypeMissing() {
 
 		String json = "{\n" +
 			"   \"iss\": \"https://server.example.com\",\n" +

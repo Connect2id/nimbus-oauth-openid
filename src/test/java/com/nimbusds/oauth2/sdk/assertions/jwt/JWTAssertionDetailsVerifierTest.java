@@ -23,7 +23,7 @@ import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.JWTID;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -31,11 +31,16 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class JWTAssertionDetailsVerifierTest extends TestCase {
+
+class JWTAssertionDetailsVerifierTest {
 
 
-	public void testMinConstructor() {
+	@Test
+	void minConstructor() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -48,7 +53,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testSuccess()
+	@Test
+	void success()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -125,7 +131,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testSuccess_expTooFarAhead() {
+	@Test
+	void successExpTooFarAhead() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI tokenEndpoint = URI.create("https://c2id.com/token");
@@ -154,7 +161,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testSuccess_oneGoodAudienceIsSufficient()
+	@Test
+	void successOneGoodAudienceIsSufficient()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -191,7 +199,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testConstructor_twoAudiences() {
+	@Test
+	void constructorTwoAudiences() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI tokenEndpoint = URI.create("https://c2id.com/token");
@@ -209,7 +218,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testConstructor_oneAudiences() {
+	@Test
+	void constructorOneAudiences() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -222,7 +232,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testConstructor_emptyAudiences() {
+	@Test
+	void constructorEmptyAudiences() {
 
 		try {
 			new JWTAssertionDetailsVerifier(Collections.<Audience>emptySet());
@@ -233,7 +244,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testConstructor_nullAudiences() {
+	@Test
+	void constructorNullAudiences() {
 
 		try {
 			new JWTAssertionDetailsVerifier(null);
@@ -244,7 +256,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testEmptyClaims() {
+	@Test
+	void emptyClaims() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI tokenEndpoint = URI.create("https://c2id.com/token");
@@ -266,7 +279,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingClaims() {
+	@Test
+	void missingClaims() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI tokenEndpoint = URI.create("https://c2id.com/token");
@@ -323,7 +337,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testInvalidAudience() {
+	@Test
+	void invalidAudience() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI tokenEndpoint = URI.create("https://c2id.com/token");
@@ -355,7 +370,8 @@ public class JWTAssertionDetailsVerifierTest extends TestCase {
 	}
 
 
-	public void testExpired() {
+	@Test
+	void expired() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI tokenEndpoint = URI.create("https://c2id.com/token");

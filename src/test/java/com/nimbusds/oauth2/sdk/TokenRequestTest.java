@@ -44,20 +44,26 @@ import com.nimbusds.oauth2.sdk.tokenexchange.TokenExchangeGrant;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.nativesso.DeviceSecret;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.opensaml.security.credential.BasicCredential;
 import org.opensaml.xmlsec.signature.support.SignatureConstants;
 
 import javax.crypto.spec.SecretKeySpec;
 import javax.net.ssl.SSLSocketFactory;
-import java.net.MalformedURLException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.*;
 
 
-public class TokenRequestTest extends TestCase {
+public class TokenRequestTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://c2id.com/token");
@@ -79,8 +85,8 @@ public class TokenRequestTest extends TestCase {
 	private static final Scope SCOPE = new Scope("openid", "email");
 
 
-
-	public void testBuilderWithClientAuthentication_minimal() {
+	@Test
+	void builderWithClientAuthenticationMinimal() {
 
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
@@ -104,7 +110,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithClientAuthentication_allSet() throws ParseException {
+	@Test
+	void builderWithClientAuthenticationAllSet() throws Exception {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
@@ -158,7 +165,7 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(basicAuth.getClientSecret(), ((ClientSecretBasic) request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 		assertEquals(grant, request.getAuthorizationGrant());
-		assertNull("Must be skipped", request.getScope());
+		assertNull(request.getScope(), "Must be skipped");
 		assertEquals(resources, request.getResources());
 		assertNull(request.getExistingGrant());
 		assertEquals(DEVICE_SECRET, request.getDeviceSecret());
@@ -166,7 +173,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithClientAuthentication_allSet_thenCleared() {
+	@Test
+	void builderWithClientAuthenticationAllSetThenCleared() {
 
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, null);
@@ -204,7 +212,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithClientAuthentication_rejectNullAuthentication() {
+	@Test
+	void builderWithClientAuthenticationRejectNullAuthentication() {
 		try {
 			new TokenRequest.Builder(ENDPOINT,
 				(ClientAuthentication) null,
@@ -216,8 +225,9 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPublicClientBuilder_minimal()
-		throws ParseException {
+	@Test
+	void publicClientBuilderMinimal()
+		throws Exception {
 
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, URI.create("http://example.com/in"));
 
@@ -252,8 +262,9 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPublicClientBuilder_allSet()
-		throws ParseException {
+	@Test
+	void publicClientBuilderAllSet()
+		throws Exception {
 
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("apples pears oranges 1001"));
 		List<AuthorizationDetail> authorizationDetails = Collections.singletonList(new AuthorizationDetail.Builder(new AuthorizationType("example_api")).build());
@@ -304,7 +315,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testClientBuilderWithoutExplicitClient() {
+	@Test
+	void clientBuilderWithoutExplicitClient() {
 
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("apples pears oranges 1001"));
 
@@ -324,7 +336,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithClientAuthentication_nullEndpoint() {
+	@Test
+	void builderWithClientAuthenticationNullEndpoint() {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("apples pears oranges 1001"));
@@ -341,7 +354,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPublicClientBuilder_nullEndpoint() {
+	@Test
+	void publicClientBuilderNullEndpoint() {
 
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("apples pears oranges 1001"));
 
@@ -357,7 +371,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testClientBuilderWithoutExplicitClient_nullEndpoint() {
+	@Test
+	void clientBuilderWithoutExplicitClientNullEndpoint() {
 
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("apples pears oranges 1001"));
 
@@ -371,7 +386,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_rejectNullGrant() {
+	@Test
+	void builderRejectNullGrant() {
 
 		try {
 			new TokenRequest.Builder(
@@ -404,7 +420,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_rejectNullClientAuthentication() {
+	@Test
+	void builderRejectNullClientAuthentication() {
 
 		try {
 			new TokenRequest.Builder(
@@ -418,7 +435,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_rejectNullClientID() {
+	@Test
+	void builderRejectNullClientID() {
 
 		try {
 			new TokenRequest.Builder(
@@ -432,7 +450,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithClientAuthentication_minimal()
+	@Test
+	void constructorWithClientAuthenticationMinimal()
 		throws Exception {
 
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
@@ -468,7 +487,7 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(CLIENT_SECRET, ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 		assertEquals(grant, request.getAuthorizationGrant());
-		assertNull("Scope must be skipped", request.getScope());
+		assertNull(request.getScope(), "Scope must be skipped");
 		assertNull(request.getAuthorizationDetails());
 		assertNull(request.getResources());
 		assertNull(request.getExistingGrant());
@@ -476,7 +495,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithClientAuthentication_allSet()
+	@Test
+	void constructorWithClientAuthenticationAllSet()
 		throws Exception {
 
 		ClientSecretBasic clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
@@ -517,7 +537,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithClientAuthenticationAndNoScope_deprecated()
+	@Test
+	void constructorWithClientAuthenticationAndNoScopeDeprecated()
 		throws Exception {
 
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
@@ -546,7 +567,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithPubKeyTLSClientAuth()
+	@Test
+	void constructorWithPubKeyTLSClientAuth()
 		throws Exception {
 
 		ClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(CLIENT_ID, (SSLSocketFactory)null);
@@ -574,7 +596,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithTLSClientAuth()
+	@Test
+	void constructorWithTLSClientAuth()
 		throws Exception {
 
 		ClientAuthentication clientAuth = new PKITLSClientAuthentication(CLIENT_ID, (SSLSocketFactory) null);
@@ -602,7 +625,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testRejectNullClientAuthentication() {
+	@Test
+	void rejectNullClientAuthentication() {
 
 		try {
 			new TokenRequest(ENDPOINT, (ClientAuthentication)null, new ClientCredentialsGrant(), null);
@@ -613,7 +637,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPublicClientConstructor_minimal()
+	@Test
+	void publicClientConstructorMinimal()
 		throws Exception {
 
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, new URI("http://example.com/in"));
@@ -657,7 +682,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPublicClientConstructor_allSet()
+	@Test
+	void publicClientConstructorAllSet()
 		throws Exception {
 
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, new URI("http://example.com/in"));
@@ -705,7 +731,7 @@ public class TokenRequestTest extends TestCase {
 		assertNull(request.getClientAuthentication());
 		assertEquals(CLIENT_ID, request.getClientID());
 		assertEquals(grant, request.getAuthorizationGrant());
-		assertNull("Must be skipped", request.getScope());
+		assertNull(request.getScope(), "Must be skipped");
 		assertEquals(authorizationDetails, request.getAuthorizationDetails());
 		assertEquals(resources, request.getResources());
 		assertEquals(REFRESH_TOKEN, request.getExistingGrant());
@@ -716,7 +742,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPublicClientConstructorWithoutScope_deprecated()
+	@Test
+	void publicClientConstructorWithoutScopeDeprecated()
 		throws Exception {
 
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(CODE, new URI("http://example.com/in"));
@@ -743,7 +770,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPublicClientConstructorMissingClientID()
+	@Test
+	void publicClientConstructorMissingClientID()
 		throws Exception {
 
 		ClientID clientID = null;
@@ -758,7 +786,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithoutClientID()
+	@Test
+	void constructorWithoutClientID()
 		throws Exception {
 
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret"));
@@ -798,7 +827,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructorWithoutScope_deprecated()
+	@Test
+	void minimalConstructorWithoutScopeDeprecated()
 		throws Exception {
 
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret"));
@@ -824,7 +854,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testMissingClientCredentialsAuthentication() {
+	@Test
+	void missingClientCredentialsAuthentication() {
 
 		try {
 			new TokenRequest(ENDPOINT, new ClientCredentialsGrant(), null);
@@ -835,7 +866,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorIllegalResourceURI()
+	@Test
+	void constructorIllegalResourceURI()
 		throws Exception {
 
 		try {
@@ -854,7 +886,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrantWithBasicSecret()
+	@Test
+	void codeGrantWithBasicSecret()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -900,7 +933,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrantWithPKCE() throws ParseException {
+	@Test
+	void codeGrantWithPKCE() throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode();
 		URI redirectURI = URI.create("app://oauth-callback");
@@ -928,7 +962,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseCodeGrantWithPKCE()
+	@Test
+	void parseCodeGrantWithPKCE()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -969,7 +1004,8 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(5, httpRequest.getBodyAsFormParameters().size());
 	}
 
-	public void testParseCodeGrantWithPKCE_illegalCodeVerifier() {
+	@Test
+	void parseCodeGrantWithPKCEIllegalCodeVerifier() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -992,7 +1028,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseRefreshTokenGrantWithBasicSecret()
+	@Test
+	void parseRefreshTokenGrantWithBasicSecret()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -1029,7 +1066,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParsePasswordCredentialsGrant()
+	@Test
+	void parsePasswordCredentialsGrant()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -1065,7 +1103,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParsePasswordCredentialsGrantWithClientAuthentication()
+	@Test
+	void parsePasswordCredentialsGrantWithClientAuthentication()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -1106,7 +1145,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseClientCredentialsGrant()
+	@Test
+	void parseClientCredentialsGrant()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -1142,7 +1182,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseClientCredentialsGrantMissingAuthentication() {
+	@Test
+	void parseClientCredentialsGrantMissingAuthentication() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -1159,7 +1200,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testSupportTokenRequestClientSecretPostSerialization()
+	@Test
+	void supportTokenRequestClientSecretPostSerialization()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode();
@@ -1178,7 +1220,8 @@ public class TokenRequestTest extends TestCase {
 
 
 	// See issue 141
-	public void testEmptyClientSecret()
+	@Test
+	void emptyClientSecret()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://googleapis.com/oauth2/v3/token"));
@@ -1190,7 +1233,7 @@ public class TokenRequestTest extends TestCase {
 		assertEquals("https://googleapis.com/oauth2/v3/token", request.getEndpointURI().toString());
 		assertNull(request.getClientAuthentication());
 		AuthorizationGrant grant = request.getAuthorizationGrant();
-		assertTrue(grant instanceof AuthorizationCodeGrant);
+		assertInstanceOf(AuthorizationCodeGrant.class, grant);
 
 		AuthorizationCodeGrant codeGrant = (AuthorizationCodeGrant)grant;
 		assertEquals("0a2b49a9-985d-47cb-b36f-be9ed4927b4c", codeGrant.getAuthorizationCode().getValue());
@@ -1202,7 +1245,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrant_confidentialClient()
+	@Test
+	void codeGrantConfidentialClient()
 		throws Exception {
 
 		Secret clientSecret = CLIENT_SECRET;
@@ -1231,7 +1275,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrant_publicClient()
+	@Test
+	void codeGrantPublicClient()
 		throws Exception {
 
 		AuthorizationCodeGrant codeGrant = new AuthorizationCodeGrant(new AuthorizationCode("xyz"), new URI("https://example.com/cb"));
@@ -1257,7 +1302,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrant_publicClient_pkce()
+	@Test
+	void codeGrantPublicClientPkce()
 		throws Exception {
 
 		AuthorizationCodeGrant codeGrant = new AuthorizationCodeGrant(new AuthorizationCode("xyz"), new URI("https://example.com/cb"), new CodeVerifier());
@@ -1283,7 +1329,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrant_rejectUnidentifiedClient()
+	@Test
+	void codeGrantRejectUnidentifiedClient()
 		throws Exception {
 
 		AuthorizationCodeGrant codeGrant = new AuthorizationCodeGrant(CODE, new URI("https://example.com/cb"));
@@ -1317,7 +1364,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrant_parseWithScopeParameter()
+	@Test
+	void codeGrantParseWithScopeParameter()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -1340,7 +1388,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPasswordGrant_confidentialClient()
+	@Test
+	void passwordGrantConfidentialClient()
 		throws Exception {
 
 		Secret clientSecret = CLIENT_SECRET;
@@ -1367,7 +1416,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPasswordGrant_publicClient()
+	@Test
+	void passwordGrantPublicClient()
 		throws Exception {
 
 		ResourceOwnerPasswordCredentialsGrant passwordGrant = new ResourceOwnerPasswordCredentialsGrant("alice", CLIENT_SECRET);
@@ -1392,7 +1442,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testPasswordGrant_unspecifiedClient()
+	@Test
+	void passwordGrantUnspecifiedClient()
 		throws Exception {
 
 		ResourceOwnerPasswordCredentialsGrant passwordGrant = new ResourceOwnerPasswordCredentialsGrant("alice", CLIENT_SECRET);
@@ -1417,7 +1468,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testRefreshTokenGrant_confidentialClient()
+	@Test
+	void refreshTokenGrantConfidentialClient()
 		throws Exception {
 
 		Secret clientSecret = CLIENT_SECRET;
@@ -1444,7 +1496,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testRefreshTokenGrant_publicClient()
+	@Test
+	void refreshTokenGrantPublicClient()
 		throws Exception {
 
 		RefreshTokenGrant grant = new RefreshTokenGrant(new RefreshToken("xyz"));
@@ -1469,7 +1522,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testRefreshTokenGrant_unspecifiedClient()
+	@Test
+	void refreshTokenGrantUnspecifiedClient()
 		throws Exception {
 
 		RefreshTokenGrant grant = new RefreshTokenGrant(new RefreshToken("xyz"));
@@ -1494,7 +1548,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testClientCredentialsGrant_confidentialClient()
+	@Test
+	void clientCredentialsGrantConfidentialClient()
 		throws Exception {
 
 		Secret clientSecret = CLIENT_SECRET;
@@ -1521,7 +1576,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testClientCredentialsGrant_rejectPublicClient()
+	@Test
+	void clientCredentialsGrantRejectPublicClient()
 		throws Exception {
 
 		ClientCredentialsGrant grant = new ClientCredentialsGrant();
@@ -1546,7 +1602,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testClientCredentialsGrant_rejectUnregisteredClient()
+	@Test
+	void clientCredentialsGrantRejectUnregisteredClient()
 		throws Exception {
 
 		ClientCredentialsGrant grant = new ClientCredentialsGrant();
@@ -1571,7 +1628,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testJWTBearerGrant_confidentialClient()
+	@Test
+	void jwtBearerGrantConfidentialClient()
 		throws Exception {
 
 		Secret clientSecret = CLIENT_SECRET;
@@ -1605,7 +1663,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testJWTBearerGrant_publicClient()
+	@Test
+	void jwtBearerGrantPublicClient()
 		throws Exception {
 
 		SignedJWT jwt = JWTAssertionFactory.create(new JWTAssertionDetails(
@@ -1636,7 +1695,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testJWTBearerGrant_unregisteredClient()
+	@Test
+	void jwtBearerGrantUnregisteredClient()
 		throws Exception {
 
 		SignedJWT jwt = JWTAssertionFactory.create(new JWTAssertionDetails(
@@ -1667,7 +1727,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testSAML2BearerGrant_confidentialClient()
+	@Test
+	void saml2BearerGrantConfidentialClient()
 		throws Exception {
 
 		Secret clientSecret = CLIENT_SECRET;
@@ -1702,7 +1763,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testSAML2BearerGrant_publicClient()
+	@Test
+	void saml2BearerGrantPublicClient()
 		throws Exception {
 
 		BasicCredential credential = new BasicCredential(new SecretKeySpec(new Secret().getValueBytes(), "HmacSha256"));
@@ -1734,7 +1796,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testSAML2BearerGrant_unregisteredClient()
+	@Test
+	void saml2BearerGrantUnregisteredClient()
 		throws Exception {
 
 		BasicCredential credential = new BasicCredential(new SecretKeySpec(new Secret().getValueBytes(), "HmacSha256"));
@@ -1767,7 +1830,8 @@ public class TokenRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/openid-connect-dev-client/issues/5/stripping-equal-sign-from-access_code-in
-	public void testCodeGrantEqualsCharEncoding() {
+	@Test
+	void codeGrantEqualsCharEncoding() {
 
 		AuthorizationCode code = new AuthorizationCode("abc=");
 		AuthorizationCodeGrant grant = new AuthorizationCodeGrant(code, URI.create("https://example.com/cb"));
@@ -1787,7 +1851,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCustomParams_codeGrant_basicAuth()
+	@Test
+	void customParamsCodeGrantBasicAuth()
 		throws Exception {
 
 		AuthorizationGrant grant = new AuthorizationCodeGrant(new AuthorizationCode(), URI.create("https://example.com/cb"));
@@ -1817,7 +1882,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCustomParams_codeGrant_postAuth()
+	@Test
+	void customParamsCodeGrantPostAuth()
 		throws Exception {
 
 		AuthorizationGrant grant = new AuthorizationCodeGrant(new AuthorizationCode(), URI.create("https://example.com/cb"));
@@ -1840,7 +1906,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCustomParams_passwordGrant_postAuth()
+	@Test
+	void customParamsPasswordGrantPostAuth()
 		throws Exception {
 
 		AuthorizationGrant grant = new ResourceOwnerPasswordCredentialsGrant("alice", new Secret());
@@ -1862,7 +1929,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCustomParams_clientCredentialsGrant_basicAuth()
+	@Test
+	void customParamsClientCredentialsGrantBasicAuth()
 		throws Exception {
 
 		AuthorizationGrant grant = new ClientCredentialsGrant();
@@ -1888,7 +1956,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCustomParams_clientCredentialsGrant_postAuth()
+	@Test
+	void customParamsClientCredentialsGrantPostAuth()
 		throws Exception {
 
 		AuthorizationGrant grant = new ClientCredentialsGrant();
@@ -1911,7 +1980,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCustomParams_clientCredentialsGrant_jwtAuth()
+	@Test
+	void customParamsClientCredentialsGrantJwtAuth()
 		throws Exception {
 
 		AuthorizationGrant grant = new ClientCredentialsGrant();
@@ -1935,7 +2005,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testCodeGrantWithBasicSecret_parseMalformedBasicAuth_missingDelimiter()
+	@Test
+	void codeGrantWithBasicSecretParseMalformedBasicAuthMissingDelimiter()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -1962,7 +2033,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testAllowCombination_clientSecretBasic_clientSecretJWT()
+	@Test
+	void allowCombinationClientSecretBasicClientSecretJWT()
 		throws Exception {
 
 		Secret clientSecret = new Secret();
@@ -2005,7 +2077,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithTwoClientAuthCandidates_minimal() {
+	@Test
+	void builderWithTwoClientAuthCandidatesMinimal() {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
@@ -2031,7 +2104,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithTwoClientAuthCandidates_allSet() {
+	@Test
+	void builderWithTwoClientAuthCandidatesAllSet() {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
@@ -2064,7 +2138,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithTwoClientAuthCandidates_rejectEmpty() {
+	@Test
+	void builderWithTwoClientAuthCandidatesRejectEmpty() {
 
 		try {
 			new TokenRequest.Builder(
@@ -2078,7 +2153,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithTwoClientAuthCandidates_minimal() {
+	@Test
+	void constructorWithTwoClientAuthCandidatesMinimal() {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
@@ -2105,7 +2181,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithTwoClientAuthCandidates_allSet() {
+	@Test
+	void constructorWithTwoClientAuthCandidatesAllSet() {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
@@ -2136,7 +2213,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorWithTwoClientAuthCandidates_toHTTPRequest() throws ParseException {
+	@Test
+	void constructorWithTwoClientAuthCandidatesToHTTPRequest() throws Exception {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
@@ -2166,7 +2244,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseWithTwoClientAuthCandidates_basicAndPost() throws ParseException {
+	@Test
+	void parseWithTwoClientAuthCandidatesBasicAndPost() throws Exception {
 
 		// Construct an HTTP request that contains both client_secret_basic and client_secret_post
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
@@ -2214,7 +2293,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithTwoClientAuthCandidates_roundTrip() throws ParseException {
+	@Test
+	void builderWithTwoClientAuthCandidatesRoundTrip() throws Exception {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
 		ClientSecretPost postAuth = new ClientSecretPost(CLIENT_ID, CLIENT_SECRET);
@@ -2252,7 +2332,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithTwoClientAuthCandidates_roundTrip_clientIDsDoNotMatch() throws ParseException {
+	@Test
+	void builderWithTwoClientAuthCandidatesRoundTripClientIDsDoNotMatch() throws Exception {
 
 		ClientSecretBasic basicAuth = new ClientSecretBasic(new ClientID("client-1"), CLIENT_SECRET);
 		ClientSecretPost postAuth = new ClientSecretPost(new ClientID("client-2"), CLIENT_SECRET);
@@ -2279,7 +2360,8 @@ public class TokenRequestTest extends TestCase {
 
 
 	// iss208
-	public void testClientSecretBasicDecodingException()
+	@Test
+	void clientSecretBasicDecodingException()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -2301,8 +2383,9 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseRAR_illegalAuthorizationDetail()
-		throws URISyntaxException, ParseException {
+	@Test
+	void parseRARIllegalAuthorizationDetail()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URI("https://demo.c2id.com/token"));
 		httpRequest.setContentType("application/x-www-form-urlencoded");
@@ -2322,7 +2405,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseResourceIndicatorsExample()
+	@Test
+	void parseResourceIndicatorsExample()
 		throws Exception {
 
 		// POST /as/token.oauth2 HTTP/1.1
@@ -2342,7 +2426,7 @@ public class TokenRequestTest extends TestCase {
 		TokenRequest request = TokenRequest.parse(httpRequest);
 
 		assertEquals(httpRequest.getURL().toURI(), request.getEndpointURI());
-		assertTrue(request.getClientAuthentication() instanceof ClientSecretBasic);
+		assertInstanceOf(ClientSecretBasic.class, request.getClientAuthentication());
 		ClientSecretBasic clientSecretBasic = (ClientSecretBasic) request.getClientAuthentication();
 		assertEquals("s6BhdRkqt3", clientSecretBasic.getClientID().getValue());
 		assertEquals("hsqEzQlUoHAE9px4FSr4yI", clientSecretBasic.getClientSecret().getValue());
@@ -2352,7 +2436,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseResource_rejectNonAbsoluteURI()
+	@Test
+	void parseResourceRejectNonAbsoluteURI()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://authorization-server.example.com/as/token.oauth2"));
@@ -2370,7 +2455,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseResource_rejectURIWithFragment()
+	@Test
+	void parseResourceRejectURIWithFragment()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://authorization-server.example.com/as/token.oauth2"));
@@ -2389,8 +2475,9 @@ public class TokenRequestTest extends TestCase {
 
 
 	// https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0-03.html#rfc.section.10.1
-	public void testParseCIBAExample()
-		throws MalformedURLException, ParseException {
+	@Test
+	void parseCIBAExample()
+		throws Exception {
 
 		URL endpoint = new URL("https://server.example.com/token");
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint);
@@ -2422,7 +2509,8 @@ public class TokenRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/345/token-and-authz-request-must-fail-with-400
-	public void testParse_repeatedParameter()
+	@Test
+	void parseRepeatedParameter()
 		throws Exception {
 
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);
@@ -2454,8 +2542,9 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testBasicTokenExchange()
-		throws URISyntaxException, MalformedURLException, ParseException {
+	@Test
+	void basicTokenExchange()
+		throws Exception {
 
 		URI endpoint = new URI("https://c2id.com/token");
 
@@ -2500,7 +2589,7 @@ public class TokenRequestTest extends TestCase {
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(basicAuth.getClientID(), request.getClientAuthentication().getClientID());
 		assertEquals(basicAuth.getClientSecret(), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
-		assertTrue(request.getAuthorizationGrant() instanceof TokenExchangeGrant);
+		assertInstanceOf(TokenExchangeGrant.class, request.getAuthorizationGrant());
 		TokenExchangeGrant parsedGrant = (TokenExchangeGrant)request.getAuthorizationGrant();
 		assertEquals(subjectToken, parsedGrant.getSubjectToken());
 		assertEquals(subjectTokenType, parsedGrant.getSubjectTokenType());
@@ -2509,7 +2598,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseTokenExchangeExample() throws MalformedURLException, ParseException {
+	@Test
+	void parseTokenExchangeExample() throws Exception {
 
 		URL endpoint = new URL("https://server.example.com/token");
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint);
@@ -2542,8 +2632,9 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseTokenExchangeWithMultipleAudience()
-			throws MalformedURLException, ParseException, URISyntaxException {
+	@Test
+	void parseTokenExchangeWithMultipleAudience()
+		throws Exception {
 
 		URL endpoint = new URL("https://server.example.com/token");
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, endpoint);
@@ -2625,7 +2716,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testParseTokenExchange_missingSubjectToken() {
+	@Test
+	void parseTokenExchangeMissingSubjectToken() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -2645,7 +2737,8 @@ public class TokenRequestTest extends TestCase {
 	}
 
 
-	public void testScopeRequirementInTokenRequest()
+	@Test
+	void scopeRequirementInTokenRequest()
 		throws Exception {
 
 		ClientAuthentication clientAuth = new ClientSecretBasic(CLIENT_ID, CLIENT_SECRET);

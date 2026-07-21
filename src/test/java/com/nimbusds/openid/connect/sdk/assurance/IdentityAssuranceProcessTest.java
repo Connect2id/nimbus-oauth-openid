@@ -18,16 +18,20 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class IdentityAssuranceProcessTest extends TestCase {
+
+class IdentityAssuranceProcessTest {
 
 
-	public void testConstructor_allSet() throws ParseException {
+	@Test
+	void constructorAllSet() throws Exception {
 
 		Policy policy = new Policy("some-policy");
 		Procedure procedure = new Procedure("some-procedure");
@@ -74,7 +78,8 @@ public class IdentityAssuranceProcessTest extends TestCase {
 	}
 
 
-	public void testConstructor_policyOnly() throws ParseException {
+	@Test
+	void constructorPolicyOnly() throws Exception {
 
 		Policy policy = new Policy("some-policy");
 
@@ -117,7 +122,8 @@ public class IdentityAssuranceProcessTest extends TestCase {
 	}
 
 
-	public void testConstructor_procedureOnly() throws ParseException {
+	@Test
+	void constructorProcedureOnly() throws Exception {
 
 		Policy policy = null;
 		Procedure procedure = new Procedure("some-procedure");
@@ -162,7 +168,8 @@ public class IdentityAssuranceProcessTest extends TestCase {
 	}
 
 
-	public void testConstructor_statusOnly() throws ParseException {
+	@Test
+	void constructorStatusOnly() throws Exception {
 
 		Status status = new Status("some-status");
 
@@ -205,7 +212,8 @@ public class IdentityAssuranceProcessTest extends TestCase {
 	}
 
 
-	public void testRejectNoneSet() {
+	@Test
+	void rejectNoneSet() {
 
 		try {
 			new IdentityAssuranceProcess(null, null, null);
@@ -223,7 +231,8 @@ public class IdentityAssuranceProcessTest extends TestCase {
 	}
 
 
-	public void testParseEmptyElements() throws ParseException {
+	@Test
+	void parseEmptyElements() throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("policy", "");

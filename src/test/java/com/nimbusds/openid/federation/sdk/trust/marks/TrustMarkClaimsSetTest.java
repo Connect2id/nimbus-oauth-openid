@@ -27,15 +27,19 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TrustMarkClaimsSetTest {
+class TrustMarkClaimsSetTest {
 
 
 	private static final Issuer ISS = new Issuer("https://federation.com");
@@ -68,8 +72,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("iss", TrustMarkClaimsSet.ISS_CLAIM_NAME);
 		assertEquals("sub", TrustMarkClaimsSet.SUB_CLAIM_NAME);
@@ -82,8 +86,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testStandardClaimNames() {
+	@Test
+	void standardClaimNames() {
 
 		assertTrue(TrustMarkClaimsSet.getStandardClaimNames().contains("iss"));
 		assertTrue(TrustMarkClaimsSet.getStandardClaimNames().contains("sub"));
@@ -97,8 +101,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testRequiredClaimNames() {
+	@Test
+	void requiredClaimNames() {
 
 		assertTrue(TrustMarkClaimsSet.getRequiredClaimNames().contains("iss"));
 		assertTrue(TrustMarkClaimsSet.getRequiredClaimNames().contains("sub"));
@@ -108,8 +112,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testExample_selfSignedCertificationMark()
+	@Test
+	void exampleSelfSignedCertificationMark()
 		throws Exception {
 		
 		String json = "{" +
@@ -133,8 +137,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testExample_cieTrustMark()
+	@Test
+	void exampleCieTrustMark()
 		throws Exception {
 		
 		String json = "{" +
@@ -164,8 +168,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testExample_cieUnderAgeTrustMark()
+	@Test
+	void exampleCieUnderAgeTrustMark()
 		throws Exception {
 		
 		String json = "{" +
@@ -191,8 +195,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testExample_3rdPartyAccreditation()
+	@Test
+	void example3rdPartyAccreditation()
 		throws Exception {
 		
 		String json = "{" +
@@ -214,8 +218,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testMinimal()
+	@Test
+	void minimal()
 		throws Exception {
 		
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
@@ -251,8 +255,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testFullySpecified()
+	@Test
+	void fullySpecified()
 		throws Exception {
 		
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
@@ -294,8 +298,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testParse_missingRequiredClaims() throws Exception {
+	@Test
+	void parseMissingRequiredClaims() throws Exception {
 
 		String json =
 			"{" +
@@ -328,7 +332,7 @@ public class TrustMarkClaimsSetTest {
 
 
 	@Test
-	public void testParse_invalidLogoURI() throws Exception {
+	void parseInvalidLogoURI() throws Exception {
 
 		String json =
 			"{" +
@@ -349,7 +353,7 @@ public class TrustMarkClaimsSetTest {
 
 
 	@Test
-	public void testParse_invalidDelegation() throws Exception {
+	void parseInvalidDelegation() throws Exception {
 
 		String json =
 			"{" +
@@ -369,8 +373,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testGetType_returnNullOnParseException() {
+	@Test
+	void getTypeReturnNullOnParseException() {
 
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 
@@ -381,8 +385,8 @@ public class TrustMarkClaimsSetTest {
 	}
 
 
-        @Test
-        public void testGetType_returnNullOnMissing() {
+	@Test
+	void getTypeReturnNullOnMissing() {
 
 		TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 

@@ -22,16 +22,21 @@ import java.util.Arrays;
 import java.util.Date;
 
 import com.nimbusds.jwt.JWTClaimsSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
-public class JARMClaimsVerifierTest extends TestCase {
+class JARMClaimsVerifierTest {
 
-	public void testHappyMinimal()
-		throws BadJWTException {
+	@Test
+	void happyMinimal()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -54,7 +59,8 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingIssuer() {
+	@Test
+	void missingIssuer() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -81,7 +87,8 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingAudience() {
+	@Test
+	void missingAudience() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -108,7 +115,8 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingExpirationTime() {
+	@Test
+	void missingExpirationTime() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -132,7 +140,8 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testUnexpectedIssuer() {
+	@Test
+	void unexpectedIssuer() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -160,7 +169,8 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testAudienceMismatch() {
+	@Test
+	void audienceMismatch() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -188,7 +198,8 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMultipleAudienceMismatch() {
+	@Test
+	void multipleAudienceMismatch() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -216,7 +227,8 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testExpired() {
+	@Test
+	void expired() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -245,8 +257,9 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testIssuedAtWithPositiveClockSkew()
-		throws BadJWTException {
+	@Test
+	void issuedAtWithPositiveClockSkew()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -271,8 +284,9 @@ public class JARMClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testExpirationWithNegativeClockSkew()
-		throws BadJWTException {
+	@Test
+	void expirationWithNegativeClockSkew()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");

@@ -18,17 +18,17 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-
-
-public class InvalidDPoPProofExceptionTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-        @Test
-        public void testMessageConstructor() {
+class InvalidDPoPProofExceptionTest {
+
+
+	@Test
+	void messageConstructor() {
 
 		String message = "message";
 		InvalidDPoPProofException exception = new InvalidDPoPProofException(message);
@@ -37,8 +37,8 @@ public class InvalidDPoPProofExceptionTest {
 	}
 
 
-        @Test
-        public void testMessageAndCauseConstructor() {
+	@Test
+	void messageAndCauseConstructor() {
 
 		String message = "message";
 		Throwable cause = new Throwable("abc");

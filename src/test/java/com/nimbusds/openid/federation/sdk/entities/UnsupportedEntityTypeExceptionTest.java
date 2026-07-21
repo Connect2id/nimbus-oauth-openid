@@ -17,23 +17,23 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class UnsupportedEntityTypeExceptionTest {
+class UnsupportedEntityTypeExceptionTest {
 
 
-        @Test
-        public void testConstructor() {
+	@Test
+	void constructor() {
                 UnsupportedEntityTypeException e = new UnsupportedEntityTypeException("test");
                 assertEquals("test", e.getMessage());
         }
 
 
-        @Test
-        public void testConstructor_nullMessage() {
+	@Test
+	void constructorNullMessage() {
                 UnsupportedEntityTypeException e = new UnsupportedEntityTypeException(null);
                 assertNull(e.getMessage());
         }

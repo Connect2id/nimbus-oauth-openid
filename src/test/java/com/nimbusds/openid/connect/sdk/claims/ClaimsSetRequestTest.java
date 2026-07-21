@@ -20,19 +20,23 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 import java.util.*;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
-public class ClaimsSetRequestTest extends TestCase {
+class ClaimsSetRequestTest {
 
 
-	public void testEntryClass_minimal() throws ParseException {
+	@Test
+	void entryClassMinimal() throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name");
 
@@ -80,7 +84,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_minimal_withLangTag() throws ParseException, LangTagException {
+	@Test
+	void entryClassMinimalWithLangTag() throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name")
 			.withLangTag(LangTag.parse("en-GB"));
@@ -129,7 +134,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_essential() throws ParseException {
+	@Test
+	void entryClassEssential() throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name")
 			.withClaimRequirement(ClaimRequirement.ESSENTIAL);
@@ -180,7 +186,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_essential_withValueAsString() throws ParseException {
+	@Test
+	void entryClassEssentialWithValueAsString() throws Exception {
 
 		String name = "Alice Adams";
 
@@ -235,7 +242,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_essential_withValueAsNumber() throws ParseException {
+	@Test
+	void entryClassEssentialWithValueAsNumber() throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("age")
 			.withClaimRequirement(ClaimRequirement.ESSENTIAL)
@@ -288,7 +296,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_withValueAsJSONObject() throws ParseException {
+	@Test
+	void entryClassWithValueAsJSONObject() throws Exception {
 
 		JSONObject tx = new JSONObject();
 		tx.put("data", "abc");
@@ -341,7 +350,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_essential_withRawValue() throws ParseException {
+	@Test
+	void entryClassEssentialWithRawValue() throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("pi")
 			.withClaimRequirement(ClaimRequirement.ESSENTIAL)
@@ -390,7 +400,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_essential_withValuesAsStrings() throws ParseException {
+	@Test
+	void entryClassEssentialWithValuesAsStrings() throws Exception {
 
 		List<?> values = Arrays.asList("Alice Adams", "A. Adams");
 
@@ -445,7 +456,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_essential_withValuesEmpty() throws ParseException {
+	@Test
+	void entryClassEssentialWithValuesEmpty() throws Exception {
 
 		List<?> values = Collections.emptyList();
 
@@ -500,7 +512,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_essential_withValuesAsJSONObjects() throws ParseException {
+	@Test
+	void entryClassEssentialWithValuesAsJSONObjects() throws Exception {
 
 		JSONObject o1 = new JSONObject();
 		o1.put("k1", "v1");
@@ -559,7 +572,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_purpose() throws ParseException {
+	@Test
+	void entryClassPurpose() throws Exception {
 
 		String purpose = "Name verification";
 
@@ -606,7 +620,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_additionalInfo() throws ParseException {
+	@Test
+	void entryClassAdditionalInfo() throws Exception {
 
 		Map<String,Object> additionalInfo = new HashMap<>();
 		additionalInfo.put("info", "custom info");
@@ -654,7 +669,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntryClass_fullSpec_withValue() throws ParseException {
+	@Test
+	void entryClassFullSpecWithValue() throws Exception {
 
 		Map<String,Object> additionalInfo = new HashMap<>();
 		additionalInfo.put("info", "custom info");
@@ -702,7 +718,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testDefaultConstructor_empty() {
+	@Test
+	void defaultConstructorEmpty() {
 
 		ClaimsSetRequest request = new ClaimsSetRequest();
 		assertTrue(request.getEntries().isEmpty());
@@ -714,7 +731,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testDefaultConstructor_variousOperations() throws ParseException {
+	@Test
+	void defaultConstructorVariousOperations() throws Exception {
 
 		ClaimsSetRequest request = new ClaimsSetRequest();
 
@@ -758,7 +776,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testDefaultConstructor_variousOperations_withLangTag() throws ParseException, LangTagException {
+	@Test
+	void defaultConstructorVariousOperationsWithLangTag() throws Exception {
 
 		ClaimsSetRequest request = new ClaimsSetRequest();
 
@@ -806,7 +825,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParse_ignoreVerifiedClaims() throws ParseException {
+	@Test
+	void parseIgnoreVerifiedClaims() throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("verified_claims", new JSONObject());
@@ -821,7 +841,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntriesConstructor_notNull() {
+	@Test
+	void entriesConstructorNotNull() {
 
 		boolean exceptionDetected = false;
 		try {
@@ -835,7 +856,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testEntriesConstructor() {
+	@Test
+	void entriesConstructor() {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name");
 		Collection<ClaimsSetRequest.Entry> collection = Collections.singletonList(entry);
@@ -847,7 +869,8 @@ public class ClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testShorthandAdd() {
+	@Test
+	void shorthandAdd() {
 
 		ClaimsSetRequest request = new ClaimsSetRequest()
 			.add("email");

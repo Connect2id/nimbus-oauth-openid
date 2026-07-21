@@ -22,17 +22,21 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.openid.connect.sdk.claims.AccessTokenHash;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * Tests the access token hash validator.
  */
-public class AccessTokenValidatorTest extends TestCase {
+class AccessTokenValidatorTest {
 
 
-	public void testValid()
-		throws InvalidHashException {
+	@Test
+	void valid()
+		throws Exception {
 
 		AccessToken token = new BearerAccessToken(32);
 		AccessTokenHash atHash = AccessTokenHash.compute(token, JWSAlgorithm.HS256);
@@ -40,7 +44,8 @@ public class AccessTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testUnsupportedAlg() {
+	@Test
+	void unsupportedAlg() {
 
 		AccessToken token = new BearerAccessToken(32);
 		AccessTokenHash atHash = AccessTokenHash.compute(token, JWSAlgorithm.HS256);
@@ -53,7 +58,8 @@ public class AccessTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testInvalidHash() {
+	@Test
+	void invalidHash() {
 
 		AccessToken token = new BearerAccessToken(32);
 		try {

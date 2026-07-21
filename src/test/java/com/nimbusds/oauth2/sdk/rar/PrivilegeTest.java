@@ -17,12 +17,16 @@
 
 package com.nimbusds.oauth2.sdk.rar;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class PrivilegeTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+
+class PrivilegeTest {
 
 
-        public void testStringConstructor() {
+	@Test
+	void stringConstructor() {
 
                 String value = "admin";
 
@@ -35,11 +39,12 @@ public class PrivilegeTest extends TestCase {
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 assertNotSame(new Privilege("admin"), new Privilege("audit"));
                 assertNotSame(new Privilege("admin").hashCode(), new Privilege("audit").hashCode());
 
-                assertNotSame(new Privilege("admin"), "audit");
+		assertNotSame("audit", new Privilege("admin"));
         }
 }

@@ -18,11 +18,13 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import junit.framework.TestCase;
-
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 
@@ -30,10 +32,11 @@ import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 /**
  * Tests the client registration error response class.
  */
-public class ClientRegistrationErrorResponseTest extends TestCase {
+class ClientRegistrationErrorResponseTest {
 
 
-	public void testStdErrors() {
+	@Test
+	void stdErrors() {
 
 		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.MISSING_TOKEN));
 		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_REQUEST));
@@ -48,7 +51,8 @@ public class ClientRegistrationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testErrorObject() {
+	@Test
+	void errorObject() {
 
 		ClientRegistrationErrorResponse errorResponse =
 			new ClientRegistrationErrorResponse(RegistrationError.INVALID_REDIRECT_URI);
@@ -58,7 +62,8 @@ public class ClientRegistrationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testToHTTPResponse()
+	@Test
+	void toHTTPResponse()
 		throws Exception {
 
 		HTTPResponse httpResponse =
@@ -75,7 +80,8 @@ public class ClientRegistrationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		HTTPResponse httpResponse =
@@ -89,7 +95,8 @@ public class ClientRegistrationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse404NotFound()
+	@Test
+	void parse404NotFound()
 		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(404);

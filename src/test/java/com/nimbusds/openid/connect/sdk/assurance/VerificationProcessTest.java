@@ -20,13 +20,16 @@ package com.nimbusds.openid.connect.sdk.assurance;
 
 import java.util.UUID;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class VerificationProcessTest extends TestCase {
+class VerificationProcessTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = UUID.randomUUID().toString();
 		VerificationProcess p = new VerificationProcess(value);

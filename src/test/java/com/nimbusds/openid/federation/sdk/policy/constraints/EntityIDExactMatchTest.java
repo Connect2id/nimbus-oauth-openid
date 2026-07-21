@@ -19,25 +19,33 @@ package com.nimbusds.openid.federation.sdk.policy.constraints;
 
 
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class EntityIDExactMatchTest extends TestCase {
-	
-	
-	public void testMatch() {
+class EntityIDExactMatchTest {
+
+
+	@Test
+	void match() {
 		
 		assertTrue(new EntityIDExactMatch(new EntityID("https://example.com")).matches(new EntityID("https://example.com")));
 	}
-	
-	
-	public void testNoMatch() {
+
+
+	@Test
+	void noMatch() {
 		
 		assertFalse(new EntityIDExactMatch(new EntityID("https://example.com")).matches(new EntityID("https://example.org")));
 	}
-	
-	
-	public void testNotNull() {
+
+
+	@Test
+	void notNull() {
 		
 		try {
 			new EntityIDExactMatch(null);

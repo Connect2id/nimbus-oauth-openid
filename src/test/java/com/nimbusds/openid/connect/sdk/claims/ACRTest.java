@@ -18,13 +18,16 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class ACRTest extends TestCase {
+class ACRTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("phr", ACR.PHR.getValue());
 		assertEquals("phrh", ACR.PHRH.getValue());

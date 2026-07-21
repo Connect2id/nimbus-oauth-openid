@@ -17,15 +17,15 @@
 
 package com.nimbusds.oauth2.sdk.token;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class TokenBindingMethodTest {
+class TokenBindingMethodTest {
 
 
-        @Test
-        public void names() {
+	@Test
+	void names() {
 
                 assertEquals("MTLS", TokenBindingMethod.MTLS.name());
                 assertEquals("DPOP", TokenBindingMethod.DPOP.name());

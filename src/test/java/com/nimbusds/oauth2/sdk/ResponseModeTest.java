@@ -18,18 +18,20 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the response mode class.
  */
-public class ResponseModeTest extends TestCase {
+class ResponseModeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("query", ResponseMode.QUERY.getValue());
 		assertEquals("fragment", ResponseMode.FRAGMENT.getValue());
@@ -41,26 +43,30 @@ public class ResponseModeTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		ResponseMode mode = new ResponseMode("query");
 		assertEquals("query", mode.getValue());
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new ResponseMode("query"), new ResponseMode("query"));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(new ResponseMode("fragment"), new ResponseMode("query"));
 	}
 
 
-	public void testResolve_explicit() {
+	@Test
+	void resolveExplicit() {
 
 		assertEquals(ResponseMode.QUERY, ResponseMode.resolve(ResponseMode.QUERY, new ResponseType("code")));
 		assertEquals(ResponseMode.QUERY, ResponseMode.resolve(ResponseMode.QUERY, new ResponseType("code", "token")));
@@ -112,7 +118,8 @@ public class ResponseModeTest extends TestCase {
 	}
 
 
-	public void testResolve_fromBaseJWTMode() {
+	@Test
+	void resolveFromBaseJWTMode() {
 
 		assertEquals(ResponseMode.QUERY_JWT, ResponseMode.resolve(ResponseMode.JWT, new ResponseType("code")));
 		assertEquals(ResponseMode.FRAGMENT_JWT, ResponseMode.resolve(ResponseMode.JWT, new ResponseType("code", "token")));
@@ -125,7 +132,8 @@ public class ResponseModeTest extends TestCase {
 	}
 
 
-	public void testResolve_fromResponseType() {
+	@Test
+	void resolveFromResponseType() {
 
 		assertEquals(ResponseMode.QUERY, ResponseMode.resolve(null, new ResponseType("code")));
 		assertEquals(ResponseMode.FRAGMENT, ResponseMode.resolve(null, new ResponseType("code", "token")));
@@ -138,7 +146,8 @@ public class ResponseModeTest extends TestCase {
 	}
 
 
-	public void testResolveJARM_fromResponseType() {
+	@Test
+	void resolveJARMFromResponseType() {
 
 		assertEquals(ResponseMode.QUERY_JWT, ResponseMode.resolveJARM(new ResponseType("code")));
 		assertEquals(ResponseMode.FRAGMENT_JWT, ResponseMode.resolveJARM(new ResponseType("code", "token")));

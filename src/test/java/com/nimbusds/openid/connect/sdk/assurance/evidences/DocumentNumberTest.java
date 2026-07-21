@@ -18,27 +18,34 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class DocumentNumberTest extends TestCase {
+class DocumentNumberTest {
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		assertEquals(new DocumentNumber("123"), new DocumentNumber("123"));
 		assertEquals(new DocumentNumber("123").hashCode(), new DocumentNumber("123").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(new DocumentNumber("123"), new DocumentNumber("456"));
 		assertNotSame(new DocumentNumber("123").hashCode(), new DocumentNumber("456").hashCode());
 	}
 
 
-	public void testRejectNull() {
+	@Test
+	void rejectNull() {
 
 		try {
 			new DocumentNumber(null);

@@ -26,9 +26,13 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
-import junit.framework.TestCase;
-import org.junit.Assert;
-
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.RSAEncrypter;
@@ -61,16 +65,18 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 /**
  * Tests the ID token verifier.
  */
-public class IDTokenValidatorTest extends TestCase {
+public class IDTokenValidatorTest {
 
 
-	public void testConstant() {
+	@Test
+	void constant() {
 
 		assertEquals(60, IDTokenValidator.DEFAULT_MAX_CLOCK_SKEW);
 	}
 
 
-	public void testVerifyPlain()
+	@Test
+	void verifyPlain()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -102,7 +108,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyPlainExpired()
+	@Test
+	void verifyPlainExpired()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -130,7 +137,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifySigned()
+	@Test
+	void verifySigned()
 		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
@@ -167,7 +175,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifySignedWithExplicitTyping()
+	@Test
+	void verifySignedWithExplicitTyping()
 		throws Exception {
 
 		JOSEObjectType jwtType = new JOSEObjectType("id_token+jwt");
@@ -211,7 +220,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyBadSigned()
+	@Test
+	void verifyBadSigned()
 		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
@@ -247,7 +257,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerify_rejectType()
+	@Test
+	void verifyRejectType()
 		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
@@ -288,7 +299,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifySignedWithNonce()
+	@Test
+	void verifySignedWithNonce()
 		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
@@ -327,7 +339,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyHmacWithNonce()
+	@Test
+	void verifyHmacWithNonce()
 		throws Exception {
 
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
@@ -362,7 +375,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyHmacWithoutNonce()
+	@Test
+	void verifyHmacWithoutNonce()
 		throws Exception {
 
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
@@ -396,7 +410,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyHmac_withKeyID()
+	@Test
+	void verifyHmacWithKeyID()
 		throws Exception {
 
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
@@ -429,7 +444,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyHmac_withKeyID_workAround()
+	@Test
+	void verifyHmacWithKeyIDWorkAround()
 		throws Exception {
 
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
@@ -466,7 +482,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyBadHmac()
+	@Test
+	void verifyBadHmac()
 		throws Exception {
 
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
@@ -497,7 +514,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerify_secretTooShort()
+	@Test
+	void verifySecretTooShort()
 		throws Exception {
 
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
@@ -529,7 +547,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyRS256WhenHmacIsExpected()
+	@Test
+	void verifyRS256WhenHmacIsExpected()
 		throws Exception {
 
 		Secret clientSecret = new Secret(ByteUtils.byteLength(256));
@@ -566,7 +585,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyNested()
+	@Test
+	void verifyNested()
 		throws Exception {
 
 		KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
@@ -634,7 +654,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testBadEncryption()
+	@Test
+	void badEncryption()
 		throws Exception {
 
 		KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
@@ -706,7 +727,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testGetSetClockSkew() {
+	@Test
+	void getSetClockSkew() {
 
 		IDTokenValidator verifier = new IDTokenValidator(new Issuer("https://c2id.com"), new ClientID("123"));
 		assertEquals(IDTokenValidator.DEFAULT_MAX_CLOCK_SKEW, verifier.getMaxClockSkew());
@@ -750,7 +772,8 @@ public class IDTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testStaticFactoryMethod_HS256()
+	@Test
+	void staticFactoryMethodHS256()
 		throws Exception {
 
 		// Create OP metadata
@@ -774,7 +797,7 @@ public class IDTokenValidatorTest extends TestCase {
 		// Check JWS key selector
 		List<Key> matches = v.getJWSKeySelector().selectJWSKeys(new JWSHeader(JWSAlgorithm.HS256), null);
 		assertEquals(1, matches.size());
-		Assert.assertArrayEquals(clientInfo.getSecret().getValueBytes(), matches.get(0).getEncoded());
+		assertArrayEquals(clientInfo.getSecret().getValueBytes(), matches.get(0).getEncoded());
 
 		matches = v.getJWSKeySelector().selectJWSKeys(new JWSHeader.Builder(JWSAlgorithm.HS256).keyID("xxx").build(), null);
 		assertTrue(matches.isEmpty());

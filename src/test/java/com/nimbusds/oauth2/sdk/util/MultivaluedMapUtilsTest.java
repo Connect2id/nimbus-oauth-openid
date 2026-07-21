@@ -20,19 +20,25 @@ package com.nimbusds.oauth2.sdk.util;
 
 import java.util.*;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class MultivaluedMapUtilsTest extends TestCase {
+class MultivaluedMapUtilsTest {
 
 
-	public void testToSingleValuedMap_null() {
+	@Test
+	void toSingleValuedMapNull() {
 
 		assertNull(MultivaluedMapUtils.toSingleValuedMap(null));
 	}
 
 
-	public void testToSingleValuedMap_oneEntry_singleValued_null() {
+	@Test
+	void toSingleValuedMapOneEntrySingleValuedNull() {
 
 		Map<String,List<String>> in = new HashMap<>();
 		in.put("a", Collections.singletonList((String)null));
@@ -43,7 +49,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 	}
 
 
-	public void testToSingleValuedMap_oneEntry_singleValued() {
+	@Test
+	void toSingleValuedMapOneEntrySingleValued() {
 
 		Map<String,List<String>> in = new HashMap<>();
 		in.put("a", Collections.singletonList("1"));
@@ -54,7 +61,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 	}
 
 
-	public void testToSingleValuedMap_oneEntry_twoValues() {
+	@Test
+	void toSingleValuedMapOneEntryTwoValues() {
 
 		Map<String,List<String>> in = new HashMap<>();
 		in.put("a", Arrays.asList("1", "2"));
@@ -65,7 +73,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 	}
 
 
-	public void testToSingleValuedMap_oneEntry_threeValues() {
+	@Test
+	void toSingleValuedMapOneEntryThreeValues() {
 
 		Map<String,List<String>> in = new HashMap<>();
 		in.put("a", Arrays.asList("1", "2", "3"));
@@ -76,19 +85,22 @@ public class MultivaluedMapUtilsTest extends TestCase {
 	}
 
 
-	public void testGetKeysWithMoreThanOneValue_null() {
+	@Test
+	void getKeysWithMoreThanOneValueNull() {
 
 		assertTrue(MultivaluedMapUtils.getKeysWithMoreThanOneValue(null, null).isEmpty());
 	}
 
 
-	public void testGetKeysWithMoreThanOneValue_empty() {
+	@Test
+	void getKeysWithMoreThanOneValueEmpty() {
 
 		assertTrue(MultivaluedMapUtils.getKeysWithMoreThanOneValue(new HashMap<String,List<String>>(), null).isEmpty());
 	}
 
 
-	public void testGetKeysWithMoreThanOneValue_none() {
+	@Test
+	void getKeysWithMoreThanOneValueNone() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Collections.singletonList("123"));
@@ -99,7 +111,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 	}
 
 
-	public void testGetKeysWithMoreThanOneValue_one() {
+	@Test
+	void getKeysWithMoreThanOneValueOne() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Arrays.asList("123", "456"));
@@ -111,7 +124,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 	}
 
 
-	public void testGetKeysWithMoreThanOneValue_two() {
+	@Test
+	void getKeysWithMoreThanOneValueTwo() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Arrays.asList("123", "456"));
@@ -122,7 +136,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 		assertEquals(new HashSet<>(Arrays.asList("client_id", "response_type")), found);
 	}
 
-	public void testGetKeysWithMoreThanOneValue_duplicates() {
+	@Test
+	void getKeysWithMoreThanOneValueDuplicates() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Arrays.asList("123", "123"));
@@ -133,7 +148,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 		assertTrue(MultivaluedMapUtils.getKeysWithMoreThanOneValue(params, null).isEmpty());
 	}
 
-	public void testGetKeysWithMoreThanOneValue_exception() {
+	@Test
+	void getKeysWithMoreThanOneValueException() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Collections.singletonList("123"));
@@ -145,7 +161,8 @@ public class MultivaluedMapUtilsTest extends TestCase {
 	}
 
 
-	public void testGetKeysWithMoreThanOneValue_one_exception() {
+	@Test
+	void getKeysWithMoreThanOneValueOneException() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Arrays.asList("123", "456"));

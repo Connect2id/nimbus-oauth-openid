@@ -21,16 +21,18 @@ package com.nimbusds.openid.connect.sdk.claims;
 import java.security.MessageDigest;
 import java.util.Arrays;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
 
 
-public class HashClaimTest extends TestCase {
+class HashClaimTest {
 
 
-	public void testGetMessageDigestInstance_SHA_256() {
+	@Test
+	void getMessageDigestInstanceSHA256() {
 
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS256,
@@ -46,7 +48,8 @@ public class HashClaimTest extends TestCase {
 	}
 
 
-	public void testGetMessageDigestInstance_SHA_384() {
+	@Test
+	void getMessageDigestInstanceSHA384() {
 
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS384,
@@ -61,7 +64,8 @@ public class HashClaimTest extends TestCase {
 	}
 
 
-	public void testGetMessageDigestInstance_SHA_512() {
+	@Test
+	void getMessageDigestInstanceSHA512() {
 
 		for (JWSAlgorithm jwsAlgorithm: Arrays.asList(
 			JWSAlgorithm.HS512,
@@ -76,7 +80,8 @@ public class HashClaimTest extends TestCase {
 	}
 
 
-	public void testGetMessageDigestInstance_SHA_512_EdDSA() {
+	@Test
+	void getMessageDigestInstanceSHA512EdDSA() {
 
 		MessageDigest md = HashClaim.getMessageDigestInstance(JWSAlgorithm.EdDSA, Curve.Ed25519);
 		assertEquals("SHA-512", md.getAlgorithm());

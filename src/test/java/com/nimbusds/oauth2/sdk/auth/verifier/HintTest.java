@@ -18,13 +18,16 @@
 package com.nimbusds.oauth2.sdk.auth.verifier;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class HintTest extends TestCase {
+class HintTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("CLIENT_HAS_REMOTE_JWK_SET", Hint.CLIENT_HAS_REMOTE_JWK_SET.name());
 		assertEquals(1, Hint.values().length);

@@ -18,13 +18,18 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.util.Base64;
 
 
-public class ContentTest extends TestCase {
+public class ContentTest {
 
 
 	public static final ContentType IMAGE_JPG = new ContentType("image", "jpg");
@@ -69,7 +74,8 @@ public class ContentTest extends TestCase {
 		"6YCRcdmMSWy9t/OIU5BgBAESxyQQFyQG4T7ObEZ6xiSAYmjCm8//2Q==");
 
 
-	public void testWithoutDescription() {
+	@Test
+	void withoutDescription() {
 
 		Content content = new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, null);
 
@@ -82,7 +88,8 @@ public class ContentTest extends TestCase {
 	}
 
 
-	public void testWithDescription() {
+	@Test
+	void withDescription() {
 
 		String description = "Some description";
 
@@ -96,7 +103,8 @@ public class ContentTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		Content a = new Content(IMAGE_JPG, SAMPLE_ID_CARD_JPEG, null);
 		Content b = new Content(IMAGE_JPG, new Base64("abc"), null);
@@ -106,7 +114,8 @@ public class ContentTest extends TestCase {
 	}
 
 
-	public void testRequireType() {
+	@Test
+	void requireType() {
 
 		try {
 			new Content(null, SAMPLE_ID_CARD_JPEG, null);
@@ -117,7 +126,8 @@ public class ContentTest extends TestCase {
 	}
 
 
-	public void testRequireBase64() {
+	@Test
+	void requireBase64() {
 
 		try {
 			new Content(IMAGE_JPG, null, null);

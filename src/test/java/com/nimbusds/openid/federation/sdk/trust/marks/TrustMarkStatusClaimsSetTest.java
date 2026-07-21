@@ -30,16 +30,16 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TrustMarkStatusClaimsSetTest {
+class TrustMarkStatusClaimsSetTest {
 
 
 	private static final RSAKey TM_SIGNING_JWK;
@@ -91,7 +91,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testConstants() {
+	void constants() {
 
 		assertEquals("trust_mark", TrustMarkStatusClaimsSet.TRUST_MARK_CLAIM_NAME);
 		assertEquals("status", TrustMarkStatusClaimsSet.STATUS_CLAIM_NAME);
@@ -99,7 +99,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testStandardClaimNames() {
+	void standardClaimNames() {
 
 		assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("iss"));
 		assertTrue(TrustMarkStatusClaimsSet.getStandardClaimNames().contains("iat"));
@@ -110,7 +110,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testRequiredClaimNames() {
+	void requiredClaimNames() {
 
 		assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("iss"));
 		assertTrue(TrustMarkStatusClaimsSet.getRequiredClaimNames().contains("iat"));
@@ -121,7 +121,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testConstructorsAndRoundtrip() throws ParseException {
+	void constructorsAndRoundtrip() throws Exception {
 
 		TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(
 				ISSUER_ID.toIssuer(),
@@ -150,7 +150,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testParseExample() throws Exception {
+	void parseExample() throws Exception {
 
 		String json =
 				"{" +
@@ -173,7 +173,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testParse_missingRequiredClaims() throws Exception {
+	void parseMissingRequiredClaims() throws Exception {
 
 		String json =
 				"{" +
@@ -203,7 +203,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testParse_invalidTrustMark() throws Exception {
+	void parseInvalidTrustMark() throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = new TrustMarkStatusClaimsSet(
 				ISSUER_ID.toIssuer(),
@@ -224,7 +224,7 @@ public class TrustMarkStatusClaimsSetTest {
 
 
 	@Test
-	public void testParse_invalidStatus() throws Exception {
+	void parseInvalidStatus() throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = new TrustMarkStatusClaimsSet(
 				ISSUER_ID.toIssuer(),

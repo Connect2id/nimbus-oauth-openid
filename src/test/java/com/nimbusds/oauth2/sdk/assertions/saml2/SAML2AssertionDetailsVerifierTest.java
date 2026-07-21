@@ -23,27 +23,34 @@ import java.util.Date;
 import java.util.HashSet;
 
 import com.nimbusds.jwt.proc.ClockSkewAware;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the SAML 2.0 assertion details verifier.
  */
-public class SAML2AssertionDetailsVerifierTest extends TestCase{
+class SAML2AssertionDetailsVerifierTest{
 
 
-	public void testClockSkewSettings() {
+	@Test
+	void clockSkewSettings() {
 
 		assertEquals(60, SAML2AssertionDetailsVerifier.DEFAULT_MAX_CLOCK_SKEW_SECONDS);
 
 		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
 			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
 
-		assertTrue(verifier instanceof ClockSkewAware);
+		assertInstanceOf(ClockSkewAware.class, verifier);
 
 		assertEquals(SAML2AssertionDetailsVerifier.DEFAULT_MAX_CLOCK_SKEW_SECONDS, verifier.getMaxClockSkew());
 		verifier.setMaxClockSkew(120);
@@ -51,8 +58,9 @@ public class SAML2AssertionDetailsVerifierTest extends TestCase{
 	}
 
 
-	public void testGood()
-		throws BadSAML2AssertionException {
+	@Test
+	void good()
+		throws Exception {
 
 		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
 			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
@@ -68,7 +76,8 @@ public class SAML2AssertionDetailsVerifierTest extends TestCase{
 	}
 
 
-	public void testExpired() {
+	@Test
+	void expired() {
 
 		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
 			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
@@ -101,8 +110,9 @@ public class SAML2AssertionDetailsVerifierTest extends TestCase{
 	}
 
 
-	public void testNotBeforeWithSkew()
-		throws BadSAML2AssertionException {
+	@Test
+	void notBeforeWithSkew()
+		throws Exception {
 
 		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
 			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
@@ -130,8 +140,9 @@ public class SAML2AssertionDetailsVerifierTest extends TestCase{
 	}
 
 
-	public void testExpiredWithSkew()
-		throws BadSAML2AssertionException {
+	@Test
+	void expiredWithSkew()
+		throws Exception {
 
 		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
 			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));

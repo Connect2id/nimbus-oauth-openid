@@ -30,7 +30,7 @@ import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URL;
@@ -38,12 +38,20 @@ import java.security.cert.X509Certificate;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class ClientAuthenticationTest extends TestCase {
+
+class ClientAuthenticationTest {
 
 
 	// See issue 141
-	public void testParseClientSecretPostNullSecret()
+	@Test
+	void parseClientSecretPostNullSecret()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://googleapis.com/oauth2/v3/token"));
@@ -55,7 +63,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseClientSecretJWTNull()
+	@Test
+	void parseClientSecretJWTNull()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://googleapis.com/oauth2/v3/token"));
@@ -67,7 +76,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testSelfSignedClientCertificateAuthentication_fromCertOnly()
+	@Test
+	void selfSignedClientCertificateAuthenticationFromCertOnly()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
@@ -84,7 +94,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testSelfSignedClientCertificateAuthentication_withSubjectAndRootParams()
+	@Test
+	void selfSignedClientCertificateAuthenticationWithSubjectAndRootParams()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
@@ -103,7 +114,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testSelfSignedClientCertificateAuthentication_detectIssuerMismatch()
+	@Test
+	void selfSignedClientCertificateAuthenticationDetectIssuerMismatch()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
@@ -124,7 +136,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testSelfSignedClientCertificateAuthentication_detectSubjectMismatch()
+	@Test
+	void selfSignedClientCertificateAuthenticationDetectSubjectMismatch()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
@@ -145,7 +158,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testTLSClientCertificateAuthentication()
+	@Test
+	void tlsClientCertificateAuthentication()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSelfSignedNotSelfIssuedCertificate("issuer", "client-123");
@@ -163,7 +177,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testClientAuthenticationNone()
+	@Test
+	void clientAuthenticationNone()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -175,7 +190,8 @@ public class ClientAuthenticationTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/274/clientauthenticationparse-should-return-no
-	public void testClientAuthenticationNone_withClientCertificate()
+	@Test
+	void clientAuthenticationNoneWithClientCertificate()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
@@ -196,7 +212,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParsePostWithNoContentType()
+	@Test
+	void parsePostWithNoContentType()
 		throws Exception {
 
 		// POST request with body but no Content-Type header set
@@ -209,7 +226,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseGetRequest_noAuth()
+	@Test
+	void parseGetRequestNoAuth()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/token"));
@@ -218,7 +236,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseGetRequest_withBasicAuth()
+	@Test
+	void parseGetRequestWithBasicAuth()
 		throws Exception {
 
 		ClientID clientID = new ClientID("my-client");
@@ -230,13 +249,14 @@ public class ClientAuthenticationTest extends TestCase {
 
 		ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
 		assertNotNull(auth);
-		assertTrue(auth instanceof ClientSecretBasic);
+		assertInstanceOf(ClientSecretBasic.class, auth);
 		assertEquals(clientID, auth.getClientID());
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
 	}
 
 
-	public void testParseCandidates_returnsNullForNoAuth()
+	@Test
+	void parseCandidatesReturnsNullForNoAuth()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -248,7 +268,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseClientSecretBasic()
+	@Test
+	void parseClientSecretBasic()
 		throws Exception {
 
 		ClientID clientID = new ClientID("my-client");
@@ -262,15 +283,16 @@ public class ClientAuthenticationTest extends TestCase {
 
 		ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
 		assertNotNull(auth);
-		assertTrue(auth instanceof ClientSecretBasic);
+		assertInstanceOf(ClientSecretBasic.class, auth);
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
 		assertEquals(clientID, auth.getClientID());
 	}
 
 
-        // iss559
-        public void testParseGetRequest_withBasicAuthCaseInsensitive()
-                throws Exception {
+	// iss559
+	@Test
+	void parseGetRequestWithBasicAuthCaseInsensitive()
+		throws Exception {
 
                 ClientID clientID = new ClientID("my-client");
                 Secret secret = new Secret("my-secret");
@@ -280,7 +302,7 @@ public class ClientAuthenticationTest extends TestCase {
 
                 ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
                 assertNotNull(auth);
-                assertTrue(auth instanceof ClientSecretBasic);
+		assertInstanceOf(ClientSecretBasic.class, auth);
                 assertEquals(clientID, auth.getClientID());
                 assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
 
@@ -289,7 +311,7 @@ public class ClientAuthenticationTest extends TestCase {
 
                 auth = ClientAuthentication.parse(httpRequest);
                 assertNotNull(auth);
-                assertTrue(auth instanceof ClientSecretBasic);
+		assertInstanceOf(ClientSecretBasic.class, auth);
                 assertEquals(clientID, auth.getClientID());
                 assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
 
@@ -301,7 +323,8 @@ public class ClientAuthenticationTest extends TestCase {
         }
 
 
-        public void testParseClientSecretPost()
+	@Test
+	void parseClientSecretPost()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -310,13 +333,14 @@ public class ClientAuthenticationTest extends TestCase {
 
 		ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
 		assertNotNull(auth);
-		assertTrue(auth instanceof ClientSecretPost);
+		assertInstanceOf(ClientSecretPost.class, auth);
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, auth.getMethod());
 		assertEquals(new ClientID("my-client"), auth.getClientID());
 	}
 
 
-	public void testParsePostWithJsonContentType_noAuth()
+	@Test
+	void parsePostWithJsonContentTypeNoAuth()
 		throws Exception {
 
 		// POST with JSON content type — should not attempt to parse body as form params
@@ -328,7 +352,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testTLSClientCertificateAuthentication_noClientIdInBody()
+	@Test
+	void tlsClientCertificateAuthenticationNoClientIdInBody()
 		throws Exception {
 
 		// Certificate present but no client_id in form body → no TLS auth
@@ -343,7 +368,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseCandidates_multipleCandidates_basicAndPost()
+	@Test
+	void parseCandidatesMultipleCandidatesBasicAndPost()
 		throws Exception {
 
 		ClientID clientID = new ClientID("my-client");
@@ -358,14 +384,15 @@ public class ClientAuthenticationTest extends TestCase {
 		List<ClientAuthentication> candidates = ClientAuthentication.parseCandidates(httpRequest);
 		assertNotNull(candidates);
 		assertEquals(2, candidates.size());
-		assertTrue(candidates.get(0) instanceof ClientSecretBasic);
-		assertTrue(candidates.get(1) instanceof ClientSecretPost);
+		assertInstanceOf(ClientSecretBasic.class, candidates.get(0));
+		assertInstanceOf(ClientSecretPost.class, candidates.get(1));
 		assertEquals(clientID, candidates.get(0).getClientID());
 		assertEquals(clientID, candidates.get(1).getClientID());
 	}
 
 
-	public void testParseCandidates_multipleCandidates_basicAndPost_clientIDsDoNotMatch()
+	@Test
+	void parseCandidatesMultipleCandidatesBasicAndPostClientIDsDoNotMatch()
 		throws Exception {
 
 		ClientID clientID_1 = new ClientID("my-client-1");
@@ -393,7 +420,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseCandidates_multipleCandidates_basicAndPrivateKeyJWT()
+	@Test
+	void parseCandidatesMultipleCandidatesBasicAndPrivateKeyJWT()
 		throws Exception {
 
 		ClientID clientID = new ClientID("my-client");
@@ -420,17 +448,18 @@ public class ClientAuthenticationTest extends TestCase {
 		List<ClientAuthentication> candidates = ClientAuthentication.parseCandidates(httpRequest);
 		assertNotNull(candidates);
 		assertEquals(2, candidates.size());
-		assertTrue(candidates.get(0) instanceof ClientSecretBasic);
+		assertInstanceOf(ClientSecretBasic.class, candidates.get(0));
 		assertEquals(clientID, candidates.get(0).getClientID());
 		assertEquals(secret, ((ClientSecretBasic)candidates.get(0)).getClientSecret());
 
-		assertTrue(candidates.get(1) instanceof PrivateKeyJWT);
+		assertInstanceOf(PrivateKeyJWT.class, candidates.get(1));
 		assertEquals(clientID, candidates.get(1).getClientID());
 		assertEquals(pkw.getClientAssertion().serialize(), ((PrivateKeyJWT)candidates.get(1)).getClientAssertion().serialize());
 	}
 
 
-	public void testParseCandidates_multipleCandidates_basicAndPrivateKeyJWT_clientIDsDoNotMatch()
+	@Test
+	void parseCandidatesMultipleCandidatesBasicAndPrivateKeyJWTClientIDsDoNotMatch()
 		throws Exception {
 
 		ClientID clientID_1 = new ClientID("my-client-1");
@@ -471,7 +500,8 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseCandidates_selfSignedTLSAndPost()
+	@Test
+	void parseCandidatesSelfSignedTLSAndPost()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
@@ -484,7 +514,7 @@ public class ClientAuthenticationTest extends TestCase {
 		List<ClientAuthentication> candidates = ClientAuthentication.parseCandidates(httpRequest);
 		assertNotNull(candidates);
 		assertEquals(2, candidates.size());
-		assertTrue(candidates.get(0) instanceof ClientSecretPost);
-		assertTrue(candidates.get(1) instanceof SelfSignedTLSClientAuthentication);
+		assertInstanceOf(ClientSecretPost.class, candidates.get(0));
+		assertInstanceOf(SelfSignedTLSClientAuthentication.class, candidates.get(1));
 	}
 }

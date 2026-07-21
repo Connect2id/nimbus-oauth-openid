@@ -18,16 +18,19 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
  * Tests the claims transport enumeration.
  */
-public class ClaimsTransportTest extends TestCase {
+class ClaimsTransportTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("USERINFO", ClaimsTransport.USERINFO.name());
 		assertEquals("ID_TOKEN", ClaimsTransport.ID_TOKEN.name());
@@ -35,7 +38,8 @@ public class ClaimsTransportTest extends TestCase {
 	}
 
 
-	public void testDefault() {
+	@Test
+	void testDefault() {
 
 		assertEquals(ClaimsTransport.USERINFO, ClaimsTransport.getDefault());
 	}

@@ -23,15 +23,22 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedList;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class ResourceUtilsTest extends TestCase {
+class ResourceUtilsTest {
 
 
-	public void testIsLegalResourceURI_true() {
+	@Test
+	void isLegalResourceURITrue() {
 
 		assertTrue(ResourceUtils.isLegalResourceURI(null));
 		assertTrue(ResourceUtils.isLegalResourceURI(URI.create("https://rs1.com")));
@@ -45,14 +52,16 @@ public class ResourceUtilsTest extends TestCase {
 	}
 
 
-	public void testIsLegalResourceURI_false() {
+	@Test
+	void isLegalResourceURIFalse() {
 
 		assertFalse(ResourceUtils.isLegalResourceURI(URI.create("https://rs1.com/api#fragment")));
 		assertFalse(ResourceUtils.isLegalResourceURI(URI.create("/api#fragment")));
 	}
 
 
-	public void testDeprecatedIsValidResourceURI_true() {
+	@Test
+	void deprecatedIsValidResourceURITrue() {
 
 		assertTrue(ResourceUtils.isValidResourceURI(URI.create("https://rs1.com")));
 		assertTrue(ResourceUtils.isValidResourceURI(URI.create("https://rs1.com/")));
@@ -65,26 +74,30 @@ public class ResourceUtilsTest extends TestCase {
 	}
 
 
-	public void testDeprecatedIsValidResourceURI_false() {
+	@Test
+	void deprecatedIsValidResourceURIFalse() {
 
 		assertFalse(ResourceUtils.isValidResourceURI(URI.create("https://rs1.com/api#fragment")));
 		assertFalse(ResourceUtils.isValidResourceURI(URI.create("/api#fragment")));
 	}
 
 
-	public void testParseResourceURIs_null() throws ParseException {
+	@Test
+	void parseResourceURIsNull() throws Exception {
 
 		assertNull(ResourceUtils.parseResourceURIs(null));
 	}
 
 
-	public void testParseResourceURIs_empty() throws ParseException {
+	@Test
+	void parseResourceURIsEmpty() throws Exception {
 
 		assertNull(ResourceUtils.parseResourceURIs(new LinkedList<String>()));
 	}
 
 
-	public void testParseResourceURIs_oneURI() throws ParseException {
+	@Test
+	void parseResourceURIsOneURI() throws Exception {
 
 		URI uri = URI.create("https://rs.example.com/api");
 
@@ -95,7 +108,8 @@ public class ResourceUtilsTest extends TestCase {
 	}
 
 
-	public void testParseResourceURIs_twoURIs() throws ParseException {
+	@Test
+	void parseResourceURIsTwoURIs() throws Exception {
 
 		URI uri1 = URI.create("https://rs1.example.com/api");
 		URI uri2 = URI.create("https://rs2.example.com/api");
@@ -107,7 +121,8 @@ public class ResourceUtilsTest extends TestCase {
 	}
 
 
-	public void testParseResourceURIs_nullElement() throws ParseException {
+	@Test
+	void parseResourceURIsNullElement() throws Exception {
 
 		URI uri1 = URI.create("https://rs1.example.com/api");
 		URI uri2 = URI.create("https://rs2.example.com/api");
@@ -119,7 +134,8 @@ public class ResourceUtilsTest extends TestCase {
 	}
 
 
-	public void testParseResourceURIs_illegalURI() {
+	@Test
+	void parseResourceURIsIllegalURI() {
 
 		try {
 			ResourceUtils.parseResourceURIs(Collections.singletonList("%"));
@@ -130,7 +146,8 @@ public class ResourceUtilsTest extends TestCase {
 	}
 
 
-	public void testParseResourceURIs_relativeURI() {
+	@Test
+	void parseResourceURIsRelativeURI() {
 
 		try {
 			ResourceUtils.parseResourceURIs(Collections.singletonList("/api/"));
@@ -141,7 +158,8 @@ public class ResourceUtilsTest extends TestCase {
 	}
 
 
-	public void testParseResourceURIs_uriWithFragment() {
+	@Test
+	void parseResourceURIsUriWithFragment() {
 
 		try {
 			ResourceUtils.parseResourceURIs(Collections.singletonList("https://rs.example.com/api#fragment"));

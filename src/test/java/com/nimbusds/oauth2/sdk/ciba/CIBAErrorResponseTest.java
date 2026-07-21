@@ -18,19 +18,26 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class CIBAErrorResponseTest extends TestCase {
+class CIBAErrorResponseTest {
 
 
-	public void testStandardErrors() {
+	@Test
+	void standardErrors() {
 
 		// General OAuth
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
@@ -50,7 +57,8 @@ public class CIBAErrorResponseTest extends TestCase {
 	}
 
 
-	public void testConstructParseLifeCycle() {
+	@Test
+	void constructParseLifeCycle() {
 
 		CIBAErrorResponse errorResponse = new CIBAErrorResponse(CIBAError.EXPIRED_LOGIN_HINT_TOKEN);
 		assertFalse(errorResponse.indicatesSuccess());
@@ -69,7 +77,8 @@ public class CIBAErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParseNoErrorCode() throws ParseException {
+	@Test
+	void parseNoErrorCode() throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(400);
 
@@ -81,7 +90,8 @@ public class CIBAErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse_reject200() {
+	@Test
+	void parseReject200() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 

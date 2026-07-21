@@ -24,16 +24,21 @@ import java.util.List;
 import java.util.Map;
 
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
-import junit.framework.TestCase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the client credentials grant.
  */
-public class ClientCredentialsGrantTest extends TestCase {
+class ClientCredentialsGrantTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		ClientCredentialsGrant grant = new ClientCredentialsGrant();
 		assertEquals(GrantType.CLIENT_CREDENTIALS, grant.getType());
@@ -44,7 +49,8 @@ public class ClientCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -55,7 +61,8 @@ public class ClientCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingGrantType() {
+	@Test
+	void parseMissingGrantType() {
 
 		try {
 			ClientCredentialsGrant.parse(new HashMap<String,List<String>>());
@@ -67,7 +74,8 @@ public class ClientCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParseInvalidGrantType(){
+	@Test
+	void parseInvalidGrantType(){
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("invalid-grant"));

@@ -20,13 +20,17 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 import java.util.UUID;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 
-public class SessionIDTest extends TestCase {
+class SessionIDTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		UUID uuid = UUID.randomUUID();
 
@@ -36,14 +40,16 @@ public class SessionIDTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertTrue(new SessionID("abc").equals(new SessionID("abc")));
+		assertEquals(new SessionID("abc"), new SessionID("abc"));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
-		assertFalse(new SessionID("abc").equals(new SessionID("def")));
+		assertNotEquals(new SessionID("abc"), new SessionID("def"));
 	}
 }

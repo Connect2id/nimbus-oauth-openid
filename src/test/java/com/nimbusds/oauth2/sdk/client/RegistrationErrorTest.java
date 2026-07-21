@@ -18,16 +18,19 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
  * Tests the registration error constants.
  */
-public class RegistrationErrorTest extends TestCase {
+class RegistrationErrorTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		// http://tools.ietf.org/html/draft-ietf-oauth-dyn-reg-17#section-4.2
 

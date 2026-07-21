@@ -19,13 +19,17 @@ package com.nimbusds.oauth2.sdk.auth;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class ClientAuthenticationMethodTest extends TestCase {
+class ClientAuthenticationMethodTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("client_secret_basic", ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue());
 		assertEquals("client_secret_post", ClientAuthenticationMethod.CLIENT_SECRET_POST.getValue());
@@ -38,15 +42,17 @@ public class ClientAuthenticationMethodTest extends TestCase {
 	}
 
 
-	public void testGetDefault() {
+	@Test
+	void getDefault() {
 
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC,
 		             ClientAuthenticationMethod.getDefault());
 	}
 
 
-	public void testParse()
-		throws ParseException {
+	@Test
+	void parse()
+		throws Exception {
 
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, ClientAuthenticationMethod.parse("client_secret_basic"));
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, ClientAuthenticationMethod.parse("client_secret_post"));
@@ -59,7 +65,8 @@ public class ClientAuthenticationMethodTest extends TestCase {
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 
 		try {
 			ClientAuthenticationMethod.parse(null);
@@ -70,7 +77,8 @@ public class ClientAuthenticationMethodTest extends TestCase {
 	}
 
 
-	public void testParseEmptyValue() {
+	@Test
+	void parseEmptyValue() {
 
 		try {
 			ClientAuthenticationMethod.parse("");

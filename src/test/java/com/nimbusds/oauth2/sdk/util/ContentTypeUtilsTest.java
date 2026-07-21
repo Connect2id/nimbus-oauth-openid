@@ -18,16 +18,19 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class ContentTypeUtilsTest extends TestCase {
+class ContentTypeUtilsTest {
 
 
-	public void testEnsureContentType_matches() throws ParseException {
+	@Test
+	void ensureContentTypeMatches() throws Exception {
 
 		// Exact
 		ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON);
@@ -39,7 +42,8 @@ public class ContentTypeUtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureContentType_nullFound() {
+	@Test
+	void ensureContentTypeNullFound() {
 
 		try {
 			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null);
@@ -64,7 +68,8 @@ public class ContentTypeUtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureContentType_mismatch() {
+	@Test
+	void ensureContentTypeMismatch() {
 
 		try {
 			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, ContentType.APPLICATION_JWT);

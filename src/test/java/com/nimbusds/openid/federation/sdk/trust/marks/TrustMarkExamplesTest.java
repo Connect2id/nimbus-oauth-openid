@@ -24,17 +24,19 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.text.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class TrustMarkExamplesTest extends TestCase {
+class TrustMarkExamplesTest {
 
 
 	// https://openid.net/specs/openid-federation-1_0.html#section-8.4.2
-	public void testParseExample_figures_36_37() throws ParseException, com.nimbusds.oauth2.sdk.ParseException {
+	@Test
+	void parseExampleFigures3637() throws Exception {
 		
 		String jwt =
 			"eyJ0eXAiOiJ0cnVzdC1tYXJrK2p3dCIsImFsZyI6IlJTMjU2Iiwia2" +

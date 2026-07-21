@@ -17,12 +17,16 @@
 
 package com.nimbusds.openid.connect.sdk.claims;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class DeviceSecretHashTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class DeviceSecretHashTest {
 
 
-        public void testConstructor() {
+	@Test
+	void constructor() {
 
                 String value = "aa1heg4TahGe6eiT";
 
@@ -35,7 +39,8 @@ public class DeviceSecretHashTest extends TestCase {
         }
 
 
-        public void testRejectNullValue() {
+	@Test
+	void rejectNullValue() {
 
                 try {
                         new DeviceSecretHash(null);

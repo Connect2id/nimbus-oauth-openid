@@ -17,13 +17,17 @@
 
 package com.nimbusds.openid.connect.sdk.nativesso;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-public class DeviceSecretTest extends TestCase {
+class DeviceSecretTest {
 
 
-        public void testConstructor() {
+	@Test
+	void constructor() {
 
                 String value = "aix5tahwo7De";
                 DeviceSecret deviceSecret = new DeviceSecret(value);
@@ -34,7 +38,8 @@ public class DeviceSecretTest extends TestCase {
         }
 
 
-        public void testParse() {
+	@Test
+	void parse() {
 
                 String value = "aix5tahwo7De";
                 DeviceSecret deviceSecret = DeviceSecret.parse(value);
@@ -46,19 +51,22 @@ public class DeviceSecretTest extends TestCase {
         }
 
 
-        public void testParseNull() {
+	@Test
+	void parseNull() {
 
                 assertNull(DeviceSecret.parse(null));
         }
 
 
-        public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
                 assertNull(DeviceSecret.parse(""));
         }
 
 
-        public void testParseBlank() {
+	@Test
+	void parseBlank() {
 
                 assertNull(DeviceSecret.parse(" "));
         }

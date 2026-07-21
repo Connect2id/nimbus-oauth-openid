@@ -22,16 +22,24 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-public class DeviceAuthorizationResponseTest extends TestCase {
+class DeviceAuthorizationResponseTest {
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("device_code"));
 		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("user_code"));
@@ -45,7 +53,8 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testMinimalSuccess() throws Exception {
+	@Test
+	void minimalSuccess() throws Exception {
 
 		DeviceCode deviceCode = new DeviceCode();
 		UserCode userCode = new UserCode();
@@ -60,7 +69,7 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 		assertEquals(verificationUri, resp.getVerificationUri());
 		assertEquals(lifetime, resp.getLifetime());
 
-		assertEquals(null, resp.getVerificationUriComplete());
+		assertNull(resp.getVerificationUriComplete());
 		assertEquals(5, resp.getInterval());
 
 		assertTrue(resp.getCustomParameters().isEmpty());
@@ -82,14 +91,15 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 		assertEquals(verificationUri, resp.getVerificationUri());
 		assertEquals(lifetime, resp.getLifetime());
 
-		assertEquals(null, resp.getVerificationUriComplete());
+		assertNull(resp.getVerificationUriComplete());
 		assertEquals(5, resp.getInterval());
 
 		assertTrue(resp.getCustomParameters().isEmpty());
 	}
 
 
-	public void testFull() throws Exception {
+	@Test
+	void full() throws Exception {
 
 		DeviceCode deviceCode = new DeviceCode();
 		UserCode userCode = new UserCode();
@@ -145,7 +155,8 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testConstructParseExceptionMissingDeviceCode() throws Exception {
+	@Test
+	void constructParseExceptionMissingDeviceCode() throws Exception {
 
 		DeviceCode deviceCode = null;
 		UserCode userCode = new UserCode();
@@ -179,7 +190,8 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testConstructParseExceptionMissingUserCode() throws Exception {
+	@Test
+	void constructParseExceptionMissingUserCode() throws Exception {
 
 		DeviceCode deviceCode = new DeviceCode();
 		UserCode userCode = null;
@@ -213,7 +225,8 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testConstructParseExceptionMissingVerificationUri() throws Exception {
+	@Test
+	void constructParseExceptionMissingVerificationUri() throws Exception {
 
 		DeviceCode deviceCode = new DeviceCode();
 		UserCode userCode = new UserCode();
@@ -247,7 +260,8 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testConstructExceptionLifetime0() throws Exception {
+	@Test
+	void constructExceptionLifetime0() throws Exception {
 
 		DeviceCode deviceCode = new DeviceCode();
 		UserCode userCode = new UserCode();
@@ -263,7 +277,8 @@ public class DeviceAuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testToErrorResponse() throws Exception {
+	@Test
+	void toErrorResponse() throws Exception {
 
 		DeviceAuthorizationErrorResponse response = new DeviceAuthorizationErrorResponse(
 		                DeviceAuthorizationGrantError.AUTHORIZATION_PENDING);

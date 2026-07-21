@@ -35,7 +35,7 @@ import com.nimbusds.oauth2.sdk.client.ClientMetadata;
 import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import javax.net.ssl.SSLSocketFactory;
@@ -48,6 +48,10 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -55,7 +59,7 @@ import static org.mockito.Mockito.when;
 /**
  * Tests the client authentication verifier.
  */
-public class ClientAuthenticationVerifierTest extends TestCase {
+class ClientAuthenticationVerifierTest {
 
 
 	private static final ClientID VALID_CLIENT_ID = new ClientID("123");
@@ -184,7 +188,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	};
 
 
-	public void testGetters() {
+	@Test
+	void getters() {
 
 		ClientCredentialsSelector<?> selector = new ClientCredentialsSelector() {
 			@Override
@@ -234,7 +239,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testStrictCheckRequiresSingleValuedAud() {
+	@Test
+	void strictCheckRequiresSingleValuedAud() {
 
 		try {
 			new ClientAuthenticationVerifier<>(
@@ -249,7 +255,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretBasic()
+	@Test
+	void happyClientSecretBasic()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretBasic(VALID_CLIENT_ID, VALID_CLIENT_SECRET);
@@ -258,7 +265,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretPost()
+	@Test
+	void happyClientSecretPost()
 		throws Exception{
 
 		ClientAuthentication clientAuthentication = new ClientSecretBasic(VALID_CLIENT_ID, VALID_CLIENT_SECRET);
@@ -267,7 +275,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretBasic_overriddenSecretEquals()
+	@Test
+	void happyClientSecretBasicOverriddenSecretEquals()
 		throws Exception {
 
 		final Secret storedHashBasedSecret = new Secret() {
@@ -307,7 +316,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretJWT()
+	@Test
+	void happyClientSecretJWT()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretJWT(
@@ -330,7 +340,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretJWT_legacy()
+	@Test
+	void happyClientSecretJWTLegacy()
 		throws Exception {
 
 		for (List<Audience> audList: Arrays.asList(
@@ -358,7 +369,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretJWT_expTooFarAhead_reject()
+	@Test
+	void happyClientSecretJWTExpTooFarAheadReject()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretJWT(
@@ -383,7 +395,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretJWT_expTooFarAhead_pass()
+	@Test
+	void happyClientSecretJWTExpTooFarAheadPass()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretJWT(
@@ -403,7 +416,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyClientSecretJWT_withReusePrevention()
+	@Test
+	void happyClientSecretJWTWithReusePrevention()
 		throws Exception {
 
 		ClientSecretJWT clientAuthentication = new ClientSecretJWT(
@@ -429,8 +443,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testClientSecretJWT_erasedStoredSecretValue()
-		throws JOSEException {
+	@Test
+	void clientSecretJWTErasedStoredSecretValue()
+		throws Exception {
 
 		final Secret storedHashBasedSecret = new Secret();
 		storedHashBasedSecret.erase();
@@ -466,7 +481,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyPrivateKeyJWT()
+	@Test
+	void happyPrivateKeyJWT()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
@@ -482,7 +498,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyPrivateKeyJWT_legacy()
+	@Test
+	void happyPrivateKeyJWTLegacy()
 		throws Exception {
 
 		for (List<Audience> audList: Arrays.asList(
@@ -510,7 +527,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyPrivateKeyJWT_withReusePrevention()
+	@Test
+	void happyPrivateKeyJWTWithReusePrevention()
 		throws Exception {
 
 		PrivateKeyJWT clientAuthentication = new PrivateKeyJWT(
@@ -538,7 +556,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyPrivateKeyJWT_withReusePrevention_realImpl()
+	@Test
+	void happyPrivateKeyJWTWithReusePreventionRealImpl()
 		throws Exception {
 
 		PrivateKeyJWT clientAuthentication = new PrivateKeyJWT(
@@ -553,7 +572,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testClientSecretJWT_preventReuse()
+	@Test
+	void clientSecretJWTPreventReuse()
 		throws Exception {
 
 		ClientSecretJWT clientAuthentication = new ClientSecretJWT(
@@ -584,7 +604,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testClientSecretJWT_cannotPreventReuseWithoutJTI()
+	@Test
+	void clientSecretJWTCannotPreventReuseWithoutJTI()
 		throws Exception {
 
 		Date now = new Date();
@@ -612,7 +633,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPrivateKeyJWT_preventReuse()
+	@Test
+	void privateKeyJWTPreventReuse()
 		throws Exception {
 
 		PrivateKeyJWT clientAuthentication = new PrivateKeyJWT(
@@ -645,7 +667,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testClientSecretJWT_preventReuse_realImpl()
+	@Test
+	void clientSecretJWTPreventReuseRealImpl()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretJWT(
@@ -667,7 +690,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPrivateKeyJWT_preventReuse_realImpl()
+	@Test
+	void privateKeyJWTPreventReuseRealImpl()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
@@ -691,8 +715,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testInvalidClientSecretPost_badID()
-		throws JOSEException{
+	@Test
+	void invalidClientSecretPostBadID()
+		throws Exception{
 
 		ClientAuthentication clientAuthentication = new ClientSecretBasic(new ClientID("invalid-id"), VALID_CLIENT_SECRET);
 
@@ -704,8 +729,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testInvalidClientSecretPost_badSecret()
-		throws JOSEException{
+	@Test
+	void invalidClientSecretPostBadSecret()
+		throws Exception{
 
 		ClientAuthentication clientAuthentication = new ClientSecretBasic(VALID_CLIENT_ID, new Secret("invalid-secret"));
 
@@ -717,8 +743,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testInvalidClientSecretJWT_badHMAC()
-		throws JOSEException {
+	@Test
+	void invalidClientSecretJWTBadHMAC()
+		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretJWT(
 			VALID_CLIENT_ID,
@@ -734,8 +761,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testInvalidPrivateKeyJWT_badSignature()
-		throws JOSEException {
+	@Test
+	void invalidPrivateKeyJWTBadSignature()
+		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
 			VALID_CLIENT_ID, URI.create("https://c2id.com"),
@@ -752,8 +780,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testClientSecretJWTBadAudience()
-		throws JOSEException {
+	@Test
+	void clientSecretJWTBadAudience()
+		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretJWT(
 			VALID_CLIENT_ID,
@@ -769,8 +798,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testClientSecretRejectMultipleJWTAudiences()
-                throws JOSEException, InvalidClientException {
+	@Test
+	void clientSecretRejectMultipleJWTAudiences()
+		throws Exception {
 
 		ClientAuthentication clientAuthentication = new ClientSecretJWT(
 			VALID_CLIENT_ID,
@@ -801,8 +831,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPrivateKeyJWTBadAudience()
-                throws JOSEException {
+	@Test
+	void privateKeyJWTBadAudience()
+		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
 			VALID_CLIENT_ID,
@@ -820,8 +851,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPrivateKeyRejectMultipleJWTAudiences()
-                throws JOSEException, InvalidClientException {
+	@Test
+	void privateKeyRejectMultipleJWTAudiences()
+		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
 			VALID_CLIENT_ID,
@@ -852,8 +884,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testExpiredClientSecretJWT()
-		throws JOSEException {
+	@Test
+	void expiredClientSecretJWT()
+		throws Exception {
 
 		Date now = new Date();
 		Date before5min = new Date(now.getTime() - 5*60*1000L);
@@ -879,8 +912,9 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testExpiredPrivateKeyJWT()
-		throws JOSEException {
+	@Test
+	void expiredPrivateKeyJWT()
+		throws Exception {
 
 		Date now = new Date();
 		Date before5min = new Date(now.getTime() - 5*60*1000L);
@@ -906,7 +940,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testReloadRemoteJWKSet()
+	@Test
+	void reloadRemoteJWKSet()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
@@ -920,7 +955,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testReloadRemoteJWKSet_preventReuse()
+	@Test
+	void reloadRemoteJWKSetPreventReuse()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
@@ -943,7 +979,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testReloadRemoteJWKSet_badSignature()
+	@Test
+	void reloadRemoteJWKSetBadSignature()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PrivateKeyJWT(
@@ -961,7 +998,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPubKeyTLSClientAuth_ok()
+	@Test
+	void pubKeyTLSClientAuthOk()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSelfSignedCertificate(
@@ -979,7 +1017,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPubKeyTLSClientAuth_signedByCA_ok()
+	@Test
+	void pubKeyTLSClientAuthSignedByCAOk()
 		throws Exception {
 
 		// Generate CA key pair
@@ -1009,7 +1048,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPubKeyTLSClientAuth_okWithReload()
+	@Test
+	void pubKeyTLSClientAuthOkWithReload()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSelfSignedCertificate(
@@ -1027,7 +1067,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPubKeyTLSClientAuth_signedByCA_okWithReload()
+	@Test
+	void pubKeyTLSClientAuthSignedByCAOkWithReload()
 		throws Exception {
 
 		// Generate CA key pair
@@ -1056,7 +1097,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 		createBasicVerifier().verify(clientAuthentication, Collections.singleton(Hint.CLIENT_HAS_REMOTE_JWK_SET), null);
 	}
 
-	public void testPubKeyTLSClientAuth_badSignature()
+	@Test
+	void pubKeyTLSClientAuthBadSignature()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSelfSignedCertificate(
@@ -1078,7 +1120,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 		}
 	}
 
-	public void testPubKeyTLSClientAuth_signedByCA_badSignature()
+	@Test
+	void pubKeyTLSClientAuthSignedByCABadSignature()
 		throws Exception {
 
 		// Generate CA key pair
@@ -1113,7 +1156,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testPubKeyTLSClientAuth_missingCertificate()
+	@Test
+	void pubKeyTLSClientAuthMissingCertificate()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new SelfSignedTLSClientAuthentication(
@@ -1129,7 +1173,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testTLSClientAuth_ok()
+	@Test
+	void tlsClientAuthOk()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PKITLSClientAuthentication(
@@ -1141,7 +1186,8 @@ public class ClientAuthenticationVerifierTest extends TestCase {
 	}
 
 
-	public void testTLSClientAuth_badSubjectDN()
+	@Test
+	void tlsClientAuthBadSubjectDN()
 		throws Exception {
 
 		ClientAuthentication clientAuthentication = new PKITLSClientAuthentication(

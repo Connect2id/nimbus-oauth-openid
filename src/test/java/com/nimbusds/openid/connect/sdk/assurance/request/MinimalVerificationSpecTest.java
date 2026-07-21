@@ -20,21 +20,27 @@ package com.nimbusds.openid.connect.sdk.assurance.request;
 
 import java.util.Arrays;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.assurance.IdentityTrustFramework;
 
 
-public class MinimalVerificationSpecTest extends TestCase {
+class MinimalVerificationSpecTest {
 
 
 	// default constructor
-	public void testMinimal()
-		throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		VerificationSpec spec = new MinimalVerificationSpec();
 
@@ -47,8 +53,9 @@ public class MinimalVerificationSpecTest extends TestCase {
 
 
 	// IdentityTrustFramework constructor
-	public void testWithTrustFramework_set()
-		throws ParseException {
+	@Test
+	void withTrustFrameworkSet()
+		throws Exception {
 
 		VerificationSpec spec = new MinimalVerificationSpec(IdentityTrustFramework.DE_AML);
 
@@ -61,8 +68,9 @@ public class MinimalVerificationSpecTest extends TestCase {
 
 
 	// IdentityTrustFramework constructor
-	public void testWithTrustFramework_null()
-		throws ParseException {
+	@Test
+	void withTrustFrameworkNull()
+		throws Exception {
 
 		MinimalVerificationSpec spec = new MinimalVerificationSpec((IdentityTrustFramework) null);
 
@@ -75,8 +83,9 @@ public class MinimalVerificationSpecTest extends TestCase {
 
 
 	// List<IdentityTrustFramework> constructor
-	public void testWithMultipleTrustFrameworks_set()
-		throws ParseException {
+	@Test
+	void withMultipleTrustFrameworksSet()
+		throws Exception {
 
 		VerificationSpec spec = new MinimalVerificationSpec(Arrays.asList(IdentityTrustFramework.DE_AML, IdentityTrustFramework.EIDAS));
 
@@ -89,8 +98,9 @@ public class MinimalVerificationSpecTest extends TestCase {
 
 
 	// List<IdentityTrustFramework> constructor
-	public void testWithMultipleTrustFrameworks_null()
-		throws ParseException {
+	@Test
+	void withMultipleTrustFrameworksNull()
+		throws Exception {
 
 		MinimalVerificationSpec spec = new MinimalVerificationSpec((IdentityTrustFramework) null);
 
@@ -103,8 +113,9 @@ public class MinimalVerificationSpecTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-7.6.1
-	public void testParseExample()
-		throws ParseException {
+	@Test
+	void parseExample()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -117,7 +128,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_emptyJSONObject() {
+	@Test
+	void parseEmptyJSONObject() {
 
 		try {
 			MinimalVerificationSpec.parse(new JSONObject());
@@ -128,7 +140,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_missingTrustFrameworkKey() {
+	@Test
+	void parseMissingTrustFrameworkKey() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("time", null);
@@ -142,7 +155,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_emptyTrustFrameworkSpec() throws ParseException {
+	@Test
+	void parseEmptyTrustFrameworkSpec() throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("trust_framework", new JSONObject());
@@ -153,7 +167,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_nullTrustFrameworkValue() {
+	@Test
+	void parseNullTrustFrameworkValue() {
 
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
@@ -169,7 +184,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_nullTrustFrameworkValues() {
+	@Test
+	void parseNullTrustFrameworkValues() {
 
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
@@ -185,7 +201,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_emptyTrustFrameworkValues() {
+	@Test
+	void parseEmptyTrustFrameworkValues() {
 
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
@@ -201,7 +218,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_trustFrameworkValueAndValues() {
+	@Test
+	void parseTrustFrameworkValueAndValues() {
 
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
@@ -221,8 +239,9 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_trustFramework_value()
-		throws ParseException {
+	@Test
+	void parseTrustFrameworkValue()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
@@ -235,8 +254,9 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testParse_trustFramework_twoValues()
-		throws ParseException {
+	@Test
+	void parseTrustFrameworkTwoValues()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		JSONObject tfSpec = new JSONObject();
@@ -268,7 +288,8 @@ public class MinimalVerificationSpecTest extends TestCase {
 	}
 
 
-	public void testExtendWithIncludeAttachmentsSetter() throws ParseException {
+	@Test
+	void extendWithIncludeAttachmentsSetter() throws Exception {
 
 		ExtendedSpec ext = new ExtendedSpec(IdentityTrustFramework.DE_AML);
 

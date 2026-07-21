@@ -19,20 +19,28 @@ package com.nimbusds.oauth2.sdk.id;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class IssuerTest extends TestCase {
+
+class IssuerTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 
@@ -41,7 +49,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testStaticIssuerValidation() {
+	@Test
+	void staticIssuerValidation() {
 
 		assertTrue(Issuer.isValid(new Issuer("https://c2id.com/")));
 		assertTrue(Issuer.isValid(new Issuer("https://c2id.com/oidc/")));
@@ -55,7 +64,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testStaticStringValidation() {
+	@Test
+	void staticStringValidation() {
 
 		assertTrue(Issuer.isValid("https://c2id.com/"));
 		assertTrue(Issuer.isValid("https://c2id.com/oidc/"));
@@ -69,7 +79,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testStaticStringValidationWithComplexURIs() {
+	@Test
+	void staticStringValidationWithComplexURIs() {
 		// Test with port numbers
 		assertTrue(Issuer.isValid("https://example.com:8080"));
 		assertTrue(Issuer.isValid("https://example.com:443"));
@@ -87,13 +98,15 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testStaticStringValidationWithEmptyString() {
+	@Test
+	void staticStringValidationWithEmptyString() {
 		assertFalse(Issuer.isValid(""));
 		assertFalse(Issuer.isValid("   "));
 	}
 
 
-	public void testStaticStringValidationWithSchemeVariations() {
+	@Test
+	void staticStringValidationWithSchemeVariations() {
 		// Test case sensitivity
 		assertFalse(Issuer.isValid("HTTP://example.com"));
 		assertFalse(Issuer.isValid("Http://example.com"));
@@ -102,8 +115,9 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testStaticURIValidation()
-		throws URISyntaxException {
+	@Test
+	void staticURIValidation()
+		throws Exception {
 
 		assertTrue(Issuer.isValid(new URI("https://c2id.com/")));
 		assertTrue(Issuer.isValid(new URI("https://c2id.com/oidc/")));
@@ -117,7 +131,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testInstanceValidation() {
+	@Test
+	void instanceValidation() {
 
 		assertTrue(new Issuer("https://c2id.com/").isValid());
 		assertTrue(new Issuer("https://c2id.com/oidc/").isValid());
@@ -130,7 +145,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testConstructorWithInvalidString() {
+	@Test
+	void constructorWithInvalidString() {
 
 		// Invalid scheme
 		Issuer issuer1 = new Issuer("http://example.com");
@@ -150,7 +166,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testConstructorWithInvalidURI() throws URISyntaxException {
+	@Test
+	void constructorWithInvalidURI() throws Exception {
 		// Invalid URI values that should ideally be rejected at construction time
 
 		URI httpUri = new URI("http://example.com");
@@ -167,14 +184,16 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testURIConstructor() {
+	@Test
+	void uriConstructor() {
 
 		assertEquals("https://c2id.com", new Issuer(URI.create("https://c2id.com")).getValue());
 		assertEquals(new Issuer(URI.create("https://c2id.com")), new Issuer("https://c2id.com"));
 	}
 
 
-	public void testClientIDConstructor() {
+	@Test
+	void clientIDConstructor() {
 
 		assertEquals("123", new Issuer(new ClientID("123")).getValue());
 		assertEquals(new Issuer("123"), new Issuer(new ClientID("123")));
@@ -184,7 +203,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testConstructorWithInvalidIdentifier() {
+	@Test
+	void constructorWithInvalidIdentifier() {
 		ClientID invalidClientID = new ClientID("not-a-valid-uri");
 		Issuer issuer = new Issuer(invalidClientID);
 		assertFalse(issuer.isValid());
@@ -194,15 +214,17 @@ public class IssuerTest extends TestCase {
 		assertFalse(issuer2.isValid());
 	}
 
-	
-	public void testParse() throws ParseException {
+
+	@Test
+	void parse() throws Exception {
 		
 		Issuer issuer = new Issuer("https://c2id.com");
 		assertEquals(issuer, Issuer.parse(issuer.getValue()));
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 
 		try {
 			assertNull(Issuer.parse(null));
@@ -211,10 +233,11 @@ public class IssuerTest extends TestCase {
 			assertEquals("The value must not be null or blank", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseWithWhitespace()
-		throws ParseException {
+
+
+	@Test
+	void parseWithWhitespace()
+		throws Exception {
 
 		for (String ws : new String[]{"", " ", "   ", "\t", "\n"}) {
 			try {
@@ -231,7 +254,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		Issuer a = new Issuer("https://c2id.com");
 		Issuer b = new Issuer("https://c2id.com");
@@ -247,26 +271,30 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testEqualsWithNull() {
+	@Test
+	void equalsWithNull() {
 		Issuer issuer = new Issuer("https://example.com");
-		assertFalse(issuer.equals(null));
+		assertNotEquals(null, issuer);
 	}
 
 
-	public void testEqualsWithDifferentClass() {
+	@Test
+	void equalsWithDifferentClass() {
 		Issuer issuer = new Issuer("https://example.com");
-		assertFalse(issuer.equals("https://example.com"));
-		assertFalse(issuer.equals(new ClientID("https://example.com")));
+		assertNotEquals("https://example.com", issuer);
+		assertNotEquals(issuer, new ClientID("https://example.com"));
 	}
 
 
-	public void testEqualsWithSameReference() {
+	@Test
+	void equalsWithSameReference() {
 		Issuer issuer = new Issuer("https://example.com");
-		assertTrue(issuer.equals(issuer));
+		assertEquals(issuer, issuer);
 	}
 
 
-	public void testHashCodeConsistency() {
+	@Test
+	void hashCodeConsistency() {
 		Issuer issuer1 = new Issuer("https://example.com");
 		Issuer issuer2 = new Issuer("https://example.com");
 
@@ -280,7 +308,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testEqualsIgnoreTrailingSlash() {
+	@Test
+	void equalsIgnoreTrailingSlash() {
 
 		// Valid issuer URLs
 		Issuer a = new Issuer("https://c2id.com");
@@ -326,7 +355,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testEqualsIgnoreTrailingSlashWithMalformedURI() {
+	@Test
+	void equalsIgnoreTrailingSlashWithMalformedURI() {
 		// Test with values that can't be converted to URI
 		Issuer issuer1 = new Issuer("not a uri");
 		Issuer issuer2 = new Issuer("also not a uri");
@@ -337,7 +367,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testEqualsIgnoreTrailingSlashWithMultipleSlashes() {
+	@Test
+	void equalsIgnoreTrailingSlashWithMultipleSlashes() {
 		Issuer issuer1 = new Issuer("https://example.com");
 		Issuer issuer2 = new Issuer("https://example.com///");
 
@@ -346,7 +377,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testEqualsIgnoreTrailingSlashWithInvalidIssuers() {
+	@Test
+	void equalsIgnoreTrailingSlashWithInvalidIssuers() {
 		Issuer issuer1 = new Issuer("https://example.com?query=1");
 		Issuer issuer2 = new Issuer("https://example.com?query=1/");
 
@@ -355,7 +387,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testEqualsIgnoreTrailingSlashWithURICreationFailure() {
+	@Test
+	void equalsIgnoreTrailingSlashWithURICreationFailure() {
 		// Test case where URI.create() might throw IllegalArgumentException
 		// This is harder to trigger but could happen with very malformed URIs
 		Issuer validIssuer = new Issuer("https://example.com");
@@ -367,7 +400,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testSerialization() throws Exception {
+	@Test
+	void serialization() throws Exception {
 		Issuer original = new Issuer("https://example.com");
 
 		// Test toString consistency
@@ -379,7 +413,8 @@ public class IssuerTest extends TestCase {
 	}
 
 
-	public void testMemoryUsageWithManyInstances() {
+	@Test
+	void memoryUsageWithManyInstances() {
 		// Create many issuers to test for memory leaks
 		List<Issuer> issuers = new ArrayList<>();
 		for (int i = 0; i < 1000; i++) {

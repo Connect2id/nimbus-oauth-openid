@@ -20,17 +20,23 @@ package com.nimbusds.oauth2.sdk.token;
 
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AccessTokenParseUtilsTest extends TestCase {
+
+class AccessTokenParseUtilsTest {
 
 
-	public void testDetermineAccessTokenType_Bearer()
-		throws ParseException {
+	@Test
+	void determineAccessTokenTypeBearer()
+		throws Exception {
 
 		for (String header: Arrays.asList(
 			"Bearer na3uJaeJaipheexohf8zi0ong9ayienu",
@@ -41,8 +47,9 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_DPoP()
-		throws ParseException {
+	@Test
+	void determineAccessTokenTypeDPoP()
+		throws Exception {
 
 		for (String header: Arrays.asList(
 			"DPoP na3uJaeJaipheexohf8zi0ong9ayienu",
@@ -53,8 +60,9 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_null()
-		throws ParseException {
+	@Test
+	void determineAccessTokenTypeNull()
+		throws Exception {
 
 		try {
 			AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader(null);
@@ -65,7 +73,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_empty() {
+	@Test
+	void determineAccessTokenTypeEmpty() {
 		try {
 			AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("");
 			fail();
@@ -75,7 +84,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_blank() {
+	@Test
+	void determineAccessTokenTypeBlank() {
 		try {
 			AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader(" ");
 			fail();
@@ -85,7 +95,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_schemeOnly() {
+	@Test
+	void determineAccessTokenTypeSchemeOnly() {
 		try {
 			AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("Bearer");
 			fail();
@@ -95,7 +106,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_BearerFollowedByWhitespace() {
+	@Test
+	void determineAccessTokenTypeBearerFollowedByWhitespace() {
 		try {
 			AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("Bearer ");
 			fail();
@@ -105,15 +117,17 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_SID()
-		throws ParseException {
+	@Test
+	void determineAccessTokenTypeSID()
+		throws Exception {
 
 		AccessTokenType type = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("SID na3uJaeJaipheexohf8zi0ong9ayienu");
 		assertEquals("SID", type.getValue());
 	}
 
 
-	public void testDetermineAccessTokenType_SIDFollowedByWhitespace() {
+	@Test
+	void determineAccessTokenTypeSIDFollowedByWhitespace() {
 		try {
 			AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("SID ");
 			fail();
@@ -123,23 +137,26 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testDetermineAccessTokenType_unknownScheme()
-		throws ParseException {
+	@Test
+	void determineAccessTokenTypeUnknownScheme()
+		throws Exception {
 
 		AccessTokenType type = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("CustomAuth token123");
 		assertEquals("CustomAuth", type.getValue());
 	}
 
 
-	public void testDetermineAccessTokenType_multipleSpaces()
-		throws ParseException {
+	@Test
+	void determineAccessTokenTypeMultipleSpaces()
+		throws Exception {
 
 		AccessTokenType type = AccessTokenParseUtils.determineAccessTokenTypeFromAuthorizationHeader("Bearer    token123");
 		assertEquals(AccessTokenType.BEARER, type);
 	}
 
 
-	public void testParseValueFromHeader_Bearer() throws ParseException {
+	@Test
+	void parseValueFromHeaderBearer() throws Exception {
 
 		String tokenValue = "ooth3oo1Ahth9toh";
 
@@ -152,7 +169,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_DPoP() throws ParseException {
+	@Test
+	void parseValueFromHeaderDPoP() throws Exception {
 
 		String tokenValue = "ooth3oo1Ahth9toh";
 
@@ -165,7 +183,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_SID() throws ParseException {
+	@Test
+	void parseValueFromHeaderSID() throws Exception {
 
 		String tokenValue = "WYqFXK7Q4HFnJv0hiT3Fgw.-oVkvSXgalUuMQDfEsh1lw";
 
@@ -178,7 +197,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_emptyHeader() {
+	@Test
+	void parseValueFromHeaderEmptyHeader() {
 
 		for (AccessTokenType type: Arrays.asList(AccessTokenType.BEARER, AccessTokenType.DPOP, new AccessTokenType("SID"))) {
 			try {
@@ -188,15 +208,16 @@ public class AccessTokenParseUtilsTest extends TestCase {
 				assertEquals("Missing HTTP Authorization header", e.getMessage());
 				ErrorObject errorObject = e.getErrorObject();
 				assertNotNull(errorObject);
-				assertNull(type + "", errorObject.getCode());
-				assertNull(type + "", errorObject.getDescription());
+				assertNull(errorObject.getCode(), type + "");
+				assertNull(errorObject.getDescription(), type + "");
 				assertEquals(401, errorObject.getHTTPStatusCode());
 			}
 		}
 	}
 
 
-	public void testParseValueFromHeader_invalidHeader() {
+	@Test
+	void parseValueFromHeaderInvalidHeader() {
 
 		for (AccessTokenType type: Arrays.asList(AccessTokenType.BEARER, AccessTokenType.DPOP, new AccessTokenType("SID"))) {
 			try {
@@ -214,7 +235,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_missingToken() {
+	@Test
+	void parseValueFromHeaderMissingToken() {
 
 		for (AccessTokenType type: Arrays.asList(AccessTokenType.BEARER, AccessTokenType.DPOP, new AccessTokenType("SID"))) {
 			try {
@@ -232,7 +254,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_tokenTypeMismatch() {
+	@Test
+	void parseValueFromHeaderTokenTypeMismatch() {
 
 		try {
 			AccessTokenParseUtils.parseValueFromAuthorizationHeader("DPoP ooSh1eiMowae6ahK", AccessTokenType.BEARER);
@@ -272,7 +295,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_nullHeader() {
+	@Test
+	void parseValueFromHeaderNullHeader() {
 		try {
 			AccessTokenParseUtils.parseValueFromAuthorizationHeader(null, AccessTokenType.BEARER);
 			fail();
@@ -282,8 +306,9 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_nullTokenType()
-		throws ParseException {
+	@Test
+	void parseValueFromHeaderNullTokenType()
+		throws Exception {
 
 		try {
 			AccessTokenParseUtils.parseValueFromAuthorizationHeader("Bearer token123", null);
@@ -294,15 +319,17 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseValueFromHeader_tokenWithWhitespace()
-		throws ParseException {
+	@Test
+	void parseValueFromHeaderTokenWithWhitespace()
+		throws Exception {
 
 		String tokenValue = AccessTokenParseUtils.parseValueFromAuthorizationHeader("Bearer    token123", AccessTokenType.BEARER);
 		assertEquals("token123", tokenValue);
 	}
 
 
-	public void testParseExpiresIn() throws ParseException {
+	@Test
+	void parseExpiresIn() throws Exception {
 
 		for (Object value: Arrays.asList(600L, 600, "600")) {
 			JSONObject jsonObject = new JSONObject();
@@ -313,7 +340,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseExpiresIn_notInteger() {
+	@Test
+	void parseExpiresInNotInteger() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("expires_in", "abc");
@@ -327,16 +355,18 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseExpiresIn_missing()
-		throws ParseException {
+	@Test
+	void parseExpiresInMissing()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		assertEquals(0L, AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject));
 	}
 
 
-	public void testParseExpiresIn_nullJSONObject()
-		throws ParseException {
+	@Test
+	void parseExpiresInNullJSONObject()
+		throws Exception {
 
 		try {
 			AccessTokenParseUtils.parseLifetimeFromJSONObject(null);
@@ -347,7 +377,8 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseExpiresIn_negativeValue() {
+	@Test
+	void parseExpiresInNegativeValue() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("expires_in", -100);
@@ -360,8 +391,9 @@ public class AccessTokenParseUtilsTest extends TestCase {
 	}
 
 
-	public void testParseExpiresIn_zeroValue()
-		throws ParseException {
+	@Test
+	void parseExpiresInZeroValue()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("expires_in", 0);

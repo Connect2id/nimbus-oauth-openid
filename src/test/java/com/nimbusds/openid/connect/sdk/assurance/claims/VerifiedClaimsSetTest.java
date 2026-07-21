@@ -21,10 +21,12 @@ package com.nimbusds.openid.connect.sdk.assurance.claims;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.assurance.IdentityTrustFramework;
 import com.nimbusds.openid.connect.sdk.assurance.IdentityVerification;
@@ -32,7 +34,7 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.*;
 import com.nimbusds.openid.connect.sdk.claims.PersonClaims;
 
 
-public class VerifiedClaimsSetTest extends TestCase {
+class VerifiedClaimsSetTest {
 
 
 	private static final IdentityVerification createSampleVerification() {
@@ -53,7 +55,8 @@ public class VerifiedClaimsSetTest extends TestCase {
 	}
 
 
-	public void testConstructor_argRequirement() {
+	@Test
+	void constructorArgRequirement() {
 
 		try {
 			new VerifiedClaimsSet(null, null);
@@ -71,7 +74,8 @@ public class VerifiedClaimsSetTest extends TestCase {
 	}
 
 
-	public void testMethods() throws ParseException {
+	@Test
+	void methods() throws Exception {
 
 		IdentityVerification verification = createSampleVerification();
 		PersonClaims sampleClaims = createSampleClaims();
@@ -92,7 +96,8 @@ public class VerifiedClaimsSetTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/id_document.json
-	public void testParseExample_idDocument()
+	@Test
+	void parseExampleIdDocument()
 		throws Exception {
 
 		String json = "{  " +
@@ -177,8 +182,9 @@ public class VerifiedClaimsSetTest extends TestCase {
 
 
 	// https://openid.net/specs/openid-connect-4-identity-assurance-1_0.html#id-document-1
-	public void testParseExample_idDocument_plus_utilityBill()
-		throws ParseException {
+	@Test
+	void parseExampleIdDocumentPlusUtilityBill()
+		throws Exception {
 
 		String json = "{" +
 //			"   \"verified_claims\":{" +
@@ -280,7 +286,8 @@ public class VerifiedClaimsSetTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/eidas.json
-	public void testParseExample_QES()
+	@Test
+	void parseExampleQES()
 		throws Exception {
 
 		String json = "{" +

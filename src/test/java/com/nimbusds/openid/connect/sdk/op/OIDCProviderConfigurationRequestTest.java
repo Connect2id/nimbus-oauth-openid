@@ -22,19 +22,25 @@ import com.nimbusds.oauth2.sdk.SerializeException;
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Issuer;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class OIDCProviderConfigurationRequestTest extends TestCase {
+class OIDCProviderConfigurationRequestTest {
 
 
-	public void testWellKnownPath() {
+	@Test
+	void wellKnownPath() {
 
 		assertEquals("/.well-known/openid-configuration", OIDCProviderConfigurationRequest.OPENID_PROVIDER_WELL_KNOWN_PATH);
 	}
 
 
-	public void testConstruct() {
+	@Test
+	void construct() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -49,7 +55,8 @@ public class OIDCProviderConfigurationRequestTest extends TestCase {
 	}
 
 
-	public void testConstruct_defaultPostfix() {
+	@Test
+	void constructDefaultPostfix() {
 
 		Issuer issuer = new Issuer("https://c2id.com/op");
 
@@ -64,7 +71,8 @@ public class OIDCProviderConfigurationRequestTest extends TestCase {
 	}
 
 
-	public void testConstruct_postfix() {
+	@Test
+	void constructPostfix() {
 
 		Issuer issuer = new Issuer("https://c2id.com/op");
 
@@ -79,7 +87,8 @@ public class OIDCProviderConfigurationRequestTest extends TestCase {
 	}
 
 
-	public void testConstruct_infix() {
+	@Test
+	void constructInfix() {
 
 		Issuer issuer = new Issuer("https://c2id.com/op");
 
@@ -94,7 +103,8 @@ public class OIDCProviderConfigurationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructFromInvalidIssuer() {
+	@Test
+	void constructFromInvalidIssuer() {
 
 		try {
 			new OIDCProviderConfigurationRequest(new Issuer("c2id.com")).toHTTPRequest();

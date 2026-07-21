@@ -27,11 +27,13 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
 import static net.jadler.Jadler.*;
-
-import junit.framework.TestCase;
-import org.junit.After;
-import org.junit.Before;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSAEncrypter;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -60,16 +62,16 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
  * Tests the static factory method with HTTP retrieval of remote OP JWK set to
  * complete ID token validation.
  */
-public class IDTokenValidatorWithHTTPTest extends TestCase {
+class IDTokenValidatorWithHTTPTest {
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		initJadler();
 	}
 
 
-	@After
-	public void tearDown() {
+	@AfterEach
+	void tearDown() {
 		closeJadler();
 	}
 
@@ -117,7 +119,8 @@ public class IDTokenValidatorWithHTTPTest extends TestCase {
 	}
 
 
-	public void testStaticFactoryMethod_RS256()
+	@Test
+	void staticFactoryMethodRS256()
 		throws Exception {
 
 		// Create OP metadata
@@ -217,7 +220,8 @@ public class IDTokenValidatorWithHTTPTest extends TestCase {
 	}
 
 
-	public void testStaticFactoryMethod_nested_JWS_JWE()
+	@Test
+	void staticFactoryMethodNestedJWSJWE()
 		throws Exception {
 
 		// Create OP metadata
@@ -337,7 +341,8 @@ public class IDTokenValidatorWithHTTPTest extends TestCase {
 	}
 
 
-	public void testStaticFactoryMethod_RS256_resolveFromIssuer()
+	@Test
+	void staticFactoryMethodRS256ResolveFromIssuer()
 		throws Exception {
 
 		// Create OP metadata

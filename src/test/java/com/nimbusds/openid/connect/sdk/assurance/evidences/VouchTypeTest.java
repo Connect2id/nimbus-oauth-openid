@@ -18,27 +18,33 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 
-public class VouchTypeTest extends TestCase {
+class VouchTypeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("written_attestation", VouchType.WRITTEN_ATTESTATION.getValue());
 		assertEquals("digital_attestation", VouchType.DIGITAL_ATTESTATION.getValue());
 	}
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
-		assertEquals(new VouchType("written_attestation"), VouchType.WRITTEN_ATTESTATION);
+		assertEquals(VouchType.WRITTEN_ATTESTATION, new VouchType("written_attestation"));
 		assertEquals(new VouchType("written_attestation").hashCode(), VouchType.WRITTEN_ATTESTATION.hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(VouchType.WRITTEN_ATTESTATION, VouchType.DIGITAL_ATTESTATION);
 		assertNotSame(VouchType.WRITTEN_ATTESTATION.hashCode(), VouchType.DIGITAL_ATTESTATION.hashCode());

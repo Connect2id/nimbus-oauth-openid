@@ -22,16 +22,22 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * Tests the audience class.
  */
-public class AudienceTest extends TestCase {
+class AudienceTest {
 
 
-	public void testToAudienceList() {
+	@Test
+	void toAudienceList() {
 
 		Audience audience = new Audience("http://client.com");
 
@@ -42,25 +48,28 @@ public class AudienceTest extends TestCase {
 	}
 
 
-	public void testURIConstructor() {
+	@Test
+	void uriConstructor() {
 
 		URI uri = URI.create("https://c2id.com");
 		Audience aud = new Audience(uri);
 		assertEquals(uri.toString(), aud.getValue());
-		assertTrue(aud.equals(new Audience("https://c2id.com")));
+		assertEquals(aud, new Audience("https://c2id.com"));
 	}
 
 
-	public void testClientIDConstructor() {
+	@Test
+	void clientIDConstructor() {
 
 		ClientID clientID = new ClientID("123");
 		Audience aud = new Audience(clientID);
 		assertEquals(clientID.toString(), aud.getValue());
-		assertTrue(aud.equals(new Audience("123")));
+		assertEquals(aud, new Audience("123"));
 	}
 
 
-	public void testToStringListSingle() {
+	@Test
+	void toStringListSingle() {
 
 		assertNull(Audience.toStringList((Audience)null));
 
@@ -69,7 +78,8 @@ public class AudienceTest extends TestCase {
 	}
 
 
-	public void testToStringList() {
+	@Test
+	void toStringList() {
 
 		assertNull(Audience.toStringList((List<Audience>)null));
 
@@ -79,7 +89,8 @@ public class AudienceTest extends TestCase {
 	}
 
 
-	public void testFromStringList() {
+	@Test
+	void fromStringList() {
 
 		assertNull(Audience.create((List<String>)null));
 
@@ -89,7 +100,8 @@ public class AudienceTest extends TestCase {
 	}
 
 
-	public void testMatchesAny() {
+	@Test
+	void matchesAny() {
 
 		assertTrue(Audience.matchesAny(Audience.create("A"), Audience.create("A")));
 		assertTrue(Audience.matchesAny(Audience.create("A", "B"), Audience.create("A")));

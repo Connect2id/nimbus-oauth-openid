@@ -18,7 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
@@ -31,16 +30,16 @@ import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.text.ParseException;
 import java.util.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static org.junit.Assert.*;
 
-
-public class DPoPProofClaimsSetVerifierTest {
+class DPoPProofClaimsSetVerifierTest {
 
 
 	private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
@@ -59,7 +58,7 @@ public class DPoPProofClaimsSetVerifierTest {
 
 
 	@Test
-	public void rejectMaxAgeShorterThanMaxClockSkew() {
+	void rejectMaxAgeShorterThanMaxClockSkew() {
 
 		try {
 			new DPoPProofClaimsSetVerifier(URI.create("https://c2id.com/token"), "POST", (Set<Nonce>) null, 5, 4, false, null);
@@ -71,7 +70,7 @@ public class DPoPProofClaimsSetVerifierTest {
 
 
 	@Test
-        public void testForTimeRangesOfIAT() throws BadJWTException {
+	void forTimeRangesOfIAT() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -153,8 +152,8 @@ public class DPoPProofClaimsSetVerifierTest {
 		}
 	}
 
-        @Test
-        public void testForTimeRangesOfIAT_maxClockSkewEqualsMaxAge() throws BadJWTException {
+	@Test
+	void forTimeRangesOfIATMaxClockSkewEqualsMaxAge() throws Exception {
 
 		final long maxClockSkewSeconds = 5;
 		final long maxAgeSeconds = maxClockSkewSeconds;
@@ -241,8 +240,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void testForTimeRangesOfIAT_deprecated() throws BadJWTException {
+	@Test
+	void forTimeRangesOfIATDeprecated() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -277,8 +276,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void testPass_contextReceiverMustReferenceJWTClaimsSet() throws BadJWTException {
+	@Test
+	void passContextReceiverMustReferenceJWTClaimsSet() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -309,8 +308,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void testFail_contextReceiverMustReferenceJWTClaimsSet() {
+	@Test
+	void failContextReceiverMustReferenceJWTClaimsSet() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -351,8 +350,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void testPassWithNonce() throws BadJWTException {
+	@Test
+	void passWithNonce() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -377,8 +376,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void testPassWithSetOfAcceptedNonces() throws BadJWTException {
+	@Test
+	void passWithSetOfAcceptedNonces() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -409,8 +408,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void testPassWithSetOfAcceptedNonces_includingNullValue() throws BadJWTException {
+	@Test
+	void passWithSetOfAcceptedNoncesIncludingNullValue() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -431,8 +430,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_invalidMethod() {
+	@Test
+	void invalid_method() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -465,8 +464,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_invalidEndpoint() {
+	@Test
+	void invalid_endpoint() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -499,8 +498,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_invalidNonce() {
+	@Test
+	void invalid_nonce() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -535,8 +534,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_nonceNotExpected() {
+	@Test
+	void nonce_not_expected() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -587,8 +586,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_htmMissing() {
+	@Test
+	void htm_missing() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -620,8 +619,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_htuMissing() {
+	@Test
+	void htu_missing() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -653,8 +652,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_nonceMissing() {
+	@Test
+	void nonce_missing() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -689,8 +688,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_nonceEmpty() {
+	@Test
+	void nonce_empty() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -726,8 +725,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_nonceBlank() {
+	@Test
+	void nonce_blank() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -762,8 +761,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_nonceNotString() {
+	@Test
+	void nonce_not_string() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -799,8 +798,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_iatMissing() {
+	@Test
+	void iat_missing() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -831,8 +830,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_jtiMissing() {
+	@Test
+	void jti_missing() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -863,8 +862,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_athMissing() {
+	@Test
+	void ath_missing() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -897,8 +896,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_athEmpty() {
+	@Test
+	void ath_empty() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -932,8 +931,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_athNotString() {
+	@Test
+	void ath_not_string() {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -967,8 +966,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_ath() throws JOSEException, ParseException, BadJWTException {
+	@Test
+	void ath() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");
@@ -995,8 +994,8 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
-        @Test
-        public void test_ath_withNonce() throws JOSEException, ParseException, BadJWTException {
+	@Test
+	void ath_with_nonce() throws Exception {
 
 		String method = "POST";
 		URI endpoint = URI.create("https://c2id.com/token");

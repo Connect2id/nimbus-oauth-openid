@@ -20,16 +20,19 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class SubordinateListingErrorResponseTest {
+class SubordinateListingErrorResponseTest {
 
 
-        @Test
-        public void testLifecycle() throws Exception {
+	@Test
+	void lifecycle() throws Exception {
 
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
@@ -51,8 +54,8 @@ public class SubordinateListingErrorResponseTest {
 	}
 
 
-        @Test
-        public void testRejectNullErrorObject() {
+	@Test
+	void rejectNullErrorObject() {
 		
 		try {
 			new EntityListingErrorResponse(null);
@@ -64,7 +67,7 @@ public class SubordinateListingErrorResponseTest {
 
 
 	@Test
-	public void testParse_rejectHTTPSuccess() {
+	void parseRejectHTTPSuccess() {
 
 		try {
 			EntityListingErrorResponse.parse(new HTTPResponse(200));
@@ -76,7 +79,7 @@ public class SubordinateListingErrorResponseTest {
 
 
 	@Test
-	public void testParse_noErrorObject() throws ParseException {
+	void parseNoErrorObject() throws Exception {
 
 		EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();

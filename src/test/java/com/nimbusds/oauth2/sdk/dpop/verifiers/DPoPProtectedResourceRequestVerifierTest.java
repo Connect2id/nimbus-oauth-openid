@@ -32,7 +32,7 @@ import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -40,14 +40,17 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class DPoPProtectedResourceRequestVerifierTest {
+class DPoPProtectedResourceRequestVerifierTest {
 
 
-        @Test
-        public void testCases() throws Exception {
+	@Test
+	void cases() throws Exception {
 
 		String htm = "GET";
 		URI htu = URI.create("https://c2id.com/userinfo");
@@ -300,8 +303,8 @@ public class DPoPProtectedResourceRequestVerifierTest {
 	}
 
 
-        @Test
-        public void testCases_deprecatedVerifyMethod() throws Exception {
+	@Test
+	void casesDeprecatedVerifyMethod() throws Exception {
 
 		String htm = "GET";
 		URI htu = URI.create("https://c2id.com/userinfo");

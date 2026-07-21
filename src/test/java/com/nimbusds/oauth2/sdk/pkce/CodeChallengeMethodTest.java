@@ -19,41 +19,50 @@ package com.nimbusds.oauth2.sdk.pkce;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class CodeChallengeMethodTest extends TestCase {
+class CodeChallengeMethodTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("plain", CodeChallengeMethod.PLAIN.getValue());
 		assertEquals("S256", CodeChallengeMethod.S256.getValue());
 	}
 
 
-	public void testDefault() {
+	@Test
+	void testDefault() {
 
-		assertTrue(CodeChallengeMethod.PLAIN.equals(CodeChallengeMethod.getDefault()));
+		assertEquals(CodeChallengeMethod.PLAIN, CodeChallengeMethod.getDefault());
 	}
 
 
-	public void testParse() throws ParseException {
+	@Test
+	void parse() throws Exception {
 
-		assertTrue(CodeChallengeMethod.PLAIN.equals(CodeChallengeMethod.parse("plain")));
-		assertTrue(CodeChallengeMethod.S256.equals(CodeChallengeMethod.parse("S256")));
-		assertTrue(new CodeChallengeMethod("S512").equals(CodeChallengeMethod.parse("S512")));
+		assertEquals(CodeChallengeMethod.PLAIN, CodeChallengeMethod.parse("plain"));
+		assertEquals(CodeChallengeMethod.S256, CodeChallengeMethod.parse("S256"));
+		assertEquals(new CodeChallengeMethod("S512"), CodeChallengeMethod.parse("S512"));
 	}
 
 
-	public void testParseEquality() throws ParseException {
+	@Test
+	void parseEquality() throws Exception {
 
-		assertTrue(CodeChallengeMethod.parse("plain") == CodeChallengeMethod.PLAIN);
-		assertTrue(CodeChallengeMethod.parse("S256") == CodeChallengeMethod.S256);
+		assertSame(CodeChallengeMethod.parse("plain"), CodeChallengeMethod.PLAIN);
+		assertSame(CodeChallengeMethod.parse("S256"), CodeChallengeMethod.S256);
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 		try {
 			CodeChallengeMethod.parse("");
 			fail();
@@ -63,7 +72,8 @@ public class CodeChallengeMethodTest extends TestCase {
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 		try {
 			CodeChallengeMethod.parse("");
 			fail();

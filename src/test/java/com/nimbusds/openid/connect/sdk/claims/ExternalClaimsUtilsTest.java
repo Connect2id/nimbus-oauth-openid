@@ -22,15 +22,21 @@ import java.util.Map;
 import java.util.Set;
 
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 
-public class ExternalClaimsUtilsTest extends TestCase {
+class ExternalClaimsUtilsTest {
 
 	// getExternalClaimSources
 
-	public void testGetExternalClaimSources_specAggregatedExample()
+	@Test
+	void getExternalClaimSourcesSpecAggregatedExample()
 		throws Exception {
 
 		String json =
@@ -62,7 +68,8 @@ public class ExternalClaimsUtilsTest extends TestCase {
 	}
 
 
-	public void testGetExternalClaimSources_specDistributedExample()
+	@Test
+	void getExternalClaimSourcesSpecDistributedExample()
 		throws Exception {
 
 		String json =
@@ -103,13 +110,15 @@ public class ExternalClaimsUtilsTest extends TestCase {
 	}
 
 
-	public void testGetExternalClaimSources_none() {
+	@Test
+	void getExternalClaimSourcesNone() {
 
 		assertNull(ExternalClaimsUtils.getExternalClaimSources(new JSONObject()));
 	}
 
 
-	public void testGetExternalClaimSources_empty() {
+	@Test
+	void getExternalClaimSourcesEmpty() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("_claim_sources", new JSONObject());
@@ -118,7 +127,8 @@ public class ExternalClaimsUtilsTest extends TestCase {
 	}
 
 
-	public void testGetExternalClaimSources_invalidSpec() {
+	@Test
+	void getExternalClaimSourcesInvalidSpec() {
 
 		JSONObject jsonObject = new JSONObject();
 		JSONObject spec = new JSONObject();
@@ -132,7 +142,8 @@ public class ExternalClaimsUtilsTest extends TestCase {
 
 	// getExternalClaimNamesForSource
 
-	public void testGetExternalClaimNamesForSource_specAggregatedExample()
+	@Test
+	void getExternalClaimNamesForSourceSpecAggregatedExample()
 		throws Exception {
 
 		String json =
@@ -161,7 +172,8 @@ public class ExternalClaimsUtilsTest extends TestCase {
 	}
 
 
-	public void testGetExternalClaimNamesForSource_specDistributedExample()
+	@Test
+	void getExternalClaimNamesForSourceSpecDistributedExample()
 		throws Exception {
 
 		String json =
@@ -202,13 +214,15 @@ public class ExternalClaimsUtilsTest extends TestCase {
 	}
 
 
-	public void testGetExternalClaimNamesForSource_none() {
+	@Test
+	void getExternalClaimNamesForSourceNone() {
 
 		assertTrue(ExternalClaimsUtils.getExternalClaimNamesForSource(new JSONObject(), "src1").isEmpty());
 	}
 
 
-	public void testGetExternalClaimNamesForSource_ignoreNullSourceID() {
+	@Test
+	void getExternalClaimNamesForSourceIgnoreNullSourceID() {
 
 		JSONObject claims = new JSONObject();
 		JSONObject extClaimNames = new JSONObject();
@@ -219,7 +233,8 @@ public class ExternalClaimsUtilsTest extends TestCase {
 	}
 
 
-	public void testGetExternalClaimNamesForSource_ignoreNonStringSourceID() {
+	@Test
+	void getExternalClaimNamesForSourceIgnoreNonStringSourceID() {
 
 		JSONObject claims = new JSONObject();
 		JSONObject extClaimNames = new JSONObject();

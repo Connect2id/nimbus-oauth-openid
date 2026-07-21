@@ -22,15 +22,20 @@ import java.security.cert.X509Certificate;
 import java.util.Map;
 
 import com.nimbusds.jose.util.Base64URL;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.util.ByteUtils;
 import com.nimbusds.jose.util.X509CertUtils;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 
-public class X509CertificateConfirmationTest extends TestCase {
+class X509CertificateConfirmationTest {
 
 
 	private static final String PEM_CERT = "-----BEGIN CERTIFICATE-----" +
@@ -50,7 +55,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 		"-----END CERTIFICATE-----";
 
 
-	public void testLifeCycle()
+	@Test
+	void lifeCycle()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertUtils.parse(PEM_CERT);
@@ -73,7 +79,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testMergeInto()
+	@Test
+	void mergeInto()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertUtils.parse(PEM_CERT);
@@ -89,7 +96,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testMergeInto_existingMembers()
+	@Test
+	void mergeIntoExistingMembers()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertUtils.parse(PEM_CERT);
@@ -112,7 +120,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testOf()
+	@Test
+	void of()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertUtils.parse(PEM_CERT);
@@ -130,7 +139,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testApplyToJWTClaimsSet()
+	@Test
+	void applyToJWTClaimsSet()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertUtils.parse(PEM_CERT);
@@ -146,7 +156,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testRejectNullArg() {
+	@Test
+	void rejectNullArg() {
 
 		try {
 			new X509CertificateConfirmation(null);
@@ -157,7 +168,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testParse_nullJWTClaimsSet() {
+	@Test
+	void parseNullJWTClaimsSet() {
 
 		try {
 			X509CertificateConfirmation.parse((JWTClaimsSet) null);
@@ -168,7 +180,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testParse_nullJSONObject() {
+	@Test
+	void parseNullJSONObject() {
 
 		try {
 			X509CertificateConfirmation.parse((JSONObject)null);
@@ -179,7 +192,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testParseClaimsSet()
+	@Test
+	void parseClaimsSet()
 		throws Exception {
 
 		String json = "{\n" +
@@ -198,7 +212,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testParseX5TMissing()
+	@Test
+	void parseX5TMissing()
 		throws Exception {
 
 		String json = "{\n" +
@@ -216,7 +231,8 @@ public class X509CertificateConfirmationTest extends TestCase {
 	}
 
 
-	public void testToString() {
+	@Test
+	void testToString() {
 
 		assertEquals(
 			"{\"cnf\":{\"x5t#S256\":\"bwcK0esc3ACC3DB2Y5_lESsXE8o9ltc05O89jdN-dg2\"}}",

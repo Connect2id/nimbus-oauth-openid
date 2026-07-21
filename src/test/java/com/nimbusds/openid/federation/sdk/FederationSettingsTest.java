@@ -28,7 +28,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainRetrieverSettings;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -37,13 +37,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class FederationSettingsTest {
+class FederationSettingsTest {
 
 	private static final EntityID ANCHOR_ID = new EntityID("https://federation.com");
 
@@ -83,7 +84,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testDefaultPermittedJWSAlgs() {
+	void defaultPermittedJWSAlgs() {
 
 		assertSame(JWSAlgorithm.RS256, FederationSettings.DEFAULT_JWS_ALG);
 		assertTrue(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS.contains(JWSAlgorithm.RS256));
@@ -96,27 +97,27 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testBuilder_fromTrustAnchors() {
+	void builderFromTrustAnchors() {
 
 		FederationSettings settings = new FederationSettings.Builder(anchorJWKMap()).build();
 
 		assertEquals(anchorJWKMap(), settings.getTrustAnchors());
-		assertEquals(null, settings.getTrustAnchorEntityConfigurations());
+		assertNull(settings.getTrustAnchorEntityConfigurations());
 	}
 
 	@Test
-	public void testBuilder_fromTrustAnchorEntityConfigurations() {
+	void builderFromTrustAnchorEntityConfigurations() {
 
 		EntityConfiguration anchorEC = anchorEC();
 		FederationSettings settings = new FederationSettings.Builder(
 				Collections.singleton(anchorEC)).build();
 
-		assertEquals(null, settings.getTrustAnchors());
+		assertNull(settings.getTrustAnchors());
 		assertEquals(anchorEC, settings.getTrustAnchorEntityConfigurations().get(ANCHOR_ID));
 	}
 
 	@Test
-	public void testCustomPermittedJWSAlgsAndRetrieverSettings() {
+	void customPermittedJWSAlgsAndRetrieverSettings() {
 
 		TrustChainRetrieverSettings retrieverSettings = new TrustChainRetrieverSettings.Builder()
 				.maxPathLength(5)
@@ -133,7 +134,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testCustomPermittedJWSAlgs() {
+	void customPermittedJWSAlgs() {
 
 		FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
 				.permittedJWSAlgs(Arrays.asList(JWSAlgorithm.ES256, JWSAlgorithm.ES384))
@@ -145,7 +146,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testEmptyPermittedJWSAlgs_noOpUsesDefault() {
+	void emptyPermittedJWSAlgsNoOpUsesDefault() {
 
 		FederationSettings settings = new FederationSettings.Builder(anchorJWKMap())
 				.permittedJWSAlgs(Collections.<JWSAlgorithm>emptyList())
@@ -156,7 +157,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testNullTrustAnchorJWKSet_rejected() {
+	void nullTrustAnchorJWKSetRejected() {
 
 		try {
 			new FederationSettings.Builder(Collections.singletonMap(ANCHOR_ID, (JWKSet) null));
@@ -167,7 +168,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testNullTrustAnchorEntityConfigurationJWKSet_rejected() {
+	void nullTrustAnchorEntityConfigurationJWKSetRejected() {
 
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
 		EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
@@ -190,7 +191,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testEmptyTrustAnchorsMap_rejected() {
+	void emptyTrustAnchorsMapRejected() {
 
 		try {
 			new FederationSettings.Builder(Collections.<EntityID, JWKSet>emptyMap());
@@ -208,7 +209,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testEmptyTrustAnchorEntityConfigurations_rejected() {
+	void emptyTrustAnchorEntityConfigurationsRejected() {
 
 		try {
 			new FederationSettings.Builder(Collections.<EntityConfiguration>emptySet());
@@ -219,7 +220,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testDuplicateTrustAnchorEntityID_rejected() {
+	void duplicateTrustAnchorEntityIDRejected() {
 
 		Set<EntityConfiguration> trustAnchorECs = new HashSet<>();
 		trustAnchorECs.add(anchorEC());
@@ -245,7 +246,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testDuplicateAlgorithm() {
+	void duplicateAlgorithm() {
 
 		try {
 			new FederationSettings.Builder(anchorJWKMap())
@@ -258,7 +259,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testNoneAlgorithm() {
+	void noneAlgorithm() {
 
 		try {
 			new FederationSettings.Builder(anchorJWKMap())
@@ -271,7 +272,7 @@ public class FederationSettingsTest {
 	}
 
 	@Test
-	public void testNullAlgorithmItem() {
+	void nullAlgorithmItem() {
 
 		try {
 			new FederationSettings.Builder(anchorJWKMap())

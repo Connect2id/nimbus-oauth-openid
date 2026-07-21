@@ -23,21 +23,22 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.federation.sdk.entities.HistoricalKeysStatement;
 import com.nimbusds.openid.federation.sdk.entities.HistoricalKeysStatementClaimsSet;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
 import static com.nimbusds.openid.federation.sdk.api.HistoricalKeysSuccessResponseTest.PAYLOAD_JWK_SET;
 import static com.nimbusds.openid.federation.sdk.api.HistoricalKeysSuccessResponseTest.SIGNING_RSA_JWK;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
-public class HistoricalKeysResponseTest {
+class HistoricalKeysResponseTest {
 
 
-        @Test
-        public void testParseSuccess() throws Exception {
+	@Test
+	void parseSuccess() throws Exception {
 
 		HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(
 			new Issuer("https://abc-federation.c2id.com"),
@@ -52,8 +53,8 @@ public class HistoricalKeysResponseTest {
 	}
 
 
-        @Test
-        public void testParseError() throws Exception {
+	@Test
+	void parseError() throws Exception {
 
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
@@ -69,37 +70,34 @@ public class HistoricalKeysResponseTest {
 	}
 
 
-        @Test(expected = ClassCastException.class)
-        public void testToSuccessResponse_onErrorResponse_throwsClassCastException() throws Exception {
-
+	@Test
+	void toSuccessResponseOnErrorResponseThrowsClassCastException() throws Exception {
 		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Missing required iss (issuer) request parameter")
-			.withStatusCode(400);
-
+				"invalid_request",
+				"Missing required iss (issuer) request parameter")
+				.withStatusCode(400);
 		HTTPResponse httpResponse = new HistoricalKeysErrorResponse(error).toHTTPResponse();
-
 		HistoricalKeysResponse parsed = HistoricalKeysResponse.parse(httpResponse);
 		assertFalse(parsed.indicatesSuccess());
+		assertThrows(ClassCastException.class, () ->
 
-		// Calling the wrong cast on an error response must fail fast
-		parsed.toSuccessResponse();
+			// Calling the wrong cast on an error response must fail fast
+			parsed.toSuccessResponse());
 	}
 
 
-        @Test(expected = ClassCastException.class)
-        public void testToErrorResponse_onSuccessResponse_throwsClassCastException() throws Exception {
-
+	@Test
+	void toErrorResponseOnSuccessResponseThrowsClassCastException() throws Exception {
 		HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(
-			new Issuer("https://abc-federation.c2id.com"),
-			DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(new Date())),
-			PAYLOAD_JWK_SET.getKeys());
+				new Issuer("https://abc-federation.c2id.com"),
+				DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(new Date())),
+				PAYLOAD_JWK_SET.getKeys());
 		HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, SIGNING_RSA_JWK);
 		HTTPResponse httpResponse = new HistoricalKeysSuccessResponse(statement).toHTTPResponse();
-
 		HistoricalKeysResponse parsed = HistoricalKeysResponse.parse(httpResponse);
+		assertThrows(ClassCastException.class, () ->
 
-		// Calling the wrong cast on a success response must fail fast
-		parsed.toErrorResponse();
+			// Calling the wrong cast on a success response must fail fast
+			parsed.toErrorResponse());
 	}
 }

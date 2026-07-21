@@ -21,15 +21,21 @@ import com.nimbusds.oauth2.sdk.util.Pair;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 
-public class AdditionalOperatorsTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class AdditionalOperatorsTest {
 
 
-        public void testProcessingOrder() {
+	@Test
+	void processingOrder() {
 
                 assertEquals(ValueOperator.NAME,      AdditionalOperators.INSTANCE.processingOrder().get(0));
                 assertEquals(AddOperator.NAME,        AdditionalOperators.INSTANCE.processingOrder().get(1));
@@ -46,7 +52,8 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCreateForName() {
+	@Test
+	void createForName() {
 
                 // Std operators
                 for (OperatorName name: StandardOperators.INSTANCE.processingOrder()) {
@@ -61,7 +68,8 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testUnconditionalCombinations() {
+	@Test
+	void unconditionalCombinations() {
 
                 assertTrue(AdditionalOperators.INSTANCE.unconditionalCombinations().contains(
                         new Pair<>(EssentialOperator.NAME, GTEOperator.NAME)));
@@ -91,7 +99,8 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testConditionalCombinations() {
+	@Test
+	void conditionalCombinations() {
 
                 assertTrue(AdditionalOperators.INSTANCE.conditionalCombinations().contains(
                         AdditionalOperators.Combination_Default_GTE.INSTANCE));
@@ -124,8 +133,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Default_GTE()
-                throws PolicyViolationException {
+	@Test
+	void combinationDefaultGTE()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, GTEOperator.NAME),
@@ -181,8 +191,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Default_LTE()
-                throws PolicyViolationException {
+	@Test
+	void combinationDefaultLTE()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, LTEOperator.NAME),
@@ -239,8 +250,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_GTE_LTE()
-                throws PolicyViolationException {
+	@Test
+	void combinationGTELTE()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(GTEOperator.NAME, LTEOperator.NAME),
@@ -296,8 +308,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_GTE_OneOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationGTEOneOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(GTEOperator.NAME, OneOfOperator.NAME),
@@ -353,8 +366,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_LTE_OneOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationLTEOneOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(LTEOperator.NAME, OneOfOperator.NAME),
@@ -410,8 +424,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Except_Value()
-                throws PolicyViolationException {
+	@Test
+	void combinationExceptValue()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, ValueOperator.NAME),
@@ -452,8 +467,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Except_Add()
-                throws PolicyViolationException {
+	@Test
+	void combinationExceptAdd()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, AddOperator.NAME),
@@ -487,8 +503,9 @@ public class AdditionalOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Except_SupersetOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationExceptSupersetOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(ExceptOperator.NAME, SupersetOfOperator.NAME),

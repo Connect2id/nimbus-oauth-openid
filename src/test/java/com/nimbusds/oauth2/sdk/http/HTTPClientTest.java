@@ -18,32 +18,33 @@
 package com.nimbusds.oauth2.sdk.http;
 
 import com.nimbusds.common.contenttype.ContentType;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.Collections;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class HTTPClientTest {
+class HTTPClientTest {
 
-        @Before
-        public void setUp() {
+	@BeforeEach
+	void setUp() {
                 initJadler();
         }
 
 
-        @After
-        public void tearDown() {
+	@AfterEach
+	void tearDown() {
                 closeJadler();
         }
 
-        @Test
-        public void testWithHTTPClient_HTTP_GET() throws IOException {
+	@Test
+	void withHTTPClientHTTPGET() throws Exception {
 
                 onRequest()
                         .havingMethodEqualTo("GET")
@@ -73,8 +74,8 @@ public class HTTPClientTest {
                 assertEquals("[]", httpResponse.getBody());
         }
 
-        @Test
-        public void testWithHTTPClient_HTTP_POST() throws IOException {
+	@Test
+	void withHTTPClientHTTPPOST() throws Exception {
 
                 onRequest()
                         .havingMethodEqualTo("POST")

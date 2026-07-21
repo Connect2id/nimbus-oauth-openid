@@ -18,15 +18,20 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AMRTest extends TestCase {
+
+class AMRTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("face", AMR.FACE.getValue());
 		assertEquals("fpt", AMR.FPT.getValue());
@@ -54,7 +59,8 @@ public class AMRTest extends TestCase {
 	}
 
 
-        public void testToStringList() {
+	@Test
+	void toStringList() {
 
                 assertTrue(AMR.toStringList(null).isEmpty());
                 assertEquals(Arrays.asList("pwd"), AMR.toStringList(Arrays.asList(AMR.PWD)));
@@ -62,7 +68,8 @@ public class AMRTest extends TestCase {
         }
 
 
-        public void testParseList() {
+	@Test
+	void parseList() {
 
                 assertNull(AMR.parseList(null));
                 assertEquals(Arrays.asList(AMR.PWD), AMR.parseList(Arrays.asList("pwd")));

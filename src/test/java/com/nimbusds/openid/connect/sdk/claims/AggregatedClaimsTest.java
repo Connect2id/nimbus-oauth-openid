@@ -24,16 +24,21 @@ import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 import com.nimbusds.jose.JWSAlgorithm;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 
-public class AggregatedClaimsTest extends TestCase {
+class AggregatedClaimsTest {
 
 
 	static final KeyPair RSA_KEY_PAIR;
@@ -77,7 +82,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testMinConstructor() {
+	@Test
+	void minConstructor() {
 
 		Set<String> claimNames = new HashSet<>(Arrays.asList("email", "email_verified"));
 		JWT claimsJWT = createClaimsJWT();
@@ -109,7 +115,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testMainConstructor() {
+	@Test
+	void mainConstructor() {
 
 		String sourceID = "src1";
 		Set<String> claimNames = new HashSet<>(Arrays.asList("email", "email_verified"));
@@ -140,7 +147,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testMergeTwoSources() {
+	@Test
+	void mergeTwoSources() {
 
 		String src1 = "src1";
 
@@ -200,7 +208,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectNullSourceID() {
+	@Test
+	void rejectNullSourceID() {
 
 		try {
 			new AggregatedClaims(null, Collections.singleton("score"), createClaimsJWT());
@@ -211,7 +220,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectEmptySourceID() {
+	@Test
+	void rejectEmptySourceID() {
 
 		try {
 			new AggregatedClaims("", Collections.singleton("score"), createClaimsJWT());
@@ -222,7 +232,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectNullClaimNames() {
+	@Test
+	void rejectNullClaimNames() {
 
 		try {
 			new AggregatedClaims("src1", null, createClaimsJWT());
@@ -233,7 +244,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectEmptyClaimNames() {
+	@Test
+	void rejectEmptyClaimNames() {
 
 		try {
 			new AggregatedClaims("src1", Collections.<String>emptySet(), createClaimsJWT());
@@ -244,7 +256,8 @@ public class AggregatedClaimsTest extends TestCase {
 	}
 
 
-	public void testRejectNullJWT() {
+	@Test
+	void rejectNullJWT() {
 
 		try {
 			new AggregatedClaims("src1", Collections.singleton("score"), null);

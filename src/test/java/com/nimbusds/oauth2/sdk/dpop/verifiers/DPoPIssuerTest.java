@@ -19,17 +19,17 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-
-
-public class DPoPIssuerTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 
-        @Test
-        public void testStringConstructor() {
+class DPoPIssuerTest {
+
+
+	@Test
+	void stringConstructor() {
 
 		String value = "123";
 		DPoPIssuer issuer = new DPoPIssuer(value);
@@ -37,8 +37,8 @@ public class DPoPIssuerTest {
 	}
 
 
-        @Test
-        public void testClientIDConstructor() {
+	@Test
+	void clientIDConstructor() {
 
 		ClientID clientID = new ClientID("123");
 		DPoPIssuer issuer = new DPoPIssuer(clientID);
@@ -46,16 +46,16 @@ public class DPoPIssuerTest {
 	}
 
 
-        @Test
-        public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		assertEquals(new DPoPIssuer("123"), new DPoPIssuer("123"));
 		assertEquals(new DPoPIssuer("123").hashCode(), new DPoPIssuer("123").hashCode());
 	}
 
 
-        @Test
-        public void testInequalityAndHashCode() {
+	@Test
+	void inequalityAndHashCode() {
 
 		assertNotSame(new DPoPIssuer("123"), new DPoPIssuer("abc"));
 		assertNotSame(new DPoPIssuer("123").hashCode(), new DPoPIssuer("abc").hashCode());

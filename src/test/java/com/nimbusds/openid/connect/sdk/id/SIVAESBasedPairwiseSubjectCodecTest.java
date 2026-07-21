@@ -25,17 +25,20 @@ import java.util.Random;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.nimbusds.jose.util.ByteUtils;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import org.junit.Test;
-
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.Test;
 
 
-public class SIVAESBasedPairwiseSubjectCodecTest {
+class SIVAESBasedPairwiseSubjectCodecTest {
 
 
-        @Test
-        public void testWithoutPadding()
+	@Test
+	void withoutPadding()
 		throws Exception {
 
 		for (int keyBitSize: Arrays.asList(256, 384, 512)) {
@@ -65,8 +68,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testWithPadding()
+	@Test
+	void withPadding()
 		throws Exception {
 
 		for (int keyBitSize: Arrays.asList(256, 384, 512)) {
@@ -130,8 +133,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testUnsupportedKeyLength() {
+	@Test
+	void unsupportedKeyLength() {
 
 		byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
 		new SecureRandom().nextBytes(keyBytes);
@@ -145,8 +148,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testWithEscapedSeparatorChars()
+	@Test
+	void withEscapedSeparatorChars()
 		throws Exception {
 
 		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
@@ -164,8 +167,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testRandomLocalSubjectLength() throws InvalidPairwiseSubjectException {
+	@Test
+	void randomLocalSubjectLength() throws Exception {
 
 		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
 		new SecureRandom().nextBytes(keyBytes);
@@ -184,8 +187,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testDecryptFail() {
+	@Test
+	void decryptFail() {
 
 		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
 		new SecureRandom().nextBytes(keyBytes);
@@ -200,8 +203,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testNullSecretKey() {
+	@Test
+	void nullSecretKey() {
 		try {
 			new SIVAESBasedPairwiseSubjectCodec(null);
 			fail();
@@ -211,8 +214,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testNullSecretKeyWithPadding() {
+	@Test
+	void nullSecretKeyWithPadding() {
 		try {
 			new SIVAESBasedPairwiseSubjectCodec(null, 10);
 			fail();
@@ -222,8 +225,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testUnsupportedKeyLengthUpdatedErrorMessage() {
+	@Test
+	void unsupportedKeyLengthUpdatedErrorMessage() {
 		byte[] keyBytes = new byte[ByteUtils.byteLength(128)];
 		new SecureRandom().nextBytes(keyBytes);
 
@@ -236,8 +239,8 @@ public class SIVAESBasedPairwiseSubjectCodecTest {
 	}
 
 
-        @Test
-        public void testPadSubjectToLengthZero() throws Exception {
+	@Test
+	void padSubjectToLengthZero() throws Exception {
 		// padSubjectToLength = 0 should be valid (equivalent to -1)
 		byte[] keyBytes = new byte[ByteUtils.byteLength(256)];
 		new SecureRandom().nextBytes(keyBytes);

@@ -48,7 +48,7 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorSche
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.GTEOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.time.Instant;
@@ -56,7 +56,14 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Consumer;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class TrustChainTest {
 
@@ -223,7 +230,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testEqualsAndHashCode() throws ParseException, InvalidTrustChainException {
+	void equalsAndHashCode() throws Exception {
 
 		TrustChain chain1 = createSampleTrustChain();
 		TrustChain chain2 = TrustChain.parseSerialized(chain1.toSerializedJWTs());
@@ -233,7 +240,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testNotEqualsAndHashCode() throws InvalidTrustChainException {
+	void notEqualsAndHashCode() throws Exception {
 
 		// Trust chain with 1 subordinate statement
 		TrustChain chain1 = createSampleTrustChain();
@@ -451,15 +458,15 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstants() {
+	void constants() {
 
 		assertEquals("application/trust-chain+json", TrustChain.CONTENT_TYPE.toString());
 	}
 
 	// Anchor -> OP
 	@Test
-	public void testMinimal()
-			throws Exception {
+	void minimal()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -512,8 +519,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testVerifySignature_disallowedJWSAlgorithm()
-			throws Exception {
+	void verifySignatureDisallowedJWSAlgorithm()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -533,8 +540,8 @@ public class TrustChainTest {
 
 	// Anchor -> Intermediate -> OP
 	@Test
-	public void testWithIntermediate()
-			throws Exception {
+	void withIntermediate()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -597,8 +604,8 @@ public class TrustChainTest {
 
 	// Anchor -> Intermediate -> OP
 	@Test
-	public void testWithIntermediate_withConstraints()
-			throws Exception {
+	void withIntermediateWithConstraints()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -671,8 +678,8 @@ public class TrustChainTest {
 
 	// Anchor -> OP
 	@Test
-	public void testMinimal_withAnchorEC()
-			throws Exception {
+	void minimalWithAnchorEC()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -731,8 +738,8 @@ public class TrustChainTest {
 
 	// Anchor -> Intermediate -> OP
 	@Test
-	public void testWithIntermediate_withAnchorEC()
-			throws Exception {
+	void withIntermediateWithAnchorEC()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -799,8 +806,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testMinimal_resolveExpirationTime()
-			throws Exception {
+	void minimalResolveExpirationTime()
+		throws Exception {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -829,8 +836,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testWithIntermediate_resolveExpirationTime()
-			throws Exception {
+	void withIntermediateResolveExpirationTime()
+		throws Exception {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -860,19 +867,19 @@ public class TrustChainTest {
 				DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(nearestExp) - 1000)));
 	}
 
-	@Test(expected = NullPointerException.class)
-	public void testConstructor_nullLeaf() throws InvalidTrustChainException {
-
+	@Test
+	void constructorNullLeaf() throws Exception {
 		SubordinateStatement anchorStmtAboutLeaf = mockAnchorAboutLeaf();
-
 		List<SubordinateStatement> subordinateStatements = Collections.singletonList(anchorStmtAboutLeaf);
+		assertThrows(NullPointerException.class, () -> {
 
-		// Throws NPE
-		new TrustChain(null, subordinateStatements);
+			// Throws NPE
+			new TrustChain(null, subordinateStatements);
+		});
 	}
 
 	@Test
-	public void testConstructor_nullSuperiors() {
+	void constructorNullSuperiors() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -886,7 +893,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_emptySuperiors() {
+	void constructorEmptySuperiors() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -900,7 +907,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_brokenSubIssChain_inSubjectEC() throws ParseException, JOSEException {
+	void constructorBrokenSubIssChainInSubjectEC() throws Exception {
 
 		// Replace sub + iss with another
 		EntityConfigurationClaimsSet leafECClaims = new EntityConfigurationClaimsSet(
@@ -925,7 +932,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_brokenSubIssChain_inSubordinateStatements() throws ParseException, JOSEException {
+	void constructorBrokenSubIssChainInSubordinateStatements() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -951,7 +958,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_brokenSubIssChain_inTrustAnchorEC() throws ParseException, JOSEException {
+	void constructorBrokenSubIssChainInTrustAnchorEC() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -978,7 +985,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_illegalTrustAnchorConfig() {
+	void constructorIllegalTrustAnchorConfig() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -995,7 +1002,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_trustAnchorEC_missingJWKSet_rejected() throws Exception {
+	void constructorTrustAnchorECMissingJWKSetRejected() throws Exception {
 
 		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
 		EntityConfigurationClaimsSet template = createClaimsSetForAnchor();
@@ -1027,9 +1034,9 @@ public class TrustChainTest {
 					e.getMessage());
 		}
 	}
-					
+
 	@Test
-	public void testConstructor_withIntermediate_violatedMaxPathLength() {
+	void constructorWithIntermediateViolatedMaxPathLength() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1052,7 +1059,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_withIntermediate_violatedEntityTypeConstraint() {
+	void constructorWithIntermediateViolatedEntityTypeConstraint() {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1077,8 +1084,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testVerifySignature_invalidLeafSignature()
-			throws JOSEException, ParseException, InvalidTrustChainException {
+	void verifySignatureInvalidLeafSignature()
+		throws Exception {
 
 		EntityStatementClaimsSet leafClaims = createClaimsSetForOP();
 
@@ -1109,8 +1116,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testVerifySignature_invalidAnchorSignature()
-			throws JOSEException, ParseException, InvalidTrustChainException {
+	void verifySignatureInvalidAnchorSignature()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1141,8 +1148,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testVerifySignature_invalidAnchorConfigSignature()
-			throws Exception {
+	void verifySignatureInvalidAnchorConfigSignature()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1173,8 +1180,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testVerifySignature_anchorKeyNotFoundInItsConfig()
-			throws Exception {
+	void verifySignatureAnchorKeyNotFoundInItsConfig()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1206,8 +1213,8 @@ public class TrustChainTest {
 
 	// Anchor -> OP
 	@Test
-	public void testMinimal_signingJWKNotRegisteredWithAnchor()
-			throws Exception {
+	void minimalSigningJWKNotRegisteredWithAnchor()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1244,8 +1251,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadataPolicy_simple()
-			throws PolicyViolationException, InvalidTrustChainException, JOSEException {
+	void resolveMetadataPolicySimple()
+		throws Exception {
 
 		// Leaf OP self
 		EntityConfiguration leafEC = mockLeafEC();
@@ -1325,8 +1332,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadataPolicy_withIntermediate()
-			throws PolicyViolationException, InvalidTrustChainException, JOSEException, ParseException {
+	void resolveMetadataPolicyWithIntermediate()
+		throws Exception {
 
 		// Leaf OP about self
 		EntityConfiguration leafEC = mockLeafEC();
@@ -1446,22 +1453,24 @@ public class TrustChainTest {
 		assertTrue(trustChain.resolveMetadataPolicy(EntityType.OAUTH_RESOURCE).toJSONObject().isEmpty());
 	}
 
-	@Test(expected = NullPointerException.class)
-	public void testParseJWTs_null()
-			throws ParseException, InvalidTrustChainException {
+	@Test
+	void parseJWTsNull()
+		throws Exception {
+		assertThrows(NullPointerException.class, () ->
 
-		TrustChain.parse(null);
-	}
-
-	@Test(expected = NullPointerException.class)
-	public void testParseSerializedJWTs_null()
-			throws ParseException, InvalidTrustChainException {
-
-		TrustChain.parseSerialized(null);
+			TrustChain.parse(null));
 	}
 
 	@Test
-	public void testParseJWTs_empty() throws InvalidTrustChainException {
+	void parseSerializedJWTsNull()
+		throws Exception {
+		assertThrows(NullPointerException.class, () ->
+
+			TrustChain.parseSerialized(null));
+	}
+
+	@Test
+	void parseJWTsEmpty() throws Exception {
 		try {
 			TrustChain.parse(Collections.emptyList());
 			fail();
@@ -1471,7 +1480,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testParseJWTs_entityConfigOnly() throws InvalidTrustChainException {
+	void parseJWTsEntityConfigOnly() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1484,7 +1493,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testParseSerializedJWTs_illegalJWTs() throws InvalidTrustChainException {
+	void parseSerializedJWTsIllegalJWTs() throws Exception {
 
 		try {
 			TrustChain.parseSerialized(Arrays.asList("abc.def.ghi", "111.222.333"));
@@ -1496,7 +1505,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testParseJWTs_illegalOrderOfStatements_leafNotFirst() throws InvalidTrustChainException {
+	void parseJWTsIllegalOrderOfStatementsLeafNotFirst() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1517,7 +1526,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testParseJWTs_illegalOrderOfStatements_superiorChainBroken() throws ParseException {
+	void parseJWTsIllegalOrderOfStatementsSuperiorChainBroken() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1540,7 +1549,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testParseJWTs_illegalOrderOfStatements_illegalAnchorConfig() throws ParseException {
+	void parseJWTsIllegalOrderOfStatementsIllegalAnchorConfig() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1562,8 +1571,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testParseSerializedJWTs_ignoreNullsInList()
-			throws Exception {
+	void parseSerializedJWTsIgnoreNullsInList()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1584,8 +1593,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testParseJWTs_ignoreNullsInList()
-			throws Exception {
+	void parseJWTsIgnoreNullsInList()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -1606,7 +1615,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testIsWithinValidityWindow() throws InvalidTrustChainException {
+	void isWithinValidityWindow() throws Exception {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -1662,8 +1671,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadata()
-			throws Exception {
+	void resolveMetadata()
+		throws Exception {
 
 		// Leaf entity configuration:
 		// "metadata": {
@@ -1688,8 +1697,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadata_withImmediateSuperiorMetadata()
-			throws Exception {
+	void resolveMetadataWithImmediateSuperiorMetadata()
+		throws Exception {
 
 		// Leaf entity configuration:
 		// "metadata": {
@@ -1721,8 +1730,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadata_withImmediateSuperiorMetadata_overwritesECMetadata()
-			throws Exception {
+	void resolveMetadataWithImmediateSuperiorMetadataOverwritesECMetadata()
+		throws Exception {
 
 		// Leaf entity configuration:
 		// "metadata": {
@@ -1774,7 +1783,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testGetCriticalMetadataPolicyExtensions() throws InvalidTrustChainException {
+	void getCriticalMetadataPolicyExtensions() throws Exception {
 
 		Set<OperatorName> critOperators = new HashSet<>(
 				Collections.singletonList(new OperatorName("x_custom")));
@@ -1799,8 +1808,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadataPolicy_supportedOperatorMarkedAsCritical()
-			throws Exception {
+	void resolveMetadataPolicySupportedOperatorMarkedAsCritical()
+		throws Exception {
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("ES256"));
@@ -1852,8 +1861,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadataPolicy_unsupportedOperatorMarkedAsCritical()
-			throws Exception {
+	void resolveMetadataPolicyUnsupportedOperatorMarkedAsCritical()
+		throws Exception {
 
 		DefaultOperator defaultOp = new DefaultOperator();
 		defaultOp.configure(Collections.singletonList("ES256"));
@@ -1918,8 +1927,8 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveMetadataPolicy_unsupportedOperatorMarkedAsCritical_edgeCase_schemaParsesOperatorButDoesNotAdvertiseIt()
-			throws Exception {
+	void resolveMetadataPolicyUnsupportedOperatorMarkedAsCriticalEdgeCaseSchemaParsesOperatorButDoesNotAdvertiseIt()
+		throws Exception {
 
 		final OperatorSchema schemaThatParsesGTEButDoesNotAdvertiseIt = new OperatorSchema() {
 			@Override
@@ -1983,7 +1992,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testConstructor_violatedNamingConstraints() {
+	void constructorViolatedNamingConstraints() {
 
 		NamingConstraints namingConstraints = new NamingConstraints(
 				Collections.singletonList((EntityIDMatch) new EntityIDExactMatch(INTERMEDIATE_ID)),
@@ -2025,7 +2034,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testIteratorFromSubject_removeUnsupported() throws InvalidTrustChainException {
+	void iteratorFromSubjectRemoveUnsupported() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 		SubordinateStatement anchorStmtAboutLeaf = mockSS()
@@ -2046,7 +2055,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testResolveExpirationTime_cached() throws InvalidTrustChainException {
+	void resolveExpirationTimeCached() throws Exception {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
 		long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -2086,7 +2095,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testImmutableGetSubordinateStatements() throws InvalidTrustChainException {
+	void immutableGetSubordinateStatements() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -2104,7 +2113,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testPreventMutationOfResolvedExpDate() throws InvalidTrustChainException {
+	void preventMutationOfResolvedExpDate() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 
@@ -2121,7 +2130,7 @@ public class TrustChainTest {
 	}
 
 	@Test
-	public void testRejectNullItemsInSubordinateStatementsList() throws InvalidTrustChainException {
+	void rejectNullItemsInSubordinateStatementsList() throws Exception {
 
 		EntityConfiguration leafEC = mockLeafEC();
 

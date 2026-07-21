@@ -18,23 +18,27 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
  * Tests the client ID class.
  */
-public class ClientIDTest extends TestCase {
+class ClientIDTest {
 
 
-	public void testIdentifierConstructor() {
+	@Test
+	void identifierConstructor() {
 
 		assertEquals("123", new ClientID(new Issuer("123")).getValue());
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertTrue(new ClientID("123").equals(new ClientID(new Issuer("123"))));
+		assertEquals(new ClientID("123"), new ClientID(new Issuer("123")));
 	}
 }

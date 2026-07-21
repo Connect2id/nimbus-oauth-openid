@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
@@ -42,12 +41,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.nimbusds.jwt.util.DateUtils;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import org.junit.Test;
-import static org.junit.Assert.*;
-
-public class EntityConfigurationClaimsSetTest {
+class EntityConfigurationClaimsSetTest {
 
         private static final RSAKey RSA_JWK;
         private static final JWKSet JWK_SET;
@@ -64,8 +69,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testClaimNames() {
+	@Test
+	void claimNames() {
                 assertEquals("iss", EntityConfigurationClaimsSet.ISS_CLAIM_NAME);
                 assertEquals("sub", EntityConfigurationClaimsSet.SUB_CLAIM_NAME);
                 assertEquals("iat", EntityConfigurationClaimsSet.IAT_CLAIM_NAME);
@@ -124,8 +129,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testInvalidJWTClaimsSet() {
+	@Test
+	void invalidJWTClaimsSet() {
 
                 try {
                         new EntityConfigurationClaimsSet(new JWTClaimsSet.Builder().build());
@@ -135,38 +140,44 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullIssuerSubject_asEntityID() {
+	@Test
+	void constructorRejectNullIssuerSubjectAsEntityID() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new EntityConfigurationClaimsSet(
-                                (EntityID) null,
-                                new Date(),
-                                new Date(),
-                                JWK_SET.toPublicJWKSet());
-        }
+			new EntityConfigurationClaimsSet(
+				(EntityID) null,
+				new Date(),
+				new Date(),
+				JWK_SET.toPublicJWKSet());
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullIatTime() {
+	@Test
+	void constructorRejectNullIatTime() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new EntityConfigurationClaimsSet(
-                                new EntityID("https://rp.example.com"),
-                                null,
-                                new Date(),
-                                JWK_SET.toPublicJWKSet());
-        }
+			new EntityConfigurationClaimsSet(
+				new EntityID("https://rp.example.com"),
+				null,
+				new Date(),
+				JWK_SET.toPublicJWKSet());
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullExpTime() {
+	@Test
+	void constructorRejectNullExpTime() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new EntityConfigurationClaimsSet(
-                                new EntityID("https://rp.example.com"),
-                                new Date(),
-                                null,
-                                JWK_SET.toPublicJWKSet());
-        }
+			new EntityConfigurationClaimsSet(
+				new EntityID("https://rp.example.com"),
+				new Date(),
+				null,
+				JWK_SET.toPublicJWKSet());
+		});
+	}
 
-        @Test
-        public void testConstructor_allowsNullJwks() {
+	@Test
+	void constructorAllowsNullJwks() {
                 // Leaf entities may omit the jwks claim when permitted by the
                 // OpenID Federation profile, so the constructor must accept it.
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
@@ -177,8 +188,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertNull(claimsSet.getJWKSet());
         }
 
-        @Test
-        public void testConstructor_rejectsJwksWithPrivateKeys() {
+	@Test
+	void constructorRejectsJwksWithPrivateKeys() {
 
                 try {
                         new EntityConfigurationClaimsSet(
@@ -192,8 +203,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testMinimal() {
+	@Test
+	void minimal() {
 
                 Date now = DateUtils.nowWithSecondsPrecision();
                 Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
@@ -215,8 +226,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertTrue(claimsSet.isWithinValidityWindow(now));
         }
 
-        @Test
-        public void testIsWithinValidityWindow() {
+	@Test
+	void isWithinValidityWindow() {
 
                 Date now = DateUtils.nowWithSecondsPrecision();
                 Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
@@ -254,8 +265,8 @@ public class EntityConfigurationClaimsSetTest {
         }
 
 
-        @Test
-        public void testIsWithinValidityWindow_optionalIatAndExp() {
+	@Test
+	void isWithinValidityWindowOptionalIatAndExp() {
 
                 Date now = DateUtils.nowWithSecondsPrecision();
                 Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 1);
@@ -296,8 +307,8 @@ public class EntityConfigurationClaimsSetTest {
                                 .claim(EntityConfigurationClaimsSet.JWKS_CLAIM_NAME, publicJWKSet.toJSONObject());
         }
 
-        @Test
-        public void testValidate_happyPath() throws ParseException {
+	@Test
+	void validateHappyPath() throws Exception {
                 JWKSet publicJWKSet = new JWKSet(RSA_JWK).toPublicJWKSet();
                 Date now = DateUtils.nowWithSecondsPrecision();
                 Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(now) - 30);
@@ -325,8 +336,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertTrue(claimsSet.isWithinValidityWindow(now));
         }
 
-        @Test
-        public void testValidate_issAndSubMismatch() {
+	@Test
+	void validateIssAndSubMismatch() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .subject("https://different.example.com")
                                 .build();
@@ -340,8 +351,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_invalidAuthorityHints() {
+	@Test
+	void validateInvalidAuthorityHints() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(EntityConfigurationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME, "not-a-list")
                                 .build();
@@ -354,8 +365,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_invalidTrustAnchorHints() {
+	@Test
+	void validateInvalidTrustAnchorHints() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(EntityConfigurationClaimsSet.TRUST_ANCHOR_HINTS_CLAIM_NAME, "not-a-list")
                                 .build();
@@ -368,8 +379,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_invalidTrustMarks() {
+	@Test
+	void validateInvalidTrustMarks() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME, "not-an-array")
                                 .build();
@@ -382,8 +393,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_invalidTrustMarkIssuers() {
+	@Test
+	void validateInvalidTrustMarkIssuers() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(EntityConfigurationClaimsSet.TRUST_MARK_ISSUERS_CLAIM_NAME,
                                                 Arrays.asList("not", "an", "object"))
@@ -397,8 +408,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_invalidTrustMarkOwners() {
+	@Test
+	void validateInvalidTrustMarkOwners() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(EntityConfigurationClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME,
                                                 Arrays.asList("not", "an", "object"))
@@ -412,8 +423,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_rejectsConstraintsClaim() {
+	@Test
+	void validateRejectsConstraintsClaim() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(SubordinateStatementClaimsSet.CONSTRAINTS_CLAIM_NAME, new JSONObject())
                                 .build();
@@ -427,8 +438,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_rejectsMetadataPolicyClaim() {
+	@Test
+	void validateRejectsMetadataPolicyClaim() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(SubordinateStatementClaimsSet.METADATA_POLICY_CLAIM_NAME, new JSONObject())
                                 .build();
@@ -442,8 +453,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_rejectsMetadataPolicyCritClaim() {
+	@Test
+	void validateRejectsMetadataPolicyCritClaim() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(SubordinateStatementClaimsSet.METADATA_POLICY_CRIT_CLAIM_NAME,
                                                 Collections.singletonList("x"))
@@ -458,8 +469,8 @@ public class EntityConfigurationClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testValidate_rejectsSourceEndpointClaim() {
+	@Test
+	void validateRejectsSourceEndpointClaim() {
                 JWTClaimsSet jwtClaimsSet = validClaimsBuilder()
                                 .claim(SubordinateStatementClaimsSet.SOURCE_ENDPOINT_CLAIM_NAME,
                                                 "https://source.example.com")
@@ -492,8 +503,8 @@ public class EntityConfigurationClaimsSetTest {
                                 new JWKSet(RSA_JWK).toPublicJWKSet());
         }
 
-        @Test
-        public void testMetadata_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void metadataSetGetAndRoundtrip() throws Exception {
                 JSONObject rpMetadata = new JSONObject();
                 rpMetadata.put("redirect_uris",
                                 Collections.singletonList("https://rp.example.com/cb"));
@@ -515,8 +526,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertFalse(claimsSet.hasMetadata());
         }
 
-        @Test
-        public void testFederationEntityMetadata_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void federationEntityMetadataSetGetAndRoundtrip() throws Exception {
                 FederationEntityMetadata fedMetadata = new FederationEntityMetadata();
                 fedMetadata.setFetchEndpointURI(URI.create("https://ta.example.com/fetch"));
 
@@ -537,8 +548,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertFalse(claimsSet.hasMetadata());
         }
 
-        @Test
-        public void testCrit_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void critSetGetAndRoundtrip() throws Exception {
                 Set<String> crit = new HashSet<>(Arrays.asList("jti", "custom_claim"));
 
                 EntityConfigurationClaimsSet claimsSet = newValidClaimsSet();
@@ -555,8 +566,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertNull(claimsSet.getCriticalExtensionClaims());
         }
 
-        @Test
-        public void testAuthorityHints_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void authorityHintsSetGetAndRoundtrip() throws Exception {
                 List<EntityID> hints = Arrays.asList(
                                 new EntityID("https://int.example.com"),
                                 new EntityID("https://ta.example.com"));
@@ -577,8 +588,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertNull(claimsSet.getAuthorityHints());
         }
 
-        @Test
-        public void testTrustAnchorHints_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void trustAnchorHintsSetGetAndRoundtrip() throws Exception {
                 List<EntityID> hints = Arrays.asList(
                                 new EntityID("https://ta1.example.com"),
                                 new EntityID("https://ta2.example.com"));
@@ -597,8 +608,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertNull(claimsSet.getTrustAnchorHints());
         }
 
-        @Test
-        public void testTrustMarks_setGetAndRoundtrip() throws ParseException, JOSEException {
+	@Test
+	void trustMarksSetGetAndRoundtrip() throws Exception {
                 Subject sub = new Subject("https://rp.example.com");
                 Date iat = DateUtils.nowWithSecondsPrecision();
 
@@ -646,8 +657,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertNull(claimsSet.getTrustMarks());
         }
 
-        @Test
-        public void testTrustMarkIssuers_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void trustMarkIssuersSetGetAndRoundtrip() throws Exception {
                 TrustMarkType type1 = new TrustMarkType("https://tm.example.com/badge-1");
                 TrustMarkType type2 = new TrustMarkType("https://tm.example.com/badge-2");
 
@@ -671,8 +682,8 @@ public class EntityConfigurationClaimsSetTest {
                 assertNull(claimsSet.getTrustMarkIssuers());
         }
 
-        @Test
-        public void testTrustMarkOwners_setGetAndRoundtrip() throws ParseException {
+	@Test
+	void trustMarkOwnersSetGetAndRoundtrip() throws Exception {
                 JWKSet publicJWKSet = new JWKSet(RSA_JWK).toPublicJWKSet();
                 TrustMarkType type1 = new TrustMarkType("https://tm.example.com/badge-1");
                 TrustMarkType type2 = new TrustMarkType("https://tm.example.com/badge-2");

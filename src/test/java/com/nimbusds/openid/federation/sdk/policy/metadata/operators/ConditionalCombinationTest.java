@@ -22,13 +22,17 @@ import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ConditionalCombination;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-public class ConditionalCombinationTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class ConditionalCombinationTest {
 
 
         static class CombinationAB extends ConditionalCombination {
@@ -61,21 +65,24 @@ public class ConditionalCombinationTest extends TestCase {
         }
 
 
-        public void testEquality() {
+	@Test
+	void equality() {
 
                 assertEquals(new CombinationAB(), new CombinationAB());
                 assertEquals(new CombinationAB().hashCode(), new CombinationAB().hashCode());
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 assertNotSame(new CombinationAB(), new CombinationAC());
                 assertNotSame(new CombinationAB().hashCode(), new CombinationAC().hashCode());
         }
 
 
-        public void testStaticGet() {
+	@Test
+	void staticGet() {
 
                 CombinationAB ab = new CombinationAB();
                 CombinationAC ac = new CombinationAC();

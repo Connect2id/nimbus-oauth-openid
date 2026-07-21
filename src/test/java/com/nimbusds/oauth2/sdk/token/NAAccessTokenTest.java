@@ -18,17 +18,23 @@
 package com.nimbusds.oauth2.sdk.token;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.Scope;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class NAAccessTokenTest extends TestCase {
+class NAAccessTokenTest {
 
 
-	public void testConstructAndParse()
-		throws ParseException {
+	@Test
+	void constructAndParse()
+		throws Exception {
 
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 		long lifetime = 60L;
@@ -53,8 +59,9 @@ public class NAAccessTokenTest extends TestCase {
 	}
 
 
-	public void testConstructAndParseMinimal()
-		throws ParseException {
+	@Test
+	void constructAndParseMinimal()
+		throws Exception {
 
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, null);
@@ -77,7 +84,8 @@ public class NAAccessTokenTest extends TestCase {
 	}
 
 
-	public void testToAuthorizationHeaderNotSupported() {
+	@Test
+	void toAuthorizationHeaderNotSupported() {
 
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 
@@ -90,11 +98,12 @@ public class NAAccessTokenTest extends TestCase {
 		} catch (UnsupportedOperationException e) {
 			exception = e;
 		}
-		assertTrue(exception instanceof UnsupportedOperationException);
+		assertInstanceOf(UnsupportedOperationException.class, exception);
 	}
 
 
-	public void testCustomParameters() {
+	@Test
+	void customParameters() {
 
 		NAAccessToken token = new NAAccessToken("abc", 600L, new Scope("read"), TokenTypeURI.ACCESS_TOKEN);
 

@@ -24,14 +24,19 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 import com.nimbusds.oauth2.sdk.token.RefreshToken;
 import com.nimbusds.oauth2.sdk.token.Tokens;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-public class TokenResponseTest extends TestCase {
+class TokenResponseTest {
 
 
-	public void testToSuccessResponse()
+	@Test
+	void toSuccessResponse()
 		throws Exception {
 
 		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
@@ -46,7 +51,8 @@ public class TokenResponseTest extends TestCase {
 	}
 
 
-	public void testToErrorResponse()
+	@Test
+	void toErrorResponse()
 		throws Exception {
 
 		TokenErrorResponse tokenErrorResponse = new TokenErrorResponse(BearerTokenError.INVALID_TOKEN);
@@ -59,7 +65,8 @@ public class TokenResponseTest extends TestCase {
 	}
 
 
-	public void testParse_errorDescriptionWithIllegalChars()
+	@Test
+	void parseErrorDescriptionWithIllegalChars()
 		throws Exception {
 
 		String errorDescription = "\"Client authentication failed\r\nInvalid client_id\"";

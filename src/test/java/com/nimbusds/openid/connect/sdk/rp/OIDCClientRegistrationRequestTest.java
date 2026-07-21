@@ -18,7 +18,6 @@
 package com.nimbusds.openid.connect.sdk.rp;
 
 
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.Collections;
@@ -27,8 +26,13 @@ import java.util.List;
 import java.util.Set;
 
 import com.nimbusds.jose.jwk.JWKSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.EncryptionMethod;
@@ -48,12 +52,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 
-public class OIDCClientRegistrationRequestTest extends TestCase {
+public class OIDCClientRegistrationRequestTest {
 
 
-	public void testRoundtrip() throws Exception {
+	@Test
+	void roundtrip() throws Exception {
 
 		URI uri = new URI("https://server.example.com/connect/register");
 
@@ -108,7 +114,8 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testParse() throws Exception {
+	@Test
+	void parse() throws Exception {
 
 		URI uri = new URI("https://server.example.com/connect/register");
 
@@ -179,7 +186,8 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testSoftwareStatement()
+	@Test
+	void softwareStatement()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -210,7 +218,8 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testRejectUnsignedSoftwareStatement()
+	@Test
+	void rejectUnsignedSoftwareStatement()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -237,7 +246,8 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testRejectSoftwareStatementWithoutIssuer()
+	@Test
+	void rejectSoftwareStatementWithoutIssuer()
 		throws Exception {
 
 		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder().build());
@@ -392,7 +402,8 @@ public class OIDCClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testParseClientRegistrationWithEmptyJWKsObject() throws MalformedURLException, ParseException {
+	@Test
+	void parseClientRegistrationWithEmptyJWKsObject() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://server.example.com/connect/register"));
 		httpRequest.setAuthorization(new BearerAccessToken().toAuthorizationHeader());

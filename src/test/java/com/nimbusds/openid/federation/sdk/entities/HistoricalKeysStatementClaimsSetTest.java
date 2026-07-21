@@ -17,8 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
-import static org.junit.Assert.*;
-
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
@@ -29,9 +27,15 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import net.minidev.json.JSONArray;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class HistoricalKeysStatementClaimsSetTest {
@@ -40,8 +44,8 @@ public class HistoricalKeysStatementClaimsSetTest {
         public static final Date IAT = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
 
 
-        @Test
-        public void testConstructorWithEntityID() throws Exception {
+	@Test
+	void constructorWithEntityID() throws Exception {
 
                 EntityID entityID = new EntityID("https://example.com");
 
@@ -61,8 +65,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertEquals(publicKey.getKeyID(), claimsSet.getKeys().get(0).getKeyID());
         }
 
-        @Test
-        public void testConstructor() throws Exception {
+	@Test
+	void constructor() throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
 
@@ -82,8 +86,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertEquals(publicKey.getKeyID(), claimsSet.getKeys().get(0).getKeyID());
         }
 
-        @Test
-        public void testConstructorRejectsPrivateKeys() throws Exception {
+	@Test
+	void constructorRejectsPrivateKeys() throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
                 Date iat = new Date();
@@ -103,8 +107,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testConstructorFromJWTClaimsSet() throws Exception {
+	@Test
+	void constructorFromJWTClaimsSet() throws Exception {
 
                 RSAKey publicKey = new RSAKeyGenerator(2048)
                         .keyID("key-1")
@@ -129,8 +133,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertEquals(publicKey.getKeyID(), claimsSet.getKeys().get(0).getKeyID());
         }
 
-        @Test
-        public void testConstructorFromJWTClaimsSet_missingIssuer() throws Exception {
+	@Test
+	void constructorFromJWTClaimsSetMissingIssuer() throws Exception {
 
                 RSAKey publicKey = new RSAKeyGenerator(2048)
                         .keyID("key-1")
@@ -154,8 +158,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testConstructorFromJWTClaimsSet_missingIat() throws Exception {
+	@Test
+	void constructorFromJWTClaimsSetMissingIat() throws Exception {
 
                 RSAKey publicKey = new RSAKeyGenerator(2048)
                         .keyID("key-1")
@@ -179,8 +183,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testConstructorFromJWTClaimsSet_missingKeys() {
+	@Test
+	void constructorFromJWTClaimsSetMissingKeys() {
 
                 JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                         .issuer("https://example.com")
@@ -195,8 +199,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testGetKeysReturnsUnmodifiableList() throws Exception {
+	@Test
+	void getKeysReturnsUnmodifiableList() throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
                 Date iat = new Date();
@@ -222,8 +226,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testToJWKSet() throws Exception {
+	@Test
+	void toJWKSet() throws Exception {
 
                 Issuer issuer = new Issuer("https://example.com");
                 Date iat = new Date();
@@ -247,8 +251,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertNotNull(jwkSet.getAdditionalMembers().get("iat"));
         }
 
-        @Test
-        public void testGetStandardClaimNames() {
+	@Test
+	void getStandardClaimNames() {
 
                 Set<String> standardClaimNames = HistoricalKeysStatementClaimsSet.getStandardClaimNames();
 
@@ -258,8 +262,8 @@ public class HistoricalKeysStatementClaimsSetTest {
                 assertTrue(standardClaimNames.contains("keys"));
         }
 
-        @Test
-        public void testGetRequiredClaimNames() {
+	@Test
+	void getRequiredClaimNames() {
 
                 Set<String> requiredClaimNames = HistoricalKeysStatementClaimsSet.getRequiredClaimNames();
 

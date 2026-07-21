@@ -25,32 +25,37 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests token error response serialisation and parsing.
  */
-public class TokenErrorResponseTest extends TestCase {
+class TokenErrorResponseTest {
 
 
 	private static URI ERROR_PAGE_URI = null;
 
 
-	@Override
-	public void setUp()
+	@BeforeEach
+	void setUp()
 		throws Exception {
-
-		super.setUp();
 
 		ERROR_PAGE_URI = new URI("https://server.example.com/error/123");
 	}
 
 
-	public void testStandardErrors() {
+	@Test
+	void standardErrors() {
 
 		Set<ErrorObject> errors = TokenErrorResponse.getStandardErrors();
 
@@ -65,7 +70,8 @@ public class TokenErrorResponseTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParse()
+	@Test
+	void serializeAndParse()
 		throws Exception {
 
 		ErrorObject err = OAuth2Error.INVALID_REQUEST.setURI(ERROR_PAGE_URI);
@@ -99,7 +105,8 @@ public class TokenErrorResponseTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParse_errorObjectWithCustomParams()
+	@Test
+	void serializeAndParseErrorObjectWithCustomParams()
 		throws Exception {
 
 		Map<String,String> customParams = new HashMap<>();
@@ -146,7 +153,8 @@ public class TokenErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParseEmpty()
+	@Test
+	void parseEmpty()
 		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(404);
@@ -161,7 +169,8 @@ public class TokenErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParseInvalidClient()
+	@Test
+	void parseInvalidClient()
 		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(401);
@@ -176,7 +185,8 @@ public class TokenErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse_errorDescriptionWithIllegalChars()
+	@Test
+	void parseErrorDescriptionWithIllegalChars()
 		throws Exception {
 
 		String errorDescription = "\"Client authentication failed\r\nInvalid client_id\"";
@@ -198,7 +208,8 @@ public class TokenErrorResponseTest extends TestCase {
 	}
 
 
-	public void testTokenErrorWithoutObject()
+	@Test
+	void tokenErrorWithoutObject()
 		throws Exception {
 
 		TokenErrorResponse errorResponse = new TokenErrorResponse();

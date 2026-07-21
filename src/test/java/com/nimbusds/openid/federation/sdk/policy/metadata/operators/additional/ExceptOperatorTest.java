@@ -20,29 +20,31 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class ExceptOperatorTest {
+class ExceptOperatorTest {
 
 
-        @Test
-        public void testName() {
+	@Test
+	void name() {
 
                 assertEquals("except", ExceptOperator.NAME.getValue());
         }
 
 
-        @Test
-        public void testCreateAndApply_jsonArrayMetadata()
-                throws PolicyViolationException {
+	@Test
+	void createAndApplyJsonArrayMetadata()
+		throws Exception {
 
                 ExceptOperator except = ExceptOperator.create(Collections.singletonList("implicit"));
                 assertEquals("except", except.getOperatorName().getValue());
@@ -63,9 +65,9 @@ public class ExceptOperatorTest {
         }
 
 
-        @Test
-        public void testCreateAndApply_multiValuedConfig_jsonArrayMetadata()
-                throws PolicyViolationException {
+	@Test
+	void createAndApplyMultiValuedConfigJsonArrayMetadata()
+		throws Exception {
 
                 ExceptOperator except = ExceptOperator.create(Arrays.asList("implicit", "client_credentials"));
                 assertEquals("except", except.getOperatorName().getValue());
@@ -88,9 +90,9 @@ public class ExceptOperatorTest {
         }
 
 
-        @Test
-        public void testCreateAndApply_stringMetadata()
-                throws PolicyViolationException {
+	@Test
+	void createAndApplyStringMetadata()
+		throws Exception {
 
                 ExceptOperator except = ExceptOperator.create(Collections.singletonList("RS256"));
                 assertEquals("except", except.getOperatorName().getValue());
@@ -113,8 +115,8 @@ public class ExceptOperatorTest {
         }
 
 
-        @Test
-        public void testConfigure() {
+	@Test
+	void configure() {
 
                 ExceptOperator except = new ExceptOperator();
                 except.configure(Collections.singletonList("RS256"));
@@ -122,8 +124,8 @@ public class ExceptOperatorTest {
         }
 
 
-        @Test
-        public void testConfigureNull() {
+	@Test
+	void configureNull() {
 
                 ExceptOperator except = new ExceptOperator();
                 try {
@@ -135,9 +137,9 @@ public class ExceptOperatorTest {
         }
 
 
-        @Test
-        public void testParseConfiguration()
-                throws ParseException {
+	@Test
+	void parseConfiguration()
+		throws Exception {
 
                 ExceptOperator except = new ExceptOperator();
                 except.parseConfiguration(Collections.singletonList("RS256"));
@@ -145,8 +147,8 @@ public class ExceptOperatorTest {
         }
 
 
-        @Test
-        public void testParseConfiguration_parseException() {
+	@Test
+	void parseConfigurationParseException() {
 
                 ExceptOperator except = new ExceptOperator();
                 try {
@@ -157,9 +159,9 @@ public class ExceptOperatorTest {
                 }
         }
 
-        @Test
-        public void testMerge()
-                throws PolicyViolationException {
+	@Test
+	void merge()
+		throws Exception {
 
                 assertEquals(
                         Arrays.asList("implicit", "client_credentials"),

@@ -21,22 +21,26 @@ package com.nimbusds.openid.connect.sdk;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.ErrorObject;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.Scope;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 import com.nimbusds.oauth2.sdk.token.DPoPTokenError;
 
 
-public class UserInfoErrorResponseTest extends TestCase {
+class UserInfoErrorResponseTest {
 
 
-	public void testStandardErrors() {
+	@Test
+	void standardErrors() {
 
 		assertTrue(UserInfoErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_REQUEST));
 		assertTrue(UserInfoErrorResponse.getStandardErrors().contains(BearerTokenError.MISSING_TOKEN));
@@ -46,7 +50,8 @@ public class UserInfoErrorResponseTest extends TestCase {
 	}
 
 
-	public void testBearerConstructAndParse()
+	@Test
+	void bearerConstructAndParse()
 		throws Exception {
 
 		BearerTokenError bearerTokenError = BearerTokenError.INVALID_TOKEN
@@ -80,7 +85,8 @@ public class UserInfoErrorResponseTest extends TestCase {
 	}
 
 
-	public void testDPoPConstructAndParse()
+	@Test
+	void dPoPConstructAndParse()
 		throws Exception {
 
 		DPoPTokenError dPoPTokenError = DPoPTokenError.INVALID_TOKEN
@@ -112,7 +118,8 @@ public class UserInfoErrorResponseTest extends TestCase {
 	}
 
 
-	public void testOtherError()
+	@Test
+	void otherError()
 		throws Exception {
 
 		ErrorObject error = new ErrorObject("conflict", "Couldn't encrypt UserInfo JWT: Missing / expired client_secret", 409);
@@ -140,8 +147,9 @@ public class UserInfoErrorResponseTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/299/http-status-code-missing-in-case-userinfo
-	public void testBearerTokenErrorOverrideHTTPStatusCode()
-		throws ParseException {
+	@Test
+	void bearerTokenErrorOverrideHTTPStatusCode()
+		throws Exception {
 
 		// HTTP/1.1 401 Unauthorized
 		// WWW-Authenticate: Bearer, error="invalid_token", error_description="The Token was expired"

@@ -18,17 +18,20 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class ISO3166_1Alpha2CountryCodeTest extends TestCase {
+class ISO3166_1Alpha2CountryCodeTest {
 
 
-	public void testConstructor() throws ParseException {
+	@Test
+	void constructor() throws Exception {
 
 		ISO3166_1Alpha2CountryCode code = new ISO3166_1Alpha2CountryCode("BG");
 		assertEquals("BG", code.getValue());
@@ -41,7 +44,8 @@ public class ISO3166_1Alpha2CountryCodeTest extends TestCase {
 	}
 
 
-	public void testLength() {
+	@Test
+	void length() {
 
 		try {
 			new ISO3166_1Alpha2CountryCode("A");
@@ -59,7 +63,8 @@ public class ISO3166_1Alpha2CountryCodeTest extends TestCase {
 	}
 
 
-	public void testParseException_incorrectLength() {
+	@Test
+	void parseExceptionIncorrectLength() {
 
 		try {
 			ISO3166_1Alpha2CountryCode.parse("ABC");
@@ -70,7 +75,8 @@ public class ISO3166_1Alpha2CountryCodeTest extends TestCase {
 	}
 
 
-	public void testParseException_notLetters() {
+	@Test
+	void parseExceptionNotLetters() {
 
 		try {
 			ISO3166_1Alpha2CountryCode.parse("A1");
@@ -81,26 +87,30 @@ public class ISO3166_1Alpha2CountryCodeTest extends TestCase {
 	}
 
 
-	public void testNormalization() {
+	@Test
+	void normalization() {
 
 		assertEquals("BG", new ISO3166_1Alpha2CountryCode("bg").getValue());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(new ISO3166_1Alpha2CountryCode("BG"), new ISO3166_1Alpha2CountryCode("GB"));
 	}
 
 
-	public void testResources() {
+	@Test
+	void resources() {
 
 		assertEquals("Bulgaria", ISO3166_1Alpha2CountryCode.BG.getCountryName());
 		assertEquals(ISO3166_1Alpha3CountryCode.BGR, ISO3166_1Alpha2CountryCode.BG.toAlpha3CountryCode());
 	}
 
 
-	public void testResources_invalidCode() {
+	@Test
+	void resourcesInvalidCode() {
 
 		assertNull(new ISO3166_1Alpha2CountryCode("XX").getCountryName());
 		assertNull(new ISO3166_1Alpha2CountryCode("XX").toAlpha3CountryCode());

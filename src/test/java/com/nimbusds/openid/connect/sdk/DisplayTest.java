@@ -18,17 +18,20 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * Tests the Display class.
  */
-public class DisplayTest extends TestCase {
+class DisplayTest {
 
-	public void testToString() {
+	@Test
+	void testToString() {
 
 		assertEquals("page", Display.PAGE.toString());
 		assertEquals("popup", Display.POPUP.toString());
@@ -37,55 +40,63 @@ public class DisplayTest extends TestCase {
 	}
 
 
-	public void testDefault() {
+	@Test
+	void testDefault() {
 
 		assertEquals(Display.PAGE, Display.getDefault());
 	}
 
 
-	public void testParsePage()
-		throws ParseException {
+	@Test
+	void parsePage()
+		throws Exception {
 
 		assertEquals(Display.PAGE, Display.parse("page"));
 	}
 
 
-	public void testParsePopup()
-		throws ParseException {
+	@Test
+	void parsePopup()
+		throws Exception {
 
 		assertEquals(Display.POPUP, Display.parse("popup"));
 	}
 
 
-	public void testParseTouch()
-		throws ParseException {
+	@Test
+	void parseTouch()
+		throws Exception {
 
 		assertEquals(Display.TOUCH, Display.parse("touch"));
 	}
 
 
-	public void testParseWap()
-		throws ParseException {
+	@Test
+	void parseWap()
+		throws Exception {
 
 		assertEquals(Display.WAP, Display.parse("wap"));
 	}
 
 
-	public void testParseNull()
-		throws ParseException {
+	@Test
+	void parseNull()
+		throws Exception {
 
 		assertEquals(Display.PAGE, Display.parse(null));
 	}
 
 
-	public void testParseEmptyString()
-		throws ParseException {
+	@Test
+	void parseEmptyString()
+		throws Exception {
 
 		assertEquals(Display.PAGE, Display.parse(""));
 	}
 
 
-	public void testParseException() {
+	@Test
+	void parseException() {
 
 		try {
 			Display.parse("some-unsupported-display-type");

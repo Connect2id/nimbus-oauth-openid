@@ -20,7 +20,13 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 import java.util.Arrays;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
@@ -29,10 +35,11 @@ import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.TypelessAccessToken;
 
 
-public class AccessTokenHashTest extends TestCase {
+class AccessTokenHashTest {
 
 
-	public void testComputeAgainstSpecExample() {
+	@Test
+	void computeAgainstSpecExample() {
 
 		AccessToken token = new TypelessAccessToken("jHkWEdUXMU1BwAsC4vtUsZwnNvTIxEl0z9K3vx5KF0Y");
 
@@ -42,7 +49,8 @@ public class AccessTokenHashTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA256() {
+	@Test
+	void computeWithSHA256() {
 
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -62,7 +70,8 @@ public class AccessTokenHashTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA384() {
+	@Test
+	void computeWithSHA384() {
 
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -81,7 +90,8 @@ public class AccessTokenHashTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA512() {
+	@Test
+	void computeWithSHA512() {
 
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -99,7 +109,8 @@ public class AccessTokenHashTest extends TestCase {
 	}
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA512_EdDSA() {
+	@Test
+	void computeWithSHA512EdDSA() {
 
 		AccessToken token = new TypelessAccessToken("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -109,7 +120,8 @@ public class AccessTokenHashTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		AccessToken token = new TypelessAccessToken("12345678");
 
@@ -125,7 +137,8 @@ public class AccessTokenHashTest extends TestCase {
 	}
 
 
-	public void testUnsupportedJWSAlg() {
+	@Test
+	void unsupportedJWSAlg() {
 
 		AccessToken token = new TypelessAccessToken("12345678");
 
@@ -134,7 +147,8 @@ public class AccessTokenHashTest extends TestCase {
 	}
 
 
-	public void testIDTokenRequirement()
+	@Test
+	void iDTokenRequirement()
 		throws Exception {
 
 		// code flow

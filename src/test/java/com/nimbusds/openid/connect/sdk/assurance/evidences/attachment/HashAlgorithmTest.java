@@ -18,13 +18,18 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class HashAlgorithmTest extends TestCase {
+class HashAlgorithmTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("sha-256", HashAlgorithm.SHA_256.getValue());
 		assertEquals("sha-384", HashAlgorithm.SHA_384.getValue());
@@ -32,7 +37,8 @@ public class HashAlgorithmTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String name = "sha-256-128";
 		HashAlgorithm alg = new HashAlgorithm(name);
@@ -40,7 +46,8 @@ public class HashAlgorithmTest extends TestCase {
 	}
 
 
-	public void testNormalizeToLowerCase() {
+	@Test
+	void normalizeToLowerCase() {
 
 		String name = "SHA-256-128";
 		HashAlgorithm alg = new HashAlgorithm(name);
@@ -48,8 +55,8 @@ public class HashAlgorithmTest extends TestCase {
 	}
 
 
-
-	public void testNotNull() {
+	@Test
+	void notNull() {
 
 		try {
 			new HashAlgorithm(null);
@@ -60,14 +67,16 @@ public class HashAlgorithmTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("sha-256"));
 		assertEquals(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-256"));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("sha-384"));
 		assertNotSame(HashAlgorithm.SHA_256, new HashAlgorithm("SHA-384"));

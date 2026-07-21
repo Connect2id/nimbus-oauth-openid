@@ -18,15 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.IdentityVerificationMethod;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class IdentityVerificationMethodTest extends TestCase {
+
+class IdentityVerificationMethodTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("eid", IdentityVerificationMethod.EID.getValue());
 		assertEquals("pipp", IdentityVerificationMethod.PIPP.getValue());
@@ -36,7 +38,8 @@ public class IdentityVerificationMethodTest extends TestCase {
 	}
 
 
-	public void testValue() {
+	@Test
+	void value() {
 
 		String value = "abc";
 		assertEquals(value, new IdentityVerificationMethod(value).getValue());

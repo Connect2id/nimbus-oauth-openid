@@ -23,20 +23,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.token.RefreshToken;
 
 
 /**
  * Tests the refresh token grant.
  */
-public class RefreshTokenGrantTest extends TestCase {
+class RefreshTokenGrantTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		RefreshToken refreshToken = new RefreshToken();
 		RefreshTokenGrant grant = new RefreshTokenGrant(refreshToken);
@@ -50,7 +52,8 @@ public class RefreshTokenGrantTest extends TestCase {
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -63,7 +66,8 @@ public class RefreshTokenGrantTest extends TestCase {
 	}
 
 
-	public void testParse_missingGrantType() {
+	@Test
+	void parseMissingGrantType() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("refresh_token", Collections.singletonList("abc123"));
@@ -78,7 +82,8 @@ public class RefreshTokenGrantTest extends TestCase {
 	}
 
 
-	public void testParse_unsupportedGrantType() {
+	@Test
+	void parseUnsupportedGrantType() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("unsupported"));
@@ -94,7 +99,8 @@ public class RefreshTokenGrantTest extends TestCase {
 	}
 
 
-	public void testParse_missingRefreshToken() {
+	@Test
+	void parseMissingRefreshToken() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("refresh_token"));
@@ -109,13 +115,15 @@ public class RefreshTokenGrantTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new RefreshTokenGrant(new RefreshToken("xyz")), new RefreshTokenGrant(new RefreshToken("xyz")));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(new RefreshTokenGrant(new RefreshToken("abc")), new RefreshTokenGrant(new RefreshToken("xyz")));
 	}

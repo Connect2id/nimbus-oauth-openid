@@ -28,19 +28,18 @@ import com.nimbusds.oauth2.sdk.token.TypelessToken;
 import com.nimbusds.oauth2.sdk.tokenexchange.TokenExchangeGrant;
 import com.nimbusds.openid.connect.sdk.*;
 import com.nimbusds.openid.connect.sdk.token.OIDCTokens;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.net.URI;
 
 
-public class ExampleTest {
+class ExampleTest {
 
 
-        @Ignore
-        @Test
-        public void testExampleFlow() throws IOException, ParseException {
+	@Disabled
+	@Test
+	void exampleFlow() throws Exception {
 
                 ClientID nativeClient_1 = new ClientID("zae1Do9f");
                 URI nativeClient_1_redirectURI = URI.create("https://app.example.com/cb");

@@ -24,16 +24,22 @@ import java.util.List;
 import java.util.Map;
 
 import com.nimbusds.oauth2.sdk.auth.Secret;
-import junit.framework.TestCase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the password grant.
  */
-public class ResourceOwnerPasswordCredentialsGrantTest extends TestCase {
+class ResourceOwnerPasswordCredentialsGrantTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String username = "alice";
 		Secret password = new Secret("secret");
@@ -50,7 +56,8 @@ public class ResourceOwnerPasswordCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -65,7 +72,8 @@ public class ResourceOwnerPasswordCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingGrantType() {
+	@Test
+	void parseMissingGrantType() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("username", Collections.singletonList("alice"));
@@ -81,7 +89,8 @@ public class ResourceOwnerPasswordCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParseUnsupportedGrantType() {
+	@Test
+	void parseUnsupportedGrantType() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("invalid_grant"));
@@ -98,7 +107,8 @@ public class ResourceOwnerPasswordCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingUsername() {
+	@Test
+	void parseMissingUsername() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("password"));
@@ -114,7 +124,8 @@ public class ResourceOwnerPasswordCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingPassword() {
+	@Test
+	void parseMissingPassword() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("password"));
@@ -130,19 +141,18 @@ public class ResourceOwnerPasswordCredentialsGrantTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertTrue(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret"))
-			.equals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret"))));
+		assertEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
-		assertFalse(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret"))
-			.equals(new ResourceOwnerPasswordCredentialsGrant("bob", new Secret("secret"))));
+		assertNotEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("bob", new Secret("secret")));
 
-		assertFalse(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret"))
-			.equals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("no-secret"))));
+		assertNotEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("no-secret")));
 	}
 }

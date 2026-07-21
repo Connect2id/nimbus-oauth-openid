@@ -19,16 +19,18 @@ package com.nimbusds.openid.federation.sdk.entities;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class EntityTypeTest {
+class EntityTypeTest {
 
 
-        @Test
-        public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("federation_entity", EntityType.FEDERATION_ENTITY.getValue());
 		assertEquals("openid_relying_party", EntityType.OPENID_RELYING_PARTY.getValue());
@@ -38,8 +40,8 @@ public class EntityTypeTest {
 		assertEquals("oauth_resource", EntityType.OAUTH_RESOURCE.getValue());
 	}
 
-        @Test
-        public void testConstructor() throws ParseException {
+	@Test
+	void constructor() throws Exception {
 		
 		EntityType type = new EntityType("some-value");
 		assertEquals("some-value", type.getValue());
@@ -52,16 +54,16 @@ public class EntityTypeTest {
 	}
 
 
-        @Test
-        public void testInequality() {
+	@Test
+	void inequality() {
 		
 		assertNotEquals(new EntityType("a"), new EntityType("b"));
 		assertNotEquals(new EntityType("a").hashCode(), new EntityType("b").hashCode());
 	}
 
 
-        @Test
-        public void testParse() throws ParseException {
+	@Test
+	void parse() throws Exception {
 
 		assertEquals(EntityType.FEDERATION_ENTITY, EntityType.parse(EntityType.FEDERATION_ENTITY.getValue()));
 		assertEquals(EntityType.OPENID_RELYING_PARTY, EntityType.parse(EntityType.OPENID_RELYING_PARTY.getValue()));
@@ -73,8 +75,8 @@ public class EntityTypeTest {
 	}
 
 
-        @Test
-        public void testConstructFromEmptyString() {
+	@Test
+	void constructFromEmptyString() {
 
 		try {
 			new EntityType("");
@@ -85,8 +87,8 @@ public class EntityTypeTest {
 	}
 
 
-        @Test
-        public void testParseFromEmptyString() {
+	@Test
+	void parseFromEmptyString() {
 
 		try {
 			EntityType.parse("");
@@ -97,8 +99,8 @@ public class EntityTypeTest {
 	}
 
 
-        @Test
-        public void testConstructFromNullString() {
+	@Test
+	void constructFromNullString() {
 
 		try {
 			new EntityType(null);
@@ -109,8 +111,8 @@ public class EntityTypeTest {
 	}
 
 
-        @Test
-        public void testParseFromNullString() {
+	@Test
+	void parseFromNullString() {
 
 		try {
 			EntityType.parse(null);

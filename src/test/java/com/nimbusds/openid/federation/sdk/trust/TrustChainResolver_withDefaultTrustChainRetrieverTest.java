@@ -27,7 +27,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -36,13 +36,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.function.Supplier;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
-public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
+class TrustChainResolver_withDefaultTrustChainRetrieverTest {
 
         private static final RSAKey ANCHOR_JWK;
         private static final JWKSet ANCHOR_JWK_SET;
@@ -232,9 +232,9 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                 return URI.create(entityID.getValue() + "/fetch");
         }
 
-        @Test
-        public void testResolveByEntityID_calledTwice_withDefaultTrustChainRetriever()
-                        throws Exception {
+	@Test
+	void resolveByEntityIDCalledTwiceWithDefaultTrustChainRetriever()
+		throws Exception {
 
                 // Given
                 EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -277,9 +277,9 @@ public class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                                 .getClaimsSet().getSubjectEntityID());
         }
 
-        @Test
-        public void testResolveByEntityConfiguration_calledTwice_withDefaultTrustChainRetriever()
-                        throws Exception {
+	@Test
+	void resolveByEntityConfigurationCalledTwiceWithDefaultTrustChainRetriever()
+		throws Exception {
 
                 // Given
                 EntityConfiguration anchorEC = mockEC(ANCHOR_ID)

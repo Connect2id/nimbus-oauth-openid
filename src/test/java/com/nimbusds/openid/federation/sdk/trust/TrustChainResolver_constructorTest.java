@@ -29,14 +29,15 @@ import com.nimbusds.openid.federation.sdk.entities.DefaultEntityStatementRetriev
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 
-public class TrustChainResolver_constructorTest {
+class TrustChainResolver_constructorTest {
 
 	private static final RSAKey ANCHOR_JWK;
 	private static final JWKSet ANCHOR_JWK_SET;
@@ -120,13 +121,13 @@ public class TrustChainResolver_constructorTest {
 	}
 
 	@Test
-	public void testJWKMapSettings() {
+	void jwkMapSettings() {
 
 		assertNotNull(new TrustChainResolver(defaultSettings()));
 	}
 
 	@Test
-	public void testCustomTrustChainRetriever() {
+	void customTrustChainRetriever() {
 
 		TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
 
@@ -134,7 +135,7 @@ public class TrustChainResolver_constructorTest {
 	}
 
 	@Test
-	public void testCustomTrustChainRetriever_withApacheHTTPClient() {
+	void customTrustChainRetrieverWithApacheHTTPClient() {
 
 		DefaultEntityStatementRetriever statementRetriever = new DefaultEntityStatementRetriever(
 				new ApacheHTTPClient());
@@ -144,7 +145,7 @@ public class TrustChainResolver_constructorTest {
 	}
 
 	@Test
-	public void testEntityConfigurationSetSettings() {
+	void entityConfigurationSetSettings() {
 
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.signingJWK(ANCHOR_JWK)
@@ -158,7 +159,7 @@ public class TrustChainResolver_constructorTest {
 	}
 
 	@Test
-	public void testNullSettings_rejected() {
+	void nullSettingsRejected() {
 
 		try {
 			new TrustChainResolver(null);
@@ -178,7 +179,7 @@ public class TrustChainResolver_constructorTest {
 	}
 
 	@Test
-	public void testNullRetriever_rejected() {
+	void nullRetrieverRejected() {
 
 		try {
 			new TrustChainResolver(defaultSettings(), null);

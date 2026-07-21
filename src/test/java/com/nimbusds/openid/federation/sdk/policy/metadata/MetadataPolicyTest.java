@@ -19,7 +19,6 @@ package com.nimbusds.openid.federation.sdk.policy.metadata;
 
 
 import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
@@ -30,17 +29,25 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.L
 import com.nimbusds.openid.connect.sdk.rp.ApplicationType;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class MetadataPolicyTest extends TestCase {
-	
-	
-	public void testEmpty() throws ParseException, PolicyViolationException {
+
+class MetadataPolicyTest {
+
+
+	@Test
+	void empty() throws Exception {
 		
 		MetadataPolicy metadataPolicy = new MetadataPolicy();
 
@@ -57,9 +64,10 @@ public class MetadataPolicyTest extends TestCase {
 
 		assertTrue(metadataPolicy.getMetadataParameterPolicies().isEmpty());
 	}
-	
-	
-	public void testWithOneMetadataParameterPolicy() throws ParseException, PolicyViolationException {
+
+
+	@Test
+	void withOneMetadataParameterPolicy() throws Exception {
 
 		// Construct
 		String nameIDTokenJWSAlg = "id_token_signing_alg";
@@ -87,9 +95,10 @@ public class MetadataPolicyTest extends TestCase {
 		// Parse
 		assertEquals(metadataPolicy.toJSONObject(), MetadataPolicy.parse(json, null).toJSONObject());
 	}
-	
-	
-	public void testRecreateExample() throws ParseException, PolicyViolationException {
+
+
+	@Test
+	void recreateExample() throws Exception {
 		
 		String expected =
 			"{" +
@@ -141,9 +150,10 @@ public class MetadataPolicyTest extends TestCase {
 		metadataPolicy = MetadataPolicy.parse(json, null);
 		assertEquals(JSONObjectUtils.parse(expected), metadataPolicy.toJSONObject());
 	}
-	
-	
-	public void testExample() throws ParseException, PolicyViolationException {
+
+
+	@Test
+	void example() throws Exception {
 		
 		String json =
 			"{"+
@@ -232,9 +242,10 @@ public class MetadataPolicyTest extends TestCase {
 		// Back to JSON object
 		assertEquals(JSONObjectUtils.parse(json), metadataPolicy.toJSONObject());
 	}
-	
-	
-	public void testApplyTo_copyVerbatim() throws PolicyViolationException {
+
+
+	@Test
+	void applyToCopyVerbatim() throws Exception {
 
 		MetadataPolicy policy = new MetadataPolicy(Collections.<MetadataParameterPolicy>emptySet());
 		
@@ -245,9 +256,10 @@ public class MetadataPolicyTest extends TestCase {
 		
 		assertEquals(metadata.toJSONObject(), policy.applyTo(metadata.toJSONObject()));
 	}
-	
-	
-	public void testApplyTo() throws PolicyViolationException {
+
+
+	@Test
+	void applyTo() throws Exception {
 
 		DefaultOperator defaultOp = DefaultOperator.create(URI.create("https://example.com/policy.html").toString());
 		MetadataParameterPolicy policyURIPolicy = new MetadataParameterPolicy("policy_uri", defaultOp);
@@ -267,7 +279,8 @@ public class MetadataPolicyTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/connect/openid-federation-1_0.html#section-6.1.8
-	public void testApplyTo_example() throws ParseException, PolicyViolationException {
+	@Test
+	void applyToExample() throws Exception {
 
 		String federationRpPolicyJSON =
 			"{" +
@@ -347,7 +360,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testCombine_illegalCombination() throws ParseException, PolicyViolationException {
+	@Test
+	void combineIllegalCombination() throws Exception {
 
 		String federationRpPolicyJSON =
 			"{" +
@@ -377,7 +391,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testCombine_illegalMerge() throws ParseException, PolicyViolationException {
+	@Test
+	void combineIllegalMerge() throws Exception {
 
 		String federationRpPolicyJSON =
 			"{" +
@@ -404,10 +419,11 @@ public class MetadataPolicyTest extends TestCase {
 			assertEquals("Illegal subordinate id_token_signed_response_alg policy: Subordinate one_of operator merge produces empty intersection", e.getMessage());
 		}
 	}
-	
+
 
 	// https://openid.net/specs/openid-federation-1_0.html#section-6.1.5
-	public void testCombine_example() throws ParseException, PolicyViolationException {
+	@Test
+	void combineExample() throws Exception {
 		
 		String federationPolicyJSON =
 			"{" +
@@ -475,9 +491,10 @@ public class MetadataPolicyTest extends TestCase {
 
 		assertEquals(JSONObjectUtils.parse(combinedPolicyJSON), mergedPolicy.toJSONObject());
 	}
-	
-	
-	public void testParseInterOpExample_OP() throws ParseException, PolicyViolationException {
+
+
+	@Test
+	void parseInterOpExampleOP() throws Exception {
 		
 		String policySpec =
 			"{" +
@@ -556,9 +573,10 @@ public class MetadataPolicyTest extends TestCase {
 		
 		assertEquals(5, policy.getMetadataParameterPolicies().size());
 	}
-	
-	
-	public void testParseInterOpExample_RP() throws ParseException, PolicyViolationException {
+
+
+	@Test
+	void parseInterOpExampleRP() throws Exception {
 		
 		String policySpec =
 			"{" +
@@ -627,9 +645,10 @@ public class MetadataPolicyTest extends TestCase {
 		
 		assertEquals(4, policy.getMetadataParameterPolicies().size());
 	}
-	
-	
-	public void testAdditionalOperators_basic()
+
+
+	@Test
+	void additionalOperatorsBasic()
 		throws Exception {
 		
 		String taPolicyJSON =
@@ -669,7 +688,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testAdditionalOperators_unconditionalCombinationWithEssential()
+	@Test
+	void additionalOperatorsUnconditionalCombinationWithEssential()
 		throws Exception {
 
 		String taPolicyJSON =
@@ -723,7 +743,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testAdditionalOperators_combinationWithDefault()
+	@Test
+	void additionalOperatorsCombinationWithDefault()
 		throws Exception {
 
 		String taPolicyJSON =
@@ -769,7 +790,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testAdditionalOperators_combinationBetweenThenAndWithDefault()
+	@Test
+	void additionalOperatorsCombinationBetweenThenAndWithDefault()
 		throws Exception {
 
 		String taPolicyJSON =
@@ -828,7 +850,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testAdditionalOperators_gte_combinationWithOneOf()
+	@Test
+	void additionalOperatorsGteCombinationWithOneOf()
 		throws Exception {
 
 		String taPolicyJSON =
@@ -881,7 +904,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testAdditionalOperators_lte_combinationWithOneOf()
+	@Test
+	void additionalOperatorsLteCombinationWithOneOf()
 		throws Exception {
 
 		String taPolicyJSON =
@@ -934,7 +958,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testMergeSubordinate_preservesCustomOperatorSchema()
+	@Test
+	void mergeSubordinatePreservesCustomOperatorSchema()
 		throws Exception {
 
 		String federationPolicyJSON =
@@ -984,7 +1009,8 @@ public class MetadataPolicyTest extends TestCase {
 	}
 
 
-	public void testContainsAny_NPE() {
+	@Test
+	void containsAnyNPE() {
 
 		try {
 			new MetadataPolicy().containsAny(null);

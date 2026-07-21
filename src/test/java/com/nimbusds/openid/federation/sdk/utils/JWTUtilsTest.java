@@ -34,20 +34,21 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import java.text.ParseException;
 import java.util.Collections;
 import java.util.Set;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class JWTUtilsTest {
+class JWTUtilsTest {
 
 
-        @Test
-        public void testResolveSigningAlgorithm() throws JOSEException {
+	@Test
+	void resolveSigningAlgorithm() throws Exception {
 		
 		// RSA
 		assertEquals(JWSAlgorithm.RS256, JWTUtils.resolveSigningAlgorithm(new RSAKeyGenerator(2048).generate()));
@@ -71,8 +72,8 @@ public class JWTUtilsTest {
 	}
 
 
-        @Test
-        public void testSignAndVerify()
+	@Test
+	void signAndVerify()
 		throws Exception {
 		
 		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
@@ -96,8 +97,8 @@ public class JWTUtilsTest {
 	}
 
 
-        @Test
-        public void testSign_missingKeyID() throws JOSEException {
+	@Test
+	void signMissingKeyID() throws Exception {
 
 		JWK jwk = new RSAKeyGenerator(2048).generate();
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
@@ -114,8 +115,8 @@ public class JWTUtilsTest {
 	}
 
 
-        @Test
-        public void testVerifySignature() throws JOSEException, BadJOSEException, ParseException {
+	@Test
+	void verifySignature() throws Exception {
 		
 		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
 		JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
@@ -158,7 +159,7 @@ public class JWTUtilsTest {
 
 
 	@Test
-	public void testVerifySignature_unsupportedAlg() throws JOSEException {
+	void verifySignatureUnsupportedAlg() throws Exception {
 
 		JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
 
@@ -196,8 +197,8 @@ public class JWTUtilsTest {
         }
 
 	@Test
-        public void testParseSignedJWTClaimsSet_notSigned()
-		throws com.nimbusds.oauth2.sdk.ParseException {
+	void parseSignedJWTClaimsSetNotSigned()
+		throws Exception {
 		
 		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), new JWTClaimsSet.Builder().subject("alice").build());
 
@@ -210,8 +211,8 @@ public class JWTUtilsTest {
 	}
 
 
-        @Test
-        public void testParseSignedJWTClaimsSet_parseExceptionDueToIllegalClaimsFormat() throws JOSEException, ParseException {
+	@Test
+	void parseSignedJWTClaimsSetParseExceptionDueToIllegalClaimsFormat() throws Exception {
 		
 		RSAKey key = new RSAKeyGenerator(2048).generate();
 
@@ -229,8 +230,8 @@ public class JWTUtilsTest {
 	}
 
 
-        @Test
-        public void testRequireSigned() throws JOSEException, ParseException {
+	@Test
+	void requireSigned() throws Exception {
 
 		SignedJWT jwt = new SignedJWT(
 			new JWSHeader.Builder(JWSAlgorithm.RS256).build(),

@@ -31,15 +31,15 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 
-public class SubordinateListingRequestTest {
+class SubordinateListingRequestTest {
 
 
 	private static final EntityID AUTHORITY = new EntityID("https://openid.sunet.se");
@@ -73,9 +73,9 @@ public class SubordinateListingRequestTest {
 	private static final TrustMarkType TRUST_MARK_ID = new TrustMarkType("tm-1");
 
 
-        @Test
-        public void testLifeCycle()
-		throws ParseException {
+	@Test
+	void lifeCycle()
+		throws Exception {
 		
 		SubordinateListingRequest request = new SubordinateListingRequest(ENDPOINT);
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -102,8 +102,8 @@ public class SubordinateListingRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_withEntityType() throws Exception {
+	@Test
+	void lifeCycleWithEntityType() throws Exception {
 		
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		SubordinateListingRequest request = new SubordinateListingRequest(
@@ -140,8 +140,8 @@ public class SubordinateListingRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_withTrustMarkParams() throws Exception {
+	@Test
+	void lifeCycleWithTrustMarkParams() throws Exception {
 
 		Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		SubordinateListingRequest request = new SubordinateListingRequest(
@@ -182,8 +182,8 @@ public class SubordinateListingRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_withIntermediateParam() throws Exception {
+	@Test
+	void lifeCycleWithIntermediateParam() throws Exception {
 
 		SubordinateListingRequest request = new SubordinateListingRequest(
 			ENDPOINT,
@@ -220,7 +220,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testLifeCycle_withMultipleEntityTypes() throws Exception {
+	void lifeCycleWithMultipleEntityTypes() throws Exception {
 
 		Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(
 			EntityType.OPENID_PROVIDER,
@@ -261,7 +261,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testLifeCycle_withAllParameters() throws Exception {
+	void lifeCycleWithAllParameters() throws Exception {
 
 		Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		SubordinateListingRequest request = new SubordinateListingRequest(
@@ -305,7 +305,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testLifeCycle_withPrivateKeyJWT_withAllParameters() throws Exception {
+	void lifeCycleWithPrivateKeyJWTWithAllParameters() throws Exception {
 
 		Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		SubordinateListingRequest request = new SubordinateListingRequest(
@@ -354,8 +354,8 @@ public class SubordinateListingRequestTest {
 	}
 
 
-        @Test
-        public void testParse_unsupportedMethod() {
+	@Test
+	void parseUnsupportedMethod() {
 		
 		try {
 			SubordinateListingRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
@@ -367,7 +367,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testParse_withTrustMarkedFalse() throws Exception {
+	void parseWithTrustMarkedFalse() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("trust_marked=false");
@@ -383,7 +383,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testParse_withIntermediateFalse() throws Exception {
+	void parseWithIntermediateFalse() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("intermediate=false");
@@ -399,7 +399,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testParse_withEmptyEntityTypeValues() throws Exception {
+	void parseWithEmptyEntityTypeValues() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("entity_type=&entity_type=" + EntityType.OPENID_PROVIDER.getValue());
@@ -415,7 +415,7 @@ public class SubordinateListingRequestTest {
 
 
 	@Test
-	public void testToHTTPRequest_withAllParameters() {
+	void toHTTPRequestWithAllParameters() {
 
 		Set<EntityType> entityTypes = new HashSet<>(Collections.singletonList(EntityType.OPENID_PROVIDER));
 		SubordinateListingRequest request = new SubordinateListingRequest(

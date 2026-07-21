@@ -35,7 +35,7 @@ import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.oauth2.sdk.jarm.JARMUtils;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.security.KeyPair;
@@ -47,8 +47,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AuthenticationSuccessResponseTest extends TestCase {
+
+class AuthenticationSuccessResponseTest {
 
 	private static final RSAPrivateKey RSA_PRIVATE_KEY;
 
@@ -68,7 +72,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testIDTokenResponse()
+	@Test
+	void iDTokenResponse()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -123,7 +128,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testCodeIDTokenResponse()
+	@Test
+	void codeIDTokenResponse()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode();
@@ -180,7 +186,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testCodeIDTokenResponseWithSessionState()
+	@Test
+	void codeIDTokenResponseWithSessionState()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode();
@@ -237,7 +244,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testCodeResponse()
+	@Test
+	void codeResponse()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode();
@@ -276,7 +284,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testCodeResponse_withIssuer()
+	@Test
+	void codeResponseWithIssuer()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode();
@@ -318,7 +327,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
-	public void testRedirectionURIWithQueryString() {
+	@Test
+	void redirectionURIWithQueryString() {
 
 		URI redirectURI = URI.create("https://example.com/myservice/?action=oidccallback");
 		assertEquals("action=oidccallback", redirectURI.getQuery());
@@ -343,7 +353,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_successLifeCycle_query()
+	@Test
+	void jarmSuccessLifeCycleQuery()
 		throws Exception {
 
 		AuthenticationSuccessResponse successResponse = new AuthenticationSuccessResponse(
@@ -390,7 +401,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_successLifeCycle_fragment()
+	@Test
+	void jarmSuccessLifeCycleFragment()
 		throws Exception {
 
 		AuthenticationSuccessResponse successResponse = new AuthenticationSuccessResponse(
@@ -437,7 +449,8 @@ public class AuthenticationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest() throws Exception {
+	@Test
+	void parseHttpRequest() throws Exception {
 
 		AuthenticationSuccessResponse response = new AuthenticationSuccessResponse(
 			URI.create("https://example.com/cb"),

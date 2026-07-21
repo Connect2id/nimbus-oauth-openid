@@ -18,15 +18,17 @@
 package com.nimbusds.oauth2.sdk.token;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import junit.framework.TestCase;
-
-
-public class AccessTokenTypeTest extends TestCase {
+import org.junit.jupiter.api.Test;
 
 
-	public void testTypeConstants() {
+class AccessTokenTypeTest {
+
+
+	@Test
+	void typeConstants() {
 
 		assertEquals("Bearer", AccessTokenType.BEARER.getValue());
 		assertEquals("DPoP", AccessTokenType.DPOP.getValue());
@@ -36,7 +38,8 @@ public class AccessTokenTypeTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new AccessTokenType("bearer"), new AccessTokenType("bearer"));
 		assertEquals(new AccessTokenType("Bearer"), new AccessTokenType("Bearer"));
@@ -45,7 +48,8 @@ public class AccessTokenTypeTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(new AccessTokenType("bearer"), new AccessTokenType("mac"));
 	}

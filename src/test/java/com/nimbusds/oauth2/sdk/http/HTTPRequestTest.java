@@ -19,7 +19,6 @@ package com.nimbusds.oauth2.sdk.http;
 
 
 import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
@@ -31,15 +30,17 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLSession;
-import java.io.IOException;
-import java.net.*;
+import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
+import java.net.URL;
 import java.net.Proxy.Type;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
@@ -50,29 +51,34 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class HTTPRequestTest {
+class HTTPRequestTest {
 
 	private static final String LINE_SEPARATOR = System.getProperty("line.separator");
 
 	@Test
-	public void testDefaultHostnameVerifier() {
+	void defaultHostnameVerifier() {
 
 		assertEquals(HttpsURLConnection.getDefaultHostnameVerifier(), HTTPRequest.getDefaultHostnameVerifier());
 	}
 
 
 	@Test
-	public void testDefaultSSLSocketFactory() {
+	void defaultSSLSocketFactory() {
 
 		assertNotNull(HTTPRequest.getDefaultSSLSocketFactory());
 	}
 
 
 	@Test
-	public void testConstructorPOSTAndAccessors()
+	void constructorPOSTAndAccessors()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -134,7 +140,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testConstructorPOSTAndAccessors_deprecated()
+	void constructorPOSTAndAccessorsDeprecated()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -195,7 +201,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testConstructorGETAndAccessors_deprecated()
+	void constructorGETAndAccessorsDeprecated()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -248,8 +254,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testWithQueryStringAndBody()
-		throws MalformedURLException {
+	void withQueryStringAndBody()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://localhost/token"));
 		String queryString = "q-param-1=a&q-param-2=b";
@@ -264,8 +270,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryParameters()
-		throws MalformedURLException {
+	void appendQueryParameters()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
 
@@ -284,8 +290,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryParameters_toExistingQuery()
-		throws MalformedURLException {
+	void appendQueryParametersToExistingQuery()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
@@ -304,8 +310,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryParameters_null()
-		throws MalformedURLException {
+	void appendQueryParametersNull()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
@@ -319,8 +325,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryParameters_empty()
-		throws MalformedURLException {
+	void appendQueryParametersEmpty()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
@@ -336,8 +342,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryString()
-		throws MalformedURLException {
+	void appendQueryString()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
 		httpRequest.appendQueryString("apples=10&some%20pears=20");
@@ -346,8 +352,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryString_toExistingQuery()
-		throws MalformedURLException {
+	void appendQueryStringToExistingQuery()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?oranges=0"));
 		httpRequest.appendQueryString("apples=10&some%20pears=20");
@@ -356,8 +362,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryString_null()
-		throws MalformedURLException {
+	void appendQueryStringNull()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
 		httpRequest.appendQueryString(null);
@@ -366,8 +372,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryString_empty()
-		throws MalformedURLException {
+	void appendQueryStringEmpty()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
 		httpRequest.appendQueryString("");
@@ -376,8 +382,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryString_blank()
-		throws MalformedURLException {
+	void appendQueryStringBlank()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
 		httpRequest.appendQueryString(" ");
@@ -386,8 +392,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testAppendQueryString_startsWithQuestionMark()
-		throws MalformedURLException {
+	void appendQueryStringStartsWithQuestionMark()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://localhost/token"));
 
@@ -401,7 +407,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testParseJSONObject()
+	void parseJSONObject()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
@@ -419,7 +425,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testParseJSONObject_subTypeSuffix()
+	void parseJSONObjectSubTypeSuffix()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
@@ -437,7 +443,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testParseJSONObject_deprecated()
+	void parseJSONObjectDeprecated()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
@@ -455,7 +461,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testParseJSONObjectException()
+	void parseJSONObjectException()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
@@ -475,7 +481,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testParseJSONObjectException_deprecated()
+	void parseJSONObjectExceptionDeprecated()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
@@ -495,8 +501,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSendWithHTTPRequestSenderInterface_minimal()
-		throws IOException {
+	void sendWithHTTPRequestSenderInterfaceMinimal()
+		throws Exception {
 
 		final HTTPRequest.Method method = HTTPRequest.Method.GET;
 		final URL url = new URL("http://localhost:8080/path?query");
@@ -523,8 +529,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSendWithHTTPRequestSenderInterface_allSet()
-		throws IOException {
+	void sendWithHTTPRequestSenderInterfaceAllSet()
+		throws Exception {
 
 		final HTTPRequest.Method method = HTTPRequest.Method.POST;
 		final URL url = new URL("http://localhost:8080/path?query");
@@ -566,20 +572,20 @@ public class HTTPRequestTest {
 	}
 
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		initJadler();
 	}
 
 
-	@After
-	public void tearDown() {
+	@AfterEach
+	void tearDown() {
 		closeJadler();
 	}
 
 
 	@Test
-	public void test401Response()
+	void test401Response()
 		throws Exception {
 
 		onRequest()
@@ -608,7 +614,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void test401Response_deprecated()
+	void test401Response_deprecated()
 		throws Exception {
 
 		onRequest()
@@ -637,7 +643,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void test404Response()
+	void test404Response()
 		throws Exception {
 
 		onRequest()
@@ -654,7 +660,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void test405Response()
+	void test405Response()
 		throws Exception {
 
 		onRequest()
@@ -671,7 +677,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testToHttpURLConnection()
+	void toHttpURLConnection()
 		throws Exception {
 
 		// Simulate token request with invalid token
@@ -692,7 +698,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testToHttpURLConnection_deprecated()
+	void toHttpURLConnectionDeprecated()
 		throws Exception {
 
 		// Simulate token request with invalid token
@@ -713,7 +719,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testToHttpURLConnectionAlt()
+	void toHttpURLConnectionAlt()
 		throws Exception {
 
 		// Simulate token request with invalid token
@@ -735,7 +741,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSend_GET()
+	void sendGET()
 		throws Exception {
 
 		onRequest()
@@ -770,7 +776,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSend_GET_deprecated()
+	void sendGETDeprecated()
 		throws Exception {
 
 		onRequest()
@@ -805,7 +811,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSend_PUT_deprecated()
+	void sendPUTDeprecated()
 		throws Exception {
 
 		onRequest()
@@ -840,7 +846,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSend_POST()
+	void sendPOST()
 		throws Exception {
 
 		onRequest()
@@ -875,7 +881,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSend_POST_withQueryString()
+	void sendPOSTWithQueryString()
 		throws Exception {
 
 		onRequest()
@@ -911,7 +917,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSend_POST_appendQueryString()
+	void sendPOSTAppendQueryString()
 		throws Exception {
 
 		onRequest()
@@ -947,7 +953,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testWithOtherResponseHeaders()
+	void withOtherResponseHeaders()
 		throws Exception {
 
 		onRequest()
@@ -986,7 +992,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSendMultiValuedHeader()
+	void sendMultiValuedHeader()
 		throws Exception {
 
 		onRequest()
@@ -1013,7 +1019,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testSendMultiValuedHeader_deprecated()
+	void sendMultiValuedHeaderDeprecated()
 		throws Exception {
 
 		onRequest()
@@ -1040,7 +1046,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testWithClientCertificate()
+	void withClientCertificate()
 		throws Exception {
 
 		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
@@ -1068,7 +1074,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testGetAndSetDefaultHostnameVerifier() {
+	void getAndSetDefaultHostnameVerifier() {
 
 		HostnameVerifier mockHostnameVerifier = new HostnameVerifier() {
 			@Override
@@ -1088,7 +1094,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testRejectNullDefaultHostnameVerifier() {
+	void rejectNullDefaultHostnameVerifier() {
 
 		try {
 			HTTPRequest.setDefaultHostnameVerifier(null);
@@ -1100,7 +1106,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testRejectNullDefaultSSLSocketFactory() {
+	void rejectNullDefaultSSLSocketFactory() {
 
 		try {
 			HTTPRequest.setDefaultSSLSocketFactory(null);
@@ -1112,8 +1118,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testGetAndSetSubjectDN()
-		throws MalformedURLException {
+	void getAndSetSubjectDN()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
@@ -1124,8 +1130,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testGetAndSetRootDN()
-		throws MalformedURLException {
+	void getAndSetRootDN()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
@@ -1136,8 +1142,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testClientIP()
-		throws MalformedURLException {
+	void clientIP()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
@@ -1150,8 +1156,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testMultivaluedHeader()
-		throws MalformedURLException {
+	void multivaluedHeader()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
@@ -1166,7 +1172,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testProxy() throws IOException {
+	void proxy() throws Exception {
 		onRequest()
 				.havingMethodEqualTo("POST")
 				.havingHeaderEqualTo("Host", "localhost:0")
@@ -1189,7 +1195,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testNoProxy() throws IOException{
+	void noProxy() throws Exception{
 		onRequest()
 				.havingMethodEqualTo("POST")
 				.havingHeaderEqualTo("Host","localhost:" + port())
@@ -1205,7 +1211,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testDPoP() throws MalformedURLException, JOSEException {
+	void dPoP() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
@@ -1226,7 +1232,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testDPoP_illegal() throws MalformedURLException {
+	void dPoPIllegal() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
@@ -1246,7 +1252,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testDPoP_setNull() throws MalformedURLException {
+	void dPoPSetNull() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 		httpRequest.setDPoP(null);
@@ -1255,8 +1261,8 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testURLWithFragment()
-		throws MalformedURLException {
+	void urlWithFragment()
+		throws Exception {
 
 		String urlString = "http://localhost:8080/path/abc?query#fragment";
 		URL url = new URL(urlString);
@@ -1272,7 +1278,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testEnsureMethods_singleMethod_match()
+	void ensureMethodsSingleMethodMatch()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -1283,7 +1289,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testEnsureMethods_singleMethod_mismatch()
+	void ensureMethodsSingleMethodMismatch()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -1299,7 +1305,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testEnsureMethods_multipleMethods_match()
+	void ensureMethodsMultipleMethodsMatch()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -1310,7 +1316,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testEnsureMethods_multipleMethods_mismatch()
+	void ensureMethodsMultipleMethodsMismatch()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -1326,7 +1332,7 @@ public class HTTPRequestTest {
 
 
 	@Test
-	public void testEnsureMethods_emptyArray()
+	void ensureMethodsEmptyArray()
 		throws Exception {
 
 		URL url = new URL("https://localhost/login");
@@ -1341,7 +1347,7 @@ public class HTTPRequestTest {
 	}
 
 	@Test
-	public void testSend_POST_debug_closeStreamsExceptions()
+	void sendPOSTDebugCloseStreamsExceptions()
 		throws Exception {
 
 		onRequest()

@@ -18,22 +18,28 @@
 package com.nimbusds.oauth2.sdk.auth;
 
 
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
-public class ClientSecretBasicTest extends TestCase {
+class ClientSecretBasicTest {
 
 
-	public void testSerializeAndParse()
-		throws ParseException {
+	@Test
+	void serializeAndParse()
+		throws Exception {
 
 		// Test vectors from OAuth 2.0 RFC
 
@@ -45,7 +51,7 @@ public class ClientSecretBasicTest extends TestCase {
 
 		ClientSecretBasic csb = new ClientSecretBasic(clientID, secret);
 
-		assertTrue(csb instanceof PlainClientSecret);
+		assertInstanceOf(PlainClientSecret.class, csb);
 
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, csb.getMethod());
 
@@ -65,7 +71,8 @@ public class ClientSecretBasicTest extends TestCase {
 	}
 
 
-	public void testParseAndSerialize()
+	@Test
+	void parseAndSerialize()
 		throws Exception {
 
 		String header = "Basic czZCaGRSa3F0Mzo3RmpmcDBaQnIxS3REUmJuZlZkbUl3";
@@ -77,7 +84,8 @@ public class ClientSecretBasicTest extends TestCase {
 	}
 
 
-	public void testSecretWithBackslashes()
+	@Test
+	void secretWithBackslashes()
 		throws Exception {
 
 		final String id = "IX-1FXURP1U93W11";
@@ -98,7 +106,8 @@ public class ClientSecretBasicTest extends TestCase {
 	}
 
 
-	public void testNonEscapedSecretWithLegacyBasicAuth() {
+	@Test
+	void nonEscapedSecretWithLegacyBasicAuth() {
 
 		// Test legacy HTTP basic auth without HTTP URL escape of charc in username + password
 		// See http://tools.ietf.org/html/rfc6749#section-2.3.1
@@ -110,12 +119,13 @@ public class ClientSecretBasicTest extends TestCase {
 
 		String header = "Basic " + Base64.encode(credentials.getBytes(Charset.forName("UTF-8")));
 
-		assertEquals(header,
-			"Basic SVgtMUZYVVJQMVU5M1cxMTpjWHFYYkNKVE9VSmZ5cENEOTJaTk52aVF4dllpdEFONnZIMHpGOGhcL25GeTYreUg3RVJWbFBwSVpuVXFZZkN6YUhaWWt6aUk3UUJDSzg4anVMVENcL3Q5V3dqaU1pNldiZWNFM3krdG5EMmxuaUk2UEs3bjRqTVRCaGFKUE5xZkhwdmRoMTNHWnN3YzkySHRQU0xRWWJpS3h6Z0FQaG5tRmFcLzFoVitHZm1uRXArSVhuRFJ1a0hBOEFhWDZMM2Q0eDZUNjA4KzJkWlJucU9NNCtEQjdLNHZGTm0rM2JZY0VwSHo1emhCQXVsWFFNcCtHemlDb0tSY1dyUWZqSHgxY1NzbWgrUlwvRjZCWkxIa1Z2TkY2WEthS0Eyc0RseGM5QngzRXdmTkZKWW9qV2lHcitXVEQ4c2xyRHc2eWZiWktUWXNmZ1lGQ1lmMGdTVXNWOG1ISXhhWlFBPT0=");
+		assertEquals(
+			"Basic SVgtMUZYVVJQMVU5M1cxMTpjWHFYYkNKVE9VSmZ5cENEOTJaTk52aVF4dllpdEFONnZIMHpGOGhcL25GeTYreUg3RVJWbFBwSVpuVXFZZkN6YUhaWWt6aUk3UUJDSzg4anVMVENcL3Q5V3dqaU1pNldiZWNFM3krdG5EMmxuaUk2UEs3bjRqTVRCaGFKUE5xZkhwdmRoMTNHWnN3YzkySHRQU0xRWWJpS3h6Z0FQaG5tRmFcLzFoVitHZm1uRXArSVhuRFJ1a0hBOEFhWDZMM2Q0eDZUNjA4KzJkWlJucU9NNCtEQjdLNHZGTm0rM2JZY0VwSHo1emhCQXVsWFFNcCtHemlDb0tSY1dyUWZqSHgxY1NzbWgrUlwvRjZCWkxIa1Z2TkY2WEthS0Eyc0RseGM5QngzRXdmTkZKWW9qV2lHcitXVEQ4c2xyRHc2eWZiWktUWXNmZ1lGQ1lmMGdTVXNWOG1ISXhhWlFBPT0=", header);
 	}
 
 
-	public void testWithLegacyExample() {
+	@Test
+	void withLegacyExample() {
 
 		final String id = "Aladdin";
 		final String pw = "open sesame";
@@ -127,7 +137,8 @@ public class ClientSecretBasicTest extends TestCase {
 	}
 
 
-	public void testParse_missingCredentialsDelimiter() {
+	@Test
+	void parseMissingCredentialsDelimiter() {
 
 		String id = "alice";
 		String pw = "secret";
@@ -143,7 +154,8 @@ public class ClientSecretBasicTest extends TestCase {
 	}
 
 
-	public void testParse_tooManyAuthzHeaderTokens() {
+	@Test
+	void parseTooManyAuthzHeaderTokens() {
 
 		try {
 			ClientSecretBasic.parse("Basic abc def");
@@ -155,7 +167,8 @@ public class ClientSecretBasicTest extends TestCase {
 
 
 	// iss 208
-	public void testIllegalHexCharsInAuthzHeader() {
+	@Test
+	void illegalHexCharsInAuthzHeader() {
 
 		try {
 			ClientSecretBasic.parse("Basic KVQdqB25zeFg4duoJf7ZYo4wDMXtQjqlpxWdgFm06vc");
@@ -166,7 +179,8 @@ public class ClientSecretBasicTest extends TestCase {
 	}
 
 	// iss362
-	public void testWithPercentInUsernameAndPassword() throws ParseException, UnsupportedEncodingException {
+	@Test
+	void withPercentInUsernameAndPassword() throws Exception {
 
 		ClientID clientID = new ClientID("%123");
 		Secret secret = new Secret("lu3waigh%gooc9Ae");

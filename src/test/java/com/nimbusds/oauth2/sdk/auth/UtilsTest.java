@@ -22,16 +22,20 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
-public class UtilsTest extends TestCase {
+class UtilsTest {
 
 
-	public void testEnsureSameClientID_singleCandidate() throws ParseException {
+	@Test
+	void ensureSameClientIDSingleCandidate() throws Exception {
 
 		ClientID clientID = new ClientID("client-123");
 		ClientSecretPost auth = new ClientSecretPost(clientID, new Secret("secret"));
@@ -41,7 +45,8 @@ public class UtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSameClientID_twoCandidates_sameID() throws ParseException {
+	@Test
+	void ensureSameClientIDTwoCandidatesSameID() throws Exception {
 
 		ClientID clientID = new ClientID("client-123");
 		ClientSecretPost authPost = new ClientSecretPost(clientID, new Secret("secret"));
@@ -54,7 +59,8 @@ public class UtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSameClientID_multipleCandidates_sameID() throws ParseException {
+	@Test
+	void ensureSameClientIDMultipleCandidatesSameID() throws Exception {
 
 		ClientID clientID = new ClientID("client-xyz");
 		ClientSecretPost auth1 = new ClientSecretPost(clientID, new Secret("s1"));
@@ -68,7 +74,8 @@ public class UtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSameClientID_twoCandidates_differentID() {
+	@Test
+	void ensureSameClientIDTwoCandidatesDifferentID() {
 
 		ClientID clientID1 = new ClientID("client-aaa");
 		ClientID clientID2 = new ClientID("client-bbb");
@@ -89,7 +96,8 @@ public class UtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSameClientID_threeCandidates_thirdDiffers() {
+	@Test
+	void ensureSameClientIDThreeCandidatesThirdDiffers() {
 
 		ClientID clientID = new ClientID("client-same");
 		ClientID differentID = new ClientID("client-different");
@@ -111,7 +119,8 @@ public class UtilsTest extends TestCase {
 	}
 
 
-	public void testEnsureSameClientID_twoCandidates_equalButDistinctIDInstances() throws ParseException {
+	@Test
+	void ensureSameClientIDTwoCandidatesEqualButDistinctIDInstances() throws Exception {
 
 		// Two distinct ClientID objects with the same value
 		ClientSecretPost auth1 = new ClientSecretPost(new ClientID("client-123"), new Secret("s1"));

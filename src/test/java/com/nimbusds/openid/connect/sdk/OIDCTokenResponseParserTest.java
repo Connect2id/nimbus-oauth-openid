@@ -27,13 +27,18 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.RefreshToken;
 import com.nimbusds.openid.connect.sdk.token.OIDCTokens;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * Tests the OpenID Connect token response parser.
  */
-public class OIDCTokenResponseParserTest extends TestCase {
+public class OIDCTokenResponseParserTest {
 
 
 	// Example ID token from OIDC Standard
@@ -62,7 +67,8 @@ public class OIDCTokenResponseParserTest extends TestCase {
 	}
 
 
-	public void testParseSuccess()
+	@Test
+	void parseSuccess()
 		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(
@@ -91,7 +97,8 @@ public class OIDCTokenResponseParserTest extends TestCase {
 
 
 	// Token response with no id_token (e.g. in response to a refresh_token grant)
-	public void testParseSuccess_noIDToken()
+	@Test
+	void parseSuccessNoIDToken()
 		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(
@@ -120,7 +127,8 @@ public class OIDCTokenResponseParserTest extends TestCase {
 	}
 
 
-	public void testParseError()
+	@Test
+	void parseError()
 		throws Exception {
 
 		TokenErrorResponse response = new TokenErrorResponse(OAuth2Error.INVALID_GRANT);

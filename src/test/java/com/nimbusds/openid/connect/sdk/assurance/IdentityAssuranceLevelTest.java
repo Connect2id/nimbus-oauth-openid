@@ -18,13 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 
-public class IdentityAssuranceLevelTest extends TestCase {
+class IdentityAssuranceLevelTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("very_low", IdentityAssuranceLevel.VERY_LOW.getValue());
 		assertEquals("low", IdentityAssuranceLevel.LOW.getValue());
@@ -40,7 +44,8 @@ public class IdentityAssuranceLevelTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = "level-x";
 		IdentityAssuranceLevel level = new IdentityAssuranceLevel(value);
@@ -48,14 +53,16 @@ public class IdentityAssuranceLevelTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-x"));
 		assertEquals(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-x").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(new IdentityAssuranceLevel("level-x"), new IdentityAssuranceLevel("level-y"));
 		assertNotSame(new IdentityAssuranceLevel("level-x").hashCode(), new IdentityAssuranceLevel("level-y").hashCode());

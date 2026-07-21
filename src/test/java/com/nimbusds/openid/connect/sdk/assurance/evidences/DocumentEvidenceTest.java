@@ -20,9 +20,13 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import java.util.List;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -33,11 +37,12 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.EmbeddedAttachment;
 
 
-public class DocumentEvidenceTest extends TestCase {
+class DocumentEvidenceTest {
 
 
-	public void testMinimal()
-		throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		DocumentEvidence documentEvidence = new DocumentEvidence(
 			null,
@@ -76,8 +81,9 @@ public class DocumentEvidenceTest extends TestCase {
 	}
 
 
-	public void testParseExampleWithAttachment()
-		throws ParseException {
+	@Test
+	void parseExampleWithAttachment()
+		throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"document\"," +
@@ -141,8 +147,9 @@ public class DocumentEvidenceTest extends TestCase {
 	}
 
 
-	public void testParseExample_idCard()
-		throws ParseException {
+	@Test
+	void parseExampleIdCard()
+		throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"document\"," +
@@ -183,8 +190,9 @@ public class DocumentEvidenceTest extends TestCase {
 	}
 
 
-	public void testParseExample_utilityStatement()
-		throws ParseException {
+	@Test
+	void parseExampleUtilityStatement()
+		throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"document\"," +
@@ -220,7 +228,8 @@ public class DocumentEvidenceTest extends TestCase {
 	}
 
 
-	public void testParse_empty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			DocumentEvidence.parse(new JSONObject());

@@ -35,7 +35,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
@@ -43,9 +43,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TrustMarkStatusRequestTest {
+class TrustMarkStatusRequestTest {
 
 	private static final URI ENDPOINT = URI.create("https://tm.example.com/status");
 	private static final Issuer ISSUER = new Issuer("https://tm.example.com");
@@ -95,7 +98,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testLifeCycle() throws ParseException {
+	void lifeCycle() throws Exception {
 
 		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, TRUST_MARK);
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -119,7 +122,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testConstructor_withPrivateKeyJWT() throws Exception {
+	void constructorWithPrivateKeyJWT() throws Exception {
 
 		TrustMarkStatusRequest request = new TrustMarkStatusRequest(ENDPOINT, PRIVATE_KEY_JWT, TRUST_MARK);
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -160,7 +163,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testConstructor_nullTrustMark() {
+	void constructorNullTrustMark() {
 
 		try {
 			new TrustMarkStatusRequest(ENDPOINT, null);
@@ -171,7 +174,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testParse_notPOST() {
+	void parseNotPOST() {
 		try {
 			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
@@ -181,7 +184,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testParse_missingContentType() {
+	void parseMissingContentType() {
 		try {
 			TrustMarkStatusRequest.parse(new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT));
 			fail();
@@ -191,7 +194,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testParse_invalidContentType() {
+	void parseInvalidContentType() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 		httpRequest.setBody("{}");
@@ -206,7 +209,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testParse_emptyQuery() {
+	void parseEmptyQuery() {
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 		try {
@@ -218,7 +221,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testParse_httpRequestGET() throws ParseException {
+	void parseHttpRequestGET() throws Exception {
 
 		// Serialized JWTs are URL-safe (base64url + dots), no encoding needed
 		URI getURI = URI.create(ENDPOINT + "?trust_mark=" + TRUST_MARK.serialize());
@@ -231,7 +234,7 @@ public class TrustMarkStatusRequestTest {
 	}
 
 	@Test
-	public void testParse_invalidTrustMarkJWT() {
+	void parseInvalidTrustMarkJWT() {
 
 		try {
 			TrustMarkStatusRequest.parse(

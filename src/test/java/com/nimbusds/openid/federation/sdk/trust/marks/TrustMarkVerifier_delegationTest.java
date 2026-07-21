@@ -34,7 +34,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -44,15 +44,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-public class TrustMarkVerifier_delegationTest {
+class TrustMarkVerifier_delegationTest {
 
 	private static final RSAKey ANCHOR_JWK;
 	private static final JWKSet ANCHOR_JWK_SET;
@@ -388,8 +387,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_withDelegation()
-			throws Exception {
+	void verifyWithDelegation()
+		throws Exception {
 
 		TrustMarkDelegation delegation = signedDelegation(OWNER_ID, EXTERNAL_ISSUER_ID, OWNER_JWK, -10, 3600L);
 		TrustMark trustMark = signedTrustMarkWithDelegation(delegation, -10, 3600L);
@@ -409,8 +408,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_delegationWithoutExp()
-			throws Exception {
+	void verifyDelegationWithoutExp()
+		throws Exception {
 
 		TrustMarkDelegation delegation = signedDelegation(OWNER_ID, EXTERNAL_ISSUER_ID, OWNER_JWK, -10, null);
 		TrustMark trustMark = signedTrustMarkWithDelegation(delegation, -10, 3600L);
@@ -429,8 +428,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_ownerConfigured_missingDelegation()
-			throws Exception {
+	void verifyOwnerConfiguredMissingDelegation()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMarkWithoutDelegation(-10, 3600L);
 
@@ -453,8 +452,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_ownerNotConfigured_delegationPresent()
-			throws Exception {
+	void verifyOwnerNotConfiguredDelegationPresent()
+		throws Exception {
 
 		TrustMarkDelegation delegation = signedDelegation(OWNER_ID, EXTERNAL_ISSUER_ID, OWNER_JWK, -10, 3600L);
 		TrustMark trustMark = signedTrustMarkWithDelegation(delegation, -10, 3600L);
@@ -480,8 +479,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_delegationSubjectMismatch()
-			throws Exception {
+	void verifyDelegationSubjectMismatch()
+		throws Exception {
 
 		EntityID wrongIssuer = new EntityID("https://wrong-issuer.example.com");
 		TrustMarkDelegation delegation = signedDelegation(OWNER_ID, wrongIssuer, OWNER_JWK, -10, 3600L);
@@ -506,8 +505,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_delegationIssuerMismatch()
-			throws Exception {
+	void verifyDelegationIssuerMismatch()
+		throws Exception {
 
 		EntityID wrongOwner = new EntityID("https://wrong-owner.example.com");
 		TrustMarkDelegation delegation = signedDelegation(wrongOwner, EXTERNAL_ISSUER_ID, OWNER_JWK, -10, 3600L);
@@ -532,8 +531,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_delegationTypeMismatch()
-			throws Exception {
+	void verifyDelegationTypeMismatch()
+		throws Exception {
 
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
 
@@ -565,8 +564,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_delegationOutsideValidityWindow()
-			throws Exception {
+	void verifyDelegationOutsideValidityWindow()
+		throws Exception {
 
 		TrustMarkDelegation delegation = signedDelegation(OWNER_ID, EXTERNAL_ISSUER_ID, OWNER_JWK, -7200, -10L);
 		TrustMark trustMark = signedTrustMarkWithDelegation(delegation, -10, 3600L);
@@ -590,8 +589,8 @@ public class TrustMarkVerifier_delegationTest {
 	}
 
 	@Test
-	public void testVerify_delegationSignatureVerificationFailed()
-			throws Exception {
+	void verifyDelegationSignatureVerificationFailed()
+		throws Exception {
 
 		TrustMarkDelegation delegation = signedDelegation(
 				OWNER_ID, EXTERNAL_ISSUER_ID, WRONG_DELEGATION_SIGNING_JWK, -10, 3600L);

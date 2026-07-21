@@ -30,19 +30,20 @@ import com.nimbusds.oauth2.sdk.util.cache.Cache;
 import com.nimbusds.oauth2.sdk.util.store.Store;
 import com.nimbusds.openid.federation.sdk.entities.*;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.invocation.InvocationOnMock;
 
 import java.io.IOException;
 import java.net.URI;
 import java.util.*;
 import java.util.function.Supplier;
-
-import static org.junit.Assert.*;
-import static org.mockito.Matchers.any;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
-public class DefaultTrustChainRetrieverTest {
+class DefaultTrustChainRetrieverTest {
 
 	private static final RSAKey TA_JWK;
 	private static final JWKSet TA_JWK_SET;
@@ -432,8 +433,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_retrieveByEntityID()
-			throws Exception {
+	void initWithTrustAnchorRetrieveByEntityID()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -478,8 +479,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_retrieveByEntityID_oneIntermediate()
-			throws Exception {
+	void initWithTrustAnchorRetrieveByEntityIDOneIntermediate()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -539,7 +540,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_retrieveByEntityConfiguration() {
+	void initWithTrustAnchorRetrieveByEntityConfiguration() {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -583,8 +584,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_RetrieveByEntityID_leafECNotReachable()
-			throws Exception {
+	void initWithTrustAnchorRetrieveByEntityIDLeafECNotReachable()
+		throws Exception {
 
 		// Given
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
@@ -604,8 +605,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_retrieveByEntityID_leafECReturns404()
-			throws Exception {
+	void initWithTrustAnchorRetrieveByEntityIDLeafECReturns404()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -633,8 +634,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_retrieveByEntityID_taECReturns404()
-			throws Exception {
+	void initWithTrustAnchorRetrieveByEntityIDTaECReturns404()
+		throws Exception {
 
 		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
@@ -663,7 +664,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchorEntityIDs_canOnlyBeCalledOnce() {
+	void initWithTrustAnchorEntityIDsCanOnlyBeCalledOnce() {
 
 		// Given
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
@@ -684,7 +685,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchorEntityConfigurations_canOnlyBeCalledOnce() {
+	void initWithTrustAnchorEntityConfigurationsCanOnlyBeCalledOnce() {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -717,7 +718,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchorEntityIDs_thenInitWithTrustAnchorEntityConfigurations_rejected() {
+	void initWithTrustAnchorEntityIDsThenInitWithTrustAnchorEntityConfigurationsRejected() {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -744,7 +745,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchorEntityConfigurations_thenInitWithTrustAnchorEntityIDs_rejected() {
+	void initWithTrustAnchorEntityConfigurationsThenInitWithTrustAnchorEntityIDsRejected() {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -771,7 +772,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieveByEntityID_notInitialized() throws Exception {
+	void retrieveByEntityIDNotInitialized() throws Exception {
 
 		// Given
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
@@ -788,7 +789,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieveByEntityConfiguration_notInitialized() {
+	void retrieveByEntityConfigurationNotInitialized() {
 
 		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
@@ -812,7 +813,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testConstructor_nullEntityConfigurationRetriever() {
+	void constructorNullEntityConfigurationRetriever() {
 
 		try {
 			new DefaultTrustChainRetriever(null, new DefaultEntityStatementRetriever());
@@ -824,7 +825,7 @@ public class DefaultTrustChainRetrieverTest {
 
 
 	@Test
-	public void testConstructor_nullSubordinateStatementRetriever() {
+	void constructorNullSubordinateStatementRetriever() {
 
 		try {
 			new DefaultTrustChainRetriever(new DefaultEntityStatementRetriever(), null);
@@ -835,7 +836,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchorEntityIDs_nullSettings() {
+	void initWithTrustAnchorEntityIDsNullSettings() {
 
 		// Given
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
@@ -852,7 +853,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchorEntityConfigurations_nullSettings() {
+	void initWithTrustAnchorEntityConfigurationsNullSettings() {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -875,7 +876,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_targetEntityTypeNotSupported() {
+	void retrieveTargetEntityTypeNotSupported() {
 
 		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
@@ -903,7 +904,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_targetHasNoAuthorityHints() {
+	void retrieveTargetHasNoAuthorityHints() {
 
 		// Given
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
@@ -927,8 +928,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_subordinateStatementNotWithinValidityWindow()
-			throws Exception {
+	void retrieveSubordinateStatementNotWithinValidityWindow()
+		throws Exception {
 
 		// Given
 		Date now = DateUtils.nowWithSecondsPrecision();
@@ -976,8 +977,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_entityConfigurationNotWithinValidityWindow_futureIat()
-			throws Exception {
+	void retrieveEntityConfigurationNotWithinValidityWindowFutureIat()
+		throws Exception {
 
 		// Given
 		Date now = DateUtils.nowWithSecondsPrecision();
@@ -1019,8 +1020,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_suppliedTargetEntityConfigurationNotWithinValidityWindow()
-			throws Exception {
+	void retrieveSuppliedTargetEntityConfigurationNotWithinValidityWindow()
+		throws Exception {
 
 		// Given
 		Date now = DateUtils.nowWithSecondsPrecision();
@@ -1054,8 +1055,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_retrieveByEntityID_taFetchEndpointReturns404()
-			throws Exception {
+	void initWithTrustAnchorRetrieveByEntityIDTaFetchEndpointReturns404()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -1094,7 +1095,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchor_illegalTrustAnchorsSet() {
+	void initWithTrustAnchorIllegalTrustAnchorsSet() {
 
 		// Given
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
@@ -1112,7 +1113,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testInitWithTrustAnchorEC_retrieveByEntityConfiguration_illegalTrustAnchorsSet() {
+	void initWithTrustAnchorECRetrieveByEntityConfigurationIllegalTrustAnchorsSet() {
 
 		// Given
 		DefaultTrustChainRetriever retriever = newTrustChainRetriever(
@@ -1130,7 +1131,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_loop_selfReference() {
+	void retrieveLoopSelfReference() {
 
 		// leaf -> leaf
 		// Given
@@ -1156,7 +1157,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_loop_directCycle_noAnchor() {
+	void retrieveLoopDirectCycleNoAnchor() {
 
 		// leaf -> A -> leaf (no anchor reachable)
 		// Given
@@ -1191,7 +1192,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_loop_intermediateCycle_noAnchor() {
+	void retrieveLoopIntermediateCycleNoAnchor() {
 
 		// leaf -> A -> B -> A (no anchor reachable)
 		// Given
@@ -1233,7 +1234,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_loop_cycleWithValidExit() {
+	void retrieveLoopCycleWithValidExit() {
 
 		// leaf -> A, A -> B + anchor, B -> A (loop), anchor terminates.
 		// The looping B branch is dropped; the anchor branch yields one chain.
@@ -1292,11 +1293,11 @@ public class DefaultTrustChainRetrieverTest {
 				loopReported = true;
 			}
 		}
-		assertTrue("Expected a reported loop at " + A_ID, loopReported);
+		assertTrue(loopReported, "Expected a reported loop at " + A_ID);
 	}
 
 	@Test
-	public void testRetrieve_diamondTopology_twoChains() {
+	void retrieveDiamondTopologyTwoChains() {
 
 		// leaf -> A,B ; A -> anchor ; B -> anchor : two distinct chains.
 		// Given
@@ -1352,7 +1353,7 @@ public class DefaultTrustChainRetrieverTest {
 	// ------------------------------------------------------------------
 
 	@Test
-	public void testRetrieve_ecInit_leafToAnchor_oneChain() {
+	void retrieveEcInitLeafToAnchorOneChain() {
 
 		// leaf -> anchor, trust anchor provided as an entity configuration.
 		// Given
@@ -1390,7 +1391,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_ecInit_anchorECNotFetchable_usesProvidedEC() {
+	void retrieveEcInitAnchorECNotFetchableUsesProvidedEC() {
 
 		// The provided trust anchor EC must be used without fetching it; only
 		// the anchor's fetch endpoint (subordinate statement) is reachable.
@@ -1425,7 +1426,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_ecInit_parityWithIdInit() {
+	void retrieveEcInitParityWithIdInit() {
 
 		// Same topology, anchor fetchable: EC-init and ID-init must produce
 		// the same chain.
@@ -1479,7 +1480,7 @@ public class DefaultTrustChainRetrieverTest {
 	// ------------------------------------------------------------------
 
 	@Test
-	public void testRetrieve_trustAnchorHints_disabledByDefault_mismatchIgnored() {
+	void retrieveTrustAnchorHintsDisabledByDefaultMismatchIgnored() {
 
 		// Given
 		// leaf declares trust_anchor_hints that exclude the configured anchor,
@@ -1515,7 +1516,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_trustAnchorHints_enabled_targetHintsExcludeAnchor_abortsEarly() {
+	void retrieveTrustAnchorHintsEnabledTargetHintsExcludeAnchorAbortsEarly() {
 
 		// Given
 		// leaf's trust_anchor_hints exclude the configured anchor and the
@@ -1552,7 +1553,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_trustAnchorHints_enabled_targetHintsIncludeAnchor_resolves() {
+	void retrieveTrustAnchorHintsEnabledTargetHintsIncludeAnchorResolves() {
 
 		// Given
 		// leaf's trust_anchor_hints include the configured anchor; resolves.
@@ -1586,7 +1587,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_trustAnchorHints_enabled_targetNoHints_resolves() {
+	void retrieveTrustAnchorHintsEnabledTargetNoHintsResolves() {
 
 		// Given
 		// leaf has no trust_anchor_hints (optional claim absent); enabling the
@@ -1619,7 +1620,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_trustAnchorHints_enabled_intermediateHintsExcludeAnchor_prunesBranch() {
+	void retrieveTrustAnchorHintsEnabledIntermediateHintsExcludeAnchorPrunesBranch() {
 
 		// Given
 		// leaf -> A -> anchor, but intermediate A's trust_anchor_hints exclude
@@ -1663,7 +1664,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_trustAnchorHints_enabled_intermediateHintsIncludeAnchor_resolves() {
+	void retrieveTrustAnchorHintsEnabledIntermediateHintsIncludeAnchorResolves() {
 
 		// Given
 		// leaf -> A -> anchor, intermediate A's trust_anchor_hints include the
@@ -1708,7 +1709,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_trustAnchorHints_enabled_configuredAnchorWithHints_notPruned() {
+	void retrieveTrustAnchorHintsEnabledConfiguredAnchorWithHintsNotPruned() {
 
 		// Given
 		// Contrived: the configured anchor itself carries trust_anchor_hints
@@ -1743,8 +1744,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withCaches_entityConfigurationFetch()
-			throws Exception {
+	void retrieveWithCachesEntityConfigurationFetch()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -1792,7 +1793,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withoutCaches_entityConfigurationFetch() throws Exception {
+	void retrieveWithoutCachesEntityConfigurationFetch() throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -1832,8 +1833,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withCaches_subordinateStatementFetch()
-			throws Exception {
+	void retrieveWithCachesSubordinateStatementFetch()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -1879,7 +1880,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withoutCaches_subordinateStatementFetch() throws Exception {
+	void retrieveWithoutCachesSubordinateStatementFetch() throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -1919,8 +1920,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withCaches_onSecondRetrieval()
-			throws Exception {
+	void retrieveWithCachesOnSecondRetrieval()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -1974,7 +1975,7 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withoutCaches_onSecondRetrieval() throws Exception {
+	void retrieveWithoutCachesOnSecondRetrieval() throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -2023,8 +2024,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withCaches_checkExpiredEntityConfiguration()
-			throws Exception {
+	void retrieveWithCachesCheckExpiredEntityConfiguration()
+		throws Exception {
 
 		// Given - leaf EC cache entry expired; anchor EC cache entry still valid
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -2072,8 +2073,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withCaches_checkExpiredSubordinateStatement()
-			throws Exception {
+	void retrieveWithCachesCheckExpiredSubordinateStatement()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -2120,8 +2121,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withFetchEndpointStore_refresh_skipsEntityConfigurationFetch()
-			throws Exception {
+	void retrieveWithFetchEndpointStoreRefreshSkipsEntityConfigurationFetch()
+		throws Exception {
 
 		// Given - first retrieval records fetch endpoint; second uses store to refresh SS
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -2179,8 +2180,8 @@ public class DefaultTrustChainRetrieverTest {
 	}
 
 	@Test
-	public void testRetrieve_withFetchEndpointStore_staleEndpoint_fallsBackToEntityConfiguration()
-			throws Exception {
+	void retrieveWithFetchEndpointStoreStaleEndpointFallsBackToEntityConfiguration()
+		throws Exception {
 
 		// Given - stored fetch endpoint returns 404; fall back to authority EC
 		URI staleFetchEndpoint = URI.create(ANCHOR_ID.getValue() + "/stale");

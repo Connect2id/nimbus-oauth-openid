@@ -20,18 +20,20 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 import java.util.Date;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
 
 
-public class QESEvidenceTest extends TestCase {
+class QESEvidenceTest {
 
 
-	public void testMinimal() throws ParseException {
+	@Test
+	void minimal() throws Exception {
 
 		QESEvidence evidence = new QESEvidence(null, null, null);
 
@@ -49,12 +51,13 @@ public class QESEvidenceTest extends TestCase {
 		assertNull(evidence.getQESSerialNumberString());
 		assertNull(evidence.getQESCreationTime());
 
-		assertEquals("Equality", evidence, QESEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), QESEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, QESEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), QESEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testMethods() throws ParseException {
+	@Test
+	void methods() throws Exception {
 
 		Issuer issuer = new Issuer("QES issuer");
 		String number = "6efe7fa4-91d8-4821-9859-eaab40f321b6";
@@ -81,7 +84,7 @@ public class QESEvidenceTest extends TestCase {
 		assertEquals(number, evidence.getQESSerialNumberString());
 		assertEquals(ts.toISO8601String(), evidence.getQESCreationTime().toISO8601String());
 
-		assertEquals("Equality", evidence, QESEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), QESEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, QESEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), QESEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 }

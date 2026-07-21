@@ -22,8 +22,10 @@ import java.net.URI;
 import java.util.*;
 
 import com.nimbusds.oauth2.sdk.id.Issuer;
-import junit.framework.TestCase;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.oauth2.sdk.id.Audience;
@@ -32,7 +34,7 @@ import com.nimbusds.oauth2.sdk.id.Audience;
 /**
  * Tests the JWT claims set verifier for client authentication assertions.
  */
-public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
+class JWTAuthenticationClaimsSetVerifierTest {
 
 
 	private static final Issuer ISSUER = new Issuer("https://c2id.com");
@@ -71,13 +73,15 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testDefaultExpMaxAhead() {
+	@Test
+	void defaultExpMaxAhead() {
 
 		assertEquals(-1, create().getExpirationTimeMaxAhead());
 	}
 
 
-	public void testStrictCheckRequiresSingleValuedAud() {
+	@Test
+	void strictCheckRequiresSingleValuedAud() {
 
 		Set<Audience> allowedAudValues = new LinkedHashSet<>();
 		allowedAudValues.add(new Audience(ENDPOINT));
@@ -92,7 +96,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testEmptyAud() {
+	@Test
+	void emptyAud() {
 
 		try {
 			new JWTAuthenticationClaimsSetVerifier(new HashSet<Audience>());
@@ -103,7 +108,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testAud() {
+	@Test
+	void aud() {
 
 		JWTAuthenticationClaimsSetVerifier verifier = create();
 
@@ -112,8 +118,9 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testHappy()
-		throws BadJWTException {
+	@Test
+	void happy()
+		throws Exception {
 
 		Date now = new Date();
 		Date in5min = new Date(now.getTime() + 5*60*1000);
@@ -129,8 +136,9 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testHappy_legacy_multipleAudienceValues()
-		throws BadJWTException {
+	@Test
+	void happyLegacyMultipleAudienceValues()
+		throws Exception {
 
 		assertEquals(JWTAudienceCheck.LEGACY, createLegacy().getAudienceCheck());
 
@@ -175,7 +183,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testRejectMultipleAudienceValues() {
+	@Test
+	void rejectMultipleAudienceValues() {
 
 		Date now = new Date();
 		Date in5min = new Date(now.getTime() + 5*60*1000);
@@ -210,7 +219,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testExpirationTooFarAhead() {
+	@Test
+	void expirationTooFarAhead() {
 
 		Set<Audience> expectedAud = new LinkedHashSet<>();
 		expectedAud.add(new Audience(ISSUER));
@@ -236,7 +246,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testExpired() {
+	@Test
+	void expired() {
 
 		Date now = new Date();
 		Date before5min = new Date(now.getTime() - 5*60*1000);
@@ -252,7 +263,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingExpiration() {
+	@Test
+	void missingExpiration() {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.audience(ISSUER.getValue())
@@ -264,7 +276,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingAud() {
+	@Test
+	void missingAud() {
 
 		Date now = new Date();
 		Date in5min = new Date(now.getTime() + 5*60*1000);
@@ -279,7 +292,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testUnexpectedAud() {
+	@Test
+	void unexpectedAud() {
 
 		Date now = new Date();
 		Date in5min = new Date(now.getTime() + 5*60*1000);
@@ -307,7 +321,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingIssuer() {
+	@Test
+	void missingIssuer() {
 
 		Date now = new Date();
 		Date in5min = new Date(now.getTime() + 5*60*1000);
@@ -322,7 +337,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingSubject() {
+	@Test
+	void missingSubject() {
 
 		Date now = new Date();
 		Date in5min = new Date(now.getTime() + 5*60*1000);
@@ -337,7 +353,8 @@ public class JWTAuthenticationClaimsSetVerifierTest extends TestCase {
 	}
 
 
-	public void testIssuerSubjectMismatch() {
+	@Test
+	void issuerSubjectMismatch() {
 
 		Date now = new Date();
 		Date in5min = new Date(now.getTime() + 5*60*1000);

@@ -30,21 +30,21 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationClaimsSet;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 
-public class TrustMarkUtilsTest {
+class TrustMarkUtilsTest {
 
 
 	private static final RSAKey TM_SIGNING_JWK;
@@ -119,7 +119,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarkJSONObjects_noClaim() {
+	void getTrustMarkJSONObjectsNoClaim() {
 
 		ClaimsSet claimsSet = mock(ClaimsSet.class);
 		when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
@@ -130,7 +130,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarkJSONObjects_invalidArray() {
+	void getTrustMarkJSONObjectsInvalidArray() {
 
 		JSONArray invalid = new JSONArray();
 		invalid.add("not-an-object");
@@ -140,14 +140,14 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarkEntries_emptyArray() {
+	void getTrustMarkEntriesEmptyArray() {
 
 		assertNull(TrustMarkUtils.getTrustMarkEntries(mockClaimsSetWithTrustMarks(new JSONArray())));
 	}
 
 
 	@Test
-	public void testGetTrustMarkEntries_skipsInvalidEntries() {
+	void getTrustMarkEntriesSkipsInvalidEntries() {
 
 		JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
 
@@ -168,7 +168,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarkTypes_skipsInvalidTypes() {
+	void getTrustMarkTypesSkipsInvalidTypes() {
 
 		JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
 
@@ -185,7 +185,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarkTypes_noClaim() {
+	void getTrustMarkTypesNoClaim() {
 
 		ClaimsSet claimsSet = mock(ClaimsSet.class);
 		when(claimsSet.getJSONArrayClaim(EntityConfigurationClaimsSet.TRUST_MARKS_CLAIM_NAME))
@@ -196,7 +196,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarkByType() {
+	void getTrustMarkByType() {
 
 		ClaimsSet claimsSet = mockClaimsSetWithTrustMarks(trustMarksArray(TM_1, TM_2));
 
@@ -207,7 +207,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarksByType() {
+	void getTrustMarksByType() {
 
 		ClaimsSet claimsSet = mockClaimsSetWithTrustMarks(trustMarksArray(TM_1, TM_2));
 
@@ -225,7 +225,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarksByType_skipsInvalidEntries() {
+	void getTrustMarksByTypeSkipsInvalidEntries() {
 
 		JSONObject valid = new TrustMarkEntry(TM_1).toJSONObject();
 
@@ -245,7 +245,7 @@ public class TrustMarkUtilsTest {
 
 
 	@Test
-	public void testGetTrustMarksByType_nullType() {
+	void getTrustMarksByTypeNullType() {
 
 		try {
 			TrustMarkUtils.getTrustMarksByType(mock(ClaimsSet.class), null);

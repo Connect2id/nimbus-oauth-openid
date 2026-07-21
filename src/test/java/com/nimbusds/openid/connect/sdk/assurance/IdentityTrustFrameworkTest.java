@@ -18,15 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import junit.framework.TestCase;
-
-
-public class IdentityTrustFrameworkTest extends TestCase {
+import org.junit.jupiter.api.Test;
 
 
-	public void testConstants() {
+class IdentityTrustFrameworkTest {
+
+
+	@Test
+	void constants() {
 
 		assertEquals("de_aml", IdentityTrustFramework.DE_AML.getValue());
 		assertEquals("eidas", IdentityTrustFramework.EIDAS.getValue());
@@ -51,7 +53,8 @@ public class IdentityTrustFrameworkTest extends TestCase {
 	}
 
 
-	public void testValue() {
+	@Test
+	void value() {
 
 		String value = "tf0001";
 		IdentityTrustFramework tf = new IdentityTrustFramework(value);
@@ -61,7 +64,8 @@ public class IdentityTrustFrameworkTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(new IdentityTrustFramework("tf01"), new IdentityTrustFramework("TF01"));
 	}

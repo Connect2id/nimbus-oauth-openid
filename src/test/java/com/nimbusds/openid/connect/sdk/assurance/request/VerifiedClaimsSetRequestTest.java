@@ -21,9 +21,15 @@ package com.nimbusds.openid.connect.sdk.assurance.request;
 import java.util.Collection;
 import java.util.Collections;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.assurance.IdentityTrustFramework;
@@ -31,11 +37,12 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimRequirement;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 
 
-public class VerifiedClaimsSetRequestTest extends TestCase {
+class VerifiedClaimsSetRequestTest {
 
 
-	public void testDefaultConstructor()
-		throws ParseException {
+	@Test
+	void defaultConstructor()
+		throws Exception {
 
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest();
 		assertTrue(request.getEntries().isEmpty());
@@ -66,7 +73,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testToJSONObject_illegalStateExceptionOnMissingClaims() {
+	@Test
+	void toJSONObjectIllegalStateExceptionOnMissingClaims() {
 
 		try {
 			new VerifiedClaimsSetRequest().toJSONObject();
@@ -77,7 +85,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParamConstructor_entriesNotNull() {
+	@Test
+	void paramConstructorEntriesNotNull() {
 
 		boolean exceptionDetected = false;
 		try {
@@ -91,7 +100,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParamConstructor_verificationNotNull() {
+	@Test
+	void paramConstructorVerificationNotNull() {
 
 		boolean exceptionDetected = false;
 		try {
@@ -105,8 +115,9 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParamConstructor()
-		throws ParseException {
+	@Test
+	void paramConstructor()
+		throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name");
 		Collection<ClaimsSetRequest.Entry> collection = Collections.singletonList(entry);
@@ -133,7 +144,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testDelete_langTagArg() {
+	@Test
+	void deleteLangTagArg() {
 
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest()
 			.add(new ClaimsSetRequest.Entry("email"));
@@ -146,7 +158,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testDelete_forAllLangTags() {
+	@Test
+	void deleteForAllLangTags() {
 
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest()
 			.add(new ClaimsSetRequest.Entry("email"));
@@ -159,7 +172,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testShorthandAdd() {
+	@Test
+	void shorthandAdd() {
 
 		VerifiedClaimsSetRequest request = new VerifiedClaimsSetRequest()
 			.add("email");
@@ -174,7 +188,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectEmptyClaimsObject() {
+	@Test
+	void parseRejectEmptyClaimsObject() {
 
 		String json =
 			"{" +
@@ -194,7 +209,8 @@ public class VerifiedClaimsSetRequestTest extends TestCase {
 	}
 
 
-	public void testParseExample() throws ParseException {
+	@Test
+	void parseExample() throws Exception {
 
 		String json =
 			"{" +

@@ -18,17 +18,19 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
 
 
-public class StateTest extends TestCase {
+class StateTest {
 
 
-	public void testValueConstructor() {
+	@Test
+	void valueConstructor() {
 
 		String value = "abc";
 
@@ -39,7 +41,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testEmptyValue() {
+	@Test
+	void emptyValue() {
 
 		try {
 			new State("");
@@ -53,7 +56,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		State s1 = new State("abc");
 
@@ -63,7 +67,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		State s1 = new State("abc");
 
@@ -73,7 +78,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testInequalityNull() {
+	@Test
+	void inequalityNull() {
 
 		State s1 = new State("abc");
 
@@ -81,7 +87,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testHashCode() {
+	@Test
+	void testHashCode() {
 
 		State s1 = new State("abc");
 
@@ -91,7 +98,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testGeneration() {
+	@Test
+	void generation() {
 
 		State state = new State();
 
@@ -101,7 +109,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testGenerationVarLength() {
+	@Test
+	void generationVarLength() {
 
 		State state = new State(16);
 
@@ -111,7 +120,8 @@ public class StateTest extends TestCase {
 	}
 
 
-	public void testJSONValue() {
+	@Test
+	void jsonValue() {
 
 		State state = new State("abc");
 

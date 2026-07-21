@@ -28,18 +28,23 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 import com.nimbusds.openid.connect.sdk.OIDCScopeValue;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class PushedAuthorizationRequestTest extends TestCase {
+
+class PushedAuthorizationRequestTest {
 
 
-	public void testLifeCycle_clientSecretBasic_plainOAuth() throws ParseException {
+	@Test
+	void lifeCycleClientSecretBasicPlainOAuth() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -73,7 +78,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_clientSecretBasic_plainOAuth_twoClientAuthCandidates() throws Exception {
+	@Test
+	void lifeCycleClientSecretBasicPlainOAuthTwoClientAuthCandidates() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 
@@ -124,7 +130,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_clientSecretBasic_openID() throws ParseException {
+	@Test
+	void lifeCycleClientSecretBasicOpenID() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -158,7 +165,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_clientSecretPost_plainOAuth() throws ParseException {
+	@Test
+	void lifeCycleClientSecretPostPlainOAuth() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -195,7 +203,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_publicClient_plainOAuth() throws ParseException {
+	@Test
+	void lifeCyclePublicClientPlainOAuth() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -225,7 +234,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testEndpointOptional() {
+	@Test
+	void endpointOptional() {
 
 		ClientID clientID = new ClientID();
 		Secret clientSecret = new Secret();
@@ -242,7 +252,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testConfidentialClientConstructor_requireClientAuthentication() {
+	@Test
+	void confidentialClientConstructorRequireClientAuthentication() {
 
 		try {
 			new PushedAuthorizationRequest(
@@ -256,7 +267,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testRequireAuthzRequest() {
+	@Test
+	void requireAuthzRequest() {
 
 		// confidential client
 		try {
@@ -281,7 +293,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_requirePOST() {
+	@Test
+	void parseHTTPRequestRequirePOST() {
 
 		try {
 			PushedAuthorizationRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/par")));
@@ -292,7 +305,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_requireContentTypeHeader() throws ParseException {
+	@Test
+	void parseHTTPRequestRequireContentTypeHeader() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -317,7 +331,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_requireURLEncodedParams() {
+	@Test
+	void parseHTTPRequestRequireURLEncodedParams() {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -342,7 +357,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 	// client_id param optional in request body when found in client auth (authZ header)
-	public void testExtractClientIDFromClientSecretBasic() throws ParseException {
+	@Test
+	void extractClientIDFromClientSecretBasic() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -373,7 +389,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testRejectAuthorizationRequestWithRequestURI() {
+	@Test
+	void rejectAuthorizationRequestWithRequestURI() {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -400,7 +417,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseRejectAuthorizationRequestWithRequestURI() throws MalformedURLException {
+	@Test
+	void parseRejectAuthorizationRequestWithRequestURI() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID();
@@ -428,7 +446,8 @@ public class PushedAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseRejectMultipleClientAuthenticationCandidatesWithDiffClientID() throws MalformedURLException {
+	@Test
+	void parseRejectMultipleClientAuthenticationCandidatesWithDiffClientID() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/par");
 		ClientID clientID = new ClientID("client-1");

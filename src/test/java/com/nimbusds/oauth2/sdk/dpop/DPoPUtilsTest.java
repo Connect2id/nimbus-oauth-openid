@@ -4,13 +4,13 @@ package com.nimbusds.oauth2.sdk.dpop;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.text.ParseException;
 import java.util.Date;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.jose.JOSEException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.util.DateUtils;
@@ -20,7 +20,7 @@ import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import com.nimbusds.openid.connect.sdk.Nonce;
 
 
-public class DPoPUtilsTest extends TestCase {
+class DPoPUtilsTest {
 
 
 	static final JWTID JTI = new JWTID(96 / 8);
@@ -41,7 +41,8 @@ public class DPoPUtilsTest extends TestCase {
 	static final Nonce NONCE = new Nonce();
 
 
-	public void testComputeAccessTokenHash() throws JOSEException, NoSuchAlgorithmException {
+	@Test
+	void computeAccessTokenHash() throws Exception {
 
 		Base64URL hash = DPoPUtils.computeSHA256(ACCESS_TOKEN);
 
@@ -52,7 +53,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet() throws ParseException, JOSEException {
+	@Test
+	void createClaimsSet() throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = DPoPUtils.createJWTClaimsSet(
 			JTI,
@@ -72,7 +74,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_deprecated() throws ParseException, JOSEException {
+	@Test
+	void createClaimsSetDeprecated() throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = DPoPUtils.createJWTClaimsSet(
 			JTI,
@@ -91,7 +94,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_withAccessTokenHash() throws ParseException, JOSEException {
+	@Test
+	void createClaimsSetWithAccessTokenHash() throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = DPoPUtils.createJWTClaimsSet(
 			JTI,
@@ -112,7 +116,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_withAccessTokenHash_withNonce() throws ParseException, JOSEException {
+	@Test
+	void createClaimsSetWithAccessTokenHashWithNonce() throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = DPoPUtils.createJWTClaimsSet(
 			JTI,
@@ -134,7 +139,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_withNonce() throws ParseException, JOSEException {
+	@Test
+	void createClaimsSetWithNonce() throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = DPoPUtils.createJWTClaimsSet(
 			JTI,
@@ -154,7 +160,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_jtiNull() throws JOSEException {
+	@Test
+	void createClaimsSetJtiNull() throws Exception {
 
 		try {
 			DPoPUtils.createJWTClaimsSet(
@@ -171,7 +178,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_htmNull() throws JOSEException {
+	@Test
+	void createClaimsSetHtmNull() throws Exception {
 
 		try {
 			DPoPUtils.createJWTClaimsSet(
@@ -188,7 +196,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_htuNull() throws JOSEException {
+	@Test
+	void createClaimsSetHtuNull() throws Exception {
 
 		try {
 			DPoPUtils.createJWTClaimsSet(
@@ -205,7 +214,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_htuQueryString() throws JOSEException {
+	@Test
+	void createClaimsSetHtuQueryString() throws Exception {
 
 		try {
 			DPoPUtils.createJWTClaimsSet(
@@ -222,7 +232,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_htuFragmentString() throws JOSEException {
+	@Test
+	void createClaimsSetHtuFragmentString() throws Exception {
 
 		try {
 			DPoPUtils.createJWTClaimsSet(
@@ -239,7 +250,8 @@ public class DPoPUtilsTest extends TestCase {
 	}
 
 
-	public void testCreateClaimsSet_iatNull() throws JOSEException {
+	@Test
+	void createClaimsSetIatNull() throws Exception {
 
 		try {
 			DPoPUtils.createJWTClaimsSet(

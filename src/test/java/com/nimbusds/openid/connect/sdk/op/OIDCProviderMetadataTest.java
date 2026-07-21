@@ -19,7 +19,6 @@ package com.nimbusds.openid.connect.sdk.op;
 
 
 import com.nimbusds.jose.EncryptionMethod;
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -45,17 +44,27 @@ import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimType;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class OIDCProviderMetadataTest extends TestCase {
+
+class OIDCProviderMetadataTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = OIDCProviderMetadata.getRegisteredParameterNames();
 
@@ -147,7 +156,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testParseExample() throws Exception {
+	@Test
+	void parseExample() throws Exception {
 
 		String s = "{\n" +
 			"   \"issuer\":\n" +
@@ -378,7 +388,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testGettersAndSetters()
+	@Test
+	void gettersAndSetters()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -641,7 +652,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertNull(meta.getMtlsEndpointAliases());
 
 		meta.setMtlsEndpointAliases(asEndpoints);
-		assertTrue(meta.getMtlsEndpointAliases() instanceof OIDCProviderEndpointMetadata);
+		assertInstanceOf(OIDCProviderEndpointMetadata.class, meta.getMtlsEndpointAliases());
 		assertEquals(meta.getMtlsEndpointAliases().getAuthorizationEndpointURI(), meta.getAuthorizationEndpointURI());
 		assertEquals(meta.getMtlsEndpointAliases().getTokenEndpointURI(), meta.getTokenEndpointURI());
 		assertEquals(meta.getMtlsEndpointAliases().getRegistrationEndpointURI(), meta.getRegistrationEndpointURI());
@@ -817,7 +828,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testRejectNoneAlgForTokenJWTAuth()
+	@Test
+	void rejectNoneAlgForTokenJWTAuth()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -856,7 +868,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testAllowNoneAlg_idToken_requestObject_userInfo()
+	@Test
+	void allowNoneAlgIdTokenRequestObjectUserInfo()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -890,7 +903,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testApplyDefaults()
+	@Test
+	void applyDefaults()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -972,8 +986,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	//    OPTIONAL. Boolean value specifying whether the OP supports use of
 	//    the request_uri parameter, with true indicating support. If
 	//    omitted, the default value is true.
-	public void testRequestURIParamSupported_defaultTrue()
-		throws ParseException {
+	@Test
+	void requestURIParamSupportedDefaultTrue()
+		throws Exception {
 
 		OIDCProviderMetadata op = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -986,7 +1001,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertTrue(op.supportsRequestURIParam());
 
 		JSONObject jsonObject = op.toJSONObject();
-		assertTrue("Always output", JSONObjectUtils.getBoolean(jsonObject, "request_uri_parameter_supported"));
+		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "request_uri_parameter_supported"), "Always output");
 
 		// Remove to test default parsing
 		jsonObject.remove("request_uri_parameter_supported");
@@ -995,8 +1010,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireSignedRequestObject_defaultFalse()
-		throws ParseException {
+	@Test
+	void requireSignedRequestObjectDefaultFalse()
+		throws Exception {
 
 		OIDCProviderMetadata op = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1016,7 +1032,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireSignedRequestObject_parseIllegal() {
+	@Test
+	void requireSignedRequestObjectParseIllegal() {
 
 		OIDCProviderMetadata op = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1041,7 +1058,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testWithCustomParameters()
+	@Test
+	void withCustomParameters()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -1084,7 +1102,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testParseNullValues()
+	@Test
+	void parseNullValues()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
@@ -1102,7 +1121,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testPreserveTokenEndpointJWSAlgsParseOrder()
+	@Test
+	void preserveTokenEndpointJWSAlgsParseOrder()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
@@ -1122,7 +1142,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 
 	// iss 212
-	public void testJOSEAlgParse_referenceEquality()
+	@Test
+	void joseAlgParseReferenceEquality()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
@@ -1163,8 +1184,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testOutputFrontChannelLogoutSessionSupported()
-		throws ParseException {
+	@Test
+	void outputFrontChannelLogoutSessionSupported()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1189,8 +1211,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testOutputBackChannelLogoutSessionSupported()
-		throws ParseException {
+	@Test
+	void outputBackChannelLogoutSessionSupported()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1215,8 +1238,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testParseDefaultFrontAndBackChannelLogoutSupport()
-		throws ParseException {
+	@Test
+	void parseDefaultFrontAndBackChannelLogoutSupport()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1242,8 +1266,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testParseBasicFrontChannelLogoutSupport()
-		throws ParseException {
+	@Test
+	void parseBasicFrontChannelLogoutSupport()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1267,8 +1292,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testParseBasicBackChannelLogoutSupport()
-		throws ParseException {
+	@Test
+	void parseBasicBackChannelLogoutSupport()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1292,8 +1318,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testParseFrontChannelLogoutSupportWithSession()
-		throws ParseException {
+	@Test
+	void parseFrontChannelLogoutSupportWithSession()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1315,8 +1342,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testParseBackChannelLogoutSupportWithSession()
-		throws ParseException {
+	@Test
+	void parseBackChannelLogoutSupportWithSession()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1338,8 +1366,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testNativeSSO()
-		throws ParseException {
+	@Test
+	void nativeSSO()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1369,8 +1398,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testOutputTLSClientCertificateBoundAccessTokensSupport()
-		throws ParseException {
+	@Test
+	void outputTLSClientCertificateBoundAccessTokensSupport()
+		throws Exception {
 
 		OIDCProviderMetadata meta = new OIDCProviderMetadata(
 			new Issuer("https://c2id.com"),
@@ -1400,8 +1430,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR()
-		throws ParseException {
+	@Test
+	void par()
+		throws Exception {
 
 		OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
 
@@ -1426,8 +1457,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR_requiredByOP()
-		throws ParseException {
+	@Test
+	void parRequiredByOP()
+		throws Exception {
 
 		OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
 		metadata.applyDefaults();
@@ -1451,8 +1483,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testRAR()
-		throws ParseException {
+	@Test
+	void rar()
+		throws Exception {
 
 		OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
 
@@ -1476,8 +1509,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_ignoreDocumentRelatedMetadataInJSONOutput()
-		throws ParseException {
+	@Test
+	void identityAssuranceIgnoreDocumentRelatedMetadataInJSONOutput()
+		throws Exception {
 
 		OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
 		metadata.setSupportsVerifiedClaims(true);
@@ -1513,8 +1547,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance()
-		throws ParseException {
+	@Test
+	void identityAssurance()
+		throws Exception {
 
 		OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
 		assertFalse(metadata.supportsVerifiedClaims());
@@ -1549,7 +1584,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 		JSONObject jsonObject = metadata.toJSONObject();
 		for (String fieldName: iaMetadataFieldNames) {
-			assertFalse("Must not be present: " + fieldName, jsonObject.containsKey(fieldName));
+			assertFalse(jsonObject.containsKey(fieldName), "Must not be present: " + fieldName);
 		}
 
 		metadata.setSupportsVerifiedClaims(true);
@@ -1582,7 +1617,7 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 		jsonObject = metadata.toJSONObject();
 		for (String fieldName: iaMetadataFieldNames) {
-			assertTrue("Must be present: " + fieldName, jsonObject.containsKey(fieldName));
+			assertTrue(jsonObject.containsKey(fieldName), "Must be present: " + fieldName);
 		}
 
 		assertTrue(JSONObjectUtils.getBoolean(jsonObject, "verified_claims_supported"));
@@ -1616,8 +1651,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance_parseExample()
-		throws ParseException {
+	@Test
+	void identityAssuranceParseExample()
+		throws Exception {
 
 		String json = "{" +
 			"   \"verified_claims_supported\":true," +
@@ -1702,8 +1738,9 @@ public class OIDCProviderMetadataTest extends TestCase {
 		assertEquals(Collections.singletonList(HashAlgorithm.SHA_256), metadata.getAttachmentDigestAlgs());
 	}
 
-	public void testIdentityAssurance_parseExample_deprecated()
-		throws ParseException {
+	@Test
+	void identityAssuranceParseExampleDeprecated()
+		throws Exception {
 
 		String json = "{  " +
 			"   \"issuer\":\"https://server.example.com\"," +
@@ -1756,7 +1793,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 
 	// https://openid.net/specs/openid-connect-federation-1_0.html#rfc.appendix.A.1.8
 	// Example fixed by adding missing issuer, jwks_uri
-	public void testParseFederationExample()
+	@Test
+	void parseFederationExample()
 		throws Exception {
 
 		String json = "{" +
@@ -1853,7 +1891,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationFields_regularConstructor_automaticRegistration() throws Exception {
+	@Test
+	void federationFieldsRegularConstructorAutomaticRegistration() throws Exception {
 
 		URI jwksURI = URI.create("https://c2id.com/jwks.json");
 
@@ -1919,7 +1958,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationFields_regularConstructor_explicitRegistration() throws Exception {
+	@Test
+	void federationFieldsRegularConstructorExplicitRegistration() throws Exception {
 
 		URI jwksURI = URI.create("https://c2id.com/jwks.json");
 
@@ -1974,7 +2014,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationFields_federationConstructor_signedJWKSetURI() throws Exception {
+	@Test
+	void federationFieldsFederationConstructorSignedJWKSetURI() throws Exception {
 
 		URI signedJWKSetURI = URI.create("https://c2id.com/jwks.jwt");
 
@@ -2039,7 +2080,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationFields_automaticRegistration_omitFederationRegistrationEndpointFromJSONObject() throws Exception {
+	@Test
+	void federationFieldsAutomaticRegistrationOmitFederationRegistrationEndpointFromJSONObject() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
@@ -2083,7 +2125,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationFields_explicitRegistration_omitAutomaticFieldsFromJSONObject() throws Exception {
+	@Test
+	void federationFieldsExplicitRegistrationOmitAutomaticFieldsFromJSONObject() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
@@ -2127,7 +2170,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_jwkSetURI() throws Exception {
+	@Test
+	void federationConstructorJwkSetURI() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
@@ -2159,7 +2203,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_signedJWKSetURI() throws Exception {
+	@Test
+	void federationConstructorSignedJWKSetURI() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI signedJWKSetURI = URI.create("https://c2id.com/jwks.jwt");
@@ -2191,7 +2236,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_signedJWKSetURI_noFederationClientRegistrationTypes() throws Exception {
+	@Test
+	void federationConstructorSignedJWKSetURINoFederationClientRegistrationTypes() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI signedJWKSetURI = URI.create("https://c2id.com/jwks.jwt");
@@ -2223,7 +2269,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_jwkSet() throws Exception {
+	@Test
+	void federationConstructorJwkSet() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -2260,7 +2307,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_multipleJWKSets() throws JOSEException {
+	@Test
+	void federationConstructorMultipleJWKSets() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -2290,7 +2338,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_nullClientRegTypes() {
+	@Test
+	void federationConstructorNullClientRegTypes() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
@@ -2313,7 +2362,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_emptyClientRegTypes() {
+	@Test
+	void federationConstructorEmptyClientRegTypes() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		URI jwkSetURI = URI.create("https://c2id.com/jwks.json");
@@ -2336,7 +2386,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationConstructor_noJWKSet() {
+	@Test
+	void federationConstructorNoJWKSet() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -2356,7 +2407,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testIncrementalAuthz_public_confidential() throws Exception {
+	@Test
+	void incrementalAuthzPublicConfidential() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -2386,7 +2438,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testDPoP() throws ParseException {
+	@Test
+	void dPoP() throws Exception {
 
 		// init
 		OIDCProviderMetadata op = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
@@ -2431,7 +2484,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testPromptValuesSupported() throws ParseException {
+	@Test
+	void promptValuesSupported() throws Exception {
 
 		OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
 		metadata.applyDefaults();
@@ -2454,7 +2508,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testPromptValuesSupport_parseIllegal() {
+	@Test
+	void promptValuesSupportParseIllegal() {
 
 		OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer("https://c2id.com"), Collections.singletonList(SubjectType.PUBLIC), URI.create("https://c2id.com/jwks.json"));
 		metadata.applyDefaults();
@@ -2471,7 +2526,8 @@ public class OIDCProviderMetadataTest extends TestCase {
 	}
 
 
-	public void testCIBA()
+	@Test
+	void ciba()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");

@@ -18,22 +18,23 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class CollectionUtilsTest {
+class CollectionUtilsTest {
 
 
-        @Test
-        public void testContains() {
+	@Test
+	void contains() {
 		
 		Collection<String> collection = Arrays.asList("a", "b", "c");
 
@@ -45,16 +46,16 @@ public class CollectionUtilsTest {
 	}
 
 
-        @Test
-        public void testContains_null() {
+	@Test
+	void containsNull() {
 		
 		assertFalse(CollectionUtils.contains(null, "d"));
 		assertFalse(CollectionUtils.contains(null, null));
 	}
 
 
-        @Test
-        public void testIntersect() {
+	@Test
+	void intersect() {
 		
 		assertFalse(CollectionUtils.intersect(null, null));
 		assertFalse(CollectionUtils.intersect(null, Collections.emptySet()));
@@ -70,14 +71,14 @@ public class CollectionUtilsTest {
 
 
 	@Test
-	public void testIsEmpty_null() {
+	void isEmptyNull() {
 
 		assertTrue(CollectionUtils.isEmpty(null));
 	}
 
 
 	@Test
-	public void testIsEmpty_empty() {
+	void isEmptyEmpty() {
 
 		assertTrue(CollectionUtils.isEmpty(Collections.emptyList()));
 		assertTrue(CollectionUtils.isEmpty(Collections.emptySet()));
@@ -85,7 +86,7 @@ public class CollectionUtilsTest {
 
 
 	@Test
-	public void testIsEmpty_nonEmpty() {
+	void isEmptyNonEmpty() {
 
 		assertFalse(CollectionUtils.isEmpty(Collections.singleton("a")));
 		assertFalse(CollectionUtils.isEmpty(Arrays.asList("a", "b")));
@@ -93,14 +94,14 @@ public class CollectionUtilsTest {
 
 
 	@Test
-	public void testIsNotEmpty_null() {
+	void isNotEmptyNull() {
 
 		assertFalse(CollectionUtils.isNotEmpty(null));
 	}
 
 
 	@Test
-	public void testIsNotEmpty_empty() {
+	void isNotEmptyEmpty() {
 
 		assertFalse(CollectionUtils.isNotEmpty(Collections.emptyList()));
 		assertFalse(CollectionUtils.isNotEmpty(Collections.emptySet()));
@@ -108,7 +109,7 @@ public class CollectionUtilsTest {
 
 
 	@Test
-	public void testIsNotEmpty_nonEmpty() {
+	void isNotEmptyNonEmpty() {
 
 		assertTrue(CollectionUtils.isNotEmpty(Collections.singleton("a")));
 		assertTrue(CollectionUtils.isNotEmpty(Arrays.asList("a", "b")));
@@ -116,23 +117,24 @@ public class CollectionUtilsTest {
 
 
 	@Test
-	public void testEnsureNonNullItems_null() {
+	void ensureNonNullItemsNull() {
 
 		CollectionUtils.ensureNonNullItems(null);
 	}
 
 
 	@Test
-	public void testEnsureNonNullItems_noNullItems() {
+	void ensureNonNullItemsNoNullItems() {
 
 		CollectionUtils.ensureNonNullItems(Arrays.asList("a", "b", "c"));
 		CollectionUtils.ensureNonNullItems(Collections.emptyList());
 	}
 
 
-	@Test(expected = IllegalArgumentException.class)
-	public void testEnsureNonNullItems_withNullItems() {
+	@Test
+	void ensureNonNullItemsWithNullItems() {
+		assertThrows(IllegalArgumentException.class, () ->
 
-		CollectionUtils.ensureNonNullItems(Arrays.asList("a", null, "c"));
+			CollectionUtils.ensureNonNullItems(Arrays.asList("a", null, "c")));
 	}
 }

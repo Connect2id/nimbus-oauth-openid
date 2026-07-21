@@ -36,17 +36,17 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class EntityConfigurationSuccessResponseTest {
+class EntityConfigurationSuccessResponseTest {
 
         private static final RSAKey RSA_JWK;
         private static final JWKSet SIMPLE_JWK_SET;
@@ -72,9 +72,9 @@ public class EntityConfigurationSuccessResponseTest {
                 OP_METADATA.applyDefaults();
         }
 
-        @Test
-        public void testLifeCycle()
-                        throws Exception {
+	@Test
+	void lifeCycle()
+		throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -115,9 +115,9 @@ public class EntityConfigurationSuccessResponseTest {
                                 response.getStatement().getClaimsSet().toJWTClaimsSet().getClaims());
         }
 
-        @Test
-        public void testInvalidSignature()
-                        throws Exception {
+	@Test
+	void invalidSignature()
+		throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -156,9 +156,9 @@ public class EntityConfigurationSuccessResponseTest {
                 }
         }
 
-        @Test
-        public void testNotSelfIssued()
-                        throws Exception {
+	@Test
+	void notSelfIssued()
+		throws Exception {
 
                 Issuer iss = OP_METADATA.getIssuer();
                 Subject sub = new Subject("https://some-host.example.com");
@@ -196,9 +196,9 @@ public class EntityConfigurationSuccessResponseTest {
                 }
         }
 
-        @Test
-        public void testExpired()
-                        throws Exception {
+	@Test
+	void expired()
+		throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -222,9 +222,9 @@ public class EntityConfigurationSuccessResponseTest {
                 response.getStatement().verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
         }
 
-        @Test
-        public void testIssueTimeInFuture()
-                        throws Exception {
+	@Test
+	void issueTimeInFuture()
+		throws Exception {
 
                 Date now = new Date();
                 long nowTS = DateUtils.toSecondsSinceEpoch(now);
@@ -248,8 +248,8 @@ public class EntityConfigurationSuccessResponseTest {
                 response.getStatement().verifySignature(FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
         }
 
-        @Test
-        public void testParseEmptyEntityBody() {
+	@Test
+	void parseEmptyEntityBody() {
 
                 HTTPResponse httpResponse = new HTTPResponse(200);
                 httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);

@@ -18,13 +18,16 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class WellKnownPathComposeStrategyTest extends TestCase {
+class WellKnownPathComposeStrategyTest {
 
 
-	public void testWellKnownPathStrategy() {
+	@Test
+	void wellKnownPathStrategy() {
 
 		assertEquals("INFIX", WellKnownPathComposeStrategy.INFIX.name());
 		assertEquals("POSTFIX", WellKnownPathComposeStrategy.POSTFIX.name());

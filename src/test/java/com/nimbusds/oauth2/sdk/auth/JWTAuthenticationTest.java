@@ -19,28 +19,33 @@ package com.nimbusds.oauth2.sdk.auth;
 
 
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 
 /**
  * Tests the base abstract JWT authentication class.
  */
-public class JWTAuthenticationTest extends TestCase {
+class JWTAuthenticationTest {
 
 
-	public void testAssertionTypeConstant() {
+	@Test
+	void assertionTypeConstant() {
 
 		assertEquals("urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
 			     JWTAuthentication.CLIENT_ASSERTION_TYPE);
 	}
 
 
-	public void testParseClientID_success() {
+	@Test
+	void parseClientIDSuccess() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("client_id", Collections.singletonList("123"));
@@ -49,13 +54,15 @@ public class JWTAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseClientID_none() {
+	@Test
+	void parseClientIDNone() {
 
 		assertNull(JWTAuthentication.parseClientID(Collections.<String, List<String>>emptyMap()));
 	}
 
 
-	public void testParseClientID_emptyString() {
+	@Test
+	void parseClientIDEmptyString() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("client_id", Collections.singletonList(""));
@@ -64,7 +71,8 @@ public class JWTAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseClientID_blankString() {
+	@Test
+	void parseClientIDBlankString() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("client_id", Collections.singletonList(" "));

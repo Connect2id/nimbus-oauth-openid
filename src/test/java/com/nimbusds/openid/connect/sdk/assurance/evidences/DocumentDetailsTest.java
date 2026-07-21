@@ -24,14 +24,19 @@ import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 import com.nimbusds.openid.connect.sdk.claims.Address;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class DocumentDetailsTest extends TestCase {
+class DocumentDetailsTest {
 
 
-	public void testMinimal() throws ParseException {
+	@Test
+	void minimal() throws Exception {
 
 		DocumentDetails details = new DocumentDetails(
 			DocumentType.IDCARD,
@@ -71,7 +76,8 @@ public class DocumentDetailsTest extends TestCase {
 	}
 
 
-	public void testFullySet() throws ParseException {
+	@Test
+	void fullySet() throws Exception {
 
 		DocumentNumber documentNumber = new DocumentNumber("123");
 		PersonalNumber personalNumber = new PersonalNumber("456");
@@ -141,7 +147,8 @@ public class DocumentDetailsTest extends TestCase {
 	}
 
 
-	public void testParse_missingRequiredType() {
+	@Test
+	void parseMissingRequiredType() {
 
 		try {
 			DocumentDetails.parse(new JSONObject());
@@ -152,7 +159,8 @@ public class DocumentDetailsTest extends TestCase {
 	}
 
 
-	public void testParse_requiredTypeEmpty() {
+	@Test
+	void parseRequiredTypeEmpty() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("type", "");

@@ -23,17 +23,22 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ConditionalC
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.*;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class StandardOperatorsTest extends TestCase {
+
+class StandardOperatorsTest {
 
 
-        public void testProcessingOrder() {
+	@Test
+	void processingOrder() {
 
                 assertEquals(
                         Arrays.asList(
@@ -50,7 +55,8 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testCreateForName() {
+	@Test
+	void createForName() {
 
                 for (OperatorName operatorName: StandardOperators.INSTANCE.processingOrder()) {
                         Operator operator = StandardOperators.INSTANCE.createForName(operatorName);
@@ -59,7 +65,8 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testUnconditionalCombinations() {
+	@Test
+	void unconditionalCombinations() {
 
                 Set<Pair<OperatorName, OperatorName>> combinations = StandardOperators.INSTANCE.unconditionalCombinations();
 
@@ -76,7 +83,8 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testConditionalCombinations() {
+	@Test
+	void conditionalCombinations() {
 
                 Set<ConditionalCombination> combinations = StandardOperators.INSTANCE.conditionalCombinations();
 
@@ -93,8 +101,9 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Add_SubsetOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationAddSubsetOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(AddOperator.NAME, SubsetOfOperator.NAME),
@@ -137,8 +146,9 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Add_SupersetOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationAddSupersetOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(AddOperator.NAME, SupersetOfOperator.NAME),
@@ -181,8 +191,9 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Default_OneOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationDefaultOneOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, OneOfOperator.NAME),
@@ -225,8 +236,9 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Default_SubsetOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationDefaultSubsetOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, SubsetOfOperator.NAME),
@@ -269,8 +281,9 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_Default_SupersetOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationDefaultSupersetOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(DefaultOperator.NAME, SupersetOfOperator.NAME),
@@ -313,8 +326,9 @@ public class StandardOperatorsTest extends TestCase {
         }
 
 
-        public void testCombination_SubsetOf_SupersetOf()
-                throws PolicyViolationException {
+	@Test
+	void combinationSubsetOfSupersetOf()
+		throws Exception {
 
                 assertEquals(
                         new Pair<>(SubsetOfOperator.NAME, SupersetOfOperator.NAME),

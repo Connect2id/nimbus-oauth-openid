@@ -18,15 +18,18 @@
 package com.nimbusds.oauth2.sdk.util.date;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class SimpleDateTest extends TestCase {
+
+class SimpleDateTest {
 
 
-	public void testVariant_1() throws ParseException {
+	@Test
+	void variant1() throws Exception {
 
 		SimpleDate simpleDate = new SimpleDate(2019, 11, 1);
 
@@ -45,7 +48,8 @@ public class SimpleDateTest extends TestCase {
 	}
 
 
-	public void testVariant_2() throws ParseException {
+	@Test
+	void variant2() throws Exception {
 
 		SimpleDate simpleDate = new SimpleDate(2019, 1, 1);
 
@@ -64,7 +68,8 @@ public class SimpleDateTest extends TestCase {
 	}
 
 
-	public void testVariant_3() throws ParseException {
+	@Test
+	void variant3() throws Exception {
 
 		SimpleDate simpleDate = new SimpleDate(2019, 12, 31);
 
@@ -83,7 +88,8 @@ public class SimpleDateTest extends TestCase {
 	}
 
 
-	public void testParseException_1() {
+	@Test
+	void parseException1() {
 
 		try {
 			SimpleDate.parseISO8601String("2019-11");
@@ -94,7 +100,8 @@ public class SimpleDateTest extends TestCase {
 	}
 
 
-	public void testParseException_2() {
+	@Test
+	void parseException2() {
 
 		try {
 			SimpleDate.parseISO8601String("2019");

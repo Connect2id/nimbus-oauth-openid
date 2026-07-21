@@ -28,9 +28,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.Arrays;
@@ -38,9 +37,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class SubordinateStatementRequestTest {
+class SubordinateStatementRequestTest {
 
 	private static final EntityID AUTHORITY = new EntityID("https://openid.sunet.se");
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/federation_api_endpoint");
@@ -71,7 +73,7 @@ public class SubordinateStatementRequestTest {
 	}
 
 	@Test
-	public void testConstructor() throws Exception {
+	void constructor() throws Exception {
 
 		for (SubordinateStatementRequest request : Arrays.asList(
 				new SubordinateStatementRequest(ENDPOINT, SUBJECT),
@@ -99,7 +101,7 @@ public class SubordinateStatementRequestTest {
 	}
 
 	@Test
-	public void testConstructor_withPrivateKeyJWT() throws Exception {
+	void constructorWithPrivateKeyJWT() throws Exception {
 
 		for (SubordinateStatementRequest request : Arrays.asList(
 				new SubordinateStatementRequest(ENDPOINT, PRIVATE_KEY_JWT, SUBJECT),
@@ -146,7 +148,7 @@ public class SubordinateStatementRequestTest {
 	}
 
 	@Test
-	public void testParse_missingSub() {
+	void parseMissingSub() {
 
 		try {
 			SubordinateStatementRequest.parse(
@@ -159,7 +161,7 @@ public class SubordinateStatementRequestTest {
 	}
 
 	@Test
-	public void testParse_notGET_notPOST() throws MalformedURLException {
+	void parseNotGETNotPOST() throws Exception {
 
 		try {
 			SubordinateStatementRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT,

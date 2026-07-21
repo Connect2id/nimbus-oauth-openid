@@ -20,14 +20,20 @@ package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 import java.util.Arrays;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class BirthplaceTest extends TestCase {
+import org.junit.jupiter.api.Test;
 
 
-	public void testConstructor_jsonObject_noneSet() {
+class BirthplaceTest {
+
+
+	@Test
+	void constructorJsonObjectNoneSet() {
 
 		Birthplace birthplace = new Birthplace(new JSONObject());
 		assertNull(birthplace.getCountry());
@@ -38,7 +44,8 @@ public class BirthplaceTest extends TestCase {
 	}
 
 
-	public void testParamConstructor_noneSet() {
+	@Test
+	void paramConstructorNoneSet() {
 
 		Birthplace birthplace = new Birthplace(null, null, null);
 		assertNull(birthplace.getCountry());
@@ -47,7 +54,8 @@ public class BirthplaceTest extends TestCase {
 	}
 
 
-	public void testParamConstructor_allSet() {
+	@Test
+	void paramConstructorAllSet() {
 
 		for (CountryCode countryCode: Arrays.asList(
 			ISO3166_1Alpha2CountryCode.DE,
@@ -70,7 +78,8 @@ public class BirthplaceTest extends TestCase {
 	}
 
 
-	public void testGettersAndSetters() {
+	@Test
+	void gettersAndSetters() {
 
 		for (CountryCode countryCode: Arrays.asList(
 			ISO3166_1Alpha2CountryCode.DE,

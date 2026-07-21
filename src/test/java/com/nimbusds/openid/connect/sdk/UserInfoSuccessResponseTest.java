@@ -18,9 +18,12 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JWSAlgorithm;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -32,10 +35,11 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.claims.UserInfo;
 
 
-public class UserInfoSuccessResponseTest extends TestCase {
+class UserInfoSuccessResponseTest {
 
 
-	public void testPlain()
+	@Test
+	void plain()
 		throws Exception {
 
 		UserInfo claims = new UserInfo(new Subject("alice"));
@@ -66,7 +70,8 @@ public class UserInfoSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testJWT()
+	@Test
+	void jwt()
 		throws Exception {
 
 		UserInfo claims = new UserInfo(new Subject("alice"));
@@ -99,7 +104,7 @@ public class UserInfoSuccessResponseTest extends TestCase {
 
 		jwt = (SignedJWT)response.getUserInfoJWT();
 
-		assertEquals(jwt.getState(), JWSObject.State.SIGNED);
+		assertEquals(JWSObject.State.SIGNED, jwt.getState());
 
 		claims = new UserInfo(response.getUserInfoJWT().getJWTClaimsSet());
 

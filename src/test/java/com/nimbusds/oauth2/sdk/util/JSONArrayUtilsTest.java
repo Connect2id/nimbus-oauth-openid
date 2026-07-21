@@ -24,15 +24,21 @@ import java.util.List;
 import java.util.Map;
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 
-public class JSONArrayUtilsTest extends TestCase {
+class JSONArrayUtilsTest {
 
 
-	public void testJSONArrayParse()
+	@Test
+	void jsonArrayParse()
 		throws Exception {
 
 		String s = "[\"apples\", \"pears\"]";
@@ -44,7 +50,8 @@ public class JSONArrayUtilsTest extends TestCase {
 	}
 
 
-	public void testParseWithTrailingWhiteSpace()
+	@Test
+	void parseWithTrailingWhiteSpace()
 		throws Exception {
 
 		assertEquals(0, JSONArrayUtils.parse("[] ").size());
@@ -53,7 +60,8 @@ public class JSONArrayUtilsTest extends TestCase {
 	}
 
 
-	public void testToStringList() {
+	@Test
+	void toStringList() {
 
 		JSONArray jsonArray = new JSONArray();
 		jsonArray.add("apple");
@@ -68,20 +76,23 @@ public class JSONArrayUtilsTest extends TestCase {
 	}
 
 
-	public void testToStringListNullInput() {
+	@Test
+	void toStringListNullInput() {
 
 		assertTrue(JSONArrayUtils.toStringList(null).isEmpty());
 	}
 
 
-	public void testToStringListEmptyInput() {
+	@Test
+	void toStringListEmptyInput() {
 
 		assertTrue(JSONArrayUtils.toStringList(new JSONArray()).isEmpty());
 	}
 
 
-	public void testToURIList()
-		throws ParseException {
+	@Test
+	void toURIList()
+		throws Exception {
 
 		JSONArray jsonArray = new JSONArray();
 		jsonArray.add("https://example.com");
@@ -94,7 +105,8 @@ public class JSONArrayUtilsTest extends TestCase {
 	}
 
 
-	public void testToURIList_parseException() {
+	@Test
+	void toURIListParseException() {
 
 		JSONArray jsonArray = new JSONArray();
 		jsonArray.add("https://example.com");
@@ -109,22 +121,25 @@ public class JSONArrayUtilsTest extends TestCase {
 	}
 
 
-	public void testToURIListNullInput()
-		throws ParseException {
+	@Test
+	void toURIListNullInput()
+		throws Exception {
 
 		assertTrue(JSONArrayUtils.toURIList(null).isEmpty());
 	}
 
 
-	public void testToURIListEmptyInput()
-		throws ParseException {
+	@Test
+	void toURIListEmptyInput()
+		throws Exception {
 
 		assertTrue(JSONArrayUtils.toURIList(new JSONArray()).isEmpty());
 	}
 
 
-	public void testToJSONObjectList_asMap()
-		throws ParseException {
+	@Test
+	void toJSONObjectListAsMap()
+		throws Exception {
 
 		Map<String, Object> o1 = new HashMap<>();
 		o1.put("k1", "v1");

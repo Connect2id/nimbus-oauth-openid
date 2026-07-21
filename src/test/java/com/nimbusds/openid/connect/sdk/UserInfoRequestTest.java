@@ -21,7 +21,10 @@ package com.nimbusds.openid.connect.sdk;
 import java.net.URI;
 import java.util.Arrays;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
@@ -30,14 +33,15 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 
 
-public class UserInfoRequestTest extends TestCase {
+class UserInfoRequestTest {
 
 
 	private static final BearerAccessToken BEARER_ACCESS_TOKEN = new BearerAccessToken("Eabeeduphee3aiviehahreacaoNg2thu");
 
 	private static final DPoPAccessToken DPOP_ACCESS_TOKEN = new DPoPAccessToken("jo4kahphoh1ath4INaochohLeeshaiyo");
 
-	public void testMinimalConstructor()
+	@Test
+	void minimalConstructor()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/userinfo");
@@ -65,7 +69,8 @@ public class UserInfoRequestTest extends TestCase {
 		}
 	}
 
-	public void testFullConstructor_GET()
+	@Test
+	void fullConstructorGET()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/userinfo");
@@ -94,7 +99,8 @@ public class UserInfoRequestTest extends TestCase {
 	}
 
 
-	public void testFullConstructor_POST()
+	@Test
+	void fullConstructorPOST()
 		throws Exception {
 
 		URI url = new URI("https://c2id.com/userinfo");

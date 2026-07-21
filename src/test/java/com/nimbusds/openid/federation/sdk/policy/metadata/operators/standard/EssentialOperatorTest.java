@@ -18,34 +18,41 @@
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.EssentialOperator;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class EssentialOperatorTest extends TestCase {
+
+class EssentialOperatorTest {
 
 
-	public void testActionType() {
+	@Test
+	void actionType() {
 
 		assertEquals(Collections.singleton(ActionType.CHECK), new EssentialOperator().getActionTypes());
 	}
 
 
-	public void testDefaultConfiguration() {
+	@Test
+	void defaultConfiguration() {
 
 		EssentialOperator essential = new EssentialOperator();
 		assertFalse(essential.getConfiguredBoolean());
 	}
-	
-	
-	public void testEssential_noMetadataParameter() {
+
+
+	@Test
+	void essentialNoMetadataParameter() {
 		
 		EssentialOperator essential = new EssentialOperator();
 		assertEquals(new OperatorName("essential"), essential.getOperatorName());
@@ -66,9 +73,10 @@ public class EssentialOperatorTest extends TestCase {
 			assertEquals("Failed essential check", e.getMessage());
 		}
 	}
-	
-	
-	public void testBooleanMetadataParameter() throws PolicyViolationException {
+
+
+	@Test
+	void booleanMetadataParameter() throws Exception {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
 
@@ -82,9 +90,10 @@ public class EssentialOperatorTest extends TestCase {
 			assertFalse((Boolean) essential.apply(false));
 		}
 	}
-	
 
-	public void testStringMetadataParameter() throws PolicyViolationException {
+
+	@Test
+	void stringMetadataParameter() throws Exception {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
 
@@ -97,9 +106,10 @@ public class EssentialOperatorTest extends TestCase {
 			assertEquals("abc", essential.apply("abc"));
 		}
 	}
-	
 
-	public void testStringListMetadataParameter() throws PolicyViolationException {
+
+	@Test
+	void stringListMetadataParameter() throws Exception {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
 
@@ -112,9 +122,10 @@ public class EssentialOperatorTest extends TestCase {
 			assertEquals(Collections.singletonList("abc"), essential.apply(Collections.singletonList("abc")));
 		}
 	}
-	
-	
-	public void testParseConfiguration() throws ParseException {
+
+
+	@Test
+	void parseConfiguration() throws Exception {
 
 		for (boolean isEssential: Arrays.asList(true, false)) {
 
@@ -123,10 +134,11 @@ public class EssentialOperatorTest extends TestCase {
 			assertEquals(isEssential, essential.getConfiguredBoolean());
 		}
 	}
-	
+
 
 	// merge is logical disjunction
-	public void testMerge_true_true() throws PolicyViolationException {
+	@Test
+	void mergeTrueTrue() throws Exception {
 		
 		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(true)
 			.mergeSubordinate(EssentialOperator.create(true));
@@ -136,7 +148,8 @@ public class EssentialOperatorTest extends TestCase {
 
 
 	// merge is logical disjunction
-	public void testMerge_false_false() throws PolicyViolationException {
+	@Test
+	void mergeFalseFalse() throws Exception {
 		
 		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(false)
 			.mergeSubordinate(EssentialOperator.create(false));
@@ -146,7 +159,8 @@ public class EssentialOperatorTest extends TestCase {
 
 
 	// merge is logical disjunction
-	public void testMerge_false_true() throws PolicyViolationException {
+	@Test
+	void mergeFalseTrue() throws Exception {
 
 		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(true)
 			.mergeSubordinate(EssentialOperator.create(false));
@@ -156,7 +170,8 @@ public class EssentialOperatorTest extends TestCase {
 
 
 	// merge is logical disjunction
-	public void testMerge_true_false() throws PolicyViolationException {
+	@Test
+	void mergeTrueFalse() throws Exception {
 
 		EssentialOperator merged = (EssentialOperator) EssentialOperator.create(false)
 			.mergeSubordinate(EssentialOperator.create(true));

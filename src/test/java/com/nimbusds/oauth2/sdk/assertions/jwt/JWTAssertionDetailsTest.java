@@ -25,19 +25,25 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * Tests the JWT bearer assertion details (claims set).
  */
-public class JWTAssertionDetailsTest extends TestCase {
+class JWTAssertionDetailsTest {
 
 
-	public void testReservedClaimsNames() {
+	@Test
+	void reservedClaimsNames() {
 
 		// http://tools.ietf.org/html/rfc7523#section-3
 		assertTrue(JWTAssertionDetails.getReservedClaimsNames().contains("iss"));
@@ -51,7 +57,8 @@ public class JWTAssertionDetailsTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor()
+	@Test
+	void minimalConstructor()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://client.example.com");
@@ -114,7 +121,8 @@ public class JWTAssertionDetailsTest extends TestCase {
 	}
 
 
-	public void testMultiValuedAudience()
+	@Test
+	void multiValuedAudience()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://client.example.com");
@@ -174,7 +182,8 @@ public class JWTAssertionDetailsTest extends TestCase {
 	}
 
 
-	public void testWithCustomClaims()
+	@Test
+	void withCustomClaims()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://client.example.com");

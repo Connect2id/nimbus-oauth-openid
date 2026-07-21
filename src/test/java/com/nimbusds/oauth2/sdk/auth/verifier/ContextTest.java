@@ -18,18 +18,21 @@
 package com.nimbusds.oauth2.sdk.auth.verifier;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.client.ClientMetadata;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
 /**
  * Tests the generic context.
  */
-public class ContextTest extends TestCase {
+class ContextTest {
 
 
-	public void testMethods() {
+	@Test
+	void methods() {
 
 		Context<ClientMetadata> ctx = new Context<>();
 

@@ -18,20 +18,19 @@
 package com.nimbusds.openid.connect.sdk.rp.statement;
 
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.oauth2.sdk.client.RegistrationError;
+import org.junit.jupiter.api.Test;
 
 
-public class InvalidSoftwareStatementExceptionTest {
+class InvalidSoftwareStatementExceptionTest {
 
 
 	@Test
-	public void minimalConstructor_withMessage() {
+	void minimalConstructor_withMessage() {
 
 		String message = "Missing required software statement";
 		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(message);
@@ -43,7 +42,7 @@ public class InvalidSoftwareStatementExceptionTest {
 
 
 	@Test
-	public void minimalConstructor_nullMessage() {
+	void minimalConstructor_nullMessage() {
 
 		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null);
 		assertNull(e.getMessage());
@@ -54,7 +53,7 @@ public class InvalidSoftwareStatementExceptionTest {
 
 
 	@Test
-	public void causeConstructor_withMessage() {
+	void causeConstructor_withMessage() {
 
 		String message = "Missing required software statement";
 		Throwable cause = new BadJOSEException("Invalid signature");
@@ -68,7 +67,7 @@ public class InvalidSoftwareStatementExceptionTest {
 
 
 	@Test
-	public void causeConstructor_nullMessage() {
+	void causeConstructor_nullMessage() {
 
 		Throwable cause = new BadJOSEException("Invalid signature");
 		InvalidSoftwareStatementException e = new InvalidSoftwareStatementException(null, cause);

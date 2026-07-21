@@ -20,14 +20,19 @@ package com.nimbusds.oauth2.sdk.token;
 
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class RefreshTokenTest extends TestCase {
+class RefreshTokenTest {
 
 
-	public void testValueConstructor() {
+	@Test
+	void valueConstructor() {
 
 		RefreshToken rt = new RefreshToken("abc");
 		assertEquals("abc", rt.getValue());
@@ -36,7 +41,8 @@ public class RefreshTokenTest extends TestCase {
 	}
 
 
-	public void testGeneratorConstructor() {
+	@Test
+	void generatorConstructor() {
 
 		RefreshToken rt = new RefreshToken(16);
 		assertEquals(16, new Base64(rt.getValue()).decode().length);
@@ -45,7 +51,8 @@ public class RefreshTokenTest extends TestCase {
 	}
 
 
-	public void testCustomParameters() {
+	@Test
+	void customParameters() {
 
 		RefreshToken rt = new RefreshToken("abc");
 		assertTrue(rt.getCustomParameters().isEmpty());
@@ -66,7 +73,8 @@ public class RefreshTokenTest extends TestCase {
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("refresh_token", "");
@@ -80,7 +88,8 @@ public class RefreshTokenTest extends TestCase {
 	}
 
 
-	public void testParseBlank() {
+	@Test
+	void parseBlank() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("refresh_token", "");

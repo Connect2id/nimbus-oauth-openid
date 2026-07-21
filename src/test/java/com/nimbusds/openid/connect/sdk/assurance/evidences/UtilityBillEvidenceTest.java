@@ -21,11 +21,12 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
 import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
@@ -33,10 +34,11 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.*;
 import com.nimbusds.openid.connect.sdk.claims.Address;
 
 
-public class UtilityBillEvidenceTest extends TestCase {
+class UtilityBillEvidenceTest {
 
 
-	public void testMinimal_deprecatedConstructor() throws ParseException {
+	@Test
+	void minimalDeprecatedConstructor() throws Exception {
 
 		UtilityBillEvidence evidence = new UtilityBillEvidence(null, null, null);
 
@@ -54,12 +56,13 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertNull(evidence.getUtilityProviderAddress());
 		assertNull(evidence.getUtilityBillDate());
 
-		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, UtilityBillEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testMethods_deprecatedConstructor() throws ParseException {
+	@Test
+	void methodsDeprecatedConstructor() throws Exception {
 
 		String name = "My Provider";
 		Address address = new Address();
@@ -89,12 +92,13 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertEquals(address.toJSONObject(), evidence.getUtilityProviderAddress().toJSONObject());
 		assertEquals(ts, evidence.getUtilityBillDate());
 
-		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, UtilityBillEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testMinimal() throws ParseException {
+	@Test
+	void minimal() throws Exception {
 
 		UtilityBillEvidence evidence = new UtilityBillEvidence(null, null, null, null, null, null);
 
@@ -116,12 +120,13 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertNull(evidence.getVerificationTime());
 		assertNull(evidence.getVerificationMethod());
 
-		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, UtilityBillEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testMethods() throws ParseException {
+	@Test
+	void methods() throws Exception {
 
 		String name = "My Provider";
 		Address address = new Address();
@@ -173,13 +178,14 @@ public class UtilityBillEvidenceTest extends TestCase {
 		assertEquals(method, evidence.getVerificationMethod());
 		assertEquals(attachments, evidence.getAttachments());
 
-		assertEquals("Equality", evidence, UtilityBillEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, UtilityBillEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), UtilityBillEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.8
-	public void testParseExample() throws ParseException {
+	@Test
+	void parseExample() throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"utility_bill\"," +

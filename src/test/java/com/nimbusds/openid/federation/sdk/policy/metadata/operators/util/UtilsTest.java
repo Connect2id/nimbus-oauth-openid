@@ -23,26 +23,30 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.AddOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.DefaultOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.SubsetOfOperator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static org.junit.Assert.*;
 
-
-public class UtilsTest {
+class UtilsTest {
 
 
 	@Test
-	public void testEnsureOperatorIsConfigured_set() {
+	void ensureOperatorIsConfiguredSet() {
 		Utils.ensureOperatorIsConfigured("value");
 	}
 
 
 	@Test
-	public void testEnsureOperatorIsConfigured_null() {
+	void ensureOperatorIsConfiguredNull() {
 		try {
 			Utils.ensureOperatorIsConfigured(null);
 			fail();
@@ -53,14 +57,14 @@ public class UtilsTest {
 
 
 	@Test
-	public void testCastForMerge_success() throws PolicyViolationException {
+	void castForMergeSuccess() throws Exception {
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "email"));
 		assertEquals(subsetOf, Utils.castForMerge(subsetOf, SubsetOfOperator.class));
 	}
 
 
 	@Test
-	public void testCastForMerge_wrongType() {
+	void castForMergeWrongType() {
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "email"));
 		try {
 			Utils.castForMerge(subsetOf, DefaultOperator.class);
@@ -72,7 +76,7 @@ public class UtilsTest {
 
 
 	@Test
-	public void testCastForMerge_nullOperator() throws PolicyViolationException {
+	void castForMergeNullOperator() throws Exception {
 		try {
 			Utils.castForMerge(null, SubsetOfOperator.class);
 			fail();
@@ -83,14 +87,14 @@ public class UtilsTest {
 
 
 	@Test
-	public void testGetOperatorByType_null() {
+	void getOperatorByTypeNull() {
 
 		assertNull(Utils.getOperatorByType(null, SubsetOfOperator.class));
 	}
 
 
 	@Test
-	public void testGetOperatorByType_one() {
+	void getOperatorByTypeOne() {
 
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "email"));
 
@@ -99,7 +103,7 @@ public class UtilsTest {
 
 
 	@Test
-	public void testGetOperatorByType_noneFound() {
+	void getOperatorByTypeNoneFound() {
 
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "email"));
 
@@ -108,7 +112,7 @@ public class UtilsTest {
 
 
 	@Test
-	public void testGetOperatorByType_nullItemsInList() {
+	void getOperatorByTypeNullItemsInList() {
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("openid", "email"));
 		List<Operator> opList = Arrays.asList(null, subsetOf, null);
 		assertEquals(subsetOf, Utils.getOperatorByType(opList, SubsetOfOperator.class));
@@ -116,14 +120,14 @@ public class UtilsTest {
 
 
 	@Test
-	public void testGetOperatorByType_nullItemsInList_noneFound() {
+	void getOperatorByTypeNullItemsInListNoneFound() {
 		List<Operator> opList = Arrays.asList(null, null);
 		assertNull(Utils.getOperatorByType(opList, SubsetOfOperator.class));
 	}
 
 
 	@Test
-	public void testGetOperatorByType_2args_foundFirst() throws PolicyViolationException {
+	void getOperatorByType2argsFoundFirst() throws Exception {
 
 		AddOperator add = AddOperator.create(Arrays.asList("A", "B"));
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("A", "B"));
@@ -133,7 +137,7 @@ public class UtilsTest {
 
 
 	@Test
-	public void testGetOperatorByType_2args_foundSecond() throws PolicyViolationException {
+	void getOperatorByType2argsFoundSecond() throws Exception {
 
 		AddOperator add = AddOperator.create(Arrays.asList("A", "B"));
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("A", "B"));
@@ -143,7 +147,7 @@ public class UtilsTest {
 
 
 	@Test
-	public void testGetOperatorByType_2args_noneFound() {
+	void getOperatorByType2argsNoneFound() {
 
 		AddOperator add = AddOperator.create(Arrays.asList("A", "B"));
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("A", "B"));
@@ -158,21 +162,21 @@ public class UtilsTest {
 
 
 	@Test
-	public void testGetOperatorByType_2args_nullFirst_foundSecond() throws PolicyViolationException {
+	void getOperatorByType2argsNullFirstFoundSecond() throws Exception {
 		SubsetOfOperator subsetOf = SubsetOfOperator.create(Arrays.asList("A", "B"));
 		assertEquals(subsetOf, Utils.getOperatorByType(null, subsetOf, SubsetOfOperator.class));
 	}
 
 
 	@Test
-	public void testGetOperatorByType_2args_foundFirst_nullSecond() throws PolicyViolationException {
+	void getOperatorByType2argsFoundFirstNullSecond() throws Exception {
 		AddOperator add = AddOperator.create(Arrays.asList("A", "B"));
 		assertEquals(add, Utils.getOperatorByType(add, null, AddOperator.class));
 	}
 
 
 	@Test
-	public void testGetOperatorByType_2args_nullBoth() {
+	void getOperatorByType2argsNullBoth() {
 		try {
 			Utils.getOperatorByType(null, null, DefaultOperator.class);
 			fail();
@@ -183,14 +187,14 @@ public class UtilsTest {
 
 
 	@Test
-	public void testConfiguredOperatorValueToList() throws PolicyViolationException {
+	void configuredOperatorValueToList() throws Exception {
 		List<String> value = Arrays.asList("openid", "email");
 		assertEquals(value, Utils.configuredOperatorValueToList(value));
 	}
 
 
 	@Test
-	public void testConfiguredOperatorValueToList_wrongType() {
+	void configuredOperatorValueToListWrongType() {
 		try {
 			Utils.configuredOperatorValueToList("openid");
 			fail();
@@ -201,7 +205,7 @@ public class UtilsTest {
 
 
 	@Test
-	public void testConfiguredOperatorValueToList_null() {
+	void configuredOperatorValueToListNull() {
 		try {
 			Utils.configuredOperatorValueToList(null);
 			fail();
@@ -212,7 +216,7 @@ public class UtilsTest {
 
 
 	@Test
-	public void testIsSubset() {
+	void isSubset() {
 		assertTrue(Utils.isSubset(
 			Arrays.asList("openid", "email"),
 			Arrays.asList("openid", "profile", "email")));
@@ -227,20 +231,22 @@ public class UtilsTest {
 	}
 
 
-	@Test(expected = NullPointerException.class)
-	public void testIsSubset_nullFirst() {
-		Utils.isSubset(null, Collections.emptyList());
-	}
-
-
-	@Test(expected = NullPointerException.class)
-	public void testIsSubset_nullSecond() {
-		Utils.isSubset(Collections.emptyList(), null);
+	@Test
+	void isSubsetNullFirst() {
+		assertThrows(NullPointerException.class, () ->
+			Utils.isSubset(null, Collections.emptyList()));
 	}
 
 
 	@Test
-	public void testIsSuperset() {
+	void isSubsetNullSecond() {
+		assertThrows(NullPointerException.class, () ->
+			Utils.isSubset(Collections.emptyList(), null));
+	}
+
+
+	@Test
+	void isSuperset() {
 		assertTrue(Utils.isSuperset(
 			Arrays.asList("openid", "profile", "email"),
 			Arrays.asList("openid", "email")));
@@ -255,14 +261,16 @@ public class UtilsTest {
 	}
 
 
-	@Test(expected = NullPointerException.class)
-	public void testIsSuperset_nullFirst() {
-		Utils.isSuperset(null, Collections.emptyList());
+	@Test
+	void isSupersetNullFirst() {
+		assertThrows(NullPointerException.class, () ->
+			Utils.isSuperset(null, Collections.emptyList()));
 	}
 
 
-	@Test(expected = NullPointerException.class)
-	public void testIsSuperset_nullSecond() {
-		Utils.isSuperset(Collections.emptyList(), null);
+	@Test
+	void isSupersetNullSecond() {
+		assertThrows(NullPointerException.class, () ->
+			Utils.isSuperset(Collections.emptyList(), null));
 	}
 }

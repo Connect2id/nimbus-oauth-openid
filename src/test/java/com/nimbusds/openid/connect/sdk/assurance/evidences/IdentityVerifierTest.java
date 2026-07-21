@@ -18,18 +18,23 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.secevent.sdk.claims.TXN;
 
 
-public class IdentityVerifierTest extends TestCase {
+class IdentityVerifierTest {
 
 
-	public void testNullParams() throws ParseException {
+	@Test
+	void nullParams() throws Exception {
 
 		IdentityVerifier verifier = new IdentityVerifier((Organization) null, null);
 		assertNull(verifier.getOrganizationEntity());
@@ -46,12 +51,13 @@ public class IdentityVerifierTest extends TestCase {
 		assertNull(verifier.getOrganization());
 		assertNull(verifier.getTXN());
 
-		assertEquals("Equality", verifier, IdentityVerifier.parse(jsonObject));
-		assertEquals("Hash code", verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode());
+		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testNullParams_deprecatedConstructor() throws ParseException {
+	@Test
+	void nullParamsDeprecatedConstructor() throws Exception {
 
 		IdentityVerifier verifier = new IdentityVerifier((String)null, null);
 		assertNull(verifier.getOrganizationEntity());
@@ -68,12 +74,13 @@ public class IdentityVerifierTest extends TestCase {
 		assertNull(verifier.getOrganization());
 		assertNull(verifier.getTXN());
 
-		assertEquals("Equality", verifier, IdentityVerifier.parse(jsonObject));
-		assertEquals("Hash code", verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode());
+		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testAllSetParams() throws ParseException {
+	@Test
+	void allSetParams() throws Exception {
 
 		Organization org = new Organization("example.com");
 		TXN txn = new TXN("c9155d5d-8b8d-4d85-8a0c-caae01032c1f");
@@ -95,12 +102,13 @@ public class IdentityVerifierTest extends TestCase {
 		assertEquals(org.getValue(), verifier.getOrganization());
 		assertEquals(txn, verifier.getTXN());
 
-		assertEquals("Equality", verifier, IdentityVerifier.parse(jsonObject));
-		assertEquals("Hash code", verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode());
+		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testAllSetParams_deprecatedConstructor() throws ParseException {
+	@Test
+	void allSetParamsDeprecatedConstructor() throws Exception {
 
 		String orgString = "example.com";
 		TXN txn = new TXN("c9155d5d-8b8d-4d85-8a0c-caae01032c1f");
@@ -122,12 +130,13 @@ public class IdentityVerifierTest extends TestCase {
 		assertEquals(orgString, verifier.getOrganization());
 		assertEquals(txn, verifier.getTXN());
 
-		assertEquals("Equality", verifier, IdentityVerifier.parse(jsonObject));
-		assertEquals("Hash code", verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode());
+		assertEquals(verifier, IdentityVerifier.parse(jsonObject), "Equality");
+		assertEquals(verifier.hashCode(), IdentityVerifier.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		IdentityVerifier a = new IdentityVerifier(new Organization("a"), null);
 		IdentityVerifier b = new IdentityVerifier(new Organization("b"), null);
@@ -137,7 +146,8 @@ public class IdentityVerifierTest extends TestCase {
 	}
 
 
-	public void testParseExample() throws ParseException {
+	@Test
+	void parseExample() throws Exception {
 
 		String json =
 			"{" +

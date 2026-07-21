@@ -18,16 +18,20 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class JSONUtilsTest extends TestCase {
+
+class JSONUtilsTest {
 
 
 	// https://github.com/netplex/json-smart-v1/issues/7
-	public void testCatchNumberFormatException() {
+	@Test
+	void catchNumberFormatException() {
 
 		String json = "2e+";
 		try {
@@ -35,19 +39,20 @@ public class JSONUtilsTest extends TestCase {
 			fail();
 		} catch (ParseException e) {
 			assertEquals("Invalid JSON", e.getMessage());
-			assertTrue(e.getCause() instanceof net.minidev.json.parser.ParseException);
+			assertInstanceOf(net.minidev.json.parser.ParseException.class, e.getCause());
 		}
 	}
 
 
-	public void testNull() {
+	@Test
+	void testNull() {
 
 		try {
 			JSONUtils.parseJSON(null);
 			fail();
 		} catch (ParseException e) {
 			assertEquals("The JSON string must not be null", e.getMessage());
-			assertTrue(e.getCause() instanceof NullPointerException);
+			assertInstanceOf(NullPointerException.class, e.getCause());
 		}
 	}
 
@@ -65,7 +70,8 @@ public class JSONUtilsTest extends TestCase {
 	}
 
 
-	public void testRestrictDepth() {
+	@Test
+	void restrictDepth() {
 
                 try {
                         JSONUtils.parseJSON(createMaliciousCVE202457699String());

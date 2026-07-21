@@ -19,13 +19,16 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
@@ -37,11 +40,12 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.ExternalAt
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgorithm;
 
 
-public class ElectronicRecordEvidenceTest extends TestCase {
+class ElectronicRecordEvidenceTest {
 
 
-	public void testMinimal()
-		throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		ElectronicRecordEvidence evidence = new ElectronicRecordEvidence(
 			null,
@@ -74,13 +78,14 @@ public class ElectronicRecordEvidenceTest extends TestCase {
 		assertNull(evidence.getRecordDetails());
 		assertNull(evidence.getAttachments());
 
-		assertEquals("Equality", evidence, ElectronicRecordEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, ElectronicRecordEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testFullySet()
-		throws ParseException, URISyntaxException {
+	@Test
+	void fullySet()
+		throws Exception {
 
 		ValidationMethod validationMethod = new ValidationMethod(ValidationMethodType.VPIP, null, null, null);
 		VerificationMethod verificationMethod = new VerificationMethod(VerificationMethodType.PVP, null, null, null);
@@ -136,12 +141,13 @@ public class ElectronicRecordEvidenceTest extends TestCase {
 		assertEquals(details, evidence.getRecordDetails());
 		assertEquals(attachments, evidence.getAttachments());
 
-		assertEquals("Equality", evidence, ElectronicRecordEvidence.parse(jsonObject));
-		assertEquals("Equality", evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, ElectronicRecordEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), ElectronicRecordEvidence.parse(jsonObject).hashCode(), "Equality");
 	}
 
 
-	public void testParse_empty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			ElectronicRecordEvidence.parse(new JSONObject());

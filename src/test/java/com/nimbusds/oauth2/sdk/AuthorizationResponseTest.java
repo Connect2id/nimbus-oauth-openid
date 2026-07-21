@@ -38,7 +38,7 @@ import com.nimbusds.oauth2.sdk.jarm.JARMUtils;
 import com.nimbusds.oauth2.sdk.jarm.JARMValidator;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URL;
@@ -51,11 +51,16 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 /**
  * Tests the authorisation response class.
  */
-public class AuthorizationResponseTest extends TestCase {
+class AuthorizationResponseTest {
 
 
 	private static final RSAPrivateKey RSA_PRIVATE_KEY;
@@ -78,7 +83,8 @@ public class AuthorizationResponseTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
-	public void testParseWithEncodedEqualsChar()
+	@Test
+	void parseWithEncodedEqualsChar()
 		throws Exception {
 
 		URI redirectURI = URI.create("https://example.com/in");
@@ -101,7 +107,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testToSuccessResponse()
+	@Test
+	void toSuccessResponse()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode();
@@ -117,7 +124,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testToErrorResponse()
+	@Test
+	void toErrorResponse()
 		throws Exception {
 
 		State state = new State();
@@ -133,7 +141,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_parse_queryExample()
+	@Test
+	void jarmParseQueryExample()
 		throws Exception {
 
 		URI uri = URI.create("https://client.example.com/cb?" +
@@ -165,7 +174,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_parse_fragmentExample()
+	@Test
+	void jarmParseFragmentExample()
 		throws Exception {
 
 		URI uri = URI.create("https://client.example.com/cb#" +
@@ -201,7 +211,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_parse_formPOSTExample()
+	@Test
+	void jarmParseFormPOSTExample()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://client.example.org/cb"));
@@ -239,7 +250,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_successLifeCycle_query()
+	@Test
+	void jarmSuccessLifeCycleQuery()
 		throws Exception {
 
 		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
@@ -296,7 +308,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_successLifeCycle_fragment()
+	@Test
+	void jarmSuccessLifeCycleFragment()
 		throws Exception {
 
 		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
@@ -353,7 +366,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_errorLifeCycle_query()
+	@Test
+	void jarmErrorLifeCycleQuery()
 		throws Exception {
 
 		AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(
@@ -409,7 +423,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testJARM_errorLifeCycle_fragment()
+	@Test
+	void jarmErrorLifeCycleFragment()
 		throws Exception {
 
 		AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(
@@ -465,7 +480,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/297/redirecturi-containing-without-actual
-	public void testEmptyQuery() {
+	@Test
+	void emptyQuery() {
 
 		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
 			URI.create("https://example.com/cb"),
@@ -478,7 +494,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/297/redirecturi-containing-without-actual
-	public void testEmptyFragment() {
+	@Test
+	void emptyFragment() {
 
 		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
 			URI.create("https://example.com/cb"),
@@ -490,7 +507,8 @@ public class AuthorizationResponseTest extends TestCase {
 		assertEquals(successResponse.getRedirectionURI(), successResponse.toURI());
 	}
 
-	public void testRedirectURIWithAppendedQuerySign() {
+	@Test
+	void redirectURIWithAppendedQuerySign() {
 
 		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
 			URI.create("https://example.com/cb?"),
@@ -503,7 +521,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testParse_uri_jarmValidatorNull() throws ParseException {
+	@Test
+	void parseUriJarmValidatorNull() throws Exception {
 
 		try {
 			AuthorizationResponse.parse(URI.create("https://localhost/cb?code=123&state=abc"), (JARMValidator) null);
@@ -514,7 +533,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testParse_httpResponse_jarmValidatorNull() throws ParseException {
+	@Test
+	void parseHttpResponseJarmValidatorNull() throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_FOUND);
 		httpResponse.setLocation(URI.create("https://localhost/cb?code=123&state=abc"));
@@ -528,7 +548,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest_jarmValidator() throws Exception {
+	@Test
+	void parseHttpRequestJarmValidator() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -572,7 +593,8 @@ public class AuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest() throws Exception {
+	@Test
+	void parseHttpRequest() throws Exception {
 
 		AuthorizationSuccessResponse response = new AuthorizationSuccessResponse(
 			URI.create("https://example.com/cb"),

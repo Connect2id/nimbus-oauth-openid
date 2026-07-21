@@ -18,10 +18,14 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
 import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
@@ -29,11 +33,12 @@ import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha3CountryCo
 import com.nimbusds.openid.connect.sdk.claims.Address;
 
 
-public class ElectronicRecordDetailsTest extends TestCase {
+class ElectronicRecordDetailsTest {
 
 
-	public void testMinimal()
-		throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		ElectronicRecordType type = ElectronicRecordType.POPULATION_REGISTER;
 		ElectronicRecordDetails details = new ElectronicRecordDetails(type, null, null, null, null);
@@ -54,13 +59,14 @@ public class ElectronicRecordDetailsTest extends TestCase {
 		assertNull(details.getDateOfExpiry());
 		assertNull(details.getSource());
 
-		assertEquals("Equality", details, ElectronicRecordDetails.parse(jsonObject));
-		assertEquals("Hash code", details.hashCode(), ElectronicRecordDetails.parse(jsonObject).hashCode());
+		assertEquals(details, ElectronicRecordDetails.parse(jsonObject), "Equality");
+		assertEquals(details.hashCode(), ElectronicRecordDetails.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testFullySet()
-		throws ParseException {
+	@Test
+	void fullySet()
+		throws Exception {
 
 		ElectronicRecordType type = ElectronicRecordType.POPULATION_REGISTER;
 		PersonalNumber personalNumber = new PersonalNumber("4901224131");
@@ -113,7 +119,8 @@ public class ElectronicRecordDetailsTest extends TestCase {
 	}
 
 
-	public void testRequireType() {
+	@Test
+	void requireType() {
 
 		try {
 			new ElectronicRecordDetails(null, null, null, null, null);
@@ -124,8 +131,9 @@ public class ElectronicRecordDetailsTest extends TestCase {
 	}
 
 
-	public void testParseExample()
-		throws ParseException {
+	@Test
+	void parseExample()
+		throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"population_register\"," +
@@ -149,7 +157,8 @@ public class ElectronicRecordDetailsTest extends TestCase {
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			ElectronicRecordDetails.parse(new JSONObject());

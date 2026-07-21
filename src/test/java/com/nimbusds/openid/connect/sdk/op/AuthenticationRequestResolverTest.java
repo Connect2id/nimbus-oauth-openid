@@ -27,7 +27,11 @@ import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.*;
@@ -52,11 +56,12 @@ import com.nimbusds.openid.connect.sdk.ClaimsRequest;
 /**
  * Tests the OpenID authentication request resolver.
  */
-public class AuthenticationRequestResolverTest extends TestCase {
+class AuthenticationRequestResolverTest {
 
 
-	public void testRequestObjectsUnsupported()
-		throws ResolveException, JOSEException {
+	@Test
+	void requestObjectsUnsupported()
+		throws Exception {
 
 		AuthenticationRequestResolver resolver = new AuthenticationRequestResolver();
 		assertNull(resolver.getJWTRetriever());
@@ -119,8 +124,9 @@ public class AuthenticationRequestResolverTest extends TestCase {
 	}
 
 
-	public void testRequestObjectsOnly_plainJWT()
-		throws ResolveException, JOSEException {
+	@Test
+	void requestObjectsOnlyPlainJWT()
+		throws Exception {
 
 		DefaultJWTProcessor jwtProcessor = new DefaultJWTProcessor() {
 			@Override
@@ -173,8 +179,9 @@ public class AuthenticationRequestResolverTest extends TestCase {
 	}
 
 
-	public void testRequestObjectsOnly_plainJWT_missingRedirectURI()
-		throws JOSEException {
+	@Test
+	void requestObjectsOnlyPlainJWTMissingRedirectURI()
+		throws Exception {
 
 		DefaultJWTProcessor jwtProcessor = new DefaultJWTProcessor() {
 			@Override
@@ -221,8 +228,9 @@ public class AuthenticationRequestResolverTest extends TestCase {
 	}
 
 
-	public void testRequestObjectsOnly_plainJWT_bypassRegularAuthRequest()
-		throws ResolveException, JOSEException {
+	@Test
+	void requestObjectsOnlyPlainJWTBypassRegularAuthRequest()
+		throws Exception {
 
 		DefaultJWTProcessor jwtProcessor = new DefaultJWTProcessor() {
 			@Override
@@ -255,8 +263,9 @@ public class AuthenticationRequestResolverTest extends TestCase {
 	}
 
 
-	public void testRequestObjectsOnly_plainJWT_badClaimsSetJSON()
-		throws JOSEException, ParseException {
+	@Test
+	void requestObjectsOnlyPlainJWTBadClaimsSetJSON()
+		throws Exception {
 
 		DefaultJWTProcessor jwtProcessor = new DefaultJWTProcessor() {
 			@Override
@@ -301,8 +310,9 @@ public class AuthenticationRequestResolverTest extends TestCase {
 	}
 
 
-	public void testRequestURI_hmacJWT()
-		throws ResolveException, JOSEException {
+	@Test
+	void requestURIHmacJWT()
+		throws Exception {
 
 		final Secret clientSecret = new Secret();
 
@@ -365,8 +375,9 @@ public class AuthenticationRequestResolverTest extends TestCase {
 	}
 
 
-	public void testRequestURI_hmacJWT_badHMAC()
-		throws JOSEException {
+	@Test
+	void requestURIHmacJWTBadHMAC()
+		throws Exception {
 
 		final Secret clientSecret = new Secret();
 
@@ -425,8 +436,9 @@ public class AuthenticationRequestResolverTest extends TestCase {
 	}
 
 
-	public void testRequestURI_hmacJWT_badURL()
-		throws JOSEException {
+	@Test
+	void requestURIHmacJWTBadURL()
+		throws Exception {
 
 		final Secret clientSecret = new Secret();
 

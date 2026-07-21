@@ -24,7 +24,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -40,10 +43,11 @@ import com.nimbusds.oauth2.sdk.device.DeviceCodeGrant;
 /**
  * Tests the abstract authorisation grant class.
  */
-public class AuthorizationGrantTest extends TestCase {
+class AuthorizationGrantTest {
 
 
-	public void testParseCode()
+	@Test
+	void parseCode()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -59,7 +63,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseRefreshToken()
+	@Test
+	void parseRefreshToken()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -73,7 +78,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParsePassword()
+	@Test
+	void parsePassword()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -89,7 +95,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseClientCredentials()
+	@Test
+	void parseClientCredentials()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -101,7 +108,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseJWTBearer()
+	@Test
+	void parseJWTBearer()
 		throws Exception {
 
 		// Claims set not verified
@@ -124,7 +132,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseSAML2Bearer()
+	@Test
+	void parseSAML2Bearer()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -139,7 +148,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseDeviceCode()
+	@Test
+	void parseDeviceCode()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -153,7 +163,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseCIBA()
+	@Test
+	void parseCIBA()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -166,7 +177,8 @@ public class AuthorizationGrantTest extends TestCase {
 		assertEquals("1c266114-a1be-4252-8ad1-04986c5b9ac1", grant.getAuthRequestID().getValue());
 	}
 
-	public void testParseTokenExchange() throws Exception {
+	@Test
+	void parseTokenExchange() throws Exception {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.TOKEN_EXCHANGE.getValue()));
@@ -187,7 +199,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseException_missingGrantTypeParameter() {
+	@Test
+	void parseExceptionMissingGrantTypeParameter() {
 
 		Map<String,List<String>> params = new HashMap<>();
 
@@ -200,7 +213,8 @@ public class AuthorizationGrantTest extends TestCase {
 	}
 
 
-	public void testParseException_unsupportedGrant() {
+	@Test
+	void parseExceptionUnsupportedGrant() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("no-such-grant"));

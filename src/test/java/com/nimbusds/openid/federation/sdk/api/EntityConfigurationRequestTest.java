@@ -21,22 +21,22 @@ package com.nimbusds.openid.federation.sdk.api;
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-
-
-public class EntityConfigurationRequestTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-        @Test
-        public void testWellKnownConstant() {
+class EntityConfigurationRequestTest {
+
+
+	@Test
+	void wellKnownConstant() {
 		assertEquals("/.well-known/openid-federation", EntityConfigurationRequest.OPENID_FEDERATION_ENTITY_WELL_KNOWN_PATH);
 	}
 
 
-        @Test
-        public void testConstruct() {
+	@Test
+	void construct() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
@@ -47,8 +47,8 @@ public class EntityConfigurationRequestTest {
 	}
 
 
-        @Test
-        public void testConstruct_defaultPostfix() {
+	@Test
+	void constructDefaultPostfix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);
@@ -59,8 +59,8 @@ public class EntityConfigurationRequestTest {
 	}
 
 
-        @Test
-        public void testConstruct_postfix() {
+	@Test
+	void constructPostfix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.POSTFIX);
@@ -71,8 +71,8 @@ public class EntityConfigurationRequestTest {
 	}
 
 
-        @Test
-        public void testConstruct_infix() {
+	@Test
+	void constructInfix() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/server");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID, WellKnownPathComposeStrategy.INFIX);
@@ -83,8 +83,8 @@ public class EntityConfigurationRequestTest {
 	}
 
 
-        @Test
-        public void testConstruct_trailingSlashInURI() {
+	@Test
+	void constructTrailingSlashInURI() {
 		
 		EntityID entityID = new EntityID("https://op.c2id.com/");
 		EntityConfigurationRequest request = new EntityConfigurationRequest(entityID);

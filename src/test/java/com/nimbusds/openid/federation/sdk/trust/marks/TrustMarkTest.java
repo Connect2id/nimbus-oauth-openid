@@ -31,14 +31,18 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TrustMarkTest extends TestCase {
+
+class TrustMarkTest {
 
 
         private static final Issuer ISS = new Issuer("https://tm-issuer.example.com");
@@ -65,14 +69,16 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testConstants() {
+	@Test
+	void constants() {
 
-                assertEquals(new JOSEObjectType("trust-mark+jwt"), TrustMark.JOSE_OBJECT_TYPE);
+		assertEquals(TrustMark.JOSE_OBJECT_TYPE, new JOSEObjectType("trust-mark+jwt"));
                 assertEquals("application/trust-mark+jwt", TrustMark.CONTENT_TYPE.toString());
         }
 
 
-        public void testLifeCycle_expiring() throws Exception {
+	@Test
+	void lifeCycleExpiring() throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
                 claimsSet.setLogoURI(LOGO_URI);
@@ -106,7 +112,8 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testLifeCycle_nonExpiring_PS256() throws Exception {
+	@Test
+	void lifeCycleNonExpiringPS256() throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 
@@ -139,7 +146,8 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testSign_requireKeyID() {
+	@Test
+	void signRequireKeyID() {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, null);
 
@@ -156,7 +164,8 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testParse_illegalJWT() {
+	@Test
+	void parseIllegalJWT() {
 
                 try {
                         TrustMark.parse("abc");
@@ -167,7 +176,8 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testParse_wrongJOSEType() throws Exception {
+	@Test
+	void parseWrongJOSEType() throws Exception {
 
                 TrustMarkDelegationClaimsSet delegationClaimsSet = new TrustMarkDelegationClaimsSet(
                         ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
@@ -182,7 +192,8 @@ public class TrustMarkTest extends TestCase {
         }
 
 
-        public void testVerify_invalidSignature() throws Exception {
+	@Test
+	void verifyInvalidSignature() throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 

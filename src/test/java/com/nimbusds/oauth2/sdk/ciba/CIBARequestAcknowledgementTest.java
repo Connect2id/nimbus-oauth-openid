@@ -1,27 +1,34 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class CIBARequestAcknowledgementTest extends TestCase {
+class CIBARequestAcknowledgementTest {
 
 
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
 
 
-	public void testDefaultMinWaitIntervalConstant() {
+	@Test
+	void defaultMinWaitIntervalConstant() {
 
 		assertEquals(5, CIBARequestAcknowledgement.DEFAULT_MIN_WAIT_INTERVAL);
 	}
 
 
-	public void testLifeCycle_noMinWaitInterval() throws ParseException {
+	@Test
+	void lifeCycleNoMinWaitInterval() throws Exception {
 
 		int expiresIn = 10;
 
@@ -52,7 +59,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_withMinWaitInterval() throws ParseException {
+	@Test
+	void lifeCycleWithMinWaitInterval() throws Exception {
 
 		int expiresIn = 10;
 
@@ -83,7 +91,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectZeroMinWaitInterval() {
+	@Test
+	void constructorRejectZeroMinWaitInterval() {
 
 		IllegalArgumentException exception = null;
 
@@ -101,7 +110,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectNegativeMinWaitInterval() {
+	@Test
+	void constructorRejectNegativeMinWaitInterval() {
 
 		IllegalArgumentException exception = null;
 
@@ -119,7 +129,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testParse_not200() {
+	@Test
+	void parseNot200() {
 
 		try {
 			CIBARequestAcknowledgement.parse(new HTTPResponse(400));
@@ -130,7 +141,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testParse_missingContentType() {
+	@Test
+	void parseMissingContentType() {
 
 		try {
 			CIBARequestAcknowledgement.parse(new HTTPResponse(200));
@@ -141,7 +153,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testParse_unexpectedContentType() {
+	@Test
+	void parseUnexpectedContentType() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -155,7 +168,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testParse_entityNotJSONObject() {
+	@Test
+	void parseEntityNotJSONObject() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -170,7 +184,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testParse_missingAuthReqID() {
+	@Test
+	void parseMissingAuthReqID() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -189,7 +204,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testParse_missingExpiresIn() {
+	@Test
+	void parseMissingExpiresIn() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -208,7 +224,8 @@ public class CIBARequestAcknowledgementTest extends TestCase {
 	}
 
 
-	public void testParse_negativeInterval() {
+	@Test
+	void parseNegativeInterval() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);

@@ -30,16 +30,19 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class ResolveEntityRequestTest {
+class ResolveEntityRequestTest {
 
 	private static final EntityID ANCHOR = new EntityID("https://swamid.se");
 	private static final EntityID AUTHORITY = new EntityID("https://openid.sunet.se");
@@ -71,8 +74,8 @@ public class ResolveEntityRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle() throws Exception {
+	@Test
+	void lifeCycle() throws Exception {
 		
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		
@@ -116,8 +119,8 @@ public class ResolveEntityRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_withPrivateKeyJWT() throws Exception {
+	@Test
+	void lifeCycleWithPrivateKeyJWT() throws Exception {
 
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 
@@ -176,8 +179,8 @@ public class ResolveEntityRequestTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_entityTypeNotSpecified() throws Exception {
+	@Test
+	void lifeCycleEntityTypeNotSpecified() throws Exception {
 		
 		ResolveEntityRequest request = new ResolveEntityRequest(
 			ENDPOINT,
@@ -218,8 +221,8 @@ public class ResolveEntityRequestTest {
 	}
 
 
-        @Test
-        public void testParse_notGET_notPOST() {
+	@Test
+	void parseNotGETNotPOST() {
 		
 		try {
 			ResolveEntityRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
@@ -230,8 +233,8 @@ public class ResolveEntityRequestTest {
 	}
 
 
-        @Test
-        public void testParse_missingSubject() {
+	@Test
+	void parseMissingSubject() {
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("ANCHOR=https%3A%2F%2Fswamid.se&type=openid_provider");
@@ -245,8 +248,8 @@ public class ResolveEntityRequestTest {
 	}
 
 
-        @Test
-        public void testParse_missingAnchor() {
+	@Test
+	void parseMissingAnchor() {
 		
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("sub=https%3A%2F%2Fidp.umu.se%2Fopenid&type=openid_provider");

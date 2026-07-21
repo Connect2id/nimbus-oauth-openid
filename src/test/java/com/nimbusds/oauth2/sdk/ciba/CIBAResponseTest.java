@@ -18,20 +18,21 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class CIBAResponseTest extends TestCase {
+class CIBAResponseTest {
 
 
-	public void testParseRequestAcknowledgement()
-		throws ParseException {
+	@Test
+	void parseRequestAcknowledgement()
+		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -51,8 +52,9 @@ public class CIBAResponseTest extends TestCase {
 	}
 
 
-	public void testParseErrorResponse_asJSONObject()
-		throws ParseException {
+	@Test
+	void parseErrorResponseAsJSONObject()
+		throws Exception {
 
 		CIBAResponse response = CIBAResponse.parse(OAuth2Error.INVALID_REQUEST.toJSONObject());
 		CIBAErrorResponse errorResponse = response.toErrorResponse();
@@ -60,8 +62,9 @@ public class CIBAResponseTest extends TestCase {
 	}
 
 
-	public void testParseErrorResponse_asHTTPResponse()
-		throws ParseException {
+	@Test
+	void parseErrorResponseAsHTTPResponse()
+		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_BAD_REQUEST);
 		httpResponse.setContentType("application/json");

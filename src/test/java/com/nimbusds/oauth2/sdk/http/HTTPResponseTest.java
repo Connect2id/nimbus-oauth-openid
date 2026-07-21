@@ -27,21 +27,26 @@ import com.nimbusds.jwt.PlainJWT;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class HTTPResponseTest extends TestCase {
+
+class HTTPResponseTest {
 
 
-	public void testStatusCodeConstants() {
+	@Test
+	void statusCodeConstants() {
 
 		assertEquals(200, HTTPResponse.SC_OK);
 		assertEquals(201, HTTPResponse.SC_CREATED);
@@ -55,7 +60,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testConstructorAndAccessors()
+	@Test
+	void constructorAndAccessors()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -146,7 +152,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testConstructorAndAccessors_deprecated()
+	@Test
+	void constructorAndAccessorsDeprecated()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -234,7 +241,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsFormParameters()
+	@Test
+	void getBodyAsFormParameters()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -248,7 +256,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsFormParameters_noBody()
+	@Test
+	void getBodyAsFormParametersNoBody()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -258,7 +267,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsFormParameters_emptyBody()
+	@Test
+	void getBodyAsFormParametersEmptyBody()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -269,7 +279,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsFormParameters_blankBody()
+	@Test
+	void getBodyAsFormParametersBlankBody()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -280,7 +291,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsFormParameters_missingContentType() {
+	@Test
+	void getBodyAsFormParametersMissingContentType() {
 
 		HTTPResponse response = new HTTPResponse(200);
 
@@ -293,7 +305,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsFormParameters_illegalContentType() {
+	@Test
+	void getBodyAsFormParametersIllegalContentType() {
 
 		HTTPResponse response = new HTTPResponse(200);
 		response.setEntityContentType(ContentType.APPLICATION_JWT);
@@ -307,7 +320,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsJSONObject()
+	@Test
+	void getBodyAsJSONObject()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -318,7 +332,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsJSONObject_subTypeSuffix()
+	@Test
+	void getBodyAsJSONObjectSubTypeSuffix()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -329,7 +344,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsJSONObject_missingContentType() {
+	@Test
+	void getBodyAsJSONObjectMissingContentType() {
 
 		HTTPResponse response = new HTTPResponse(200);
 		response.setBody("{}");
@@ -343,7 +359,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsJSONObject_contentTypeNotAccepted() {
+	@Test
+	void getBodyAsJSONObjectContentTypeNotAccepted() {
 
 		HTTPResponse response = new HTTPResponse(200);
 		response.setEntityContentType(ContentType.APPLICATION_JWT);
@@ -358,7 +375,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsJSONObject_suffixNotAccepted() {
+	@Test
+	void getBodyAsJSONObjectSuffixNotAccepted() {
 
 		HTTPResponse response = new HTTPResponse(200);
 		response.setEntityContentType(new ContentType("application", "fruit+jwt"));
@@ -373,7 +391,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsJSONArray()
+	@Test
+	void getBodyAsJSONArray()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -387,7 +406,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsJSONArray_subTypeSuffix()
+	@Test
+	void getBodyAsJSONArraySubTypeSuffix()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -401,7 +421,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetContentAsJSONArray_deprecated()
+	@Test
+	void getContentAsJSONArrayDeprecated()
 		throws Exception {
 
 		HTTPResponse response = new HTTPResponse(200);
@@ -415,7 +436,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetBodyAsSignedJWT_notSignedJWT() {
+	@Test
+	void getBodyAsSignedJWTNotSignedJWT() {
 
 		HTTPResponse response = new HTTPResponse(200);
 		response.setEntityContentType(ContentType.APPLICATION_JWT);
@@ -430,7 +452,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testPreserveHeaderCase() {
+	@Test
+	void preserveHeaderCase() {
 		HTTPResponse response = new HTTPResponse(302);
 		response.setHeader("Location", "http://example.org");
 
@@ -438,8 +461,9 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testGetHeaderWithCaseMismatch()
-		throws URISyntaxException{
+	@Test
+	void getHeaderWithCaseMismatch()
+		throws Exception{
 
 		HTTPResponse response = new HTTPResponse(302);
 		response.setHeader("location", "http://example.org");
@@ -448,8 +472,9 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testRemoveHeaderWithCaseMismatch()
-		throws URISyntaxException{
+	@Test
+	void removeHeaderWithCaseMismatch()
+		throws Exception{
 
 		HTTPResponse response = new HTTPResponse(302);
 		response.setHeader("location", "http://example.org");
@@ -462,7 +487,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testClientIP() {
+	@Test
+	void clientIP() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 
@@ -474,7 +500,8 @@ public class HTTPResponseTest extends TestCase {
 	}
 
 
-	public void testDPoPNonce_empty() {
+	@Test
+	void dPoPNonceEmpty() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setHeader("DPoP-Nonce", "");

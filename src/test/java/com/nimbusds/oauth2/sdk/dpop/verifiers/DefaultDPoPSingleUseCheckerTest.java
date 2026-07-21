@@ -20,15 +20,15 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.AbstractMap;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class DefaultDPoPSingleUseCheckerTest {
@@ -43,8 +43,8 @@ public class DefaultDPoPSingleUseCheckerTest {
 	public static final long PURGE_INTERVAL_SECONDS = 3;
 
 
-	@Before
-        public void setUp()
+	@BeforeEach
+	void setUp()
 		throws Exception {
 
 		checker = new DefaultDPoPSingleUseChecker(
@@ -54,8 +54,8 @@ public class DefaultDPoPSingleUseCheckerTest {
 	}
 
 
-	@After
-        public void tearDown()
+	@AfterEach
+	void tearDown()
 		throws Exception {
 
 		if (checker == null) {
@@ -66,8 +66,8 @@ public class DefaultDPoPSingleUseCheckerTest {
 	}
 
 
-        @Test
-        public void testRun() throws AlreadyUsedException, InterruptedException {
+	@Test
+	void run() throws Exception {
 
 		assertEquals(0, checker.getCacheSize());
 

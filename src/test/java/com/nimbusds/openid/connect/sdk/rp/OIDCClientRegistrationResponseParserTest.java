@@ -20,7 +20,12 @@ package com.nimbusds.openid.connect.sdk.rp;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.oauth2.sdk.client.ClientRegistrationErrorResponse;
 import com.nimbusds.oauth2.sdk.client.ClientRegistrationResponse;
@@ -30,7 +35,7 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 
 
-public class OIDCClientRegistrationResponseParserTest extends TestCase {
+class OIDCClientRegistrationResponseParserTest {
 
 
 	private static OIDCClientInformation createSampleOIDCClientInformation() {
@@ -58,7 +63,8 @@ public class OIDCClientRegistrationResponseParserTest extends TestCase {
 	}
 
 
-	public void testParseSuccess_201()
+	@Test
+	void parseSuccess201()
 		throws Exception {
 
 		OIDCClientInformation clientInfo = createSampleOIDCClientInformation();
@@ -78,7 +84,8 @@ public class OIDCClientRegistrationResponseParserTest extends TestCase {
 	}
 
 
-	public void testParseSuccess_200()
+	@Test
+	void parseSuccess200()
 		throws Exception {
 
 		OIDCClientInformation clientInfo = createSampleOIDCClientInformation();
@@ -98,7 +105,8 @@ public class OIDCClientRegistrationResponseParserTest extends TestCase {
 	}
 
 
-	public void testParseError()
+	@Test
+	void parseError()
 		throws Exception {
 
 		ClientRegistrationErrorResponse response = new ClientRegistrationErrorResponse(BearerTokenError.INVALID_TOKEN);

@@ -18,15 +18,16 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 import com.nimbusds.oauth2.sdk.id.JWTID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class DPoPProofUseTest {
+class DPoPProofUseTest {
 
 
-        @Test
-        public void constructorAndGetters_zeroMaxAge() {
+	@Test
+	void constructorAndGetters_zeroMaxAge() {
 
                 DPoPIssuer issuer = new DPoPIssuer("123");
                 JWTID jti = new JWTID("ooc6kiL3");
@@ -37,8 +38,8 @@ public class DPoPProofUseTest {
         }
 
 
-        @Test
-        public void constructorAndGetters_positiveMaxAge() {
+	@Test
+	void constructorAndGetters_positiveMaxAge() {
 
                 DPoPIssuer issuer = new DPoPIssuer("123");
                 JWTID jti = new JWTID("ooc6kiL3");
@@ -49,8 +50,8 @@ public class DPoPProofUseTest {
         }
 
 
-        @Test
-        public void rejectNegativeMaxAge() {
+	@Test
+	void rejectNegativeMaxAge() {
                 DPoPIssuer issuer = new DPoPIssuer("123");
                 JWTID jti = new JWTID("ooc6kiL3");
                 try {

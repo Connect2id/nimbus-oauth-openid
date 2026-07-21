@@ -20,19 +20,23 @@ package com.nimbusds.oauth2.sdk.dpop;
 
 import java.util.Map;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
-public class JWKThumbprintConfirmationTest extends TestCase {
+class JWKThumbprintConfirmationTest {
 
 	private static final RSAKey RSA_JWK;
 
@@ -48,7 +52,8 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(RSA_JWK_THUMBPRINT);
 
@@ -56,7 +61,8 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectNull() {
+	@Test
+	void constructorRejectNull() {
 
 		NullPointerException exception = null;
 		try {
@@ -69,7 +75,8 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testSimpleLifeCycle() throws JOSEException, ParseException {
+	@Test
+	void simpleLifeCycle() throws Exception {
 
 		JWKThumbprintConfirmation cnf = JWKThumbprintConfirmation.of(RSA_JWK);
 
@@ -86,7 +93,8 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 		assertEquals(RSA_JWK_THUMBPRINT, cnf.getValue());
 	}
 
-	public void testMergeInto()
+	@Test
+	void mergeInto()
 		throws Exception {
 
 		JWKThumbprintConfirmation cnf = JWKThumbprintConfirmation.of(RSA_JWK);
@@ -100,7 +108,8 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testMergeInto_existingMembers()
+	@Test
+	void mergeIntoExistingMembers()
 		throws Exception {
 
 		JWKThumbprintConfirmation cnf = JWKThumbprintConfirmation.of(RSA_JWK);
@@ -121,7 +130,8 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testCnfEntryMethods() throws JOSEException, ParseException {
+	@Test
+	void cnfEntryMethods() throws Exception {
 
 		JWKThumbprintConfirmation cnf = JWKThumbprintConfirmation.of(RSA_JWK);
 
@@ -137,14 +147,16 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		assertEquals(new JWKThumbprintConfirmation(RSA_JWK_THUMBPRINT), new JWKThumbprintConfirmation(RSA_JWK_THUMBPRINT));
 		assertEquals(new JWKThumbprintConfirmation(RSA_JWK_THUMBPRINT).hashCode(), new JWKThumbprintConfirmation(RSA_JWK_THUMBPRINT).hashCode());
 	}
 
 
-	public void testInequalityAndHashCode() {
+	@Test
+	void inequalityAndHashCode() {
 
 		Base64URL jkt = new Base64URL("abc");
 
@@ -153,7 +165,8 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testJWTClaimsSetMethods() throws java.text.ParseException, ParseException {
+	@Test
+	void jwtClaimsSetMethods() throws Exception {
 
 		JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(RSA_JWK_THUMBPRINT);
 
@@ -176,13 +189,15 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testParseFromJSONObject_noCnf() {
+	@Test
+	void parseFromJSONObjectNoCnf() {
 
 		assertNull(JWKThumbprintConfirmation.parse(new JSONObject()));
 	}
 
 
-	public void testParseFromJSONObject_invalidJSONEntityType() {
+	@Test
+	void parseFromJSONObjectInvalidJSONEntityType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("cnf", "string");
@@ -191,13 +206,15 @@ public class JWKThumbprintConfirmationTest extends TestCase {
 	}
 
 
-	public void testParseFromConfirmationJSONObject_noKty() {
+	@Test
+	void parseFromConfirmationJSONObjectNoKty() {
 
 		assertNull(JWKThumbprintConfirmation.parseFromConfirmationJSONObject(new JSONObject()));
 	}
 
 
-	public void testParseFromConfirmationJSONObject_invalidJSONEntityType() {
+	@Test
+	void parseFromConfirmationJSONObjectInvalidJSONEntityType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("jkt", 10000L);

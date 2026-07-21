@@ -19,7 +19,6 @@ package com.nimbusds.oauth2.sdk.util;
 
 
 import com.nimbusds.jose.EncryptionMethod;
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -33,16 +32,14 @@ import com.nimbusds.oauth2.sdk.id.Actor;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
 import net.minidev.json.parser.JSONParser;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import java.io.UnsupportedEncodingException;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.util.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class JSONObjectUtilsTest {
@@ -63,36 +60,33 @@ public class JSONObjectUtilsTest {
 		o.put("client_type", "public");
 		o.put("aud", Arrays.asList("client-1", "client-2"));
 
-		JSONParser parser = new JSONParser(JSONParser.USE_HI_PRECISION_FLOAT);
-
-		try {
-			o = (JSONObject)parser.parse(o.toString());
-
-		} catch (net.minidev.json.parser.ParseException e) {
-                        fail(e.getMessage());
-		}
-
-		return o;
-	}
+                String json = o.toJSONString();
+                JSONParser parser = new JSONParser(JSONParser.USE_HI_PRECISION_FLOAT);
+                try {
+                        return (JSONObject) parser.parse(json);
+                } catch (net.minidev.json.parser.ParseException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
-        @Test
-        public void testJSONObjectParse()
-		throws ParseException {
+	@Test
+	void jsonObjectParse()
+		throws Exception {
 	
 		String s = "{\"apples\":3, \"pears\":\"none\"}";
 
 		JSONObject o = JSONObjectUtils.parse(s);
 
 		assertEquals(Long.valueOf(3), (Long)o.get("apples"));
-		assertEquals("none", (String)o.get("pears"));
+		assertEquals("none", o.get("pears"));
 		assertEquals(2, o.size());
 	}
 
 
-        @Test
-        public void testJSONObjectParseOrdered()
-		throws ParseException {
+	@Test
+	void jsonObjectParseOrdered()
+		throws Exception {
 		
 		Map<String,String> orderedMap = new LinkedHashMap<>();
 		for (int i=0; i < 10; i++) {
@@ -111,8 +105,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testParseWithTrailingWhiteSpace()
+	@Test
+	void parseWithTrailingWhiteSpace()
 		throws Exception {
 
 		assertEquals(0, JSONObjectUtils.parse("{} ").size());
@@ -121,8 +115,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJSONObjectParseException() {
+	@Test
+	void jsonObjectParseException() {
 	
 		try {
 			JSONObjectUtils.parse("{\"apples\":3, ");
@@ -133,8 +127,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJSONObjectObjectParseExceptionNull() {
+	@Test
+	void jsonObjectObjectParseExceptionNull() {
 	
 		try {
 			JSONObjectUtils.parse(null);
@@ -145,8 +139,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJSONObjectObjectParseExceptionNullEntity() {
+	@Test
+	void jsonObjectObjectParseExceptionNullEntity() {
 	
 		try {
 			JSONObjectUtils.parse("null");
@@ -157,8 +151,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJSONObjectObjectParseExceptionEmptyString() {
+	@Test
+	void jsonObjectObjectParseExceptionEmptyString() {
 	
 		try {
 			JSONObjectUtils.parse("");
@@ -169,8 +163,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJSONObjectObjectParseExceptionWhitespaceString() {
+	@Test
+	void jsonObjectObjectParseExceptionWhitespaceString() {
 	
 		try {
 			JSONObjectUtils.parse(" ");
@@ -181,9 +175,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetters()
-		throws ParseException {
+	@Test
+	void getters()
+		throws Exception {
 
 		JSONObject o = getTestJSONObject();
 
@@ -203,9 +197,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testNumberGetter()
-		throws ParseException {
+	@Test
+	void numberGetter()
+		throws Exception {
 
 		JSONObject o = getTestJSONObject();
 
@@ -216,8 +210,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testParseBadStringArray() {
+	@Test
+	void parseBadStringArray() {
 
 		JSONObject o = new JSONObject();
 		o.put("array", Arrays.asList("apples", 10, true));
@@ -231,9 +225,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testParseStringList()
-		throws ParseException {
+	@Test
+	void parseStringList()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("fruit", Arrays.asList("apples", "pears", "plums"));
@@ -249,8 +243,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testParseBadStringList() {
+	@Test
+	void parseBadStringList() {
 
 		JSONObject o = new JSONObject();
 		o.put("array", Arrays.asList("apples", 10, true));
@@ -264,9 +258,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testParseStringSet()
-		throws ParseException {
+	@Test
+	void parseStringSet()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("fruit", Arrays.asList("apples", "pears", "plums"));
@@ -282,9 +276,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testParseBadStringSet()
-		throws ParseException {
+	@Test
+	void parseBadStringSet()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("fruit", Arrays.asList("apples", 10, true));
@@ -302,9 +296,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetBoolean_defaultValue()
-		throws ParseException {
+	@Test
+	void getBooleanDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -320,9 +314,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetInt_defaultValue()
-		throws ParseException {
+	@Test
+	void getIntDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -338,9 +332,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetLong_defaultValue()
-		throws ParseException {
+	@Test
+	void getLongDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -356,9 +350,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetFloat_defaultValue()
-		throws ParseException {
+	@Test
+	void getFloatDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -379,9 +373,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetDouble_defaultValue()
-		throws ParseException {
+	@Test
+	void getDoubleDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -397,9 +391,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNumber_defaultValue()
-		throws ParseException {
+	@Test
+	void getNumberDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getNumber(o, "key", null));
@@ -418,9 +412,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetString_defaultValue()
-		throws ParseException {
+	@Test
+	void getStringDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getString(o, "key", null));
@@ -439,9 +433,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetEnum_defaultValue()
-		throws ParseException {
+	@Test
+	void getEnumDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getEnum(o, "key", ClientType.class, null));
@@ -460,9 +454,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetURI_defaultValue()
-		throws ParseException {
+	@Test
+	void getURIDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getURI(o, "key", null));
@@ -481,9 +475,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetURL_defaultValue()
-		throws ParseException, MalformedURLException {
+	@Test
+	void getURLDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getURL(o, "key", null));
@@ -504,8 +498,8 @@ public class JSONObjectUtilsTest {
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/460/
 	// Java URI implements https://www.rfc-editor.org/rfc/rfc2396#section-2.4.3
-        @Test
-        public void testGetURI_withUnencodedCurlyBrackets() {
+	@Test
+	void getURIWithUnencodedCurlyBrackets() {
 
 		JSONObject o = new JSONObject();
 		o.put("some_uri", "https://login.microsoftonline.com/{tenantid}/v2.0");
@@ -521,8 +515,8 @@ public class JSONObjectUtilsTest {
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/460/
 	// Java URI implements https://www.rfc-editor.org/rfc/rfc2396#section-2.4.3
-        @Test
-        public void testGetURI_withEncodedCurlyBrackets() throws ParseException, UnsupportedEncodingException {
+	@Test
+	void getURIWithEncodedCurlyBrackets() throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("some_uri", "https://login.microsoftonline.com/%7Btenantid%7D/v2.0");
@@ -535,9 +529,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetStringArray_defaultValue()
-		throws ParseException {
+	@Test
+	void getStringArrayDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getStringArray(o, "key", null));
@@ -558,9 +552,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJSONArray_defaultValue()
-		throws ParseException {
+	@Test
+	void getJSONArrayDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getJSONArray(o, "key", null));
@@ -581,9 +575,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetList_defaultValue()
-		throws ParseException {
+	@Test
+	void getListDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getList(o, "key", null));
@@ -604,9 +598,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetStringList_defaultValue()
-		throws ParseException {
+	@Test
+	void getStringListDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getStringList(o, "key", null));
@@ -627,9 +621,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetStringSet_defaultValue()
-		throws ParseException {
+	@Test
+	void getStringSetDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getStringSet(o, "key", null));
@@ -650,9 +644,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJSONObject_defaultValue()
-		throws ParseException {
+	@Test
+	void getJSONObjectDefaultValue()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getJSONObject(o, "key", null));
@@ -671,23 +665,23 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJWTClaimsSetToJSONObject_null() {
+	@Test
+	void jwtClaimsSetToJSONObjectNull() {
 		
 		assertNull(JSONObjectUtils.toJSONObject((JWTClaimsSet) null));
 	}
 
 
-        @Test
-        public void testJWTClaimsSetToJSONObject_empty() {
+	@Test
+	void jwtClaimsSetToJSONObjectEmpty() {
 		
 		assertTrue(JSONObjectUtils.toJSONObject(new JWTClaimsSet.Builder().build()).isEmpty());
 	}
 
 
-        @Test
-        public void testJWTClaimsSetToJSONObject_convert()
-		throws ParseException, java.text.ParseException {
+	@Test
+	void jwtClaimsSetToJSONObjectConvert()
+		throws Exception {
 
 		// Date with second resolution
 		Date iat = DateUtils.fromSecondsSinceEpoch(DateUtils.toSecondsSinceEpoch(new Date()));
@@ -711,9 +705,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJWTClaimsSetToJSONObjectScenario()
-		throws ParseException, java.text.ParseException {
+	@Test
+	void jwtClaimsSetToJSONObjectScenario()
+		throws Exception {
 
 		Map<String,Object> actObject = new HashMap<>();
 		actObject.put("sub", "bob");
@@ -745,16 +739,16 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testJWKSetToJSONObject_null() {
+	@Test
+	void jwkSetToJSONObjectNull() {
 		
 		assertNull(JSONObjectUtils.toJSONObject((JWKSet) null));
 	}
 
 
-        @Test
-        public void testJWKSetToJSONObject_convert()
-		throws JOSEException {
+	@Test
+	void jwkSetToJSONObjectConvert()
+		throws Exception {
 
 		OctetSequenceKey oct = new OctetSequenceKeyGenerator(256)
 			.keyIDFromThumbprint(true)
@@ -768,9 +762,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_valid()
-		throws ParseException {
+	@Test
+	void getNonNegativeLongValid()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("key", 100L);
@@ -779,9 +773,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_zero()
-		throws ParseException {
+	@Test
+	void getNonNegativeLongZero()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("key", 0L);
@@ -790,8 +784,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_negative() {
+	@Test
+	void getNonNegativeLongNegative() {
 
 		JSONObject o = new JSONObject();
 		o.put("key", -1L);
@@ -805,8 +799,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_null() {
+	@Test
+	void getNonNegativeLongNull() {
 
 		JSONObject o = new JSONObject();
 		o.put("key", null);
@@ -820,8 +814,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_missing() {
+	@Test
+	void getNonNegativeLongMissing() {
 
 		JSONObject o = new JSONObject();
 
@@ -834,9 +828,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_defaultValue_missing()
-		throws ParseException {
+	@Test
+	void getNonNegativeLongDefaultValueMissing()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -845,9 +839,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_defaultValue_null()
-		throws ParseException {
+	@Test
+	void getNonNegativeLongDefaultValueNull()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("key", null);
@@ -857,9 +851,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_defaultValue_valid()
-		throws ParseException {
+	@Test
+	void getNonNegativeLongDefaultValueValid()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("key", 100L);
@@ -869,8 +863,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetNonNegativeLong_defaultValue_negative() {
+	@Test
+	void getNonNegativeLongDefaultValueNegative() {
 
 		JSONObject o = new JSONObject();
 		o.put("key", -1L);
@@ -886,9 +880,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList()
-		throws ParseException {
+	@Test
+	void getJWSAlgList()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -904,9 +898,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_defaultValue_missing()
-		throws ParseException {
+	@Test
+	void getJWSAlgListDefaultValueMissing()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getJWSAlgList(o, "algs", false, null));
@@ -916,9 +910,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_defaultValue_null()
-		throws ParseException {
+	@Test
+	void getJWSAlgListDefaultValueNull()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("algs", null);
@@ -928,9 +922,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_defaultValue_valid()
-		throws ParseException {
+	@Test
+	void getJWSAlgListDefaultValueValid()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -947,9 +941,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_defaultValueUsedAndContainsNone_allowNone()
-		throws ParseException {
+	@Test
+	void getJWSAlgListDefaultValueUsedAndContainsNoneAllowNone()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -958,9 +952,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_defaultValueUsedAndContainsNone_doNotAllowNone()
-		throws ParseException {
+	@Test
+	void getJWSAlgListDefaultValueUsedAndContainsNoneDoNotAllowNone()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 
@@ -974,9 +968,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_defaultValueNotUsedAndContainsNone_doNotAllowNone()
-		throws ParseException {
+	@Test
+	void getJWSAlgListDefaultValueNotUsedAndContainsNoneDoNotAllowNone()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -995,8 +989,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_invalidType() {
+	@Test
+	void getJWSAlgListInvalidType() {
 
 		JSONObject o = new JSONObject();
 		o.put("algs", 1);
@@ -1010,8 +1004,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_jsonArrayWithNonStringElement() {
+	@Test
+	void getJWSAlgListJsonArrayWithNonStringElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1028,8 +1022,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_jsonArrayWithNullElement() {
+	@Test
+	void getJWSAlgListJsonArrayWithNullElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1046,8 +1040,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_jsonArrayWithEmptyElement() {
+	@Test
+	void getJWSAlgListJsonArrayWithEmptyElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1064,8 +1058,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_jsonArrayWithBlankElement() {
+	@Test
+	void getJWSAlgListJsonArrayWithBlankElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1082,9 +1076,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_allowNone()
-		throws ParseException {
+	@Test
+	void getJWSAlgListAllowNone()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1096,8 +1090,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWSAlgList_doNotAllowNone() {
+	@Test
+	void getJWSAlgListDoNotAllowNone() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1114,9 +1108,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList()
-		throws ParseException {
+	@Test
+	void getJWEAlgList()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1132,9 +1126,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_defaultValue_missing()
-		throws ParseException {
+	@Test
+	void getJWEAlgListDefaultValueMissing()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getJWEAlgList(o, "algs", null));
@@ -1144,9 +1138,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_defaultValue_null()
-		throws ParseException {
+	@Test
+	void getJWEAlgListDefaultValueNull()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("algs", null);
@@ -1156,9 +1150,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_defaultValue_valid()
-		throws ParseException {
+	@Test
+	void getJWEAlgListDefaultValueValid()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1175,8 +1169,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_invalidType() {
+	@Test
+	void getJWEAlgListInvalidType() {
 
 		JSONObject o = new JSONObject();
 		o.put("algs", 1);
@@ -1190,8 +1184,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_jsonArrayWithNonStringElement() {
+	@Test
+	void getJWEAlgListJsonArrayWithNonStringElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1208,8 +1202,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_jsonArrayWithNullElement() {
+	@Test
+	void getJWEAlgListJsonArrayWithNullElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1226,8 +1220,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_jsonArrayWithEmptyElement() {
+	@Test
+	void getJWEAlgListJsonArrayWithEmptyElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1244,8 +1238,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEAlgList_jsonArrayWithBlankElement() {
+	@Test
+	void getJWEAlgListJsonArrayWithBlankElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1262,9 +1256,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList()
-		throws ParseException {
+	@Test
+	void getJWEEncList()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1280,9 +1274,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_defaultValue_missing()
-		throws ParseException {
+	@Test
+	void getJWEEncListDefaultValueMissing()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		assertNull(JSONObjectUtils.getJWEEncList(o, "algs", null));
@@ -1292,9 +1286,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_defaultValue_null()
-		throws ParseException {
+	@Test
+	void getJWEEncListDefaultValueNull()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("algs", null);
@@ -1304,9 +1298,9 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_defaultValue_valid()
-		throws ParseException {
+	@Test
+	void getJWEEncListDefaultValueValid()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1323,8 +1317,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_invalidType() {
+	@Test
+	void getJWEEncListInvalidType() {
 
 		JSONObject o = new JSONObject();
 		o.put("algs", 1);
@@ -1338,8 +1332,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_jsonArrayWithNonStringElement() {
+	@Test
+	void getJWEEncListJsonArrayWithNonStringElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1356,8 +1350,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_jsonArrayWithNullElement() {
+	@Test
+	void getJWEEncListJsonArrayWithNullElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1374,8 +1368,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_jsonArrayWithEmptyElement() {
+	@Test
+	void getJWEEncListJsonArrayWithEmptyElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();
@@ -1392,8 +1386,8 @@ public class JSONObjectUtilsTest {
 	}
 
 
-        @Test
-        public void testGetJWEEncList_jsonArrayWithBlankElement() {
+	@Test
+	void getJWEEncListJsonArrayWithBlankElement() {
 
 		JSONObject o = new JSONObject();
 		JSONArray algArray = new JSONArray();

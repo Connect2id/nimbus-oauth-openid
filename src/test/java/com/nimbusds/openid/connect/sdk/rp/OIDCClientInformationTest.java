@@ -22,8 +22,12 @@ import java.net.URI;
 import java.util.Date;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
@@ -33,10 +37,11 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 /**
  * Tests the OpenID Connect client information class.
  */
-public class OIDCClientInformationTest extends TestCase {
+class OIDCClientInformationTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = OIDCClientInformation.getRegisteredParameterNames();
 
@@ -112,7 +117,8 @@ public class OIDCClientInformationTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor()
+	@Test
+	void minimalConstructor()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -142,7 +148,8 @@ public class OIDCClientInformationTest extends TestCase {
 	}
 
 
-	public void testConstructor()
+	@Test
+	void constructor()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -178,7 +185,8 @@ public class OIDCClientInformationTest extends TestCase {
 	}
 
 
-	public void testNoClientSecretExpiration()
+	@Test
+	void noClientSecretExpiration()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");

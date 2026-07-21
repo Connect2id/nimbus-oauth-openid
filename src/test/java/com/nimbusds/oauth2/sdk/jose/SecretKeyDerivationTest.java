@@ -21,10 +21,10 @@ package com.nimbusds.oauth2.sdk.jose;
 import java.math.BigInteger;
 import javax.crypto.SecretKey;
 
-import static org.junit.Assert.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.AESEncrypter;
 import com.nimbusds.jose.crypto.DirectEncrypter;
@@ -32,13 +32,14 @@ import com.nimbusds.jose.util.ByteUtils;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 
 
-public class SecretKeyDerivationTest extends TestCase {
+class SecretKeyDerivationTest {
 
 
 	private static final Secret CLIENT_SECRET = new Secret(ByteUtils.byteLength(256));
 
 
-	public void testDerive_dir_A128GCM()
+	@Test
+	void deriveDirA128GCM()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.DIR, EncryptionMethod.A128GCM);
@@ -52,7 +53,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_dir_A192GCM()
+	@Test
+	void deriveDirA192GCM()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.DIR, EncryptionMethod.A192GCM);
@@ -66,7 +68,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_dir_A256GCM()
+	@Test
+	void deriveDirA256GCM()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.DIR, EncryptionMethod.A256GCM);
@@ -80,7 +83,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_dir_A128CBC_HS256()
+	@Test
+	void deriveDirA128CBCHS256()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.DIR, EncryptionMethod.A128CBC_HS256);
@@ -94,7 +98,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_dir_HS384()
+	@Test
+	void deriveDirHS384()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.DIR, EncryptionMethod.A192CBC_HS384);
@@ -107,7 +112,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_dir_A256CBC_HS512()
+	@Test
+	void deriveDirA256CBCHS512()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.DIR, EncryptionMethod.A256CBC_HS512);
@@ -120,7 +126,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_A128KW()
+	@Test
+	void deriveA128KW()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.A128KW, EncryptionMethod.A256CBC_HS512);
@@ -134,7 +141,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_A192KW()
+	@Test
+	void deriveA192KW()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.A192KW, EncryptionMethod.A256CBC_HS512);
@@ -148,7 +156,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_A256KW()
+	@Test
+	void deriveA256KW()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.A256KW, EncryptionMethod.A256CBC_HS512);
@@ -162,7 +171,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_A128GCMKW()
+	@Test
+	void deriveA128GCMKW()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.A128GCMKW, EncryptionMethod.A256CBC_HS512);
@@ -176,7 +186,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_A192GCMKW()
+	@Test
+	void deriveA192GCMKW()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.A192GCMKW, EncryptionMethod.A256CBC_HS512);
@@ -190,7 +201,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testDerive_A256GCMKW()
+	@Test
+	void deriveA256GCMKW()
 		throws Exception {
 
 		SecretKey key = SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.A256GCMKW, EncryptionMethod.A256CBC_HS512);
@@ -204,7 +216,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testUnsupportedJWEAlg() {
+	@Test
+	void unsupportedJWEAlg() {
 
 		try {
 			SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.RSA1_5, EncryptionMethod.A128GCM);
@@ -214,7 +227,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testUnsupportedJWEMethod() {
+	@Test
+	void unsupportedJWEMethod() {
 
 		try {
 			SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, JWEAlgorithm.DIR, new EncryptionMethod("xyz"));
@@ -224,7 +238,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testUnsupportedSecretKeyLength() {
+	@Test
+	void unsupportedSecretKeyLength() {
 
 		try {
 			SecretKeyDerivation.deriveSecretKey(CLIENT_SECRET, 1024);
@@ -234,7 +249,8 @@ public class SecretKeyDerivationTest extends TestCase {
 	}
 
 
-	public void testMsbTruncate() {
+	@Test
+	void msbTruncate() {
 
 		assertEquals(1, new BigInteger(new byte[]{0, 0, 0, 1}).intValue());
 		assertEquals(1, new BigInteger(new byte[]{1}).intValue());

@@ -18,22 +18,28 @@
 package com.nimbusds.openid.federation.sdk.policy.constraints;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.policy.constraints.AllowedEntityTypes;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AllowedEntityTypesTest extends TestCase {
-	
-	
-	public void testAllowAny() throws ParseException {
+
+class AllowedEntityTypesTest {
+
+
+	@Test
+	void allowAny() throws Exception {
 
 		// construct, constant
 		for (AllowedEntityTypes constraint: Arrays.asList(new AllowedEntityTypes(null), AllowedEntityTypes.ANY)) {
@@ -59,9 +65,10 @@ public class AllowedEntityTypesTest extends TestCase {
 			assertEquals(AllowedEntityTypes.ANY.hashCode(), constraint.hashCode());
 		}
 	}
-	
-	
-	public void testAllowNone() throws ParseException {
+
+
+	@Test
+	void allowNone() throws Exception {
 		
 		AllowedEntityTypes constraint = new AllowedEntityTypes(Collections.<EntityType>emptySet());
 		
@@ -103,9 +110,10 @@ public class AllowedEntityTypesTest extends TestCase {
 		
 		assertNotSame(AllowedEntityTypes.ANY, constraint);
 	}
-	
-	
-	public void testAllowSpecified_one() throws ParseException {
+
+
+	@Test
+	void allowSpecifiedOne() throws Exception {
 		
 		EntityType entityType = EntityType.OPENID_PROVIDER;
 		
@@ -148,9 +156,10 @@ public class AllowedEntityTypesTest extends TestCase {
 		
 		assertEquals(constraint, AllowedEntityTypes.parse(constraint.toStringList()));
 	}
-	
-	
-	public void testAllowSpecified_two() throws ParseException {
+
+
+	@Test
+	void allowSpecifiedTwo() throws Exception {
 		
 		Set<EntityType> allowed = new HashSet<>(Arrays.asList(EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
 		

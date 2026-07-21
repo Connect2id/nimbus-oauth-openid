@@ -27,7 +27,7 @@ import com.nimbusds.oauth2.sdk.auth.ClientSecretPost;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URL;
@@ -36,9 +36,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class DeviceAuthorizationRequestTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-	public void testRegisteredParameters() {
+class DeviceAuthorizationRequestTest {
+
+	@Test
+	void registeredParameters() {
 
 		assertTrue(DeviceAuthorizationRequest.getRegisteredParameterNames().contains("client_id"));
 		assertTrue(DeviceAuthorizationRequest.getRegisteredParameterNames().contains("scope"));
@@ -46,7 +52,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testMinimal() throws Exception {
+	@Test
+	void minimal() throws Exception {
 
 		URI uri = new URI("https://c2id.com/devauthz/");
 
@@ -68,7 +75,7 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 		assertEquals(ContentType.APPLICATION_URLENCODED, httpReq.getEntityContentType());
 		assertEquals("application/json", httpReq.getAccept());
 		assertEquals(uri, httpReq.getURL().toURI());
-		assertEquals(params.size(), 1);
+		assertEquals(1, params.size());
 
 		req = DeviceAuthorizationRequest.parse(httpReq);
 
@@ -82,7 +89,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testFull() throws Exception {
+	@Test
+	void full() throws Exception {
 
 		URI uri = new URI("https://c2id.com/devauthz/");
 
@@ -122,7 +130,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testClientAuth() throws Exception {
+	@Test
+	void clientAuth() throws Exception {
 
 		URI uri = new URI("https://c2id.com/devauthz/");
 
@@ -165,7 +174,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimal() {
+	@Test
+	void builderMinimal() {
 
 		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
 		                .build();
@@ -177,7 +187,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFull() throws Exception {
+	@Test
+	void builderFull() throws Exception {
 
 		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
 		                .endpointURI(new URI("https://c2id.com/devauthz")).scope(new Scope("openid", "email"))
@@ -189,7 +200,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFullAlt() throws Exception {
+	@Test
+	void builderFullAlt() throws Exception {
 
 		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
 		                .endpointURI(new URI("https://c2id.com/devauthz")).scope(new Scope("openid", "email"))
@@ -209,7 +221,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFullAuth() throws Exception {
+	@Test
+	void builderFullAuth() throws Exception {
 
 		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(
 		                new ClientSecretPost(new ClientID("123"), new Secret("secret")))
@@ -232,7 +245,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructParseExceptionMissingClientID() throws Exception {
+	@Test
+	void constructParseExceptionMissingClientID() throws Exception {
 
 		URI tokenEndpoint = new URI("https://c2id.com/devauthz");
 
@@ -260,7 +274,8 @@ public class DeviceAuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testCopyConstructorBuilder() throws Exception {
+	@Test
+	void copyConstructorBuilder() throws Exception {
 
 		Map<String, List<String>> customParams = new HashMap<>();
 		customParams.put("apples", Collections.singletonList("10"));

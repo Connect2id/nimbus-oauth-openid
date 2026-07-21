@@ -23,7 +23,8 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -33,8 +34,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.*;
 
-public class AuthorizationErrorResponseTest extends TestCase {
+
+class AuthorizationErrorResponseTest {
 
 
 	private static URI REDIRECT_URI = null;
@@ -43,7 +46,8 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	private static URI ERROR_PAGE_URL = null;
 
 
-	public void setUp()
+	@BeforeEach
+	void setUp()
 		throws URISyntaxException {
 
 		REDIRECT_URI = new URI("https://client.example.com/cb");
@@ -52,7 +56,8 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testStandardErrors() {
+	@Test
+	void standardErrors() {
 
 		Set<ErrorObject> errors = AuthorizationErrorResponse.getStandardErrors();
 
@@ -68,7 +73,8 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParse()
+	@Test
+	void serializeAndParse()
 		throws Exception {
 
 		State state = new State();
@@ -131,8 +137,9 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParse_withIssuer()
-		throws ParseException {
+	@Test
+	void serializeAndParseWithIssuer()
+		throws Exception {
 
 		Issuer issuer = new Issuer("https://openid.c2id.com");
 
@@ -198,8 +205,9 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse_emptyIssuer()
-		throws URISyntaxException, ParseException {
+	@Test
+	void parseEmptyIssuer()
+		throws Exception {
 
 		State state = new State();
 
@@ -220,7 +228,8 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testCodeErrorInQueryString()
+	@Test
+	void codeErrorInQueryString()
 		throws Exception {
 
 		URI redirectURI = new URI("https://client.com/cb");
@@ -253,7 +262,8 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testErrorInFragment()
+	@Test
+	void errorInFragment()
 		throws Exception {
 
 		URI redirectURI = new URI("https://client.com/cb");
@@ -286,20 +296,13 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse()
-		throws URISyntaxException {
+	@Test
+	void parse()
+		throws Exception {
 
 		String s = "https://client.example.com/cb?error=invalid_request&error_description=Invalid+request&error_uri=http%3A%2F%2Fserver.example.com%2Ferror%2F123&state=123";
 
-		AuthorizationErrorResponse r = null;
-
-		try {
-			r = AuthorizationErrorResponse.parse(new URI(s));
-
-		} catch (ParseException e) {
-
-			fail(e.getMessage());
-		}
+		AuthorizationErrorResponse r = AuthorizationErrorResponse.parse(new URI(s));
 
 		assertFalse(r.indicatesSuccess());
 		assertEquals("https://client.example.com/cb", r.getRedirectionURI().toString());
@@ -312,8 +315,9 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse_errorDescriptionWithIllegalChars()
-		throws ParseException {
+	@Test
+	void parseErrorDescriptionWithIllegalChars()
+		throws Exception {
 
 		String errorDescription = "\"Invalid request\"";
 
@@ -333,8 +337,9 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParseExceptions()
-		throws URISyntaxException {
+	@Test
+	void parseExceptions()
+		throws Exception {
 
 		String s1 = "https://client.example.com/cb";
 
@@ -348,7 +353,8 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testRedirectionURIWithQueryString() {
+	@Test
+	void redirectionURIWithQueryString() {
 		// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
 
 		URI redirectURI = URI.create("https://example.com/myservice/?action=oidccallback");
@@ -377,7 +383,8 @@ public class AuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest() throws Exception {
+	@Test
+	void parseHttpRequest() throws Exception {
 
 		AuthorizationErrorResponse response = new AuthorizationErrorResponse(
 			URI.create("https://example.com/cb"),

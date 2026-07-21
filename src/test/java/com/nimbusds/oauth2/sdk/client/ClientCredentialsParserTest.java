@@ -21,16 +21,23 @@ package com.nimbusds.oauth2.sdk.client;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class ClientCredentialsParserTest extends TestCase {
+
+class ClientCredentialsParserTest {
 
 
-	public void testParseMinimal()
+	@Test
+	void parseMinimal()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
@@ -44,7 +51,8 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testNoIDParseException() {
+	@Test
+	void noIDParseException() {
 
 		try {
 			ClientCredentialsParser.parseID(new JSONObject());
@@ -55,8 +63,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseSecretWithNoExpiration()
-		throws ParseException {
+	@Test
+	void parseSecretWithNoExpiration()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("client_secret", "secret");
@@ -68,8 +77,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseSecretWithFutureExpiration()
-		throws ParseException {
+	@Test
+	void parseSecretWithFutureExpiration()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("client_secret", "secret");
@@ -83,8 +93,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseSecretWithPastExpiration()
-		throws ParseException {
+	@Test
+	void parseSecretWithPastExpiration()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("client_secret", "secret");
@@ -98,8 +109,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseSecretWithZeroExpiration()
-		throws ParseException {
+	@Test
+	void parseSecretWithZeroExpiration()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("client_secret", "secret");
@@ -112,8 +124,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseSecretWithNegativeExpiration()
-		throws ParseException {
+	@Test
+	void parseSecretWithNegativeExpiration()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("client_secret", "secret");
@@ -126,8 +139,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseRegistrationURI()
-		throws ParseException {
+	@Test
+	void parseRegistrationURI()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("registration_client_uri", "https://server.example.com/register/123");
@@ -137,8 +151,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseRegistrationAccessToken()
-		throws ParseException {
+	@Test
+	void parseRegistrationAccessToken()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("registration_access_token", "reg-token-12345");
@@ -147,8 +162,9 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseIDIssueDate()
-		throws ParseException {
+	@Test
+	void parseIDIssueDate()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		Date issueDate = new Date(1234567890000L);
@@ -159,7 +175,8 @@ public class ClientCredentialsParserTest extends TestCase {
 	}
 
 
-	public void testParseComplete()
+	@Test
+	void parseComplete()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();

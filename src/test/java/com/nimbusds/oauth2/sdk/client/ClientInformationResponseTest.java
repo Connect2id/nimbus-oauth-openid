@@ -21,15 +21,15 @@ package com.nimbusds.oauth2.sdk.client;
 import java.net.URI;
 import java.util.Date;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
-public class ClientInformationResponseTest extends TestCase {
+class ClientInformationResponseTest {
 
 
 	private static final ClientInformation createSampleClientInformation() {
@@ -44,7 +44,8 @@ public class ClientInformationResponseTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_201() throws ParseException {
+	@Test
+	void lifeCycle201() throws Exception {
 
 		ClientInformation clientInfo = createSampleClientInformation();
 
@@ -57,7 +58,8 @@ public class ClientInformationResponseTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_200() throws ParseException {
+	@Test
+	void lifeCycle200() throws Exception {
 
 		ClientInformation clientInfo = createSampleClientInformation();
 

@@ -27,17 +27,17 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 
-public class HistoricalKeysRequestTest {
+class HistoricalKeysRequestTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/historical_keys");
@@ -70,7 +70,7 @@ public class HistoricalKeysRequestTest {
 
 
 	@Test
-	public void testLifecycle() throws Exception {
+	void lifecycle() throws Exception {
 
 		HistoricalKeysRequest request = new HistoricalKeysRequest(ENDPOINT);
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -91,7 +91,7 @@ public class HistoricalKeysRequestTest {
 
 
 	@Test
-	public void testConstructor_withPrivateKeyJWT() throws Exception {
+	void constructorWithPrivateKeyJWT() throws Exception {
 
 		HistoricalKeysRequest request = new HistoricalKeysRequest(ENDPOINT, PRIVATE_KEY_JWT);
 		assertEquals(ENDPOINT, request.getEndpointURI());
@@ -128,7 +128,7 @@ public class HistoricalKeysRequestTest {
 
 
 	@Test
-	public void testConstructor_nullEndpoint() {
+	void constructorNullEndpoint() {
 
 		HistoricalKeysRequest request = new HistoricalKeysRequest(null);
 		assertNull(request.getEndpointURI());
@@ -140,7 +140,7 @@ public class HistoricalKeysRequestTest {
 
 
 	@Test
-	public void testParse_unsupportedMethod() {
+	void parseUnsupportedMethod() {
 
 		try {
 			HistoricalKeysRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
@@ -152,7 +152,7 @@ public class HistoricalKeysRequestTest {
 
 
 	@Test
-	public void testToHTTPRequest_verifyURIConstruction() {
+	void toHTTPRequestVerifyURIConstruction() {
 
 		HistoricalKeysRequest request = new HistoricalKeysRequest(ENDPOINT);
 

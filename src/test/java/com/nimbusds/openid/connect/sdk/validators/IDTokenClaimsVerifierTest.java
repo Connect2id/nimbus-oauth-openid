@@ -22,21 +22,27 @@ import java.util.Arrays;
 import java.util.Date;
 
 import com.nimbusds.jwt.JWTClaimsSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the ID token claims verifier.
  */
-public class IDTokenClaimsVerifierTest extends TestCase {
+class IDTokenClaimsVerifierTest {
 
 
-	public void testHappyMinimalWithNonce()
-		throws BadJWTException {
+	@Test
+	void happyMinimalWithNonce()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -65,8 +71,9 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testHappyMinimalWithoutNonce()
-		throws BadJWTException {
+	@Test
+	void happyMinimalWithoutNonce()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -93,7 +100,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingIssuer() {
+	@Test
+	void missingIssuer() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -124,7 +132,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingSubject() {
+	@Test
+	void missingSubject() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -155,7 +164,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingAudience() {
+	@Test
+	void missingAudience() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -186,7 +196,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingExpirationTime() {
+	@Test
+	void missingExpirationTime() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -216,7 +227,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingIssueTime() {
+	@Test
+	void missingIssueTime() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -246,7 +258,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMissingNonce() {
+	@Test
+	void missingNonce() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -279,7 +292,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testUnexpectedIssuer() {
+	@Test
+	void unexpectedIssuer() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -313,7 +327,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testAudienceMismatch() {
+	@Test
+	void audienceMismatch() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -347,7 +362,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testMultipleAudienceMismatch() {
+	@Test
+	void multipleAudienceMismatch() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -381,8 +397,9 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testAzpNotRequiredWithMultipleAudiences()
-                throws BadJWTException {
+	@Test
+	void azpNotRequiredWithMultipleAudiences()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -409,8 +426,9 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testAzpDoesNotMatchClientID()
-                throws BadJWTException {
+	@Test
+	void azpDoesNotMatchClientID()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -440,7 +458,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testAzpNotString() {
+	@Test
+	void azpNotString() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -475,7 +494,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testExpired() {
+	@Test
+	void expired() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -509,7 +529,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testIssueTimeAhead() {
+	@Test
+	void issueTimeAhead() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -543,7 +564,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testIssueTimeImmediately() throws BadJWTException {
+	@Test
+	void issueTimeImmediately() throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -571,7 +593,8 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testUnexpectedNonce() {
+	@Test
+	void unexpectedNonce() {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -605,8 +628,9 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testIssuedAtWithPositiveClockSkew()
-		throws BadJWTException {
+	@Test
+	void issuedAtWithPositiveClockSkew()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -635,8 +659,9 @@ public class IDTokenClaimsVerifierTest extends TestCase {
 	}
 
 
-	public void testExpirationWithNegativeClockSkew()
-		throws BadJWTException {
+	@Test
+	void expirationWithNegativeClockSkew()
+		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");

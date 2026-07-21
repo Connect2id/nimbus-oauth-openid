@@ -19,13 +19,16 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
@@ -37,11 +40,12 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.ExternalAt
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgorithm;
 
 
-public class VouchEvidenceTest extends TestCase {
+class VouchEvidenceTest {
 
 
-	public void testMinimal()
-		throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		VouchEvidence evidence = new VouchEvidence(
 			null,
@@ -75,13 +79,14 @@ public class VouchEvidenceTest extends TestCase {
 		assertNull(evidence.getAttestation());
 		assertNull(evidence.getAttachments());
 
-		assertEquals("Equality", evidence, VouchEvidence.parse(jsonObject));
-		assertEquals("Equality", evidence.hashCode(), VouchEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, VouchEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), VouchEvidence.parse(jsonObject).hashCode(), "Equality");
 	}
 
 
-	public void testFullySet()
-		throws ParseException, URISyntaxException {
+	@Test
+	void fullySet()
+		throws Exception {
 
 		ValidationMethod validationMethod = new ValidationMethod(ValidationMethodType.VPIP, null, null, null);
 		VerificationMethod verificationMethod = new VerificationMethod(VerificationMethodType.PVP, null, null, null);
@@ -143,12 +148,13 @@ public class VouchEvidenceTest extends TestCase {
 		assertEquals(attestation, evidence.getAttestation());
 		assertEquals(attachments, evidence.getAttachments());
 
-		assertEquals("Equality", evidence, VouchEvidence.parse(jsonObject));
-		assertEquals("Equality", evidence.hashCode(), VouchEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, VouchEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), VouchEvidence.parse(jsonObject).hashCode(), "Equality");
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			VouchEvidence.parse(new JSONObject());

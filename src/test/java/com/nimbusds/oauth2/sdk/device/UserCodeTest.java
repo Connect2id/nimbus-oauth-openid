@@ -17,13 +17,16 @@
 
 package com.nimbusds.oauth2.sdk.device;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class UserCodeTest extends TestCase {
+class UserCodeTest {
 
-	public void testValueConstructor() {
+	@Test
+	void valueConstructor() {
 
 		String value = "abc";
 
@@ -31,12 +34,13 @@ public class UserCodeTest extends TestCase {
 
 		assertEquals(value, code.getValue());
 		assertEquals(value, code.toString());
-		assertEquals(code.getCharset(), UserCode.LETTER_CHAR_SET);
+		assertEquals(UserCode.LETTER_CHAR_SET, code.getCharset());
 		assertEquals("BC", code.getStrippedValue());
 	}
 
 
-	public void testValueAndCharsetConstructor() {
+	@Test
+	void valueAndCharsetConstructor() {
 
 		String value = "12345678";
 
@@ -44,12 +48,13 @@ public class UserCodeTest extends TestCase {
 
 		assertEquals(value, code.getValue());
 		assertEquals(value, code.toString());
-		assertEquals(code.getCharset(), UserCode.DIGIT_CHAR_SET);
+		assertEquals(UserCode.DIGIT_CHAR_SET, code.getCharset());
 		assertEquals("12345678", code.getStrippedValue());
 	}
 
 
-	public void testEmptyValue() {
+	@Test
+	void emptyValue() {
 
 		try {
 			new UserCode("");
@@ -63,7 +68,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
@@ -73,7 +79,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testEqualityStripped() {
+	@Test
+	void equalityStripped() {
 
 		UserCode c1 = new UserCode("abc-def", UserCode.LETTER_CHAR_SET);
 
@@ -83,7 +90,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
@@ -93,7 +101,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testInequalityNull() {
+	@Test
+	void inequalityNull() {
 
 		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
@@ -101,7 +110,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testHashCode() {
+	@Test
+	void testHashCode() {
 
 		UserCode c1 = new UserCode("abc");
 
@@ -111,7 +121,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testGeneration() {
+	@Test
+	void generation() {
 
 		UserCode code = new UserCode();
 
@@ -122,7 +133,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testGenerationVarLengthAndCharset() {
+	@Test
+	void generationVarLengthAndCharset() {
 
 		UserCode code = new UserCode(UserCode.DIGIT_CHAR_SET, 16);
 
@@ -133,7 +145,8 @@ public class UserCodeTest extends TestCase {
 	}
 
 
-	public void testJSONValue() {
+	@Test
+	void jsonValue() {
 
 		UserCode code = new UserCode("abc");
 

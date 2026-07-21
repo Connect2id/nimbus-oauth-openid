@@ -37,18 +37,21 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
-import org.junit.Test;
 
 import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Set;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static org.junit.Assert.*;
-
-public class EntityConfigurationTest {
+class EntityConfigurationTest {
 
         private static final EntityID SUPERIOR_ID = new EntityID("https://int.example.com");
         private static final Issuer ISS = new Issuer("https://rp.example.com");
@@ -88,8 +91,8 @@ public class EntityConfigurationTest {
 
         }
 
-        @Test
-        public void testRejectSignWhenSigningJWKNotPresentInJWKSet() {
+	@Test
+	void rejectSignWhenSigningJWKNotPresentInJWKSet() {
 
                 // RP creates its own EC
                 JWKSet jwkSet = new JWKSet(RSA_JWK_OLD);
@@ -105,8 +108,8 @@ public class EntityConfigurationTest {
                 }
         }
 
-        @Test
-        public void testRoundTrip() throws JOSEException, ParseException, BadJOSEException {
+	@Test
+	void roundTrip() throws Exception {
 
                 // RP creates its own EC
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
@@ -129,8 +132,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testParseIllegalJWT() {
+	@Test
+	void parseIllegalJWT() {
 
                 try {
                         EntityConfiguration.parse("a.b.c");
@@ -141,8 +144,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testIllegalClaimsSet() throws ParseException, JOSEException {
+	@Test
+	void illegalClaimsSet() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
@@ -165,8 +168,8 @@ public class EntityConfigurationTest {
                 }
         }
 
-        @Test
-        public void testInvalidSignature() throws JOSEException, java.text.ParseException, ParseException {
+	@Test
+	void invalidSignature() throws Exception {
 
                 // RP creates its own EC
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
@@ -194,8 +197,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testMissingKeyID() throws ParseException, JOSEException {
+	@Test
+	void missingKeyID() throws Exception {
 
                 // RP creates its own EC
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
@@ -219,8 +222,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testMissingType() throws ParseException, JOSEException {
+	@Test
+	void missingType() throws Exception {
 
                 // RP creates its own EC
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
@@ -244,8 +247,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testVerifySignatureWithoutJWKSet() throws JOSEException, ParseException {
+	@Test
+	void verifySignatureWithoutJWKSet() throws Exception {
 
                 // Create claims set without JWK set
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, null);
@@ -266,8 +269,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testSignWithExplicitAlgorithm() throws JOSEException, BadJOSEException {
+	@Test
+	void signWithExplicitAlgorithm() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
@@ -283,8 +286,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testUnsupportedJWSAlgorithm() throws ParseException, JOSEException {
+	@Test
+	void unsupportedJWSAlgorithm() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
@@ -324,8 +327,8 @@ public class EntityConfigurationTest {
                 }
         }
 
-        @Test
-        public void testGetClaimsSet() throws JOSEException {
+	@Test
+	void getClaimsSet() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
@@ -343,8 +346,8 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testEquals_sameInstance() throws JOSEException {
+	@Test
+	void equalsSameInstance() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
@@ -356,20 +359,20 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testEquals_null() throws JOSEException {
+	@Test
+	void equalsNull() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
 
                 EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
 
-                assertFalse(ec.equals(null));
+		assertNotEquals(null, ec);
         }
 
 
-        @Test
-        public void testEquals_sameSerializedJWT() throws JOSEException, ParseException {
+	@Test
+	void equalsSameSerializedJWT() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
@@ -383,20 +386,20 @@ public class EntityConfigurationTest {
         }
 
 
-        @Test
-        public void testEquals_differentObjectType() throws JOSEException {
+	@Test
+	void equalsDifferentObjectType() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
 
                 EntityConfiguration ec = EntityConfiguration.sign(claimsSet, RSA_JWK);
 
-                assertFalse(ec.equals(ec.getSignedJWT().serialize()));
+		assertNotEquals(ec, ec.getSignedJWT().serialize());
         }
 
 
-        @Test
-        public void testEquals_differentSerializedJWT() throws JOSEException {
+	@Test
+	void equalsDifferentSerializedJWT() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));
@@ -412,13 +415,13 @@ public class EntityConfigurationTest {
 
                 EntityConfiguration ec2 = EntityConfiguration.sign(otherClaimsSet, RSA_JWK);
 
-                assertFalse(ec1.equals(ec2));
-                assertFalse(ec2.equals(ec1));
+		assertNotEquals(ec1, ec2);
+		assertNotEquals(ec2, ec1);
         }
 
 
-        @Test
-        public void testEquals_sameClaimsSignedTwice() throws JOSEException {
+	@Test
+	void equalsSameClaimsSignedTwice() throws Exception {
 
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(SUB, IAT, EXP, RP_JWK_SET.toPublicJWKSet());
                 claimsSet.setAuthorityHints(Collections.singletonList(SUPERIOR_ID));

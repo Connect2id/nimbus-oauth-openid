@@ -27,20 +27,27 @@ import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.TypelessAccessToken;
 import com.nimbusds.oauth2.sdk.token.TypelessToken;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.security.cert.X509Certificate;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 /**
  * Tests the token introspection request.
  */
-public class TokenIntrospectionRequestTest extends TestCase {
+class TokenIntrospectionRequestTest {
 
 
-	public void testRFCExample_bearerTokenAuth()
+	@Test
+	void rfcExampleBearerTokenAuth()
 		throws Exception {
 
 		// POST /introspect HTTP/1.1
@@ -75,13 +82,14 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals(URI.create("https://server.example.com/introspect"), request.getEndpointURI());
 		assertNull(request.getClientAuthentication());
 		assertEquals(new BearerAccessToken("23410913-abewfq.123483"), request.getClientAuthorization());
-		assertTrue(request.getToken() instanceof TypelessToken);
+		assertInstanceOf(TypelessToken.class, request.getToken());
 		assertEquals("2YotnFZFEjr1zCsicMWpAA", request.getToken().getValue());
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
 
 
-	public void testRFCExample_clientSecretBasicAuth()
+	@Test
+	void rfcExampleClientSecretBasicAuth()
 		throws Exception {
 
 		// POST /introspect HTTP/1.1
@@ -103,7 +111,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals("gX1fBat3bV", ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret().getValue());
 		assertNull(request.getClientAuthorization());
 		assertEquals("mF_9.B5f-4.1JqM", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
 		assertTrue(request.getCustomParameters().isEmpty());
 
 		// Output to HTTP request
@@ -124,13 +132,14 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals("gX1fBat3bV", ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret().getValue());
 		assertNull(request.getClientAuthorization());
 		assertEquals("mF_9.B5f-4.1JqM", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
-		assertTrue(request.getToken() instanceof TypelessAccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
+		assertInstanceOf(TypelessAccessToken.class, request.getToken());
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
 
 
-	public void testUnauthenticated()
+	@Test
+	void unauthenticated()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/inspect");
@@ -156,14 +165,15 @@ public class TokenIntrospectionRequestTest extends TestCase {
 
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(accessToken.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
 		assertNull(request.getClientAuthentication());
 		assertNull(request.getClientAuthorization());
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
 
 
-	public void testUnauthenticated_customParams()
+	@Test
+	void unauthenticatedCustomParams()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/inspect");
@@ -193,7 +203,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(accessToken.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
 		assertNull(request.getClientAuthentication());
 		assertNull(request.getClientAuthorization());
 		assertEquals(Collections.singletonList("10.20.30.40"), request.getCustomParameters().get("ip"));
@@ -201,7 +211,8 @@ public class TokenIntrospectionRequestTest extends TestCase {
 	}
 
 
-	public void testClientSecretBasicAuthenticated_customParams()
+	@Test
+	void clientSecretBasicAuthenticatedCustomParams()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/inspect");
@@ -233,7 +244,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(accessToken.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
 		assertEquals(new ClientID("123"), request.getClientAuthentication().getClientID());
 		assertEquals(new Secret("secret"), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientAuthorization());
@@ -242,7 +253,8 @@ public class TokenIntrospectionRequestTest extends TestCase {
 	}
 
 
-	public void testBearerTokenAuthorized_customParams()
+	@Test
+	void bearerTokenAuthorizedCustomParams()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/inspect");
@@ -280,7 +292,8 @@ public class TokenIntrospectionRequestTest extends TestCase {
 	}
 
 
-	public void testMTLSBearerTokenAuthorized() throws Exception {
+	@Test
+	void mtlsBearerTokenAuthorized() throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
 
@@ -305,7 +318,8 @@ public class TokenIntrospectionRequestTest extends TestCase {
 	}
 
 
-	public void testParseEmptyAccessTokenValue() {
+	@Test
+	void parseEmptyAccessTokenValue() {
 
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
 
@@ -330,7 +344,8 @@ public class TokenIntrospectionRequestTest extends TestCase {
 	}
 
 
-	public void testParseIgnoreUnknownTokenTypeHint()
+	@Test
+	void parseIgnoreUnknownTokenTypeHint()
 		throws Exception {
 
 		// POST /introspect HTTP/1.1
@@ -358,13 +373,14 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals(URI.create("https://server.example.com/introspect"), request.getEndpointURI());
 		assertNull(request.getClientAuthentication());
 		assertEquals(new BearerAccessToken("23410913-abewfq.123483"), request.getClientAuthorization());
-		assertTrue(request.getToken() instanceof TypelessToken);
+		assertInstanceOf(TypelessToken.class, request.getToken());
 		assertEquals("2YotnFZFEjr1zCsicMWpAA", request.getToken().getValue());
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
 
 
-	public void testClientAuthenticationCandidates_roundTrip()
+	@Test
+	void clientAuthenticationCandidatesRoundTrip()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
@@ -413,7 +429,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 
 		assertEquals(endpoint, request.getEndpointURI());
 		assertEquals(clientID, request.getClientAuthentication().getClientID());
-		assertTrue(request.getClientAuthentication() instanceof ClientSecretBasic);
+		assertInstanceOf(ClientSecretBasic.class, request.getClientAuthentication());
 		assertEquals(2, request.getClientAuthenticationCandidates().size());
 
 		ClientSecretBasic basicOut = (ClientSecretBasic) request.getClientAuthenticationCandidates().get(0);
@@ -425,13 +441,14 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertEquals(clientSecret, postOut.getClientSecret());
 
 		assertEquals(introspectedToken.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof TypelessAccessToken);
+		assertInstanceOf(TypelessAccessToken.class, request.getToken());
 		assertNull(request.getClientAuthorization());
 		assertEquals(customParams, request.getCustomParameters());
 	}
 
 
-	public void testParseRejectMultipleClientAuthenticationCandidatesWithDiffClientID() {
+	@Test
+	void parseRejectMultipleClientAuthenticationCandidatesWithDiffClientID() {
 
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
 
@@ -456,7 +473,8 @@ public class TokenIntrospectionRequestTest extends TestCase {
 	}
 
 
-	public void testParseClientAuthorizationPreferredOverClientAuthenticationCandidates()
+	@Test
+	void parseClientAuthorizationPreferredOverClientAuthenticationCandidates()
 		throws Exception {
 
 		URI endpoint = URI.create("https://c2id.com/token/introspect");
@@ -473,7 +491,7 @@ public class TokenIntrospectionRequestTest extends TestCase {
 		assertNull(request.getClientAuthenticationCandidates());
 		assertEquals(new BearerAccessToken("bearer-authz"), request.getClientAuthorization());
 		assertEquals("abc", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof TypelessAccessToken);
+		assertInstanceOf(TypelessAccessToken.class, request.getToken());
 		assertTrue(request.getCustomParameters().isEmpty());
 	}
 }

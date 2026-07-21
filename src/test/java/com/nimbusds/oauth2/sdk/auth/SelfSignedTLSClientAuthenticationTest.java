@@ -23,7 +23,11 @@ import java.security.cert.X509Certificate;
 import java.util.Collections;
 import javax.net.ssl.SSLSocketFactory;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -32,10 +36,11 @@ import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
-public class SelfSignedTLSClientAuthenticationTest extends TestCase {
+class SelfSignedTLSClientAuthenticationTest {
 
 
-	public void testSSLSocketFactoryConstructor_defaultSSL()
+	@Test
+	void sslSocketFactoryConstructorDefaultSSL()
 		throws Exception {
 
 		SelfSignedTLSClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(
@@ -61,7 +66,8 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testSSLSocketFactoryConstructor()
+	@Test
+	void sslSocketFactoryConstructor()
 		throws Exception {
 
 		SSLSocketFactory sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
@@ -90,7 +96,8 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testCertificateConstructor()
+	@Test
+	void certificateConstructor()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
@@ -120,7 +127,8 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_missingPostEntityBody()
+	@Test
+	void parseMissingPostEntityBody()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -135,7 +143,8 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_missingClientID()
+	@Test
+	void parseMissingClientID()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -151,7 +160,8 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_emptyClientID()
+	@Test
+	void parseEmptyClientID()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -167,7 +177,8 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_missingClientCertificate()
+	@Test
+	void parseMissingClientCertificate()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -183,7 +194,8 @@ public class SelfSignedTLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_ok()
+	@Test
+	void parseOk()
 		throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();

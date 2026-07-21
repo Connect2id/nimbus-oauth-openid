@@ -27,7 +27,6 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.oauth2.sdk.GrantType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.ResponseType;
@@ -47,19 +46,26 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgori
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.id.SectorID;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class OIDCClientMetadataTest extends TestCase {
+
+class OIDCClientMetadataTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = OIDCClientMetadata.getRegisteredParameterNames();
 
@@ -143,7 +149,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testParseSpecExample()
+	@Test
+	void parseSpecExample()
 		throws Exception {
 
 		String jsonString = "{"
@@ -205,7 +212,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testGettersAndSetters()
+	@Test
+	void gettersAndSetters()
 		throws Exception {
 
 		OIDCClientMetadata meta = new OIDCClientMetadata();
@@ -372,7 +380,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testNativeAppWithLocalhostLoopBackRedirectionURI()
+	@Test
+	void nativeAppWithLocalhostLoopBackRedirectionURI()
 		throws Exception {
 
 		OIDCClientMetadata meta = new OIDCClientMetadata();
@@ -387,7 +396,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testCustomFields()
+	@Test
+	void customFields()
 		throws Exception {
 
 		OIDCClientMetadata meta = new OIDCClientMetadata();
@@ -408,7 +418,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testApplyDefaults() throws ParseException {
+	@Test
+	void applyDefaults() throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 
@@ -444,8 +455,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSoftwareStatement()
-		throws JOSEException, java.text.ParseException, ParseException {
+	@Test
+	void softwareStatement()
+		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		assertNull(clientMetadata.getSoftwareStatement());
@@ -490,7 +502,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testApplyDefaults_JARM_implicitJWEEnc()
+	@Test
+	void applyDefaultsJARMImplicitJWEEnc()
 		throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
@@ -513,8 +526,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testDPoP_defaultFalse()
-		throws ParseException {
+	@Test
+	void dPoPDefaultFalse()
+		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 
@@ -530,8 +544,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testDPoP_true()
-		throws ParseException {
+	@Test
+	void dPoPTrue()
+		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		assertFalse(clientMetadata.getDPoPBoundAccessTokens());
@@ -549,8 +564,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR()
-		throws ParseException {
+	@Test
+	void par()
+		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		assertFalse(clientMetadata.requiresPushedAuthorizationRequests());
@@ -568,8 +584,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR_required()
-		throws ParseException {
+	@Test
+	void parRequired()
+		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.requiresPushedAuthorizationRequests(true);
@@ -588,8 +605,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRAR()
-		throws ParseException {
+	@Test
+	void rar()
+		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 
@@ -609,7 +627,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSerialiseDefaultRequireAuthTime() {
+	@Test
+	void serialiseDefaultRequireAuthTime() {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.applyDefaults();
@@ -620,7 +639,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSerialiseNonDefaultRequireAuthTime() {
+	@Test
+	void serialiseNonDefaultRequireAuthTime() {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.requiresAuthTime(true);
@@ -632,7 +652,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testJOSEAlgEquality()
+	@Test
+	void joseAlgEquality()
 		throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
@@ -666,7 +687,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testJOSEEncMethodParseWithCEKCheck()
+	@Test
+	void joseEncMethodParseWithCEKCheck()
 		throws Exception {
 
 		// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issue/127/oidcclient-parse-method-causes-potential
@@ -686,7 +708,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testClientAuthNoneWithImplicitGrant() {
+	@Test
+	void clientAuthNoneWithImplicitGrant() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setGrantTypes(Collections.singleton(GrantType.IMPLICIT));
@@ -700,7 +723,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testInvalidClientMetadataErrorCode() {
+	@Test
+	void invalidClientMetadataErrorCode() {
 
 		JSONObject o = new JSONObject();
 		o.put("application_type", "xyz");
@@ -716,7 +740,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSectorIdentifierURICheck() {
+	@Test
+	void sectorIdentifierURICheck() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 
@@ -736,7 +761,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_simpleCase() {
+	@Test
+	void resolveSectorIdentifierSimpleCase() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -745,7 +771,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_fromSectorIDURI_opt() {
+	@Test
+	void resolveSectorIdentifierFromSectorIDURIOpt() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -755,7 +782,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_fromSectorIDURI_required() {
+	@Test
+	void resolveSectorIdentifierFromSectorIDURIRequired() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -765,7 +793,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_missingSectorIDURIError() {
+	@Test
+	void resolveSectorIdentifierMissingSectorIDURIError() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -778,7 +807,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_missingRedirectURIError() {
+	@Test
+	void resolveSectorIdentifierMissingRedirectURIError() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -790,7 +820,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_publicSubjectType() {
+	@Test
+	void resolveSectorIdentifierPublicSubjectType() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PUBLIC);
@@ -798,7 +829,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_nullSubjectType() {
+	@Test
+	void resolveSectorIdentifierNullSubjectType() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(null);
@@ -806,7 +838,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_poll() {
+	@Test
+	void resolveSectorIdentifierCIBAPoll() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -818,7 +851,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_poll_sectorIDPrecedence() {
+	@Test
+	void resolveSectorIdentifierCIBAPollSectorIDPrecedence() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -831,7 +865,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_poll_missingJWKSetURI() {
+	@Test
+	void resolveSectorIdentifierCIBAPollMissingJWKSetURI() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -847,7 +882,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_ping() {
+	@Test
+	void resolveSectorIdentifierCIBAPing() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -859,7 +895,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_ping_sectorIDPrecedence() {
+	@Test
+	void resolveSectorIdentifierCIBAPingSectorIDPrecedence() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -872,7 +909,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_ping_missingJWKSetURI() {
+	@Test
+	void resolveSectorIdentifierCIBAPingMissingJWKSetURI() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -888,7 +926,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_push() {
+	@Test
+	void resolveSectorIdentifierCIBAPush() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -900,7 +939,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_push_sectorIDPrecedence() {
+	@Test
+	void resolveSectorIdentifierCIBAPushSectorIDPrecedence() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -913,7 +953,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_CIBA_push_missingNotificationEndpoint() {
+	@Test
+	void resolveSectorIdentifierCIBAPushMissingNotificationEndpoint() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -929,7 +970,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testResolveSectorIdentifier_codeGrant_and_cibaGrant() {
+	@Test
+	void resolveSectorIdentifierCodeGrantAndCibaGrant() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setSubjectType(SubjectType.PAIRWISE);
@@ -945,7 +987,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testOverrideToJSONObjectWithCustomFields() {
+	@Test
+	void overrideToJSONObjectWithCustomFields() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setRedirectionURI(URI.create("https://example.com/cb"));
@@ -968,7 +1011,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testPermitParseNullValues()
+	@Test
+	void permitParseNullValues()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
@@ -982,8 +1026,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testJSONObjectFrontChannelLogoutParams()
-		throws ParseException {
+	@Test
+	void jsonObjectFrontChannelLogoutParams()
+		throws Exception {
 
 		URI logoutURI = URI.create("https://example.com/logout/front-channel");
 
@@ -1026,8 +1071,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testJSONObjectBackChannelLogoutParams()
-		throws ParseException {
+	@Test
+	void jsonObjectBackChannelLogoutParams()
+		throws Exception {
 
 		URI logoutURI = URI.create("https://example.com/logout/back-channel");
 
@@ -1070,8 +1116,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testJARM()
-		throws ParseException {
+	@Test
+	void jarm()
+		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 
@@ -1102,7 +1149,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationFields()
+	@Test
+	void federationFields()
 		throws Exception {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
@@ -1145,7 +1193,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testHumanFacingURIsMustBeHTTPSorHTTP() throws LangTagException {
+	@Test
+	void humanFacingURIsMustBeHTTPSorHTTP() throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 
@@ -1236,7 +1285,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testInitiateLoginURIMustBeHTTPS() {
+	@Test
+	void initiateLoginURIMustBeHTTPS() {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 
@@ -1261,8 +1311,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testFrontChannelLogout_https()
-		throws ParseException {
+	@Test
+	void frontChannelLogoutHttps()
+		throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.applyDefaults();
@@ -1278,8 +1329,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testFrontChannelLogout_http()
-		throws ParseException {
+	@Test
+	void frontChannelLogoutHttp()
+		throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.applyDefaults();
@@ -1295,8 +1347,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testFrontChannelLogout_mobile()
-		throws ParseException {
+	@Test
+	void frontChannelLogoutMobile()
+		throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.applyDefaults();
@@ -1312,7 +1365,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testFrontChannelLogout_requireURIScheme() {
+	@Test
+	void frontChannelLogoutRequireURIScheme() {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.applyDefaults();
@@ -1337,7 +1391,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testBackChannelLogoutURIMustBeHTTPSorHTTP() {
+	@Test
+	void backChannelLogoutURIMustBeHTTPSorHTTP() {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.setBackChannelLogoutURI(URI.create("https://rp.example.com/back-channel-logout"));
@@ -1362,7 +1417,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRejectProhibitedSchemeInPostLogoutRedirectURI() {
+	@Test
+	void rejectProhibitedSchemeInPostLogoutRedirectURI() {
 
 		for (String scheme: ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES) {
 
@@ -1394,7 +1450,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testDefaultACRValuesInJSONObject() {
+	@Test
+	void defaultACRValuesInJSONObject() {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.setDefaultACRs(Arrays.asList(new ACR("bronze"), new ACR("gold")));
@@ -1405,7 +1462,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSectorIDURN() throws ParseException {
+	@Test
+	void sectorIDURN() throws Exception {
 
 		URI sectorIDURN = URI.create("urn:c2id:sector_id:cae3Otae");
 
@@ -1425,7 +1483,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testParseIllegalSectorID() {
+	@Test
+	void parseIllegalSectorID() {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.setRedirectionURI(URI.create("https://example.com/cb"));
@@ -1443,8 +1502,9 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testIdentityAssurance()
-		throws ParseException {
+	@Test
+	void identityAssurance()
+		throws Exception {
 
 		URI redirectURI = URI.create("https://example.com");
 
@@ -1469,7 +1529,8 @@ public class OIDCClientMetadataTest extends TestCase {
 	}
 
 
-	public void testClientInformationFieldsMustNotBeParsedAsCustom() throws URISyntaxException, ParseException {
+	@Test
+	void clientInformationFieldsMustNotBeParsedAsCustom() throws Exception {
 
 		OIDCClientMetadata metadata = new OIDCClientMetadata();
 		metadata.setRedirectionURI(new URI("https://example.com/1"));

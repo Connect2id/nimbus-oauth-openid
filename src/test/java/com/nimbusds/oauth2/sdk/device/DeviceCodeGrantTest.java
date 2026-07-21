@@ -23,17 +23,24 @@ import java.util.List;
 import java.util.Map;
 
 import com.nimbusds.oauth2.sdk.GrantType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.ParseException;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the device code grant class.
  */
-public class DeviceCodeGrantTest extends TestCase {
+class DeviceCodeGrantTest {
 
-	public void testConstructor() throws Exception {
+	@Test
+	void constructor() throws Exception {
 
 		DeviceCode code = new DeviceCode("abc");
 
@@ -55,7 +62,8 @@ public class DeviceCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParse() throws Exception {
+	@Test
+	void parse() throws Exception {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.DEVICE_CODE.getValue()));
@@ -68,7 +76,8 @@ public class DeviceCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingGrantType() {
+	@Test
+	void parseMissingGrantType() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", null);
@@ -86,7 +95,8 @@ public class DeviceCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParseUnsupportedGrant() {
+	@Test
+	void parseUnsupportedGrant() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("no-such-grant"));
@@ -104,7 +114,8 @@ public class DeviceCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingCode() {
+	@Test
+	void parseMissingCode() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.DEVICE_CODE.getValue()));
@@ -122,16 +133,16 @@ public class DeviceCodeGrantTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertTrue(new DeviceCodeGrant(new DeviceCode("xyz"))
-		                .equals(new DeviceCodeGrant(new DeviceCode("xyz"))));
+		assertEquals(new DeviceCodeGrant(new DeviceCode("xyz")), new DeviceCodeGrant(new DeviceCode("xyz")));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
-		assertFalse(new DeviceCodeGrant(new DeviceCode("xyz"))
-		                .equals(new DeviceCodeGrant(new DeviceCode("abc"))));
+		assertNotEquals(new DeviceCodeGrant(new DeviceCode("xyz")), new DeviceCodeGrant(new DeviceCode("abc")));
 	}
 }

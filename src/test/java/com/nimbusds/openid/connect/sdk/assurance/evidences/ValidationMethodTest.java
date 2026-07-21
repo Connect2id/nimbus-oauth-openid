@@ -18,19 +18,24 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.openid.connect.sdk.assurance.Policy;
 import com.nimbusds.openid.connect.sdk.assurance.Procedure;
 import com.nimbusds.openid.connect.sdk.assurance.Status;
 
 
-public class ValidationMethodTest extends TestCase {
+class ValidationMethodTest {
 
 
-	public void testMinimal() throws ParseException {
+	@Test
+	void minimal() throws Exception {
 
 		ValidationMethodType type = ValidationMethodType.VDIG;
 		ValidationMethod method = new ValidationMethod(type, null, null, null);
@@ -53,7 +58,8 @@ public class ValidationMethodTest extends TestCase {
 		assertEquals(method.hashCode(), parsed.hashCode());
 	}
 
-	public void testAllSet() throws ParseException {
+	@Test
+	void allSet() throws Exception {
 
 		ValidationMethodType type = ValidationMethodType.VDIG;
 		Policy policy = new Policy("some-policy");
@@ -84,7 +90,8 @@ public class ValidationMethodTest extends TestCase {
 	}
 
 
-	public void testParse_emptyJSONObject() {
+	@Test
+	void parseEmptyJSONObject() {
 
 		try {
 			ValidationMethod.parse(new JSONObject());

@@ -22,16 +22,20 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.entities.ResolvedEntityStatement;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class ResolveEntityResponseTest {
+class ResolveEntityResponseTest {
 
 
-        @Test
-        public void testParseSuccess() throws ParseException {
+	@Test
+	void parseSuccess() throws Exception {
 		
 		ResolvedEntityStatement statement = ResolveEntitySuccessResponseTest.createSampleResolveStatement();
 		ResolveEntitySuccessResponse response = new ResolveEntitySuccessResponse(statement);
@@ -43,8 +47,8 @@ public class ResolveEntityResponseTest {
 	}
 
 
-        @Test
-        public void testParseError() throws ParseException {
+	@Test
+	void parseError() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
@@ -60,36 +64,37 @@ public class ResolveEntityResponseTest {
 	}
 
 
-        @Test(expected = NullPointerException.class)
-        public void testParseNullHTTPResponse() throws ParseException {
+	@Test
+	void parseNullHTTPResponse() throws Exception {
+		assertThrows(NullPointerException.class, () ->
 
-		ResolveEntityResponse.parse(null);
+			ResolveEntityResponse.parse(null));
 	}
 
 
-        @Test(expected = ClassCastException.class)
-        public void testSuccessResponseToErrorResponse() {
-
+	@Test
+	void successResponseToErrorResponse() {
 		ResolvedEntityStatement statement = ResolveEntitySuccessResponseTest.createSampleResolveStatement();
 		ResolveEntitySuccessResponse response = new ResolveEntitySuccessResponse(statement);
-		response.toErrorResponse();
+		assertThrows(ClassCastException.class, () ->
+			response.toErrorResponse());
 	}
 
 
-        @Test(expected = ClassCastException.class)
-        public void testErrorResponseToSuccessResponse() {
-
+	@Test
+	void errorResponseToSuccessResponse() {
 		FederationAPIError error = new FederationAPIError(
-			"invalid_request",
-			"Missing required iss (issuer) request parameter")
-			.withStatusCode(400);
+				"invalid_request",
+				"Missing required iss (issuer) request parameter")
+				.withStatusCode(400);
 		ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
-		response.toSuccessResponse();
+		assertThrows(ClassCastException.class, () ->
+			response.toSuccessResponse());
 	}
 
 
-        @Test
-        public void testParseErrorWithDifferentStatusCode() throws ParseException {
+	@Test
+	void parseErrorWithDifferentStatusCode() throws Exception {
 
 		FederationAPIError error = new FederationAPIError(
 			"server_error",
@@ -107,8 +112,8 @@ public class ResolveEntityResponseTest {
 	}
 
 
-        @Test
-        public void testParseInvalidContentType() {
+	@Test
+	void parseInvalidContentType() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JWT);
@@ -123,8 +128,8 @@ public class ResolveEntityResponseTest {
 	}
 
 
-        @Test
-        public void testParseInvalidJWTResponse() {
+	@Test
+	void parseInvalidJWTResponse() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);

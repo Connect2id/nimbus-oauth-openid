@@ -34,9 +34,9 @@ import com.nimbusds.oauth2.sdk.client.ClientMetadata;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.SoftwareID;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URL;
@@ -46,10 +46,12 @@ import java.util.Date;
 import java.util.HashSet;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class SoftwareStatementProcessorTest {
+class SoftwareStatementProcessorTest {
 
 
 	private static final RSAKey RSA_JWK;
@@ -73,20 +75,20 @@ public class SoftwareStatementProcessorTest {
 	}
 
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		initJadler();
 	}
 
 
-	@After
-	public void tearDown() {
+	@AfterEach
+	void tearDown() {
 		closeJadler();
 	}
 
 
 	@Test
-	public void testRS256_jwkSet()
+	void rs256JwkSet()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -130,7 +132,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwkSetURI()
+	void rs256JwkSetURI()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -186,7 +188,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwkSetURI_additionalRequiredClaims_iat_jti()
+	void rs256JwkSetURIAdditionalRequiredClaimsIatJti()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -259,7 +261,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwkSetURI_missingRequired()
+	void rs256JwkSetURIMissingRequired()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -296,7 +298,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwtType_explicitJWT()
+	void rs256JwtTypeExplicitJWT()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -343,7 +345,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwtType_explicitNotJWT()
+	void rs256JwtTypeExplicitNotJWT()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -390,7 +392,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwtType_explicitCustom()
+	void rs256JwtTypeExplicitCustom()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -439,7 +441,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwtType_explicitCustomNotAllowed()
+	void rs256JwtTypeExplicitCustomNotAllowed()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -488,7 +490,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwkSet_invalidSignature()
+	void rs256JwkSetInvalidSignature()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -529,7 +531,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwkSet_404()
+	void rs256JwkSet404()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");
@@ -580,7 +582,7 @@ public class SoftwareStatementProcessorTest {
 
 
 	@Test
-	public void testRS256_jwkSet_issuerChecks()
+	void rs256JwkSetIssuerChecks()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://issuer.com");

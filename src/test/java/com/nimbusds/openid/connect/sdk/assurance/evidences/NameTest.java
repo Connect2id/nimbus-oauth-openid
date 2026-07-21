@@ -18,27 +18,34 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class NameTest extends TestCase {
+class NameTest {
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		assertEquals(new Name("Alice"), new Name("Alice"));
 		assertEquals(new Name("Alice").hashCode(), new Name("Alice").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(new Name("Alice"), new Name("Bob"));
 		assertNotSame(new Name("Alice").hashCode(), new Name("Bob").hashCode());
 	}
 
 
-	public void testRejectNull() {
+	@Test
+	void rejectNull() {
 
 		try {
 			new Name(null);

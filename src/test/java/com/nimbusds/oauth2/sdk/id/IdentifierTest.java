@@ -22,34 +22,40 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 
 /**
  * Tests the base Identifier class.
  */
-public class IdentifierTest extends TestCase {
+class IdentifierTest {
 
 
-	public void testConstant() {
+	@Test
+	void constant() {
 
 		assertEquals(32, Identifier.DEFAULT_BYTE_LENGTH);
 	}
 
 
-	public void testForSerializableInstance() {
+	@Test
+	void forSerializableInstance() {
 
-		assertTrue((new Identifier() {
+		assertInstanceOf(Serializable.class, (new Identifier() {
 
 			public boolean equals(final Object object) {
 				return true;
 			}
 
-		}) instanceof Serializable);
+		}));
 	}
 
 
-	public void testToStringList_omitNullItems() {
+	@Test
+	void toStringListOmitNullItems() {
 
 		List<Identifier> in = Arrays.asList(new Identifier("a"), new Identifier("b"), null, new Identifier("c"), null);
 

@@ -21,17 +21,23 @@ package com.nimbusds.oauth2.sdk.pkce;
 import java.lang.reflect.Constructor;
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Code challenge test.
  */
-public class CodeChallengeTest extends TestCase {
+class CodeChallengeTest {
 
 
-	public void testComputePlain()
-		throws ParseException {
+	@Test
+	void computePlain()
+		throws Exception {
 
 		CodeVerifier verifier = new CodeVerifier();
 
@@ -43,7 +49,8 @@ public class CodeChallengeTest extends TestCase {
 	}
 
 
-	public void testS256() {
+	@Test
+	void s256() {
 		// see https://tools.ietf.org/html/rfc7636#appendix-A
 
 		CodeVerifier verifier = new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk");
@@ -54,7 +61,8 @@ public class CodeChallengeTest extends TestCase {
 	}
 
 
-	public void testUnsupportedMethod() {
+	@Test
+	void unsupportedMethod() {
 
 		try {
 			CodeChallenge.compute(new CodeChallengeMethod("S512"), new CodeVerifier());
@@ -65,7 +73,8 @@ public class CodeChallengeTest extends TestCase {
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 
 		try {
 			CodeChallenge.parse(null);
@@ -76,7 +85,8 @@ public class CodeChallengeTest extends TestCase {
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			CodeChallenge.parse("");
@@ -87,7 +97,8 @@ public class CodeChallengeTest extends TestCase {
 	}
 
 
-	public void testEnsurePrivateConstructor() {
+	@Test
+	void ensurePrivateConstructor() {
 
 		Constructor[] constructors = CodeChallenge.class.getDeclaredConstructors();
 		assertFalse(constructors[0].isAccessible());

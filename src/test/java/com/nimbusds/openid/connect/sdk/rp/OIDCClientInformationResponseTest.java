@@ -21,15 +21,17 @@ package com.nimbusds.openid.connect.sdk.rp;
 import java.net.URI;
 import java.util.Date;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
-public class OIDCClientInformationResponseTest extends TestCase {
+class OIDCClientInformationResponseTest {
 
 
 
@@ -60,7 +62,8 @@ public class OIDCClientInformationResponseTest extends TestCase {
 	}
 
 
-	public void testCycle_201()
+	@Test
+	void cycle201()
 		throws Exception {
 
 		OIDCClientInformation info = createSampleClientInformation();
@@ -82,7 +85,8 @@ public class OIDCClientInformationResponseTest extends TestCase {
 	}
 
 
-	public void testCycle_200()
+	@Test
+	void cycle200()
 		throws Exception {
 
 		OIDCClientInformation info = createSampleClientInformation();

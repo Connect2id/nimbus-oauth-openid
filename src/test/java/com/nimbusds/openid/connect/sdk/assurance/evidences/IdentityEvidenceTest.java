@@ -18,12 +18,14 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import static org.junit.Assert.*;
-
 import net.minidev.json.JSONObject;
-import org.junit.Test;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
@@ -34,11 +36,11 @@ import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCo
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha3CountryCode;
 
 
-public class IdentityEvidenceTest {
+class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseDocumentExample() throws ParseException {
+	void parseDocumentExample() throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"document\"," +
@@ -80,7 +82,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseIDDocumentExample() throws ParseException {
+	void parseIDDocumentExample() throws Exception {
 
 		String json = "{" +
 			"\"type\":\"id_document\"," +
@@ -110,7 +112,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseElectronicRecord() throws ParseException {
+	void parseElectronicRecord() throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"electronic_record\"," +
@@ -148,7 +150,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseVouchEvidenceExample_writtenAttestation() throws ParseException {
+	void parseVouchEvidenceExample_writtenAttestation() throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"vouch\"," +
@@ -200,7 +202,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseVouchEvidenceExample_digitalAttestation() throws ParseException {
+	void parseVouchEvidenceExample_digitalAttestation() throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"vouch\"," +
@@ -235,7 +237,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseElectronicSignatureExample() throws ParseException {
+	void parseElectronicSignatureExample() throws Exception {
 
 		String json = "{" +
 			"\"type\":\"electronic_signature\"," +
@@ -255,7 +257,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseQESExample() throws ParseException {
+	void parseQESExample() throws Exception {
 
 		String json = "{" +
 			"\"created_at\":\"2021-12-25T14:04:01+02:00\"," +
@@ -273,7 +275,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseUtilityBillExample() throws ParseException {
+	void parseUtilityBillExample() throws Exception {
 
 		String json = "{" +
 			"  \"type\": \"utility_bill\"," +
@@ -297,7 +299,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseUnknownType() {
+	void parseUnknownType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("type", "some-unsupported-type");
@@ -312,7 +314,7 @@ public class IdentityEvidenceTest {
 
 
 	@Test
-	public void parseEmpty() {
+	void parseEmpty() {
 
 		try {
 			IdentityEvidence.parse(new JSONObject());

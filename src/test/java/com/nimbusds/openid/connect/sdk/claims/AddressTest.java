@@ -18,14 +18,19 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha3CountryCode;
 
 
-public class AddressTest extends TestCase {
+class AddressTest {
 
 
 	private static final String FORMATTED = "Formatted";
@@ -43,8 +48,9 @@ public class AddressTest extends TestCase {
 	private static final CountryCode COUNTRY_CODE = new ISO3166_1Alpha3CountryCode("BUL");
 
 
-	public void testEmpty()
-		throws ParseException {
+	@Test
+	void empty()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -74,7 +80,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaim_formatted() {
+	@Test
+	void claimFormatted() {
 
 		Address address = new Address();
 
@@ -88,8 +95,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_formatted()
-		throws ParseException {
+	@Test
+	void claimJSONFormatted()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -103,7 +111,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaim_streetAddress() {
+	@Test
+	void claimStreetAddress() {
 
 		Address address = new Address();
 
@@ -117,8 +126,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_streetAddress()
-		throws ParseException {
+	@Test
+	void claimJSONStreetAddress()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -132,7 +142,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaim_locality() {
+	@Test
+	void claimLocality() {
 
 		Address address = new Address();
 
@@ -146,8 +157,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_locality()
-		throws ParseException {
+	@Test
+	void claimJSONLocality()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -161,7 +173,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaim_region() {
+	@Test
+	void claimRegion() {
 
 		Address address = new Address();
 
@@ -175,8 +188,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_region()
-		throws ParseException {
+	@Test
+	void claimJSONRegion()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -190,7 +204,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaim_postalCode() {
+	@Test
+	void claimPostalCode() {
 
 		Address address = new Address();
 
@@ -204,8 +219,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_postalCode()
-		throws ParseException {
+	@Test
+	void claimJSONPostalCode()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -219,7 +235,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaim_country() {
+	@Test
+	void claimCountry() {
 
 		Address address = new Address();
 
@@ -233,8 +250,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_country()
-		throws ParseException {
+	@Test
+	void claimJSONCountry()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -248,7 +266,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaim_countryCode() {
+	@Test
+	void claimCountryCode() {
 
 		Address address = new Address();
 
@@ -262,8 +281,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_countryCode()
-		throws ParseException {
+	@Test
+	void claimJSONCountryCode()
+		throws Exception {
 
 		Address address = new Address();
 
@@ -277,8 +297,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testClaimJSON_countryCodeIllegal()
-		throws ParseException {
+	@Test
+	void claimJSONCountryCodeIllegal()
+		throws Exception {
 
 		String illegalCountryCode = "ABCDE";
 
@@ -296,7 +317,8 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 
 		try {
 			Address.parse(null);
@@ -307,8 +329,9 @@ public class AddressTest extends TestCase {
 	}
 
 
-	public void testParseEmpty()
-		throws ParseException {
+	@Test
+	void parseEmpty()
+		throws Exception {
 
 		Address address = Address.parse("{}");
 

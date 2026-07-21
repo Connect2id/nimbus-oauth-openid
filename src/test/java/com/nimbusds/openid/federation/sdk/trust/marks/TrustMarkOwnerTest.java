@@ -26,11 +26,14 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TrustMarkOwnerTest {
+class TrustMarkOwnerTest {
 
 
         private static final Subject SUB = new Subject("https://tm.c2id.com");
@@ -53,8 +56,8 @@ public class TrustMarkOwnerTest {
         }
 
 
-        @Test
-        public void testLifeCycle() throws ParseException {
+	@Test
+	void lifeCycle() throws Exception {
 
                 TrustMarkOwner tmOwner = new TrustMarkOwner(SUB, PUBLIC_JWK_SET);
                 assertEquals(SUB, tmOwner.getSubject());
@@ -77,8 +80,8 @@ public class TrustMarkOwnerTest {
         }
 
 
-        @Test
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 assertNotSame(new TrustMarkOwner(new Subject("https://tm_1.c2id.com"), PUBLIC_JWK_SET), new TrustMarkOwner(new Subject("https://tm_2.c2id.com"), PUBLIC_JWK_SET));
 
@@ -86,20 +89,24 @@ public class TrustMarkOwnerTest {
         }
 
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullSubject() {
-                new TrustMarkOwner(null, PUBLIC_JWK_SET);
-        }
+	@Test
+	void constructorRejectNullSubject() {
+		assertThrows(NullPointerException.class, () -> {
+			new TrustMarkOwner(null, PUBLIC_JWK_SET);
+		});
+	}
 
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullWKSet() {
-                new TrustMarkOwner(SUB, null);
-        }
+	@Test
+	void constructorRejectNullWKSet() {
+		assertThrows(NullPointerException.class, () -> {
+			new TrustMarkOwner(SUB, null);
+		});
+	}
 
 
-        @Test
-        public void testConstructor_rejectPublicJWKSet() {
+	@Test
+	void constructorRejectPublicJWKSet() {
                 try {
                         new TrustMarkOwner(SUB, PRIVATE_JWK_SET);
                         fail();
@@ -109,8 +116,8 @@ public class TrustMarkOwnerTest {
         }
 
 
-        @Test
-        public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
                 try {
                         TrustMarkOwner.parse(new JSONObject());
@@ -121,8 +128,8 @@ public class TrustMarkOwnerTest {
         }
 
 
-        @Test
-        public void testParseMissingSub() {
+	@Test
+	void parseMissingSub() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("jwks", PUBLIC_JWK_SET.toJSONObject());
@@ -136,8 +143,8 @@ public class TrustMarkOwnerTest {
         }
 
 
-        @Test
-        public void testParseMissingJWKSet() {
+	@Test
+	void parseMissingJWKSet() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("sub", SUB.getValue());
@@ -151,8 +158,8 @@ public class TrustMarkOwnerTest {
         }
 
 
-        @Test
-        public void testParseWithPrivateJWKSet() {
+	@Test
+	void parseWithPrivateJWKSet() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("sub", SUB.getValue());

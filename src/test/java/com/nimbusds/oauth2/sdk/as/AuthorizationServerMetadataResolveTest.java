@@ -24,36 +24,36 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestConfigurator;
 import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class AuthorizationServerMetadataResolveTest {
+class AuthorizationServerMetadataResolveTest {
 
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		initJadler();
 	}
 
 
-	@After
-	public void tearDown() {
+	@AfterEach
+	void tearDown() {
 		closeJadler();
 	}
 
 
 	@Test
-	public void testResolveOK()
+	void resolveOK()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -76,7 +76,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveWithPathOK()
+	void resolveWithPathOK()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1");
@@ -99,7 +99,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveWithPathTrailingSlashOK()
+	void resolveWithPathTrailingSlashOK()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1/");
@@ -122,7 +122,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveWithPathTrailingSlashFlagOK()
+	void resolveWithPathTrailingSlashFlagOK()
 		throws Exception {
 
 		final Issuer noTrailingSlashIssuer = new Issuer("https://localhost:" + port() + "/tenant-1");
@@ -157,9 +157,9 @@ public class AuthorizationServerMetadataResolveTest {
 				false);
 			fail();
 		} catch (GeneralException generalException) {
-			assertEquals("Wrong message",
-				"The returned issuer doesn't match the expected: https://localhost:" + port() + "/tenant-1",
-				generalException.getMessage());
+			assertEquals("The returned issuer doesn't match the expected: https://localhost:" + port() + "/tenant-1",
+				generalException.getMessage(),
+				"Wrong message");
 		}
 
 		AuthorizationServerMetadata resolvedMetadata = AuthorizationServerMetadata.resolve(
@@ -182,7 +182,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveWithConfigurator()
+	void resolveWithConfigurator()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -213,7 +213,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveInvalidMetadata()
+	void resolveInvalidMetadata()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -236,7 +236,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveNotFound404()
+	void resolveNotFound404()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -259,7 +259,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testIssuerMismatch()
+	void issuerMismatch()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -285,7 +285,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testIssuerWithAltBaseURL() throws Exception {
+	void issuerWithAltBaseURL() throws Exception {
 
 		Issuer issuer = new Issuer("https://op.example.com");
 		URL altBaseURL = new URL("http://localhost:" + port());
@@ -311,7 +311,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveURL_illegalIssuer() {
+	void resolveURLIllegalIssuer() {
 
 		try {
 			AuthorizationServerMetadata.resolveURL(new Issuer("a b c"));
@@ -323,7 +323,7 @@ public class AuthorizationServerMetadataResolveTest {
 
 
 	@Test
-	public void testResolveURL_illegalIssuer_containsQuery() {
+	void resolveURLIllegalIssuerContainsQuery() {
 
 		try {
 			AuthorizationServerMetadata.resolveURL(new Issuer("https://op.example.com?abc"));

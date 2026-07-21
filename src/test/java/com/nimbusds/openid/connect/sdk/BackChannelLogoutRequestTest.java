@@ -36,7 +36,7 @@ import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.claims.LogoutTokenClaimsSet;
 import com.nimbusds.openid.connect.sdk.claims.SessionID;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -48,8 +48,12 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class BackChannelLogoutRequestTest extends TestCase {
+
+class BackChannelLogoutRequestTest {
 
 
 	private static final RSAKey RSA_JWK;
@@ -116,7 +120,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testLifeCycle()
+	@Test
+	void lifeCycle()
 		throws Exception {
 
 		JWT logoutToken = createSignedLogoutToken();
@@ -155,7 +160,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParseMissingParams() {
+	@Test
+	void parseMissingParams() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -169,7 +175,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidJWT() {
+	@Test
+	void parseInvalidJWT() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -184,7 +191,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testRejectPlainJWT_constructor() {
+	@Test
+	void rejectPlainJWTConstructor() {
 
 		URI LOGOUT_ENDPOINT_URI = URI.create("https://rp.example.com/logout");
 
@@ -199,7 +207,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testRejectPlainJWT_parse() {
+	@Test
+	void rejectPlainJWTParse() {
 
 		PlainJWT jwt = new PlainJWT(createLogoutTokenClaimsSet());
 
@@ -216,7 +225,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testRejectGET() {
+	@Test
+	void rejectGET() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, LOGOUT_ENDPOINT_URL);
 		JWT logoutToken = createSignedLogoutToken();
@@ -231,7 +241,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testIgnoreMissingContentType()
+	@Test
+	void ignoreMissingContentType()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);
@@ -244,7 +255,8 @@ public class BackChannelLogoutRequestTest extends TestCase {
 	}
 
 
-	public void testIgnoreMismatchedContentType()
+	@Test
+	void ignoreMismatchedContentType()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URL);

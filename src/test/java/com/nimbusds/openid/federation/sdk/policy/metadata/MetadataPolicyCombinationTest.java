@@ -18,22 +18,25 @@
 package com.nimbusds.openid.federation.sdk.policy.metadata;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataParameterPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.MetadataPolicy;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class MetadataPolicyCombinationTest extends TestCase {
-	
-	
+
+class MetadataPolicyCombinationTest {
+
+
 	// https://openid.net/specs/openid-connect-federation-1_0.html#rfc.section.4.1.3.1
-	public void testExample() throws ParseException, PolicyViolationException {
+	@Test
+	void example() throws Exception {
 	
 		String federationRpPolicyJSON =
 			"{" +
@@ -96,7 +99,8 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	}
 
 
-	public void testScenario_add_add_supersetOf() throws Exception {
+	@Test
+	void scenarioAddAddSupersetOf() throws Exception {
 
 		String policy_TA_JSON = "{\"add\": [\"A\"]}";
 		String policy_INT1_JSON = "{\"add\": [\"B\"]}";
@@ -113,7 +117,8 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	}
 
 
-	public void testScenario_add_supersetOf_add() throws Exception {
+	@Test
+	void scenarioAddSupersetOfAdd() throws Exception {
 
 		String policy_TA_JSON = "{\"add\": [\"A\"]}";
 		String policy_INT1_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
@@ -135,7 +140,8 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	}
 
 
-	public void testScenario_add_supersetOf() throws Exception {
+	@Test
+	void scenarioAddSupersetOf() throws Exception {
 
 		String policy_TA_JSON = "{\"add\": [\"A\"]}";
 		String policy_INT_JSON = "{\"superset_of\": [\"A\",\"B\"]}";
@@ -155,7 +161,8 @@ public class MetadataPolicyCombinationTest extends TestCase {
 	}
 
 
-	public void testScenario_specDevelopment_2024_03_01() throws Exception {
+	@Test
+	void scenarioSpecDevelopment20240301() throws Exception {
 
 		Set<OperatorName> crit = null;
 

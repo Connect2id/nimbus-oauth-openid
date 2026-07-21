@@ -18,24 +18,24 @@
 package com.nimbusds.openid.federation.sdk.registration;
 
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-
-
-public class ClientRegistrationTypeTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 
-        @Test
-        public void testConstants() {
+class ClientRegistrationTypeTest {
+
+
+	@Test
+	void constants() {
 		
 		assertEquals("automatic", ClientRegistrationType.AUTOMATIC.getValue());
 		assertEquals("explicit", ClientRegistrationType.EXPLICIT.getValue());
 	}
 
-        @Test
-        public void testConstructor() {
+	@Test
+	void constructor() {
 		
 		ClientRegistrationType federationType = new ClientRegistrationType("automatic");
 		assertEquals("automatic", federationType.getValue());
@@ -44,8 +44,8 @@ public class ClientRegistrationTypeTest {
 		assertEquals(ClientRegistrationType.AUTOMATIC.hashCode(), federationType.hashCode());
 	}
 
-        @Test
-        public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(ClientRegistrationType.AUTOMATIC, ClientRegistrationType.EXPLICIT);
 		assertNotEquals(ClientRegistrationType.AUTOMATIC.hashCode(), ClientRegistrationType.EXPLICIT.hashCode());

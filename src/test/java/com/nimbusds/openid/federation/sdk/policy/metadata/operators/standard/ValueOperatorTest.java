@@ -18,36 +18,43 @@
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class ValueOperatorTest extends TestCase {
+
+class ValueOperatorTest {
 
 
-	public void testActionType() {
+	@Test
+	void actionType() {
 
 		assertEquals(Collections.singleton(ActionType.MODIFY), new ValueOperator().getActionTypes());
 	}
-	
-	
-	public void testOperationName() {
+
+
+	@Test
+	void operationName() {
 		
 		ValueOperator value = new ValueOperator();
 		assertEquals(new OperatorName("value"), value.getOperatorName());
 	}
-	
-	
-	public void testNullConfig()
-		throws PolicyViolationException {
+
+
+	@Test
+	void nullConfig()
+		throws Exception {
 
 		ValueOperator value = new ValueOperator();
 		value.configure(null);
@@ -76,8 +83,9 @@ public class ValueOperatorTest extends TestCase {
 	}
 
 
-	public void testBooleanMetadataParameter()
-		throws PolicyViolationException {
+	@Test
+	void booleanMetadataParameter()
+		throws Exception {
 
 		for (boolean config: Arrays.asList(true, false)) {
 
@@ -93,10 +101,11 @@ public class ValueOperatorTest extends TestCase {
 			assertEquals(config, value.apply(false));
 		}
 	}
-	
 
-	public void testNumberMetadataParameter()
-		throws PolicyViolationException {
+
+	@Test
+	void numberMetadataParameter()
+		throws Exception {
 		
 		ValueOperator value = new ValueOperator();
 		int config = 200;
@@ -109,10 +118,11 @@ public class ValueOperatorTest extends TestCase {
 		assertEquals(config, value.apply(null));
 		assertEquals(config, value.apply("abc"));
 	}
-	
 
-	public void testStringMetadataParameter()
-		throws PolicyViolationException {
+
+	@Test
+	void stringMetadataParameter()
+		throws Exception {
 		
 		ValueOperator value = new ValueOperator();
 		String config = "support@federation.example.com";
@@ -125,10 +135,11 @@ public class ValueOperatorTest extends TestCase {
 		assertEquals(config, value.apply(null));
 		assertEquals(config, value.apply("abc"));
 	}
-	
 
-	public void testStringArrayMetadataParameterParam()
-		throws PolicyViolationException {
+
+	@Test
+	void stringArrayMetadataParameterParam()
+		throws Exception {
 		
 		ValueOperator value = new ValueOperator();
 		List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
@@ -141,10 +152,11 @@ public class ValueOperatorTest extends TestCase {
 		assertEquals(config, value.apply(null));
 		assertEquals(config, value.apply(Collections.singletonList("abc")));
 	}
-	
-	
-	public void testJSONObjectMetadataParameter()
-		throws PolicyViolationException {
+
+
+	@Test
+	void jsonObjectMetadataParameter()
+		throws Exception {
 		
 		ValueOperator value = new ValueOperator();
 		JSONObject config = new JSONObject();
@@ -158,10 +170,11 @@ public class ValueOperatorTest extends TestCase {
 		assertEquals(config, value.apply(null));
 		assertEquals(config, value.apply(Collections.singletonList("abc")));
 	}
-	
-	
-	public void testOperatorNotConfigured()
-		throws PolicyViolationException {
+
+
+	@Test
+	void operatorNotConfigured()
+		throws Exception {
 		
 		try {
 			new ValueOperator().apply(null);
@@ -177,10 +190,11 @@ public class ValueOperatorTest extends TestCase {
 			assertEquals("The operator must be configured", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseNullConfig()
-		throws ParseException {
+
+
+	@Test
+	void parseNullConfig()
+		throws Exception {
 		
 		ValueOperator value = new ValueOperator();
 		value.parseConfiguration(null);
@@ -188,37 +202,41 @@ public class ValueOperatorTest extends TestCase {
 	}
 
 
-	public void testParseBooleanConfig()
-		throws ParseException {
+	@Test
+	void parseBooleanConfig()
+		throws Exception {
 
 		ValueOperator value = new ValueOperator();
 		value.parseConfiguration(true);
 		assertEquals(true, value.getConfiguredValue());
 	}
-	
-	
-	public void testParseStringConfig()
-		throws ParseException {
+
+
+	@Test
+	void parseStringConfig()
+		throws Exception {
 		
 		ValueOperator value = new ValueOperator();
 		String config = "support@federation.example.com";
 		value.parseConfiguration(config);
 		assertEquals(config, value.getConfiguredValue());
 	}
-	
-	
-	public void testParseStringListConfig()
-		throws ParseException {
+
+
+	@Test
+	void parseStringListConfig()
+		throws Exception {
 		
 		ValueOperator value = new ValueOperator();
 		List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
 		value.parseConfiguration(config);
 		assertEquals(config, value.getConfiguredValue());
 	}
-	
-	
-	public void testParseJSONObjectConfig()
-		throws ParseException {
+
+
+	@Test
+	void parseJSONObjectConfig()
+		throws Exception {
 
 		ValueOperator value = new ValueOperator();
 		JSONObject config = new JSONObject();
@@ -226,10 +244,11 @@ public class ValueOperatorTest extends TestCase {
 		value.parseConfiguration(config);
 		assertEquals(config, value.getConfiguredValue());
 	}
-	
-	
-	public void testMerge_boolean()
-		throws PolicyViolationException {
+
+
+	@Test
+	void mergeBoolean()
+		throws Exception {
 	
 		ValueOperator merged = (ValueOperator) ValueOperator.create(true).mergeSubordinate(ValueOperator.create(true));
 		assertTrue((Boolean) merged.getConfiguredValue());
@@ -241,10 +260,11 @@ public class ValueOperatorTest extends TestCase {
 			assertEquals("Value mismatch", e.getMessage());
 		}
 	}
-	
-	
-	public void testMerge_number()
-		throws PolicyViolationException {
+
+
+	@Test
+	void mergeNumber()
+		throws Exception {
 	
 		ValueOperator o1 = new ValueOperator();
 		o1.configure(400);
@@ -270,10 +290,11 @@ public class ValueOperatorTest extends TestCase {
 			assertEquals("Value mismatch", e.getMessage());
 		}
 	}
-	
-	
-	public void testMerge_string()
-		throws PolicyViolationException {
+
+
+	@Test
+	void mergeString()
+		throws Exception {
 	
 		ValueOperator o1 = new ValueOperator();
 		o1.configure("a");
@@ -295,10 +316,11 @@ public class ValueOperatorTest extends TestCase {
 			assertEquals("Value mismatch", e.getMessage());
 		}
 	}
-	
-	
-	public void testMerge_stringList()
-		throws PolicyViolationException {
+
+
+	@Test
+	void mergeStringList()
+		throws Exception {
 	
 		ValueOperator o1 = new ValueOperator();
 		o1.configure(Arrays.asList("a", "b"));
@@ -320,10 +342,11 @@ public class ValueOperatorTest extends TestCase {
 			assertEquals("Value mismatch", e.getMessage());
 		}
 	}
-	
-	
-	public void testMerge_jsonObject()
-		throws PolicyViolationException {
+
+
+	@Test
+	void mergeJsonObject()
+		throws Exception {
 		
 		JSONObject jsonObject_1 = new JSONObject();
 		jsonObject_1.put("key-1", "value-1");

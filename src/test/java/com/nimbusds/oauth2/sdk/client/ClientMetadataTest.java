@@ -29,7 +29,6 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.oauth2.sdk.GrantType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.ResponseType;
@@ -45,19 +44,25 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 import org.apache.commons.math3.util.Combinations;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class ClientMetadataTest extends TestCase {
+
+class ClientMetadataTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = ClientMetadata.getRegisteredParameterNames();
 
@@ -105,7 +110,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testProhibitedRedirectURISchemes() {
+	@Test
+	void prohibitedRedirectURISchemes() {
 
 		assertTrue(ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES.contains("data"));
 		assertTrue(ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES.contains("javascript"));
@@ -114,7 +120,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testProhibitedRedirectURIQueryParamNames() {
+	@Test
+	void prohibitedRedirectURIQueryParamNames() {
 
 		assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.contains("code"));
 		assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.contains("state"));
@@ -123,7 +130,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParse()
+	@Test
+	void serializeAndParse()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -367,7 +375,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParse_deprecatedInternetAddressContacts()
+	@Test
+	void serializeAndParseDeprecatedInternetAddressContacts()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -535,7 +544,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testCopyConstructor()
+	@Test
+	void copyConstructor()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -766,7 +776,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testApplyDefaults()
+	@Test
+	void applyDefaults()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -810,7 +821,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testApplyDefaults_JARM_implicitJWEEnc()
+	@Test
+	void applyDefaultsJARMImplicitJWEEnc()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -833,7 +845,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testCustomFields()
+	@Test
+	void customFields()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -854,7 +867,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSetSingleRedirectURI()
+	@Test
+	void setSingleRedirectURI()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -871,7 +885,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSetNullRedirectURI() {
+	@Test
+	void setNullRedirectURI() {
 
 		ClientMetadata meta = new ClientMetadata();
 		meta.setRedirectionURI(null);
@@ -887,7 +902,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSetNullRedirectURIs() {
+	@Test
+	void setNullRedirectURIs() {
 
 		ClientMetadata meta = new ClientMetadata();
 		meta.setRedirectionURIs(null);
@@ -903,7 +919,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testGetRedirectionURIStrings()
+	@Test
+	void getRedirectionURIStrings()
 		throws Exception {
 
 		ClientMetadata meta = new ClientMetadata();
@@ -928,7 +945,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		String json = "{\n" +
@@ -951,7 +969,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testParseBadRedirectionURI() {
+	@Test
+	void parseBadRedirectionURI() {
 
 		String json = "{\n" +
 			" \"redirect_uris\":[\n" +
@@ -972,7 +991,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testHumanFacingURIsMustBeHTTPSorHTTP() throws LangTagException {
+	@Test
+	void humanFacingURIsMustBeHTTPSorHTTP() throws Exception {
 
 		ClientMetadata metadata = new ClientMetadata();
 
@@ -1063,7 +1083,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testClientCredentialsGrant()
+	@Test
+	void clientCredentialsGrant()
 		throws Exception {
 
 		JSONObject o = new JSONObject();
@@ -1091,7 +1112,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testPasswordGrant()
+	@Test
+	void passwordGrant()
 		throws Exception {
 
 		JSONObject o = new JSONObject();
@@ -1119,7 +1141,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testNoGrant()
+	@Test
+	void noGrant()
 		throws Exception {
 
 		JSONObject o = new JSONObject();
@@ -1149,7 +1172,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testClientAuthNoneWithImplicitGrant() {
+	@Test
+	void clientAuthNoneWithImplicitGrant() {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setGrantTypes(Collections.singleton(GrantType.IMPLICIT));
@@ -1163,7 +1187,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRejectFragmentInRedirectURI() {
+	@Test
+	void rejectFragmentInRedirectURI() {
 
 		URI redirectURIWithFragment = URI.create("https://example.com/cb#fragment");
 
@@ -1200,7 +1225,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testCustomRedirectURIScheme() throws ParseException {
+	@Test
+	void customRedirectURIScheme() throws Exception {
 
 		URI redirectURI = URI.create("myapp://login-callback");
 
@@ -1216,7 +1242,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRejectProhibitedSchemeInRedirectURI() {
+	@Test
+	void rejectProhibitedSchemeInRedirectURI() {
 
 		for (String scheme: ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES) {
 
@@ -1256,7 +1283,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRedirectURIWithQueryParams() throws ParseException {
+	@Test
+	void redirectURIWithQueryParams() throws Exception {
 
 		URI redirectURI = URI.create("https://rp.example.com/cb?iss=123");
 
@@ -1272,7 +1300,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRejectProhibitedQueryParamsInRedirectURI() {
+	@Test
+	void rejectProhibitedQueryParamsInRedirectURI() {
 
 		for (String queryParamName: RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES) {
 
@@ -1312,7 +1341,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testInvalidMetadataError() {
+	@Test
+	void invalidMetadataError() {
 
 		JSONObject o = new JSONObject();
 		o.put("response_types", 123);
@@ -1328,7 +1358,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testPermitParseNullValues()
+	@Test
+	void permitParseNullValues()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
@@ -1342,7 +1373,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testGetOneRedirectionURI() {
+	@Test
+	void getOneRedirectionURI() {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 
@@ -1359,8 +1391,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testCustomParameters()
-		throws ParseException {
+	@Test
+	void customParameters()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("grant_types", Collections.singletonList("code"));
@@ -1374,8 +1407,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSoftwareVersion_string()
-		throws ParseException {
+	@Test
+	void softwareVersionString()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setSoftwareVersion(new SoftwareVersion("1.0"));
@@ -1390,8 +1424,9 @@ public class ClientMetadataTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/348/clientmetadataparse-normalize
-	public void testSoftwareVersion_integer()
-		throws ParseException {
+	@Test
+	void softwareVersionInteger()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.applyDefaults();
@@ -1407,8 +1442,9 @@ public class ClientMetadataTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/348/clientmetadataparse-normalize
-	public void testSoftwareVersion_float()
-		throws ParseException {
+	@Test
+	void softwareVersionFloat()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.applyDefaults();
@@ -1423,8 +1459,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSoftwareStatement()
-		throws JOSEException, java.text.ParseException, ParseException {
+	@Test
+	void softwareStatement()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		assertNull(clientMetadata.getSoftwareStatement());
@@ -1469,8 +1506,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testDPoP_defaultFalse()
-		throws ParseException {
+	@Test
+	void dPoPDefaultFalse()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 
@@ -1486,8 +1524,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testDPoP_true()
-		throws ParseException {
+	@Test
+	void dPoPTrue()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		assertFalse(clientMetadata.getDPoPBoundAccessTokens());
@@ -1505,8 +1544,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testJARM()
-		throws ParseException {
+	@Test
+	void jarm()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 
@@ -1537,7 +1577,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testJARM_rejectNoneJWSAlg() {
+	@Test
+	void jarmRejectNoneJWSAlg() {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 
@@ -1550,7 +1591,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireOneTLSSubjectParam_toJSONObject() {
+	@Test
+	void requireOneTLSSubjectParamToJSONObject() {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.TLS_CLIENT_AUTH);
@@ -1567,7 +1609,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireOneTLSSubjectParam_parse() {
+	@Test
+	void requireOneTLSSubjectParamParse() {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.TLS_CLIENT_AUTH);
@@ -1589,7 +1632,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRejectMoreThanOneTLSSubjectParam_toJSONObject() {
+	@Test
+	void rejectMoreThanOneTLSSubjectParamToJSONObject() {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.setTokenEndpointAuthMethod(ClientAuthenticationMethod.TLS_CLIENT_AUTH);
@@ -1666,7 +1710,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRejectMoreThanOneTLSSubjectParam_parse() {
+	@Test
+	void rejectMoreThanOneTLSSubjectParamParse() {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.applyDefaults();
@@ -1703,8 +1748,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR()
-		throws ParseException {
+	@Test
+	void par()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		assertFalse(clientMetadata.requiresPushedAuthorizationRequests());
@@ -1722,8 +1768,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR_required()
-		throws ParseException {
+	@Test
+	void parRequired()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		clientMetadata.requiresPushedAuthorizationRequests(true);
@@ -1742,8 +1789,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRAR()
-		throws ParseException {
+	@Test
+	void rar()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 
@@ -1763,8 +1811,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testRAR_parseNullItems()
-		throws ParseException {
+	@Test
+	void rarParseNullItems()
+		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
 		JSONObject jsonObject = clientMetadata.toJSONObject();
@@ -1776,7 +1825,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testFederationFields()
+	@Test
+	void federationFields()
 		throws Exception {
 
 		ClientMetadata clientMetadata = new ClientMetadata();
@@ -1819,8 +1869,9 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParseWithJWKs()
-		throws JOSEException, ParseException {
+	@Test
+	void serializeAndParseWithJWKs()
+		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
 			.keyIDFromThumbprint(true)
@@ -1838,7 +1889,8 @@ public class ClientMetadataTest extends TestCase {
 	}
 
 
-	public void testClientInformationFieldsMustNotBeParsedAsCustom() throws URISyntaxException, ParseException {
+	@Test
+	void clientInformationFieldsMustNotBeParsedAsCustom() throws Exception {
 
 		ClientMetadata metadata = new ClientMetadata();
 		metadata.setRedirectionURI(new URI("https://example.com/1"));

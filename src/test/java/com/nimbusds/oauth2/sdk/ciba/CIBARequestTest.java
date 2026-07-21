@@ -33,18 +33,24 @@ import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.OIDCClaimsRequest;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class CIBARequestTest extends TestCase {
+
+class CIBARequestTest {
 
 	private static final URI ENDPOINT_URI = URI.create("https://c2id.com/ciba/");
 
@@ -145,13 +151,15 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals(1024, CIBARequest.CLIENT_NOTIFICATION_TOKEN_MAX_LENGTH);
 	}
 
 
-	public void testGetRegisteredParameterNames() {
+	@Test
+	void getRegisteredParameterNames() {
 
 		Set<String> paramNames = CIBARequest.getRegisteredParameterNames();
 
@@ -176,7 +184,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstructor_requiredOnly()
+	@Test
+	void constructorRequiredOnly()
 		throws Exception {
 
 		CIBARequest request = new CIBARequest(
@@ -227,7 +236,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstructor_allSet() throws Exception {
+	@Test
+	void constructorAllSet() throws Exception {
 
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
 			CIBARequest request = new CIBARequest(
@@ -347,7 +357,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testBuilders_deprecatedLoginHintTokenString() {
+	@Test
+	void buildersDeprecatedLoginHintTokenString() {
 
 		// Regular
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
@@ -441,7 +452,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testBuilders() {
+	@Test
+	void builders() {
 
 		// Regular
 		for (CIBAHintType hintBy: CIBAHintType.values()) {
@@ -537,7 +549,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testSignedRequest()
+	@Test
+	void signedRequest()
 		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
@@ -596,7 +609,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectExcessiveClientNotificationToken() {
+	@Test
+	void constructorRejectExcessiveClientNotificationToken() {
 
 		IllegalArgumentException exception = null;
 		try {
@@ -623,7 +637,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectMissingIdentityHint() {
+	@Test
+	void constructorRejectMissingIdentityHint() {
 
 		IllegalArgumentException exception = null;
 		try {
@@ -650,7 +665,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectMoreThanOneIdentityHint() {
+	@Test
+	void constructorRejectMoreThanOneIdentityHint() {
 
 		IllegalArgumentException exception = null;
 		try {
@@ -746,7 +762,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectZeroExpiry() {
+	@Test
+	void constructorRejectZeroExpiry() {
 
 		IllegalArgumentException exception = null;
 		try {
@@ -773,7 +790,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectNegativeExpiry() {
+	@Test
+	void constructorRejectNegativeExpiry() {
 
 		IllegalArgumentException exception = null;
 		try {
@@ -800,7 +818,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_expectPOST() {
+	@Test
+	void parseExpectPOST() {
 
 		try {
 			CIBARequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT_URL));
@@ -811,7 +830,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_expectContentTypeURLEncoded() {
+	@Test
+	void parseExpectContentTypeURLEncoded() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 
@@ -833,7 +853,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_idTokenHintNotJWT() {
+	@Test
+	void parseIdTokenHintNotJWT() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
@@ -849,7 +870,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectExpiryString() {
+	@Test
+	void parseRejectExpiryString() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
@@ -865,8 +887,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectNegativeExpiry()
-		throws UnsupportedEncodingException {
+	@Test
+	void parseRejectNegativeExpiry()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
@@ -882,8 +905,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectZeroExpiry()
-		throws UnsupportedEncodingException {
+	@Test
+	void parseRejectZeroExpiry()
+		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
@@ -899,7 +923,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectExcessiveClientNotificationToken() {
+	@Test
+	void parseRejectExcessiveClientNotificationToken() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		CLIENT_AUTH.applyTo(httpRequest);
@@ -915,7 +940,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectIfAuthMissing() {
+	@Test
+	void parseRejectIfAuthMissing() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT_URL);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -930,7 +956,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testRoundTrip_privateKeyJWTClientAuthentication()
+	@Test
+	void roundTripPrivateKeyJWTClientAuthentication()
 		throws Exception {
 
 		RSAKey clientKey = new RSAKeyGenerator(2048)
@@ -971,8 +998,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithNullScopeParameter()
-		throws ParseException {
+	@Test
+	void withNullScopeParameter()
+		throws Exception {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
@@ -1002,8 +1030,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithEmptyScopeParameter()
-		throws ParseException {
+	@Test
+	void withEmptyScopeParameter()
+		throws Exception {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
@@ -1033,8 +1062,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithClaimsParameter()
-		throws ParseException {
+	@Test
+	void withClaimsParameter()
+		throws Exception {
 
 		assertEquals("{\"id_token\":{\"email\":null}}", CLAIMS.toJSONString());
 
@@ -1066,8 +1096,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithClaimsAndLocalesParameters()
-		throws ParseException {
+	@Test
+	void withClaimsAndLocalesParameters()
+		throws Exception {
 
 		assertEquals("{\"id_token\":{\"email\":null}}", CLAIMS.toJSONString());
 
@@ -1102,8 +1133,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithPurposeParameter()
-		throws ParseException {
+	@Test
+	void withPurposeParameter()
+		throws Exception {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
@@ -1131,8 +1163,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithResourceParameter()
-		throws ParseException {
+	@Test
+	void withResourceParameter()
+		throws Exception {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
@@ -1160,8 +1193,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithTwoResourceParameters()
-		throws ParseException {
+	@Test
+	void withTwoResourceParameters()
+		throws Exception {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
@@ -1189,7 +1223,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParseWithIllegalResourceParameter() {
+	@Test
+	void parseWithIllegalResourceParameter() {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
@@ -1215,8 +1250,9 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testWithRequestContextParameter()
-		throws ParseException {
+	@Test
+	void withRequestContextParameter()
+		throws Exception {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,
@@ -1244,7 +1280,8 @@ public class CIBARequestTest extends TestCase {
 	}
 
 
-	public void testParseWithIllegalRequestContextParameter() {
+	@Test
+	void parseWithIllegalRequestContextParameter() {
 
 		CIBARequest request = new CIBARequest.Builder(
 			CLIENT_AUTH,

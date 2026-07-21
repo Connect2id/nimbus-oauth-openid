@@ -18,7 +18,6 @@
 package com.nimbusds.openid.federation.sdk.trust;
 
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
@@ -26,21 +25,21 @@ import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
 import com.nimbusds.openid.federation.sdk.policy.constraints.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static com.nimbusds.openid.federation.sdk.trust.TrustChainTest.*;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 
-public class TrustChainSetTest {
+class TrustChainSetTest {
 
 
 	@Test
-	public void testEmpty() {
+	void empty() {
 
 		TrustChainSet set = new TrustChainSet();
 
@@ -51,7 +50,7 @@ public class TrustChainSetTest {
 
 
 	@Test
-        public void testWithTwoTrustChains() throws JOSEException, InvalidTrustChainException {
+	void withTwoTrustChains() throws Exception {
 		
 		// trust chain with leaf and anchor
 		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);
@@ -133,7 +132,7 @@ public class TrustChainSetTest {
 
 
 	@Test
-        public void testOneLongTrustChain() throws JOSEException, InvalidTrustChainException {
+	void oneLongTrustChain() throws Exception {
 
 		// trust chain with leaf, intermediate and anchor
 		EntityConfiguration leafEC = EntityConfiguration.sign(createClaimsSetForOP(), OP_RSA_JWK);

@@ -22,33 +22,40 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDExactMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDMatch;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDSubtreeMatch;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class EntityIDMatchTest extends TestCase {
-	
-	
-	public void testParseExactMatch() throws ParseException {
+class EntityIDMatchTest {
+
+
+	@Test
+	void parseExactMatch() throws Exception {
 		
 		EntityIDMatch c = EntityIDMatch.parse("https://example.com/federation");
-		
-		assertTrue(c instanceof EntityIDExactMatch);
+
+		assertInstanceOf(EntityIDExactMatch.class, c);
 		EntityIDExactMatch exact = (EntityIDExactMatch)c;
 		assertEquals("https://example.com/federation", exact.toString());
 	}
 
 
-	public void testParseSubtreeMatch() throws ParseException {
+	@Test
+	void parseSubtreeMatch() throws Exception {
 
 		EntityIDMatch c = EntityIDMatch.parse("https://.example.com/federation");
-		
-		assertTrue(c instanceof EntityIDSubtreeMatch);
+
+		assertInstanceOf(EntityIDSubtreeMatch.class, c);
 		EntityIDSubtreeMatch subtree = (EntityIDSubtreeMatch) c;
 		assertEquals("https://.example.com/federation", subtree.toString());
 	}
 
 
-	public void testParseException_scheme() {
+	@Test
+	void parseExceptionScheme() {
 
 		try {
 			EntityIDMatch.parse("ftp://example.com");
@@ -59,7 +66,8 @@ public class EntityIDMatchTest extends TestCase {
 	}
 
 
-	public void testParseException_noHost() {
+	@Test
+	void parseExceptionNoHost() {
 
 		try {
 			EntityIDMatch.parse("https:///");

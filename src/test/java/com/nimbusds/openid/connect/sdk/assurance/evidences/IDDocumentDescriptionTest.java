@@ -18,20 +18,23 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 
 
-public class IDDocumentDescriptionTest extends TestCase {
+class IDDocumentDescriptionTest {
 
 
-	public void testMinimal() throws ParseException {
+	@Test
+	void minimal() throws Exception {
 
 		IDDocumentDescription idDocumentDescription = new IDDocumentDescription(IDDocumentType.IDCARD, null, null, null, null, null);
 
@@ -57,7 +60,8 @@ public class IDDocumentDescriptionTest extends TestCase {
 	}
 
 
-	public void testWithIssuerDetails() throws ParseException {
+	@Test
+	void withIssuerDetails() throws Exception {
 
 		String issuerName = "XYZ Issuing Authority";
 		CountryCode countryCode = new ISO3166_1Alpha2CountryCode("BG");
@@ -89,7 +93,8 @@ public class IDDocumentDescriptionTest extends TestCase {
 	}
 
 
-	public void testComplete() throws ParseException {
+	@Test
+	void complete() throws Exception {
 
 		String number = "1628488669";
 		String issuerName = "XYZ Issuing Authority";

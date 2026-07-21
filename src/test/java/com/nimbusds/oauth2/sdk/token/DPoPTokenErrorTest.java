@@ -24,17 +24,21 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.Scope;
 
 
-public class DPoPTokenErrorTest extends TestCase {
+class DPoPTokenErrorTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertNull(DPoPTokenError.MISSING_TOKEN.getCode());
 		assertNull(DPoPTokenError.MISSING_TOKEN.getDescription());
@@ -63,8 +67,9 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor()
-		throws ParseException {
+	@Test
+	void minimalConstructor()
+		throws Exception {
 
 		String code = "invalid_request";
 		String description = "Invalid request";
@@ -94,8 +99,9 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testPartConstructor()
-		throws ParseException {
+	@Test
+	void partConstructor()
+		throws Exception {
 
 		String code = "invalid_request";
 		String description = "Invalid request";
@@ -125,8 +131,9 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testFullConstructor()
-		throws ParseException {
+	@Test
+	void fullConstructor()
+		throws Exception {
 
 		String code = "invalid_request";
 		String description = "Invalid request";
@@ -161,7 +168,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParseWWWAuthHeader()
+	@Test
+	void serializeAndParseWWWAuthHeader()
 		throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.INVALID_TOKEN.setRealm("example.com");
@@ -178,7 +186,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testNullRealm() {
+	@Test
+	void nullRealm() {
 
 		DPoPTokenError error = DPoPTokenError.INVALID_REQUEST.setRealm(null);
 
@@ -186,49 +195,53 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testNoErrorCode()
+	@Test
+	void noErrorCode()
 		throws Exception {
 
 		String wwwAuth = "DPoP realm=\"example.com\"";
 
 		DPoPTokenError error = DPoPTokenError.parse(wwwAuth);
 
-		assertEquals(error, DPoPTokenError.MISSING_TOKEN);
+		assertEquals(DPoPTokenError.MISSING_TOKEN, error);
 
 		assertEquals("example.com", error.getRealm());
 		assertNull(error.getCode());
 	}
 
 
-	public void testEmptyRealm()
+	@Test
+	void emptyRealm()
 		throws Exception {
 
 		String wwwAuth = "DPoP realm=\"\"";
 
 		DPoPTokenError error = DPoPTokenError.parse(wwwAuth);
 
-		assertEquals(error, DPoPTokenError.MISSING_TOKEN);
+		assertEquals(DPoPTokenError.MISSING_TOKEN, error);
 
 		assertEquals("", error.getRealm());
 		assertNull(error.getCode());
 	}
 
 
-	public void testBlankRealm()
+	@Test
+	void blankRealm()
 		throws Exception {
 
 		String wwwAuth = "DPoP realm=\" \"";
 
 		DPoPTokenError error = DPoPTokenError.parse(wwwAuth);
 
-		assertEquals(error, DPoPTokenError.MISSING_TOKEN);
+		assertEquals(DPoPTokenError.MISSING_TOKEN, error);
 
 		assertEquals(" ", error.getRealm());
 		assertNull(error.getCode());
 	}
 
 
-	public void testRealmAtCharLimit256()
+	@Test
+	void realmAtCharLimit256()
 		throws Exception {
 
 		StringBuilder sb = new StringBuilder();
@@ -240,14 +253,15 @@ public class DPoPTokenErrorTest extends TestCase {
 
 		DPoPTokenError error = DPoPTokenError.parse(wwwAuth);
 
-		assertEquals(error, DPoPTokenError.MISSING_TOKEN);
+		assertEquals(DPoPTokenError.MISSING_TOKEN, error);
 
 		assertEquals(sb.toString(), error.getRealm());
 		assertNull(error.getCode());
 	}
 
 
-	public void testRealmBeyondCharLimit256()
+	@Test
+	void realmBeyondCharLimit256()
 		throws Exception {
 
 		StringBuilder sb = new StringBuilder();
@@ -259,13 +273,14 @@ public class DPoPTokenErrorTest extends TestCase {
 
 		DPoPTokenError error = DPoPTokenError.parse(wwwAuth);
 
-		assertEquals(error, DPoPTokenError.MISSING_TOKEN);
-		assertNull("Too long, not parsed", error.getRealm());
+		assertEquals(DPoPTokenError.MISSING_TOKEN, error);
+		assertNull(error.getRealm(), "Too long, not parsed");
 		assertNull(error.getCode());
 	}
 
 
-	public void testInsufficientScope()
+	@Test
+	void insufficientScope()
 		throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.INSUFFICIENT_SCOPE;
@@ -279,25 +294,29 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testSetDescription() {
+	@Test
+	void setDescription() {
 
 		assertEquals("description", DPoPTokenError.INSUFFICIENT_SCOPE.setDescription("description").getDescription());
 	}
 
 
-	public void testAppendDescription() {
+	@Test
+	void appendDescription() {
 
 		assertEquals("Insufficient scope: offline_access", DPoPTokenError.INSUFFICIENT_SCOPE.appendDescription(": offline_access").getDescription());
 	}
 
 
-	public void testSetHTTPStatusCode() {
+	@Test
+	void setHTTPStatusCode() {
 
 		assertEquals(400, DPoPTokenError.INSUFFICIENT_SCOPE.setHTTPStatusCode(400).getHTTPStatusCode());
 	}
 
 
-	public void testSetURI()
+	@Test
+	void setURI()
 		throws Exception {
 
 		URI uri = new URI("https://example.com");
@@ -306,7 +325,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testSetJWSAlgorithms() {
+	@Test
+	void setJWSAlgorithms() {
 
 		Set<JWSAlgorithm> jwsAlgorithms = new HashSet<>(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.ES256));
 
@@ -314,13 +334,15 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testSetJWSAlgorithms_null() {
+	@Test
+	void setJWSAlgorithmsNull() {
 
 		assertNull(DPoPTokenError.INVALID_TOKEN.setJWSAlgorithms(null).getJWSAlgorithms());
 	}
 
 
-	public void testParseInvalidTokenHeader()
+	@Test
+	void parseInvalidTokenHeader()
 		throws Exception {
 
 		String header = "DPoP error=\"invalid_token\", error_description=\"Invalid access token\"";
@@ -335,7 +357,8 @@ public class DPoPTokenErrorTest extends TestCase {
 
 
 	// see https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/197/userinfo-error-response-by-google-not
-	public void testParseGoogleDPoPTokenError()
+	@Test
+	void parseGoogleDPoPTokenError()
 		throws Exception {
 
 		String header = "DPoP realm=\"https://acounts.google.com/\", error=invalid_token";
@@ -350,7 +373,8 @@ public class DPoPTokenErrorTest extends TestCase {
 
 
 	// see https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/197/userinfo-error-response-by-google-not
-	public void testParseGoogleDPoPTokenError_extended()
+	@Test
+	void parseGoogleDPoPTokenErrorExtended()
 		throws Exception {
 
 		String header = "DPoP realm=\"https://acounts.google.com/\", error=invalid_token, error_description=\"Invalid access token\"";
@@ -364,7 +388,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testRealmWithEscapeDoubleQuotes()
+	@Test
+	void realmWithEscapeDoubleQuotes()
 		throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.INVALID_TOKEN.setRealm("\"my-realm\"");
@@ -381,7 +406,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testInvalidCharsInErrorCode() {
+	@Test
+	void invalidCharsInErrorCode() {
 
 		try {
 			new DPoPTokenError("\"invalid_token\"", null);
@@ -392,7 +418,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testInvalidCharsInErrorDescription() {
+	@Test
+	void invalidCharsInErrorDescription() {
 
 		try {
 			new DPoPTokenError("invalid_token", "Invalid token: \"abc\"");
@@ -403,7 +430,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testInvalidCharsInScope() {
+	@Test
+	void invalidCharsInScope() {
 
 		try {
 			DPoPTokenError.INSUFFICIENT_SCOPE.setScope(new Scope("read", "\"write\""));
@@ -414,16 +442,18 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testParseWWWAuthenticateHeader_invalidCharsInErrorCode()
-		throws ParseException {
+	@Test
+	void parseWWWAuthenticateHeaderInvalidCharsInErrorCode()
+		throws Exception {
 
 		// skip invalid error code
 		assertNull(DPoPTokenError.parse("DPoP error=\"\"invalid token\"").getCode());
 	}
 
 
-	public void testIgnoreParseInvalidErrorURI()
-		throws ParseException {
+	@Test
+	void ignoreParseInvalidErrorURI()
+		throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.parse("DPoP error=invalid_token, error_uri=\"a b c\"");
 
@@ -434,39 +464,44 @@ public class DPoPTokenErrorTest extends TestCase {
 
 	// Test lenient parsing with comma after DPoP
 	//  https://tools.ietf.org/html/rfc6750#section-3.1
-	public void testParseWithCommaAfterBearer() throws ParseException {
+	@Test
+	void parseWithCommaAfterBearer() throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.parse("DPoP, error=\"invalid_token\", error_description=\"The Token was expired\"");
 		assertEquals("invalid_token", error.getCode());
 		assertEquals("The Token was expired", error.getDescription());
 		assertNull(error.getRealm());
 		assertNull(error.getScope());
-		assertEquals("HTTP status code not known", 0, error.getHTTPStatusCode()); // Not known
+		assertEquals(0, error.getHTTPStatusCode(), "HTTP status code not known"); // Not known
 	}
 
 
-	public void testParse_emptyAlgs() throws ParseException {
+	@Test
+	void parseEmptyAlgs() throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.parse("DPoP algs=\"\"");
 		assertNull(error.getJWSAlgorithms());
 	}
 
 
-	public void testParse_oneAlg() throws ParseException {
+	@Test
+	void parseOneAlg() throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.parse("DPoP algs=\"RS256\"");
 		assertEquals(Collections.singleton(JWSAlgorithm.RS256), error.getJWSAlgorithms());
 	}
 
 
-	public void testParse_twoAlgs() throws ParseException {
+	@Test
+	void parseTwoAlgs() throws Exception {
 
 		DPoPTokenError error = DPoPTokenError.parse("DPoP algs=\"RS256 ES256\"");
 		assertEquals(new HashSet<>(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.ES256)), error.getJWSAlgorithms());
 	}
 
 
-	public void testRFCExample() throws ParseException {
+	@Test
+	void rfcExample() throws Exception {
 
 		String wwwHeader = "DPoP error=\"invalid_token\", error_description=\"Invalid DPoP key binding\", algs=\"ES256\"";
 
@@ -478,7 +513,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testRFCExampleAlgs() throws ParseException {
+	@Test
+	void rfcExampleAlgs() throws Exception {
 
 		String wwwHeader = "DPoP algs=\"ES256 PS256\"";
 
@@ -489,7 +525,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testParseRFCExampleAlgsDeprecated() throws ParseException {
+	@Test
+	void parseRFCExampleAlgsDeprecated() throws Exception {
 
 		String wwwHeader = "DPoP realm=\"WallyWorld\", algs=\"ES256 PS256\"";
 
@@ -500,7 +537,8 @@ public class DPoPTokenErrorTest extends TestCase {
 	}
 
 
-	public void testParseRFCExampleWithNonce() throws ParseException {
+	@Test
+	void parseRFCExampleWithNonce() throws Exception {
 
 		String wwwHeader = "DPoP error=\"use_dpop_nonce\", error_description=\"Resource server requires nonce in DPoP proof\"";
 

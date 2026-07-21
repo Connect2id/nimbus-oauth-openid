@@ -18,27 +18,31 @@
 package com.nimbusds.openid.connect.sdk.op;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class EndpointNameTest extends TestCase {
+class EndpointNameTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 		assertEquals("authorization_endpoint", EndpointName.AUTHORIZATION.getValue());
 		assertEquals("ar", EndpointName.AR.getValue());
 		assertEquals("pushed_authorization_request_endpoint", EndpointName.PAR.getValue());
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String name = "authorization_endpoint";
 		EndpointName endpointName = new EndpointName("authorization_endpoint");
 		assertEquals(name, endpointName.getValue());
 		assertEquals(name, endpointName.toString());
 
-		assertEquals(endpointName, EndpointName.AUTHORIZATION);
+		assertEquals(EndpointName.AUTHORIZATION, endpointName);
 		assertEquals(endpointName.hashCode(), EndpointName.AUTHORIZATION.hashCode());
 	}
 }

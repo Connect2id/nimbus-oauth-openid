@@ -17,12 +17,15 @@
 
 package com.nimbusds.openid.connect.sdk.nativesso;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class DeviceSSOScopeValueTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class DeviceSSOScopeValueTest {
 
 
-        public void testConstant() {
+	@Test
+	void constant() {
 
                 assertEquals("device_sso", DeviceSSOScopeValue.DEVICE_SSO.getValue());
         }

@@ -20,14 +20,17 @@ package com.nimbusds.openid.federation.sdk.api;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class FederationAPIErrorTest {
+class FederationAPIErrorTest {
 
 	@Test
-	public void testMinimalConstructor() {
+	void minimalConstructor() {
 
 		String code = "invalid_request";
 		String description = "Missing required iss (issuer) parameter";
@@ -60,7 +63,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testFullConstructor() {
+	void fullConstructor() {
 
 		String code = "invalid_request";
 		String description = "Missing required iss (issuer) parameter";
@@ -93,7 +96,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testWithNullParams() {
+	void withNullParams() {
 
 		FederationAPIError error = new FederationAPIError(null, null);
 		assertNull(error.getCode());
@@ -120,7 +123,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testWithHTTPStatusCode() {
+	void withHTTPStatusCode() {
 
 		FederationAPIError error = new FederationAPIError("invalid_request", "Missing iss");
 		assertEquals("invalid_request", error.getCode());
@@ -145,7 +148,7 @@ public class FederationAPIErrorTest {
 
 
 	@Test
-	public void testParseHTTPResponseNoContent() {
+	void parseHTTPResponseNoContent() {
 
 		HTTPResponse httpResponse = new HTTPResponse(400);
 		FederationAPIError error = FederationAPIError.parse(httpResponse);
@@ -155,7 +158,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testWithEmptyStrings() {
+	void withEmptyStrings() {
 
 		FederationAPIError error = new FederationAPIError("", "");
 		assertEquals("", error.getCode());
@@ -174,7 +177,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testCustomStatusCode() {
+	void customStatusCode() {
 
 		FederationAPIError error = new FederationAPIError("server_error", "Internal server error", 500);
 		assertEquals("server_error", error.getCode());
@@ -192,7 +195,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testParseJSONWithExtraFields() {
+	void parseJSONWithExtraFields() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("error", "invalid_request");
@@ -207,7 +210,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testWithOnlyCode() {
+	void withOnlyCode() {
 
 		FederationAPIError error = new FederationAPIError("invalid_request", null);
 		assertEquals("invalid_request", error.getCode());
@@ -230,7 +233,7 @@ public class FederationAPIErrorTest {
 	}
 
 	@Test
-	public void testWithOnlyDescription() {
+	void withOnlyDescription() {
 
 		FederationAPIError error = new FederationAPIError(null, "Missing parameter");
 		assertNull(error.getCode());

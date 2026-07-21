@@ -34,12 +34,14 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Date;
-
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 public class ExplicitClientRegistrationResponseTest {
@@ -95,8 +97,8 @@ public class ExplicitClientRegistrationResponseTest {
                         RP_INFO);
         }
 
-        @Test
-        public void testLifeCycle_success() throws Exception {
+	@Test
+	void lifeCycleSuccess() throws Exception {
 
                 ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
                 ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
@@ -116,8 +118,8 @@ public class ExplicitClientRegistrationResponseTest {
         }
 
 
-        @Test
-        public void testLifeCycle_error() throws Exception {
+	@Test
+	void lifeCycleError() throws Exception {
 
                 FederationAPIError error = new FederationAPIError(
                         "server_error",
@@ -139,59 +141,63 @@ public class ExplicitClientRegistrationResponseTest {
         }
 
 
-        @Test(expected = Exception.class)
-        public void testParse_invalidJWTFormat() throws Exception {
+	@Test
+	void parseInvalidJWTFormat() {
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
+		httpResponse.setBody("invalid.jwt.format");
+		assertThrows(Exception.class, () ->
 
-                HTTPResponse httpResponse = new HTTPResponse(200);
-                httpResponse.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
-                httpResponse.setBody("invalid.jwt.format");
-
-                ExplicitClientRegistrationResponse.parse(httpResponse);
-        }
-
-
-        @Test(expected = NullPointerException.class)
-        public void testSuccessResponse_nullStatement() {
-
-                new ExplicitClientRegistrationSuccessResponse(null);
-        }
+			ExplicitClientRegistrationResponse.parse(httpResponse));
+	}
 
 
-        @Test(expected = NullPointerException.class)
-        public void testErrorResponse_nullError() {
+	@Test
+	void successResponseNullStatement() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ExplicitClientRegistrationErrorResponse(null);
-        }
-
-
-        @Test(expected = ClassCastException.class)
-        public void testToSuccessResponse_onErrorResponse() {
-
-                FederationAPIError error = new FederationAPIError("invalid_request", "Invalid request");
-                ExplicitClientRegistrationResponse response = new ExplicitClientRegistrationErrorResponse(error);
-
-                response.toSuccessResponse();
-        }
+			new ExplicitClientRegistrationSuccessResponse(null);
+		});
+	}
 
 
-        @Test(expected = ClassCastException.class)
-        public void testToErrorResponse_onSuccessResponse() throws Exception {
+	@Test
+	void errorResponseNullError() {
+		assertThrows(NullPointerException.class, () -> {
 
-                ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
-                ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
-                ExplicitClientRegistrationResponse response = new ExplicitClientRegistrationSuccessResponse(statement);
-
-                response.toErrorResponse();
-        }
+			new ExplicitClientRegistrationErrorResponse(null);
+		});
+	}
 
 
-        @Test(expected = Exception.class)
-        public void testParse_invalidContentTypeForSuccess() throws Exception {
+	@Test
+	void toSuccessResponseOnErrorResponse() {
+		FederationAPIError error = new FederationAPIError("invalid_request", "Invalid request");
+		ExplicitClientRegistrationResponse response = new ExplicitClientRegistrationErrorResponse(error);
+		assertThrows(ClassCastException.class, () ->
 
-                HTTPResponse httpResponse = new HTTPResponse(200);
-                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-                httpResponse.setBody("{\"client_id\":\"123\"}");
+			response.toSuccessResponse());
+	}
 
-                ExplicitClientRegistrationResponse.parse(httpResponse);
-        }
+
+	@Test
+	void toErrorResponseOnSuccessResponse() throws Exception {
+		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
+		ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
+		ExplicitClientRegistrationResponse response = new ExplicitClientRegistrationSuccessResponse(statement);
+		assertThrows(ClassCastException.class, () ->
+
+			response.toErrorResponse());
+	}
+
+
+	@Test
+	void parseInvalidContentTypeForSuccess() {
+		HTTPResponse httpResponse = new HTTPResponse(200);
+		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+		httpResponse.setBody("{\"client_id\":\"123\"}");
+		assertThrows(Exception.class, () ->
+
+			ExplicitClientRegistrationResponse.parse(httpResponse));
+	}
 }

@@ -19,7 +19,6 @@ package com.nimbusds.oauth2.sdk;
 
 
 import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -34,7 +33,6 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.PlainJWT;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.oauth2.sdk.client.RedirectURIValidator;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
@@ -56,20 +54,26 @@ import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
+import org.junit.jupiter.api.Test;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AuthorizationRequestTest extends TestCase {
+
+public class AuthorizationRequestTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		assertTrue(AuthorizationRequest.getRegisteredParameterNames().contains("response_type"));
 		assertTrue(AuthorizationRequest.getRegisteredParameterNames().contains("response_mode"));
@@ -91,7 +95,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testMinimal()
+	@Test
+	void minimal()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/authz/");
@@ -157,7 +162,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testMinimalAltParse()
+	@Test
+	void minimalAltParse()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/authz/");
@@ -190,7 +196,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testToRequestURIWithParse()
+	@Test
+	void toRequestURIWithParse()
 		throws Exception {
 
 		URI redirectURI = new URI("https://client.com/cb");
@@ -223,7 +230,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testFull()
+	@Test
+	void full()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/authz/");
@@ -331,7 +339,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testFullAltParse()
+	@Test
+	void fullAltParse()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/authz/");
@@ -385,7 +394,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimal() {
+	@Test
+	void builderMinimal() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(new ResponseType("code"), new ClientID("123")).build();
 
@@ -409,7 +419,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimalAlt() {
+	@Test
+	void builderMinimalAlt() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(new ResponseType("token"), new ClientID("123")).build();
 
@@ -433,7 +444,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimalNullCodeChallenge() {
+	@Test
+	void builderMinimalNullCodeChallenge() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(ResponseType.TOKEN, new ClientID("123"))
 			.codeChallenge((CodeVerifier) null, null)
@@ -455,7 +467,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderMinimalNullCodeChallenge_deprecated() {
+	@Test
+	void builderMinimalNullCodeChallengeDeprecated() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(ResponseType.TOKEN, new ClientID("123"))
 			.codeChallenge((CodeChallenge) null, null)
@@ -477,7 +490,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFull()
+	@Test
+	void builderFull()
 		throws Exception {
 
 		CodeVerifier codeVerifier = new CodeVerifier();
@@ -514,7 +528,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFullAlt()
+	@Test
+	void builderFullAlt()
 		throws Exception {
 
 		CodeVerifier codeVerifier = new CodeVerifier();
@@ -555,7 +570,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFull_codeChallengeDeprecated()
+	@Test
+	void builderFullCodeChallengeDeprecated()
 		throws Exception {
 
 		CodeVerifier codeVerifier = new CodeVerifier();
@@ -583,7 +599,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderFullAlt_codeChallengeDeprecated()
+	@Test
+	void builderFullAltCodeChallengeDeprecated()
 		throws Exception {
 
 		CodeVerifier codeVerifier = new CodeVerifier();
@@ -621,7 +638,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderPromptTypesVarArg() {
+	@Test
+	void builderPromptTypesVarArg() {
 
 		ClientID clientID = new ClientID("123");
 
@@ -682,7 +700,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_trustChain() throws Exception {
+	@Test
+	void builderTrustChain() throws Exception {
 
 		TrustChain trustChain = createSampleTrustChain();
 
@@ -716,7 +735,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParse_trustChainParseException() {
+	@Test
+	void parseTrustChainParseException() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(ResponseType.CODE, new ClientID("123"))
 			.endpointURI(URI.create("https://c2id.com/login"))
@@ -735,7 +755,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseExceptionMissingClientID()
+	@Test
+	void parseExceptionMissingClientID()
 		throws Exception {
 
 		URI requestURI = new URI("https://server.example.com/authorize?" +
@@ -755,7 +776,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseExceptionInvalidRedirectionURI()
+	@Test
+	void parseExceptionInvalidRedirectionURI()
 		throws Exception {
 
 		URI requestURI = new URI("https://server.example.com/authorize?" +
@@ -775,7 +797,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseExceptionInvalidRedirectionURI_2()
+	@Test
+	void parseExceptionInvalidRedirectionURI2()
 		throws Exception {
 
 		URI requestURI = new URI("https://server.example.com/authorize?client_id=1c97efd4-f030-481b-b7f3-ec4b31c80e0c&redirect_uri=/%09/example.com&response_type=code&prompt=login&scope=openid%20profile&code_challenge=iXlrYp9McDDeIk9aofZLhBiijK-rqhvLZweb3HM_EL4&code_challenge_method=S256&response_mode=form_post&nonce=638417822591109740.NTRlMWRjMDctMTNlOS00MzcwLWJmZjQtYWIwMDVlZmI3YmYyYTZhMDRiNGEtOWUzMS00NDhiLWE0NzUtMWE4NzYxY2UwMWRi&state=CfDJ8Kmwd5vY0CdJhsRp3a9AbJOkGVa8w7aa2mfTmL6oYD4LhR3hMah8OF4S0LqHXTXLgdVDjCqxzFaSTnbbqi3eo0EeI9jF7z3mooH_ysw3YduMy96caH05GCDX1Qp55WSm6Q5bbkS3JNRwcIi4N1cherGtI2IkIDRYfYd6NMx0fxY9rSD38tgl2-gzD-jaNeF5Sdj1-XwY60CU4pJGvOghWeq6VxKCC78NL3GCti8YWh3QlZXXcK3Q2tqlosBqWmDJmoGWE_JNTwHkGAE7wvplOFAD8CWbo79_XJUVNixqxz1KZmFFzN_avEqKqGzyv__gFjY3MdXQGif5TcxH9lNupYdlQQyPcyh0HdqwYOwQEqZqKwEP7zpGwnZvPp-SzTBXTTf4W3Su75u82eyHHl1qFHUEELWAZXVV1Fv6tCTlrqwGtxiqCqRNk8-dZxRXqr3pB50asXURcB_OrWCQzRkOtrOISYomIuGFjUIUzJNfk_5f5xrL9LVwoK7VTSGcm62CsSknzMm6_h9W7ega7ZKe3H2BqnFW6uqQB7f3LsrNwSmh2fweLo4kOdpDBtegNSNy1lg_ej6pz1jwwArSjdYYtefYRHny8pwcnGenyxUwt410SEE4KYsVhXELItInhSKuQBmIZ0y-hMZtoKpnw9_8h5PEuxqTjyS3HvIzIjLvcOr8ZuETLupLMTNgGzT2ubKzmfEVOuWOaBxdjAaHgRedAwAL8HVINQcZ7nsnnjVRDZDREtTLxU2-T0LDt-SEInWNwHw-mLC5NrUM5kdnSPwPhr-XfhoQ0GiwaWDa14U1yE2uIpPFX7b4M8LEWE6xavcRFIrGzGJeFRwYNnMai5iNHkPsls4P34hAIfp0su7dJbGbYKqNz7lGq7vON_i-JO_efqsJvYDW2SYoIRrwpUJRVQJFqp-tpx263R0x5zfQcCWl2aUnYq2VUua5jrWHTv73997GcJy6RvgsGxv99-S8a9oLVnWGkEJOTyVIuE3Z6oRB");
@@ -791,7 +814,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseExceptionMissingResponseType()
+	@Test
+	void parseExceptionMissingResponseType()
 		throws Exception {
 
 		URI requestURI = new URI("https://server.example.com/authorize?" +
@@ -813,7 +837,8 @@ public class AuthorizationRequestTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
-	public void testParseWithEncodedEqualsChar()
+	@Test
+	void parseWithEncodedEqualsChar()
 		throws Exception {
 
 		URI redirectURI = URI.create("https://client.com/in?app=123");
@@ -832,7 +857,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testCopyConstructorBuilder()
+	@Test
+	void copyConstructorBuilder()
 		throws Exception {
 
 		Map<String,List<String>> customParams = new HashMap<>();
@@ -881,7 +907,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testQueryParamsInEndpoint()
+	@Test
+	void queryParamsInEndpoint()
 		throws Exception {
 
 		URI endpoint = new URI("https://c2id.com/login?foo=bar");
@@ -910,7 +937,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testRAR() throws ParseException {
+	@Test
+	void rar() throws Exception {
 
 		ResponseType responseType = ResponseType.CODE;
 		ClientID clientID = new ClientID("123");
@@ -936,7 +964,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testRAR_parseException_missingType() {
+	@Test
+	void rarParseExceptionMissingType() {
 
 		ResponseType responseType = ResponseType.CODE;
 		ClientID clientID = new ClientID("123");
@@ -956,7 +985,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testRAR_parseException_invalidJSON() {
+	@Test
+	void rarParseExceptionInvalidJSON() {
 
 		ResponseType responseType = ResponseType.CODE;
 		ClientID clientID = new ClientID("123");
@@ -1001,7 +1031,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderResourceWithQueryComponent() {
+	@Test
+	void builderResourceWithQueryComponent() {
 
 		URI resource = URI.create("https://api.example.com?query=abc");
 
@@ -1013,7 +1044,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithOneResource() {
+	@Test
+	void builderWithOneResource() {
 
 		URI resource = URI.create("https://api.example.com");
 
@@ -1032,7 +1064,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithResource_rejectNonAbsoluteURI() {
+	@Test
+	void builderWithResourceRejectNonAbsoluteURI() {
 
 		try {
 			new AuthorizationRequest.Builder(new ResponseType("code"), new ClientID("123"))
@@ -1045,7 +1078,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilderWithResource_rejectURIWithFragment() {
+	@Test
+	void builderWithResourceRejectURIWithFragment() {
 
 		try {
 			new AuthorizationRequest.Builder(new ResponseType("code"), new ClientID("123"))
@@ -1058,8 +1092,9 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseResourceIndicatorsExample()
-		throws ParseException {
+	@Test
+	void parseResourceIndicatorsExample()
+		throws Exception {
 
 		AuthorizationRequest request = AuthorizationRequest.parse(
 			URI.create(
@@ -1077,8 +1112,9 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseResourceIndicatorsWithQueryComponent()
-		throws ParseException {
+	@Test
+	void parseResourceIndicatorsWithQueryComponent()
+		throws Exception {
 
 		AuthorizationRequest request = AuthorizationRequest.parse(
 			URI.create(
@@ -1096,7 +1132,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectResourceURINotAbsolute() {
+	@Test
+	void parseRejectResourceURINotAbsolute() {
 
 		try {
 			AuthorizationRequest.parse(URI.create("https://authorization-server.example.com" +
@@ -1112,8 +1149,9 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParse_rejectResourceURIWithFragment()
-		throws UnsupportedEncodingException {
+	@Test
+	void parseRejectResourceURIWithFragment()
+		throws Exception {
 
 		try {
 			AuthorizationRequest.parse(URI.create("https://authorization-server.example.com" +
@@ -1129,7 +1167,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testImpliedResponseMode_JARM_JWT() {
+	@Test
+	void impliedResponseModeJARMJWT() {
 
 		assertEquals(
 			ResponseMode.QUERY_JWT,
@@ -1165,7 +1204,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet() throws java.text.ParseException {
+	@Test
+	void toJWTClaimsSet() throws Exception {
 
 		AuthorizationRequest ar = new AuthorizationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -1185,7 +1225,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_multipleResourceParams() throws java.text.ParseException {
+	@Test
+	void toJWTClaimsSetMultipleResourceParams() throws Exception {
 
 		AuthorizationRequest ar = new AuthorizationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -1209,8 +1250,9 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testJAR_requestURI_minimal()
-		throws ParseException {
+	@Test
+	void jarRequestURIMinimal()
+		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		URI requestURI = URI.create("urn:requests:ahy4ohgo");
@@ -1262,7 +1304,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_requestURI_coreTopLevelParams() {
+	@Test
+	void builderRequestURICoreTopLevelParams() {
 
 		URI requestURI = URI.create("urn:requests:ahy4ohgo");
 		ResponseType rt = new ResponseType("code");
@@ -1285,8 +1328,9 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testJAR_requestURI_requiredTopLevelParams()
-		throws ParseException {
+	@Test
+	void jarRequestURIRequiredTopLevelParams()
+		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1336,8 +1380,9 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testJAR_requestObject_minimal()
-		throws ParseException {
+	@Test
+	void jarRequestObjectMinimal()
+		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1397,7 +1442,8 @@ public class AuthorizationRequestTest extends TestCase {
 
 
 	// docs example
-	public void testJAR_requestObject_example()
+	@Test
+	void jarRequestObjectExample()
 		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
@@ -1432,8 +1478,9 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testJAR_requestObject_requiredTopLevelParams()
-		throws ParseException {
+	@Test
+	void jarRequestObjectRequiredTopLevelParams()
+		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1490,8 +1537,9 @@ public class AuthorizationRequestTest extends TestCase {
 
 
 	// https://tools.ietf.org/html/draft-ietf-oauth-jwsreq-29#section-10.8
-	public void testJAR_requestObject_construct_rejectWithSubjectClaimsEqualsClientID()
-		throws JOSEException {
+	@Test
+	void jarRequestObjectConstructRejectWithSubjectClaimsEqualsClientID()
+		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1515,15 +1563,16 @@ public class AuthorizationRequestTest extends TestCase {
 			fail();
 		} catch (IllegalStateException e) {
 			assertEquals("Illegal request parameter: The JWT sub (subject) claim must not equal the client_id", e.getMessage());
-			assertTrue(e.getCause() instanceof IllegalArgumentException);
+			assertInstanceOf(IllegalArgumentException.class, e.getCause());
 			assertEquals("Illegal request parameter: The JWT sub (subject) claim must not equal the client_id", e.getCause().getMessage());
 		}
 	}
 
 
 	// https://tools.ietf.org/html/draft-ietf-oauth-jwsreq-29#section-10.8
-	public void testJAR_requestObject_parse_rejectWithSubjectClaimsEqualsClientID()
-		throws JOSEException {
+	@Test
+	void jarRequestObjectParseRejectWithSubjectClaimsEqualsClientID()
+		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1550,7 +1599,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testJAR_trustChain() throws JOSEException, java.text.ParseException {
+	@Test
+	void jarTrustChain() throws Exception {
 
 		TrustChain trustChain = createSampleTrustChain();
 
@@ -1587,7 +1637,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_nullRequestObject_clientID() {
+	@Test
+	void builderNullRequestObjectClientID() {
 
 		try {
 			new AuthorizationRequest.Builder((JWT)null, new ClientID("123"));
@@ -1598,7 +1649,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_requestObject_nullClientID() throws java.text.ParseException {
+	@Test
+	void builderRequestObjectNullClientID() throws Exception {
 
 		try {
 			new AuthorizationRequest.Builder(PlainJWT.parse("eyJhbGciOiJub25lIn0.eyJyZXNwb25zZV90eXBlIjoiY29kZSIsImNsaWVudF9pZCI6IjEyMyJ9."), null);
@@ -1609,7 +1661,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_nullRequestURI_clientID() {
+	@Test
+	void builderNullRequestURIClientID() {
 
 		try {
 			new AuthorizationRequest.Builder((URI)null, new ClientID("123"));
@@ -1620,7 +1673,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_requestURI_nullClientID() {
+	@Test
+	void builderRequestURINullClientID() {
 
 		try {
 			new AuthorizationRequest.Builder(URI.create("urn:requests:ahy4ohgo"), null);
@@ -1631,7 +1685,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_copyConstructor_requestObject() {
+	@Test
+	void builderCopyConstructorRequestObject() {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1670,7 +1725,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_copyConstructor_requestURI() {
+	@Test
+	void builderCopyConstructorRequestURI() {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1704,7 +1760,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testBuilder_reject_requestObjectWithRequestURI() {
+	@Test
+	void builderRejectRequestObjectWithRequestURI() {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1725,13 +1782,14 @@ public class AuthorizationRequestTest extends TestCase {
 			fail();
 		} catch (IllegalStateException e) {
 			assertEquals("Either a request object or a request URI must be specified, but not both", e.getMessage());
-			assertTrue(e.getCause() instanceof IllegalArgumentException);
+			assertInstanceOf(IllegalArgumentException.class, e.getCause());
 			assertEquals("Either a request object or a request URI must be specified, but not both", e.getCause().getMessage());
 		}
 	}
 
 
-	public void test_toJWTClaimsSet_rejectIfNestedRequestObject() {
+	@Test
+	void to_jwtclaims_set_reject_if_nested_request_object() {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		ResponseType rt = new ResponseType("code");
@@ -1757,7 +1815,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void test_toJWTClaimsSet_rejectIfNestedRequestURI() {
+	@Test
+	void to_jwtclaims_set_reject_if_nested_request_uri() {
 
 		URI endpointURI = URI.create("https://c2id.com/login");
 		URI requestURI = URI.create("urn:requests:uogo3ora");
@@ -1776,7 +1835,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseRequestURI_missingClientID() {
+	@Test
+	void parseRequestURIMissingClientID() {
 
 		try {
 			AuthorizationRequest.parse(URI.create("https://c2id.com/login?request_uri=https%3A%2F%2Fexample.org%2Frequest.jwt"));
@@ -1788,7 +1848,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidRequestURI() {
+	@Test
+	void parseInvalidRequestURI() {
 
 		try {
 			AuthorizationRequest.parse(URI.create("https://c2id.com/login?request_uri=%3A&client_id=123"));
@@ -1800,7 +1861,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseRequestObject_missingClientID() {
+	@Test
+	void parseRequestObjectMissingClientID() {
 
 		try {
 			AuthorizationRequest.parse(URI.create("https://c2id.com/login?request=eyJhbGciOiJub25lIn0.eyJyZXNwb25zZV90eXBlIjoiY29kZSIsImNsaWVudF9pZCI6IjEyMyJ9."));
@@ -1812,7 +1874,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidRequestObject() {
+	@Test
+	void parseInvalidRequestObject() {
 
 		try {
 			AuthorizationRequest.parse(URI.create("https://c2id.com/login?request=abc&client_id=123"));
@@ -1824,7 +1887,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidRequestURI_redirectionInfo() {
+	@Test
+	void parseInvalidRequestURIRedirectionInfo() {
 
 		ResponseType rt = new ResponseType("code");
 		ClientID clientID = new ClientID("123");
@@ -1852,7 +1916,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidRequestObject_redirectionInfo() {
+	@Test
+	void parseInvalidRequestObjectRedirectionInfo() {
 
 		ResponseType rt = new ResponseType("code");
 		ClientID clientID = new ClientID("123");
@@ -1880,7 +1945,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParse_missingResponseType() {
+	@Test
+	void parseMissingResponseType() {
 
 		ResponseType rt = new ResponseType("code");
 		ClientID clientID = new ClientID("123");
@@ -1903,13 +1969,14 @@ public class AuthorizationRequestTest extends TestCase {
 			assertEquals("Invalid request: Missing response_type parameter", e.getErrorObject().getDescription());
 			assertEquals(clientID, e.getClientID());
 			assertEquals(redirectionURI, e.getRedirectionURI());
-			assertEquals("implied", ResponseMode.QUERY, e.getResponseMode());
+			assertEquals(ResponseMode.QUERY, e.getResponseMode(), "implied");
 			assertEquals(e.getState(), e.getState());
 		}
 	}
 
 
-	public void testParse_missingClientID() {
+	@Test
+	void parseMissingClientID() {
 
 		ResponseType rt = new ResponseType("code");
 		ClientID clientID = new ClientID("123");
@@ -1934,7 +2001,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParse_missingClientID_redirectionInfoIgnored() {
+	@Test
+	void parseMissingClientIDRedirectionInfoIgnored() {
 
 		ResponseType rt = new ResponseType("code");
 		ClientID clientID = new ClientID("123");
@@ -1963,7 +2031,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseWithIllegalRequestObject() {
+	@Test
+	void parseWithIllegalRequestObject() {
 
 		URI uri = URI.create("https://example.com/webAuthorize?redirect_uri=//example.io&request=n&client_id=123");
 
@@ -1982,8 +2051,9 @@ public class AuthorizationRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/345/token-and-authz-request-must-fail-with-400
-	public void testParse_parameterWithTwoDifferentValues_clientID()
-		throws URISyntaxException {
+	@Test
+	void parseParameterWithTwoDifferentValuesClientID()
+		throws Exception {
 
 		URI uri = new URI("https://c2id.com/authz/");
 
@@ -2008,8 +2078,9 @@ public class AuthorizationRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/394/ignore-duplicates-in-http-request-check
-	public void testParse_duplicatedParameter_clientID()
-		throws URISyntaxException, ParseException {
+	@Test
+	void parseDuplicatedParameterClientID()
+		throws Exception {
 
 		URI uri = new URI("https://c2id.com/authz/");
 
@@ -2029,7 +2100,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testCopyConstructorWithOIDCParameters() throws URISyntaxException, LangTagException {
+	@Test
+	void copyConstructorWithOIDCParameters() throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
 			ResponseType.CODE,
@@ -2057,7 +2129,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testIllegalRedirectURI_constructor_fragment() {
+	@Test
+	void illegalRedirectURIConstructorFragment() {
 
 		try {
 			new AuthorizationRequest.Builder(ResponseType.CODE, new ClientID("123"))
@@ -2070,7 +2143,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testIllegalRedirectURI_parse_fragment() {
+	@Test
+	void illegalRedirectURIParseFragment() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(ResponseType.CODE, new ClientID("123"))
 			.build();
@@ -2087,7 +2161,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testIllegalRedirectURI_constructor_prohibitedScheme() {
+	@Test
+	void illegalRedirectURIConstructorProhibitedScheme() {
 
 		for (String scheme: RedirectURIValidator.PROHIBITED_REDIRECT_URI_SCHEMES) {
 			try {
@@ -2102,7 +2177,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testIllegalRedirectURI_parse_prohibitedScheme() {
+	@Test
+	void illegalRedirectURIParseProhibitedScheme() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(ResponseType.CODE, new ClientID("123"))
 			.build();
@@ -2122,7 +2198,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testIllegalRedirectURI_constructor_prohibitedQueryParam() {
+	@Test
+	void illegalRedirectURIConstructorProhibitedQueryParam() {
 
 		for (String queryParam: RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES) {
 			try {
@@ -2137,7 +2214,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testIllegalRedirectURI_parse_prohibitedQueryParam() {
+	@Test
+	void illegalRedirectURIParseProhibitedQueryParam() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(ResponseType.CODE, new ClientID("123"))
 			.build();
@@ -2159,7 +2237,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-        public void testParse_unknownPromptValue() {
+	@Test
+	void parseUnknownPromptValue() {
 
                 URI endpointURI = URI.create("https://c2id.com/login");
 
@@ -2181,8 +2260,8 @@ public class AuthorizationRequestTest extends TestCase {
         }
 
 
-
-        public void testToHTTPRequest_POST_thenParse() throws ParseException {
+	@Test
+	void toHTTPRequestPOSTThenParse() throws Exception {
 
 		AuthorizationRequest request = new AuthorizationRequest(
 			URI.create("https://c2id.com/login"),
@@ -2199,7 +2278,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testToHTTPRequest_GET_thenParse() throws ParseException {
+	@Test
+	void toHTTPRequestGETThenParse() throws Exception {
 
 		AuthorizationRequest request = new AuthorizationRequest(
 			URI.create("https://c2id.com/login"),
@@ -2217,7 +2297,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testToHTTPRequest_unexpectedMethod() {
+	@Test
+	void toHTTPRequestUnexpectedMethod() {
 
 		AuthorizationRequest request = new AuthorizationRequest(
 			URI.create("https://c2id.com/login"),
@@ -2233,7 +2314,8 @@ public class AuthorizationRequestTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_unexpectedMethod() {
+	@Test
+	void parseHTTPRequestUnexpectedMethod() {
 
 		AuthorizationRequest request = new AuthorizationRequest(
 			URI.create("https://c2id.com/login"),

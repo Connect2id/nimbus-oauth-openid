@@ -27,14 +27,19 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.token.*;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.nativesso.DeviceSecret;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class OIDCTokensTest extends TestCase {
+
+public class OIDCTokensTest {
 
 
 	// Example ID token from OIDC Standard
@@ -83,8 +88,9 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testIDTokenConstructor()
-		throws ParseException {
+	@Test
+	void iDTokenConstructor()
+		throws Exception {
 
 		for (RefreshToken refreshToken: Arrays.asList(REFRESH_TOKEN, null)) {
 
@@ -135,8 +141,9 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testIDTokenConstructor_idTokenString()
-		throws ParseException {
+	@Test
+	void iDTokenConstructorIdTokenString()
+		throws Exception {
 
 		for (RefreshToken refreshToken: Arrays.asList(REFRESH_TOKEN, null)) {
 
@@ -187,7 +194,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testIDTokenConstructor_withDeviceSecret() throws ParseException {
+	@Test
+	void iDTokenConstructorWithDeviceSecret() throws Exception {
 
 		for (OIDCTokens tokens: Arrays.asList(
 			new OIDCTokens(ID_TOKEN, BEARER_ACCESS_TOKEN_MINIMAL, null, DEVICE_SECRET),
@@ -215,8 +223,9 @@ public class OIDCTokensTest extends TestCase {
 
 
 	// The token response from a refresh token grant may not include an id_token
-	public void testNoIDTokenConstructor()
-		throws ParseException {
+	@Test
+	void noIDTokenConstructor()
+		throws Exception {
 
 		for (RefreshToken refreshToken : Arrays.asList(REFRESH_TOKEN, null)) {
 
@@ -257,7 +266,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testNoIDTokenConstructor_withDeviceSecret() throws ParseException {
+	@Test
+	void noIDTokenConstructorWithDeviceSecret() throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(BEARER_ACCESS_TOKEN_MINIMAL, null, DEVICE_SECRET);
 
@@ -281,7 +291,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testMissingIDToken() {
+	@Test
+	void missingIDToken() {
 
 		try {
 			new OIDCTokens((JWT)null, new BearerAccessToken(), null);
@@ -299,7 +310,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testMissingIDTokenString() {
+	@Test
+	void missingIDTokenString() {
 
 		try {
 			new OIDCTokens((String)null, new BearerAccessToken(), null);
@@ -317,7 +329,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testParseInvalidIDToken() {
+	@Test
+	void parseInvalidIDToken() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("id_token", "ey..."); // invalid
@@ -334,8 +347,9 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testParseNullIDToken()
-		throws ParseException {
+	@Test
+	void parseNullIDToken()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("id_token", null); // invalid
@@ -354,7 +368,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testCastFromTokens() {
+	@Test
+	void castFromTokens() {
 
 		Tokens tokens = new OIDCTokens(ID_TOKEN, BEARER_ACCESS_TOKEN_ALL_SET, REFRESH_TOKEN);
 
@@ -364,7 +379,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testMetadata() {
+	@Test
+	void metadata() {
 		OIDCTokens tokens = new OIDCTokens(new BearerAccessToken(), new RefreshToken());
 		assertTrue(tokens.getMetadata().isEmpty());
 		tokens.getMetadata().put("key", "value");
@@ -374,7 +390,8 @@ public class OIDCTokensTest extends TestCase {
 	}
 
 
-	public void testParseDeviceSecretExample() throws ParseException {
+	@Test
+	void parseDeviceSecretExample() throws Exception {
 
 		String json =
 			"{" +

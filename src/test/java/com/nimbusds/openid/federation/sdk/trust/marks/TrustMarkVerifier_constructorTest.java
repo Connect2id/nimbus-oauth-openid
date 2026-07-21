@@ -21,18 +21,18 @@ import com.nimbusds.oauth2.sdk.util.cache.Cache;
 import com.nimbusds.openid.federation.sdk.entities.CachingEntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.openid.federation.sdk.entities.EntityConfigurationRetriever;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
-import org.junit.Test;
 
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 
-public class TrustMarkVerifier_constructorTest {
+class TrustMarkVerifier_constructorTest {
 
 	private static final class TestCache implements Cache<EntityID, EntityConfiguration> {
 
@@ -69,28 +69,28 @@ public class TrustMarkVerifier_constructorTest {
 	}
 
 	@Test
-	public void testConstructor_withoutCache() {
+	void constructorWithoutCache() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
 		new TrustMarkVerifier(retriever);
 	}
 
 	@Test
-	public void testConstructor_withCache() {
+	void constructorWithCache() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
 		new TrustMarkVerifier(new CachingEntityConfigurationRetriever(retriever, new TestCache()));
 	}
 
 	@Test
-	public void testConstructor_withVerifySettings() {
+	void constructorWithVerifySettings() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
 		new TrustMarkVerifier(retriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS);
 	}
 
 	@Test
-	public void testNullVerifySettings_rejected() {
+	void nullVerifySettingsRejected() {
 
 		EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
 
@@ -103,7 +103,7 @@ public class TrustMarkVerifier_constructorTest {
 	}
 
 	@Test
-	public void testNullRetriever_rejected() {
+	void nullRetrieverRejected() {
 
 		try {
 			new TrustMarkVerifier(null);

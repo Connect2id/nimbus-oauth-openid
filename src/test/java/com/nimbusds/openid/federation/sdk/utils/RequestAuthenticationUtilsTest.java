@@ -26,7 +26,7 @@ import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
@@ -34,10 +34,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 
-public class RequestAuthenticationUtilsTest {
+class RequestAuthenticationUtilsTest {
 
 
         private static final EntityID AUD = new EntityID("https://openid.sunet.se");
@@ -68,9 +68,9 @@ public class RequestAuthenticationUtilsTest {
         }
 
 
-        @Test
-        public void testParsePrivateKeyJWT_success()
-                throws Exception {
+	@Test
+	void parsePrivateKeyJWTSuccess()
+		throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion_type", Collections.singletonList("urn:ietf:params:oauth:client-assertion-type:jwt-bearer"));
@@ -83,8 +83,8 @@ public class RequestAuthenticationUtilsTest {
         }
 
 
-        @Test
-        public void testParsePrivateKeyJWT_missingClientAssertionType() throws ParseException {
+	@Test
+	void parsePrivateKeyJWTMissingClientAssertionType() throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion", Collections.singletonList(PRIVATE_KEY_JWT.getClientAssertion().serialize()));
@@ -93,8 +93,8 @@ public class RequestAuthenticationUtilsTest {
         }
 
 
-        @Test
-        public void testParsePrivateKeyJWT_wrongClientAssertionType() throws ParseException {
+	@Test
+	void parsePrivateKeyJWTWrongClientAssertionType() throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion_type", Collections.singletonList("invalid-type"));
@@ -104,8 +104,8 @@ public class RequestAuthenticationUtilsTest {
         }
 
 
-        @Test
-        public void testParsePrivateKeyJWT_missingClientAssertion() throws Exception {
+	@Test
+	void parsePrivateKeyJWTMissingClientAssertion() throws Exception {
 
                 Map<String, List<String>> formParams = new HashMap<>();
                 formParams.put("client_assertion_type", Collections.singletonList("urn:ietf:params:oauth:client-assertion-type:jwt-bearer"));
@@ -119,8 +119,8 @@ public class RequestAuthenticationUtilsTest {
         }
 
 
-        @Test
-        public void testParsePrivateKeyJWT_malformedClientAssertion() throws Exception {
+	@Test
+	void parsePrivateKeyJWTMalformedClientAssertion() throws Exception {
 
                 Map<String, List<String>> formParms = new HashMap<>();
                 formParms.put("client_assertion_type", Collections.singletonList("urn:ietf:params:oauth:client-assertion-type:jwt-bearer"));

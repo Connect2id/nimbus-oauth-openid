@@ -21,15 +21,20 @@ package com.nimbusds.oauth2.sdk;
 import java.util.Collection;
 import java.util.List;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
-public class ScopeTest extends TestCase {
+class ScopeTest {
 
 
-	public void testCopyConstructor() {
+	@Test
+	void copyConstructor() {
 
 		Scope scope = new Scope(Scope.parse("read write"));
 		assertTrue(scope.contains("read"));
@@ -38,14 +43,16 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testCopyConstructorNull() {
+	@Test
+	void copyConstructorNull() {
 
 		Scope scope = new Scope((Scope)null);
 		assertTrue(scope.isEmpty());
 	}
 
 
-	public void testVarargConstructor() {
+	@Test
+	void varargConstructor() {
 
 		Scope scope = new Scope(new Scope.Value("read"), new Scope.Value("write"));
 
@@ -55,7 +62,8 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testStringVarargConstructor() {
+	@Test
+	void stringVarargConstructor() {
 
 		Scope scope = new Scope("read", "write");
 
@@ -65,7 +73,8 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testRun() {
+	@Test
+	void run() {
 
 		Scope scope = new Scope();
 
@@ -97,7 +106,8 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testListSerializationAndParsing() {
+	@Test
+	void listSerializationAndParsing() {
 
 		Scope scope = Scope.parse("read write");
 
@@ -111,7 +121,8 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		Scope s1 = Scope.parse("read");
 		Scope s2 = Scope.parse("write");
@@ -120,19 +131,22 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testParseNullString() {
+	@Test
+	void parseNullString() {
 
 		assertNull(Scope.parse((String)null));
 	}
 
 
-	public void testParseNullCollection() {
+	@Test
+	void parseNullCollection() {
 
 		assertNull(Scope.parse((Collection<String>)null));
 	}
 
 
-	public void testParseEmptyString() {
+	@Test
+	void parseEmptyString() {
 
 		Scope s = Scope.parse("");
 
@@ -140,7 +154,8 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testAddString() {
+	@Test
+	void addString() {
 
 		Scope scope = new Scope();
 
@@ -154,7 +169,8 @@ public class ScopeTest extends TestCase {
 	}
 
 
-	public void testParseCommaDelimitedNoLongerSupported() {
+	@Test
+	void parseCommaDelimitedNoLongerSupported() {
 
 		Scope scope = Scope.parse("read,write,admin");
 

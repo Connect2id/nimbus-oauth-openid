@@ -19,19 +19,20 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.oauth2.sdk.OAuth2Error;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import static com.nimbusds.openid.federation.sdk.api.SubordinateListingSuccessResponseTest.ENTITY_IDS;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class EntityListingResponseTest {
+class EntityListingResponseTest {
 
 
-        @Test
-        public void testParseSuccess() throws ParseException {
+	@Test
+	void parseSuccess() throws Exception {
 		
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
 		HTTPResponse httpResponse = response.toHTTPResponse();
@@ -42,8 +43,8 @@ public class EntityListingResponseTest {
 	}
 
 
-        @Test
-        public void testUnsupportedParameterError() throws ParseException {
+	@Test
+	void unsupportedParameterError() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"unsupported_parameter",
@@ -61,8 +62,8 @@ public class EntityListingResponseTest {
 	}
 
 
-        @Test
-        public void testParseError() throws ParseException {
+	@Test
+	void parseError() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",

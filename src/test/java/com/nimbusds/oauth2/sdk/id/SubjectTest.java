@@ -22,16 +22,20 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 
 /**
  * Tests the subject class.
  */
-public class SubjectTest extends TestCase {
+class SubjectTest {
 
 
-	public void testCompareTo() {
+	@Test
+	void compareTo() {
 
 		List<Subject> list = Arrays.asList(new Subject("bob"), new Subject("claire"), new Subject("alice"));
 
@@ -43,10 +47,11 @@ public class SubjectTest extends TestCase {
 	}
 
 
-	public void testCastToComparable() {
+	@Test
+	void castToComparable() {
 
 		Subject subject = new Subject("alice");
 
-		assertTrue(subject instanceof Comparable);
+		assertInstanceOf(Comparable.class, subject);
 	}
 }

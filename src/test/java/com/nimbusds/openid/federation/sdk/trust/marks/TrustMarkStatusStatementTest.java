@@ -33,17 +33,17 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.Date;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TrustMarkStatusStatementTest {
+class TrustMarkStatusStatementTest {
 
 
 	private static final RSAKey STATUS_SIGNING_JWK;
@@ -103,17 +103,17 @@ public class TrustMarkStatusStatementTest {
 
 
 	@Test
-	public void testConstants() {
+	void constants() {
 
-		assertEquals(new JOSEObjectType("trust-mark-status-response+jwt"),
-				TrustMarkStatusStatement.JOSE_OBJECT_TYPE);
+		assertEquals(
+			TrustMarkStatusStatement.JOSE_OBJECT_TYPE, new JOSEObjectType("trust-mark-status-response+jwt"));
 		assertEquals("application/trust-mark-status-response+jwt",
 				TrustMarkStatusStatement.CONTENT_TYPE.toString());
 	}
 
 
 	@Test
-	public void testLifeCycle() throws Exception {
+	void lifeCycle() throws Exception {
 
 		TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(
 				ISSUER_ID.toIssuer(),
@@ -139,7 +139,7 @@ public class TrustMarkStatusStatementTest {
 
 
 	@Test
-	public void testLifeCycle_PS256() throws Exception {
+	void lifeCyclePS256() throws Exception {
 
 		TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(
 				ISSUER_ID.toIssuer(),
@@ -160,7 +160,7 @@ public class TrustMarkStatusStatementTest {
 
 
 	@Test
-	public void testSign_requireKeyID() {
+	void signRequireKeyID() {
 
 		TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(
 				ISSUER_ID.toIssuer(),
@@ -182,7 +182,7 @@ public class TrustMarkStatusStatementTest {
 
 
 	@Test
-	public void testParse_illegalJWT() {
+	void parseIllegalJWT() {
 
 		try {
 			TrustMarkStatusStatement.parse("abc");
@@ -195,7 +195,7 @@ public class TrustMarkStatusStatementTest {
 
 
 	@Test
-	public void testParse_wrongJOSEType() throws Exception {
+	void parseWrongJOSEType() throws Exception {
 
 		try {
 			TrustMarkStatusStatement.parse(TRUST_MARK.getSignedJWT());
@@ -207,7 +207,7 @@ public class TrustMarkStatusStatementTest {
 
 
 	@Test
-	public void testVerify_invalidSignature() throws Exception {
+	void verifyInvalidSignature() throws Exception {
 
 		TrustMarkStatusClaimsSet claimsSet = new TrustMarkStatusClaimsSet(
 				ISSUER_ID.toIssuer(),

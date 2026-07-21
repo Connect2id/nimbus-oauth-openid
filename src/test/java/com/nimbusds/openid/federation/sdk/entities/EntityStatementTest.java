@@ -32,13 +32,15 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static org.junit.Assert.*;
-
-public class EntityStatementTest {
+class EntityStatementTest {
 
         private static final RSAKey RSA_JWK;
         private static final RSAKey SUPERIOR_RSA_JWK;
@@ -74,8 +76,8 @@ public class EntityStatementTest {
                 return jwt;
         }
 
-        @Test
-        public void testParse_dispatchesToEntityConfiguration() throws Exception {
+	@Test
+	void parseDispatchesToEntityConfiguration() throws Exception {
 
                 EntityID entity = new EntityID("https://op.example.com");
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
@@ -85,13 +87,13 @@ public class EntityStatementTest {
 
                 EntityStatement statement = EntityStatement.parse(ec.getSignedJWT());
 
-                assertTrue(statement instanceof EntityConfiguration);
+		assertInstanceOf(EntityConfiguration.class, statement);
                 assertEquals(entity.getValue(), statement.getClaimsSet().getIssuer().getValue());
                 assertEquals(entity.getValue(), statement.getClaimsSet().getSubject().getValue());
         }
 
-        @Test
-        public void testParse_dispatchesToSubordinateStatement() throws Exception {
+	@Test
+	void parseDispatchesToSubordinateStatement() throws Exception {
 
                 Issuer iss = new Issuer("https://int.example.com");
                 Subject sub = new Subject("https://rp.example.com");
@@ -102,13 +104,13 @@ public class EntityStatementTest {
 
                 EntityStatement statement = EntityStatement.parse(ss.getSignedJWT());
 
-                assertTrue(statement instanceof SubordinateStatement);
+		assertInstanceOf(SubordinateStatement.class, statement);
                 assertEquals(iss.getValue(), statement.getClaimsSet().getIssuer().getValue());
                 assertEquals(sub.getValue(), statement.getClaimsSet().getSubject().getValue());
         }
 
-        @Test
-        public void testParse_rejectWrongType() throws Exception {
+	@Test
+	void parseRejectWrongType() throws Exception {
 
                 SignedJWT jwt = signWith(
                                 new JOSEObjectType("wrong+jwt"),
@@ -126,8 +128,8 @@ public class EntityStatementTest {
                 }
         }
 
-        @Test
-        public void testParse_rejectMissingIssuer() throws Exception {
+	@Test
+	void parseRejectMissingIssuer() throws Exception {
 
                 SignedJWT jwt = signWith(
                                 EntityStatement.JOSE_OBJECT_TYPE,
@@ -143,8 +145,8 @@ public class EntityStatementTest {
                 }
         }
 
-        @Test
-        public void testParse_rejectMissingSubject() throws Exception {
+	@Test
+	void parseRejectMissingSubject() throws Exception {
 
                 SignedJWT jwt = signWith(
                                 EntityStatement.JOSE_OBJECT_TYPE,
@@ -160,8 +162,8 @@ public class EntityStatementTest {
                 }
         }
 
-        @Test
-        public void testParse_rejectMalformedString() {
+	@Test
+	void parseRejectMalformedString() {
 
                 try {
                         EntityStatement.parse("a.b.c");
@@ -172,8 +174,8 @@ public class EntityStatementTest {
                 }
         }
 
-        @Test
-        public void testEntityConfiguration_equalsAndHashCode_basedOnSerializedJWT() throws Exception {
+	@Test
+	void entityConfigurationEqualsAndHashCodeBasedOnSerializedJWT() throws Exception {
 
                 EntityID entity = new EntityID("https://op.example.com");
                 EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
@@ -192,8 +194,8 @@ public class EntityStatementTest {
                                 SUPERIOR_RSA_JWK));
         }
 
-        @Test
-        public void testSubordinateStatement_equalsAndHashCode_basedOnSerializedJWT() throws Exception {
+	@Test
+	void subordinateStatementEqualsAndHashCodeBasedOnSerializedJWT() throws Exception {
 
                 Issuer iss = new Issuer("https://int.example.com");
                 Subject sub = new Subject("https://rp.example.com");

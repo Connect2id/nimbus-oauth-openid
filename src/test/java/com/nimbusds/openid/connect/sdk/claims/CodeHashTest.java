@@ -20,7 +20,12 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 import java.util.Arrays;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
@@ -28,10 +33,11 @@ import com.nimbusds.oauth2.sdk.AuthorizationCode;
 import com.nimbusds.oauth2.sdk.ResponseType;
 
 
-public class CodeHashTest extends TestCase {
+class CodeHashTest {
 
 
-	public void testComputeAgainstSpecExample() {
+	@Test
+	void computeAgainstSpecExample() {
 
 		AuthorizationCode code = new AuthorizationCode("Qcb0Orv1zh30vL1MPRsbm-diHiMwcLyZvn1arpZv-Jxf_11jnpEX3Tgfvk");
 
@@ -41,7 +47,8 @@ public class CodeHashTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA256() {
+	@Test
+	void computeWithSHA256() {
 
 		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -61,7 +68,8 @@ public class CodeHashTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA384() {
+	@Test
+	void computeWithSHA384() {
 
 		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -80,7 +88,8 @@ public class CodeHashTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA512() {
+	@Test
+	void computeWithSHA512() {
 
 		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -98,7 +107,8 @@ public class CodeHashTest extends TestCase {
 	}
 
 	// https://bitbucket.org/openid/connect/issues/1125/_hash-algorithm-for-eddsa-id-tokens#comment-57040192
-	public void testComputeWithSHA512_EdDSA() {
+	@Test
+	void computeWithSHA512EdDSA() {
 
 		AuthorizationCode code = new AuthorizationCode("YmJiZTAwYmYtMzgyOC00NzhkLTkyOTItNjJjNDM3MGYzOWIy9sFhvH8K_x8UIHj1osisS57f5DduL");
 
@@ -108,7 +118,8 @@ public class CodeHashTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		AuthorizationCode code = new AuthorizationCode();
 
@@ -117,7 +128,8 @@ public class CodeHashTest extends TestCase {
 	}
 
 
-	public void testUnsupportedJWSAlg() {
+	@Test
+	void unsupportedJWSAlg() {
 
 		AuthorizationCode code = new AuthorizationCode();
 
@@ -126,7 +138,8 @@ public class CodeHashTest extends TestCase {
 	}
 
 
-	public void testIDTokenRequirement()
+	@Test
+	void iDTokenRequirement()
 		throws Exception {
 
 		// code flow

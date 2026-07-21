@@ -21,7 +21,12 @@ package com.nimbusds.openid.connect.sdk.op;
 import java.net.URI;
 import java.util.*;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
@@ -41,10 +46,11 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 
 
-public class ACRRequestTest extends TestCase {
+class ACRRequestTest {
 
 
-	public void testConstructAndGet() {
+	@Test
+	void constructAndGet() {
 
 		List<ACR> essentialACRs = new ArrayList<>();
 		essentialACRs.add(new ACR("1"));
@@ -64,7 +70,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testConstructAndGetNull() {
+	@Test
+	void constructAndGetNull() {
 
 		ACRRequest req = new ACRRequest(null, null);
 
@@ -75,7 +82,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveOAuthRequest()
+	@Test
+	void resolveOAuthRequest()
 		throws Exception {
 
 		AuthorizationRequest authzRequest = new AuthorizationRequest(
@@ -92,7 +100,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCIBARequest_OAuth() {
+	@Test
+	void resolveCIBARequestOAuth() {
 
 		CIBARequest cibaRequest = new CIBARequest.Builder(
 			new ClientSecretBasic(new ClientID(), new Secret()),
@@ -109,7 +118,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCIBARequest_OpenID() {
+	@Test
+	void resolveCIBARequestOpenID() {
 
 		CIBARequest cibaRequest = new CIBARequest.Builder(
 			new ClientSecretBasic(new ClientID(), new Secret()),
@@ -126,7 +136,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCIBARequest_OpenID_withACRValues() {
+	@Test
+	void resolveCIBARequestOpenIDWithACRValues() {
 
 		CIBARequest cibaRequest = new CIBARequest.Builder(
 			new ClientSecretBasic(new ClientID(), new Secret()),
@@ -144,7 +155,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveOpenIDRequest()
+	@Test
+	void resolveOpenIDRequest()
 		throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest(
@@ -165,7 +177,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveTopLevelACRRequest()
+	@Test
+	void resolveTopLevelACRRequest()
 		throws Exception {
 
 		List<ACR> acrValues = new ArrayList<>();
@@ -195,7 +208,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveClaimsLevelEssentialACRRequest()
+	@Test
+	void resolveClaimsLevelEssentialACRRequest()
 		throws Exception {
 
 		List<String> essentialACRs = new ArrayList<>();
@@ -229,7 +243,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveClaimsLevelVoluntaryACRRequest()
+	@Test
+	void resolveClaimsLevelVoluntaryACRRequest()
 		throws Exception {
 
 		List<String> essentialACRs = new ArrayList<>();
@@ -263,7 +278,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testResolveMixedACRRequest()
+	@Test
+	void resolveMixedACRRequest()
 		throws Exception {
 
 		List<ACR> acrValues = new ArrayList<>();
@@ -304,7 +320,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_nothingToApply() {
+	@Test
+	void applyDefaultACRNothingToApply() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
@@ -321,7 +338,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_explicitACRs_essential() {
+	@Test
+	void applyDefaultACRExplicitACRsEssential() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
@@ -343,7 +361,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_explicitACRs_voluntary() {
+	@Test
+	void applyDefaultACRExplicitACRsVoluntary() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
@@ -365,7 +384,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_explicitACRs_essential_ignoreRegisteredACRValue() {
+	@Test
+	void applyDefaultACRExplicitACRsEssentialIgnoreRegisteredACRValue() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(Collections.singletonList(new ACR("1")), null);
@@ -388,7 +408,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_explicitACRs_voluntary_ignoreRegisteredACRValue() {
+	@Test
+	void applyDefaultACRExplicitACRsVoluntaryIgnoreRegisteredACRValue() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, Collections.singletonList(new ACR("1")));
@@ -411,7 +432,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_applyRegisteredACRValue() {
+	@Test
+	void applyDefaultACRApplyRegisteredACRValue() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
@@ -434,7 +456,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_applyRegisteredACRValuesMultiple() {
+	@Test
+	void applyDefaultACRApplyRegisteredACRValuesMultiple() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
@@ -458,7 +481,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_applyRegisteredACRValue_ignoreFallbackACRValue() {
+	@Test
+	void applyDefaultACRApplyRegisteredACRValueIgnoreFallbackACRValue() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
@@ -481,7 +505,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_applyRegisteredACRValuesMultiple_ignoreFallbackACRValue() {
+	@Test
+	void applyDefaultACRApplyRegisteredACRValuesMultipleIgnoreFallbackACRValue() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
@@ -505,7 +530,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_applyFallbackACRValue() {
+	@Test
+	void applyDefaultACRApplyFallbackACRValue() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
@@ -527,7 +553,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testApplyDefaultACR_applyFallbackACRValuesMultiple() {
+	@Test
+	void applyDefaultACRApplyFallbackACRValuesMultiple() {
 
 		// essential, voluntary
 		ACRRequest acrRequest = new ACRRequest(null, null);
@@ -550,8 +577,9 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testEnsureACRSupport_noEssentialACRsRequested()
-		throws GeneralException {
+	@Test
+	void ensureACRSupportNoEssentialACRsRequested()
+		throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest.Builder(
 			new ResponseType("code"),
@@ -573,7 +601,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testEnsureACRSupport_noEssentialACRsSupported() {
+	@Test
+	void ensureACRSupportNoEssentialACRsSupported() {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
 			.withIDTokenClaimsRequest(
@@ -617,7 +646,8 @@ public class ACRRequestTest extends TestCase {
 	}
 
 
-	public void testEnsureACRSupport_essentialACRsSupported() {
+	@Test
+	void ensureACRSupportEssentialACRsSupported() {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
 			.withIDTokenClaimsRequest(

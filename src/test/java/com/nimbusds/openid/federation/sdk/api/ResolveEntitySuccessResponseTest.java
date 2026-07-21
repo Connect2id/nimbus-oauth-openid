@@ -38,15 +38,17 @@ import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.trust.TrustChainTest;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 public class ResolveEntitySuccessResponseTest {
@@ -97,8 +99,8 @@ public class ResolveEntitySuccessResponseTest {
 	}
 
 
-        @Test
-        public void testLifeCycle() throws Exception {
+	@Test
+	void lifeCycle() throws Exception {
 		
 		ResolvedEntityStatement statement = createSampleResolveStatement();
 		
@@ -116,8 +118,8 @@ public class ResolveEntitySuccessResponseTest {
 	}
 
 
-        @Test
-        public void testRejectNotOK() {
+	@Test
+	void rejectNotOK() {
 		
 		try {
 			ResolveEntitySuccessResponse.parse(new HTTPResponse(400));
@@ -129,7 +131,7 @@ public class ResolveEntitySuccessResponseTest {
 
 
 	@Test
-	public void testRejectInvalidContentType() {
+	void rejectInvalidContentType() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -145,7 +147,7 @@ public class ResolveEntitySuccessResponseTest {
 
 
 	@Test
-	public void testRejectEmptyBody() {
+	void rejectEmptyBody() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
@@ -161,7 +163,7 @@ public class ResolveEntitySuccessResponseTest {
 
 
 	@Test
-	public void testRejectInvalidJWTFormat() {
+	void rejectInvalidJWTFormat() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);
@@ -176,15 +178,17 @@ public class ResolveEntitySuccessResponseTest {
 	}
 
 
-	@Test(expected = NullPointerException.class)
-	public void testNullResolveStatement() {
+	@Test
+	void nullResolveStatement() {
+		assertThrows(NullPointerException.class, () -> {
 
-		new ResolveEntitySuccessResponse(null);
+			new ResolveEntitySuccessResponse(null);
+		});
 	}
 
 
 	@Test
-	public void testRejectMalformedJWT() {
+	void rejectMalformedJWT() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ResolvedEntityStatement.CONTENT_TYPE);

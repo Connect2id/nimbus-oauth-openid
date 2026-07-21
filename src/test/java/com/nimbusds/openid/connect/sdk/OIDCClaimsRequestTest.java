@@ -21,12 +21,17 @@ package com.nimbusds.openid.connect.sdk;
 import java.net.URI;
 import java.util.*;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.ResponseType;
 import com.nimbusds.oauth2.sdk.Scope;
@@ -41,7 +46,7 @@ import com.nimbusds.openid.connect.sdk.claims.ClaimRequirement;
 import com.nimbusds.openid.connect.sdk.claims.ClaimsSetRequest;
 
 
-public class OIDCClaimsRequestTest extends TestCase {
+public class OIDCClaimsRequestTest {
 
 
 	private static boolean containsVoluntaryClaimsRequestEntry(final Collection<ClaimsSetRequest.Entry> entries,
@@ -78,7 +83,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveOAuthAuthorizationRequestWithNoScope() {
+	@Test
+	void resolveOAuthAuthorizationRequestWithNoScope() {
 
 		OIDCClaimsRequest cr = OIDCClaimsRequest.resolve(new ResponseType(ResponseType.Value.CODE), null);
 		assertNull(cr.getIDTokenClaimsRequest());
@@ -98,7 +104,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveSimple()
+	@Test
+	void resolveSimple()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid");
@@ -112,7 +119,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveToUserInfo()
+	@Test
+	void resolveToUserInfo()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid email profile phone address");
@@ -178,7 +186,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveToIDToken()
+	@Test
+	void resolveToIDToken()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid email profile phone address");
@@ -244,7 +253,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveDependingOnResponseType()
+	@Test
+	void resolveDependingOnResponseType()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid email");
@@ -267,7 +277,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAdd()
+	@Test
+	void add()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid profile");
@@ -355,7 +366,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveSimpleOIDCRequest()
+	@Test
+	void resolveSimpleOIDCRequest()
 		throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest(
@@ -391,7 +403,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveSimpleIDTokenRequest()
+	@Test
+	void resolveSimpleIDTokenRequest()
 		throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest(
@@ -427,7 +440,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveComplexOIDCRequest()
+	@Test
+	void resolveComplexOIDCRequest()
 		throws Exception {
 
 		OIDCClaimsRequest cr = new OIDCClaimsRequest()
@@ -487,7 +501,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testParseCoreSpecExample()
+	@Test
+	void parseCoreSpecExample()
 		throws Exception {
 
 		String json = "{" +
@@ -596,7 +611,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 		assertNull(entry.getAdditionalInformation());
 	}
 
-	public void testParseIndividualClaimRequestWithAdditionalInformationExample()
+	@Test
+	void parseIndividualClaimRequestWithAdditionalInformationExample()
 		throws Exception {
 
 		String json = "{" +
@@ -703,8 +719,9 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/333/support-json-object-values-in-individual
-	public void testParseWithJSONObjectClaimValue()
-		throws ParseException {
+	@Test
+	void parseWithJSONObjectClaimValue()
+		throws Exception {
 
 		String json = "{" +
 			"  \"id_token\": {" +
@@ -736,8 +753,9 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/333/support-json-object-values-in-individual
-	public void testParseWithJSONArrayOfObjectsClaimValue()
-		throws ParseException {
+	@Test
+	void parseWithJSONArrayOfObjectsClaimValue()
+		throws Exception {
 
 		String json = "{" +
 			"  \"id_token\": {" +
@@ -794,7 +812,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAddIDTokenClaims() {
+	@Test
+	void addIDTokenClaims() {
 
 		Map<String, Object> additionalInformationClaimA1 = new HashMap<>();
 		additionalInformationClaimA1.put("info", "custom information");
@@ -831,7 +850,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAddUserInfoClaims() {
+	@Test
+	void addUserInfoClaims() {
 
 		Map<String, Object> additionalInformationClaimA1 = new HashMap<>();
 		additionalInformationClaimA1.put("info", "custom information");
@@ -868,7 +888,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testParseFromString()
+	@Test
+	void parseFromString()
 		throws Exception {
 
 		// Example from http://openid.net/specs/openid-connect-core-1_0.html#ClaimsParameter
@@ -968,7 +989,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_UserInfo() {
+	@Test
+	void resolveCustomClaimsUserInfo() {
 
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
 
@@ -990,7 +1012,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_IDToken() {
+	@Test
+	void resolveCustomClaimsIDToken() {
 
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
 
@@ -1012,7 +1035,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_UserInfo_withNullClaimsRequest() {
+	@Test
+	void resolveCustomClaimsUserInfoWithNullClaimsRequest() {
 
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
 
@@ -1034,7 +1058,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_IDToken_withNullClaimsRequest() {
+	@Test
+	void resolveCustomClaimsIDTokenWithNullClaimsRequest() {
 
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
 
@@ -1056,7 +1081,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_UserInfo_withClaimsRequest() {
+	@Test
+	void resolveCustomClaimsUserInfoWithClaimsRequest() {
 
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
 
@@ -1085,7 +1111,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_IDToken_withClaimsRequest() {
+	@Test
+	void resolveCustomClaimsIDTokenWithClaimsRequest() {
 
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
 
@@ -1117,8 +1144,9 @@ public class OIDCClaimsRequestTest extends TestCase {
 	// Identity assurance
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/claims.json
-	public void testAssurance_simpleExample()
-		throws ParseException {
+	@Test
+	void assuranceSimpleExample()
+		throws Exception {
 
 		String json = "{" +
 			"   \"userinfo\":{" +
@@ -1173,8 +1201,9 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/essential.json
-	public void testAssurance_essentialExample()
-		throws ParseException {
+	@Test
+	void assuranceEssentialExample()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1241,8 +1270,9 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/userinfo.json
-	public void testAssurance_exampleWithUserInfo()
-		throws ParseException {
+	@Test
+	void assuranceExampleWithUserInfo()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1292,8 +1322,9 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/purpose.json
-	public void testAssurance_exampleWithPurpose()
-		throws ParseException {
+	@Test
+	void assuranceExampleWithPurpose()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1350,7 +1381,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAssurance_rejectEmptyClaimsElement() {
+	@Test
+	void assuranceRejectEmptyClaimsElement() {
 
 		String json =
 			"{" +
@@ -1373,7 +1405,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testEntry() throws LangTagException {
+	@Test
+	void entry() throws Exception {
 
 		ClaimsSetRequest.Entry entry = new ClaimsSetRequest.Entry("name");
 
@@ -1435,7 +1468,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerifiedIDTokenClaims()
+	@Test
+	void verifiedIDTokenClaims()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
@@ -1469,7 +1503,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerifiedIDTokenClaims_deprecatedAPI()
+	@Test
+	void verifiedIDTokenClaimsDeprecatedAPI()
 		throws Exception {
 
 		JSONObject verification = new JSONObject();
@@ -1507,7 +1542,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testPlainAndVerifiedIDTokenClaims()
+	@Test
+	void plainAndVerifiedIDTokenClaims()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
@@ -1545,7 +1581,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testPlainAndVerifiedIDTokenClaims_deprecatedAPI()
+	@Test
+	void plainAndVerifiedIDTokenClaimsDeprecatedAPI()
 		throws Exception {
 
 		JSONObject verification = new JSONObject();
@@ -1587,7 +1624,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerifiedUserInfoClaims()
+	@Test
+	void verifiedUserInfoClaims()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
@@ -1621,7 +1659,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerifiedUserInfoClaims_deprecatedAPI()
+	@Test
+	void verifiedUserInfoClaimsDeprecatedAPI()
 		throws Exception {
 
 		JSONObject verification = new JSONObject();
@@ -1659,7 +1698,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testPlainAndVerifiedUserInfoClaims()
+	@Test
+	void plainAndVerifiedUserInfoClaims()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest()
@@ -1697,7 +1737,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testPlainAndVerifiedUserInfoClaims_deprecatedAPI()
+	@Test
+	void plainAndVerifiedUserInfoClaimsDeprecatedAPI()
 		throws Exception {
 
 		JSONObject verification = new JSONObject();
@@ -1739,7 +1780,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerificationElements()
+	@Test
+	void verificationElements()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest();
@@ -1812,7 +1854,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerificationElements_deprecatedAPI()
+	@Test
+	void verificationElementsDeprecatedAPI()
 		throws Exception {
 
 		OIDCClaimsRequest claimsRequest = new OIDCClaimsRequest();
@@ -1871,7 +1914,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerifiedParseExampleFromDocs()
+	@Test
+	void verifiedParseExampleFromDocs()
 		throws Exception {
 
 		String json = "{" +
@@ -1925,7 +1969,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/287/claimsrequestparse-jsonobject-modifies-the
-	public void testSourceJSONObjectMustNotBeModified()
+	@Test
+	void sourceJSONObjectMustNotBeModified()
 		throws Exception {
 
 		JSONObject claims = JSONObjectUtils.parse("{\"id_token\":{\"email\":{\"essential\":true}},\"userinfo\":{\"name\":{\"essential\":true}}}");
@@ -1947,7 +1992,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://openid.net/specs/openid-connect-4-identity-assurance-1_0.html#section-6.3.3
-	public void testVerified_multipleVerifiedClaimsElements()
+	@Test
+	void verifiedMultipleVerifiedClaimsElements()
 		throws Exception {
 
 		String json = "{" +
@@ -2051,7 +2097,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://openid.net/specs/openid-connect-4-identity-assurance-1_0.html#section-6.3.3
-	public void testVerified_multipleVerifiedClaimsElements_deprecatedAPI()
+	@Test
+	void verifiedMultipleVerifiedClaimsElementsDeprecatedAPI()
 		throws Exception {
 
 		String json = "{" +
@@ -2228,7 +2275,8 @@ public class OIDCClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/385/
-	public void testAcceptEmptyIdASpecs() throws ParseException {
+	@Test
+	void acceptEmptyIdASpecs() throws Exception {
 
 		String json =
 			"{" +

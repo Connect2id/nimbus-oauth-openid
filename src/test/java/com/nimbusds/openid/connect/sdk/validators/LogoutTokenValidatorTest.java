@@ -38,7 +38,6 @@ import com.nimbusds.jwt.PlainJWT;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.*;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
@@ -47,16 +46,22 @@ import com.nimbusds.openid.connect.sdk.claims.SessionID;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-import org.junit.Assert;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.security.Key;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class LogoutTokenValidatorTest extends TestCase {
+
+class LogoutTokenValidatorTest {
 
 
 	private static final Issuer ISSUER = new Issuer(URI.create("https://c2id.com"));
@@ -107,7 +112,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testRejectPlainJWT()
+	@Test
+	void rejectPlainJWT()
 		throws Exception {
 
 		LogoutTokenValidator validator = new LogoutTokenValidator(
@@ -135,7 +141,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testGoodRSASigned_sub()
+	@Test
+	void goodRSASignedSub()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -171,7 +178,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testGoodRSASigned_sid()
+	@Test
+	void goodRSASignedSid()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -207,7 +215,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testGoodRSASigned_sub_sid()
+	@Test
+	void goodRSASignedSubSid()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -243,7 +252,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testGoodRSASigned_optionalType()
+	@Test
+	void goodRSASignedOptionalType()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -281,7 +291,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/465
-	public void testGoodRSASigned_genericType()
+	@Test
+	void goodRSASignedGenericType()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -318,7 +329,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testGoodRSASigned_requireType()
+	@Test
+	void goodRSASignedRequireType()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -355,8 +367,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-
-	public void testGoodSignedThenEncrypted()
+	@Test
+	void goodSignedThenEncrypted()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -405,7 +417,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testGoodHMACSecured()
+	@Test
+	void goodHMACSecured()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -440,7 +453,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testHMACSecured_badHmac()
+	@Test
+	void hmacSecuredBadHmac()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -473,7 +487,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testNonceIllegal()
+	@Test
+	void nonceIllegal()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -510,7 +525,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingRequiredType() throws ParseException, JOSEException {
+	@Test
+	void missingRequiredType() throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
 			ISSUER,
@@ -543,7 +559,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingRequiredType_signedThenEncrypted() throws ParseException, JOSEException {
+	@Test
+	void missingRequiredTypeSignedThenEncrypted() throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
 			ISSUER,
@@ -583,7 +600,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testInvalidType() throws ParseException, JOSEException {
+	@Test
+	void invalidType() throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
 			ISSUER,
@@ -624,7 +642,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissing_sub_sid()
+	@Test
+	void missingSubSid()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -660,7 +679,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingEvents()
+	@Test
+	void missingEvents()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -696,7 +716,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingEventsType()
+	@Test
+	void missingEventsType()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -733,7 +754,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingIssuer()
+	@Test
+	void missingIssuer()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -769,7 +791,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testUnexpectedIssuer()
+	@Test
+	void unexpectedIssuer()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -802,7 +825,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingAudience()
+	@Test
+	void missingAudience()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -838,7 +862,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testUnexpectedAudience()
+	@Test
+	void unexpectedAudience()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -871,7 +896,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingJTI()
+	@Test
+	void missingJTI()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -907,7 +933,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingIssueTime()
+	@Test
+	void missingIssueTime()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -943,7 +970,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingExpirationTime()
+	@Test
+	void missingExpirationTime()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
@@ -979,7 +1007,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testExpired()
+	@Test
+	void expired()
 		throws Exception {
 
 		Date now = DateUtils.nowWithSecondsPrecision();
@@ -1016,7 +1045,8 @@ public class LogoutTokenValidatorTest extends TestCase {
 	}
 
 
-	public void testStaticFactoryMethod_HS256()
+	@Test
+	void staticFactoryMethodHS256()
 		throws Exception {
 
 		// Create OP metadata (based on ID_token algs)
@@ -1040,7 +1070,7 @@ public class LogoutTokenValidatorTest extends TestCase {
 		// Check JWS key selector
 		List<Key> matches = v.getJWSKeySelector().selectJWSKeys(new JWSHeader(JWSAlgorithm.HS256), null);
 		assertEquals(1, matches.size());
-		Assert.assertArrayEquals(clientInfo.getSecret().getValueBytes(), matches.get(0).getEncoded());
+		assertArrayEquals(clientInfo.getSecret().getValueBytes(), matches.get(0).getEncoded());
 
 		matches = v.getJWSKeySelector().selectJWSKeys(new JWSHeader.Builder(JWSAlgorithm.HS256).keyID("xxx").build(), null);
 		assertTrue(matches.isEmpty());

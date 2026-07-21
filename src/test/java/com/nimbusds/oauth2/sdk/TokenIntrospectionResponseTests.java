@@ -18,13 +18,16 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class TokenIntrospectionResponseTests extends TestCase {
+class TokenIntrospectionResponseTests {
 
 
-	public void testCastToSuccess() {
+	@Test
+	void castToSuccess() {
 
 		TokenIntrospectionSuccessResponse successResponse = new TokenIntrospectionSuccessResponse.Builder(true).build();
 
@@ -34,7 +37,8 @@ public class TokenIntrospectionResponseTests extends TestCase {
 	}
 
 
-	public void testCastToError() {
+	@Test
+	void castToError() {
 
 		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(OAuth2Error.SERVER_ERROR);
 

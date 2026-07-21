@@ -20,16 +20,19 @@ package com.nimbusds.oauth2.sdk.id;
 
 import java.util.UUID;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
  * Tests the software ID class.
  */
-public class SoftwareIDTest extends TestCase {
+class SoftwareIDTest {
 
 
-	public void testGenerateAndCompare() {
+	@Test
+	void generateAndCompare() {
 
 		SoftwareID id = new SoftwareID();
 

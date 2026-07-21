@@ -18,15 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import junit.framework.TestCase;
-
-
-public class IdentityEvidenceTypeTest extends TestCase {
+import org.junit.jupiter.api.Test;
 
 
-	public void testConstants() {
+class IdentityEvidenceTypeTest {
+
+
+	@Test
+	void constants() {
 
 		assertEquals("document", IdentityEvidenceType.DOCUMENT.getValue());
 		assertEquals("id_document", IdentityEvidenceType.ID_DOCUMENT.getValue());
@@ -38,7 +40,8 @@ public class IdentityEvidenceTypeTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = "dna";
 		assertEquals(value, new IdentityEvidenceType(value).getValue());
@@ -47,14 +50,16 @@ public class IdentityEvidenceTypeTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(IdentityEvidenceType.UTILITY_BILL, new IdentityEvidenceType("utility_bill"));
 		assertEquals(IdentityEvidenceType.UTILITY_BILL.hashCode(), new IdentityEvidenceType("utility_bill").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(IdentityEvidenceType.UTILITY_BILL, IdentityEvidenceType.ELECTRONIC_SIGNATURE);
 		assertNotEquals(IdentityEvidenceType.UTILITY_BILL.hashCode(), IdentityEvidenceType.ELECTRONIC_SIGNATURE.hashCode());

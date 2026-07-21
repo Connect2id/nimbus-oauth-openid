@@ -20,16 +20,19 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class SubordinateStatementErrorResponseTest {
+class SubordinateStatementErrorResponseTest {
 
 
-        @Test
-        public void testLifeCycle() throws Exception {
+	@Test
+	void lifeCycle() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",
@@ -51,8 +54,8 @@ public class SubordinateStatementErrorResponseTest {
 	}
 
 
-        @Test
-        public void testRejectHTTPSuccess() {
+	@Test
+	void rejectHTTPSuccess() {
 		
 		try {
 			SubordinateStatementErrorResponse.parse(new HTTPResponse(200));
@@ -63,8 +66,8 @@ public class SubordinateStatementErrorResponseTest {
 	}
 
 
-        @Test
-        public void testNoErrorObject() throws ParseException {
+	@Test
+	void noErrorObject() throws Exception {
 		
 		SubordinateStatementErrorResponse response = SubordinateStatementErrorResponse.parse(new HTTPResponse(400));
 		FederationAPIError error = response.getErrorObject();
@@ -74,8 +77,8 @@ public class SubordinateStatementErrorResponseTest {
 	}
 
 
-        @Test
-        public void testRejectNullErrorObject() {
+	@Test
+	void rejectNullErrorObject() {
 		
 		try {
 			new SubordinateStatementErrorResponse(null);

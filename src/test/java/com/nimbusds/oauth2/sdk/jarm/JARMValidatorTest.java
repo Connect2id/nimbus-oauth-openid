@@ -27,6 +27,14 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
 import com.nimbusds.jose.*;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.RSAEncrypter;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -56,12 +64,11 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import junit.framework.TestCase;
 import org.joda.time.Instant;
-import org.junit.Assert;
+import org.junit.jupiter.api.Test;
 
 
-public class JARMValidatorTest extends TestCase {
+public class JARMValidatorTest {
 
 
 	private static final RSAKey SERVER_RSA_JWK;
@@ -97,13 +104,15 @@ public class JARMValidatorTest extends TestCase {
 	}
 
 
-	public void testConstant() {
+	@Test
+	void constant() {
 
 		assertEquals(60, JARMValidator.DEFAULT_MAX_CLOCK_SKEW);
 	}
 
 
-	public void testRejectPlain()
+	@Test
+	void rejectPlain()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -128,7 +137,8 @@ public class JARMValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifySigned()
+	@Test
+	void verifySigned()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -155,7 +165,8 @@ public class JARMValidatorTest extends TestCase {
 	}
 
 
-	public void testRejectBadSignature()
+	@Test
+	void rejectBadSignature()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -191,7 +202,8 @@ public class JARMValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyHMAC()
+	@Test
+	void verifyHMAC()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -220,7 +232,8 @@ public class JARMValidatorTest extends TestCase {
 	}
 
 
-	public void testRejectBadHMAC()
+	@Test
+	void rejectBadHMAC()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://c2id.com");
@@ -249,7 +262,8 @@ public class JARMValidatorTest extends TestCase {
 	}
 
 
-	public void testVerifyNested()
+	@Test
+	void verifyNested()
 		throws Exception {
 
 
@@ -342,7 +356,8 @@ public class JARMValidatorTest extends TestCase {
 	}
 
 
-	public void testStaticFactoryMethod_HS256()
+	@Test
+	void staticFactoryMethodHS256()
 		throws Exception {
 
 		// Create OP metadata
@@ -366,7 +381,7 @@ public class JARMValidatorTest extends TestCase {
 		// Check JWS key selector
 		List<Key> matches = jarmValidator.getJWSKeySelector().selectJWSKeys(new JWSHeader(JWSAlgorithm.HS256), null);
 		assertEquals(1, matches.size());
-		Assert.assertArrayEquals(clientInfo.getSecret().getValueBytes(), matches.get(0).getEncoded());
+		assertArrayEquals(clientInfo.getSecret().getValueBytes(), matches.get(0).getEncoded());
 
 		matches = jarmValidator.getJWSKeySelector().selectJWSKeys(new JWSHeader.Builder(JWSAlgorithm.HS256).keyID("xxx").build(), null);
 		assertTrue(matches.isEmpty());

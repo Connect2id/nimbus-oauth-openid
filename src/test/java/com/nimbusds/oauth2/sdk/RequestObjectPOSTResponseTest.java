@@ -21,7 +21,11 @@ package com.nimbusds.oauth2.sdk;
 import java.net.URI;
 import java.util.Date;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
@@ -29,10 +33,11 @@ import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 
 
-public class RequestObjectPOSTResponseTest extends TestCase {
+class RequestObjectPOSTResponseTest {
 
 
-	public void testParseSuccess()
+	@Test
+	void parseSuccess()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
@@ -63,7 +68,8 @@ public class RequestObjectPOSTResponseTest extends TestCase {
 	}
 
 
-	public void testParseError()
+	@Test
+	void parseError()
 		throws Exception {
 
 		RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);

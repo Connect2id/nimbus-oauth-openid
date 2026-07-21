@@ -21,19 +21,21 @@ package com.nimbusds.oauth2.sdk.token;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class AccessTokenTest {
+class AccessTokenTest {
 
 
-        @Test
-        public void testEquality() {
+	@Test
+	void equality() {
 
 		AccessToken t1 = new TypelessAccessToken("abc");
 		AccessToken t2 = new BearerAccessToken("abc");
@@ -42,15 +44,15 @@ public class AccessTokenTest {
 	}
 
 
-        @Test
-        public void testEqualityAlt() {
+	@Test
+	void equalityAlt() {
 
                 assertEquals(new TypelessAccessToken("abc"), new BearerAccessToken("abc"));
 	}
 
 
-        @Test
-        public void testInequality_caseSensitive() {
+	@Test
+	void inequalityCaseSensitive() {
 
 		AccessToken t1 = new TypelessAccessToken("abc");
 		AccessToken t2 = new BearerAccessToken("ABC");
@@ -60,8 +62,8 @@ public class AccessTokenTest {
 
 
 	@Test
-	public void parseAccessToken_httpRequest_POST_header()
-		throws ParseException {
+	void parseAccessToken_httpRequest_POST_header()
+		throws Exception {
 
 		for (AccessToken accessToken: Arrays.asList(new BearerAccessToken("nah6Aizohsh4"), new DPoPAccessToken("eiCh9Ooyi9ze"))) {
 
@@ -77,7 +79,7 @@ public class AccessTokenTest {
 
 
 	@Test
-	public void parseAccessToken_httpRequest_POST_header_unknownTokenType() {
+	void parseAccessToken_httpRequest_POST_header_unknownTokenType() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/userinfo"));
 		httpRequest.setAuthorization("XXXToken feiF6eig5ath");
@@ -92,8 +94,8 @@ public class AccessTokenTest {
 
 
 	@Test
-	public void parseAccessToken_httpRequest_POST_form()
-		throws ParseException {
+	void parseAccessToken_httpRequest_POST_form()
+		throws Exception {
 
 		BearerAccessToken accessToken = new BearerAccessToken("nah6Aizohsh4");
 
@@ -109,8 +111,8 @@ public class AccessTokenTest {
 
 
 	@Test
-	public void parseAccessToken_httpRequest_GET()
-		throws ParseException {
+	void parseAccessToken_httpRequest_GET()
+		throws Exception {
 
 		BearerAccessToken accessToken = new BearerAccessToken("nah6Aizohsh4");
 
@@ -125,7 +127,7 @@ public class AccessTokenTest {
 
 
 	@Test
-	public void parseAccessToken_httpRequest_POST_none() {
+	void parseAccessToken_httpRequest_POST_none() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/accounts/"));
 		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -141,7 +143,7 @@ public class AccessTokenTest {
 
 
 	@Test
-	public void parseAccessToken_httpRequest_GET_none() {
+	void parseAccessToken_httpRequest_GET_none() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, URI.create("https://c2id.com/accounts/"));
 

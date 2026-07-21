@@ -17,12 +17,16 @@
 
 package com.nimbusds.oauth2.sdk.rar;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class ActionTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+
+class ActionTest {
 
 
-        public void testStringConstructor() {
+	@Test
+	void stringConstructor() {
 
                 String value = "write";
 
@@ -35,11 +39,12 @@ public class ActionTest extends TestCase {
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 assertNotSame(new Action("read"), new Action("write"));
                 assertNotSame(new Action("read").hashCode(), new Action("write").hashCode());
 
-                assertNotSame(new Action("read"), "write");
+		assertNotSame("write", new Action("read"));
         }
 }

@@ -18,14 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 
-public class ElectronicRecordTypeTest extends TestCase {
+class ElectronicRecordTypeTest {
 
 
-
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("birth_register", ElectronicRecordType.BIRTH_REGISTER.getValue());
 		assertEquals("population_register", ElectronicRecordType.POPULATION_REGISTER.getValue());
@@ -44,7 +47,8 @@ public class ElectronicRecordTypeTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = "some_register";
 		ElectronicRecordType type = new ElectronicRecordType(value);
@@ -55,7 +59,8 @@ public class ElectronicRecordTypeTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		ElectronicRecordType a = new ElectronicRecordType("a");
 		ElectronicRecordType b = new ElectronicRecordType("b");

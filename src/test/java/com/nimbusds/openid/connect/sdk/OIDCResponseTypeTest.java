@@ -18,16 +18,19 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
  * Tests the OpenID Connect response type value constants.
  */
-public class OIDCResponseTypeTest extends TestCase {
+class OIDCResponseTypeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("id_token", OIDCResponseTypeValue.ID_TOKEN.getValue());
 		assertEquals("none", OIDCResponseTypeValue.NONE.getValue());

@@ -27,6 +27,14 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 
 import com.nimbusds.jose.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.crypto.DirectDecrypter;
 import com.nimbusds.jose.crypto.DirectEncrypter;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -38,16 +46,17 @@ import com.nimbusds.jwt.PlainJWT;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the JWT bearer grant.
  */
-public class JWTBearerGrantTest extends TestCase {
+class JWTBearerGrantTest {
 
 
-	public void testRejectUnsignedAssertion() {
+	@Test
+	void rejectUnsignedAssertion() {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.subject("alice")
@@ -61,7 +70,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testRejectUnencryptedAssertion() {
+	@Test
+	void rejectUnencryptedAssertion() {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.subject("alice")
@@ -75,7 +85,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testSignedJWTConstructorAndParser()
+	@Test
+	void signedJWTConstructorAndParser()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -99,12 +110,13 @@ public class JWTBearerGrantTest extends TestCase {
 
 		grant = JWTBearerGrant.parse(params);
 		assertEquals(GrantType.JWT_BEARER, grant.getType());
-		assertTrue(grant.getJWTAssertion() instanceof SignedJWT);
+		assertInstanceOf(SignedJWT.class, grant.getJWTAssertion());
 		assertEquals(assertion.serialize(), grant.getAssertion());
 	}
 
 
-	public void testEncryptedJWTConstructorAndParser()
+	@Test
+	void encryptedJWTConstructorAndParser()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -131,13 +143,14 @@ public class JWTBearerGrantTest extends TestCase {
 
 		grant = JWTBearerGrant.parse(params);
 		assertEquals(GrantType.JWT_BEARER, grant.getType());
-		assertTrue(grant.getJWTAssertion() instanceof EncryptedJWT);
+		assertInstanceOf(EncryptedJWT.class, grant.getJWTAssertion());
 		assertEquals(assertion.serialize(), grant.getAssertion());
 	}
 
 
-	public void testParseInvalidGrantType()
-		throws JOSEException {
+	@Test
+	void parseInvalidGrantType()
+		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
 			.subject("alice")
@@ -160,7 +173,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingAssertion() {
+	@Test
+	void parseMissingAssertion() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.JWT_BEARER.getValue()));
@@ -175,7 +189,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testParseInvalidJWTAssertion() {
+	@Test
+	void parseInvalidJWTAssertion() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.JWT_BEARER.getValue()));
@@ -191,7 +206,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testParseRejectPlainJWT() {
+	@Test
+	void parseRejectPlainJWT() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.JWT_BEARER.getValue()));
@@ -207,7 +223,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testEncryptedJWT()
+	@Test
+	void encryptedJWT()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -242,7 +259,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testEncryptedJWT_asJOSEObject()
+	@Test
+	void encryptedJWTAsJOSEObject()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -277,7 +295,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testNestedJWT()
+	@Test
+	void nestedJWT()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -328,7 +347,8 @@ public class JWTBearerGrantTest extends TestCase {
 	}
 
 
-	public void testNestedJWT_ctyLowerCase()
+	@Test
+	void nestedJWTCtyLowerCase()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()

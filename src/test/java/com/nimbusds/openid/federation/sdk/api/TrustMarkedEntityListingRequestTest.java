@@ -29,17 +29,21 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TrustMarkedEntityListingRequestTest {
+class TrustMarkedEntityListingRequestTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://openid.sunet.se/trust_marks/list");
@@ -75,8 +79,8 @@ public class TrustMarkedEntityListingRequestTest {
 	}
 
 
-        @Test
-        public void testLifecycle() throws Exception {
+	@Test
+	void lifecycle() throws Exception {
 
 		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(
 			ENDPOINT,
@@ -104,8 +108,8 @@ public class TrustMarkedEntityListingRequestTest {
 	}
 
 
-        @Test
-        public void testLifecycle_withSubject() throws Exception {
+	@Test
+	void lifecycleWithSubject() throws Exception {
 
 		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(
 			ENDPOINT,
@@ -135,8 +139,8 @@ public class TrustMarkedEntityListingRequestTest {
 	}
 
 
-        @Test
-        public void testConstructor_withPrivateKeyJWT() throws Exception {
+	@Test
+	void constructorWithPrivateKeyJWT() throws Exception {
 
 		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(
 			ENDPOINT,
@@ -187,7 +191,7 @@ public class TrustMarkedEntityListingRequestTest {
 
 
 	@Test
-	public void testConstructor_nullEndpoint() {
+	void constructorNullEndpoint() {
 
 		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(null, TRUST_MARK_TYPE, SUB);
 		assertNull(request.getEndpointURI());
@@ -201,18 +205,20 @@ public class TrustMarkedEntityListingRequestTest {
 	}
 
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_nullTrustMarkID() {
+	@Test
+	void constructorNullTrustMarkID() {
+		assertThrows(NullPointerException.class, () -> {
 
-		new TrustMarkedEntityListingRequest(
-			ENDPOINT,
-			null,
-			SUB);
+			new TrustMarkedEntityListingRequest(
+				ENDPOINT,
+				null,
+				SUB);
+		});
 	}
 
 
-        @Test
-        public void testParse_unsupportedMethod() {
+	@Test
+	void parseUnsupportedMethod() {
 		
 		try {
 			TrustMarkedEntityListingRequest.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
@@ -223,8 +229,8 @@ public class TrustMarkedEntityListingRequestTest {
 	}
 
 
-        @Test
-        public void testParse_MissingTrustMarkType() {
+	@Test
+	void parseMissingTrustMarkType() {
 
 		try {
 			TrustMarkedEntityListingRequest.parse(new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT));
@@ -236,7 +242,7 @@ public class TrustMarkedEntityListingRequestTest {
 
 
 	@Test
-	public void testParse_EmptyTrustMarkType() {
+	void parseEmptyTrustMarkType() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("trust_mark_type=");
@@ -251,7 +257,7 @@ public class TrustMarkedEntityListingRequestTest {
 
 
 	@Test
-	public void testParse_BlankTrustMarkType() {
+	void parseBlankTrustMarkType() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("trust_mark_type=   ");
@@ -266,7 +272,7 @@ public class TrustMarkedEntityListingRequestTest {
 
 
 	@Test
-	public void testParse_EmptySubject() throws Exception {
+	void parseEmptySubject() throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, ENDPOINT);
 		httpRequest.appendQueryString("trust_mark_type=" + TRUST_MARK_TYPE.getValue() + "&sub=");
@@ -279,7 +285,7 @@ public class TrustMarkedEntityListingRequestTest {
 
 
 	@Test
-	public void testToHTTPRequest_verifyURIConstruction() {
+	void toHTTPRequestVerifyURIConstruction() {
 
 		TrustMarkedEntityListingRequest request = new TrustMarkedEntityListingRequest(
 			ENDPOINT,

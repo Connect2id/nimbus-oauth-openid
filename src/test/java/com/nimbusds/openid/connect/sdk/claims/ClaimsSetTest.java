@@ -20,22 +20,25 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 import java.util.*;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.util.DateUtils;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
-public class ClaimsSetTest extends TestCase {
+class ClaimsSetTest {
 
 
-	public void testAudienceList() throws ParseException {
+	@Test
+	void audienceList() throws Exception {
 
 		ClaimsSet claimsSet = new ClaimsSet();
 
@@ -51,8 +54,9 @@ public class ClaimsSetTest extends TestCase {
 	}
 
 
-	public void testDateHandling()
-		throws ParseException {
+	@Test
+	void dateHandling()
+		throws Exception {
 
 		ClaimsSet claimsSet = new ClaimsSet();
 		assertNull(claimsSet.getDateClaim("exp"));
@@ -74,7 +78,8 @@ public class ClaimsSetTest extends TestCase {
 	}
 
 
-	public void testGetJSONArrayClaim() {
+	@Test
+	void getJSONArrayClaim() {
 
 		JSONArray jsonArray = new JSONArray();
 		jsonArray.add("a");
@@ -94,7 +99,8 @@ public class ClaimsSetTest extends TestCase {
 	}
 
 
-	public void testGetJSONArrayClaim_viaJWTClaimsSet() throws ParseException {
+	@Test
+	void getJSONArrayClaimViaJWTClaimsSet() throws Exception {
 
 		JSONArray jsonArray = new JSONArray();
 		jsonArray.add("a");
@@ -114,14 +120,16 @@ public class ClaimsSetTest extends TestCase {
 	}
 
 
-	public void testEquality_empty() {
+	@Test
+	void equalityEmpty() {
 
 		assertEquals(new ClaimsSet(), new ClaimsSet());
 		assertEquals(new ClaimsSet().hashCode(), new ClaimsSet().hashCode());
 	}
 
 
-	public void testEquality_set() {
+	@Test
+	void equalitySet() {
 
 		ClaimsSet a = new ClaimsSet();
 		a.setIssuer(new Issuer("https://c2id.com"));
@@ -136,7 +144,8 @@ public class ClaimsSetTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		ClaimsSet a = new ClaimsSet();
 		a.setIssuer(new Issuer("https://c2id.com"));
@@ -151,7 +160,8 @@ public class ClaimsSetTest extends TestCase {
 	}
 
 
-	public void testToString() {
+	@Test
+	void testToString() {
 
 		ClaimsSet c = new ClaimsSet();
 		assertEquals("{}", c.toJSONString());
@@ -165,7 +175,8 @@ public class ClaimsSetTest extends TestCase {
 	}
 
 
-	public void testGetStringSetClaim() {
+	@Test
+	void getStringSetClaim() {
 
 		ClaimsSet c = new ClaimsSet();
 

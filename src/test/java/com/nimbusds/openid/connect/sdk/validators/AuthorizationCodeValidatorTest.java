@@ -21,17 +21,21 @@ package com.nimbusds.openid.connect.sdk.validators;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.oauth2.sdk.AuthorizationCode;
 import com.nimbusds.openid.connect.sdk.claims.CodeHash;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * Tests the code validator.
  */
-public class AuthorizationCodeValidatorTest extends TestCase {
+class AuthorizationCodeValidatorTest {
 
 
-	public void testSuccess()
-		throws InvalidHashException {
+	@Test
+	void success()
+		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode(16);
 		CodeHash codeHash = CodeHash.compute(code, JWSAlgorithm.RS256);
@@ -39,7 +43,8 @@ public class AuthorizationCodeValidatorTest extends TestCase {
 	}
 
 
-	public void testUnsupportedAlg() {
+	@Test
+	void unsupportedAlg() {
 
 		AuthorizationCode code = new AuthorizationCode(16);
 		CodeHash codeHash = CodeHash.compute(code, JWSAlgorithm.RS256);
@@ -52,7 +57,8 @@ public class AuthorizationCodeValidatorTest extends TestCase {
 	}
 
 
-	public void testInvalidHash() {
+	@Test
+	void invalidHash() {
 
 		AuthorizationCode code = new AuthorizationCode(16);
 		try {

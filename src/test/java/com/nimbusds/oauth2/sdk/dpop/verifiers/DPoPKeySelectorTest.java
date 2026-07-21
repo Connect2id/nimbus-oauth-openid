@@ -18,7 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.KeySourceException;
@@ -29,23 +28,26 @@ import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.oauth2.sdk.dpop.DPoPProofFactory;
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.security.Key;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 
-public class DPoPKeySelectorTest {
+class DPoPKeySelectorTest {
 
 
 	private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
 
 
-        @Test
-        public void testWithRSA() throws JOSEException {
+	@Test
+	void withRSA() throws Exception {
 
 		RSAKey jwk = new RSAKeyGenerator(2048).generate();
 
@@ -66,8 +68,8 @@ public class DPoPKeySelectorTest {
 	}
 
 
-        @Test
-        public void testWithEC() throws JOSEException {
+	@Test
+	void withEC() throws Exception {
 
 		for (JWSAlgorithm alg: JWSAlgorithm.Family.EC) {
 
@@ -92,8 +94,8 @@ public class DPoPKeySelectorTest {
 	}
 
 
-        @Test
-        public void testConstructor_emptyAcceptable() {
+	@Test
+	void constructorEmptyAcceptable() {
 
 		try {
 			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
@@ -104,8 +106,8 @@ public class DPoPKeySelectorTest {
 	}
 
 
-        @Test
-        public void testConstructor_nullAcceptable() {
+	@Test
+	void constructorNullAcceptable() {
 
 		try {
 			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
@@ -116,8 +118,8 @@ public class DPoPKeySelectorTest {
 	}
 
 
-        @Test
-        public void testAlgNotAccepted() {
+	@Test
+	void algNotAccepted() {
 
 		try {
 			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
@@ -129,8 +131,8 @@ public class DPoPKeySelectorTest {
 	}
 
 
-        @Test
-        public void testMissingJWKHeader() {
+	@Test
+	void missingJWKHeader() {
 
 		try {
 			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
@@ -142,8 +144,8 @@ public class DPoPKeySelectorTest {
 	}
 
 
-        @Test
-        public void testAlgAndJWKMismatch() throws JOSEException {
+	@Test
+	void algAndJWKMismatch() throws Exception {
 
 		RSAKey jwk = new RSAKeyGenerator(2048).generate();
 

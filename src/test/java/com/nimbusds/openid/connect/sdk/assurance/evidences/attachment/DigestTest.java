@@ -23,19 +23,24 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
 import static com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.ContentTest.SAMPLE_ID_CARD_JPEG;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class DigestTest extends TestCase {
+class DigestTest {
 
 
-	public void testGetSetAndParse()
-		throws ParseException {
+	@Test
+	void getSetAndParse()
+		throws Exception {
 
 		HashAlgorithm alg = HashAlgorithm.SHA_256;
 		Base64 value = new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
@@ -55,7 +60,8 @@ public class DigestTest extends TestCase {
 	}
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		HashAlgorithm alg = HashAlgorithm.SHA_256;
 		Base64 value = new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
@@ -67,7 +73,8 @@ public class DigestTest extends TestCase {
 	}
 
 
-	public void testInequalityAndHashCode_valuesDiffer() {
+	@Test
+	void inequalityAndHashCodeValuesDiffer() {
 
 		Digest a = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
 		Digest b = new Digest(HashAlgorithm.SHA_256, new Base64("nVW19w6EVNWNQ8fmRCxrxqw4xLUs+T8eI0tpjZo820Bc"));
@@ -77,7 +84,8 @@ public class DigestTest extends TestCase {
 	}
 
 
-	public void testInequalityAndHashCode_algorithmsDiffer() {
+	@Test
+	void inequalityAndHashCodeAlgorithmsDiffer() {
 
 		Digest a = new Digest(HashAlgorithm.SHA_256, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
 		Digest b = new Digest(HashAlgorithm.SHA_384, new Base64("i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8"));
@@ -87,8 +95,9 @@ public class DigestTest extends TestCase {
 	}
 
 
-	public void testComputeAndMatch()
-		throws NoSuchAlgorithmException {
+	@Test
+	void computeAndMatch()
+		throws Exception {
 
 		for (HashAlgorithm alg: Arrays.asList(HashAlgorithm.SHA_256, HashAlgorithm.SHA_384, HashAlgorithm.SHA_512)) {
 
@@ -107,7 +116,8 @@ public class DigestTest extends TestCase {
 	}
 
 
-	public void testCompute_unsupportedAlg() {
+	@Test
+	void computeUnsupportedAlg() {
 
 		try {
 			Digest.compute(new HashAlgorithm("no-such-alg"), SAMPLE_ID_CARD_JPEG);
@@ -118,7 +128,8 @@ public class DigestTest extends TestCase {
 	}
 
 
-	public void testParse_missingAlg() {
+	@Test
+	void parseMissingAlg() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("value", "i3O7U79LiyKmmesIgULKT2Q8LAxNO0CpwJVcbepaYf8");
@@ -132,7 +143,8 @@ public class DigestTest extends TestCase {
 	}
 
 
-	public void testParse_missingValue() {
+	@Test
+	void parseMissingValue() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("alg", "sha-256");

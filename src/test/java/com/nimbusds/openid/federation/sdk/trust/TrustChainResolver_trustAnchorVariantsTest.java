@@ -27,20 +27,17 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.eq;
-import static org.mockito.Matchers.isNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.notNull;
 
-public class TrustChainResolver_trustAnchorVariantsTest {
+
+class TrustChainResolver_trustAnchorVariantsTest {
 
 	private static final RSAKey ANCHOR_JWK;
 	private static final JWKSet ANCHOR_JWK_SET;
@@ -285,8 +282,8 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 	}
 
 	@Test
-	public void testResolve_ecSetAnchors()
-			throws Exception {
+	void resolveEcSetAnchors()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -321,8 +318,8 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 	}
 
 	@Test
-	public void testResolve_multipleConfiguredAnchors()
-			throws Exception {
+	void resolveMultipleConfiguredAnchors()
+		throws Exception {
 
 		// Given — chain ends at ANCHOR2_ID; both anchors configured in JWK map
 		Map<EntityID, JWKSet> anchors = new HashMap<>();
@@ -356,8 +353,8 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 	}
 
 	@Test
-	public void testResolve_targetIsTrustAnchor_ecSet()
-			throws Exception {
+	void resolveTargetIsTrustAnchorEcSet()
+		throws Exception {
 
 		// Given
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
@@ -377,12 +374,12 @@ public class TrustChainResolver_trustAnchorVariantsTest {
 			assertEquals("Target is trust anchor", e.getMessage());
 		}
 
-		verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(EntityType.class), isNull());
+		verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(), isNull());
 	}
 
 	@Test
-	public void testResolve_noTrustAnchorJWK_ecFallback()
-			throws Exception {
+	void resolveNoTrustAnchorJWKEcFallback()
+		throws Exception {
 
 		// Given — EC-set anchors only (no JWK map); verification uses JWK from anchor
 		// EC

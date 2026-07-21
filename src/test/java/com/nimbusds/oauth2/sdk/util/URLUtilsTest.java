@@ -18,19 +18,24 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-import java.io.UnsupportedEncodingException;
-import java.net.*;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class URLUtilsTest extends TestCase {
+class URLUtilsTest {
 
 
-	public void testGetBaseURLSame()
-		throws MalformedURLException {
+	@Test
+	void getBaseURLSame()
+		throws Exception {
 
 		URL url = new URL("http://client.example.com:8080/endpoints/openid/connect/cb");
 
@@ -40,8 +45,9 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testGetBaseURLTrim()
-		throws MalformedURLException {
+	@Test
+	void getBaseURLTrim()
+		throws Exception {
 
 		URL url = new URL("http://client.example.com:8080/endpoints/openid/connect/cb?param1=one&param2=two");
 
@@ -51,8 +57,9 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetQuery()
-		throws MalformedURLException, URISyntaxException {
+	@Test
+	void setQuery()
+		throws Exception {
 
 		URL in = new URL("https://localhost:8080/path%20to%20foo/abc/?query#fragment%20space");
 
@@ -68,8 +75,9 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetQuery_encodedQuery()
-		throws MalformedURLException, URISyntaxException {
+	@Test
+	void setQueryEncodedQuery()
+		throws Exception {
 
 		URL in = new URL("https://localhost:8080/path/abc/?query#fragment");
 
@@ -91,8 +99,9 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetQuery_encodedQuery_twoParams()
-		throws MalformedURLException, URISyntaxException {
+	@Test
+	void setQueryEncodedQueryTwoParams()
+		throws Exception {
 
 		URL in = new URL("https://localhost:8080/path/abc/?query#fragment");
 
@@ -115,8 +124,9 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetQuery_nullQuery()
-		throws MalformedURLException, URISyntaxException {
+	@Test
+	void setQueryNullQuery()
+		throws Exception {
 
 		URL in = new URL("https://localhost:8080/path/abc/?query#fragment");
 
@@ -132,14 +142,16 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetQuery_nullURL() {
+	@Test
+	void setQueryNullURL() {
 
 		assertNull(URLUtils.setEncodedQuery(null, "new_query"));
 	}
 
 
-	public void testSetFragment()
-		throws MalformedURLException, URISyntaxException {
+	@Test
+	void setFragment()
+		throws Exception {
 
 		URL in = new URL("https://localhost:8080/some%20path/abc/?query#fragment");
 
@@ -155,8 +167,9 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetFragment_encodedFragment()
-		throws MalformedURLException, URISyntaxException {
+	@Test
+	void setFragmentEncodedFragment()
+		throws Exception {
 
 		URL in = new URL("https://localhost:8080/path/abc/?query#fragment%20old");
 
@@ -172,8 +185,9 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetFragment_nullFragment()
-		throws MalformedURLException, URISyntaxException {
+	@Test
+	void setFragmentNullFragment()
+		throws Exception {
 
 		URL in = new URL("https://localhost:8080/path/abc/?query#fragment");
 
@@ -189,13 +203,15 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSetFragment_nullURL() {
+	@Test
+	void setFragmentNullURL() {
 
 		assertNull(URLUtils.setEncodedFragment(null, "new-fragment"));
 	}
 
 
-	public void testJavaURLDecoder()
+	@Test
+	void javaURLDecoder()
 		throws Exception {
 
 		final String decodedPlus = URLDecoder.decode("abc+def", "utf-8");
@@ -206,19 +222,22 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testURLEncodeParameters_nullArg() {
+	@Test
+	void urlEncodeParametersNullArg() {
 
 		assertNull(URLUtils.urlEncodeParameters(null));
 	}
 
 
-	public void testURLEncodeParameters_emptyArg() {
+	@Test
+	void urlEncodeParametersEmptyArg() {
 
 		assertTrue(URLUtils.urlEncodeParameters(Collections.<String, List<String>>emptyMap()).isEmpty());
 	}
 
 
-	public void testURLEncodeParameters_multipleEntries() throws UnsupportedEncodingException {
+	@Test
+	void urlEncodeParametersMultipleEntries() throws Exception {
 
 		Map<String,List<String>> params = new LinkedHashMap<>();
 
@@ -246,7 +265,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testURLEncodeParameters_nullEntry() {
+	@Test
+	void urlEncodeParametersNullEntry() {
 
 		Map<String,List<String>> params = new LinkedHashMap<>();
 
@@ -262,7 +282,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testURLEncodeParameters_nullListValue() {
+	@Test
+	void urlEncodeParametersNullListValue() {
 
 		Map<String,List<String>> params = new LinkedHashMap<>();
 
@@ -278,7 +299,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSerializeParameters() {
+	@Test
+	void serializeParameters() {
 
 		Map<String,List<String>> params = new LinkedHashMap<>();
 
@@ -300,7 +322,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSerializeParameters_nullValue() {
+	@Test
+	void serializeParametersNullValue() {
 
 		Map<String,List<String>> params = new LinkedHashMap<>();
 
@@ -313,7 +336,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSerializeParametersNull() {
+	@Test
+	void serializeParametersNull() {
 
 		String query = URLUtils.serializeParameters(null);
 
@@ -321,7 +345,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSerializeParameters_multiValued() {
+	@Test
+	void serializeParametersMultiValued() {
 
 		Map<String,List<String>> params = new LinkedHashMap<>();
 
@@ -334,7 +359,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testParseParameters() {
+	@Test
+	void parseParameters() {
 
 		String query = "response_type=code%20id_token" +
 				"&client_id=s6BhdRkqt3" +
@@ -354,7 +380,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testParseParameters_paramWithNoValue() {
+	@Test
+	void parseParametersParamWithNoValue() {
 
 		String query = "response_type=code" +
 				"&client_id=s6BhdRkqt3" +
@@ -370,19 +397,22 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testParseParametersNull() {
+	@Test
+	void parseParametersNull() {
 
 		assertTrue(URLUtils.parseParameters(null).isEmpty());
 	}
 
 
-	public void testParseParametersEmpty() {
+	@Test
+	void parseParametersEmpty() {
 
 		assertTrue(URLUtils.parseParameters(" ").isEmpty());
 	}
 
 
-	public void testParseParametersEnsureTrim() {
+	@Test
+	void parseParametersEnsureTrim() {
 
 		String query = "\np1=abc&p2=def  \n";
 
@@ -394,7 +424,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testParseIgnoreParameterKeyWithIllegalEncoding() {
+	@Test
+	void parseIgnoreParameterKeyWithIllegalEncoding() {
 
 		String query = "%a=v";
 
@@ -403,7 +434,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testParseIgnoreParameterValueWithIllegalEncoding() {
+	@Test
+	void parseIgnoreParameterValueWithIllegalEncoding() {
 
 		String query = "param=%a";
 
@@ -412,7 +444,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testParseIgnoreParameterKeyWithIllegalEncoding_keepValid() {
+	@Test
+	void parseIgnoreParameterKeyWithIllegalEncodingKeepValid() {
 
 		String query = "%a=v&key=value";
 
@@ -422,7 +455,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testParseIgnoreParameterValueWithIllegalEncoding_keepValid() {
+	@Test
+	void parseIgnoreParameterValueWithIllegalEncodingKeepValid() {
 
 		String query = "param=%a&key=value";
 
@@ -433,7 +467,8 @@ public class URLUtilsTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/openid-connect-dev-client/issues/5/stripping-equal-sign-from-access_code-in
-	public void testDecodeQueryStringWithEscapedChars() {
+	@Test
+	void decodeQueryStringWithEscapedChars() {
 
 		String fragment = "scope=openid+email+profile" +
 			"&state=cVIe4g4D1J3tYtZgnTL-Po9QpozQJdikDCBp7KJorIQ" +
@@ -448,7 +483,8 @@ public class URLUtilsTest extends TestCase {
 
 
 	// See iss #169
-	public void testAllowEqualsCharInParamValue() {
+	@Test
+	void allowEqualsCharInParamValue() {
 
 		String query = "key0=value&key1=value=&key2=value==&key3=value===";
 
@@ -461,7 +497,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSerializeAlt_duplicateKeys() {
+	@Test
+	void serializeAltDuplicateKeys() {
 
 		Map<String,String[]> params = new LinkedHashMap<>();
 
@@ -474,7 +511,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSerializeAlt_nullValue() {
+	@Test
+	void serializeAltNullValue() {
 
 		Map<String,String[]> params = new LinkedHashMap<>();
 
@@ -487,7 +525,8 @@ public class URLUtilsTest extends TestCase {
 	}
 
 
-	public void testSerializeAlt_nullValueInArray() {
+	@Test
+	void serializeAltNullValueInArray() {
 
 		Map<String,String[]> params = new LinkedHashMap<>();
 

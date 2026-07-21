@@ -18,22 +18,27 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class MSISDNTest extends TestCase {
+
+class MSISDNTest {
 
 
-	public void testMaxLengthConstant() {
+	@Test
+	void maxLengthConstant() {
 
 		assertEquals(15, MSISDN.MAX_LENGTH);
 	}
 
 
-	public void testLifeCycle()
-		throws ParseException {
+	@Test
+	void lifeCycle()
+		throws Exception {
 
 		String value = "919825098250";
 
@@ -45,7 +50,8 @@ public class MSISDNTest extends TestCase {
 	}
 
 
-	public void testNumeric() {
+	@Test
+	void numeric() {
 
 		try {
 			new MSISDN("1a");
@@ -63,7 +69,8 @@ public class MSISDNTest extends TestCase {
 	}
 
 
-	public void testTooLong() {
+	@Test
+	void tooLong() {
 
 		String tooLong = "1234567890123456";
 		assertEquals(16, tooLong.length());
@@ -84,14 +91,16 @@ public class MSISDNTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new MSISDN("1"), new MSISDN("1"));
 		assertEquals(new MSISDN("1").hashCode(), new MSISDN("1").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(new MSISDN("1"), new MSISDN("2"));
 		assertNotSame(new MSISDN("1").hashCode(), new MSISDN("2").hashCode());

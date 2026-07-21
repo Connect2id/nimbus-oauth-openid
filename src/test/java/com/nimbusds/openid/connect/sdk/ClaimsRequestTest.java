@@ -21,12 +21,18 @@ package com.nimbusds.openid.connect.sdk;
 import java.net.URI;
 import java.util.*;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.ResponseType;
@@ -38,7 +44,7 @@ import com.nimbusds.openid.connect.sdk.assurance.IdentityTrustFramework;
 import com.nimbusds.openid.connect.sdk.claims.ClaimRequirement;
 
 
-public class ClaimsRequestTest extends TestCase {
+class ClaimsRequestTest {
 
 
 	private static boolean containsVoluntaryClaimsRequestEntry(final Collection<ClaimsRequest.Entry> entries,
@@ -77,7 +83,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveOAuthAuthorizationRequestWithNoScope() {
+	@Test
+	void resolveOAuthAuthorizationRequestWithNoScope() {
 
 		ClaimsRequest cr = ClaimsRequest.resolve(new ResponseType(ResponseType.Value.CODE), null);
 		assertTrue(cr.getIDTokenClaims().isEmpty());
@@ -97,7 +104,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveSimple()
+	@Test
+	void resolveSimple()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid");
@@ -111,7 +119,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveToUserInfo()
+	@Test
+	void resolveToUserInfo()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid email profile phone address");
@@ -178,7 +187,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveToIDToken()
+	@Test
+	void resolveToIDToken()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid email profile phone address");
@@ -244,7 +254,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveDependingOnResponseType()
+	@Test
+	void resolveDependingOnResponseType()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid email");
@@ -267,7 +278,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAdd()
+	@Test
+	void add()
 		throws Exception {
 
 		Scope scope = Scope.parse("openid profile");
@@ -354,7 +366,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveSimpleOIDCRequest()
+	@Test
+	void resolveSimpleOIDCRequest()
 		throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest(
@@ -390,7 +403,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveSimpleIDTokenRequest()
+	@Test
+	void resolveSimpleIDTokenRequest()
 		throws Exception {
 
 		AuthenticationRequest authRequest = new AuthenticationRequest(
@@ -426,7 +440,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveComplexOIDCRequest()
+	@Test
+	void resolveComplexOIDCRequest()
 		throws Exception {
 
 		ClaimsRequest cr = new ClaimsRequest();
@@ -481,7 +496,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testParseCoreSpecExample()
+	@Test
+	void parseCoreSpecExample()
 		throws Exception {
 
 		String json = "{\n" +
@@ -581,7 +597,8 @@ public class ClaimsRequestTest extends TestCase {
 		assertTrue(claimsRequest.getUserInfoClaims().isEmpty());
 	}
 
-	public void testParseIndividualClaimRequestWithAdditionalInformationExample()
+	@Test
+	void parseIndividualClaimRequestWithAdditionalInformationExample()
 		throws Exception {
 
 		String json = "{\n" +
@@ -695,7 +712,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAddAndRemoveIDTokenClaims()
+	@Test
+	void addAndRemoveIDTokenClaims()
 		throws Exception {
 
 		ClaimsRequest r = new ClaimsRequest();
@@ -738,7 +756,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAddAndRemoveUserInfoClaims()
+	@Test
+	void addAndRemoveUserInfoClaims()
 		throws Exception {
 
 		ClaimsRequest r = new ClaimsRequest();
@@ -780,7 +799,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testParseFromString()
+	@Test
+	void parseFromString()
 		throws Exception {
 
 		// Example from http://openid.net/specs/openid-connect-core-1_0.html#ClaimsParameter
@@ -888,7 +908,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_UserInfo() {
+	@Test
+	void resolveCustomClaimsUserInfo() {
 
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
 
@@ -910,7 +931,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_IDToken() {
+	@Test
+	void resolveCustomClaimsIDToken() {
 
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
 
@@ -932,7 +954,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_UserInfo_withNullClaimsRequest() {
+	@Test
+	void resolveCustomClaimsUserInfoWithNullClaimsRequest() {
 
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
 
@@ -954,7 +977,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_IDToken_withNullClaimsRequest() {
+	@Test
+	void resolveCustomClaimsIDTokenWithNullClaimsRequest() {
 
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
 
@@ -976,7 +1000,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_UserInfo_withClaimsRequest() {
+	@Test
+	void resolveCustomClaimsUserInfoWithClaimsRequest() {
 
 		ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
 
@@ -1002,7 +1027,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testResolveCustomClaims_IDToken_withClaimsRequest() throws LangTagException {
+	@Test
+	void resolveCustomClaimsIDTokenWithClaimsRequest() throws Exception {
 
 		ResponseType responseType = new ResponseType(OIDCResponseTypeValue.ID_TOKEN);
 
@@ -1031,8 +1057,9 @@ public class ClaimsRequestTest extends TestCase {
 	// Identity assurance
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/claims.json
-	public void testAssurance_simpleExample()
-		throws ParseException {
+	@Test
+	void assuranceSimpleExample()
+		throws Exception {
 
 		String json = "{" +
 			"   \"userinfo\":{" +
@@ -1071,8 +1098,9 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/essential.json
-	public void testAssurance_essentialExample()
-		throws ParseException {
+	@Test
+	void assuranceEssentialExample()
+		throws Exception {
 
 		String json = "{\n" +
 			"   \"userinfo\":{\n" +
@@ -1117,8 +1145,9 @@ public class ClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/request/purpose.json
-	public void testAssurance_exampleWithPurpose()
-		throws ParseException {
+	@Test
+	void assuranceExampleWithPurpose()
+		throws Exception {
 
 		String json = "{" +
 			"   \"userinfo\":{" +
@@ -1174,7 +1203,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testAssurance_rejectEmptyClaimsElement() {
+	@Test
+	void assuranceRejectEmptyClaimsElement() {
 
 		String json = "{" +
 			"   \"userinfo\":{" +
@@ -1198,7 +1228,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testEntry() throws LangTagException, ParseException {
+	@Test
+	void entry() throws Exception {
 
 		ClaimsRequest.Entry entry = new ClaimsRequest.Entry("name");
 
@@ -1286,7 +1317,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerifiedIDTokenClaims()
+	@Test
+	void verifiedIDTokenClaims()
 		throws Exception {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
@@ -1317,7 +1349,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testPlainAndVerifiedIDTokenClaims()
+	@Test
+	void plainAndVerifiedIDTokenClaims()
 		throws Exception {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
@@ -1349,7 +1382,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerifiedUserInfoClaims()
+	@Test
+	void verifiedUserInfoClaims()
 		throws Exception {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
@@ -1380,7 +1414,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testPlainAndVerifiedUserInfoClaims()
+	@Test
+	void plainAndVerifiedUserInfoClaims()
 		throws Exception {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
@@ -1412,7 +1447,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testVerificationElements()
+	@Test
+	void verificationElements()
 		throws Exception {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
@@ -1470,7 +1506,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testRemoveMethods_forIDToken() {
+	@Test
+	void removeMethodsForIDToken() {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addIDTokenClaim(new ClaimsRequest.Entry("email"));
@@ -1487,7 +1524,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testRemoveMethods_forUserInfo() {
+	@Test
+	void removeMethodsForUserInfo() {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addUserInfoClaim(new ClaimsRequest.Entry("email"));
@@ -1504,7 +1542,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testRemoveMethods_collection_forIDToken() {
+	@Test
+	void removeMethodsCollectionForIDToken() {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addIDTokenClaim(new ClaimsRequest.Entry("email"));
@@ -1518,7 +1557,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testRemoveMethods_collection_forUserInfo() {
+	@Test
+	void removeMethodsCollectionForUserInfo() {
 
 		ClaimsRequest claimsRequest = new ClaimsRequest();
 		claimsRequest.addUserInfoClaim(new ClaimsRequest.Entry("email"));
@@ -1532,7 +1572,8 @@ public class ClaimsRequestTest extends TestCase {
 	}
 
 
-	public void testParseExampleFromDocs()
+	@Test
+	void parseExampleFromDocs()
 		throws Exception {
 
 		String json = "{" +
@@ -1595,7 +1636,8 @@ public class ClaimsRequestTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/287/claimsrequestparse-jsonobject-modifies-the
-	public void testSourceJSONObjectMustNotBeModified()
+	@Test
+	void sourceJSONObjectMustNotBeModified()
 		throws Exception {
 
 		JSONObject claims = JSONObjectUtils.parse("{\"id_token\":{\"email\":{\"essential\":true}},\"userinfo\":{\"name\":{\"essential\":true}}}");
@@ -1617,7 +1659,8 @@ public class ClaimsRequestTest extends TestCase {
 
 
 	// https://openid.net/specs/openid-connect-4-identity-assurance-1_0.html#section-6.3.3
-	public void testVerified_multipleVerifiedClaimsElements_ignoreElementsAfterTheFirst()
+	@Test
+	void verifiedMultipleVerifiedClaimsElementsIgnoreElementsAfterTheFirst()
 		throws Exception {
 
 		String json = "{" +

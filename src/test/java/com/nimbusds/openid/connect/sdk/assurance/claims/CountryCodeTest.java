@@ -18,15 +18,19 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class CountryCodeTest extends TestCase {
+
+class CountryCodeTest {
 
 
-	public void testParse_2() throws ParseException {
+	@Test
+	void parse2() throws Exception {
 
 		CountryCode countryCode = CountryCode.parse("BG");
 		assertEquals(2, countryCode.length());
@@ -49,7 +53,8 @@ public class CountryCodeTest extends TestCase {
 	}
 
 
-	public void testParse_3() throws ParseException {
+	@Test
+	void parse3() throws Exception {
 
 		CountryCode countryCode = CountryCode.parse("SWE");
 		assertEquals(3, countryCode.length());
@@ -72,7 +77,8 @@ public class CountryCodeTest extends TestCase {
 	}
 
 
-	public void testParse_4() throws ParseException {
+	@Test
+	void parse4() throws Exception {
 
 		CountryCode countryCode = CountryCode.parse("CSHH");
 		assertEquals(4, countryCode.length());
@@ -95,7 +101,8 @@ public class CountryCodeTest extends TestCase {
 	}
 
 
-	public void testParseException() {
+	@Test
+	void parseException() {
 
 		try {
 			CountryCode.parse("ABCDE");

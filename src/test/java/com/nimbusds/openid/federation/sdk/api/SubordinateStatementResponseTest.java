@@ -20,17 +20,17 @@ package com.nimbusds.openid.federation.sdk.api;
 
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-
-
-public class SubordinateStatementResponseTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 
-        @Test
-        public void testParseSuccess() throws Exception {
+class SubordinateStatementResponseTest {
+
+
+	@Test
+	void parseSuccess() throws Exception {
 		
 		SubordinateStatement ss = SubordinateStatementSuccessResponseTest.createSignedSubordinateStatement();
 		SubordinateStatementSuccessResponse response = new SubordinateStatementSuccessResponse(ss);
@@ -41,8 +41,8 @@ public class SubordinateStatementResponseTest {
 	}
 
 
-        @Test
-        public void testParseError() throws Exception {
+	@Test
+	void parseError() throws Exception {
 		
 		FederationAPIError error = new FederationAPIError(
 			"invalid_request",

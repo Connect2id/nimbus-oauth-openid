@@ -22,12 +22,15 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jwt.util.DateUtils;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
@@ -36,10 +39,11 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.IdentityEvidence;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.QESEvidence;
 
 
-public class IdentityVerificationTest extends TestCase {
+class IdentityVerificationTest {
 
 
-	public void testMinimal() throws ParseException {
+	@Test
+	void minimal() throws Exception {
 
 		IdentityVerification verification = new IdentityVerification(
 			IdentityTrustFramework.DE_AML,
@@ -71,7 +75,8 @@ public class IdentityVerificationTest extends TestCase {
 	}
 
 
-	public void testMinimal_deprecatedConstructor() throws ParseException {
+	@Test
+	void minimalDeprecatedConstructor() throws Exception {
 
 		IdentityVerification verification = new IdentityVerification(
 			IdentityTrustFramework.DE_AML,
@@ -101,7 +106,8 @@ public class IdentityVerificationTest extends TestCase {
 	}
 
 
-	public void testTrustFrameworkRequired(){
+	@Test
+	void trustFrameworkRequired(){
 
 		try {
 			new IdentityVerification(null, null, null, null, null, (List)null);
@@ -112,7 +118,8 @@ public class IdentityVerificationTest extends TestCase {
 	}
 
 
-	public void testTrustFrameworkRequired_deprecated(){
+	@Test
+	void trustFrameworkRequiredDeprecated(){
 
 		try {
 			new IdentityVerification(null, null, null, (List)null);
@@ -123,7 +130,8 @@ public class IdentityVerificationTest extends TestCase {
 	}
 
 
-	public void testFullySet() throws ParseException {
+	@Test
+	void fullySet() throws Exception {
 
 		Policy policy = new Policy("policy-x");
 		Procedure procedure = new Procedure("procedure-y");

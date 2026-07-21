@@ -26,8 +26,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
@@ -52,7 +51,7 @@ import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
 import com.nimbusds.openid.connect.sdk.Nonce;
 
 
-public class DPoPExamples extends TestCase {
+public class DPoPExamples {
 
 
 	public void _testClientExample() throws Exception {
@@ -122,7 +121,8 @@ public class DPoPExamples extends TestCase {
 	}
 
 
-	public void testClientExample_authorizationRequest() throws JOSEException, URISyntaxException {
+	@Test
+	void clientExampleAuthorizationRequest() throws Exception {
 
 		// The DPoP key
 		ECKey jwk = new ECKeyGenerator(Curve.P_256)
@@ -157,7 +157,8 @@ public class DPoPExamples extends TestCase {
 	}
 
 
-	public void testClientExample_par() throws Exception {
+	@Test
+	void clientExamplePar() throws Exception {
 
 		// The DPoP key
 		ECKey jwk = new ECKeyGenerator(Curve.P_256)
@@ -199,7 +200,8 @@ public class DPoPExamples extends TestCase {
 	}
 
 
-	public void testClientExample_par_dpopHeader() throws JOSEException, URISyntaxException, IOException, ParseException {
+	@Test
+	void clientExampleParDpopHeader() throws Exception {
 
 		// The DPoP key
 		ECKey jwk = new ECKeyGenerator(Curve.P_256)
@@ -394,7 +396,8 @@ public class DPoPExamples extends TestCase {
 	}
 
 
-	public void testEmpty() {
+	@Test
+	void empty() {
 
 	}
 }

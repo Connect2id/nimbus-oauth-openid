@@ -35,9 +35,9 @@ import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.URI;
@@ -48,11 +48,12 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class DefaultEntityStatementRetrieverTest {
+class DefaultEntityStatementRetrieverTest {
 	
 	
 	private static final RSAKey OP_JWK;
@@ -112,22 +113,22 @@ public class DefaultEntityStatementRetrieverTest {
 
 		return new SubordinateStatementClaimsSet(issuer, subject, iat, exp, OP_JWK_SET);
 	}
-	
-	
-	@Before
-	public void setUp() {
+
+
+	@BeforeEach
+	void setUp() {
 		initJadler();
 	}
-	
-	
-	@After
-	public void tearDown() {
+
+
+	@AfterEach
+	void tearDown() {
 		closeJadler();
 	}
-	
-	
+
+
 	@Test
-	public void testDefaultConstructor() {
+	void defaultConstructor() {
 		
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 		assertEquals(DefaultEntityStatementRetriever.DEFAULT_HTTP_CONNECT_TIMEOUT_MS, retriever.getHTTPConnectTimeout());
@@ -136,17 +137,17 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testCustomHTTPTimeouts() {
+	void customHTTPTimeouts() {
 
 		DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever(5_000, 10_000);
 
 		assertEquals(5_000, retriever.getHTTPConnectTimeout());
 		assertEquals(10_000, retriever.getHTTPReadTimeout());
 	}
-	
-	
+
+
 	@Test
-	public void testFetchEntityConfiguration()
+	void fetchEntityConfiguration()
 		throws Exception {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -173,7 +174,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchEntityConfiguration_pathInIssuer()
+	void fetchEntityConfigurationPathInIssuer()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/op");
@@ -200,7 +201,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchEntityConfiguration_withCustomHTTPClient()
+	void fetchEntityConfigurationWithCustomHTTPClient()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -226,15 +227,17 @@ public class DefaultEntityStatementRetrieverTest {
 	}
 
 
-	@Test(expected = NullPointerException.class)
-	public void testFetchEntityConfiguration_withCustomHTTPClient_rejectNull() {
-
-		new DefaultEntityStatementRetriever(null);
-	}
-	
-	
 	@Test
-	public void testFetchEntityConfiguration_error_404_noPathInEntityID() {
+	void fetchEntityConfigurationWithCustomHTTPClientRejectNull() {
+		assertThrows(NullPointerException.class, () -> {
+
+			new DefaultEntityStatementRetriever(null);
+		});
+	}
+
+
+	@Test
+	void fetchEntityConfigurationError404NoPathInEntityID() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port());
 		
@@ -266,12 +269,12 @@ public class DefaultEntityStatementRetrieverTest {
 			assertEquals("Entity configuration error response from " + issuer + "/.well-known/openid-federation: 404", e.getMessage());
 		}
 		
-		assertEquals("One HTTP GET with no path, postfix / infix strategy doesn't matter", 1, numInvocations.get());
+		assertEquals(1, numInvocations.get(), "One HTTP GET with no path, postfix / infix strategy doesn't matter");
 	}
-	
-	
+
+
 	@Test
-	public void testFetchEntityConfiguration_error_404_mustNotTriggerInfixStrategy() {
+	void fetchEntityConfigurationError404MustNotTriggerInfixStrategy() {
 		
 		Issuer issuer = new Issuer("http://localhost:" + port() + "/rp");
 		
@@ -329,7 +332,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchEntityConfiguration_error_subjectMismatch()
+	void fetchEntityConfigurationErrorSubjectMismatch()
 		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
@@ -359,8 +362,8 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchEntityConfiguration_error_invalidContentType()
-		throws JOSEException {
+	void fetchEntityConfigurationErrorInvalidContentType()
+		throws Exception {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
 
@@ -392,7 +395,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchEntityConfiguration_error_invalidJWT() {
+	void fetchEntityConfigurationErrorInvalidJWT() {
 
 		Issuer issuer = new Issuer("http://localhost:" + port());
 
@@ -419,7 +422,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchEntityConfiguration_error_connectionRefused() {
+	void fetchEntityConfigurationErrorConnectionRefused() {
 
 		int invalidPort = port() - 1;
 		Issuer issuer = new Issuer("http://localhost:" + invalidPort);
@@ -436,10 +439,10 @@ public class DefaultEntityStatementRetrieverTest {
 			);
 		}
 	}
-	
-	
+
+
 	@Test
-	public void testFetchSubordinateStatementFromIntermediateAboutOP()
+	void fetchSubordinateStatementFromIntermediateAboutOP()
 		throws Exception {
 		
 		final Issuer issuer = new Issuer("http://localhost:" + port());
@@ -476,10 +479,10 @@ public class DefaultEntityStatementRetrieverTest {
 		
 		assertEquals(intermediateStatementAboutOP.getClaimsSet().toJWTClaimsSet().getClaims(), out.getClaimsSet().toJWTClaimsSet().getClaims());
 	}
-	
-	
+
+
 	@Test
-	public void testFetchSubordinateStatement_error_issuerMismatch()
+	void fetchSubordinateStatementErrorIssuerMismatch()
 		throws Exception {
 
 		final Issuer issuer = new Issuer("http://localhost:" + port());
@@ -522,7 +525,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSubordinateStatement_error_fetchEndpointNotResolved()
+	void fetchSubordinateStatementErrorFetchEndpointNotResolved()
 		throws Exception {
 
 		final Issuer issuer = new Issuer("http://localhost:" + port());
@@ -543,7 +546,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSubordinateStatement_error_subjectMismatch()
+	void fetchSubordinateStatementErrorSubjectMismatch()
 		throws Exception {
 
 		final Issuer issuer = new Issuer("http://localhost:" + port());
@@ -586,7 +589,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSubordinateStatement_error_invalidSubject() {
+	void fetchSubordinateStatementErrorInvalidSubject() {
 		
 		final Issuer issuer = new Issuer("http://localhost:" + port());
 		final Issuer opIssuer = new Issuer("https://op.c2id.com");
@@ -623,8 +626,8 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSubordinateStatement_error_invalidContentType()
-		throws JOSEException {
+	void fetchSubordinateStatementErrorInvalidContentType()
+		throws Exception {
 
 		final Issuer issuer = new Issuer("http://localhost:" + port());
 		final Issuer opIssuer = new Issuer("https://op.c2id.com");
@@ -669,7 +672,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSubordinateStatement_error_invalidJWT() {
+	void fetchSubordinateStatementErrorInvalidJWT() {
 
 		final Issuer issuer = new Issuer("http://localhost:" + port());
 		final Issuer opIssuer = new Issuer("https://op.c2id.com");
@@ -711,7 +714,7 @@ public class DefaultEntityStatementRetrieverTest {
 
 
 	@Test
-	public void testFetchSubordinateStatement_error_connectionRefused() {
+	void fetchSubordinateStatementErrorConnectionRefused() {
 
 		int invalidPort = port() - 1;
 		final Issuer issuer = new Issuer("http://localhost:" + invalidPort);

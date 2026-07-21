@@ -26,7 +26,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
@@ -34,11 +34,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AuthenticationErrorResponseTest extends TestCase {
+
+class AuthenticationErrorResponseTest {
 
 
-	public void testStandardErrors() {
+	@Test
+	void standardErrors() {
 
 		Set<ErrorObject> stdErrors = AuthenticationErrorResponse.getStandardErrors();
 
@@ -55,7 +62,8 @@ public class AuthenticationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testCodeErrorResponse()
+	@Test
+	void codeErrorResponse()
 		throws Exception {
 
 		URI redirectURI = new URI("https://client.com/cb");
@@ -93,7 +101,8 @@ public class AuthenticationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testCodeErrorResponse_withIssuer()
+	@Test
+	void codeErrorResponseWithIssuer()
 		throws Exception {
 
 		URI redirectURI = new URI("https://client.com/cb");
@@ -132,7 +141,8 @@ public class AuthenticationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testIDTokenErrorResponse()
+	@Test
+	void iDTokenErrorResponse()
 		throws Exception {
 
 		URI redirectURI = new URI("https://client.com/cb");
@@ -171,7 +181,8 @@ public class AuthenticationErrorResponseTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
-	public void testRedirectionURIWithQueryString() {
+	@Test
+	void redirectionURIWithQueryString() {
 
 		URI redirectURI = URI.create("https://example.com/myservice/?action=oidccallback");
 		assertEquals("action=oidccallback", redirectURI.getQuery());
@@ -199,7 +210,8 @@ public class AuthenticationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest() throws Exception {
+	@Test
+	void parseHttpRequest() throws Exception {
 
 		AuthenticationErrorResponse response = new AuthenticationErrorResponse(
 			URI.create("https://example.com/cb"),

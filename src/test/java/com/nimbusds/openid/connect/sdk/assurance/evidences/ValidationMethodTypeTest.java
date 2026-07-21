@@ -18,15 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.ValidationMethodType;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class ValidationMethodTypeTest extends TestCase {
+
+class ValidationMethodTypeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("vpip", ValidationMethodType.VPIP.getValue());
 		assertEquals("vpiruv", ValidationMethodType.VPIRUV.getValue());
@@ -37,7 +39,8 @@ public class ValidationMethodTypeTest extends TestCase {
 	}
 
 
-	public void testValue() {
+	@Test
+	void value() {
 
 		String value = "abc";
 		assertEquals(value, new ValidationMethodType(value).getValue());

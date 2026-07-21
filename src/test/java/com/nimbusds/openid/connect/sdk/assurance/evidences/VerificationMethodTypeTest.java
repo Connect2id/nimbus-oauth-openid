@@ -18,15 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.openid.connect.sdk.assurance.evidences.VerificationMethodType;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class VerificationMethodTypeTest extends TestCase {
+
+class VerificationMethodTypeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("auth", VerificationMethodType.AUTH.getValue());
 		assertEquals("token", VerificationMethodType.TOKEN.getValue());
@@ -36,7 +38,8 @@ public class VerificationMethodTypeTest extends TestCase {
 	}
 
 
-	public void testValue() {
+	@Test
+	void value() {
 
 		String value = "abc";
 		assertEquals(value, new VerificationMethodType(value).getValue());

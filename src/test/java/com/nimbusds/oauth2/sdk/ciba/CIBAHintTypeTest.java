@@ -18,13 +18,16 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class CIBAHintTypeTest extends TestCase {
+class CIBAHintTypeTest {
 
 
-	public void testEnums() {
+	@Test
+	void enums() {
 
 		assertEquals("login_hint_token", CIBAHintType.LOGIN_HINT_TOKEN.toString());
 		assertEquals("id_token_hint", CIBAHintType.ID_TOKEN_HINT.toString());

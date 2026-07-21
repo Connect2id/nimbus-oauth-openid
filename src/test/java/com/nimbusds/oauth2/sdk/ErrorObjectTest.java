@@ -24,19 +24,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class ErrorObjectTest extends TestCase {
+class ErrorObjectTest {
 
 
-	public void testConstructor1() {
+	@Test
+	void constructor1() {
 
 		ErrorObject eo = new ErrorObject("access_denied");
 
@@ -57,7 +61,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testConstructor2() {
+	@Test
+	void constructor2() {
 
 		ErrorObject eo = new ErrorObject("access_denied", "Access denied");
 
@@ -80,7 +85,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testConstructor3() {
+	@Test
+	void constructor3() {
 
 		ErrorObject eo = new ErrorObject("access_denied", "Access denied", 403);
 
@@ -103,7 +109,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testConstructor4()
+	@Test
+	void constructor4()
 		throws Exception {
 
 		ErrorObject eo = new ErrorObject("access_denied", "Access denied", 403, new URI("https://c2id.com/errors/access_denied"));
@@ -129,7 +136,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testConstructor5()
+	@Test
+	void constructor5()
 		throws Exception {
 
 		Map<String,String> customParams = new HashMap<>();
@@ -173,7 +181,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_full() {
+	@Test
+	void parseHTTPRequestFull() {
 
 		HTTPResponse httpResponse = new HTTPResponse(403);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -196,7 +205,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_withOmittedURI() {
+	@Test
+	void parseHTTPRequestWithOmittedURI() {
 
 		HTTPResponse httpResponse = new HTTPResponse(403);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -215,7 +225,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_withCodeOnly() {
+	@Test
+	void parseHTTPRequestWithCodeOnly() {
 
 		HTTPResponse httpResponse = new HTTPResponse(403);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -233,7 +244,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_errorDescriptionWithIllegalChars() {
+	@Test
+	void parseHTTPRequestErrorDescriptionWithIllegalChars() {
 
 		String errorDescription = "\"Access denied\"\r\nConsent denied by user";
 
@@ -254,7 +266,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseHTTPRequest_none() {
+	@Test
+	void parseHTTPRequestNone() {
 
 		HTTPResponse httpResponse = new HTTPResponse(403);
 
@@ -267,7 +280,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseParams_full() {
+	@Test
+	void parseParamsFull() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("error", Collections.singletonList("access_denied"));
@@ -284,7 +298,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseParams_withOmittedUR() {
+	@Test
+	void parseParamsWithOmittedUR() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("error", Collections.singletonList("access_denied"));
@@ -299,7 +314,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseParams_withCodeOnly() {
+	@Test
+	void parseParamsWithCodeOnly() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("error", Collections.singletonList("access_denied"));
@@ -313,7 +329,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseParams_none() {
+	@Test
+	void parseParamsNone() {
 
 		ErrorObject errorObject = ErrorObject.parse(new HashMap<String, List<String>>());
 
@@ -324,7 +341,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testParseParams_errorDescriptionWithIllegalChars() {
+	@Test
+	void parseParamsErrorDescriptionWithIllegalChars() {
 
 		String errorDescription = "\"Access denied\"\r\nConsent denied by user";
 
@@ -342,22 +360,25 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertEquals(new ErrorObject("invalid_grant", null, 400), OAuth2Error.INVALID_GRANT);
-		assertEquals(new ErrorObject("invalid_grant", null, 0), OAuth2Error.INVALID_GRANT);
+		assertEquals(OAuth2Error.INVALID_GRANT, new ErrorObject("invalid_grant", null, 400));
+		assertEquals(OAuth2Error.INVALID_GRANT, new ErrorObject("invalid_grant", null, 0));
 		assertEquals(new ErrorObject(null, null, 0), new ErrorObject(null, null, 0));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
-		assertNotEquals(new ErrorObject("bad_request", null, 400), OAuth2Error.INVALID_GRANT);
-		assertNotEquals(new ErrorObject("bad_request", null, 0), OAuth2Error.INVALID_GRANT);
+		assertNotEquals(OAuth2Error.INVALID_GRANT, new ErrorObject("bad_request", null, 400));
+		assertNotEquals(OAuth2Error.INVALID_GRANT, new ErrorObject("bad_request", null, 0));
 	}
 
 
-	public void testSetDescription() {
+	@Test
+	void setDescription() {
 
 		URI uri = URI.create("https://c2id.com/errors/access_denied");
 
@@ -378,7 +399,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testAppendDescription() {
+	@Test
+	void appendDescription() {
 
 		URI uri = URI.create("https://c2id.com/errors/access_denied");
 
@@ -399,7 +421,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testSetURI() {
+	@Test
+	void setURI() {
 
 		URI uri = URI.create("https://c2id.com/errors/access_denied");
 
@@ -422,7 +445,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testSetHTTPStatusCode() {
+	@Test
+	void setHTTPStatusCode() {
 
 		URI uri = URI.create("https://c2id.com/errors/access_denied");
 
@@ -443,7 +467,8 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testSetCustomParams() {
+	@Test
+	void setCustomParams() {
 
 		URI uri = URI.create("https://c2id.com/errors/access_denied");
 
@@ -469,7 +494,8 @@ public class ErrorObjectTest extends TestCase {
 	//
 	// Values for the "error_description" parameter MUST NOT include characters
 	// outside the set %x20-21 / %x23-5B / %x5D-7E.
-	public void testLegalCharsInCodeAndDescription() {
+	@Test
+	void legalCharsInCodeAndDescription() {
 
 		for (char c=0; c < 128; c++) {
 
@@ -527,7 +553,8 @@ public class ErrorObjectTest extends TestCase {
 	//
 	// Values for the "error_description" parameter MUST NOT include characters
 	// outside the set %x20-21 / %x23-5B / %x5D-7E.
-	public void testRemoveIllegalChars() {
+	@Test
+	void removeIllegalChars() {
 
 		for (char c=0; c < 128; c++) {
 
@@ -549,13 +576,15 @@ public class ErrorObjectTest extends TestCase {
 	}
 
 
-	public void testRemoveIllegalChars_sample() {
+	@Test
+	void removeIllegalCharsSample() {
 
 		assertEquals("Invalid client: Invalid client_id", ErrorObject.removeIllegalChars("\"Invalid client\":\r\n Invalid client_id"));
 	}
 
 
-	public void testRemoveIllegalChars_null() {
+	@Test
+	void removeIllegalCharsNull() {
 
 		assertNull(ErrorObject.removeIllegalChars(null));
 	}

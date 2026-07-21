@@ -19,22 +19,27 @@ package com.nimbusds.oauth2.sdk.auth;
 
 
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 
-import static org.junit.Assert.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.jose.util.Base64;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the secret / password class.
  */
-public class SecretTest extends TestCase {
+class SecretTest {
 
 
-	public void testFullConstructor() {
+	@Test
+	void fullConstructor() {
 
 		Date exp = new Date(new Date().getTime() + 3600*1000);
 		Secret secret = new Secret("password", exp);
@@ -44,7 +49,8 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testEmptySecret() {
+	@Test
+	void emptySecret() {
 
 		Secret secret = new Secret("");
 		assertEquals("", secret.getValue());
@@ -52,7 +58,8 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testErase() {
+	@Test
+	void erase() {
 
 		Secret secret = new Secret("password");
 		assertEquals("password".length(), secret.getValue().length());
@@ -61,7 +68,8 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testNotExpired() {
+	@Test
+	void notExpired() {
 
 		Date future = new Date(new Date().getTime() + 3600*1000);
 		Secret secret = new Secret("password", future);
@@ -69,7 +77,8 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testExpired() {
+	@Test
+	void expired() {
 
 		Date past = new Date(new Date().getTime() - 3600*1000);
 		Secret secret = new Secret("password", past);
@@ -77,10 +86,11 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertTrue(new Secret("password").equals(new Secret("password")));
-		assertTrue(new Secret("").equals(new Secret("")));
+		assertEquals(new Secret("password"), new Secret("password"));
+		assertEquals(new Secret(""), new Secret(""));
 
 		// Compare erased secrets
 		Secret s1 = new Secret("password");
@@ -89,28 +99,30 @@ public class SecretTest extends TestCase {
 		Secret s2 = new Secret("password");
 		s2.erase();
 
-		assertFalse(s1.equals(s2));
+		assertNotEquals(s1, s2);
 
 		// Ensure expiration date is ignored in comparison
 		final Date now = new Date();
 		final Date tomorrow = new Date(now.getTime() + 24*60*60*1000L);
-		assertTrue(new Secret("password", tomorrow).equals(new Secret("password", new Date())));
+		assertEquals(new Secret("password", tomorrow), new Secret("password", new Date()));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
-		assertFalse(new Secret("password").equals(new Secret("passw0rd")));
-		assertFalse(new Secret("password").equals(new Secret("")));
+		assertNotEquals(new Secret("password"), new Secret("passw0rd"));
+		assertNotEquals(new Secret("password"), new Secret(""));
 
 		Secret erased = new Secret("password");
 		erased.erase();
 
-		assertFalse(erased.equals(new Secret("password")));
+		assertNotEquals(erased, new Secret("password"));
 	}
 
 
-	public void testGenerateDefault() {
+	@Test
+	void generateDefault() {
 
 		Secret secret = new Secret();
 
@@ -119,7 +131,8 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testGenerate() {
+	@Test
+	void generate() {
 
 		Secret secret = new Secret(32);
 
@@ -129,7 +142,8 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testBase64URLAlphabet() {
+	@Test
+	void base64URLAlphabet() {
 
 		String base64URLAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
@@ -146,8 +160,9 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testSHA256()
-		throws NoSuchAlgorithmException {
+	@Test
+	void sha256()
+		throws Exception {
 
 		Secret secret = new Secret();
 		byte[] value = secret.getValueBytes();
@@ -161,12 +176,13 @@ public class SecretTest extends TestCase {
 	}
 
 
-	public void testEqualsSHA256() {
+	@Test
+	void equalsSHA256() {
 
 		Secret secret = new Secret();
 		Secret anotherSecret = new Secret(secret.getValue());
 
-		assertTrue(secret.equals(anotherSecret));
+		assertEquals(secret, anotherSecret);
 
 		assertTrue(secret.equalsSHA256Based(anotherSecret));
 

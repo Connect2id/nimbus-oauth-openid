@@ -19,21 +19,23 @@ package com.nimbusds.openid.connect.sdk.op;
 
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Set;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.as.AuthorizationServerEndpointMetadata;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
-public class OIDCProviderEndpointMetadataTest extends TestCase {
+class OIDCProviderEndpointMetadataTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = OIDCProviderEndpointMetadata.getRegisteredParameterNames();
 
@@ -57,7 +59,8 @@ public class OIDCProviderEndpointMetadataTest extends TestCase {
 	}
 
 
-	public void testEmpty() throws ParseException {
+	@Test
+	void empty() throws Exception {
 
 		OIDCProviderEndpointMetadata endpointMetadata = new OIDCProviderEndpointMetadata();
 
@@ -103,7 +106,8 @@ public class OIDCProviderEndpointMetadataTest extends TestCase {
 	}
 
 
-	public void testGettersAndSetters() throws ParseException, URISyntaxException {
+	@Test
+	void gettersAndSetters() throws Exception {
 
 		OIDCProviderEndpointMetadata endpointMetadata = new OIDCProviderEndpointMetadata();
 
@@ -149,7 +153,7 @@ public class OIDCProviderEndpointMetadataTest extends TestCase {
 		JSONObject jsonObject = endpointMetadata.toJSONObject();
 
 		for (String paramName: OIDCProviderEndpointMetadata.getRegisteredParameterNames()) {
-			assertTrue(paramName, jsonObject.containsKey(paramName));
+			assertTrue(jsonObject.containsKey(paramName), paramName);
 		}
 
 		endpointMetadata = OIDCProviderEndpointMetadata.parse(jsonObject);
@@ -171,7 +175,8 @@ public class OIDCProviderEndpointMetadataTest extends TestCase {
 	}
 
 
-	public void testDeprecatedCIBAEndpointGetterAndSetter() throws ParseException, URISyntaxException {
+	@Test
+	void deprecatedCIBAEndpointGetterAndSetter() throws Exception {
 
 		OIDCProviderEndpointMetadata endpointMetadata = new OIDCProviderEndpointMetadata();
 
@@ -188,7 +193,8 @@ public class OIDCProviderEndpointMetadataTest extends TestCase {
 	}
 
 
-	public void testCopyConstructor() throws URISyntaxException {
+	@Test
+	void copyConstructor() throws Exception {
 
 		AuthorizationServerEndpointMetadata asEndpointMetadata = new AuthorizationServerEndpointMetadata();
 
@@ -220,7 +226,8 @@ public class OIDCProviderEndpointMetadataTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/373/exception-thrown-when-calling#comment-62053807
-	public void testParseSampleWithUndefinedAuthorizationEndpoint() throws ParseException {
+	@Test
+	void parseSampleWithUndefinedAuthorizationEndpoint() throws Exception {
 
 		String json ="{"+
 			"\"token_endpoint\":\"https://keycloakdomain/auth/realms/tcw/protocol/openid-connect/token\","+

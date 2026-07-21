@@ -18,37 +18,35 @@
 package com.nimbusds.oauth2.sdk.device;
 
 import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.net.URI;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class DeviceAuthorizationRequestHTTPTest {
+class DeviceAuthorizationRequestHTTPTest {
 
 
-        @Before
-        public void setUp() {
+	@BeforeEach
+	void setUp() {
                 initJadler();
         }
 
 
-        @After
-        public void tearDown() {
+	@AfterEach
+	void tearDown() {
                 closeJadler();
         }
 
 
-        @Test
-        public void testAcceptHeader() throws IOException, ParseException {
+	@Test
+	void acceptHeader() throws Exception {
 
                 DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID())
                         .endpointURI(URI.create("http://localhost:" + port() + "/device"))

@@ -17,14 +17,16 @@
 
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class InvalidDPoPNonceExceptionTest {
+class InvalidDPoPNonceExceptionTest {
 
-    @Test
-    public void testWithMessageAndCause() {
+	@Test
+	void withMessageAndCause() {
 
         String message = "Invalid nonce";
         Throwable cause = new Throwable("nonce expired");
@@ -33,16 +35,16 @@ public class InvalidDPoPNonceExceptionTest {
         assertEquals(cause, exception.getCause());
     }
 
-    @Test
-    public void testWithNullMessageAndNullCause() {
+	@Test
+	void withNullMessageAndNullCause() {
 
         InvalidDPoPNonceException exception = new InvalidDPoPNonceException(null, null);
         assertNull(exception.getMessage());
         assertNull(exception.getCause());
     }
 
-    @Test
-    public void testWithMessageAndNullCause() {
+	@Test
+	void withMessageAndNullCause() {
 
         String message = "Invalid nonce";
         InvalidDPoPNonceException exception = new InvalidDPoPNonceException(message, null);
@@ -50,8 +52,8 @@ public class InvalidDPoPNonceExceptionTest {
         assertNull(exception.getCause());
     }
 
-    @Test
-    public void testWithNullMessageAndCause() {
+	@Test
+	void withNullMessageAndCause() {
 
         Throwable cause = new Throwable("nonce expired");
         InvalidDPoPNonceException exception = new InvalidDPoPNonceException(null, cause);
@@ -59,10 +61,10 @@ public class InvalidDPoPNonceExceptionTest {
         assertEquals(cause, exception.getCause());
     }
 
-    @Test
-    public void testIsInstanceOfInvalidDPoPProofException() {
+	@Test
+	void isInstanceOfInvalidDPoPProofException() {
 
         InvalidDPoPNonceException exception = new InvalidDPoPNonceException("msg", null);
-        assertTrue(exception instanceof InvalidDPoPProofException);
+		assertInstanceOf(InvalidDPoPProofException.class, exception);
     }
 }

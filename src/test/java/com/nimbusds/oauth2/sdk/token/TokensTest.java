@@ -20,21 +20,26 @@ package com.nimbusds.oauth2.sdk.token;
 
 import java.util.Collections;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.Scope;
 
 
 /**
  * Tests the token pair class.
  */
-public class TokensTest extends TestCase {
+class TokensTest {
 
 
-	public void testBearerAllDefined()
-		throws ParseException {
+	@Test
+	void bearerAllDefined()
+		throws Exception {
 
 		AccessToken accessToken = new BearerAccessToken(
 			"Chei4euPai5Phai0mohnaexeex7shou4",
@@ -78,8 +83,9 @@ public class TokensTest extends TestCase {
 	}
 
 
-	public void testDPoPAllDefined()
-		throws ParseException {
+	@Test
+	void dPoPAllDefined()
+		throws Exception {
 
 		AccessToken accessToken = new DPoPAccessToken(
 			"Chei4euPai5Phai0mohnaexeex7shou4",
@@ -123,8 +129,9 @@ public class TokensTest extends TestCase {
 	}
 
 
-	public void testMinimalAccessTokenOnly()
-		throws ParseException {
+	@Test
+	void minimalAccessTokenOnly()
+		throws Exception {
 
 		AccessToken accessToken = new BearerAccessToken();
 
@@ -153,7 +160,8 @@ public class TokensTest extends TestCase {
 	}
 
 
-	public void testMetadata() {
+	@Test
+	void metadata() {
 		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
 		assertTrue(tokens.getMetadata().isEmpty());
 		tokens.getMetadata().put("key", "value");
@@ -163,7 +171,8 @@ public class TokensTest extends TestCase {
 	}
 
 
-	public void testMissingAccessToken() {
+	@Test
+	void missingAccessToken() {
 
 		try {
 			new Tokens(null, null);
@@ -174,7 +183,8 @@ public class TokensTest extends TestCase {
 	}
 
 
-	public void testToBearerAccessToken_recreate() {
+	@Test
+	void toBearerAccessTokenRecreate() {
 
 		String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
 		long lifetime = 3600;
@@ -199,7 +209,8 @@ public class TokensTest extends TestCase {
 	}
 
 
-	public void testToDPoPAccessToken_recreate() {
+	@Test
+	void toDPoPAccessTokenRecreate() {
 
 		String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
 		long lifetime = 3600;

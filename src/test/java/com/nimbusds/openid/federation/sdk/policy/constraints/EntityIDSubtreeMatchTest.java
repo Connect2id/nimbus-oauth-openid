@@ -20,13 +20,20 @@ package com.nimbusds.openid.federation.sdk.policy.constraints;
 
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.policy.constraints.EntityIDSubtreeMatch;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class EntityIDSubtreeMatchTest extends TestCase {
-	
-	
-	public void testPatternsMatch() {
+class EntityIDSubtreeMatchTest {
+
+
+	@Test
+	void patternsMatch() {
 		
 		assertTrue(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://my.example.com")));
 		assertTrue(new EntityIDSubtreeMatch("https://.example.com:8080").matches(new EntityID("https://my.example.com:8080")));
@@ -40,9 +47,10 @@ public class EntityIDSubtreeMatchTest extends TestCase {
 		assertTrue(new EntityIDSubtreeMatch("http://.example.com:8080").matches(new EntityID("http://my.example.com:8080")));
 		assertTrue(new EntityIDSubtreeMatch("http://.example.com/some/path").matches(new EntityID("http://my.example.com/some/path")));
 	}
-	
-	
-	public void testPatternsNoMatch() {
+
+
+	@Test
+	void patternsNoMatch() {
 		
 		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com")));
 		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.org")));
@@ -51,9 +59,10 @@ public class EntityIDSubtreeMatchTest extends TestCase {
 		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("https://example.com/some/path")));
 		assertFalse(new EntityIDSubtreeMatch("https://.example.com").matches(new EntityID("http://my.example.com")));
 	}
-	
-	
-	public void testSchemaMustBeHTTPS_HTTP() {
+
+
+	@Test
+	void schemaMustBeHTTPSHTTP() {
 		
 		try {
 			new EntityIDSubtreeMatch("ftp://example.com");
@@ -62,9 +71,10 @@ public class EntityIDSubtreeMatchTest extends TestCase {
 			assertEquals("The entity ID pattern must be an URI with https or http scheme", e.getMessage());
 		}
 	}
-	
-	
-	public void testHostMustStartWithDot() {
+
+
+	@Test
+	void hostMustStartWithDot() {
 		
 		try {
 			new EntityIDSubtreeMatch("https://example.com");
@@ -75,7 +85,8 @@ public class EntityIDSubtreeMatchTest extends TestCase {
 	}
 
 
-	public void testNotNull() {
+	@Test
+	void notNull() {
 
 		try {
 			new EntityIDSubtreeMatch(null);

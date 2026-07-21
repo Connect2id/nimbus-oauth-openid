@@ -1,13 +1,18 @@
 package com.nimbusds.oauth2.sdk.tokenexchange;
 
 
-import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.oauth2.sdk.GrantType;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
@@ -17,11 +22,12 @@ import com.nimbusds.oauth2.sdk.token.TokenTypeURI;
 import com.nimbusds.oauth2.sdk.token.TypelessToken;
 
 
-public class TokenExchangeGrantTest extends TestCase {
+class TokenExchangeGrantTest {
 
 
-	public void testConstructor_minimal()
-		throws ParseException {
+	@Test
+	void constructorMinimal()
+		throws Exception {
 
 		TypelessToken subjectToken = new TypelessToken("subjectToken");
 		TokenTypeURI subjectTokenType = TokenTypeURI.ACCESS_TOKEN;
@@ -55,8 +61,9 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testConstructor_allSet()
-		throws ParseException {
+	@Test
+	void constructorAllSet()
+		throws Exception {
 
 		TypelessToken subjectToken = new TypelessToken("subjectToken");
 		TokenTypeURI subjectTokenType = TokenTypeURI.parse("subjectTokenType");
@@ -98,7 +105,8 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testConstructor_requireSubjectToken() {
+	@Test
+	void constructorRequireSubjectToken() {
 
 		try {
 			new TokenExchangeGrant(null, null, null, null, null, null);
@@ -109,8 +117,9 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testConstructor_requireActorTokenTypeWithActorToken()
-		throws ParseException {
+	@Test
+	void constructorRequireActorTokenTypeWithActorToken()
+		throws Exception {
 
 		TypelessToken subjectToken = new TypelessToken("subjectToken");
 		TokenTypeURI subjectTokenType = TokenTypeURI.parse("subjectTokenType");
@@ -120,14 +129,15 @@ public class TokenExchangeGrantTest extends TestCase {
 			new TokenExchangeGrant(subjectToken, subjectTokenType, actorToken, null, null, null);
 			fail();
 		} catch (Exception e) {
-			assertTrue(e instanceof IllegalArgumentException);
+			assertInstanceOf(IllegalArgumentException.class, e);
 			assertEquals("If an actor token is specified the actor token type must not be null", e.getMessage());
 		}
 	}
 
 
-	public void testToParametersWithOptionalActorTokenAndActorTokenType()
-		throws ParseException {
+	@Test
+	void toParametersWithOptionalActorTokenAndActorTokenType()
+		throws Exception {
 
 		TypelessToken subjectToken = new TypelessToken("subjectToken");
 		TokenTypeURI subjectTokenType = TokenTypeURI.parse("subjectTokenType");
@@ -146,8 +156,9 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testParse()
-		throws ParseException {
+	@Test
+	void parse()
+		throws Exception {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.TOKEN_EXCHANGE.getValue()));
@@ -170,7 +181,8 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testParse_missingGrantType() {
+	@Test
+	void parseMissingGrantType() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", null);
@@ -188,7 +200,8 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testParse_unsupportedGrant() {
+	@Test
+	void parseUnsupportedGrant() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("no-such-grant"));
@@ -206,7 +219,8 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testParse_missingSubjectToken() {
+	@Test
+	void parseMissingSubjectToken() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.TOKEN_EXCHANGE.getValue()));
@@ -223,7 +237,8 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testParse_missingSubjectTokenType() {
+	@Test
+	void parseMissingSubjectTokenType() {
 
 		Map<String, List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList(GrantType.TOKEN_EXCHANGE.getValue()));
@@ -240,7 +255,8 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testParse_withoutActorTokenAndActorTokenType()
+	@Test
+	void parseWithoutActorTokenAndActorTokenType()
 		throws Exception {
 
 		Map<String, List<String>> params = new HashMap<>();
@@ -252,13 +268,14 @@ public class TokenExchangeGrantTest extends TestCase {
 		assertEquals(GrantType.TOKEN_EXCHANGE, grant.getType());
 		assertEquals("subjectToken", grant.getSubjectToken().getValue());
 		assertEquals("subjectTokenType", grant.getSubjectTokenType().getURI().toString());
-		assertNull("actorToken", grant.getActorToken());
-		assertNull("actorTokenType", grant.getActorTokenType());
+		assertNull(grant.getActorToken(), "actorToken");
+		assertNull(grant.getActorTokenType(), "actorTokenType");
 	}
 
 
-	public void testEquality()
-		throws ParseException, URISyntaxException {
+	@Test
+	void equality()
+		throws Exception {
 
 		TypelessToken subjectToken = new TypelessToken("subjectToken");
 		TokenTypeURI subjectTokenType = TokenTypeURI.parse("subjectTokenType");
@@ -275,7 +292,8 @@ public class TokenExchangeGrantTest extends TestCase {
 	}
 
 
-	public void testInequality() throws ParseException, URISyntaxException {
+	@Test
+	void inequality() throws Exception {
 
 		TypelessToken subjectToken = new TypelessToken("subjectToken");
 		TokenTypeURI subjectTokenType = TokenTypeURI.parse("subjectTokenType");
@@ -289,6 +307,6 @@ public class TokenExchangeGrantTest extends TestCase {
 
 		TokenExchangeGrant grant2 = new TokenExchangeGrant(subjectToken, subjectTokenType, actorToken, anotherActorTokenType, requestedTokenType, audience);
 
-		assertFalse(grant1.equals(grant2));
+		assertNotEquals(grant1, grant2);
 	}
 }

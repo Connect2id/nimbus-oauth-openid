@@ -38,7 +38,7 @@ import com.nimbusds.oauth2.sdk.token.AccessTokenType;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
@@ -46,8 +46,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AuthorizationSuccessResponseTest extends TestCase {
+
+class AuthorizationSuccessResponseTest {
 
 
 	private static final URI ABS_REDIRECT_URI = URI.create("https://client.example.org/cb");
@@ -68,7 +73,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	private static final ClientID CLIENT_ID = new ClientID("123");
 
 
-	public void testCodeFlow()
+	@Test
+	void codeFlow()
 		throws Exception {
 
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(ABS_REDIRECT_URI, CODE, null, STATE, null);
@@ -111,7 +117,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testCodeFlowWithIssuer()
+	@Test
+	void codeFlowWithIssuer()
 		throws Exception {
 
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(ABS_REDIRECT_URI, CODE, null, STATE, ISSUER, null);
@@ -155,7 +162,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testImplicitFlow()
+	@Test
+	void implicitFlow()
 		throws Exception {
 
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(ABS_REDIRECT_URI, null, TOKEN, STATE, null);
@@ -200,7 +208,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testResponseModeFormPost()
+	@Test
+	void responseModeFormPost()
 		throws Exception {
 
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(
@@ -237,7 +246,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 
 	// JARM with form_post.jwt
-	public void testResponseModeJWTFormPost()
+	@Test
+	void responseModeJWTFormPost()
 		throws Exception {
 
 		RSAKey rsaJWK = new RSAKeyGenerator(2048)
@@ -290,7 +300,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testOverrideQueryResponseMode() {
+	@Test
+	void overrideQueryResponseMode() {
 
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(
 			ABS_REDIRECT_URI,
@@ -321,7 +332,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testOverrideFragmentResponseMode() {
+	@Test
+	void overrideFragmentResponseMode() {
 
 		AuthorizationSuccessResponse resp = new AuthorizationSuccessResponse(
 			ABS_REDIRECT_URI,
@@ -354,7 +366,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseCodeResponse()
+	@Test
+	void parseCodeResponse()
 		throws Exception {
 
 		String RESPONSE_CODE = "https://client.example.org/cb?code=SplxlOBeZQQYbYS6WxSbIA&state=xyz";
@@ -369,7 +382,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseTokenResponse()
+	@Test
+	void parseTokenResponse()
 		throws Exception {
 
 		String responseToken = "https://client.example.org/cb#" +
@@ -390,7 +404,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseWithIssuer_example()
+	@Test
+	void parseWithIssuerExample()
 		throws Exception {
 
 		String responseWithIssuer = "https://client.example/cb?" +
@@ -409,7 +424,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/140
-	public void testRedirectionURIWithQueryString() {
+	@Test
+	void redirectionURIWithQueryString() {
 
 		URI redirectURI = URI.create("https://example.com/myservice/?action=oidccallback");
 		assertEquals("action=oidccallback", redirectURI.getQuery());
@@ -435,7 +451,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
-	public void testParseWithEncodedEqualsChar()
+	@Test
+	void parseWithEncodedEqualsChar()
 		throws Exception {
 
 		URI redirectURI = URI.create("https://example.com/in");
@@ -456,7 +473,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 
 
 	// See https://bitbucket.org/connect2id/openid-connect-dev-client/issues/5/stripping-equal-sign-from-access_code-in
-	public void testParseWithEncodedEqualsCharAlt()
+	@Test
+	void parseWithEncodedEqualsCharAlt()
 		throws Exception {
 
 		String uri = "https://demo.c2id.com/oidc-client/cb?" +
@@ -470,7 +488,8 @@ public class AuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest() throws Exception {
+	@Test
+	void parseHttpRequest() throws Exception {
 
 		AuthorizationSuccessResponse response = new AuthorizationSuccessResponse(
 			URI.create("https://example.com/cb"),

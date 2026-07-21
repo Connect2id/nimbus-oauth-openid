@@ -20,15 +20,15 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
  import com.nimbusds.oauth2.sdk.id.JWTID;
  import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
- import org.junit.After;
- import org.junit.Assert;
- import org.junit.Before;
- import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
- import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
- public class InMemoryDPoPSingleUseCheckerTest {
+public class InMemoryDPoPSingleUseCheckerTest {
 
 
 	InMemoryDPoPSingleUseChecker checker;
@@ -40,8 +40,8 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 	public static final long PURGE_INTERVAL_SECONDS = 3;
 
 
-	@Before
-        public void setUp()
+	@BeforeEach
+	void setUp()
 		throws Exception {
 
 		checker = new InMemoryDPoPSingleUseChecker(
@@ -51,8 +51,8 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 	}
 
 
-	@After
-        public void tearDown()
+	@AfterEach
+	void tearDown()
 		throws Exception {
 
 		if (checker == null) {
@@ -63,8 +63,8 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 	}
 
 
-         @Test
-         public void testRun() throws AlreadyUsedException, InterruptedException {
+	@Test
+	void run() throws Exception {
 
 		assertEquals(0, checker.getCacheSize());
 
@@ -80,7 +80,7 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 		// Replay
 		try {
 			checker.markAsUsed(dPoPProofUse);
-			Assert.fail();
+			fail();
 		} catch (AlreadyUsedException e) {
 			assertEquals("Detected jti replay", e.getMessage());
 		}
@@ -96,7 +96,7 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 		// Replay
 		try {
 			checker.markAsUsed(dPoPProofUse);
-			Assert.fail();
+			fail();
 		} catch (AlreadyUsedException e) {
 			assertEquals("Detected jti replay", e.getMessage());
 		}

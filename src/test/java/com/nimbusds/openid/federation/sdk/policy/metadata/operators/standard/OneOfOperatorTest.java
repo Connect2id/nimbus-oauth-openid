@@ -18,30 +18,35 @@
 package com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.OneOfOperator;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class OneOfOperatorTest extends TestCase {
+
+class OneOfOperatorTest {
 
 
-	public void testActionType() {
+	@Test
+	void actionType() {
 
 		assertEquals(Collections.singleton(ActionType.CHECK), new OneOfOperator().getActionTypes());
 	}
-	
-	
-	public void testOneOf_string()
-		throws PolicyViolationException {
+
+
+	@Test
+	void oneOfString()
+		throws Exception {
 		
 		List<String> config = Arrays.asList("ES256", "ES384", "ES512");
 		
@@ -66,8 +71,9 @@ public class OneOfOperatorTest extends TestCase {
 	}
 
 
-	public void testOneOf_number()
-		throws PolicyViolationException {
+	@Test
+	void oneOfNumber()
+		throws Exception {
 
 		List<Integer> config = Arrays.asList(1, 2, 3);
 
@@ -92,8 +98,9 @@ public class OneOfOperatorTest extends TestCase {
 	}
 
 
-	public void testOneOf_jsonObject()
-		throws PolicyViolationException {
+	@Test
+	void oneOfJsonObject()
+		throws Exception {
 
 		JSONObject o1 = new JSONObject();
 		o1.put("one", 1);
@@ -130,7 +137,8 @@ public class OneOfOperatorTest extends TestCase {
 	}
 
 
-	public void testOneOfEmptyConfiguration() {
+	@Test
+	void oneOfEmptyConfiguration() {
 
 		List<String> config = Collections.emptyList();
 
@@ -147,7 +155,8 @@ public class OneOfOperatorTest extends TestCase {
 	}
 
 
-	public void testOneOf_stringArrayConfig_booleanMetadataParameter() {
+	@Test
+	void oneOfStringArrayConfigBooleanMetadataParameter() {
 
 		try {
 			OneOfOperator.create(Arrays.asList("ES256", "ES384", "ES512")).apply(true);
@@ -158,7 +167,8 @@ public class OneOfOperatorTest extends TestCase {
 	}
 
 
-	public void testOneOf_stringArrayConfig_numberMetadataParameter() {
+	@Test
+	void oneOfStringArrayConfigNumberMetadataParameter() {
 
 		try {
 			OneOfOperator.create(Arrays.asList("ES256", "ES384", "ES512")).apply(3.14);
@@ -167,10 +177,11 @@ public class OneOfOperatorTest extends TestCase {
 			assertEquals("Failed one_of check", e.getMessage());
 		}
 	}
-	
-	
-	public void testNotConfigured()
-		throws PolicyViolationException {
+
+
+	@Test
+	void notConfigured()
+		throws Exception {
 		
 		try {
 			new OneOfOperator().apply(null);
@@ -179,10 +190,11 @@ public class OneOfOperatorTest extends TestCase {
 			assertEquals("The operator must be configured", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseConfiguration()
-		throws ParseException, PolicyViolationException {
+
+
+	@Test
+	void parseConfiguration()
+		throws Exception {
 
 		List<?> stringArray = Arrays.asList("ES256", "ES384", "ES512");
 		List<?> numberArray = Arrays.asList(1,2,3.14);
@@ -212,9 +224,10 @@ public class OneOfOperatorTest extends TestCase {
 			assertEquals(config.get(0), oneOf.apply(config.get(0)));
 		}
 	}
-	
-	
-	public void testMerge() throws PolicyViolationException {
+
+
+	@Test
+	void merge() throws Exception {
 		
 		List<String> config_1 = Arrays.asList("ES256", "ES384", "ES512");
 		List<String> config_2 = Arrays.asList("ES256", "ES384", "ES512", "PS256", "PS384", "PS512");
@@ -228,9 +241,10 @@ public class OneOfOperatorTest extends TestCase {
 		
 		assertEquals(Arrays.asList("ES256", "ES384", "ES512"), merged.getConfiguredJSONArray());
 	}
-	
-	
-	public void testMerge_noIntersection() {
+
+
+	@Test
+	void mergeNoIntersection() {
 		
 		List<String> config_1 = Arrays.asList("ES256", "ES384", "ES512");
 		List<String> config_2 = Arrays.asList("PS256", "PS384", "PS512");

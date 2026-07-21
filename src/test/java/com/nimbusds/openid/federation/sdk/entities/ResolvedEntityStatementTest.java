@@ -41,7 +41,7 @@ import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
@@ -49,9 +49,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class ResolvedEntityStatementTest {
@@ -90,16 +90,16 @@ public class ResolvedEntityStatementTest {
 	}
 
 
-        @Test
-        public void testTypeConstant() {
-		
-		assertEquals(new JOSEObjectType("resolve-response+jwt"), ResolvedEntityStatement.JOSE_OBJECT_TYPE);
-		assertEquals(new ContentType("application", "resolve-response+jwt"), ResolvedEntityStatement.CONTENT_TYPE);
+	@Test
+	void typeConstant() {
+
+		assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, new JOSEObjectType("resolve-response+jwt"));
+		assertEquals(ResolvedEntityStatement.CONTENT_TYPE, new ContentType("application", "resolve-response+jwt"));
 	}
 
 
-        @Test
-        public void testLifeCycle_defaultJWSAlg()
+	@Test
+	void lifeCycleDefaultJWSAlg()
 		throws Exception {
 		
 		ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
@@ -126,8 +126,8 @@ public class ResolvedEntityStatementTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_explicitJWSAlg()
+	@Test
+	void lifeCycleExplicitJWSAlg()
 		throws Exception {
 		
 		JWSAlgorithm alg = JWSAlgorithm.PS256;
@@ -156,8 +156,8 @@ public class ResolvedEntityStatementTest {
 	}
 
 
-        @Test
-        public void testSign_requireKeyID() {
+	@Test
+	void signRequireKeyID() {
 
 		ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 
@@ -174,8 +174,8 @@ public class ResolvedEntityStatementTest {
 	}
 
 
-        @Test
-        public void testInvalidSignature_signature() throws Exception {
+	@Test
+	void invalidSignatureSignature() throws Exception {
 		
 		ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
 		
@@ -194,8 +194,8 @@ public class ResolvedEntityStatementTest {
 	}
 
 
-        @Test
-        public void testParseNotJWT() {
+	@Test
+	void parseNotJWT() {
 		
 		try {
 			ResolvedEntityStatement.parse("invalid-jwt");
@@ -206,8 +206,8 @@ public class ResolvedEntityStatementTest {
 	}
 
 
-        @Test
-        public void testParse_wrongJOSEType() throws Exception {
+	@Test
+	void parseWrongJOSEType() throws Exception {
 
 		TrustMarkClaimsSet tmClaims = new TrustMarkClaimsSet(
 				ISS,

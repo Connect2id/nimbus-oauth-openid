@@ -34,12 +34,14 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Date;
-
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 public class ExplicitClientRegistrationSuccessResponseTest {
@@ -97,8 +99,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-        @Test
-        public void testLifeCycle() throws Exception {
+	@Test
+	void lifeCycle() throws Exception {
 
                 ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
                 ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
@@ -118,8 +120,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-        @Test
-        public void testParse_rejectNotOK() {
+	@Test
+	void parseRejectNotOK() {
 
                 try {
                         ExplicitClientRegistrationSuccessResponse.parse(new HTTPResponse(400));
@@ -130,8 +132,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-        @Test
-        public void testParse_missingContentType() throws JOSEException {
+	@Test
+	void parseMissingContentType() throws Exception {
 
                 ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
                 ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);
@@ -148,8 +150,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-        @Test
-        public void testParse_invalidJWT() {
+	@Test
+	void parseInvalidJWT() {
 
                 HTTPResponse httpResponse = new HTTPResponse(200);
                 httpResponse.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
@@ -164,8 +166,8 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-        @Test
-        public void testParse_emptyBody() {
+	@Test
+	void parseEmptyBody() {
 
                 HTTPResponse httpResponse = new HTTPResponse(200);
                 httpResponse.setEntityContentType(ExplicitClientRegistrationStatement.CONTENT_TYPE);
@@ -180,22 +182,25 @@ public class ExplicitClientRegistrationSuccessResponseTest {
         }
 
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_nullStatement() {
+	@Test
+	void constructorNullStatement() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ExplicitClientRegistrationSuccessResponse(null);
-        }
-
-
-        @Test(expected = NullPointerException.class)
-        public void testParse_nullHTTPResponse() throws ParseException {
-
-                ExplicitClientRegistrationSuccessResponse.parse(null);
-        }
+			new ExplicitClientRegistrationSuccessResponse(null);
+		});
+	}
 
 
-        @Test
-        public void testParse_incorrectContentType() throws JOSEException {
+	@Test
+	void parseNullHTTPResponse() throws Exception {
+		assertThrows(NullPointerException.class, () ->
+
+			ExplicitClientRegistrationSuccessResponse.parse(null));
+	}
+
+
+	@Test
+	void parseIncorrectContentType() throws Exception {
 
                 ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
                 ExplicitClientRegistrationStatement statement = ExplicitClientRegistrationStatement.sign(claimsSet, OP_RSA_JWK);

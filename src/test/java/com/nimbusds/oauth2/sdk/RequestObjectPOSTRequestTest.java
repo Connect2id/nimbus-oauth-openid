@@ -36,16 +36,20 @@ import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import javax.net.ssl.SSLSocketFactory;
 import java.net.URI;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import java.security.cert.X509Certificate;
-import java.text.ParseException;
 
 
-public class RequestObjectPOSTRequestTest extends TestCase {
+class RequestObjectPOSTRequestTest {
 
 
 	private static JWT createRequestJWT() throws JOSEException {
@@ -67,7 +71,8 @@ public class RequestObjectPOSTRequestTest extends TestCase {
 	}
 
 
-	public void testJWTLifeCycle() throws Exception {
+	@Test
+	void jwtLifeCycle() throws Exception {
 
 		JWT jwt = createRequestJWT();
 
@@ -94,7 +99,8 @@ public class RequestObjectPOSTRequestTest extends TestCase {
 
 
 	// Plain JSON object with self-signed mTLS
-	public void testJSONObjectLifeCycle_selfSignedTLSClientAuth() throws Exception {
+	@Test
+	void jsonObjectLifeCycleSelfSignedTLSClientAuth() throws Exception {
 
 		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
 
@@ -131,7 +137,8 @@ public class RequestObjectPOSTRequestTest extends TestCase {
 
 
 	// Plain JSON object with PKI-based mTLS
-	public void testJSONObjectLifeCycle_PKITLSClientAuth() throws Exception {
+	@Test
+	void jsonObjectLifeCyclePKITLSClientAuth() throws Exception {
 
 		JSONObject jsonObject = JSONObjectUtils.toJSONObject(createRequestJWT().getJWTClaimsSet());
 
@@ -163,7 +170,8 @@ public class RequestObjectPOSTRequestTest extends TestCase {
 	}
 
 
-	public void testRejectNullJWT() {
+	@Test
+	void rejectNullJWT() {
 
 		try {
 			new RequestObjectPOSTRequest(
@@ -177,7 +185,8 @@ public class RequestObjectPOSTRequestTest extends TestCase {
 	}
 
 
-	public void testRejectUnsecuredJWT() throws ParseException, JOSEException {
+	@Test
+	void rejectUnsecuredJWT() throws Exception {
 
 		JWT jwt = createRequestJWT();
 
@@ -193,7 +202,8 @@ public class RequestObjectPOSTRequestTest extends TestCase {
 	}
 
 
-	public void testRejectJSONObjectWithMissingTLSClientAuth() {
+	@Test
+	void rejectJSONObjectWithMissingTLSClientAuth() {
 
 		try {
 			new RequestObjectPOSTRequest(
@@ -207,7 +217,8 @@ public class RequestObjectPOSTRequestTest extends TestCase {
 	}
 
 
-	public void testRejectNullJSONObject() {
+	@Test
+	void rejectNullJSONObject() {
 
 		try {
 			new RequestObjectPOSTRequest(

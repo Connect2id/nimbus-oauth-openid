@@ -26,13 +26,21 @@ import java.util.List;
 import java.util.Map;
 
 import com.nimbusds.oauth2.sdk.pkce.CodeVerifier;
-import junit.framework.TestCase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 
 
-public class AuthorizationCodeGrantTest extends TestCase {
+class AuthorizationCodeGrantTest {
 
 
-	public void testConstructor()
+	@Test
+	void constructor()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode("abc");
@@ -59,7 +67,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 
 
 	// PKCE
-	public void testConstructorWithCodeVerifier()
+	@Test
+	void constructorWithCodeVerifier()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode("abc");
@@ -89,7 +98,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 	}
 
 
-	public void testConstructorWithoutRedirectionURI()
+	@Test
+	void constructorWithoutRedirectionURI()
 		throws Exception {
 
 		AuthorizationCode code = new AuthorizationCode("abc");
@@ -113,7 +123,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -129,7 +140,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParse_codeVerifierTooShort() {
+	@Test
+	void parseCodeVerifierTooShort() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
@@ -148,7 +160,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingGrantType() {
+	@Test
+	void parseMissingGrantType() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", null);
@@ -166,7 +179,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParseUnsupportedGrant() {
+	@Test
+	void parseUnsupportedGrant() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("no-such-grant"));
@@ -184,7 +198,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParseMissingCode() {
+	@Test
+	void parseMissingCode() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
@@ -202,7 +217,8 @@ public class AuthorizationCodeGrantTest extends TestCase {
 	}
 
 
-	public void testParseInvalidRedirectionURI() {
+	@Test
+	void parseInvalidRedirectionURI() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("grant_type", Collections.singletonList("authorization_code"));
@@ -216,42 +232,35 @@ public class AuthorizationCodeGrantTest extends TestCase {
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
 			assertEquals("Invalid request: Invalid redirect_uri parameter", e.getErrorObject().getDescription());
 			assertNull(e.getErrorObject().getURI());
-			assertTrue(e.getCause() instanceof URISyntaxException);
+			assertInstanceOf(URISyntaxException.class, e.getCause());
 		}
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
-		assertTrue(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null)
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null)));
+		assertEquals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null), new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null));
 
-		assertTrue(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"))
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"))));
+		assertEquals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb")), new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb")));
 
-		assertTrue(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))));
+		assertEquals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")), new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
-		assertFalse(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null)
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("abc"), null)));
+		assertNotEquals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null), new AuthorizationCodeGrant(new AuthorizationCode("abc"), null));
 
-		assertFalse(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"))
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"))));
+		assertNotEquals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb")), new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb")));
 
-		assertFalse(new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"))));
+		assertNotEquals(new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")), new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb")));
 
-		assertFalse(new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"), new CodeVerifier("DBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))));
+		assertNotEquals(new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"), new CodeVerifier("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")), new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://client.com/cb"), new CodeVerifier("DBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")));
 
-		assertFalse(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"))
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null)));
+		assertNotEquals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb")), new AuthorizationCodeGrant(new AuthorizationCode("xyz"), null));
 
-		assertFalse(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb"))
-			.equals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://other.com/cb"))));
+		assertNotEquals(new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://client.com/cb")), new AuthorizationCodeGrant(new AuthorizationCode("xyz"), URI.create("https://other.com/cb")));
 	}
 }

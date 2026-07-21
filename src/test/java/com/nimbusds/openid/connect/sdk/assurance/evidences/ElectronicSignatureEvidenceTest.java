@@ -18,21 +18,26 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.date.DateWithTimeZoneOffset;
 
 
-public class ElectronicSignatureEvidenceTest extends TestCase {
+class ElectronicSignatureEvidenceTest {
 
 
 	private static final SignatureType QES = new SignatureType("QES");
 
 
-	public void testMinimal() throws ParseException {
+	@Test
+	void minimal() throws Exception {
 
 		ElectronicSignatureEvidence evidence = new ElectronicSignatureEvidence(QES, null, null, null, null);
 		assertEquals(IdentityEvidenceType.ELECTRONIC_SIGNATURE, evidence.getEvidenceType());
@@ -53,12 +58,13 @@ public class ElectronicSignatureEvidenceTest extends TestCase {
 		assertNull(evidence.getCertificateSerialNumber());
 		assertNull(evidence.getCreationTime());
 
-		assertEquals("Equality", evidence, ElectronicSignatureEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, ElectronicSignatureEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testMethods() throws ParseException {
+	@Test
+	void methods() throws Exception {
 
 		Issuer issuer = new Issuer("QES issuer");
 		SerialNumber number = new SerialNumber("6efe7fa4-91d8-4821-9859-eaab40f321b6");
@@ -89,12 +95,13 @@ public class ElectronicSignatureEvidenceTest extends TestCase {
 		assertEquals(ts, evidence.getCreationTime());
 		assertNull(evidence.getAttachments());
 
-		assertEquals("Equality", evidence, ElectronicSignatureEvidence.parse(jsonObject));
-		assertEquals("Hash code", evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode());
+		assertEquals(evidence, ElectronicSignatureEvidence.parse(jsonObject), "Equality");
+		assertEquals(evidence.hashCode(), ElectronicSignatureEvidence.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			ElectronicSignatureEvidence.parse(new JSONObject());

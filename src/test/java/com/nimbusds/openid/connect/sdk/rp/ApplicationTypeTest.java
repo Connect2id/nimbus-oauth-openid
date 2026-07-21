@@ -19,23 +19,27 @@ package com.nimbusds.openid.connect.sdk.rp;
 
 
 import com.nimbusds.openid.connect.sdk.rp.ApplicationType;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
  * Tests the application type enumeration.
  */
-public class ApplicationTypeTest extends TestCase {
+class ApplicationTypeTest {
 
 
-	public void testIdentifiers() {
+	@Test
+	void identifiers() {
 
 		assertEquals("web", ApplicationType.WEB.toString());
 		assertEquals("native", ApplicationType.NATIVE.toString());
 	}
 
 
-	public void testDefault() {
+	@Test
+	void testDefault() {
 
 		assertEquals(ApplicationType.WEB, ApplicationType.getDefault());
 	}

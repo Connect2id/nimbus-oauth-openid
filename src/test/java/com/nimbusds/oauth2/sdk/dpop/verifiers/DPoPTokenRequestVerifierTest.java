@@ -33,7 +33,7 @@ import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.util.Receiver;
 import com.nimbusds.openid.connect.sdk.Nonce;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -42,14 +42,16 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class DPoPTokenRequestVerifierTest {
+class DPoPTokenRequestVerifierTest {
 
 
-        @Test
-        public void testForTokenEndpoint_RS256() throws Exception {
+	@Test
+	void forTokenEndpointRS256() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
@@ -328,8 +330,8 @@ public class DPoPTokenRequestVerifierTest {
 	}
 
 
-        @Test
-        public void testForTokenEndpoint_RS256_deprecatedVerifyMethod() throws Exception {
+	@Test
+	void forTokenEndpointRS256DeprecatedVerifyMethod() throws Exception {
 
 		String htm = "POST";
 		URI htu = URI.create("https://c2id.com/token");
@@ -467,8 +469,8 @@ public class DPoPTokenRequestVerifierTest {
 	}
 
 
-        @Test
-        public void testConstructor_nullEndpoint() {
+	@Test
+	void constructorNullEndpoint() {
 
 		NullPointerException exception = null;
 		try {
@@ -490,8 +492,8 @@ public class DPoPTokenRequestVerifierTest {
 	}
 
 
-        @Test
-        public void testDeprecatedConstructor_nullEndpoint() {
+	@Test
+	void deprecatedConstructorNullEndpoint() {
 
 		NullPointerException exception = null;
 		try {

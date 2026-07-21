@@ -23,12 +23,16 @@ import java.net.URL;
 import java.util.*;
 
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.nimbusds.oauth2.sdk.GrantType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import junit.framework.TestCase;
 
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.langtag.LangTag;
 
 import com.nimbusds.jose.JWSAlgorithm;
@@ -44,11 +48,12 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
-public class ClientRegistrationRequestTest extends TestCase {
+public class ClientRegistrationRequestTest {
 
 
 	@SuppressWarnings("unchecked")
-	public void testSerializeAndParse()
+	@Test
+	void serializeAndParse()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/client-reg");
@@ -221,7 +226,8 @@ public class ClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		URI endpointURI = new URI("https://server.example.com/register/");
@@ -267,7 +273,8 @@ public class ClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testSoftwareStatement()
+	@Test
+	void softwareStatement()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -298,7 +305,8 @@ public class ClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testRejectUnsignedSoftwareStatement()
+	@Test
+	void rejectUnsignedSoftwareStatement()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -325,7 +333,8 @@ public class ClientRegistrationRequestTest extends TestCase {
 	}
 
 
-	public void testRejectSoftwareStatementWithoutIssuer()
+	@Test
+	void rejectSoftwareStatementWithoutIssuer()
 		throws Exception {
 
 		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder().build());
@@ -363,7 +372,8 @@ public class ClientRegistrationRequestTest extends TestCase {
 	//      "client_name": "My Example Client",
 	//      "token_endpoint_auth_method": "client_secret_basic",
 	//     }
-	public void testParseExampleFromHTTPRequest()
+	@Test
+	void parseExampleFromHTTPRequest()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://server.example.com/register"));

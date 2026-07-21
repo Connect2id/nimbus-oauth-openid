@@ -20,8 +20,12 @@ package com.nimbusds.oauth2.sdk.client;
 
 import java.net.URL;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
@@ -30,10 +34,11 @@ import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 /**
  * Tests the client delete request.
  */
-public class ClientDeleteRequestTest extends TestCase {
+class ClientDeleteRequestTest {
 
 
-	public void testParseWithMissingAuthorizationHeader()
+	@Test
+	void parseWithMissingAuthorizationHeader()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.DELETE, new URL("https://c2id.com/client-reg/123"));
@@ -45,7 +50,7 @@ public class ClientDeleteRequestTest extends TestCase {
 
 		} catch (ParseException e) {
 
-			assertTrue(e.getErrorObject() instanceof BearerTokenError);
+			assertInstanceOf(BearerTokenError.class, e.getErrorObject());
 
 			BearerTokenError bte = (BearerTokenError)e.getErrorObject();
 

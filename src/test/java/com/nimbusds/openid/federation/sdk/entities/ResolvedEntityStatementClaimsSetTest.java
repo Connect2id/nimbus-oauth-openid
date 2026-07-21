@@ -17,7 +17,6 @@
 
 package com.nimbusds.openid.federation.sdk.entities;
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.util.DateUtils;
@@ -35,14 +34,19 @@ import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkEntry;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class ResolvedEntityStatementClaimsSetTest {
+class ResolvedEntityStatementClaimsSetTest {
 
         private static final Issuer ISS = new Issuer("https://abc-federation.c2id.com");
         private static final Subject SUB = new Subject("https://op.c2id.com");
@@ -65,8 +69,8 @@ public class ResolvedEntityStatementClaimsSetTest {
                 METADATA.put(EntityType.OPENID_PROVIDER, OP_METADATA.toJSONObject());
         }
 
-        @Test
-        public void testClaimNames() {
+	@Test
+	void claimNames() {
 
                 assertEquals("iss", ResolvedEntityStatementClaimsSet.ISS_CLAIM_NAME);
                 assertEquals("sub", ResolvedEntityStatementClaimsSet.SUB_CLAIM_NAME);
@@ -121,8 +125,8 @@ public class ResolvedEntityStatementClaimsSetTest {
                 }
         }
 
-        @Test
-        public void testMinimal() throws JOSEException, ParseException {
+	@Test
+	void minimal() throws Exception {
 
                 ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 METADATA,
@@ -151,8 +155,8 @@ public class ResolvedEntityStatementClaimsSetTest {
                 assertNull(claimsSet.getTrustChain());
         }
 
-        @Test
-        public void testWithTrustMarks() throws JOSEException {
+	@Test
+	void withTrustMarks() throws Exception {
 
                 ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 METADATA,
@@ -204,8 +208,8 @@ public class ResolvedEntityStatementClaimsSetTest {
                 assertNull(claimsSet.getTrustMarks());
         }
 
-        @Test
-        public void testEntityIDConstructorAndFederationEntityMetadata() {
+	@Test
+	void entityIDConstructorAndFederationEntityMetadata() {
 
                 FederationEntityMetadata fedMetadata = new FederationEntityMetadata();
                 fedMetadata.setFetchEndpointURI(URI.create("https://fed.example.com/fetch"));
@@ -234,8 +238,8 @@ public class ResolvedEntityStatementClaimsSetTest {
                 assertNull(noFedMetadata.getFederationEntityMetadata());
         }
 
-        @Test
-        public void testInvalidJWTClaimsSet() {
+	@Test
+	void invalidJWTClaimsSet() {
 
                 try {
                         new ResolvedEntityStatementClaimsSet(new JWTClaimsSet.Builder().build());
@@ -245,104 +249,120 @@ public class ResolvedEntityStatementClaimsSetTest {
                 }
         }
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullIssuer_asEntityID() {
+	@Test
+	void constructorRejectNullIssuerAsEntityID() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                null,
-                                new EntityID("https://op.example.com"),
-                                new Date(),
-                                new Date(),
-                                METADATA,
-                                TRUST_CHAIN);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				null,
+				new EntityID("https://op.example.com"),
+				new Date(),
+				new Date(),
+				METADATA,
+				TRUST_CHAIN);
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullSubject_asEntityID() {
+	@Test
+	void constructorRejectNullSubjectAsEntityID() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                new EntityID("https://fed.example.com"),
-                                null,
-                                new Date(),
-                                new Date(),
-                                METADATA,
-                                TRUST_CHAIN);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				new EntityID("https://fed.example.com"),
+				null,
+				new Date(),
+				new Date(),
+				METADATA,
+				TRUST_CHAIN);
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullIssueTime() {
+	@Test
+	void constructorRejectNullIssueTime() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                new EntityID("https://fed.example.com"),
-                                new EntityID("https://op.example.com"),
-                                null,
-                                new Date(),
-                                METADATA,
-                                TRUST_CHAIN);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				new EntityID("https://fed.example.com"),
+				new EntityID("https://op.example.com"),
+				null,
+				new Date(),
+				METADATA,
+				TRUST_CHAIN);
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullExpirationTime() {
+	@Test
+	void constructorRejectNullExpirationTime() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                new EntityID("https://fed.example.com"),
-                                new EntityID("https://op.example.com"),
-                                new Date(),
-                                null,
-                                METADATA,
-                                TRUST_CHAIN);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				new EntityID("https://fed.example.com"),
+				new EntityID("https://op.example.com"),
+				new Date(),
+				null,
+				METADATA,
+				TRUST_CHAIN);
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullMetadata() {
+	@Test
+	void constructorRejectNullMetadata() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                new EntityID("https://fed.example.com"),
-                                new EntityID("https://op.example.com"),
-                                new Date(),
-                                new Date(),
-                                null,
-                                TRUST_CHAIN);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				new EntityID("https://fed.example.com"),
+				new EntityID("https://op.example.com"),
+				new Date(),
+				new Date(),
+				null,
+				TRUST_CHAIN);
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullTrustChain() {
+	@Test
+	void constructorRejectNullTrustChain() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                new EntityID("https://fed.example.com"),
-                                new EntityID("https://op.example.com"),
-                                new Date(),
-                                new Date(),
-                                METADATA,
-                                null);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				new EntityID("https://fed.example.com"),
+				new EntityID("https://op.example.com"),
+				new Date(),
+				new Date(),
+				METADATA,
+				null);
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullIssuer() {
+	@Test
+	void constructorRejectNullIssuer() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                null,
-                                new Subject("https://op.example.com"),
-                                new Date(),
-                                new Date(),
-                                METADATA,
-                                TRUST_CHAIN);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				null,
+				new Subject("https://op.example.com"),
+				new Date(),
+				new Date(),
+				METADATA,
+				TRUST_CHAIN);
+		});
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testConstructor_rejectNullSubject() {
+	@Test
+	void constructorRejectNullSubject() {
+		assertThrows(NullPointerException.class, () -> {
 
-                new ResolvedEntityStatementClaimsSet(
-                                new Issuer("https://fed.example.com"),
-                                null,
-                                new Date(),
-                                new Date(),
-                                METADATA,
-                                TRUST_CHAIN);
-        }
+			new ResolvedEntityStatementClaimsSet(
+				new Issuer("https://fed.example.com"),
+				null,
+				new Date(),
+				new Date(),
+				METADATA,
+				TRUST_CHAIN);
+		});
+	}
 
-        @Test
-        public void testValidate() throws ParseException {
+	@Test
+	void validate() throws Exception {
 
                 ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 METADATA,

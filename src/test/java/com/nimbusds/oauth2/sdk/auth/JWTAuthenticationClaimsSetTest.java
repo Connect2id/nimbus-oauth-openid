@@ -25,22 +25,29 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 /**
  * Tests the client_secret_jwt and private_key_jwt claims set.
  */
-public class JWTAuthenticationClaimsSetTest extends TestCase {
+class JWTAuthenticationClaimsSetTest {
 
 
-	public void testReservedClaimsNames() {
+	@Test
+	void reservedClaimsNames() {
 
 		// http://tools.ietf.org/html/rfc7523#section-3
 		assertTrue(JWTAuthenticationClaimsSet.getReservedClaimsNames().contains("iss"));
@@ -54,7 +61,8 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor()
+	@Test
+	void minimalConstructor()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -116,7 +124,8 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructorWithDifferentIssuer()
+	@Test
+	void minimalConstructorWithDifferentIssuer()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://sts.c2id.com");
@@ -179,7 +188,8 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 	}
 
 
-	public void testFullConstructorWithMultipleAudiences()
+	@Test
+	void fullConstructorWithMultipleAudiences()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -235,7 +245,8 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 	}
 
 
-	public void testFullConstructorWithDifferentIssuer()
+	@Test
+	void fullConstructorWithDifferentIssuer()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://sts.c2id.com");
@@ -287,7 +298,8 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 	}
 
 
-	public void testNullJTI() {
+	@Test
+	void nullJTI() {
 
 		final long now = new Date().getTime();
 		final Date fiveMinutesFromNow = new Date(now + 5*60* 1000L);
@@ -305,7 +317,8 @@ public class JWTAuthenticationClaimsSetTest extends TestCase {
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			JWTAuthenticationClaimsSet.parse(new JWTClaimsSet.Builder().build());

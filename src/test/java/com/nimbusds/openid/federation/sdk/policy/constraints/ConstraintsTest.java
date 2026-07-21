@@ -18,21 +18,27 @@
 package com.nimbusds.openid.federation.sdk.policy.constraints;
 
 
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.policy.constraints.*;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class ConstraintsTest extends TestCase {
-	
-	
-	public void testNoConstraintsConstant() {
+
+class ConstraintsTest {
+
+
+	@Test
+	void noConstraintsConstant() {
 		
 		assertEquals(-1, Constraints.NONE.getMaxPathLength());
 		assertEquals(NamingConstraints.NONE, Constraints.NONE.getNamingConstraints());
@@ -40,9 +46,10 @@ public class ConstraintsTest extends TestCase {
 		assertNull(Constraints.NONE.getNamingConstraints().getExcludedEntityIDs());
 		assertTrue(Constraints.NONE.getAllowedEntityTypes().allowsAny());
 	}
-	
-	
-	public void testDefaultConstructorEquality() throws ParseException {
+
+
+	@Test
+	void defaultConstructorEquality() throws Exception {
 		
 		for (Constraints c: Arrays.asList(
 			new Constraints(),
@@ -67,9 +74,10 @@ public class ConstraintsTest extends TestCase {
 			assertTrue(c.getAllowedEntityTypes().allowsAny());
 		}
 	}
-	
-	
-	public void testFullySpecified() throws ParseException {
+
+
+	@Test
+	void fullySpecified() throws Exception {
 		
 		int maxPathLength = 3;
 
@@ -109,9 +117,10 @@ public class ConstraintsTest extends TestCase {
 		assertEquals(namingConstraints, c.getNamingConstraints());
 		assertEquals(leafEntityTypeConstraint, c.getAllowedEntityTypes());
 	}
-	
-	
-	public void testParse_emptyNamingConstraints() throws ParseException {
+
+
+	@Test
+	void parseEmptyNamingConstraints() throws Exception {
 		
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("max_path_length", 10);
@@ -122,9 +131,10 @@ public class ConstraintsTest extends TestCase {
 		assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
 		assertEquals(AllowedEntityTypes.ANY, c.getAllowedEntityTypes());
 	}
-	
-	
-	public void testParse_nullNamingConstraints() throws ParseException {
+
+
+	@Test
+	void parseNullNamingConstraints() throws Exception {
 		
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("max_path_length", 10);
@@ -135,9 +145,10 @@ public class ConstraintsTest extends TestCase {
 		assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
 		assertEquals(AllowedEntityTypes.ANY, c.getAllowedEntityTypes());
 	}
-	
-	
-	public void testParse_nullNamingConstraintsMembers() throws ParseException {
+
+
+	@Test
+	void parseNullNamingConstraintsMembers() throws Exception {
 		
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("max_path_length", 10);
@@ -152,9 +163,10 @@ public class ConstraintsTest extends TestCase {
 		assertEquals(NamingConstraints.NONE, c.getNamingConstraints());
 		assertEquals(AllowedEntityTypes.ANY, c.getAllowedEntityTypes());
 	}
-	
-	
-	public void testEquality() {
+
+
+	@Test
+	void equality() {
 		
 		assertEquals(
 			new Constraints(10, null, null),
@@ -199,9 +211,10 @@ public class ConstraintsTest extends TestCase {
 			)
 		);
 	}
-	
-	
-	public void testIsPermitted_rejectNegativePathLength() {
+
+
+	@Test
+	void isPermittedRejectNegativePathLength() {
 		
 		try {
 			new Constraints().isPermitted(-1);
@@ -217,9 +230,10 @@ public class ConstraintsTest extends TestCase {
 			assertEquals("The path length must not be negative", e.getMessage());
 		}
 	}
-	
-	
-	public void testIsPermitted_numIntermediatesInPath_0() {
+
+
+	@Test
+	void isPermittedNumIntermediatesInPath0() {
 		
 		Constraints c = new Constraints(0);
 		assertEquals(0, c.getMaxPathLength());
@@ -229,9 +243,10 @@ public class ConstraintsTest extends TestCase {
 		assertFalse(c.isPermitted(2));
 		assertFalse(c.isPermitted(3));
 	}
-	
-	
-	public void testIsPermitted_numIntermediatesInPath_5() {
+
+
+	@Test
+	void isPermittedNumIntermediatesInPath5() {
 		
 		Constraints c = new Constraints(5);
 		assertEquals(5, c.getMaxPathLength());
@@ -244,9 +259,10 @@ public class ConstraintsTest extends TestCase {
 		assertTrue(c.isPermitted(5));
 		assertFalse(c.isPermitted(6));
 	}
-	
-	
-	public void testIsPermitted_default() {
+
+
+	@Test
+	void isPermittedDefault() {
 		
 		Constraints c = new Constraints();
 		
@@ -254,9 +270,10 @@ public class ConstraintsTest extends TestCase {
 		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 		assertTrue(c.isPermitted(2, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 	}
-	
-	
-	public void testIsPermitted_pathLength() {
+
+
+	@Test
+	void isPermittedPathLength() {
 		
 		Constraints c = new Constraints(0, null, null);
 		
@@ -276,9 +293,10 @@ public class ConstraintsTest extends TestCase {
 		assertTrue(c.isPermitted(1, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 		assertTrue(c.isPermitted(2, new EntityID("https://rp.example.com"), EntityType.OPENID_RELYING_PARTY));
 	}
-	
-	
-	public void testIsPermitted_permitted() throws ParseException {
+
+
+	@Test
+	void isPermittedPermitted() throws Exception {
 		
 		List<EntityIDMatch> permitted = Arrays.asList(
 			EntityIDMatch.parse("https://.example.com"),
@@ -296,9 +314,10 @@ public class ConstraintsTest extends TestCase {
 		assertFalse(c.isPermitted(1, new EntityID("https://example.com"), EntityType.OPENID_RELYING_PARTY));
 		assertFalse(c.isPermitted(1, new EntityID("https://example.net"), EntityType.OPENID_RELYING_PARTY));
 	}
-	
-	
-	public void testIsPermitted_excluded() throws ParseException {
+
+
+	@Test
+	void isPermittedExcluded() throws Exception {
 		
 		List<EntityIDMatch> excluded = Arrays.asList(
 			EntityIDMatch.parse("https://.example.com"),
@@ -316,9 +335,10 @@ public class ConstraintsTest extends TestCase {
 		assertTrue(c.isPermitted(1, new EntityID("https://example.com"), EntityType.OPENID_RELYING_PARTY));
 		assertTrue(c.isPermitted(1, new EntityID("https://example.net"), EntityType.OPENID_RELYING_PARTY));
 	}
-	
-	
-	public void testIsPermitted_permitted_excluded() throws ParseException {
+
+
+	@Test
+	void isPermittedPermittedExcluded() throws Exception {
 		
 		List<EntityIDMatch> permitted = Arrays.asList(
 			EntityIDMatch.parse("https://rp.example.org"),
@@ -344,9 +364,10 @@ public class ConstraintsTest extends TestCase {
 		assertTrue(c.isPermitted(1, new EntityID("https://c.example.net"), EntityType.OAUTH_RESOURCE));
 		assertFalse(c.isPermitted(1, new EntityID("https://some.host.com"), EntityType.OAUTH_CLIENT));
 	}
-	
-	
-	public void testParseExample() throws ParseException {
+
+
+	@Test
+	void parseExample() throws Exception {
 	
 		String json =
 			"{" +

@@ -18,27 +18,34 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class JurisdictionTest extends TestCase {
+class JurisdictionTest {
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
 		assertEquals(new Jurisdiction("Mars"), new Jurisdiction("Mars"));
 		assertEquals(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Mars").hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(new Jurisdiction("Mars"), new Jurisdiction("Venus"));
 		assertNotSame(new Jurisdiction("Mars").hashCode(), new Jurisdiction("Venus").hashCode());
 	}
 
 
-	public void testRejectNull() {
+	@Test
+	void rejectNull() {
 
 		try {
 			new Jurisdiction(null);

@@ -41,7 +41,7 @@ import com.nimbusds.oauth2.sdk.jarm.JARMUtils;
 import com.nimbusds.oauth2.sdk.jarm.JARMValidator;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URL;
@@ -54,11 +54,18 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class AuthenticationResponseParserTest extends TestCase {
+
+class AuthenticationResponseParserTest {
 
 
-	public void testParseSuccess()
+	@Test
+	void parseSuccess()
 		throws Exception {
 
 		URI redirectURI = new URI("https://example.com/in");
@@ -92,7 +99,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testParseSuccess_withIssuer()
+	@Test
+	void parseSuccessWithIssuer()
 		throws Exception {
 
 		URI redirectURI = new URI("https://example.com/in");
@@ -128,7 +136,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testParseError()
+	@Test
+	void parseError()
 		throws Exception {
 
 		URI redirectURI = new URI("https://example.com/in");
@@ -161,7 +170,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 
 
 	// see https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/162/authenticationresponseparser-does-not
-	public void testParseAbsoluteURI()
+	@Test
+	void parseAbsoluteURI()
 		throws Exception {
 
 		URI redirectURI = URI.create("http:///?code=Qcb0Orv1&state=af0ifjsldkj");
@@ -175,7 +185,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testJARM_parse_queryExample()
+	@Test
+	void jarmParseQueryExample()
 		throws Exception {
 
 		URI uri = URI.create("https://client.example.com/cb?" +
@@ -191,7 +202,7 @@ public class AuthenticationResponseParserTest extends TestCase {
 		assertEquals(URI.create("https://client.example.com/cb"), response.getRedirectionURI());
 		assertNull(response.getState());
 		assertNull(response.getIssuer());
-		assertTrue(response.getJWTResponse() instanceof SignedJWT);
+		assertInstanceOf(SignedJWT.class, response.getJWTResponse());
 		assertEquals(ResponseMode.JWT, response.getResponseMode());
 		assertEquals(ResponseMode.JWT, response.impliedResponseMode());
 
@@ -214,7 +225,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testJARM_parse_fragmentExample()
+	@Test
+	void jarmParseFragmentExample()
 		throws Exception {
 
 		URI uri = URI.create("https://client.example.com/cb#" +
@@ -250,7 +262,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testJARM_parse_formPOSTExample()
+	@Test
+	void jarmParseFormPOSTExample()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://client.example.org/cb"));
@@ -310,7 +323,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testJARM_successLifeCycle_query()
+	@Test
+	void jarmSuccessLifeCycleQuery()
 		throws Exception {
 
 		AuthenticationSuccessResponse successResponse = new AuthenticationSuccessResponse(
@@ -371,7 +385,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testJARM_successLifeCycle_fragment()
+	@Test
+	void jarmSuccessLifeCycleFragment()
 		throws Exception {
 
 		AuthenticationSuccessResponse successResponse = new AuthenticationSuccessResponse(
@@ -432,7 +447,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testJARM_errorLifeCycle_query()
+	@Test
+	void jarmErrorLifeCycleQuery()
 		throws Exception {
 
 		AuthenticationErrorResponse errorResponse = new AuthenticationErrorResponse(
@@ -490,7 +506,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testJARM_errorLifeCycle_fragment()
+	@Test
+	void jarmErrorLifeCycleFragment()
 		throws Exception {
 
 		AuthenticationErrorResponse errorResponse = new AuthenticationErrorResponse(
@@ -548,7 +565,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest() throws Exception {
+	@Test
+	void parseHttpRequest() throws Exception {
 
 		AuthenticationSuccessResponse response = new AuthenticationSuccessResponse(
 			URI.create("https://example.com/cb"),
@@ -571,7 +589,8 @@ public class AuthenticationResponseParserTest extends TestCase {
 	}
 
 
-	public void testParse_httpRequest_jarmValidator() throws Exception {
+	@Test
+	void parseHttpRequestJarmValidator() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");

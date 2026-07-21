@@ -17,14 +17,19 @@
 
 package com.nimbusds.oauth2.sdk.id;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
-public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class IdentifierWithOptionalURIRepresentationTest {
 
 
-        public void testURIConstructor() {
+	@Test
+	void uriConstructor() {
 
                 URI uri = URI.create("https://demo.c2id.com/userinfo");
 
@@ -37,7 +42,8 @@ public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
         }
 
 
-        public void testStringConstructor() {
+	@Test
+	void stringConstructor() {
 
                 String value = "%%%not-legal-uri%%%";
                 IdentifierWithOptionalURIRepresentation identifier = new IdentifierWithOptionalURIRepresentation(value);
@@ -49,7 +55,8 @@ public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
         }
 
 
-        public void testStringConstructor_valueParsesToURI() {
+	@Test
+	void stringConstructorValueParsesToURI() {
 
                 String value = "https://demo.c2id.com/userinfo";
                 IdentifierWithOptionalURIRepresentation identifier = new IdentifierWithOptionalURIRepresentation(value);
@@ -61,7 +68,8 @@ public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
         }
 
 
-        public void testURIConstructor_null() {
+	@Test
+	void uriConstructorNull() {
 
                 try {
                         new IdentifierWithOptionalURIRepresentation((URI)null);
@@ -72,7 +80,8 @@ public class IdentifierWithOptionalURIRepresentationTest extends TestCase {
         }
 
 
-        public void testStringConstructor_null() {
+	@Test
+	void stringConstructorNull() {
 
                 try {
                         new IdentifierWithOptionalURIRepresentation((String)null);

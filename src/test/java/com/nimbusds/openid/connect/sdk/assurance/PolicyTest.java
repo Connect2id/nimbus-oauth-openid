@@ -18,13 +18,16 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class PolicyTest extends TestCase {
+class PolicyTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = "value";
 		Policy policy = new Policy(value);
@@ -32,7 +35,8 @@ public class PolicyTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new Policy("1"), new Policy("1"));
 		assertEquals(new Policy("1").hashCode(), new Policy("1").hashCode());

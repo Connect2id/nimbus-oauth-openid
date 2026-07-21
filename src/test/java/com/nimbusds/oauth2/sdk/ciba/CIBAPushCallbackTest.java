@@ -20,9 +20,11 @@ package com.nimbusds.oauth2.sdk.ciba;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.Scope;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
@@ -30,7 +32,7 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.Tokens;
 
 
-public class CIBAPushCallbackTest extends TestCase {
+class CIBAPushCallbackTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
@@ -42,8 +44,9 @@ public class CIBAPushCallbackTest extends TestCase {
 	private static final AccessToken ACCESS_TOKEN = new BearerAccessToken(16, 120, new Scope("openid", "email"));
 
 
-	public void testParseTokenDelivery()
-		throws ParseException {
+	@Test
+	void parseTokenDelivery()
+		throws Exception {
 
 		Tokens tokens = new Tokens(ACCESS_TOKEN, null);
 
@@ -68,8 +71,9 @@ public class CIBAPushCallbackTest extends TestCase {
 	}
 
 
-	public void testParseErrorDelivery()
-		throws ParseException {
+	@Test
+	void parseErrorDelivery()
+		throws Exception {
 
 		CIBAPushCallback pushCallback = new CIBAErrorDelivery(
 			ENDPOINT,

@@ -26,9 +26,9 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequestModifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import net.minidev.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.URI;
@@ -36,28 +36,28 @@ import java.net.URL;
 import java.util.Collections;
 
 import static net.jadler.Jadler.*;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class OIDCProviderMetadataResolveTest {
+class OIDCProviderMetadataResolveTest {
 
 
-        @Before
-        public void setUp() {
+	@BeforeEach
+	void setUp() {
                 initJadler();
         }
 
 
-        @After
-        public void tearDown() {
+	@AfterEach
+	void tearDown() {
                 closeJadler();
         }
 
 
-        @Test
-        public void testResolveOK()
-                throws Exception {
+	@Test
+	void resolveOK()
+		throws Exception {
 
                 Issuer issuer = new Issuer("http://localhost:" + port());
 
@@ -81,9 +81,9 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveWithPathOK()
-                throws Exception {
+	@Test
+	void resolveWithPathOK()
+		throws Exception {
 
                 Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1");
 
@@ -107,9 +107,9 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveWithPathTrailingSlashOK()
-                throws Exception {
+	@Test
+	void resolveWithPathTrailingSlashOK()
+		throws Exception {
 
                 Issuer issuer = new Issuer("http://localhost:" + port() + "/tenant-1/");
 
@@ -133,9 +133,9 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveWithPathTrailingSlashFlagOK()
-                throws Exception {
+	@Test
+	void resolveWithPathTrailingSlashFlagOK()
+		throws Exception {
 
                 final Issuer noTrailingSlashIssuer = new Issuer("https://localhost:" + port() + "/tenant-1");
 
@@ -172,9 +172,9 @@ public class OIDCProviderMetadataResolveTest {
                                 false);
                         fail();
                 } catch (GeneralException generalException) {
-                        assertEquals("Wrong message",
-                                     "The returned issuer doesn't match the expected: https://localhost:" + port() + "/tenant-1",
-                                     generalException.getMessage());
+                        assertEquals("The returned issuer doesn't match the expected: https://localhost:" + port() + "/tenant-1",
+                                     generalException.getMessage(),
+                                     "Wrong message");
                 }
 
                 OIDCProviderMetadata resolvedMetadata = OIDCProviderMetadata.resolve(
@@ -196,9 +196,9 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveWithConfigurator()
-                throws Exception {
+	@Test
+	void resolveWithConfigurator()
+		throws Exception {
 
                 Issuer issuer = new Issuer("http://localhost:" + port());
 
@@ -229,9 +229,9 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveInvalidMetadata()
-                throws Exception {
+	@Test
+	void resolveInvalidMetadata()
+		throws Exception {
 
                 Issuer issuer = new Issuer("http://localhost:" + port());
 
@@ -255,9 +255,9 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveNotFound404()
-                throws Exception {
+	@Test
+	void resolveNotFound404()
+		throws Exception {
 
                 Issuer issuer = new Issuer("http://localhost:" + port());
 
@@ -278,9 +278,9 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testIssuerMismatch()
-                throws Exception {
+	@Test
+	void issuerMismatch()
+		throws Exception {
 
                 Issuer issuer = new Issuer("http://localhost:" + port());
 
@@ -307,8 +307,8 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testIssuerWithAltBaseURL() throws Exception {
+	@Test
+	void issuerWithAltBaseURL() throws Exception {
 
                 Issuer issuer = new Issuer("https://op.example.com");
                 URL altBaseURL = new URL("http://localhost:" + port());
@@ -336,8 +336,8 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveURL_illegalIssuer() {
+	@Test
+	void resolveURLIllegalIssuer() {
 
                 try {
                         OIDCProviderMetadata.resolveURL(new Issuer("a b c"));
@@ -348,8 +348,8 @@ public class OIDCProviderMetadataResolveTest {
         }
 
 
-        @Test
-        public void testResolveURL_illegalIssuer_containsQuery() {
+	@Test
+	void resolveURLIllegalIssuerContainsQuery() {
 
                 try {
                         OIDCProviderMetadata.resolveURL(new Issuer("https://op.example.com?abc"));

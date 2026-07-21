@@ -22,7 +22,13 @@ import java.net.URI;
 import java.net.URL;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.langtag.LangTag;
@@ -38,10 +44,11 @@ import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 /**
  * Tests the client update request class.
  */
-public class ClientUpdateRequestTest extends TestCase {
+class ClientUpdateRequestTest {
 
 
-	public void testParse()
+	@Test
+	void parse()
 		throws Exception {
 
 		URI regURI = new URI("https://server.example.com/register/s6BhdRkqt3");
@@ -109,7 +116,8 @@ public class ClientUpdateRequestTest extends TestCase {
 	}
 
 
-	public void testParseWithMissingAuthorizationHeader()
+	@Test
+	void parseWithMissingAuthorizationHeader()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, new URL("https://c2id.com/client-reg/123"));
@@ -138,7 +146,7 @@ public class ClientUpdateRequestTest extends TestCase {
 
 		} catch (ParseException e) {
 
-			assertTrue(e.getErrorObject() instanceof BearerTokenError);
+			assertInstanceOf(BearerTokenError.class, e.getErrorObject());
 
 			BearerTokenError bte = (BearerTokenError)e.getErrorObject();
 

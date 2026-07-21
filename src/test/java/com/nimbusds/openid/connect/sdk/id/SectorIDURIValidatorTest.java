@@ -27,9 +27,13 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.util.Resource;
 import com.nimbusds.jose.util.ResourceRetriever;
@@ -40,10 +44,11 @@ import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 
 
-public class SectorIDURIValidatorTest extends TestCase {
+class SectorIDURIValidatorTest {
 
 
-	public void testSuccess()
+	@Test
+	void success()
 		throws Exception {
 
 		ResourceRetriever resourceRetriever = new ResourceRetriever() {
@@ -67,7 +72,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testRetrievalFailed() {
+	@Test
+	void retrievalFailed() {
 
 		ResourceRetriever resourceRetriever = new ResourceRetriever() {
 			@Override
@@ -92,7 +98,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testMissingContentType() {
+	@Test
+	void missingContentType() {
 
 		ResourceRetriever resourceRetriever = new ResourceRetriever() {
 			@Override
@@ -120,7 +127,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testBadContentType() {
+	@Test
+	void badContentType() {
 
 		ResourceRetriever resourceRetriever = new ResourceRetriever() {
 			@Override
@@ -148,7 +156,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testBadJSON() {
+	@Test
+	void badJSON() {
 
 		ResourceRetriever resourceRetriever = new ResourceRetriever() {
 			@Override
@@ -173,7 +182,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testRedirectURINotFoundInSectorIDURI() {
+	@Test
+	void redirectURINotFoundInSectorIDURI() {
 
 		ResourceRetriever resourceRetriever = new ResourceRetriever() {
 			@Override
@@ -200,7 +210,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testNoneRedirectURIsInInSectorIDURI() {
+	@Test
+	void noneRedirectURIsInInSectorIDURI() {
 
 		ResourceRetriever resourceRetriever = new ResourceRetriever() {
 			@Override
@@ -224,14 +235,15 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-
-	public void testCollectURIs_none() {
+	@Test
+	void collectURIsNone() {
 
 		assertTrue(SectorIDURIValidator.collectURIsForValidation(new OIDCClientMetadata()).isEmpty());
 	}
 
 
-	public void testCollectURIs_redirectURI() {
+	@Test
+	void collectURIsRedirectURI() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setRedirectionURI(URI.create("https://rp.example.com"));
@@ -241,7 +253,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testCollectURIs_multipleRedirectURIs() {
+	@Test
+	void collectURIsMultipleRedirectURIs() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		Set<URI> redirectURIs = new HashSet<>(Arrays.asList(URI.create("https://rp.example.com/cb-1"), URI.create("https://rp.example.com/cb-2")));
@@ -252,7 +265,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testCollectURIs_CIBA_poll() {
+	@Test
+	void collectURIsCIBAPoll() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.POLL);
@@ -265,7 +279,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testCollectURIs_CIBA_ping() {
+	@Test
+	void collectURIsCIBAPing() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PING);
@@ -278,7 +293,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testCollectURIs_CIBA_push() {
+	@Test
+	void collectURIsCIBAPush() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setBackChannelTokenDeliveryMode(BackChannelTokenDeliveryMode.PUSH);
@@ -291,7 +307,8 @@ public class SectorIDURIValidatorTest extends TestCase {
 	}
 
 
-	public void testCollectURIs_codeGrant_and_CIBA() {
+	@Test
+	void collectURIsCodeGrantAndCIBA() {
 
 		OIDCClientMetadata clientMetadata = new OIDCClientMetadata();
 		clientMetadata.setGrantTypes(new HashSet<>(Arrays.asList(GrantType.AUTHORIZATION_CODE, GrantType.CIBA)));

@@ -27,12 +27,14 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.federation.sdk.entities.HistoricalKeysStatement;
 import com.nimbusds.openid.federation.sdk.entities.HistoricalKeysStatementClaimsSet;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 public class HistoricalKeysSuccessResponseTest {
@@ -72,8 +74,8 @@ public class HistoricalKeysSuccessResponseTest {
         }
 
 
-        @Test
-        public void testLifeCycle() throws Exception {
+	@Test
+	void lifeCycle() throws Exception {
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT, PAYLOAD_JWK_SET.getKeys());
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, SIGNING_RSA_JWK);
                 HistoricalKeysSuccessResponse response = new HistoricalKeysSuccessResponse(statement);
@@ -88,8 +90,8 @@ public class HistoricalKeysSuccessResponseTest {
                 assertEquals(statement.getSignedJWT().serialize(), response.getStatement().getSignedJWT().serialize());
         }
 
-        @Test
-        public void testParseWithInvalidStatus() {
+	@Test
+	void parseWithInvalidStatus() {
                 HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_BAD_REQUEST); // 400 Bad Request
                 httpResponse.setEntityContentType(HistoricalKeysStatement.CONTENT_TYPE);
                 httpResponse.setBody("dummy-body");
@@ -102,8 +104,8 @@ public class HistoricalKeysSuccessResponseTest {
                 }
         }
 
-        @Test
-        public void testParseWithInvalidContentType() throws Exception {
+	@Test
+	void parseWithInvalidContentType() throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT, PAYLOAD_JWK_SET.getKeys());
                 HistoricalKeysStatement statement = HistoricalKeysStatement.sign(claimsSet, SIGNING_RSA_JWK);

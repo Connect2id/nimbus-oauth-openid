@@ -20,16 +20,22 @@ package com.nimbusds.oauth2.sdk;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class PushedAuthorizationSuccessResponseTest extends TestCase {
+
+class PushedAuthorizationSuccessResponseTest {
 
 
-	public void testLifeCycle() throws ParseException {
+	@Test
+	void lifeCycle() throws Exception {
 
 		// https://tools.ietf.org/html/rfc6755
 		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
@@ -59,7 +65,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testRejectNullRequestURI() {
+	@Test
+	void rejectNullRequestURI() {
 
 		try {
 			new PushedAuthorizationSuccessResponse(null, 3600);
@@ -70,7 +77,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testRejectNonPositiveLifetime() {
+	@Test
+	void rejectNonPositiveLifetime() {
 
 		try {
 			new PushedAuthorizationSuccessResponse(URI.create("urn:ietf:params:oauth:request_uri:tioteej8"), 0L);
@@ -88,7 +96,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_missingRequestURI() {
+	@Test
+	void parseMissingRequestURI() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("expires_in", 3600L);
@@ -101,7 +110,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_missingLifetime() {
+	@Test
+	void parseMissingLifetime() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
@@ -114,7 +124,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_invalidRequestURIType() {
+	@Test
+	void parseInvalidRequestURIType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("request_uri", 12345);
@@ -128,7 +139,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_invalidExpiresInType() {
+	@Test
+	void parseInvalidExpiresInType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
@@ -142,7 +154,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPResponse() throws Exception {
+	@Test
+	void parseFromHTTPResponse() throws Exception {
 
 		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
 		long lifetime = 3600L;
@@ -157,7 +170,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPResponse_wrongStatusCode() {
+	@Test
+	void parseFromHTTPResponseWrongStatusCode() {
 
 		HTTPResponse httpResponse = new HTTPResponse(204);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -175,7 +189,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_zeroExpiresIn() {
+	@Test
+	void parseZeroExpiresIn() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");
@@ -190,7 +205,8 @@ public class PushedAuthorizationSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParse_negativeExpiresIn() {
+	@Test
+	void parseNegativeExpiresIn() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("request_uri", "urn:ietf:params:oauth:request_uri:tioteej8");

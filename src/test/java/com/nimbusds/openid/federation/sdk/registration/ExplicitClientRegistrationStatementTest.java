@@ -43,13 +43,15 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Collections;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class ExplicitClientRegistrationStatementTest {
@@ -109,16 +111,16 @@ public class ExplicitClientRegistrationStatementTest {
 	}
 
 
-        @Test
-        public void testTypeConstant() {
-		
-		assertEquals(new JOSEObjectType("entity-statement+jwt"), EntityStatement.JOSE_OBJECT_TYPE);
-		assertEquals(new ContentType("application", "entity-statement+jwt"), EntityStatement.CONTENT_TYPE);
+	@Test
+	void typeConstant() {
+
+		assertEquals(EntityStatement.JOSE_OBJECT_TYPE, new JOSEObjectType("entity-statement+jwt"));
+		assertEquals(EntityStatement.CONTENT_TYPE, new ContentType("application", "entity-statement+jwt"));
 	}
 
 
-        @Test
-        public void testLifeCycle_defaultJWSAlg() throws Exception {
+	@Test
+	void lifeCycleDefaultJWSAlg() throws Exception {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 
@@ -146,8 +148,8 @@ public class ExplicitClientRegistrationStatementTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_explicitJWSAlg() throws Exception {
+	@Test
+	void lifeCycleExplicitJWSAlg() throws Exception {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 		
@@ -175,8 +177,8 @@ public class ExplicitClientRegistrationStatementTest {
 	}
 
 
-        @Test
-        public void testInvalidSignature_invalidTypeHeader() throws Exception {
+	@Test
+	void invalidSignatureInvalidTypeHeader() throws Exception {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 		
@@ -198,8 +200,8 @@ public class ExplicitClientRegistrationStatementTest {
 	}
 
 
-        @Test
-        public void testInvalidSignature_noMatchingKey() throws Exception {
+	@Test
+	void invalidSignatureNoMatchingKey() throws Exception {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 		
@@ -226,8 +228,8 @@ public class ExplicitClientRegistrationStatementTest {
 	}
 
 
-        @Test
-        public void testInvalidSignature_signature() throws Exception {
+	@Test
+	void invalidSignatureSignature() throws Exception {
 		
 		ExplicitClientRegistrationClaimsSet claimsSet = createRegistrationClaimsSet();
 		
@@ -254,8 +256,8 @@ public class ExplicitClientRegistrationStatementTest {
 	}
 
 
-        @Test
-        public void testParseNotJWT() {
+	@Test
+	void parseNotJWT() {
 		
 		try {
 			ExplicitClientRegistrationStatement.parse("invalid-jwt");

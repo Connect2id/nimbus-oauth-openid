@@ -21,21 +21,28 @@ package com.nimbusds.openid.connect.sdk.id;
 import java.security.SecureRandom;
 
 import com.nimbusds.jose.crypto.bc.BouncyCastleProviderSingleton;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Subject;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
-public class HashBasedPairwiseSubjectCodecTest extends TestCase {
+class HashBasedPairwiseSubjectCodecTest {
 
 
-	public void testAlgConstant() {
+	@Test
+	void algConstant() {
 		assertEquals("SHA-256", HashBasedPairwiseSubjectCodec.HASH_ALGORITHM);
 	}
 
 
-	public void testEncode() {
+	@Test
+	void encode() {
 
 		// Generate salt
 		byte[] salt = new byte[16];
@@ -54,7 +61,8 @@ public class HashBasedPairwiseSubjectCodecTest extends TestCase {
 	}
 
 
-	public void testEncodeWithNonURIAudienceAsSectorID() {
+	@Test
+	void encodeWithNonURIAudienceAsSectorID() {
 
 		// Generate salt
 		byte[] salt = new byte[16];
@@ -74,7 +82,8 @@ public class HashBasedPairwiseSubjectCodecTest extends TestCase {
 	}
 
 
-	public void testConstructorConsistency() {
+	@Test
+	void constructorConsistency() {
 
 		// Generate salt
 		byte[] salt = new byte[16];
@@ -96,7 +105,8 @@ public class HashBasedPairwiseSubjectCodecTest extends TestCase {
 	}
 
 
-	public void testEncodeWithProvider() {
+	@Test
+	void encodeWithProvider() {
 
 		// Generate salt
 		byte[] salt = new byte[16];
@@ -118,8 +128,9 @@ public class HashBasedPairwiseSubjectCodecTest extends TestCase {
 	}
 
 
-	public void testDecode()
-		throws InvalidPairwiseSubjectException {
+	@Test
+	void decode()
+		throws Exception {
 
 		// Generate salt
 		byte[] salt = new byte[16];

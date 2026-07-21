@@ -18,15 +18,18 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class CIBAErrorTest extends TestCase {
+
+class CIBAErrorTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("expired_login_hint_token", CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getCode());
 		assertEquals("Expired login_hint_token", CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getDescription());

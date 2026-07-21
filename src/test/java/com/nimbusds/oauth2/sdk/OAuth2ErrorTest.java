@@ -23,16 +23,21 @@ import java.lang.reflect.Modifier;
 import java.util.HashSet;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * Tests the OAuth 2.0 error constants.
  */
-public class OAuth2ErrorTest extends TestCase {
+class OAuth2ErrorTest {
 
 
-	public void testHTTPStatusCodes() {
+	@Test
+	void httpStatusCodes() {
 
 		assertEquals(403, OAuth2Error.ACCESS_DENIED.getHTTPStatusCode());
 		assertEquals(401, OAuth2Error.INVALID_CLIENT.getHTTPStatusCode());
@@ -56,7 +61,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testJARErrors() {
+	@Test
+	void jarErrors() {
 
 		assertEquals("invalid_request_uri", OAuth2Error.INVALID_REQUEST_URI.getCode());
 		assertEquals("Invalid request URI", OAuth2Error.INVALID_REQUEST_URI.getDescription());
@@ -80,7 +86,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testInvalidAuthorizationDetailsError() {
+	@Test
+	void invalidAuthorizationDetailsError() {
 
 		assertEquals("invalid_authorization_details", OAuth2Error.INVALID_AUTHORIZATION_DETAILS.getCode());
 		assertEquals("Invalid, unknown or malformed authorization details", OAuth2Error.INVALID_AUTHORIZATION_DETAILS.getDescription());
@@ -88,7 +95,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testInvalidResourceError() {
+	@Test
+	void invalidResourceError() {
 
 		assertEquals("invalid_resource", OAuth2Error.INVALID_RESOURCE.getCode());
 		assertEquals("Invalid or unaccepted resource", OAuth2Error.INVALID_RESOURCE.getDescription());
@@ -96,7 +104,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testInvalidTargetError() {
+	@Test
+	void invalidTargetError() {
 
 		assertEquals("invalid_target", OAuth2Error.INVALID_TARGET.getCode());
 		assertEquals("Invalid or unaccepted resource", OAuth2Error.INVALID_TARGET.getDescription());
@@ -104,7 +113,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testIncrementalAuthorization_overbroadScopeError() {
+	@Test
+	void incrementalAuthorizationOverbroadScopeError() {
 
 		assertEquals("overbroad_scope", OAuth2Error.OVERBROAD_SCOPE.getCode());
 		assertEquals("Overbroad scope", OAuth2Error.OVERBROAD_SCOPE.getDescription());
@@ -112,7 +122,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testDPoPError() {
+	@Test
+	void dPoPError() {
 
 		assertEquals("invalid_dpop_proof", OAuth2Error.INVALID_DPOP_PROOF.getCode());
 		assertEquals("Invalid DPoP proof", OAuth2Error.INVALID_DPOP_PROOF.getDescription());
@@ -120,7 +131,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testDPoPNonce() {
+	@Test
+	void dPoPNonce() {
 
 		assertEquals("use_dpop_nonce", OAuth2Error.USE_DPOP_NONCE.getCode());
 		assertEquals("Use of DPoP nonce required", OAuth2Error.USE_DPOP_NONCE.getDescription());
@@ -128,7 +140,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testOpenIDConnectFederationErrors() {
+	@Test
+	void openIDConnectFederationErrors() {
 
 		assertEquals("missing_trust_anchor", OAuth2Error.MISSING_TRUST_ANCHOR.getCode());
 		assertEquals("No trusted anchor could be found", OAuth2Error.MISSING_TRUST_ANCHOR.getDescription());
@@ -144,7 +157,8 @@ public class OAuth2ErrorTest extends TestCase {
 	}
 
 
-	public void testErrorCodeStringConstantsAreProvided() throws IllegalAccessException {
+	@Test
+	void errorCodeStringConstantsAreProvided() throws Exception {
 		Set<String> errorCodeStringConstants = getErrorCodeStringConstants();
 		Set<ErrorObject> errorObjectConstants = getErrorObjectsConstants();
 		for (ErrorObject eo : errorObjectConstants) {

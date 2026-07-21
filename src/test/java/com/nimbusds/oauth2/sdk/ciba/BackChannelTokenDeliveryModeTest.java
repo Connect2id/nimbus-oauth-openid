@@ -1,14 +1,17 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class BackChannelTokenDeliveryModeTest extends TestCase {
+
+class BackChannelTokenDeliveryModeTest {
 
 
-	public void testParse() throws ParseException {
+	@Test
+	void parse() throws Exception {
 
 		BackChannelTokenDeliveryMode mode = BackChannelTokenDeliveryMode.parse("poll");
 		assertEquals(BackChannelTokenDeliveryMode.POLL, mode);
@@ -21,13 +24,14 @@ public class BackChannelTokenDeliveryModeTest extends TestCase {
 	}
 
 
-	public void testParseIllegal() {
+	@Test
+	void parseIllegal() {
 
 		try {
 			BackChannelTokenDeliveryMode.parse("asd");
 			fail();
 		} catch (ParseException e) {
-			assertEquals(e.getMessage(), "Invalid CIBA token delivery mode: asd");
+			assertEquals("Invalid CIBA token delivery mode: asd", e.getMessage());
 		}
 	}
 }

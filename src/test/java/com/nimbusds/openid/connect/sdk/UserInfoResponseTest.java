@@ -18,18 +18,22 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 import com.nimbusds.openid.connect.sdk.claims.UserInfo;
 
 
-public class UserInfoResponseTest extends TestCase {
+class UserInfoResponseTest {
 
 
-	public void testParseSuccess()
+	@Test
+	void parseSuccess()
 		throws Exception {
 
 		UserInfoSuccessResponse successResponse = new UserInfoSuccessResponse(new UserInfo(new Subject("alice")));
@@ -46,7 +50,8 @@ public class UserInfoResponseTest extends TestCase {
 	}
 
 
-	public void testParseBearerTokenError()
+	@Test
+	void parseBearerTokenError()
 		throws Exception {
 
 		UserInfoErrorResponse errorResponse = new UserInfoErrorResponse(BearerTokenError.INVALID_TOKEN);

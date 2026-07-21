@@ -20,17 +20,22 @@ package com.nimbusds.oauth2.sdk.auth;
 
 import java.util.*;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
-public class ClientSecretPostTest extends TestCase {
+class ClientSecretPostTest {
 
 
-	public void testSerializeAndParse()
-		throws ParseException {
+	@Test
+	void serializeAndParse()
+		throws Exception {
 
 		// Test vectors from OAuth 2.0 RFC
 
@@ -42,7 +47,7 @@ public class ClientSecretPostTest extends TestCase {
 
 		ClientSecretPost csp = new ClientSecretPost(clientID, secret);
 
-		assertTrue(csp instanceof PlainClientSecret);
+		assertInstanceOf(PlainClientSecret.class, csp);
 
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, csp.getMethod());
 
@@ -64,7 +69,8 @@ public class ClientSecretPostTest extends TestCase {
 	}
 
 
-	public void testParse_missingClientID() {
+	@Test
+	void parseMissingClientID() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_secret", Collections.singletonList("secret"));
@@ -77,7 +83,8 @@ public class ClientSecretPostTest extends TestCase {
 	}
 
 
-	public void testParse_missingClientSecret() {
+	@Test
+	void parseMissingClientSecret() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("client_id", Collections.singletonList("alice"));

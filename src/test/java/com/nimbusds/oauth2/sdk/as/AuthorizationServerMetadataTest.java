@@ -19,7 +19,6 @@ package com.nimbusds.oauth2.sdk.as;
 
 
 import com.nimbusds.jose.EncryptionMethod;
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -35,18 +34,24 @@ import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.openid.connect.sdk.Prompt;
 import com.nimbusds.openid.connect.sdk.op.EndpointName;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AuthorizationServerMetadataTest extends TestCase {
+
+class AuthorizationServerMetadataTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = AuthorizationServerMetadata.getRegisteredParameterNames();
 
@@ -109,7 +114,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testParseExample()
+	@Test
+	void parseExample()
 		throws Exception {
 
 		String json = "{" +
@@ -156,7 +162,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testApplyDefaults() throws ParseException {
+	@Test
+	void applyDefaults() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -206,7 +213,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testParseMinimal()
+	@Test
+	void parseMinimal()
 		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
@@ -217,7 +225,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testParse_issuerNotURI() {
+	@Test
+	void parseIssuerNotURI() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("issuer", "a b c");
@@ -231,7 +240,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testParse_issuerWithQuery() {
+	@Test
+	void parseIssuerWithQuery() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("issuer", "https://c2id.com?a=b");
@@ -245,7 +255,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testParse_issuerWithFragment() {
+	@Test
+	void parseIssuerWithFragment() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("issuer", "https://c2id.com#abc");
@@ -258,8 +269,9 @@ public class AuthorizationServerMetadataTest extends TestCase {
 		}
 	}
 
-	
-	public void testRejectAlgNoneWhereRequired() {
+
+	@Test
+	void rejectAlgNoneWhereRequired() {
 		
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -316,7 +328,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testIncludeAlgNoneWhereAllowed() {
+	@Test
+	void includeAlgNoneWhereAllowed() {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -328,7 +341,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testDPoP() throws ParseException {
+	@Test
+	void dPoP() throws Exception {
 
 		// init
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
@@ -381,7 +395,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testJARM() throws ParseException {
+	@Test
+	void jarm() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		as.applyDefaults();
@@ -427,7 +442,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequestObjectEndpoint() throws ParseException {
+	@Test
+	void requestObjectEndpoint() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		as.applyDefaults();
@@ -451,7 +467,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequestURIParamSupported_defaultFalse() throws ParseException {
+	@Test
+	void requestURIParamSupportedDefaultFalse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsRequestURIParam());
@@ -467,7 +484,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireSignedRequestObject_defaultFalse() throws ParseException {
+	@Test
+	void requireSignedRequestObjectDefaultFalse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.requiresSignedRequestObject());
@@ -483,7 +501,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireSignedRequestObject_true() throws ParseException {
+	@Test
+	void requireSignedRequestObjectTrue() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.requiresSignedRequestObject());
@@ -501,7 +520,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireSignedRequestObject_parseTrue() throws ParseException {
+	@Test
+	void requireSignedRequestObjectParseTrue() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.requiresSignedRequestObject());
@@ -516,7 +536,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testAuthorizationResponseIssuerParameterSupported_default() throws ParseException {
+	@Test
+	void authorizationResponseIssuerParameterSupportedDefault() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
@@ -532,7 +553,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testAuthorizationResponseIssuerParameterSupported_set() throws ParseException {
+	@Test
+	void authorizationResponseIssuerParameterSupportedSet() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsAuthorizationResponseIssuerParam());
@@ -551,7 +573,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR() throws ParseException {
+	@Test
+	void par() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -576,7 +599,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testPAR_requiredByAS() throws ParseException {
+	@Test
+	void parRequiredByAS() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -604,7 +628,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRAR() throws ParseException {
+	@Test
+	void rar() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -627,7 +652,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRAR_nullItemArray_serialize() throws ParseException {
+	@Test
+	void rarNullItemArraySerialize() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -646,7 +672,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRAR_nullItemArray_parse() throws ParseException {
+	@Test
+	void rarNullItemArrayParse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		as.applyDefaults();
@@ -660,7 +687,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testIncrementalAuthz_none() throws ParseException {
+	@Test
+	void incrementalAuthzNone() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -677,7 +705,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testIncrementalAuthz_confidential() throws ParseException {
+	@Test
+	void incrementalAuthzConfidential() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -698,7 +727,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testIncrementalAuthz_public() throws ParseException {
+	@Test
+	void incrementalAuthzPublic() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -719,7 +749,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testIncrementalAuthz_public_confidential() throws ParseException {
+	@Test
+	void incrementalAuthzPublicConfidential() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -740,7 +771,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testIncrementalAuthz_illegalClientType() {
+	@Test
+	void incrementalAuthzIllegalClientType() {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -756,7 +788,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testHumanFacingURIsMustBeHTTPSorHTTP() {
+	@Test
+	void humanFacingURIsMustBeHTTPSorHTTP() {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -838,8 +871,9 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testParseWithMTLSEndpointAliases()
-		throws URISyntaxException, ParseException {
+	@Test
+	void parseWithMTLSEndpointAliases()
+		throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -862,8 +896,9 @@ public class AuthorizationServerMetadataTest extends TestCase {
 
 
 	// https://datatracker.ietf.org/doc/html/rfc8705#section-5
-	public void testParseWithMTLSEndpointAliasesExample()
-		throws ParseException, URISyntaxException {
+	@Test
+	void parseWithMTLSEndpointAliasesExample()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -910,7 +945,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testPromptValuesSupported() throws ParseException {
+	@Test
+	void promptValuesSupported() throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		metadata.applyDefaults();
@@ -933,7 +969,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testPromptValuesSupport_parseIllegal() {
+	@Test
+	void promptValuesSupportParseIllegal() {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		metadata.applyDefaults();
@@ -950,7 +987,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testFederation() throws ParseException {
+	@Test
+	void federation() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -1004,7 +1042,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testFederation_multipleJWKSets() throws JOSEException {
+	@Test
+	void federationMultipleJWKSets() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 
@@ -1040,7 +1079,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testJWKSet_null() throws ParseException {
+	@Test
+	void jwkSetNull() throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -1060,7 +1100,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testJWKSet_empty() throws ParseException, JOSEException {
+	@Test
+	void jwkSetEmpty() throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -1076,7 +1117,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testJWKSet_getter() throws JOSEException {
+	@Test
+	void jwkSetGetter() throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -1090,7 +1132,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testJWKSet_parse() throws JOSEException, ParseException {
+	@Test
+	void jwkSetParse() throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -1107,7 +1150,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testJWKSet_serialize() throws JOSEException {
+	@Test
+	void jwkSetSerialize() throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -1123,7 +1167,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testJWKSet_coexistWithJWKSetURI() throws JOSEException, ParseException {
+	@Test
+	void jwkSetCoexistWithJWKSetURI() throws Exception {
 
 		AuthorizationServerMetadata metadata = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 
@@ -1150,7 +1195,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequestParamSupported_true() throws ParseException {
+	@Test
+	void requestParamSupportedTrue() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsRequestParam());
@@ -1166,7 +1212,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequestParamSupported_parse() throws ParseException {
+	@Test
+	void requestParamSupportedParse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		as.applyDefaults();
@@ -1179,7 +1226,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireRequestURIRegistration_defaultFalse() throws ParseException {
+	@Test
+	void requireRequestURIRegistrationDefaultFalse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.requiresRequestURIRegistration());
@@ -1195,7 +1243,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireRequestURIRegistration_true() throws ParseException {
+	@Test
+	void requireRequestURIRegistrationTrue() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.requiresRequestURIRegistration());
@@ -1211,7 +1260,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testRequireRequestURIRegistration_parse() throws ParseException {
+	@Test
+	void requireRequestURIRegistrationParse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		as.applyDefaults();
@@ -1224,7 +1274,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testTLSClientCertificateBoundAccessTokens_defaultFalse() throws ParseException {
+	@Test
+	void tlsClientCertificateBoundAccessTokensDefaultFalse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsTLSClientCertificateBoundAccessTokens());
@@ -1240,7 +1291,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testTLSClientCertificateBoundAccessTokens_true() throws ParseException {
+	@Test
+	void tlsClientCertificateBoundAccessTokensTrue() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		assertFalse(as.supportsTLSClientCertificateBoundAccessTokens());
@@ -1256,7 +1308,8 @@ public class AuthorizationServerMetadataTest extends TestCase {
 	}
 
 
-	public void testTLSClientCertificateBoundAccessTokens_parse() throws ParseException {
+	@Test
+	void tlsClientCertificateBoundAccessTokensParse() throws Exception {
 
 		AuthorizationServerMetadata as = new AuthorizationServerMetadata(new Issuer("https://c2id.com"));
 		as.applyDefaults();

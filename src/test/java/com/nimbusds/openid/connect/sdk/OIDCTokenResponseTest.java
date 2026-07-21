@@ -21,10 +21,14 @@ package com.nimbusds.openid.connect.sdk;
 import java.util.HashMap;
 import java.util.Map;
 
-import junit.framework.TestCase;
-
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
 
@@ -38,7 +42,7 @@ import com.nimbusds.openid.connect.sdk.token.OIDCTokens;
 /**
  * Tests the OpenID Connect token response.
  */
-public class OIDCTokenResponseTest extends TestCase {
+public class OIDCTokenResponseTest {
 
 
 	// Example ID token from OIDC Standard
@@ -66,7 +70,8 @@ public class OIDCTokenResponseTest extends TestCase {
 	}
 
 
-	public void testWithIDTokenJWT()
+	@Test
+	void withIDTokenJWT()
 		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(ID_TOKEN, new BearerAccessToken("abc123"), new RefreshToken("def456"));
@@ -93,7 +98,8 @@ public class OIDCTokenResponseTest extends TestCase {
 	}
 
 
-	public void testWithIDTokenJWTAndCustomParams()
+	@Test
+	void withIDTokenJWTAndCustomParams()
 		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(ID_TOKEN, new BearerAccessToken("abc123"), new RefreshToken("def456"));
@@ -127,7 +133,8 @@ public class OIDCTokenResponseTest extends TestCase {
 	}
 
 
-	public void testWithIDTokenString()
+	@Test
+	void withIDTokenString()
 		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(ID_TOKEN_STRING, new BearerAccessToken("abc123"), new RefreshToken("def456"));
@@ -154,7 +161,8 @@ public class OIDCTokenResponseTest extends TestCase {
 	}
 
 
-	public void testWithIDTokenStringAndCustomParams()
+	@Test
+	void withIDTokenStringAndCustomParams()
 		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(ID_TOKEN_STRING, new BearerAccessToken("abc123"), new RefreshToken("def456"));
@@ -188,7 +196,8 @@ public class OIDCTokenResponseTest extends TestCase {
 	}
 
 
-	public void testWithInvalidIDTokenString()
+	@Test
+	void withInvalidIDTokenString()
 		throws Exception {
 
 		String invalidIDTokenString = "ey...";
@@ -213,7 +222,8 @@ public class OIDCTokenResponseTest extends TestCase {
 	}
 
 
-	public void testWithoutIDToken()
+	@Test
+	void withoutIDToken()
 		throws Exception {
 
 		OIDCTokens tokens = new OIDCTokens(new BearerAccessToken("abc123"), new RefreshToken("def456"));

@@ -19,15 +19,15 @@ package com.nimbusds.oauth2.sdk.ciba;
 
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jose.util.ByteUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class LoginHintTokenTest {
+class LoginHintTokenTest {
 
 
-        @Test
-        public void valueConstructor() {
+	@Test
+	void valueConstructor() {
 
                 String value = "475b3872-8287-4872-9b94-eb4ac26d3ee9";
                 LoginHintToken token = new LoginHintToken(value);
@@ -40,8 +40,8 @@ public class LoginHintTokenTest {
         }
 
 
-        @Test
-        public void randomConstructor() {
+	@Test
+	void randomConstructor() {
 
                 LoginHintToken token = new LoginHintToken();
                 Base64URL base64URL = new Base64URL(token.getValue());

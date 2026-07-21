@@ -19,16 +19,19 @@ package com.nimbusds.openid.connect.sdk;
 
 
 import com.nimbusds.oauth2.sdk.ResponseType;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * Tests the OIDC response type validator.
  */
-public class OIDCResponseTypeValidatorTest extends TestCase {
+class OIDCResponseTypeValidatorTest {
 
 
-	public void testPass() {
+	@Test
+	void pass() {
 
 		ResponseType rt = new ResponseType();
 		rt.add(ResponseType.Value.CODE);
@@ -37,7 +40,8 @@ public class OIDCResponseTypeValidatorTest extends TestCase {
 	}
 
 
-	public void testEmptyResponseType() {
+	@Test
+	void emptyResponseType() {
 
 		ResponseType rt = new ResponseType();
 
@@ -51,7 +55,8 @@ public class OIDCResponseTypeValidatorTest extends TestCase {
 	}
 
 
-	public void testTokenOnlyResponseType() {
+	@Test
+	void tokenOnlyResponseType() {
 
 		ResponseType rt = new ResponseType();
 		rt.add(ResponseType.Value.TOKEN);
@@ -66,7 +71,8 @@ public class OIDCResponseTypeValidatorTest extends TestCase {
 	}
 
 
-	public void testUnsupportedResponseType() {
+	@Test
+	void unsupportedResponseType() {
 
 		ResponseType rt = new ResponseType();
 		rt.add(new ResponseType.Value("abc"));
@@ -81,7 +87,8 @@ public class OIDCResponseTypeValidatorTest extends TestCase {
 	}
 
 
-	public void testCodeTokenIDTokenResponseType() {
+	@Test
+	void codeTokenIDTokenResponseType() {
 
 		ResponseType rt = new ResponseType();
 		rt.add(ResponseType.Value.CODE);

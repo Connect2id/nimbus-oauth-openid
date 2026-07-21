@@ -19,19 +19,19 @@ package com.nimbusds.openid.federation.sdk.trust.marks;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TrustMarkStatusTest {
+class TrustMarkStatusTest {
 
 
 	@Test
-	public void testConstants() {
+	void constants() {
 
 		assertEquals("active", TrustMarkStatus.ACTIVE.getValue());
 		assertEquals("expired", TrustMarkStatus.EXPIRED.getValue());
@@ -41,7 +41,7 @@ public class TrustMarkStatusTest {
 
 
 	@Test
-	public void testLifeCycle() throws ParseException {
+	void lifeCycle() throws Exception {
 
 		TrustMarkStatus status = new TrustMarkStatus("custom-status");
 		assertEquals("custom-status", status.getValue());
@@ -52,7 +52,7 @@ public class TrustMarkStatusTest {
 
 
 	@Test
-	public void testParse_standardValues() throws ParseException {
+	void parseStandardValues() throws Exception {
 
 		assertSame(TrustMarkStatus.ACTIVE, TrustMarkStatus.parse("active"));
 		assertSame(TrustMarkStatus.EXPIRED, TrustMarkStatus.parse("expired"));
@@ -62,7 +62,7 @@ public class TrustMarkStatusTest {
 
 
 	@Test
-	public void testEquals() {
+	void equals() {
 
 		assertEquals(TrustMarkStatus.ACTIVE, TrustMarkStatus.ACTIVE);
 		assertNotEquals(TrustMarkStatus.ACTIVE, TrustMarkStatus.EXPIRED);
@@ -71,7 +71,7 @@ public class TrustMarkStatusTest {
 
 
 	@Test
-	public void testParse() {
+	void parse() {
 
 		try {
 			TrustMarkStatus.parse(null);

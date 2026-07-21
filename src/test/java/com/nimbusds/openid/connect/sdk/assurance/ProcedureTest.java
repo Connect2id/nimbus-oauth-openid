@@ -18,13 +18,16 @@
 package com.nimbusds.openid.connect.sdk.assurance;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class ProcedureTest extends TestCase {
+class ProcedureTest {
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		String value = "value";
 		Procedure procedure = new Procedure(value);
@@ -32,7 +35,8 @@ public class ProcedureTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		assertEquals(new Procedure("1"), new Procedure("1"));
 		assertEquals(new Procedure("1").hashCode(), new Procedure("1").hashCode());

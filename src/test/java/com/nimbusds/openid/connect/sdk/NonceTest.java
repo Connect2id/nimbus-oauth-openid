@@ -18,20 +18,24 @@
 package com.nimbusds.openid.connect.sdk;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
 
 import com.nimbusds.oauth2.sdk.ResponseType;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 
 
-public class NonceTest extends TestCase {
+class NonceTest {
 
 
-	public void testDefaultConstructor() {
+	@Test
+	void defaultConstructor() {
 
 		Nonce nonce = new Nonce();
 
@@ -41,14 +45,16 @@ public class NonceTest extends TestCase {
 	}
 
 
-	public void testIntConstructor() {
+	@Test
+	void intConstructor() {
 
 		Nonce nonce =  new Nonce(1);
 		assertEquals(1, new Base64(nonce.getValue()).decode().length);
 	}
 
 
-	public void testIntConstructorZero() {
+	@Test
+	void intConstructorZero() {
 
 		try {
 			new Nonce(0);
@@ -59,7 +65,8 @@ public class NonceTest extends TestCase {
 	}
 
 
-	public void testIntConstructorNegative() {
+	@Test
+	void intConstructorNegative() {
 
 		try {
 			new Nonce(-1);
@@ -70,7 +77,8 @@ public class NonceTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		Nonce n1 = new Nonce("abc");
 		Nonce n2 = new Nonce("abc");
@@ -79,7 +87,8 @@ public class NonceTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		Nonce n1 = new Nonce("abc");
 		Nonce n2 = new Nonce("xyz");
@@ -88,7 +97,8 @@ public class NonceTest extends TestCase {
 	}
 
 
-	public void testNonceRequirement() {
+	@Test
+	void nonceRequirement() {
 
 		// code flow
 		assertFalse(Nonce.isRequired(ResponseType.CODE));

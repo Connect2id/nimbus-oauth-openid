@@ -22,16 +22,23 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class PushedAuthorizationErrorResponseTest extends TestCase {
+class PushedAuthorizationErrorResponseTest {
 
 
-	public void testLifeCycle_withParams() throws ParseException {
+	@Test
+	void lifeCycleWithParams() throws Exception {
 
 		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(OAuth2Error.INVALID_REQUEST);
 		assertEquals(OAuth2Error.INVALID_REQUEST, response.getErrorObject());
@@ -62,7 +69,8 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_withCustomParams() throws ParseException {
+	@Test
+	void lifeCycleWithCustomParams() throws Exception {
 
 		Map<String,String> customParams = new HashMap<>();
 		customParams.put("client_auth_id", UUID.randomUUID().toString());
@@ -104,7 +112,8 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_noParams() throws ParseException {
+	@Test
+	void lifeCycleNoParams() throws Exception {
 
 		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(new ErrorObject(null, null, 400));
 		assertFalse(response.indicatesSuccess());
@@ -122,7 +131,8 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testRejectNullErrorObject() {
+	@Test
+	void rejectNullErrorObject() {
 
 		try {
 			new PushedAuthorizationErrorResponse(null);
@@ -133,7 +143,8 @@ public class PushedAuthorizationErrorResponseTest extends TestCase {
 	}
 
 
-	public void testParse_rejectStatusCodes201_200() {
+	@Test
+	void parseRejectStatusCodes201200() {
 
 		try {
 			PushedAuthorizationErrorResponse.parse(new HTTPResponse(201));

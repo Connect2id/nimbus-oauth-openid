@@ -21,22 +21,27 @@ package com.nimbusds.openid.connect.sdk.op;
 import java.net.URI;
 
 import com.nimbusds.jwt.JWTClaimsSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import com.nimbusds.jwt.PlainJWT;
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * Tests the resolve exception.
  */
-public class ResolveExceptionTest extends TestCase{
+class ResolveExceptionTest{
 
 
-	public void testWithErrorObject_minimalTopLevelRequest() {
+	@Test
+	void withErrorObjectMinimalTopLevelRequest() {
 
 		ErrorObject errorObject = OAuth2Error.REQUEST_URI_NOT_SUPPORTED;
 
@@ -60,7 +65,8 @@ public class ResolveExceptionTest extends TestCase{
 	}
 
 
-	public void testWithErrorObject_completeTopLevelRequest() {
+	@Test
+	void withErrorObjectCompleteTopLevelRequest() {
 
 		ErrorObject errorObject = OAuth2Error.REQUEST_URI_NOT_SUPPORTED;
 
@@ -86,7 +92,8 @@ public class ResolveExceptionTest extends TestCase{
 	}
 
 
-	public void testResolveRequestURINotSupportedError() {
+	@Test
+	void resolveRequestURINotSupportedError() {
 
 		String exMessage = "Invalid JWT: Signature validation failed";
 		String clientMessage = "Invalid JWT";
@@ -113,7 +120,8 @@ public class ResolveExceptionTest extends TestCase{
 	}
 
 
-	public void testResolveRequestObjectNotSupportedError() {
+	@Test
+	void resolveRequestObjectNotSupportedError() {
 
 		String exMessage = "Invalid JWT: Signature validation failed";
 		String clientMessage = "Invalid JWT";
@@ -144,7 +152,8 @@ public class ResolveExceptionTest extends TestCase{
 	}
 
 
-	public void testResolveRequestObjectNotSupportedError_withCause() {
+	@Test
+	void resolveRequestObjectNotSupportedErrorWithCause() {
 
 		String exMessage = "Invalid JWT: Signature validation failed";
 		String clientMessage = "Invalid JWT";
@@ -176,7 +185,8 @@ public class ResolveExceptionTest extends TestCase{
 	}
 
 
-	public void testResolveRequestObjectNotSupportedError_defaultClientDescription() {
+	@Test
+	void resolveRequestObjectNotSupportedErrorDefaultClientDescription() {
 
 		String exMessage = "Invalid JWT: Signature validation failed";
 		String clientMessage = null;

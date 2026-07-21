@@ -22,7 +22,10 @@ import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.oauth2.sdk.AuthorizationRequest;
 import com.nimbusds.oauth2.sdk.ResponseType;
@@ -31,16 +34,18 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 
 
-public class AuthenticationRequestDetectorTest extends TestCase {
+class AuthenticationRequestDetectorTest {
 
 
-	public void testIsLikelyOpenID_empty() {
+	@Test
+	void isLikelyOpenIDEmpty() {
 
 		assertFalse(AuthenticationRequestDetector.isLikelyOpenID(Collections.<String, List<String>>emptyMap()));
 	}
 
 
-	public void testIsLikelyOpenID_plainMinimalOAuth() {
+	@Test
+	void isLikelyOpenIDPlainMinimalOAuth() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -53,7 +58,8 @@ public class AuthenticationRequestDetectorTest extends TestCase {
 	}
 
 
-	public void testIsLikelyOpenID_plainOAuthWithScope() {
+	@Test
+	void isLikelyOpenIDPlainOAuthWithScope() {
 
 		AuthorizationRequest request = new AuthorizationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),
@@ -67,7 +73,8 @@ public class AuthenticationRequestDetectorTest extends TestCase {
 	}
 
 
-	public void testIsLikelyOpenID_minimalOpenID() {
+	@Test
+	void isLikelyOpenIDMinimalOpenID() {
 
 		AuthorizationRequest request = new AuthenticationRequest.Builder(
 			new ResponseType(ResponseType.Value.CODE),

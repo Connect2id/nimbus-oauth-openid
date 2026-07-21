@@ -24,17 +24,23 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.token.*;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AccessTokenResponseTest extends TestCase {
+
+class AccessTokenResponseTest {
 
 
-	public void testConstructor()
-		throws ParseException {
+	@Test
+	void constructor()
+		throws Exception {
 
 		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
 		AccessTokenResponse response = new AccessTokenResponse(tokens);
@@ -58,8 +64,9 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testConstructorMinimal()
-		throws ParseException {
+	@Test
+	void constructorMinimal()
+		throws Exception {
 
 		Tokens tokens = new Tokens(new BearerAccessToken(), null);
 
@@ -84,8 +91,9 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testConstructorForTokenExchange()
-		throws ParseException {
+	@Test
+	void constructorForTokenExchange()
+		throws Exception {
 
 		BearerAccessToken accessToken = new BearerAccessToken(
 			"paip0cotheCh0Quahshaithoono1fie4",
@@ -130,8 +138,9 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testTokenExchange_withTokenTypeNotApplicable()
-		throws ParseException {
+	@Test
+	void tokenExchangeWithTokenTypeNotApplicable()
+		throws Exception {
 
 		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, TokenTypeURI.JWT);
@@ -173,8 +182,9 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testConstructorWithCustomParams()
-		throws ParseException {
+	@Test
+	void constructorWithCustomParams()
+		throws Exception {
 
 		Tokens tokens = new Tokens(new BearerAccessToken(), null);
 		Map<String,Object> customParams = new HashMap<>();
@@ -201,7 +211,8 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testConstructor_rejectNullTokens() {
+	@Test
+	void constructorRejectNullTokens() {
 
 		try {
 			new AccessTokenResponse(null);
@@ -212,7 +223,8 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPResponseWithCustomParams()
+	@Test
+	void parseFromHTTPResponseWithCustomParams()
 		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
@@ -287,7 +299,8 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testParseFromAltHTTPResponse()
+	@Test
+	void parseFromAltHTTPResponse()
 		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
@@ -329,7 +342,8 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPResponseWithRAR()
+	@Test
+	void parseFromHTTPResponseWithRAR()
 		throws Exception {
 
 		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
@@ -377,7 +391,8 @@ public class AccessTokenResponseTest extends TestCase {
 	}
 
 
-	public void testParseJSONObjectNoSideEffects()
+	@Test
+	void parseJSONObjectNoSideEffects()
 		throws Exception {
 
 		// {
@@ -409,7 +424,8 @@ public class AccessTokenResponseTest extends TestCase {
 
 
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/281/json-object-member-with-key-scope-has-null
-	public void testParseScopeNull()
+	@Test
+	void parseScopeNull()
 		throws Exception {
 
 		String json = "{\"access_token\":\"valid access token with a lot of characters\",\"expires_in\":1800,\"" +
@@ -424,7 +440,8 @@ public class AccessTokenResponseTest extends TestCase {
 
 
 	// https://www.rfc-editor.org/rfc/rfc9396.html#figure-15
-	public void testParseRAR()
+	@Test
+	void parseRAR()
 		throws Exception {
 
 		String jsonString = "{" +
@@ -500,7 +517,8 @@ public class AccessTokenResponseTest extends TestCase {
 
 
 	// https://datatracker.ietf.org/doc/html/rfc8693#section-2.3
-	public void testParseTokenExchangeResponse()
+	@Test
+	void parseTokenExchangeResponse()
 		throws Exception {
 		String jsonString = "\n"
 				+ "    {\n"
@@ -530,8 +548,9 @@ public class AccessTokenResponseTest extends TestCase {
 
 	// Reproduces the following example, adding a scope parameter
 	// https://datatracker.ietf.org/doc/html/rfc6749#section-5.1
-	public void testResponseWithScope()
-		throws ParseException {
+	@Test
+	void responseWithScope()
+		throws Exception {
 
 		BearerAccessToken accessToken = new BearerAccessToken(
 			"2YotnFZFEjr1zCsicMWpAA", // value

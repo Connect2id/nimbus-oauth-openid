@@ -29,8 +29,7 @@ import com.nimbusds.oauth2.sdk.id.State;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import net.minidev.json.JSONObject;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URL;
 import java.security.KeyPair;
@@ -39,14 +38,19 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class IDTokenClaimsSetTest {
+class IDTokenClaimsSetTest {
 
 
-        @Test
-        public void testClaimNameConstants() {
+	@Test
+	void claimNameConstants() {
 
 		assertEquals("acr", IDTokenClaimsSet.ACR_CLAIM_NAME);
 		assertEquals("amr", IDTokenClaimsSet.AMR_CLAIM_NAME);
@@ -68,8 +72,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testStdClaims() {
+	@Test
+	void stdClaims() {
 
 		Set<String> stdClaimNames = IDTokenClaimsSet.getStandardClaimNames();
 
@@ -94,8 +98,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testReadOnlyJWTClaimsSetConstructor()
+	@Test
+	void readOnlyJWTClaimsSetConstructor()
 		throws Exception {
 
 		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
@@ -115,8 +119,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testParseRoundTrip()
+	@Test
+	void parseRoundTrip()
 		throws Exception {
 
 		// Example from messages spec
@@ -171,8 +175,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testGettersAndSetters()
+	@Test
+	void gettersAndSetters()
 		throws Exception {
 
 		Issuer issuer = new Issuer("iss");
@@ -261,8 +265,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testStateHash()
+	@Test
+	void stateHash()
 		throws Exception {
 
 		IDTokenClaimsSet idTokenClaimsSet = new IDTokenClaimsSet(
@@ -302,8 +306,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testDeviceSecretHash()
+	@Test
+	void deviceSecretHash()
 		throws Exception {
 
 		IDTokenClaimsSet idTokenClaimsSet = new IDTokenClaimsSet(
@@ -342,8 +346,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testSingleAudSetAndGetWorkaround() {
+	@Test
+	void singleAudSetAndGetWorkaround() {
 
 		Issuer issuer = new Issuer("iss");
 		Subject subject = new Subject("sub");
@@ -362,8 +366,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testHasRequiredClaimsCodeFlow()
+	@Test
+	void hasRequiredClaimsCodeFlow()
 		throws Exception {
 
 		// See http://openid.net/specs/openid-connect-core-1_0.html#CodeIDToken
@@ -389,8 +393,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testHasRequiredClaimsImplicitFlow()
+	@Test
+	void hasRequiredClaimsImplicitFlow()
 		throws Exception {
 
 		// See http://openid.net/specs/openid-connect-core-1_0.html#ImplicitIDToken
@@ -407,14 +411,14 @@ public class IDTokenClaimsSetTest {
 			DateUtils.fromSecondsSinceEpoch(1));
 
 		// nonce always required
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_idToken, iatAuthzEndpoint));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_idToken_token, iatAuthzEndpoint));
+		assertFalse(claimsSet.hasRequiredClaims(rt_idToken, iatAuthzEndpoint));
+		assertFalse(claimsSet.hasRequiredClaims(rt_idToken_token, iatAuthzEndpoint));
 
 		claimsSet.setNonce(new Nonce());
 
 		// at_hash required in id_token token, not in id_token
 		assertTrue(claimsSet.hasRequiredClaims(rt_idToken, iatAuthzEndpoint));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_idToken_token, iatAuthzEndpoint));
+		assertFalse(claimsSet.hasRequiredClaims(rt_idToken_token, iatAuthzEndpoint));
 
 		claimsSet.setAccessTokenHash(new AccessTokenHash("at_hash"));
 
@@ -423,8 +427,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testHasRequiredClaimsHybridFlow()
+	@Test
+	void hasRequiredClaimsHybridFlow()
 		throws Exception {
 
 		// See http://openid.net/specs/openid-connect-core-1_0.html#HybridIDToken
@@ -442,12 +446,12 @@ public class IDTokenClaimsSetTest {
 			DateUtils.fromSecondsSinceEpoch(1));
 
 		// Nonce always required in hybrid flow, regardless of issue endpoint
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken, true));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_token, true));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, true));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken, false));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_token, false));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, false));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken, true));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_token, true));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, true));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken, false));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_token, false));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, false));
 
 		claimsSet.setNonce(new Nonce());
 
@@ -457,16 +461,16 @@ public class IDTokenClaimsSetTest {
 		assertTrue(claimsSet.hasRequiredClaims(rt_code_idToken_token, false));
 
 		// c_hash required with 'code id_token' and 'code id_token token' issued at authz endpoint
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken, true));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken, true));
 		assertTrue(claimsSet.hasRequiredClaims(rt_code_token, true));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, true));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, true));
 
 		claimsSet.setCodeHash(new CodeHash("c_hash"));
 
 		// at_hash required with 'code id_token token' issued at authz endpoint
 		assertTrue(claimsSet.hasRequiredClaims(rt_code_idToken, true));
 		assertTrue(claimsSet.hasRequiredClaims(rt_code_token, true));
-		Assert.assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, true));
+		assertFalse(claimsSet.hasRequiredClaims(rt_code_idToken_token, true));
 
 		claimsSet.setAccessTokenHash(new AccessTokenHash("at_hash"));
 
@@ -476,8 +480,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testRequiredClaims_unsupportedResponseType() {
+	@Test
+	void requiredClaimsUnsupportedResponseType() {
 
 		ResponseType responseType = new ResponseType("token");
 
@@ -490,15 +494,15 @@ public class IDTokenClaimsSetTest {
 
 		try {
 			claimsSet.hasRequiredClaims(responseType, true);
-			Assert.fail();
+			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("Unsupported response_type: token", e.getMessage());
 		}
 	}
 
 
-        @Test
-        public void testSubjectJWK()
+	@Test
+	void subjectJWK()
 		throws Exception {
 
 		IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(
@@ -542,8 +546,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testRejectPrivateSubjectJWK()
+	@Test
+	void rejectPrivateSubjectJWK()
 		throws Exception {
 
 		IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(
@@ -568,7 +572,7 @@ public class IDTokenClaimsSetTest {
 		try {
 			claimsSet.setSubjectJWK(rsaJWK);
 
-			Assert.fail();
+			fail();
 
 		} catch (IllegalArgumentException e) {
 			// ok
@@ -576,8 +580,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testStringClaim() {
+	@Test
+	void stringClaim() {
 
 		IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(
 			new Issuer("iss"),
@@ -594,8 +598,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testNumberClaim() {
+	@Test
+	void numberClaim() {
 
 		IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(
 			new Issuer("iss"),
@@ -612,8 +616,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testURLClaim()
+	@Test
+	void urlClaim()
 		throws Exception {
 
 		IDTokenClaimsSet claimsSet = new IDTokenClaimsSet(
@@ -631,8 +635,8 @@ public class IDTokenClaimsSetTest {
 	}
 
 
-        @Test
-        public void testParameterConstructor_rejectEmptyAudience() {
+	@Test
+	void parameterConstructorRejectEmptyAudience() {
 
 		try {
 			new IDTokenClaimsSet(
@@ -641,51 +645,57 @@ public class IDTokenClaimsSetTest {
 				Collections.<Audience>emptyList(),
 				new Date(DateUtils.nowWithSecondsPrecision().getTime() + 60_000),
 				DateUtils.nowWithSecondsPrecision());
-			Assert.fail();
+			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The aud must not be empty", e.getMessage());
 		}
 	}
 
 
-        @Test(expected = NullPointerException.class)
-        public void testParameterConstructor_rejectAudienceWithNullValue() {
+	@Test
+	void parameterConstructorRejectAudienceWithNullValue() {
+		assertThrows(NullPointerException.class, () -> {
 
-		new IDTokenClaimsSet(
-			new Issuer("https://c2id.com"),
-			new Subject("alice"),
-			Arrays.asList(new Audience("123"), null),
-			new Date(DateUtils.nowWithSecondsPrecision().getTime() + 60_000),
-			DateUtils.nowWithSecondsPrecision());
-	}
-
-
-        @Test(expected = NullPointerException.class)
-        public void testParameterConstructor_rejectNullExp() {
-
-		new IDTokenClaimsSet(
-			new Issuer("https://c2id.com"),
-			new Subject("alice"),
-			new Audience("123").toSingleAudienceList(),
-			null,
-			DateUtils.nowWithSecondsPrecision());
-	}
-
-
-        @Test(expected = NullPointerException.class)
-        public void testParameterConstructor_rejectNullIat() {
-
-		new IDTokenClaimsSet(
-			new Issuer("https://c2id.com"),
-			new Subject("alice"),
-			new Audience("123").toSingleAudienceList(),
-			new Date(DateUtils.nowWithSecondsPrecision().getTime() + 60_000),
-			null);
+			new IDTokenClaimsSet(
+				new Issuer("https://c2id.com"),
+				new Subject("alice"),
+				Arrays.asList(new Audience("123"), null),
+				new Date(DateUtils.nowWithSecondsPrecision().getTime() + 60_000),
+				DateUtils.nowWithSecondsPrecision());
+		});
 	}
 
 
 	@Test
-	public void testParameterConstructor_rejectIatAfterExp() {
+	void parameterConstructorRejectNullExp() {
+		assertThrows(NullPointerException.class, () -> {
+
+			new IDTokenClaimsSet(
+				new Issuer("https://c2id.com"),
+				new Subject("alice"),
+				new Audience("123").toSingleAudienceList(),
+				null,
+				DateUtils.nowWithSecondsPrecision());
+		});
+	}
+
+
+	@Test
+	void parameterConstructorRejectNullIat() {
+		assertThrows(NullPointerException.class, () -> {
+
+			new IDTokenClaimsSet(
+				new Issuer("https://c2id.com"),
+				new Subject("alice"),
+				new Audience("123").toSingleAudienceList(),
+				new Date(DateUtils.nowWithSecondsPrecision().getTime() + 60_000),
+				null);
+		});
+	}
+
+
+	@Test
+	void parameterConstructorRejectIatAfterExp() {
 
 		try {
 			new IDTokenClaimsSet(
@@ -694,7 +704,7 @@ public class IDTokenClaimsSetTest {
 				new Audience("123").toSingleAudienceList(),
 				DateUtils.fromSecondsSinceEpoch(1), // exp
 				DateUtils.fromSecondsSinceEpoch(2)); // iat
-			Assert.fail();
+			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The exp must be after iat", e.getMessage());
 		}
@@ -702,7 +712,7 @@ public class IDTokenClaimsSetTest {
 
 
 	@Test
-	public void testParameterConstructor_rejectIatEqualsExp() {
+	void parameterConstructorRejectIatEqualsExp() {
 
 		try {
 			new IDTokenClaimsSet(
@@ -711,7 +721,7 @@ public class IDTokenClaimsSetTest {
 				new Audience("123").toSingleAudienceList(),
 				DateUtils.fromSecondsSinceEpoch(1), // exp
 				DateUtils.fromSecondsSinceEpoch(1)); // iat
-			Assert.fail();
+			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The exp must be after iat", e.getMessage());
 		}

@@ -17,14 +17,19 @@
 
 package com.nimbusds.oauth2.sdk.client;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
-public class RedirectURIValidatorTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class RedirectURIValidatorTest {
 
 
-        public void testProhibitedRedirectURISchemes() {
+	@Test
+	void prohibitedRedirectURISchemes() {
 
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_SCHEMES.contains("data"));
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_SCHEMES.contains("javascript"));
@@ -33,7 +38,8 @@ public class RedirectURIValidatorTest extends TestCase {
         }
 
 
-        public void testProhibitedRedirectURIQueryParamNames() {
+	@Test
+	void prohibitedRedirectURIQueryParamNames() {
 
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.contains("code"));
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.contains("state"));
@@ -42,19 +48,22 @@ public class RedirectURIValidatorTest extends TestCase {
         }
 
 
-        public void testEnsureLegal_null() {
+	@Test
+	void ensureLegalNull() {
 
                 RedirectURIValidator.ensureLegal(null);
         }
 
 
-        public void testEnsureLegal_ok() {
+	@Test
+	void ensureLegalOk() {
 
                 RedirectURIValidator.ensureLegal(URI.create("https://rp.example.com:8080/cb?iss=123"));
         }
 
 
-        public void testEnsureLegal_rejectFragment() {
+	@Test
+	void ensureLegalRejectFragment() {
 
                 try {
                         RedirectURIValidator.ensureLegal(URI.create("https://rp.example.com/cb#fragment"));
@@ -65,7 +74,8 @@ public class RedirectURIValidatorTest extends TestCase {
         }
 
 
-        public void testEnsureLegal_rejectScheme() {
+	@Test
+	void ensureLegalRejectScheme() {
 
                 for (String scheme: ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES) {
                         try {
@@ -78,7 +88,8 @@ public class RedirectURIValidatorTest extends TestCase {
         }
 
 
-        public void testEnsureLegal_rejectQueryParam() {
+	@Test
+	void ensureLegalRejectQueryParam() {
 
                 for (String queryParam: RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES) {
                         try {

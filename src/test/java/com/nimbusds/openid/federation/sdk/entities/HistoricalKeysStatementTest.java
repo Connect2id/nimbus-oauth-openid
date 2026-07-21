@@ -35,12 +35,15 @@ import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMark;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkClaimsSet;
 import com.nimbusds.openid.federation.sdk.trust.marks.TrustMarkType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class HistoricalKeysStatementTest {
 
@@ -63,8 +66,8 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-        @Test
-        public void testRoundTrip() throws Exception {
+	@Test
+	void roundTrip() throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
                                 SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
@@ -92,8 +95,8 @@ public class HistoricalKeysStatementTest {
                                 FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
 
-        @Test
-        public void testRoundTrip_empty() throws Exception {
+	@Test
+	void roundTripEmpty() throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
                                 Collections.<JWK>emptyList());
@@ -122,8 +125,8 @@ public class HistoricalKeysStatementTest {
                                 FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
 
-        @Test
-        public void testVerifySignature_wrongJWKSet() throws Exception {
+	@Test
+	void verifySignatureWrongJWKSet() throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
                                 SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
@@ -145,8 +148,8 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-        @Test
-        public void testParse_invalidJWT() {
+	@Test
+	void parseInvalidJWT() {
 
                 try {
                         HistoricalKeysStatement.parse("invalid.jwt.string");
@@ -157,8 +160,8 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-        @Test
-        public void testParse_wrongJOSEType() throws Exception {
+	@Test
+	void parseWrongJOSEType() throws Exception {
 
                 TrustMarkClaimsSet claimsSet = new TrustMarkClaimsSet(
                                 new Issuer("https://tm.example.com"),
@@ -176,14 +179,15 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-        @Test(expected = NullPointerException.class)
-        public void testParse_nullJWT() throws Exception {
+	@Test
+	void parseNullJWT() throws Exception {
+		assertThrows(NullPointerException.class, () ->
 
-                HistoricalKeysStatement.parse((SignedJWT) null);
-        }
+			HistoricalKeysStatement.parse((SignedJWT) null));
+	}
 
-        @Test
-        public void testVerifySignature_nullJWKSet() throws Exception {
+	@Test
+	void verifySignatureNullJWKSet() throws Exception {
 
                 HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
                                 SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
@@ -197,22 +201,23 @@ public class HistoricalKeysStatementTest {
                 }
         }
 
-        @Test(expected = NullPointerException.class)
-        public void testSign_nullClaimsSet() throws Exception {
+	@Test
+	void signNullClaimsSet() throws Exception {
+		assertThrows(NullPointerException.class, () ->
 
-                HistoricalKeysStatement.sign(null, RSA_JWK);
-        }
+			HistoricalKeysStatement.sign(null, RSA_JWK));
+	}
 
-        @Test(expected = NullPointerException.class)
-        public void testSign_nullSigningKey() throws Exception {
+	@Test
+	void signNullSigningKey() throws Exception {
+		HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
+				SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
+		assertThrows(NullPointerException.class, () ->
+			HistoricalKeysStatement.sign(claimsSet, null));
+	}
 
-                HistoricalKeysStatementClaimsSet claimsSet = new HistoricalKeysStatementClaimsSet(ISS, IAT,
-                                SIMPLE_JWK_SET.toPublicJWKSet().getKeys());
-                HistoricalKeysStatement.sign(claimsSet, null);
-        }
-
-        @Test
-        public void testRoundTrip_multipleKeys() throws Exception {
+	@Test
+	void roundTripMultipleKeys() throws Exception {
 
                 RSAKey key1 = new RSAKeyGenerator(2048)
                                 .keyIDFromThumbprint(true)
@@ -244,8 +249,8 @@ public class HistoricalKeysStatementTest {
                                 FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
 
-        @Test
-        public void testVerifySignature_mismatchedKeyID() throws Exception {
+	@Test
+	void verifySignatureMismatchedKeyID() throws Exception {
 
                 RSAKey signingKey = new RSAKeyGenerator(2048)
                                 .keyID("signing-key-id")

@@ -18,41 +18,50 @@
 package com.nimbusds.oauth2.sdk.pkce;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * Code verifier test.
  */
-public class CodeVerifierTest extends TestCase {
+class CodeVerifierTest {
 
 
-	public void testLengthLimitConstants() {
+	@Test
+	void lengthLimitConstants() {
 
 		assertEquals(43, CodeVerifier.MIN_LENGTH);
 		assertEquals(128, CodeVerifier.MAX_LENGTH);
 	}
 
 
-	public void testDefaultConstructor() {
+	@Test
+	void defaultConstructor() {
 
 		CodeVerifier verifier = new CodeVerifier();
 		assertEquals(43, verifier.getValue().length());
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		CodeVerifier verifier = new CodeVerifier();
 
-		assertTrue(verifier.equals(new CodeVerifier(verifier.getValue())));
+		assertEquals(verifier, new CodeVerifier(verifier.getValue()));
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
-		assertFalse(new CodeVerifier().equals(new CodeVerifier()));
-		assertFalse(new CodeVerifier().equals(null));
+		assertNotEquals(new CodeVerifier(), new CodeVerifier());
+		assertNotEquals(null, new CodeVerifier());
 	}
 
 
@@ -62,7 +71,8 @@ public class CodeVerifierTest extends TestCase {
 	// unreserved characters [A-Z] / [a-z] / [0-9] / "-" / "." / "_" / "~"
 	// from Section 2.3 of [RFC3986], with a minimum length of 43 characters
 	// and a maximum length of 128 characters.
-	public void testValidCharacters() {
+	@Test
+	void validCharacters() {
 
 		// check ascii characters
 		for (char c = 0; c < 128; c++) {

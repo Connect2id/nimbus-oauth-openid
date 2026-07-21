@@ -18,17 +18,20 @@
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
 
 
-public class ISO3166_3CountryCodeTest extends TestCase {
+class ISO3166_3CountryCodeTest {
 
 
-	public void testConstructor_withSuccessor() throws ParseException {
+	@Test
+	void constructorWithSuccessor() throws Exception {
 
 		ISO3166_3CountryCode code = new ISO3166_3CountryCode("BUMM");
 		assertEquals("BUMM", code.getValue());
@@ -49,7 +52,8 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 	}
 
 
-	public void testConstructor_noSuccessor() throws ParseException {
+	@Test
+	void constructorNoSuccessor() throws Exception {
 
 		ISO3166_3CountryCode code = new ISO3166_3CountryCode("CSHH");
 		assertEquals("CSHH", code.getValue());
@@ -70,7 +74,8 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 	}
 
 
-	public void testConstructor_noSuccessor_specialCase() throws ParseException {
+	@Test
+	void constructorNoSuccessorSpecialCase() throws Exception {
 
 		ISO3166_3CountryCode code = new ISO3166_3CountryCode("CSXX");
 		assertEquals("CSXX", code.getValue());
@@ -91,7 +96,8 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 	}
 
 
-	public void testLength() {
+	@Test
+	void length() {
 
 		try {
 			new ISO3166_3CountryCode("A");
@@ -123,7 +129,8 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 	}
 
 
-	public void testParseException_incorrectLength() {
+	@Test
+	void parseExceptionIncorrectLength() {
 
 		try {
 			ISO3166_3CountryCode.parse("ABC");
@@ -134,7 +141,8 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 	}
 
 
-	public void testParseException_notLetters() {
+	@Test
+	void parseExceptionNotLetters() {
 
 		try {
 			ISO3166_3CountryCode.parse("A1");
@@ -145,13 +153,15 @@ public class ISO3166_3CountryCodeTest extends TestCase {
 	}
 
 
-	public void testNormalization() {
+	@Test
+	void normalization() {
 
 		assertEquals("CSHH", new ISO3166_3CountryCode("cshh").getValue());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotEquals(new ISO3166_3CountryCode("CSHH"), new ISO3166_3CountryCode("BUMM"));
 	}

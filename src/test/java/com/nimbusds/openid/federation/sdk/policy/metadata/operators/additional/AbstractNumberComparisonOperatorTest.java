@@ -19,12 +19,15 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional;
 
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.GTEOperator;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.LTEOperator;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class AbstractNumberComparisonOperatorTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class AbstractNumberComparisonOperatorTest {
 
 
-        public void testIsGreaterThanOrEqual() {
+	@Test
+	void isGreaterThanOrEqual() {
 
                 assertTrue(GTEOperator.isGreaterThanOrEqual(100L, 10L));
                 assertTrue(GTEOperator.isGreaterThanOrEqual(100L, 100L));
@@ -37,7 +40,8 @@ public class AbstractNumberComparisonOperatorTest extends TestCase {
         }
 
 
-        public void testIsLessThanOrEqual() {
+	@Test
+	void isLessThanOrEqual() {
 
                 assertTrue(LTEOperator.isLessThanOrEqual(10L, 100L));
                 assertTrue(LTEOperator.isLessThanOrEqual(10L, 1000L));

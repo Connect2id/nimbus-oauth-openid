@@ -32,7 +32,7 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.security.KeyPair;
@@ -44,11 +44,18 @@ import java.security.interfaces.ECPublicKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class PrivateKeyJWTTest extends TestCase {
+
+class PrivateKeyJWTTest {
 
 
-	public void testSupportedJWAs() {
+	@Test
+	void supportedJWAs() {
 
 		Set<JWSAlgorithm> algs = PrivateKeyJWT.supportedJWAs();
 
@@ -66,7 +73,8 @@ public class PrivateKeyJWTTest extends TestCase {
 	}
 
 
-	public void testWithRSA()
+	@Test
+	void withRSA()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://sts.c2id.com");
@@ -122,7 +130,8 @@ public class PrivateKeyJWTTest extends TestCase {
 	}
 
 
-	public void testWithRSA_multipleKeyParams()
+	@Test
+	void withRSAMultipleKeyParams()
 		throws Exception {
 
 		Issuer iss = new Issuer("https://sts.c2id.com");
@@ -199,7 +208,8 @@ public class PrivateKeyJWTTest extends TestCase {
 	}
 
 
-	public void testUnsupportedAlg()
+	@Test
+	void unsupportedAlg()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -236,7 +246,8 @@ public class PrivateKeyJWTTest extends TestCase {
 	}
 
 
-	public void testWithES256_deprecated()
+	@Test
+	void withES256Deprecated()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -270,7 +281,8 @@ public class PrivateKeyJWTTest extends TestCase {
 	}
 
 
-	public void testWithES256AndKeyID_deprecated()
+	@Test
+	void withES256AndKeyIDDeprecated()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -307,7 +319,8 @@ public class PrivateKeyJWTTest extends TestCase {
 	}
 
 
-	public void testParse_clientIDMismatch()
+	@Test
+	void parseClientIDMismatch()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");

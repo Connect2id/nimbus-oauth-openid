@@ -18,13 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class SignatureTypeTest extends TestCase {
+class SignatureTypeTest {
 
 
-	public void testRequireNonNull() {
+	@Test
+	void requireNonNull() {
 
 		try {
 			new SignatureType(null);
@@ -35,7 +39,8 @@ public class SignatureTypeTest extends TestCase {
 	}
 
 
-	public void testValue() {
+	@Test
+	void value() {
 
 		String value = "abc";
 		assertEquals(value, new SignatureType(value).getValue());

@@ -19,11 +19,13 @@ package com.nimbusds.oauth2.sdk.dpop;
 
 
 import java.net.URI;
-import java.text.ParseException;
 import java.util.Arrays;
 import java.util.Date;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -47,7 +49,7 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.openid.connect.sdk.Nonce;
 
 
-public class DefaultDPoPProofFactoryTest extends TestCase {
+class DefaultDPoPProofFactoryTest {
 
 
 	static final JWK RSA_JWK;
@@ -83,23 +85,24 @@ public class DefaultDPoPProofFactoryTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor_RSA()
-		throws JOSEException, ParseException {
+	@Test
+	void minimalConstructorRSA()
+		throws Exception {
 
 		JWSVerifier verifier = new RSASSAVerifier(RSA_JWK.toPublicJWK().toRSAKey());
 
 		for (JWSAlgorithm jwsAlg: JWSAlgorithm.Family.RSA) {
-			testCycle(RSA_JWK, jwsAlg, verifier);
+			cycle(RSA_JWK, jwsAlg, verifier);
 		}
 
-		testCycle(EC_JWK, JWSAlgorithm.ES256, new ECDSAVerifier(EC_JWK.toPublicJWK().toECKey()));
+		cycle(EC_JWK, JWSAlgorithm.ES256, new ECDSAVerifier(EC_JWK.toPublicJWK().toECKey()));
 
-		testCycle(ED_JWK, JWSAlgorithm.EdDSA, new Ed25519Verifier(ED_JWK.toPublicJWK().toOctetKeyPair()));
+		cycle(ED_JWK, JWSAlgorithm.EdDSA, new Ed25519Verifier(ED_JWK.toPublicJWK().toOctetKeyPair()));
 	}
 
 
-	static void testCycle(final JWK jwk, final JWSAlgorithm jwsAlg, final JWSVerifier jwsVerifier)
-		throws JOSEException, ParseException {
+	static void cycle(final JWK jwk, final JWSAlgorithm jwsAlg, final JWSVerifier jwsVerifier)
+		throws Exception {
 
 		DefaultDPoPProofFactory factory = new DefaultDPoPProofFactory(jwk, jwsAlg);
 
@@ -142,8 +145,9 @@ public class DefaultDPoPProofFactoryTest extends TestCase {
 	}
 
 
-	public void testFullySpecified()
-		throws JOSEException, ParseException {
+	@Test
+	void fullySpecified()
+		throws Exception {
 
 		DefaultDPoPProofFactory factory = new DefaultDPoPProofFactory(RSA_JWK, JWSAlgorithm.RS256);
 

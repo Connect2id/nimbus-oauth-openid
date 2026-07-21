@@ -24,12 +24,17 @@ import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
-import java.text.ParseException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSAEncrypter;
@@ -45,7 +50,7 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 
-public class JARMUtilsTest extends TestCase {
+class JARMUtilsTest {
 
 
 	private static final Issuer ISSUER = new Issuer("https://c2id.com");
@@ -70,7 +75,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testResponseModes() {
+	@Test
+	void responseModes() {
 
 		assertTrue(JARMUtils.RESPONSE_MODES.contains(ResponseMode.JWT));
 		assertTrue(JARMUtils.RESPONSE_MODES.contains(ResponseMode.QUERY_JWT));
@@ -80,12 +86,13 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testSupportsJARM() {
+	@Test
+	void supportsJARM() {
 
 		OIDCProviderMetadata opMetadata = new OIDCProviderMetadata(ISSUER, Collections.singletonList(SubjectType.PAIRWISE), JWKS_URI);
 		opMetadata.applyDefaults();
 
-		assertFalse("Default OP metadata", JARMUtils.supportsJARM(opMetadata));
+		assertFalse(JARMUtils.supportsJARM(opMetadata), "Default OP metadata");
 
 		opMetadata.setAuthorizationJWSAlgs(Collections.singletonList(JWSAlgorithm.RS256));
 
@@ -97,7 +104,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_successResponse() throws ParseException {
+	@Test
+	void toJWTClaimsSetSuccessResponse() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -128,7 +136,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_oidcAuthSuccessResponse() throws ParseException {
+	@Test
+	void toJWTClaimsSetOidcAuthSuccessResponse() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -162,7 +171,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_errorResponse() throws ParseException {
+	@Test
+	void toJWTClaimsSetErrorResponse() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -194,7 +204,8 @@ public class JARMUtilsTest extends TestCase {
 
 
 	// OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
-	public void testToJWTClaimsSet_issuerInResponse() throws ParseException {
+	@Test
+	void toJWTClaimsSetIssuerInResponse() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -227,7 +238,8 @@ public class JARMUtilsTest extends TestCase {
 
 
 	// OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
-	public void testToJWTClaimsSet_issuerInResponseMustMatch() {
+	@Test
+	void toJWTClaimsSetIssuerInResponseMustMatch() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		ClientID clientID = new ClientID("123");
@@ -257,7 +269,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_issNotNull() {
+	@Test
+	void toJWTClaimsSetIssNotNull() {
 
 		try {
 			JARMUtils.toJWTClaimsSet(
@@ -278,7 +291,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_audNotNull() {
+	@Test
+	void toJWTClaimsSetAudNotNull() {
 
 		try {
 			JARMUtils.toJWTClaimsSet(
@@ -299,7 +313,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testToJWTClaimsSet_expNotNull() {
+	@Test
+	void toJWTClaimsSetExpNotNull() {
 
 		try {
 			JARMUtils.toJWTClaimsSet(
@@ -320,7 +335,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testImpliesAuthorizationErrorResponse_positive()
+	@Test
+	void impliesAuthorizationErrorResponsePositive()
 		throws Exception {
 
 		AuthorizationErrorResponse response = new AuthorizationErrorResponse(
@@ -338,7 +354,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testImpliesAuthorizationErrorResponse_negative()
+	@Test
+	void impliesAuthorizationErrorResponseNegative()
 		throws Exception {
 
 		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder().build(); // simply no "error" claim
@@ -349,7 +366,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testImpliesAuthorizationErrorResponse_rejectPlain() {
+	@Test
+	void impliesAuthorizationErrorResponseRejectPlain() {
 
 		AuthorizationErrorResponse response = new AuthorizationErrorResponse(
 			URI.create("https://example.com?cb"),
@@ -370,7 +388,8 @@ public class JARMUtilsTest extends TestCase {
 	}
 
 
-	public void testImpliesAuthorizationErrorResponse_encryptedJWTAlwaysAssumesSuccessfulResponse()
+	@Test
+	void impliesAuthorizationErrorResponseEncryptedJWTAlwaysAssumesSuccessfulResponse()
 		throws Exception {
 
 		AuthorizationErrorResponse response = new AuthorizationErrorResponse(

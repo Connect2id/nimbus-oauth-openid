@@ -30,12 +30,20 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.nimbusds.oauth2.sdk.id.Audience;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
-import junit.framework.TestCase;
 import net.shibboleth.utilities.java.support.collection.Pair;
+import org.junit.jupiter.api.Test;
 import org.opensaml.saml.saml2.core.Assertion;
 import org.opensaml.saml.saml2.core.NameIDType;
 import org.opensaml.saml.saml2.core.SubjectConfirmation;
@@ -47,7 +55,7 @@ import org.opensaml.xmlsec.signature.support.SignatureConstants;
 /**
  * Tests the SAML 2.0 assertion factory and validator.
  */
-public class SAML2AssertionTest extends TestCase {
+class SAML2AssertionTest {
 
 
 	private static Pair<RSAPublicKey,RSAPrivateKey> generateRSAKeyPair()
@@ -68,7 +76,8 @@ public class SAML2AssertionTest extends TestCase {
 	}
 
 
-	public void testCreateAndValidateMinimal_RSA()
+	@Test
+	void createAndValidateMinimalRSA()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://saml.idp.com");
@@ -145,7 +154,8 @@ public class SAML2AssertionTest extends TestCase {
 	}
 
 
-	public void testCreateAndValidateMinimal_HMAC()
+	@Test
+	void createAndValidateMinimalHMAC()
 		throws Exception {
 
 		Issuer issuer = new Issuer("https://saml.idp.com");
@@ -214,7 +224,8 @@ public class SAML2AssertionTest extends TestCase {
 	}
 
 
-	public void testCreateAndValidateComplete()
+	@Test
+	void createAndValidateComplete()
 		throws Exception {
 
 		Date now = new Date();
@@ -306,7 +317,8 @@ public class SAML2AssertionTest extends TestCase {
 	}
 
 
-	public void testMissingSignature() {
+	@Test
+	void missingSignature() {
 
 		SAML2AssertionDetails details = new SAML2AssertionDetails(new Issuer("https://c2id.com"), new Subject("alice@wondlerland.net"), new Audience("https://client.com"));
 

@@ -17,12 +17,15 @@
 
 package com.nimbusds.oauth2.sdk.auth.verifier;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class JWTAudienceCheckTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class JWTAudienceCheckTest {
 
 
-        public void testValues() {
+	@Test
+	void values() {
 
                 assertEquals("STRICT", JWTAudienceCheck.STRICT.toString());
                 assertEquals("LEGACY", JWTAudienceCheck.LEGACY.toString());

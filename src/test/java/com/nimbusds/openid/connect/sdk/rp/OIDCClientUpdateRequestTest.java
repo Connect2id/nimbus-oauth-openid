@@ -20,8 +20,9 @@ package com.nimbusds.openid.connect.sdk.rp;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
@@ -31,10 +32,11 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 /**
  * Tests the OIDC client update request.
  */
-public class OIDCClientUpdateRequestTest extends TestCase {
+class OIDCClientUpdateRequestTest {
 
 
-	public void testCycle()
+	@Test
+	void cycle()
 		throws Exception {
 
 		URI uri = new URI("https://c2id.com/client-reg/123");

@@ -17,14 +17,18 @@
 
 package com.nimbusds.oauth2.sdk.rar;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
-public class AuthorizationTypeTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+
+class AuthorizationTypeTest {
 
 
-        public void testStringConstructor() {
+	@Test
+	void stringConstructor() {
 
                 String value = "account_information";
 
@@ -37,7 +41,8 @@ public class AuthorizationTypeTest extends TestCase {
         }
 
 
-        public void testURIConstructor() {
+	@Test
+	void uriConstructor() {
 
                 URI uri = URI.create("https://rar.example.com/types/account_information");
 
@@ -51,11 +56,12 @@ public class AuthorizationTypeTest extends TestCase {
         }
 
 
-        public void testInequality() {
+	@Test
+	void inequality() {
 
                 assertNotSame(new AuthorizationType("account_information"), new Action("payment_initiation"));
                 assertNotSame(new AuthorizationType("account_information").hashCode(), new Action("payment_initiation").hashCode());
 
-                assertNotSame(new AuthorizationType("account_information"), "payment_initiation");
+		assertNotSame("payment_initiation", new AuthorizationType("account_information"));
         }
 }

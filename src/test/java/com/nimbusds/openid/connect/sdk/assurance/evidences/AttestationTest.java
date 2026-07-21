@@ -18,19 +18,24 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
+import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
 
 
-public class AttestationTest extends TestCase {
+class AttestationTest {
 
 
-	public void testMinimal()
-		throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		Attestation attestation = new Attestation(VouchType.WRITTEN_ATTESTATION, null, null, null, null, null);
 
@@ -54,13 +59,14 @@ public class AttestationTest extends TestCase {
 		assertNull(attestation.getDateOfExpiry());
 		assertNull(attestation.getVoucher());
 
-		assertEquals("Equality", attestation, Attestation.parse(jsonObject));
-		assertEquals("Hash code", attestation.hashCode(), Attestation.parse(jsonObject).hashCode());
+		assertEquals(attestation, Attestation.parse(jsonObject), "Equality");
+		assertEquals(attestation.hashCode(), Attestation.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testFullySet()
-		throws ParseException {
+	@Test
+	void fullySet()
+		throws Exception {
 
 		VouchType type = VouchType.WRITTEN_ATTESTATION;
 		ReferenceNumber referenceNumber = new ReferenceNumber("438f08d4-15e1-472c-8d41-ac4c46228ed0");
@@ -103,12 +109,13 @@ public class AttestationTest extends TestCase {
 		assertEquals(dateOfExpiry, attestation.getDateOfExpiry());
 		assertEquals(voucher, attestation.getVoucher());
 
-		assertEquals("Equality", attestation, Attestation.parse(jsonObject));
-		assertEquals("Hash code", attestation.hashCode(), Attestation.parse(jsonObject).hashCode());
+		assertEquals(attestation, Attestation.parse(jsonObject), "Equality");
+		assertEquals(attestation.hashCode(), Attestation.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testRequireType() {
+	@Test
+	void requireType() {
 
 		try {
 			new Attestation(null, null, null, null, null, null);
@@ -119,7 +126,8 @@ public class AttestationTest extends TestCase {
 	}
 
 
-	public void testParseEmpty() {
+	@Test
+	void parseEmpty() {
 
 		try {
 			Attestation.parse(new JSONObject());
@@ -130,8 +138,9 @@ public class AttestationTest extends TestCase {
 	}
 
 
-	public void testParseExample()
-		throws ParseException {
+	@Test
+	void parseExample()
+		throws Exception {
 
 		String json = "{" +
 			"\"type\": \"digital_attestation\"," +

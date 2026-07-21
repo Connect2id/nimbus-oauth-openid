@@ -18,17 +18,21 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
-import com.nimbusds.oauth2.sdk.ParseException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.nimbusds.openid.connect.sdk.claims.Address;
 
 
-public class VoucherTest extends TestCase {
+class VoucherTest {
 
-	public void testMinimal()
-		throws ParseException {
+	@Test
+	void minimal()
+		throws Exception {
 
 		Voucher voucher = new Voucher(null, null, null, null, null);
 
@@ -49,13 +53,14 @@ public class VoucherTest extends TestCase {
 		assertNull(voucher.getOccupation());
 		assertNull(voucher.getOrganization());
 
-		assertEquals("Equality", voucher, Voucher.parse(jsonObject));
-		assertEquals("Hash code", voucher.hashCode(), Voucher.parse(jsonObject).hashCode());
+		assertEquals(voucher, Voucher.parse(jsonObject), "Equality");
+		assertEquals(voucher.hashCode(), Voucher.parse(jsonObject).hashCode(), "Hash code");
 	}
 
 
-	public void testFullySet()
-		throws ParseException {
+	@Test
+	void fullySet()
+		throws Exception {
 
 		Name name = new Name("Some Name");
 		String birthdate = "1950-12-31";
@@ -90,7 +95,7 @@ public class VoucherTest extends TestCase {
 		assertEquals(occupation, voucher.getOccupation());
 		assertEquals(organization, voucher.getOrganization());
 
-		assertEquals("Equality", voucher, Voucher.parse(jsonObject));
-		assertEquals("Hash code", voucher.hashCode(), Voucher.parse(jsonObject).hashCode());
+		assertEquals(voucher, Voucher.parse(jsonObject), "Equality");
+		assertEquals(voucher.hashCode(), Voucher.parse(jsonObject).hashCode(), "Hash code");
 	}
 }

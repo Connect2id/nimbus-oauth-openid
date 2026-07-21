@@ -23,32 +23,40 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.nimbusds.openid.connect.sdk.OIDCResponseTypeValue;
 
 
-public class ResponseTypeTest extends TestCase {
+class ResponseTypeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		// OAuth 2.0
-		assertEquals(new ResponseType("code"), ResponseType.CODE);
-		assertEquals(new ResponseType("token"), ResponseType.TOKEN);
+		assertEquals(ResponseType.CODE, new ResponseType("code"));
+		assertEquals(ResponseType.TOKEN, new ResponseType("token"));
 
 		// OpenID Connect implicit
-		assertEquals(new ResponseType("id_token", "token"), ResponseType.IDTOKEN_TOKEN);
-		assertEquals(new ResponseType("id_token"), ResponseType.IDTOKEN);
+		assertEquals(ResponseType.IDTOKEN_TOKEN, new ResponseType("id_token", "token"));
+		assertEquals(ResponseType.IDTOKEN, new ResponseType("id_token"));
 
 		// OpenID Connect hybrid
-		assertEquals(new ResponseType("code", "id_token"), ResponseType.CODE_IDTOKEN);
-		assertEquals(new ResponseType("code", "id_token", "token"), ResponseType.CODE_IDTOKEN_TOKEN);
-		assertEquals(new ResponseType("code", "token"), ResponseType.CODE_TOKEN);
+		assertEquals(ResponseType.CODE_IDTOKEN, new ResponseType("code", "id_token"));
+		assertEquals(ResponseType.CODE_IDTOKEN_TOKEN, new ResponseType("code", "id_token", "token"));
+		assertEquals(ResponseType.CODE_TOKEN, new ResponseType("code", "token"));
 	}
 
 
-	public void testConstantsAreNotModifiable() {
+	@Test
+	void constantsAreNotModifiable() {
 
 		for (ResponseType rt: Arrays.asList(
 			ResponseType.CODE,
@@ -104,14 +112,16 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testValueConstants() {
+	@Test
+	void valueConstants() {
 
 		assertEquals("code", ResponseType.Value.CODE.toString());
 		assertEquals("token", ResponseType.Value.TOKEN.toString());
 	}
 
 
-	public void testVarargConstructor() {
+	@Test
+	void varargConstructor() {
 
 		ResponseType rt = new ResponseType(ResponseType.Value.CODE, OIDCResponseTypeValue.ID_TOKEN);
 
@@ -126,7 +136,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testStringVarargConstructor() {
+	@Test
+	void stringVarargConstructor() {
 
 		ResponseType rt = new ResponseType("code", "id_token");
 
@@ -136,7 +147,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testStringVarargConstructorNull() {
+	@Test
+	void stringVarargConstructorNull() {
 
 		try {
 			new ResponseType((String)null);
@@ -147,7 +159,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testCodeFlowDetection() {
+	@Test
+	void codeFlowDetection() {
 
 		assertTrue(new ResponseType("code").impliesCodeFlow());
 		assertFalse(new ResponseType("token").impliesCodeFlow());
@@ -159,7 +172,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testImplicitFlowDetection() {
+	@Test
+	void implicitFlowDetection() {
 
 		assertFalse(new ResponseType("code").impliesImplicitFlow());
 		assertTrue(new ResponseType("token").impliesImplicitFlow());
@@ -171,7 +185,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testHybridFlowDetection() {
+	@Test
+	void hybridFlowDetection() {
 
 		assertFalse(new ResponseType("code").impliesHybridFlow());
 		assertFalse(new ResponseType("token").impliesHybridFlow());
@@ -183,7 +198,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testSerializeAndParse() throws ParseException {
+	@Test
+	void serializeAndParse() throws Exception {
 
 		ResponseType rt = new ResponseType();
 		rt.add(ResponseType.Value.CODE);
@@ -197,7 +213,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testParseNull() {
+	@Test
+	void parseNull() {
 
 		try {
 			ResponseType.parse(null);
@@ -208,7 +225,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testParseEmptyString() {
+	@Test
+	void parseEmptyString() {
 
 		try {
 			ResponseType.parse(" ");
@@ -219,7 +237,8 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testContains() {
+	@Test
+	void contains() {
 
 		List<ResponseType> rtList = new ArrayList<>();
 
@@ -252,13 +271,15 @@ public class ResponseTypeTest extends TestCase {
 	}
 
 
-	public void testValueComparison() {
+	@Test
+	void valueComparison() {
 
 		assertEquals(ResponseType.Value.CODE, new ResponseType.Value("code"));
 	}
 
 
-	public void testMultipleEquality()
+	@Test
+	void multipleEquality()
 		throws Exception {
 
 		assertEquals(ResponseType.parse("code id_token"), ResponseType.parse("id_token code"));

@@ -20,9 +20,14 @@ package com.nimbusds.oauth2.sdk.ciba;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.ParseException;
@@ -30,7 +35,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 
 
-public class CIBAErrorDeliveryTest  extends TestCase {
+class CIBAErrorDeliveryTest {
 
 
 	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
@@ -40,7 +45,8 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
 
 
-	public void testStandardErrors() {
+	@Test
+	void standardErrors() {
 
 		assertTrue(CIBAErrorDelivery.getStandardErrors().contains(OAuth2Error.ACCESS_DENIED));
 		assertTrue(CIBAErrorDelivery.getStandardErrors().contains(CIBAError.EXPIRED_TOKEN));
@@ -49,8 +55,9 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 	}
 
 
-	public void testLifeCycle()
-		throws ParseException {
+	@Test
+	void lifeCycle()
+		throws Exception {
 
 		CIBAErrorDelivery errorDelivery = new CIBAErrorDelivery(
 			ENDPOINT,
@@ -86,7 +93,8 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 	}
 
 
-	public void testParse_requirePOST() {
+	@Test
+	void parseRequirePOST() {
 		try {
 			CIBAErrorDelivery.parse(new HTTPRequest(HTTPRequest.Method.PUT, ENDPOINT));
 			fail();
@@ -96,7 +104,8 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 	}
 
 
-	public void testParse_requireClientNotificationToken() {
+	@Test
+	void parseRequireClientNotificationToken() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
@@ -110,7 +119,8 @@ public class CIBAErrorDeliveryTest  extends TestCase {
 	}
 
 
-	public void testParse_requireAuthReqID() {
+	@Test
+	void parseRequireAuthReqID() {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, ENDPOINT);
 		httpRequest.setAuthorization(CLIENT_NOTIFICATION_TOKEN.toAuthorizationHeader());

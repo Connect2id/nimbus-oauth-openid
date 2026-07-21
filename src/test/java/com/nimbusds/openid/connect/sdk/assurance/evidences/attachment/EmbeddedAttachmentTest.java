@@ -19,15 +19,21 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
 import com.nimbusds.oauth2.sdk.ParseException;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class EmbeddedAttachmentTest extends TestCase {
+class EmbeddedAttachmentTest {
 
 
-	public void testLifeCycle()
-		throws ParseException {
+	@Test
+	void lifeCycle()
+		throws Exception {
 
 		String description = "John Doe ID card";
 
@@ -56,8 +62,9 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testLifeCycle_noDesc()
-		throws ParseException {
+	@Test
+	void lifeCycleNoDesc()
+		throws Exception {
 
 		EmbeddedAttachment attachment = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, null));
 
@@ -83,7 +90,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		EmbeddedAttachment a = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, null));
 		EmbeddedAttachment b = new EmbeddedAttachment(new Content(ContentTest.IMAGE_JPG, ContentTest.SAMPLE_ID_CARD_JPEG, "Some description"));
@@ -93,7 +101,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testConstructor_contentTypeMustBeDefined() {
+	@Test
+	void constructorContentTypeMustBeDefined() {
 
 		try {
 			new EmbeddedAttachment(null);
@@ -104,7 +113,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_missingContentType() {
+	@Test
+	void parseMissingContentType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("content", ContentTest.SAMPLE_ID_CARD_JPEG.toString());
@@ -118,7 +128,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_emptyContentType() {
+	@Test
+	void parseEmptyContentType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("content_type", "");
@@ -133,7 +144,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_blankContentType() {
+	@Test
+	void parseBlankContentType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("content_type", " ");
@@ -148,7 +160,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_missingContent() {
+	@Test
+	void parseMissingContent() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
@@ -162,7 +175,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_emptyContent() {
+	@Test
+	void parseEmptyContent() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
@@ -177,7 +191,8 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_blankContent() {
+	@Test
+	void parseBlankContent() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());
@@ -192,8 +207,9 @@ public class EmbeddedAttachmentTest extends TestCase {
 	}
 
 
-	public void testParse_invalidContentB64()
-		throws ParseException {
+	@Test
+	void parseInvalidContentB64()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("content_type", ContentTest.IMAGE_JPG.toString());

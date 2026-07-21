@@ -24,15 +24,19 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TrustMarkDelegationClaimsSetTest {
+class TrustMarkDelegationClaimsSetTest {
 
 
         private static final Issuer ISS = new Issuer("https://registry.example.com/companies");
@@ -43,8 +47,8 @@ public class TrustMarkDelegationClaimsSetTest {
         private static final URI REF = URI.create("https://tm-issuer.example.com/registered-company.pdf");
 
 
-        @Test
-        public void testConstants() {
+	@Test
+	void constants() {
 
                 assertEquals("trust_mark_type", TrustMarkDelegationClaimsSet.TRUST_MARK_TYPE_CLAIM_NAME);
                 assertEquals("exp", TrustMarkDelegationClaimsSet.EXP_CLAIM_NAME);
@@ -52,8 +56,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testStandardClaimNames() {
+	@Test
+	void standardClaimNames() {
 
                 assertTrue(TrustMarkDelegationClaimsSet.getStandardClaimNames().contains("iss"));
                 assertTrue(TrustMarkDelegationClaimsSet.getStandardClaimNames().contains("sub"));
@@ -65,8 +69,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testRequiredClaimNames() {
+	@Test
+	void requiredClaimNames() {
 
                 assertTrue(TrustMarkDelegationClaimsSet.getRequiredClaimNames().contains("iss"));
                 assertTrue(TrustMarkDelegationClaimsSet.getRequiredClaimNames().contains("sub"));
@@ -76,8 +80,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testParseExample() throws Exception {
+	@Test
+	void parseExample() throws Exception {
                 
                 String json = 
                         "{" +
@@ -100,8 +104,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testFullySpecified() throws ParseException {
+	@Test
+	void fullySpecified() throws Exception {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 
@@ -121,8 +125,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testParse_missingRequiredClaims() throws Exception {
+	@Test
+	void parseMissingRequiredClaims() throws Exception {
 
                 String json =
                         "{" +
@@ -154,8 +158,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testParse_invalidExp() throws Exception {
+	@Test
+	void parseInvalidExp() throws Exception {
 
                 JWTClaimsSet jwtClaimsSet = new TrustMarkDelegationClaimsSet(
                         ISS, SUB, TRUST_MARK_TYPE, IAT, EXP).toJWTClaimsSet();
@@ -172,8 +176,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testParse_invalidRef() throws Exception {
+	@Test
+	void parseInvalidRef() throws Exception {
 
                 JWTClaimsSet jwtClaimsSet = new TrustMarkDelegationClaimsSet(
                         ISS, SUB, TRUST_MARK_TYPE, IAT, EXP).toJWTClaimsSet();
@@ -190,8 +194,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testGetType_returnNullOnParseException() {
+	@Test
+	void getTypeReturnNullOnParseException() {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 
@@ -202,8 +206,8 @@ public class TrustMarkDelegationClaimsSetTest {
         }
 
 
-        @Test
-        public void testGetType_returnNullOnMissing() {
+	@Test
+	void getTypeReturnNullOnMissing() {
 
                 TrustMarkDelegationClaimsSet claimsSet = new TrustMarkDelegationClaimsSet(ISS, SUB, TRUST_MARK_TYPE, IAT, EXP);
 

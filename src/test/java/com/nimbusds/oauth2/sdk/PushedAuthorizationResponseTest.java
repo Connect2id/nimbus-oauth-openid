@@ -20,15 +20,20 @@ package com.nimbusds.oauth2.sdk;
 
 import java.net.URI;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 
-public class PushedAuthorizationResponseTest extends TestCase {
+class PushedAuthorizationResponseTest {
 
 
-	public void testParseSuccess() throws ParseException {
+	@Test
+	void parseSuccess() throws Exception {
 
 		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
 		long lifetime = 3600L;
@@ -44,7 +49,8 @@ public class PushedAuthorizationResponseTest extends TestCase {
 	}
 
 	// Be lenient on HTTP 200
-	public void testParseSuccess200() throws ParseException {
+	@Test
+	void parseSuccess200() throws Exception {
 
 		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
 		long lifetime = 3600L;
@@ -64,7 +70,8 @@ public class PushedAuthorizationResponseTest extends TestCase {
 	}
 
 
-	public void testParseError() throws ParseException {
+	@Test
+	void parseError() throws Exception {
 
 		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(new ErrorObject(null, null, 400));
 

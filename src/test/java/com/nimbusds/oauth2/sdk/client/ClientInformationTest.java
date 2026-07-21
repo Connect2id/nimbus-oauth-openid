@@ -23,9 +23,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.auth.Secret;
@@ -34,10 +38,11 @@ import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 
 
-public class ClientInformationTest extends TestCase {
+class ClientInformationTest {
 
 
-	public void testRegisteredParameters() {
+	@Test
+	void registeredParameters() {
 
 		Set<String> paramNames = ClientInformation.getRegisteredParameterNames();
 
@@ -93,7 +98,8 @@ public class ClientInformationTest extends TestCase {
 	}
 
 
-	public void testSuperMinimalConstructor()
+	@Test
+	void superMinimalConstructor()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -123,7 +129,8 @@ public class ClientInformationTest extends TestCase {
 	}
 
 
-	public void testMinimalConstructor()
+	@Test
+	void minimalConstructor()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -177,7 +184,8 @@ public class ClientInformationTest extends TestCase {
 	}
 
 
-	public void testFullConstructor()
+	@Test
+	void fullConstructor()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -233,7 +241,8 @@ public class ClientInformationTest extends TestCase {
 	}
 
 
-	public void testNoSecretExpiration()
+	@Test
+	void noSecretExpiration()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -276,7 +285,8 @@ public class ClientInformationTest extends TestCase {
 	}
 
 
-	public void testNoSecretExpirationAlt()
+	@Test
+	void noSecretExpirationAlt()
 		throws Exception {
 
 		ClientID clientID = new ClientID("123");
@@ -319,7 +329,8 @@ public class ClientInformationTest extends TestCase {
 	}
 
 
-	public void testInferConfidentialClientType() {
+	@Test
+	void inferConfidentialClientType() {
 
 		ClientID clientID = new ClientID();
 		Date issueDate = new Date();
@@ -399,7 +410,8 @@ public class ClientInformationTest extends TestCase {
 	}
 
 
-	public void testInferPublicClientType() {
+	@Test
+	void inferPublicClientType() {
 
 		ClientID clientID = new ClientID();
 		Date issueDate = new Date();

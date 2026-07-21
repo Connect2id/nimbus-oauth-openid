@@ -20,28 +20,33 @@ package com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
-import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class AddOperatorTest extends TestCase {
+
+class AddOperatorTest {
 
 
-	public void testActionType() {
+	@Test
+	void actionType() {
 
 		assertEquals(Collections.singleton(ActionType.MODIFY), new AddOperator().getActionTypes());
 	}
-	
 
-	public void testStringArrayParam()
-		throws PolicyViolationException {
+
+	@Test
+	void stringArrayParam()
+		throws Exception {
 		
 		AddOperator add = new AddOperator();
 		assertEquals(new OperatorName("add"), add.getOperatorName());
@@ -63,8 +68,9 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
-	public void testStringArrayParam_staticCreate()
-		throws PolicyViolationException {
+	@Test
+	void stringArrayParamStaticCreate()
+		throws Exception {
 
 		List<String> config = Arrays.asList("support@federation.example.com", "admin@federation.example.com");
 
@@ -84,8 +90,9 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
-	public void testNumberArrayParam_staticCreate()
-		throws PolicyViolationException {
+	@Test
+	void numberArrayParamStaticCreate()
+		throws Exception {
 
 		List<Number> config = Arrays.asList((Number) 2, 3);
 
@@ -102,8 +109,9 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
-	public void testJSONObjectArrayParam_staticCreate()
-		throws PolicyViolationException {
+	@Test
+	void jsonObjectArrayParamStaticCreate()
+		throws Exception {
 
 		JSONObject o1 = new JSONObject();
 		o1.put("one", 1);
@@ -130,8 +138,9 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
-	public void testResultImmutable()
-		throws PolicyViolationException {
+	@Test
+	void resultImmutable()
+		throws Exception {
 
 		List<String> result = (List<String>)AddOperator.create(Collections.singletonList("c")).apply(Arrays.asList("a", "b"));
 
@@ -142,10 +151,11 @@ public class AddOperatorTest extends TestCase {
 			assertNull(e.getMessage());
 		}
 	}
-	
-	
-	public void testIllegalState()
-		throws PolicyViolationException {
+
+
+	@Test
+	void illegalState()
+		throws Exception {
 		
 		try {
 			new AddOperator().apply(Collections.singletonList("a"));
@@ -161,9 +171,10 @@ public class AddOperatorTest extends TestCase {
 			assertEquals("The operator must be configured", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseConfig_string() {
+
+
+	@Test
+	void parseConfigString() {
 		
 		try {
 			new AddOperator().parseConfiguration("support@federation.example.com");
@@ -172,10 +183,11 @@ public class AddOperatorTest extends TestCase {
 			assertEquals("Illegal add operator configuration", e.getMessage());
 		}
 	}
-	
-	
-	public void testParseConfig_stringArray()
-		throws ParseException {
+
+
+	@Test
+	void parseConfigStringArray()
+		throws Exception {
 		
 		AddOperator add = new AddOperator();
 		add.parseConfiguration(JSONArrayUtils.parse("[\"support@federation.example.com\",\"admin@federation.example.com\"]"));
@@ -183,26 +195,29 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
-	public void testParseConfig_numberArray()
-		throws ParseException {
+	@Test
+	void parseConfigNumberArray()
+		throws Exception {
 
 		AddOperator add = new AddOperator();
 		add.parseConfiguration(JSONArrayUtils.parse("[1,2,3]"));
 		assertEquals(Arrays.asList(1L, 2L, 3L), add.getConfiguredJSONArray());
 	}
-	
-	
-	public void testParseConfig_mixedArray()
-		throws ParseException {
+
+
+	@Test
+	void parseConfigMixedArray()
+		throws Exception {
 
 		AddOperator add = new AddOperator();
 		add.parseConfiguration(JSONArrayUtils.parse("[\"support@federation.example.com\", 1]"));
 		assertEquals(Arrays.asList("support@federation.example.com", 1L), add.getConfiguredJSONArray());
 	}
-	
-	
-	public void testMerge_singletonStringArray_singletonStringArray()
-		throws PolicyViolationException {
+
+
+	@Test
+	void mergeSingletonStringArraySingletonStringArray()
+		throws Exception {
 		
 		AddOperator o1 = AddOperator.create(Collections.singletonList("a"));
 		
@@ -212,9 +227,10 @@ public class AddOperatorTest extends TestCase {
 		
 		assertEquals(Arrays.asList("a", "b"), merged.getConfiguredJSONArray());
 	}
-	
-	
-	public void testMerge_singletonStringArray_stringArray() throws PolicyViolationException {
+
+
+	@Test
+	void mergeSingletonStringArrayStringArray() throws Exception {
 		
 		AddOperator o1 = AddOperator.create(Collections.singletonList("a"));
 		
@@ -224,9 +240,10 @@ public class AddOperatorTest extends TestCase {
 		
 		assertEquals(Arrays.asList("a", "b", "c"), merged.getConfiguredJSONArray());
 	}
-	
-	
-	public void testMerge_stringArray_stringArray() throws PolicyViolationException {
+
+
+	@Test
+	void mergeStringArrayStringArray() throws Exception {
 		
 		AddOperator o1 = AddOperator.create(Arrays.asList("a", "b"));
 		
@@ -238,7 +255,8 @@ public class AddOperatorTest extends TestCase {
 	}
 
 
-	public void testMerge_stringArray_stringArray_noDuplicates() throws PolicyViolationException {
+	@Test
+	void mergeStringArrayStringArrayNoDuplicates() throws Exception {
 
 		AddOperator o1 = AddOperator.create(Arrays.asList("a", "b"));
 

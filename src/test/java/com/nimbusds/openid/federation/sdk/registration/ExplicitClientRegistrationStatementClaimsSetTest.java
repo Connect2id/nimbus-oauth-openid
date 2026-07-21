@@ -38,15 +38,17 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import net.minidev.json.JSONObject;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import static org.junit.Assert.*;
 
-
-public class ExplicitClientRegistrationStatementClaimsSetTest {
+class ExplicitClientRegistrationStatementClaimsSetTest {
 
         private static final Issuer ISS = new Issuer("https://op.c2id.com");
 
@@ -75,15 +77,15 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testConstants() {
+	@Test
+	void constants() {
 
                 assertEquals("trust_anchor", ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME);
         }
 
 
-        @Test
-        public void testStandardClaimNames() {
+	@Test
+	void standardClaimNames() {
 
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.ISS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getStandardClaimNames().contains(ExplicitClientRegistrationClaimsSet.SUB_CLAIM_NAME));
@@ -106,8 +108,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testRequiredClaimNames() {
+	@Test
+	void requiredClaimNames() {
 
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.ISS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.SUB_CLAIM_NAME));
@@ -166,9 +168,9 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testForRP()
-                throws Exception {
+	@Test
+	void forRP()
+		throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -226,9 +228,9 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testForOAuthClient()
-                throws Exception {
+	@Test
+	void forOAuthClient()
+		throws Exception {
 
                 ClientInformation clientInfo = createClientInfo(SUB);
 
@@ -287,9 +289,9 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testWithJWKSet()
-                throws Exception {
+	@Test
+	void withJWKSet()
+		throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -336,9 +338,9 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testWithCrit()
-                throws Exception {
+	@Test
+	void withCrit()
+		throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -389,8 +391,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_invalidAud() throws ParseException {
+	@Test
+	void validateInvalidAud() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -423,8 +425,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_invalidTrustAnchorID() throws ParseException {
+	@Test
+	void validateInvalidTrustAnchorID() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -457,8 +459,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_invalidTrustAuthorityHints() throws ParseException {
+	@Test
+	void validateInvalidTrustAuthorityHints() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -491,8 +493,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_invalidTrustAuthorityHints_greaterThanOne() throws ParseException {
+	@Test
+	void validateInvalidTrustAuthorityHintsGreaterThanOne() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -527,8 +529,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_missingMetadata() throws ParseException {
+	@Test
+	void validateMissingMetadata() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -561,8 +563,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testGetTrustAnchorID_parseException() {
+	@Test
+	void getTrustAnchorIDParseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -576,8 +578,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testGetRPInformation_parseException() {
+	@Test
+	void getRPInformationParseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -594,8 +596,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testGetClientInformation_parseException() {
+	@Test
+	void getClientInformationParseException() {
 
                 ClientInformation clientInfo = createClientInfo(SUB);
 
@@ -612,8 +614,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_missingIssuer() throws ParseException {
+	@Test
+	void validateMissingIssuer() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -636,8 +638,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_missingSubject() throws ParseException {
+	@Test
+	void validateMissingSubject() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -660,8 +662,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_missingIssuedAtTime() throws ParseException {
+	@Test
+	void validateMissingIssuedAtTime() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -684,8 +686,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_missingExpirationTime() throws ParseException {
+	@Test
+	void validateMissingExpirationTime() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -708,8 +710,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testGetAuthorityHint_parseException() {
+	@Test
+	void getAuthorityHintParseException() {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -723,8 +725,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testGetJWKSet_parseException() throws ParseException {
+	@Test
+	void getJWKSetParseException() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -738,8 +740,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_audienceNotEqualToSubject() throws ParseException {
+	@Test
+	void validateAudienceNotEqualToSubject() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -762,8 +764,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testWithNullJWKSet() throws Exception {
+	@Test
+	void withNullJWKSet() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -782,8 +784,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_metadataWithBothRPAndOAuthClient() throws Exception {
+	@Test
+	void validateMetadataWithBothRPAndOAuthClient() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
                 ClientInformation clientInfo = createClientInfo(SUB);
@@ -811,8 +813,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_emptyMetadata() throws Exception {
+	@Test
+	void validateEmptyMetadata() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 
@@ -835,8 +837,8 @@ public class ExplicitClientRegistrationStatementClaimsSetTest {
         }
 
 
-        @Test
-        public void testValidate_invalidCrit() throws Exception {
+	@Test
+	void validateInvalidCrit() throws Exception {
 
                 OIDCClientInformation rpInfo = createRPInfo(SUB);
 

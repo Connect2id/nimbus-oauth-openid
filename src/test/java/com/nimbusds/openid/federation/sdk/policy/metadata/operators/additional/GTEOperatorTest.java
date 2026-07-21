@@ -22,22 +22,29 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.ActionType;
 import com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional.GTEOperator;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class GTEOperatorTest extends TestCase {
+
+class GTEOperatorTest {
 
 
-        public void testName() {
+	@Test
+	void name() {
                 assertEquals("gte", GTEOperator.NAME.getValue());
         }
 
 
-        public void testCreateAndApply()
-                throws PolicyViolationException {
+	@Test
+	void createAndApply()
+		throws Exception {
 
                 GTEOperator gte = GTEOperator.create(600L);
                 assertEquals("gte", gte.getOperatorName().getValue());
@@ -71,7 +78,8 @@ public class GTEOperatorTest extends TestCase {
         }
 
 
-        public void testConfigure() {
+	@Test
+	void configure() {
 
                 GTEOperator gte = new GTEOperator();
                 gte.configure(5.15);
@@ -79,7 +87,8 @@ public class GTEOperatorTest extends TestCase {
         }
 
 
-        public void testConfigureNull() {
+	@Test
+	void configureNull() {
 
                 GTEOperator gte = new GTEOperator();
                 try {
@@ -91,8 +100,9 @@ public class GTEOperatorTest extends TestCase {
         }
 
 
-        public void testParseConfiguration()
-                throws ParseException {
+	@Test
+	void parseConfiguration()
+		throws Exception {
 
                 GTEOperator gte = new GTEOperator();
                 gte.parseConfiguration(600L);
@@ -100,7 +110,8 @@ public class GTEOperatorTest extends TestCase {
         }
 
 
-        public void testParseConfiguration_parseException() {
+	@Test
+	void parseConfigurationParseException() {
 
                 GTEOperator gte = new GTEOperator();
                 try {
@@ -112,8 +123,9 @@ public class GTEOperatorTest extends TestCase {
         }
 
 
-        public void testMerge()
-                throws PolicyViolationException {
+	@Test
+	void merge()
+		throws Exception {
 
                 assertEquals(600L, ((GTEOperator)GTEOperator.create(600L).mergeSubordinate(GTEOperator.create(600L))).getConfiguredNumber());
                 assertEquals(1800L, ((GTEOperator)GTEOperator.create(600L).mergeSubordinate(GTEOperator.create(1800L))).getConfiguredNumber());
@@ -128,7 +140,8 @@ public class GTEOperatorTest extends TestCase {
         }
 
 
-        public void testIsGreaterThanOrEqual() {
+	@Test
+	void isGreaterThanOrEqual() {
 
                 assertTrue(GTEOperator.isGreaterThanOrEqual(100L, 10L));
         }

@@ -23,17 +23,23 @@ import java.util.Collections;
 import javax.net.ssl.SSLSocketFactory;
 
 import com.nimbusds.common.contenttype.ContentType;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.X509CertificateGenerator;
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
-public class PKITLSClientAuthenticationTest extends TestCase {
+class PKITLSClientAuthenticationTest {
 
 
-	public void testSSLSocketFactoryConstructor_defaultSSL()
+	@Test
+	void sslSocketFactoryConstructorDefaultSSL()
 		throws Exception {
 
 		PKITLSClientAuthentication clientAuth = new PKITLSClientAuthentication(
@@ -59,7 +65,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testSSLSocketFactoryConstructor()
+	@Test
+	void sslSocketFactoryConstructor()
 		throws Exception {
 
 		SSLSocketFactory sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
@@ -87,7 +94,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testValidatedCertificateConstructor()
+	@Test
+	void validatedCertificateConstructor()
 		throws Exception {
 
 		PKITLSClientAuthentication clientAuth = new PKITLSClientAuthentication(
@@ -115,7 +123,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testCertificateConstructor_certRootOmitted()
+	@Test
+	void certificateConstructorCertRootOmitted()
 		throws Exception {
 
 		PKITLSClientAuthentication clientAuth = new PKITLSClientAuthentication(
@@ -143,7 +152,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_missingPostEntityBody()
+	@Test
+	void parseMissingPostEntityBody()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -158,7 +168,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_missingClientID()
+	@Test
+	void parseMissingClientID()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -174,7 +185,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_emptyClientID()
+	@Test
+	void parseEmptyClientID()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -190,7 +202,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_missingClientCertificate()
+	@Test
+	void parseMissingClientCertificate()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
@@ -206,7 +219,8 @@ public class PKITLSClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParse_ok()
+	@Test
+	void parseOk()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));

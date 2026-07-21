@@ -34,14 +34,16 @@ import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.EntityStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatementClaimsSet;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class SubordinateStatementSuccessResponseTest {
+class SubordinateStatementSuccessResponseTest {
 
 	static final RSAKey SUPERIOR_RSA_JWK;
 	static final RSAKey LEAF_RSA_JWK;
@@ -93,7 +95,7 @@ public class SubordinateStatementSuccessResponseTest {
 
 
 	@Test
-	public void testLifeCycle() throws Exception {
+	void lifeCycle() throws Exception {
 
 		SubordinateStatement ss = createSignedSubordinateStatement();
 
@@ -117,7 +119,7 @@ public class SubordinateStatementSuccessResponseTest {
 
 
 	@Test
-	public void testParseHTTPResponse_not200() {
+	void parseHTTPResponseNot200() {
 
 		try {
 			SubordinateStatementSuccessResponse.parse(new HTTPResponse(404));
@@ -129,7 +131,7 @@ public class SubordinateStatementSuccessResponseTest {
 
 
 	@Test
-	public void testParseHTTPResponse_invalidContentType() {
+	void parseHTTPResponseInvalidContentType() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_URLENCODED);
@@ -145,7 +147,7 @@ public class SubordinateStatementSuccessResponseTest {
 
 
 	@Test
-	public void testParseHTTPResponse_contentNotSignedJWT() {
+	void parseHTTPResponseContentNotSignedJWT() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(EntityStatement.CONTENT_TYPE);

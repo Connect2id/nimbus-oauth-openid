@@ -18,14 +18,19 @@
 package com.nimbusds.oauth2.sdk.token;
 
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class TypelessTokenTest extends TestCase {
+class TypelessTokenTest {
 
 
-	public void testConstruct() {
+	@Test
+	void construct() {
 
 		String value = "iePhohph8hoozaet";
 
@@ -41,7 +46,8 @@ public class TypelessTokenTest extends TestCase {
 	}
 
 
-	public void testEquality() {
+	@Test
+	void equality() {
 
 		String value = "iePhohph8hoozaet";
 
@@ -53,7 +59,8 @@ public class TypelessTokenTest extends TestCase {
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		TypelessToken t1 = new TypelessToken("1");
 		TypelessToken t2 = new TypelessToken("2");
@@ -63,7 +70,8 @@ public class TypelessTokenTest extends TestCase {
 	}
 
 
-	public void testAllowInheritance() {
+	@Test
+	void allowInheritance() {
 
 		class SubjectToken extends TypelessToken {
 
@@ -80,7 +88,8 @@ public class TypelessTokenTest extends TestCase {
 	}
 
 
-	public void testCustomParameters() {
+	@Test
+	void customParameters() {
 
 		TypelessToken token = new TypelessToken("abc");
 

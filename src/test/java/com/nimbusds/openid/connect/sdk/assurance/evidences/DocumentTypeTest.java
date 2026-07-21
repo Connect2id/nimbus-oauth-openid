@@ -18,13 +18,17 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 
-public class DocumentTypeTest extends TestCase {
+class DocumentTypeTest {
 
 
-	public void testConstants() {
+	@Test
+	void constants() {
 
 		assertEquals("idcard", DocumentType.IDCARD.getValue());
 		assertEquals("passport", DocumentType.PASSPORT.getValue());
@@ -64,14 +68,16 @@ public class DocumentTypeTest extends TestCase {
 	}
 
 
-	public void testEqualityAndHashCode() {
+	@Test
+	void equalityAndHashCode() {
 
-		assertEquals(new DocumentType("idcard"), DocumentType.IDCARD);
+		assertEquals(DocumentType.IDCARD, new DocumentType("idcard"));
 		assertEquals(new DocumentType("idcard").hashCode(), DocumentType.IDCARD.hashCode());
 	}
 
 
-	public void testInequality() {
+	@Test
+	void inequality() {
 
 		assertNotSame(DocumentType.IDCARD, DocumentType.VISA);
 		assertNotSame(DocumentType.IDCARD.hashCode(), DocumentType.VISA.hashCode());

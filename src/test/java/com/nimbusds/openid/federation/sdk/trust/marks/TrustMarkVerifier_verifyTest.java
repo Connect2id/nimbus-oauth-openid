@@ -42,7 +42,7 @@ import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -53,17 +53,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-import static org.mockito.Matchers.any;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-public class TrustMarkVerifier_verifyTest {
+class TrustMarkVerifier_verifyTest {
 
 	private static final RSAKey ANCHOR_JWK;
 	private static final JWKSet ANCHOR_JWK_SET;
@@ -412,8 +412,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_noTrustMarksInLeaf_returnsEmptyList()
-			throws Exception {
+	void verifyNoTrustMarksInLeafReturnsEmptyList()
+		throws Exception {
 
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.signingJWK(ANCHOR_JWK)
@@ -433,8 +433,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_noTrustMarkOfRequestedType_returnsEmptyList()
-			throws Exception {
+	void verifyNoTrustMarkOfRequestedTypeReturnsEmptyList()
+		throws Exception {
 
 		TrustMark otherTypeTrustMark = signedTrustMarkOfType(
 				ANCHOR_ID,
@@ -464,8 +464,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_nullTrustChain_rejected()
-			throws Exception {
+	void verifyNullTrustChainRejected()
+		throws Exception {
 
 		try {
 			new TrustMarkVerifier().verify(null, TM_TYPE);
@@ -476,8 +476,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_nullType_rejected()
-			throws Exception {
+	void verifyNullTypeRejected()
+		throws Exception {
 
 		EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
 				.signingJWK(ANCHOR_JWK)
@@ -502,8 +502,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_noTrustAnchorConfiguration()
-			throws Exception {
+	void verifyNoTrustAnchorConfiguration()
+		throws Exception {
 
 		EntityConfiguration leafEC = mockEC(LEAF_ID)
 				.signingJWK(LEAF_JWK)
@@ -534,8 +534,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_noTrustMarkIssuers()
-			throws Exception {
+	void verifyNoTrustMarkIssuers()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -10, 3600L);
 
@@ -565,8 +565,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_typeNotListedInTrustMarkIssuers()
-			throws Exception {
+	void verifyTypeNotListedInTrustMarkIssuers()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -10, 3600L);
 
@@ -600,8 +600,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_issuerIsAnchor_oneTrustMark()
-			throws Exception {
+	void verifyIssuerIsAnchorOneTrustMark()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -10, 3600L);
 
@@ -626,8 +626,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_disallowedJWSAlgorithm()
-			throws Exception {
+	void verifyDisallowedJWSAlgorithm()
+		throws Exception {
 
 		long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
 		Date iat = DateUtils.fromSecondsSinceEpoch(nowTS - 10);
@@ -671,8 +671,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_issuerIsAnchor_multipleTrustMarksSameType()
-			throws Exception {
+	void verifyIssuerIsAnchorMultipleTrustMarksSameType()
+		throws Exception {
 
 		TrustMark trustMark1 = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -20, 3600L);
 		TrustMark trustMark2 = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -10, 7200L);
@@ -703,8 +703,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_trustedIssuersEmptyList_externalIssuer()
-			throws Exception {
+	void verifyTrustedIssuersEmptyListExternalIssuer()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
@@ -739,8 +739,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_trustedIssuersList_externalIssuer_containsIssuer()
-			throws Exception {
+	void verifyTrustedIssuersListExternalIssuerContainsIssuer()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
@@ -772,8 +772,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_trustMarkWithoutExp()
-			throws Exception {
+	void verifyTrustMarkWithoutExp()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -10, null);
 
@@ -797,8 +797,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_trustMarkSubjectMismatch()
-			throws Exception {
+	void verifyTrustMarkSubjectMismatch()
+		throws Exception {
 
 		EntityID otherSubject = new EntityID("https://other.example.com");
 		TrustMark trustMark = signedTrustMark(ANCHOR_ID, otherSubject, ANCHOR_JWK, -10, 3600L);
@@ -830,8 +830,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_trustMarkOutsideValidityWindow()
-			throws Exception {
+	void verifyTrustMarkOutsideValidityWindow()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -7200, -10L);
 
@@ -860,8 +860,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_trustMarkIssuerNotTrusted()
-			throws Exception {
+	void verifyTrustMarkIssuerNotTrusted()
+		throws Exception {
 
 		EntityID untrustedIssuer = new EntityID("https://untrusted.example.com");
 		TrustMark trustMark = signedTrustMark(untrustedIssuer, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
@@ -892,8 +892,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_trustMarkSignatureVerificationFailed()
-			throws Exception {
+	void verifyTrustMarkSignatureVerificationFailed()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, WRONG_TM_SIGNING_JWK, -10, 3600L);
 
@@ -925,8 +925,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_externalIssuer_entityConfigurationOutsideValidityWindow()
-			throws Exception {
+	void verifyExternalIssuerEntityConfigurationOutsideValidityWindow()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
@@ -965,8 +965,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_externalIssuer_entityConfigurationSignatureVerificationFailed()
-			throws Exception {
+	void verifyExternalIssuerEntityConfigurationSignatureVerificationFailed()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
@@ -1001,8 +1001,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_externalIssuer_fetchFailed()
-			throws Exception {
+	void verifyExternalIssuerFetchFailed()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
@@ -1033,8 +1033,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_externalIssuer_twoTrustMarksSameIssuer_fetchesOnce()
-			throws Exception {
+	void verifyExternalIssuerTwoTrustMarksSameIssuerFetchesOnce()
+		throws Exception {
 
 		TrustMark trustMark1 = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -20, 3600L);
 		TrustMark trustMark2 = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 7200L);
@@ -1068,8 +1068,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_entityConfigurationCache_hit()
-			throws Exception {
+	void verifyEntityConfigurationCacheHit()
+		throws Exception {
 
 		TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
@@ -1106,8 +1106,8 @@ public class TrustMarkVerifier_verifyTest {
 	}
 
 	@Test
-	public void testVerify_twoTrustMarks_firstFailsBeforeSecond()
-			throws Exception {
+	void verifyTwoTrustMarksFirstFailsBeforeSecond()
+		throws Exception {
 
 		TrustMark validTrustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, ANCHOR_JWK, -20, 3600L);
 		TrustMark invalidTrustMark = signedTrustMark(ANCHOR_ID, LEAF_ID, WRONG_TM_SIGNING_JWK, -10, 7200L);

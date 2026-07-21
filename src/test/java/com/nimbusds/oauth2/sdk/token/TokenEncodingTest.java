@@ -18,16 +18,19 @@
 package com.nimbusds.oauth2.sdk.token;
 
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
  * Tests the token encoding enumeration.
  */
-public class TokenEncodingTest extends TestCase {
+class TokenEncodingTest {
 
 
-	public void testNames() {
+	@Test
+	void names() {
 
 		assertEquals("IDENTIFIER", TokenEncoding.IDENTIFIER.toString());
 		assertEquals("SELF_CONTAINED", TokenEncoding.SELF_CONTAINED.toString());

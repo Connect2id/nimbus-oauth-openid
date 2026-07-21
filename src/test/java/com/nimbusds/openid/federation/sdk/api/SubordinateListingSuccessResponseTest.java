@@ -23,16 +23,18 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import net.minidev.json.JSONArray;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-public class SubordinateListingSuccessResponseTest {
+class SubordinateListingSuccessResponseTest {
 	
 	
 	static final List<EntityID> ENTITY_IDS = Collections.unmodifiableList(Arrays.asList(
@@ -42,8 +44,8 @@ public class SubordinateListingSuccessResponseTest {
 	));
 
 
-        @Test
-        public void testLifeCycle() throws ParseException {
+	@Test
+	void lifeCycle() throws Exception {
 		
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(ENTITY_IDS);
 		assertEquals(ENTITY_IDS, response.getEntityIDs());
@@ -64,8 +66,8 @@ public class SubordinateListingSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testLifeCycle_emptyList() throws ParseException {
+	@Test
+	void lifeCycleEmptyList() throws Exception {
 		
 		EntityListingSuccessResponse response = new EntityListingSuccessResponse(Collections.<EntityID>emptyList());
 		assertTrue(response.getEntityIDs().isEmpty());
@@ -82,8 +84,8 @@ public class SubordinateListingSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testParse_rejectNotOK() {
+	@Test
+	void parseRejectNotOK() {
 		
 		try {
 			EntityListingSuccessResponse.parse(new HTTPResponse(400));
@@ -94,8 +96,8 @@ public class SubordinateListingSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testParse_noContentType() {
+	@Test
+	void parseNoContentType() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setBody("[]");
@@ -108,8 +110,8 @@ public class SubordinateListingSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testParse_invalidContentType() {
+	@Test
+	void parseInvalidContentType() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JWT);
@@ -123,8 +125,8 @@ public class SubordinateListingSuccessResponseTest {
 	}
 
 
-        @Test
-        public void testParse_illegalBody() {
+	@Test
+	void parseIllegalBody() {
 
 		HTTPResponse httpResponse = new HTTPResponse(200);
 		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);

@@ -12,17 +12,24 @@ import com.nimbusds.oauth2.sdk.token.*;
 import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.nativesso.DeviceSecret;
 import com.nimbusds.openid.connect.sdk.nativesso.DeviceSecretToken;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.URL;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TokenRevocationRequestTest extends TestCase {
+
+class TokenRevocationRequestTest {
 
 
-	public void testWithAccessToken_publicClient()
+	@Test
+	void withAccessTokenPublicClient()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -50,11 +57,12 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertNull(request.getClientAuthentication());
 		assertEquals(new ClientID("123"), request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
 	}
 
 
-	public void testWithAccessToken_confidentialClient()
+	@Test
+	void withAccessTokenConfidentialClient()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -86,11 +94,12 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(clientAuth.getClientSecret(), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
 	}
 
 
-	public void testWithAccessToken_confidentialClient_multipleAuthenticationCandidates()
+	@Test
+	void withAccessTokenConfidentialClientMultipleAuthenticationCandidates()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -129,11 +138,11 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(clientID, request.getClientAuthentication().getClientID());
 		assertNull(request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof AccessToken);
+		assertInstanceOf(AccessToken.class, request.getToken());
 
 		assertEquals(2, request.getClientAuthenticationCandidates().size());
-		assertTrue(request.getClientAuthenticationCandidates().get(0) instanceof ClientSecretBasic);
-		assertTrue(request.getClientAuthenticationCandidates().get(1) instanceof ClientSecretPost);
+		assertInstanceOf(ClientSecretBasic.class, request.getClientAuthenticationCandidates().get(0));
+		assertInstanceOf(ClientSecretPost.class, request.getClientAuthenticationCandidates().get(1));
 		assertEquals(clientID, request.getClientAuthenticationCandidates().get(0).getClientID());
 		assertEquals(clientID, request.getClientAuthenticationCandidates().get(1).getClientID());
 		assertEquals(secret, ((ClientSecretBasic) request.getClientAuthenticationCandidates().get(0)).getClientSecret());
@@ -141,7 +150,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testWithRefreshToken_publicClient()
+	@Test
+	void withRefreshTokenPublicClient()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -168,12 +178,12 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertNull(request.getClientAuthentication());
 		assertEquals(new ClientID("123"), request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof RefreshToken);
+		assertInstanceOf(RefreshToken.class, request.getToken());
 	}
 
 
-
-	public void testWithRefreshToken_publicClient_nullCustomParameters()
+	@Test
+	void withRefreshTokenPublicClientNullCustomParameters()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -198,7 +208,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testWithRefreshToken_publicClient_customParameters()
+	@Test
+	void withRefreshTokenPublicClientCustomParameters()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -233,12 +244,13 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertNull(request.getClientAuthentication());
 		assertEquals(new ClientID("123"), request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof RefreshToken);
+		assertInstanceOf(RefreshToken.class, request.getToken());
 		assertEquals(customParams, request.getCustomParameters());
 	}
 
 
-	public void testWithDeviceSecret_publicClient()
+	@Test
+	void withDeviceSecretPublicClient()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -267,11 +279,12 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertNull(request.getClientAuthentication());
 		assertEquals(new ClientID("123"), request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof DeviceSecretToken);
+		assertInstanceOf(DeviceSecretToken.class, request.getToken());
 	}
 
 
-	public void testWithRefreshToken_confidentialClient()
+	@Test
+	void withRefreshTokenConfidentialClient()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -302,11 +315,12 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(clientAuth.getClientSecret(), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof RefreshToken);
+		assertInstanceOf(RefreshToken.class, request.getToken());
 	}
 
 
-	public void testWithRefreshToken_clientSecretBasic_nullCustomParameters()
+	@Test
+	void withRefreshTokenClientSecretBasicNullCustomParameters()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -345,12 +359,13 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(clientAuth.getClientSecret(), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof RefreshToken);
+		assertInstanceOf(RefreshToken.class, request.getToken());
 		assertEquals(customParams, request.getCustomParameters());
 	}
 
 
-	public void testWithRefreshToken_clientSecretBasic_customParameters()
+	@Test
+	void withRefreshTokenClientSecretBasicCustomParameters()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -389,12 +404,13 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(clientAuth.getClientSecret(), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof RefreshToken);
+		assertInstanceOf(RefreshToken.class, request.getToken());
 		assertEquals(customParams, request.getCustomParameters());
 	}
 
 
-	public void testWithRefreshToken_clientSecretPost_customParameters()
+	@Test
+	void withRefreshTokenClientSecretPostCustomParameters()
 		throws Exception {
 
 		URI endpointURI = new URI("https://c2id.com/token/revoke");
@@ -433,12 +449,13 @@ public class TokenRevocationRequestTest extends TestCase {
 		assertEquals(clientAuth.getClientSecret(), ((ClientSecretPost)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 		assertEquals(token.getValue(), request.getToken().getValue());
-		assertTrue(request.getToken() instanceof RefreshToken);
+		assertInstanceOf(RefreshToken.class, request.getToken());
 		assertEquals(customParams, request.getCustomParameters());
 	}
 
 
-	public void testWithUnknownToken_publicClient()
+	@Test
+	void withUnknownTokenPublicClient()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -451,13 +468,14 @@ public class TokenRevocationRequestTest extends TestCase {
 
 		TokenRevocationRequest request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals("abc", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof TypelessToken);
+		assertInstanceOf(TypelessToken.class, request.getToken());
 		assertNull(request.getClientAuthentication());
 		assertEquals(new ClientID("123"), request.getClientID());
 	}
 
 
-	public void testWithUnknownToken_confidentialClient()
+	@Test
+	void withUnknownTokenConfidentialClient()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -470,14 +488,15 @@ public class TokenRevocationRequestTest extends TestCase {
 
 		TokenRevocationRequest request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals("abc", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof TypelessToken);
+		assertInstanceOf(TypelessToken.class, request.getToken());
 		assertEquals(new ClientID("123"), request.getClientAuthentication().getClientID());
 		assertEquals(new Secret("secret"), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 	}
 
 
-	public void testWithUnsupportedToken_publicClient()
+	@Test
+	void withUnsupportedTokenPublicClient()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -491,13 +510,14 @@ public class TokenRevocationRequestTest extends TestCase {
 
 		TokenRevocationRequest request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals("abc", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof TypelessToken);
+		assertInstanceOf(TypelessToken.class, request.getToken());
 		assertNull(request.getClientAuthentication());
 		assertEquals(new ClientID("123"), request.getClientID());
 	}
 
 
-	public void testWithUnsupportedToken_confidentialClient()
+	@Test
+	void withUnsupportedTokenConfidentialClient()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -511,14 +531,15 @@ public class TokenRevocationRequestTest extends TestCase {
 
 		TokenRevocationRequest request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals("abc", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof TypelessToken);
+		assertInstanceOf(TypelessToken.class, request.getToken());
 		assertEquals(new ClientID("123"), request.getClientAuthentication().getClientID());
 		assertEquals(new Secret("secret"), ((ClientSecretBasic)request.getClientAuthentication()).getClientSecret());
 		assertNull(request.getClientID());
 	}
 
 
-	public void testConstructorWithTypelessToken()
+	@Test
+	void constructorWithTypelessToken()
 		throws Exception {
 
 		URI endpointURI = URI.create("https://c2id.com/token/revoke");
@@ -538,7 +559,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorRequireClientAuthentication() {
+	@Test
+	void constructorRequireClientAuthentication() {
 
 		try {
 			new TokenRevocationRequest(URI.create("https://c2id.com/token"), (ClientAuthentication)null, new BearerAccessToken());
@@ -549,7 +571,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorRequireNonEmptyClientAuthenticationCandidates() {
+	@Test
+	void constructorRequireNonEmptyClientAuthenticationCandidates() {
 
 		try {
 			new TokenRevocationRequest(
@@ -563,7 +586,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorRequireClientID() {
+	@Test
+	void constructorRequireClientID() {
 
 		try {
 			new TokenRevocationRequest(URI.create("https://c2id.com/token"), (ClientID) null, new BearerAccessToken());
@@ -574,7 +598,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testParseMissingClientIdentification()
+	@Test
+	void parseMissingClientIdentification()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -593,7 +618,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testParseInvalidClientAuthentication()
+	@Test
+	void parseInvalidClientAuthentication()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -615,7 +641,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testParseMultipleClientAuthenticationCandidates()
+	@Test
+	void parseMultipleClientAuthenticationCandidates()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -632,19 +659,20 @@ public class TokenRevocationRequestTest extends TestCase {
 
 		TokenRevocationRequest request = TokenRevocationRequest.parse(httpRequest);
 		assertEquals("abc", request.getToken().getValue());
-		assertTrue(request.getToken() instanceof TypelessToken);
+		assertInstanceOf(TypelessToken.class, request.getToken());
 		assertEquals(clientID, request.getClientAuthentication().getClientID());
 		assertNull(request.getClientID());
 
 		assertEquals(2, request.getClientAuthenticationCandidates().size());
-		assertTrue(request.getClientAuthenticationCandidates().get(0) instanceof ClientSecretBasic);
-		assertTrue(request.getClientAuthenticationCandidates().get(1) instanceof ClientSecretPost);
+		assertInstanceOf(ClientSecretBasic.class, request.getClientAuthenticationCandidates().get(0));
+		assertInstanceOf(ClientSecretPost.class, request.getClientAuthenticationCandidates().get(1));
 		assertEquals(secret, ((ClientSecretBasic)request.getClientAuthenticationCandidates().get(0)).getClientSecret());
 		assertEquals(secret, ((ClientSecretPost)request.getClientAuthenticationCandidates().get(1)).getClientSecret());
 	}
 
 
-	public void testParseRejectMultipleClientAuthenticationCandidatesWithDifferentClientID()
+	@Test
+	void parseRejectMultipleClientAuthenticationCandidatesWithDifferentClientID()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -669,7 +697,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testParseMissingToken()
+	@Test
+	void parseMissingToken()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -688,7 +717,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testParseBlankToken()
+	@Test
+	void parseBlankToken()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token/revoke"));
@@ -708,7 +738,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorRequireToken_withClientAuth() {
+	@Test
+	void constructorRequireTokenWithClientAuth() {
 
 		try {
 			new TokenRevocationRequest(URI.create("https://c2id.com/token"), new ClientSecretBasic(new ClientID("123"), new Secret("secret")), null);
@@ -719,7 +750,8 @@ public class TokenRevocationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructorRequireToken_withClientID() {
+	@Test
+	void constructorRequireTokenWithClientID() {
 
 		try {
 			new TokenRevocationRequest(URI.create("https://c2id.com/token"), new ClientID("123"), null);

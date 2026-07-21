@@ -21,19 +21,25 @@ package com.nimbusds.oauth2.sdk.auth.verifier;
 import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.GeneralException;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-public class InvalidClientExceptionTest extends TestCase {
+class InvalidClientExceptionTest {
 
 
-	public void testInheritance() {
+	@Test
+	void inheritance() {
 
-		assertTrue(InvalidClientException.BAD_ID instanceof GeneralException);
+		assertInstanceOf(GeneralException.class, InvalidClientException.BAD_ID);
 	}
 
 
-	public void testStatic() {
+	@Test
+	void testStatic() {
 
 		assertEquals("Bad client ID", InvalidClientException.BAD_ID.getMessage());
 		assertEquals("Client not registered for the authentication method", InvalidClientException.NOT_REGISTERED_FOR_AUTH_METHOD.getMessage());
@@ -48,14 +54,16 @@ public class InvalidClientExceptionTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		InvalidClientException e = new InvalidClientException("message");
 		assertEquals("message", e.getMessage());
 	}
 
 
-	public void testToInvalidClientErrorObject() {
+	@Test
+	void toInvalidClientErrorObject() {
 
 		ErrorObject error = new InvalidClientException("message").getErrorObject();
 		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), error.getCode());

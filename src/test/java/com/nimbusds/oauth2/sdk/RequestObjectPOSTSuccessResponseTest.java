@@ -21,9 +21,14 @@ package com.nimbusds.oauth2.sdk;
 import java.net.URI;
 import java.util.Date;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
@@ -31,10 +36,11 @@ import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 
 
-public class RequestObjectPOSTSuccessResponseTest extends TestCase {
+class RequestObjectPOSTSuccessResponseTest {
 
 
-	public void testLifeCycle() throws ParseException {
+	@Test
+	void lifeCycle() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
@@ -85,7 +91,8 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testRejectNullParams() {
+	@Test
+	void rejectNullParams() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
@@ -123,7 +130,8 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseJSONObject_missingParams() {
+	@Test
+	void parseJSONObjectMissingParams() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
@@ -171,7 +179,8 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseHTTPResponse_unexpectedStatusCode() {
+	@Test
+	void parseHTTPResponseUnexpectedStatusCode() {
 
 		try {
 			RequestObjectPOSTSuccessResponse.parse(new HTTPResponse(HTTPResponse.SC_UNAUTHORIZED));
@@ -182,7 +191,8 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseMissingContentTypeHeader() throws ParseException {
+	@Test
+	void parseMissingContentTypeHeader() throws Exception {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
@@ -203,7 +213,8 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseInvalidJSON() {
+	@Test
+	void parseInvalidJSON() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");
@@ -224,7 +235,8 @@ public class RequestObjectPOSTSuccessResponseTest extends TestCase {
 	}
 
 
-	public void testParseMissingIssuer() {
+	@Test
+	void parseMissingIssuer() {
 
 		Issuer issuer = new Issuer("https://c2id.com");
 		Audience audience = new Audience("123");

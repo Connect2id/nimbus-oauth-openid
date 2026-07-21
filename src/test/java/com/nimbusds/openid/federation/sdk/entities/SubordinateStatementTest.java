@@ -20,6 +20,15 @@ package com.nimbusds.openid.federation.sdk.entities;
 import java.util.Date;
 
 import com.nimbusds.jose.JOSEException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -34,16 +43,13 @@ import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
+import org.junit.jupiter.api.Test;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 
-import org.junit.Test;
-
-import static org.junit.Assert.*;
-
-public class SubordinateStatementTest {
+class SubordinateStatementTest {
 
         // private static EntityID SUPERIOR_ID = new
         // EntityID("https://int.example.com");
@@ -74,8 +80,8 @@ public class SubordinateStatementTest {
                 }
         }
 
-        @Test
-        public void testRoundTrip() throws JOSEException, ParseException, BadJOSEException {
+	@Test
+	void roundTrip() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 SubordinateStatement statement = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
@@ -95,8 +101,8 @@ public class SubordinateStatementTest {
                 assertTrue(claimsSet.isExpired(new Date(EXP.getTime() + 1000)));
         }
 
-        @Test
-        public void testParseIllegalJWT() {
+	@Test
+	void parseIllegalJWT() {
 
                 try {
                         SubordinateStatement.parse("a.b.c");
@@ -107,8 +113,8 @@ public class SubordinateStatementTest {
                 }
         }
 
-        @Test
-        public void testIllegalClaimsSet() throws ParseException, JOSEException {
+	@Test
+	void illegalClaimsSet() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
 
@@ -133,8 +139,8 @@ public class SubordinateStatementTest {
                 }
         }
 
-        @Test
-        public void testRejectSignWhenSubordinateJWKSetMissing() throws ParseException, JOSEException {
+	@Test
+	void rejectSignWhenSubordinateJWKSetMissing() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
 
@@ -150,8 +156,8 @@ public class SubordinateStatementTest {
                 }
         }
 
-        @Test
-        public void testRejectSignWhenSigningJWKPresentInSubordinateJWKSet() throws ParseException, JOSEException {
+	@Test
+	void rejectSignWhenSigningJWKPresentInSubordinateJWKSet() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
 
@@ -164,8 +170,8 @@ public class SubordinateStatementTest {
                 }
         }
 
-        @Test
-        public void testIssuerAndSubjectNotEqual() throws ParseException, JOSEException {
+	@Test
+	void issuerAndSubjectNotEqual() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 claimsSet.setIssuer(new Issuer(SUB.getValue()));
@@ -178,8 +184,8 @@ public class SubordinateStatementTest {
                 }
         }
 
-        @Test
-        public void testInvalidSignature() throws JOSEException, java.text.ParseException, ParseException {
+	@Test
+	void invalidSignature() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 SubordinateStatement statement = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
@@ -202,14 +208,14 @@ public class SubordinateStatementTest {
                 }
         }
 
-        // AI Generated Test
+	// AI Generated Test
 
-        // Covers SubordinateStatement.sign(claimsSet, jwk, jwsAlg) — the 3-arg
-        // overload not exercised by the pre-existing tests. Asserts only on the
-        // JWS header fields produced by this overload (alg, typ, kid); signature
-        // verification is already covered by testRoundTrip and testInvalidSignature.
-        @Test
-        public void testSignWithExplicitAlgorithm() throws JOSEException {
+	// Covers SubordinateStatement.sign(claimsSet, jwk, jwsAlg) — the 3-arg
+	// overload not exercised by the pre-existing tests. Asserts only on the
+	// JWS header fields produced by this overload (alg, typ, kid); signature
+	// verification is already covered by testRoundTrip and testInvalidSignature.
+	@Test
+	void signWithExplicitAlgorithm() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
 
@@ -223,13 +229,13 @@ public class SubordinateStatementTest {
                 assertEquals(3, header.toJSONObject().size());
         }
 
-        // Covers SubordinateStatement.parse(SignedJWT) — the overload that does
-        // not pass through SignedJWT.parse(String). The unique guarantee here is
-        // that the supplied SignedJWT instance is retained (not re-parsed), which
-        // assertSame proves; claims-set equality after a round trip is already
-        // covered by testRoundTrip and is not reasserted.
-        @Test
-        public void testParseFromSignedJWT() throws JOSEException, ParseException {
+	// Covers SubordinateStatement.parse(SignedJWT) — the overload that does
+	// not pass through SignedJWT.parse(String). The unique guarantee here is
+	// that the supplied SignedJWT instance is retained (not re-parsed), which
+	// assertSame proves; claims-set equality after a round trip is already
+	// covered by testRoundTrip and is not reasserted.
+	@Test
+	void parseFromSignedJWT() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 SignedJWT signedJWT = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK).getSignedJWT();
@@ -239,12 +245,12 @@ public class SubordinateStatementTest {
                 assertSame(signedJWT, parsedStatement.getSignedJWT());
         }
 
-        // Covers the kid-header validation path of SubordinateStatement.parse(String).
-        // Asserts only the wrapped error message specific to a missing kid; the
-        // generic illegal-JWT and missing-claim paths are covered by
-        // testParseIllegalJWT and testIllegalClaimsSet.
-        @Test
-        public void testParseMissingKeyIDHeader() throws JOSEException, ParseException {
+	// Covers the kid-header validation path of SubordinateStatement.parse(String).
+	// Asserts only the wrapped error message specific to a missing kid; the
+	// generic illegal-JWT and missing-claim paths are covered by
+	// testParseIllegalJWT and testIllegalClaimsSet.
+	@Test
+	void parseMissingKeyIDHeader() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.RS256)
@@ -261,10 +267,10 @@ public class SubordinateStatementTest {
                 }
         }
 
-        // Covers the typ-header validation path of SubordinateStatement.parse(String).
-        // Asserts only the wrapped error message specific to a missing/invalid typ.
-        @Test
-        public void testParseMissingTypeHeader() throws JOSEException, ParseException {
+	// Covers the typ-header validation path of SubordinateStatement.parse(String).
+	// Asserts only the wrapped error message specific to a missing/invalid typ.
+	@Test
+	void parseMissingTypeHeader() throws Exception {
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(ISS, SUB, IAT, EXP,
                                 JWK_SET.toPublicJWKSet());
                 JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.RS256)
@@ -283,8 +289,8 @@ public class SubordinateStatementTest {
         }
 
 
-        @Test
-        public void testEquals_sameInstance() throws JOSEException {
+	@Test
+	void equalsSameInstance() throws Exception {
 
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
                         ISS,
@@ -300,8 +306,8 @@ public class SubordinateStatementTest {
         }
 
 
-        @Test
-        public void testEquals_null() throws JOSEException {
+	@Test
+	void equalsNull() throws Exception {
 
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
                         ISS,
@@ -312,12 +318,12 @@ public class SubordinateStatementTest {
 
                 SubordinateStatement ss = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
 
-                assertFalse(ss.equals(null));
+		assertNotEquals(null, ss);
         }
 
 
-        @Test
-        public void testEquals_sameSerializedJWT() throws JOSEException, ParseException {
+	@Test
+	void equalsSameSerializedJWT() throws Exception {
 
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
                         ISS,
@@ -335,8 +341,8 @@ public class SubordinateStatementTest {
         }
 
 
-        @Test
-        public void testEquals_differentObjectType() throws JOSEException {
+	@Test
+	void equalsDifferentObjectType() throws Exception {
 
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
                         ISS,
@@ -347,12 +353,12 @@ public class SubordinateStatementTest {
 
                 SubordinateStatement ss = SubordinateStatement.sign(claimsSet, SUPERIOR_RSA_JWK);
 
-                assertFalse(ss.equals(ss.getSignedJWT().serialize()));
+		assertNotEquals(ss, ss.getSignedJWT().serialize());
         }
 
 
-        @Test
-        public void testEquals_differentSerializedJWT() throws JOSEException {
+	@Test
+	void equalsDifferentSerializedJWT() throws Exception {
 
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
                         ISS,
@@ -372,13 +378,13 @@ public class SubordinateStatementTest {
 
                 SubordinateStatement ss2 = SubordinateStatement.sign(otherClaimsSet, SUPERIOR_RSA_JWK);
 
-                assertFalse(ss1.equals(ss2));
-                assertFalse(ss2.equals(ss1));
+		assertNotEquals(ss1, ss2);
+		assertNotEquals(ss2, ss1);
         }
 
 
-        @Test
-        public void testEquals_sameClaimsSignedTwice() throws JOSEException {
+	@Test
+	void equalsSameClaimsSignedTwice() throws Exception {
 
                 SubordinateStatementClaimsSet claimsSet = new SubordinateStatementClaimsSet(
                         ISS,

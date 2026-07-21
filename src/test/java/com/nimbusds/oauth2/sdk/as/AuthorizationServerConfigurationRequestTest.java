@@ -21,22 +21,29 @@ package com.nimbusds.oauth2.sdk.as;
 import java.util.Arrays;
 
 import com.nimbusds.oauth2.sdk.SerializeException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.Issuer;
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 
-public class AuthorizationServerConfigurationRequestTest extends TestCase {
+class AuthorizationServerConfigurationRequestTest {
 
 
-	public void testConstant() {
+	@Test
+	void constant() {
 
 		assertEquals("/.well-known/oauth-authorization-server", AuthorizationServerConfigurationRequest.OAUTH_SERVER_WELL_KNOWN_PATH);
 	}
 
 
-	public void testConstruct() {
+	@Test
+	void construct() {
 
 		for (Issuer issuer: Arrays.asList(new Issuer("https://c2id.com"), new Issuer("https://c2id.com/"))) {
 
@@ -54,7 +61,8 @@ public class AuthorizationServerConfigurationRequestTest extends TestCase {
 
 	// https://tools.ietf.org/html/rfc8414#section-3.1
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/300/rfc8414-oauth-metadata-implement-default
-	public void testConstructWithExistingPathInIssuer_infix() {
+	@Test
+	void constructWithExistingPathInIssuerInfix() {
 
 		Issuer issuer = new Issuer("https://c2id.com/some/issuer");
 
@@ -71,7 +79,8 @@ public class AuthorizationServerConfigurationRequestTest extends TestCase {
 
 	// https://tools.ietf.org/html/rfc8414#section-3.1
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/300/rfc8414-oauth-metadata-implement-default
-	public void testConstructWithExistingPathInIssuer_postfix() {
+	@Test
+	void constructWithExistingPathInIssuerPostfix() {
 
 		Issuer issuer = new Issuer("https://c2id.com/some/issuer");
 
@@ -88,7 +97,8 @@ public class AuthorizationServerConfigurationRequestTest extends TestCase {
 
 	// https://tools.ietf.org/html/rfc8414#section-3.1
 	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/300/rfc8414-oauth-metadata-implement-default
-	public void testConstructWithExistingPathInIssuer_defaultPostfix() {
+	@Test
+	void constructWithExistingPathInIssuerDefaultPostfix() {
 
 		Issuer issuer = new Issuer("https://c2id.com/some/issuer");
 
@@ -103,7 +113,8 @@ public class AuthorizationServerConfigurationRequestTest extends TestCase {
 	}
 
 
-	public void testConstructFromInvalidIssuer() {
+	@Test
+	void constructFromInvalidIssuer() {
 
 		try {
 			new AuthorizationServerConfigurationRequest(new Issuer("c2id.com")).toHTTPRequest();

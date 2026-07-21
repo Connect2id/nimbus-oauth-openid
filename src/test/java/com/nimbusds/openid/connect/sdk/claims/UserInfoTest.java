@@ -21,9 +21,15 @@ package com.nimbusds.openid.connect.sdk.claims;
 import java.net.URI;
 import java.util.*;
 
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -31,8 +37,6 @@ import com.nimbusds.jose.util.Base64;
 import com.nimbusds.jose.util.DateUtils;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagException;
-import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
@@ -52,10 +56,11 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgori
 import com.nimbusds.secevent.sdk.claims.TXN;
 
 
-public class UserInfoTest extends TestCase {
+class UserInfoTest {
 
 
-	public void testClaimNameConstants() {
+	@Test
+	void claimNameConstants() {
 
 		// Basic
 		assertTrue(UserInfo.getStandardClaimNames().contains("iss"));
@@ -103,7 +108,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testParseRoundTrip()
+	@Test
+	void parseRoundTrip()
 		throws Exception {
 
 		// Example JSON from messages spec
@@ -145,7 +151,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testWithAddress()
+	@Test
+	void withAddress()
 		throws Exception {
 
 		String json = "{" +
@@ -197,7 +204,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testConstructor() {
+	@Test
+	void constructor() {
 
 		Subject subject = new Subject("alice");
 
@@ -243,7 +251,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testGettersAndSetters()
+	@Test
+	void gettersAndSetters()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("sub"));
@@ -336,7 +345,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testGettersAndSetters_withDeprecatedEmail()
+	@Test
+	void gettersAndSettersWithDeprecatedEmail()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("sub"));
@@ -429,7 +439,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testLanguageTaggedGettersAndSetters()
+	@Test
+	void languageTaggedGettersAndSetters()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("sub"));
@@ -513,7 +524,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testPutAll() {
+	@Test
+	void putAll() {
 
 		Subject alice = new Subject("alice");
 
@@ -531,7 +543,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testPullAllSubjectMismatch() {
+	@Test
+	void pullAllSubjectMismatch() {
 
 		Subject alice = new Subject("alice");
 		Subject bob = new Subject("bob");
@@ -554,7 +567,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testPutAllMap() {
+	@Test
+	void putAllMap() {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
 		userInfo.setName("Alice");
@@ -570,8 +584,9 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testParseInvalidEmailAddress_ignore()
-		throws ParseException {
+	@Test
+	void parseInvalidEmailAddressIgnore()
+		throws Exception {
 
 		JSONObject o = new JSONObject();
 		o.put("sub", "alice");
@@ -585,7 +600,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAggregatedClaims_addAndGet() {
+	@Test
+	void aggregatedClaimsAddAndGet() {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
 
@@ -644,7 +660,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testDistributedClaims_addAndGet()
+	@Test
+	void distributedClaimsAddAndGet()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
@@ -709,7 +726,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testParseDistributedClaimsExample()
+	@Test
+	void parseDistributedClaimsExample()
 		throws Exception {
 
 		String json =
@@ -757,7 +775,7 @@ public class UserInfoTest extends TestCase {
 
 				assertEquals("https://creditagency.example.com/claims_here", dc.getSourceEndpoint().toString());
 				assertEquals("ksj3n283dke", dc.getAccessToken().getValue());
-				assertTrue(dc.getAccessToken() instanceof TypelessAccessToken);
+				assertInstanceOf(TypelessAccessToken.class, dc.getAccessToken());
 
 			} else {
 				fail();
@@ -768,7 +786,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testPutAll_mergeAggregatedAndDistributedClaims()
+	@Test
+	void putAllMergeAggregatedAndDistributedClaims()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
@@ -829,7 +848,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testPutAll_mergeDistributedClaims()
+	@Test
+	void putAllMergeDistributedClaims()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
@@ -900,7 +920,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testPutAll_withExternalClaims_preventSourceIDConflict()
+	@Test
+	void putAllWithExternalClaimsPreventSourceIDConflict()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
@@ -935,7 +956,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testIssuerClaim()
+	@Test
+	void issuerClaim()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
@@ -964,7 +986,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAudienceClaim_single()
+	@Test
+	void audienceClaimSingle()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
@@ -991,8 +1014,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-
-	public void testAudienceClaim_list()
+	@Test
+	void audienceClaimList()
 		throws Exception {
 
 		UserInfo userInfo = new UserInfo(new Subject("alice"));
@@ -1022,7 +1045,8 @@ public class UserInfoTest extends TestCase {
 	// Identity assurance
 
 	// Deprecated id_document
-	public void testParseExample_1() throws ParseException {
+	@Test
+	void parseExample1() throws Exception {
 
 		String json =
 			"{" +
@@ -1091,7 +1115,8 @@ public class UserInfoTest extends TestCase {
 
 	// Deprecated id_document
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/userinfo.json
-	public void testAssurance_basicUserInfo()
+	@Test
+	void assuranceBasicUserInfo()
 		throws Exception {
 
 		String json = "{" +
@@ -1161,7 +1186,8 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/aggregated_claims.json
-	public void testAssurance_aggregatedExample() throws Exception {
+	@Test
+	void assuranceAggregatedExample() throws Exception {
 
 		String json = "{" +
 			"  \"iss\": \"https://server.example.com\"," +
@@ -1220,7 +1246,8 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/all_in_one.json
-	public void testAssurance_allInOneExample() throws Exception {
+	@Test
+	void assuranceAllInOneExample() throws Exception {
 
 		String json = "{" +
 			"  \"iss\": \"https://server.example.com\"," +
@@ -1307,7 +1334,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAssurance_distributedExample() throws Exception {
+	@Test
+	void assuranceDistributedExample() throws Exception {
 
 		String json = "{" +
 			"  \"iss\": \"https://server.example.com\"," +
@@ -1341,7 +1369,8 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/siop_aggregated_and_distributed_claims.json
-	public void testAssurance_selfIssuedExample() throws Exception {
+	@Test
+	void assuranceSelfIssuedExample() throws Exception {
 
 		String json = "{" +
 			"  \"iss\": \"https://https://self-issued.me\"," +
@@ -1412,8 +1441,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.1
-	public void testAssurance_parseExample_idDocument_deprecatedFormat()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleIdDocumentDeprecatedFormat()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1502,8 +1532,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document
-	public void testAssurance_parseExample_document()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleDocument()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1616,8 +1647,9 @@ public class UserInfoTest extends TestCase {
 	}
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-and-verifier-detai
-	public void testAssurance_parseExample_documentAndVerifierDetails()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleDocumentAndVerifierDetails()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1713,8 +1745,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-with-external-atta
-	public void testAssurance_parseExample_documentWithExternalAttachments()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleDocumentWithExternalAttachments()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1837,8 +1870,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-with-other-checks
-	public void testAssurance_parseExample_documentWithOtherChecks()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleDocumentWithOtherChecks()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -1990,8 +2024,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-utility-statement-with-atta
-	public void testAssurance_parseExample_utilityStatementWithAttachments()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleUtilityStatementWithAttachments()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2096,8 +2131,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-utility-statement
-	public void testAssurance_parseExample_documentPlusUtilityStatement()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleDocumentPlusUtilityStatement()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2225,8 +2261,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.8
-	public void testAssurance_parseExample_idDocumentPlusUtilityBill_deprecated()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleIdDocumentPlusUtilityBillDeprecated()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2292,8 +2329,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-notified-eid-system-eidas
-	public void testAssurance_parseExample_notifiedEIDAS()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleNotifiedEIDAS()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2340,8 +2378,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.10
-	public void testAssurance_parseExample_electronicRecord()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleElectronicRecord()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2438,8 +2477,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-vouch
-	public void testAssurance_parseExample_vouch()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleVouch()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2524,8 +2564,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.12
-	public void testAssurance_parseExample_vouchWithEmbeddedAttachments()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleVouchWithEmbeddedAttachments()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2645,8 +2686,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#name-document-with-validation-an
-	public void testAssurance_parseExample_documentWithValidationAndVerificationDetails()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleDocumentWithValidationAndVerificationDetails()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2743,8 +2785,9 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://openid.bitbucket.io/eKYC-IDA/openid-connect-4-identity-assurance-1_0-master.html#section-8.14
-	public void testAssurance_parseExample_multipleVerifiedClaims()
-		throws ParseException {
+	@Test
+	void assuranceParseExampleMultipleVerifiedClaims()
+		throws Exception {
 
 		String json =
 			"{" +
@@ -2825,7 +2868,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAssurance_basicGettersAndSetters() throws ParseException {
+	@Test
+	void assuranceBasicGettersAndSetters() throws Exception {
 
 		Subject subject = new Subject("alice");
 		UserInfo userInfo = new UserInfo(subject);
@@ -2904,7 +2948,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAssurance_langTaggedGettersAndSetters() throws ParseException, LangTagException {
+	@Test
+	void assuranceLangTaggedGettersAndSetters() throws Exception {
 
 		Subject subject = new Subject("alice");
 		UserInfo userInfo = new UserInfo(subject);
@@ -3039,7 +3084,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAssurance_verifiedClaimsGetterAndSetter() throws ParseException {
+	@Test
+	void assuranceVerifiedClaimsGetterAndSetter() throws Exception {
 
 		Subject subject = new Subject("alice");
 		UserInfo userInfo = new UserInfo(subject);
@@ -3100,7 +3146,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAssurance_verifiedClaimsListGetterAndSetter() throws ParseException {
+	@Test
+	void assuranceVerifiedClaimsListGetterAndSetter() throws Exception {
 
 		PersonClaims claimsSet1 = new PersonClaims();
 		claimsSet1.setGivenName("Alice");
@@ -3136,7 +3183,8 @@ public class UserInfoTest extends TestCase {
 
 
 	// https://bitbucket.org/openid/ekyc-ida/src/master/examples/response/multiple_verified_claims.json
-	public void testAssurance_exampleMultipleVerifiedClaims() throws ParseException {
+	@Test
+	void assuranceExampleMultipleVerifiedClaims() throws Exception {
 
 		String json = "{" +
 			"  \"sub\":\"66dd9858-9e0c-460c-a173-0b7291c5c1b2\", " + // to make valid userinfo
@@ -3219,7 +3267,8 @@ public class UserInfoTest extends TestCase {
 	}
 
 
-	public void testAssurance_onlineExampleWithVerifiedClaims() throws ParseException {
+	@Test
+	void assuranceOnlineExampleWithVerifiedClaims() throws Exception {
 
 		// The verification details for some eIDAS process
 		Date now = new Date();

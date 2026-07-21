@@ -25,8 +25,8 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
 
 import java.net.URL;
 import java.util.Collections;
@@ -34,11 +34,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class DPoPAccessTokenTest extends TestCase {
+
+class DPoPAccessTokenTest {
 
 
-	public void testValueConstructor()
+	@Test
+	void valueConstructor()
 		throws Exception {
 
 		AccessToken token = new DPoPAccessToken("abc");
@@ -67,7 +73,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testValueConstructor_lifetime_scope()
+	@Test
+	void valueConstructorLifetimeScope()
 		throws Exception {
 
 		Scope scope = new Scope("read", "write");
@@ -104,7 +111,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testValueConstructor_lifetime_scope_uri()
+	@Test
+	void valueConstructorLifetimeScopeUri()
 		throws Exception {
 
 		Scope scope = new Scope("read", "write");
@@ -143,7 +151,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testValueConstructor_lifetime_scope_rar_uri()
+	@Test
+	void valueConstructorLifetimeScopeRarUri()
 		throws Exception {
 
 		Scope scope = new Scope("read", "write");
@@ -188,7 +197,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader()
+	@Test
+	void parseFromHeader()
 		throws Exception {
 
 		AccessToken token = AccessToken.parse("DPoP abc", AccessTokenType.DPOP);
@@ -203,7 +213,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_caseInsensitive()
+	@Test
+	void parseFromHeaderCaseInsensitive()
 		throws Exception {
 
 		AccessToken token = DPoPAccessToken.parse("DPOP abc", AccessTokenType.DPOP);
@@ -218,7 +229,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_missing() {
+	@Test
+	void parseFromHeaderMissing() {
 
 		try {
 			AccessToken.parse(null, AccessTokenType.DPOP);
@@ -230,7 +242,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_missingName() {
+	@Test
+	void parseFromHeaderMissingName() {
 
 		try {
 			AccessToken.parse("abc", AccessTokenType.DPOP);
@@ -243,7 +256,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHeader_missingValue() {
+	@Test
+	void parseFromHeaderMissingValue() {
 
 		try {
 			AccessToken.parse("DPoP ", AccessTokenType.DPOP);
@@ -256,7 +270,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromQueryParameters()
+	@Test
+	void parseFromQueryParameters()
 		throws Exception {
 
 		Map<String,List<String>> params = new HashMap<>();
@@ -266,7 +281,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromQueryParameters_missing() {
+	@Test
+	void parseFromQueryParametersMissing() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("some_param", Collections.singletonList("abc"));
@@ -282,7 +298,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromQueryParameters_empty() {
+	@Test
+	void parseFromQueryParametersEmpty() {
 
 		Map<String,List<String>> params = new HashMap<>();
 		params.put("access_token", Collections.singletonList(""));
@@ -298,7 +315,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPRequest()
+	@Test
+	void parseFromHTTPRequest()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/reg/123"));
@@ -310,7 +328,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPRequest_missing()
+	@Test
+	void parseFromHTTPRequestMissing()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/reg/123"));
@@ -325,7 +344,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromHTTPRequest_invalid()
+	@Test
+	void parseFromHTTPRequestInvalid()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/reg/123"));
@@ -341,8 +361,9 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromJSONObject_invalidAuthorizationDetails()
-		throws ParseException {
+	@Test
+	void parseFromJSONObjectInvalidAuthorizationDetails()
+		throws Exception {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("access_token", "abc");
@@ -358,7 +379,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testParseFromJSONObject_invalidIssuedTokenType() {
+	@Test
+	void parseFromJSONObjectInvalidIssuedTokenType() {
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("access_token", "abc");
@@ -374,7 +396,8 @@ public class DPoPAccessTokenTest extends TestCase {
 	}
 
 
-	public void testCustomParameters() {
+	@Test
+	void customParameters() {
 
 		DPoPAccessToken token = new DPoPAccessToken("abc");
 
