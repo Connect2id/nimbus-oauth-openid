@@ -211,8 +211,7 @@ public class TrustMarkVerifier {
 		}
 
 		JWKSet issuerJWKSet = resolveIssuerJWKSet(issuerID, anchorID, anchorJWKSet, now, issuerJWKSets);
-		verifySignature(trustMark, issuerJWKSet, permittedJWSAlgs,
-				"Trust mark signature verification failed");
+		verifySignature(trustMark, issuerJWKSet, permittedJWSAlgs, "Invalid trust mark");
 
 		TrustMarkDelegation delegation = trustMarkClaims.getDelegation();
 
@@ -252,7 +251,7 @@ public class TrustMarkVerifier {
 						"Trust mark issuer entity configuration is not within its validity window");
 			}
 			verifySignature(issuerEC, issuerEC.getClaimsSet().getJWKSet(), permittedJWSAlgs,
-					"Trust mark issuer entity configuration signature verification failed");
+					"Invalid trust mark issuer entity configuration");
 			issuerJWKSet = issuerEC.getClaimsSet().getJWKSet();
 		}
 
@@ -290,7 +289,7 @@ public class TrustMarkVerifier {
 		}
 
 		verifySignature(delegation, trustMarkOwner.getJWKSet(), permittedJWSAlgs,
-				"Trust mark delegation signature verification failed");
+				"Invalid trust mark delegation");
 	}
 
 	private static void verifySignature(final OpenIDFederationJWT jwt,

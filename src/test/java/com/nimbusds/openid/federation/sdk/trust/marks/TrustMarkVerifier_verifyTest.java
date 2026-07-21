@@ -915,7 +915,10 @@ public class TrustMarkVerifier_verifyTest {
 			verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 			fail();
 		} catch (ResolveException e) {
-			assertTrue(e.getMessage().startsWith("Trust mark signature verification failed"));
+			assertEquals(
+                                "Invalid trust mark: JWT rejected: Another JOSE algorithm expected, or no matching key(s) found",
+                                e.getMessage()
+                        );
 		}
 
 		verifyRetrieverNeverFetched(retriever);
@@ -988,8 +991,10 @@ public class TrustMarkVerifier_verifyTest {
 			verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 			fail();
 		} catch (ResolveException e) {
-			assertTrue(e.getMessage().startsWith(
-					"Trust mark issuer entity configuration signature verification failed"));
+			assertEquals(
+                                "Invalid trust mark issuer entity configuration: JWT rejected: Another JOSE algorithm expected, or no matching key(s) found",
+                                e.getMessage()
+                        );
 		}
 
 		verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
@@ -1127,7 +1132,10 @@ public class TrustMarkVerifier_verifyTest {
 			verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 			fail();
 		} catch (ResolveException e) {
-			assertTrue(e.getMessage().startsWith("Trust mark signature verification failed"));
+			assertEquals(
+                                "Invalid trust mark: JWT rejected: Another JOSE algorithm expected, or no matching key(s) found",
+                                e.getMessage()
+                        );
 		}
 
 		verifyRetrieverNeverFetched(retriever);

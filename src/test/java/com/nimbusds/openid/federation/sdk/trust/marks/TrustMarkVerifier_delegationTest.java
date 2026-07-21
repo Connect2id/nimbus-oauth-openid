@@ -609,7 +609,10 @@ public class TrustMarkVerifier_delegationTest {
 			verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
 			fail();
 		} catch (ResolveException e) {
-			assertTrue(e.getMessage().startsWith("Trust mark delegation signature verification failed"));
+			assertEquals(
+                                "Invalid trust mark delegation: JWT rejected: Another JOSE algorithm expected, or no matching key(s) found",
+                                e.getMessage()
+                        );
 		}
 
 		verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
