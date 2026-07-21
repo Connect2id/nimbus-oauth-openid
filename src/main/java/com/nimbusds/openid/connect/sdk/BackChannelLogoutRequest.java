@@ -233,13 +233,8 @@ public class BackChannelLogoutRequest extends AbstractRequest {
 
 		// Lenient on content-type
 
-		String query = httpRequest.getQuery();
-
-		if (query == null)
-			throw new ParseException("Missing URI query string");
-
+		String query = httpRequest.getBody();
 		Map<String,List<String>> params = URLUtils.parseParameters(query);
-
 		return parse(URIUtils.getBaseURI(httpRequest.getURI()), params);
 	}
 }

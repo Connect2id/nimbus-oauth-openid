@@ -48,9 +48,7 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class BackChannelLogoutRequestTest {
@@ -170,7 +168,7 @@ class BackChannelLogoutRequestTest {
 			BackChannelLogoutRequest.parse(httpRequest);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Missing URI query string", e.getMessage());
+			assertEquals("Missing logout_token parameter", e.getMessage());
 		}
 	}
 
@@ -268,4 +266,21 @@ class BackChannelLogoutRequestTest {
 		assertEquals(LOGOUT_ENDPOINT_URI, request.getEndpointURI());
 		assertEquals(logoutToken.serialize(), request.getLogoutToken().serialize());
 	}
+
+
+        @Test
+        void ignoreLogoutTokenInQueryString() {
+
+                JWT logoutToken = createSignedLogoutToken();
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, LOGOUT_ENDPOINT_URI);
+                httpRequest.appendQueryString("logout_token=" + logoutToken.serialize());
+
+                try {
+                        BackChannelLogoutRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing logout_token parameter", e.getMessage());
+                }
+        }
 }
