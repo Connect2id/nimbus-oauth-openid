@@ -18,38 +18,38 @@
 package secevent.sdk.claims;
 
 
+import com.nimbusds.secevent.sdk.claims.TXN;
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
-import org.junit.jupiter.api.Test;
-import com.nimbusds.secevent.sdk.claims.TXN;
 
 
 class TXNTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String value = "abc";
+                String value = "abc";
 
-		TXN txn = new TXN(value);
+                TXN txn = new TXN(value);
 
-		assertEquals(value, txn.getValue());
-	}
-
-
-	@Test
-	void equality() {
-
-		assertEquals(new TXN("abc"), new TXN("abc"));
-	}
+                assertEquals(value, txn.getValue());
+        }
 
 
-	@Test
-	void inEquality() {
+        @Test
+        void equality() {
 
-		assertNotEquals(new TXN("abc"), new TXN("ABC"));
-		assertNotEquals(new TXN("abc"), new TXN("123"));
-	}
+                assertEquals(new TXN("abc"), new TXN("abc"));
+        }
+
+
+        @Test
+        void inEquality() {
+
+                assertNotEquals(new TXN("abc"), new TXN("ABC"));
+                assertNotEquals(new TXN("abc"), new TXN("123"));
+        }
 }

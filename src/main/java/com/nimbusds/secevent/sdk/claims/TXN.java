@@ -18,16 +18,13 @@
 package com.nimbusds.secevent.sdk.claims;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * Transaction identifier.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Security Event Token (SET) (RFC 8417)
  *     <li>OpenID Connect for Identity Assurance 1.0
@@ -37,24 +34,23 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public final class TXN extends Identifier {
 
 
-	private static final long serialVersionUID = 6919844477369481587L;
+        private static final long serialVersionUID = 6919844477369481587L;
 
 
-	/**
-	 * Creates a new transaction identifier with the specified value.
-	 *
-	 * @param value The transaction identifier value. Must not be
-	 *              {@code null}.
-	 */
-	public TXN(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new transaction identifier with the specified value.
+         *
+         * @param value The transaction identifier value. Must not be {@code null}.
+         */
+        public TXN(final String value) {
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof TXN &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof TXN &&
+                        this.toString().equals(object.toString());
+        }
 }
