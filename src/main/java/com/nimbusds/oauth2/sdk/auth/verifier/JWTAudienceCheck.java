@@ -19,22 +19,19 @@ package com.nimbusds.oauth2.sdk.auth.verifier;
 
 
 /**
- * The {@code client_secret_jwt} and {@code private_key_jwt} audience (aud)
- * claim check.
+ * The {@code client_secret_jwt} and {@code private_key_jwt} audience (aud) claim check.
  */
 public enum JWTAudienceCheck {
 
 
         /**
-         * The JWT audience (aud) must be single-valued and contain only the
-         * required value.
+         * The JWT audience (aud) must be single-valued and contain only the required value.
          */
         STRICT,
 
 
         /**
-         * The JWT audience (aud) may be multi-valued, one which must be the
-         * required value.
+         * The JWT audience (aud) may be multi-valued, one which must be the required value.
          */
         LEGACY
 }

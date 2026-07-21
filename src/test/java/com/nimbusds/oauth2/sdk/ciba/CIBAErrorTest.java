@@ -18,8 +18,8 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -28,43 +28,43 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class CIBAErrorTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("expired_login_hint_token", CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getCode());
-		assertEquals("Expired login_hint_token", CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getDescription());
-		assertNull(CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getURI());
-		assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getHTTPStatusCode());
+                assertEquals("expired_login_hint_token", CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getCode());
+                assertEquals("Expired login_hint_token", CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getDescription());
+                assertNull(CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getURI());
+                assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.EXPIRED_LOGIN_HINT_TOKEN.getHTTPStatusCode());
 
-		assertEquals("unknown_user_id", CIBAError.UNKNOWN_USER_ID.getCode());
-		assertEquals("Unknown user ID", CIBAError.UNKNOWN_USER_ID.getDescription());
-		assertNull(CIBAError.UNKNOWN_USER_ID.getURI());
-		assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.UNKNOWN_USER_ID.getHTTPStatusCode());
+                assertEquals("unknown_user_id", CIBAError.UNKNOWN_USER_ID.getCode());
+                assertEquals("Unknown user ID", CIBAError.UNKNOWN_USER_ID.getDescription());
+                assertNull(CIBAError.UNKNOWN_USER_ID.getURI());
+                assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.UNKNOWN_USER_ID.getHTTPStatusCode());
 
-		assertEquals("missing_user_code", CIBAError.MISSING_USER_CODE.getCode());
-		assertEquals("Required user_code is missing", CIBAError.MISSING_USER_CODE.getDescription());
-		assertNull(CIBAError.MISSING_USER_CODE.getURI());
-		assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.MISSING_USER_CODE.getHTTPStatusCode());
+                assertEquals("missing_user_code", CIBAError.MISSING_USER_CODE.getCode());
+                assertEquals("Required user_code is missing", CIBAError.MISSING_USER_CODE.getDescription());
+                assertNull(CIBAError.MISSING_USER_CODE.getURI());
+                assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.MISSING_USER_CODE.getHTTPStatusCode());
 
-		assertEquals("invalid_user_code", CIBAError.INVALID_USER_CODE.getCode());
-		assertEquals("Invalid user_code", CIBAError.INVALID_USER_CODE.getDescription());
-		assertNull(CIBAError.INVALID_USER_CODE.getURI());
-		assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.INVALID_USER_CODE.getHTTPStatusCode());
+                assertEquals("invalid_user_code", CIBAError.INVALID_USER_CODE.getCode());
+                assertEquals("Invalid user_code", CIBAError.INVALID_USER_CODE.getDescription());
+                assertNull(CIBAError.INVALID_USER_CODE.getURI());
+                assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.INVALID_USER_CODE.getHTTPStatusCode());
 
-		assertEquals("invalid_binding_message", CIBAError.INVALID_BINDING_MESSAGE.getCode());
-		assertEquals("Invalid or unacceptable binding_message", CIBAError.INVALID_BINDING_MESSAGE.getDescription());
-		assertNull(CIBAError.INVALID_BINDING_MESSAGE.getURI());
-		assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.INVALID_BINDING_MESSAGE.getHTTPStatusCode());
+                assertEquals("invalid_binding_message", CIBAError.INVALID_BINDING_MESSAGE.getCode());
+                assertEquals("Invalid or unacceptable binding_message", CIBAError.INVALID_BINDING_MESSAGE.getDescription());
+                assertNull(CIBAError.INVALID_BINDING_MESSAGE.getURI());
+                assertEquals(HTTPResponse.SC_BAD_REQUEST, CIBAError.INVALID_BINDING_MESSAGE.getHTTPStatusCode());
 
-		// push specific errors
-		assertEquals("expired_token", CIBAError.EXPIRED_TOKEN.getCode());
-		assertEquals("The auth_req_id has expired", CIBAError.EXPIRED_TOKEN.getDescription());
-		assertNull(CIBAError.EXPIRED_TOKEN.getURI());
-		assertEquals(0, CIBAError.EXPIRED_TOKEN.getHTTPStatusCode());
+                // push specific errors
+                assertEquals("expired_token", CIBAError.EXPIRED_TOKEN.getCode());
+                assertEquals("The auth_req_id has expired", CIBAError.EXPIRED_TOKEN.getDescription());
+                assertNull(CIBAError.EXPIRED_TOKEN.getURI());
+                assertEquals(0, CIBAError.EXPIRED_TOKEN.getHTTPStatusCode());
 
-		assertEquals("transaction_failed", CIBAError.TRANSACTION_FAILED.getCode());
-		assertEquals("The transaction failed due to an unexpected condition", CIBAError.TRANSACTION_FAILED.getDescription());
-		assertNull(CIBAError.TRANSACTION_FAILED.getURI());
-		assertEquals(0, CIBAError.TRANSACTION_FAILED.getHTTPStatusCode());
-	}
+                assertEquals("transaction_failed", CIBAError.TRANSACTION_FAILED.getCode());
+                assertEquals("The transaction failed due to an unexpected condition", CIBAError.TRANSACTION_FAILED.getDescription());
+                assertNull(CIBAError.TRANSACTION_FAILED.getURI());
+                assertEquals(0, CIBAError.TRANSACTION_FAILED.getHTTPStatusCode());
+        }
 }

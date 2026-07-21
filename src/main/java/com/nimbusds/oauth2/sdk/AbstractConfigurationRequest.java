@@ -18,40 +18,39 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 
+import java.net.URI;
+
 
 /**
- * The base abstract class for OAuth 2.0 and OpenID Connect configuration
- * requests.
+ * The base abstract class for OAuth 2.0 and OpenID Connect configuration requests.
  */
 public abstract class AbstractConfigurationRequest extends AbstractRequest {
 
 
-	/**
-	 * Creates a new base abstract request.
-	 *
-	 * @param baseURI       The base URI. Must not be {@code null}.
-	 * @param wellKnownPath The well-known path to prepend to any existing
-	 *                      path component in the base URI. Must not be
-	 *                      {@code null}.
-	 * @param strategy      The well-known path composition strategy. Must
-	 *                      not be {@code null}.
-	 */
-	protected AbstractConfigurationRequest(final URI baseURI, final String wellKnownPath, final WellKnownPathComposeStrategy strategy) {
+        /**
+         * Creates a new base abstract request.
+         *
+         * @param baseURI       The base URI. Must not be {@code null}.
+         * @param wellKnownPath The well-known path to prepend to any existing path component in the
+         *                      base URI. Must not be {@code null}.
+         * @param strategy      The well-known path composition strategy. Must not be {@code null}.
+         */
+        protected AbstractConfigurationRequest(final URI baseURI,
+                                               final String wellKnownPath,
+                                               final WellKnownPathComposeStrategy strategy) {
 
-		super(WellKnownPathComposeStrategy.POSTFIX.equals(strategy) ?
-			URI.create(URIUtils.removeTrailingSlash(baseURI) + wellKnownPath) :
-			URIUtils.prependPath(baseURI, wellKnownPath));
-	}
+                super(WellKnownPathComposeStrategy.POSTFIX.equals(strategy) ?
+                              URI.create(URIUtils.removeTrailingSlash(baseURI) + wellKnownPath) :
+                              URIUtils.prependPath(baseURI, wellKnownPath));
+        }
 
 
-	@Override
-	public HTTPRequest toHTTPRequest() {
+        @Override
+        public HTTPRequest toHTTPRequest() {
 
-		return new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
-	}
+                return new HTTPRequest(HTTPRequest.Method.GET, getEndpointURI());
+        }
 }

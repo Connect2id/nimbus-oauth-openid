@@ -34,14 +34,10 @@ import java.util.Objects;
 
 
 /**
- * SAML 2.0 bearer assertion details for OAuth 2.0 client authentication and
- * authorisation grants.
- *
+ * SAML 2.0 bearer assertion details for OAuth 2.0 client authentication and authorisation grants.
  * <p>Used for {@link com.nimbusds.oauth2.sdk.SAML2BearerGrant SAML 2.0 bearer
  * assertion grants}.
- *
  * <p>Example SAML 2.0 assertion:
- *
  * <pre>
  * &lt;Assertion IssueInstant="2010-10-01T20:07:34.619Z"
  *            ID="ef1xsbZxPV2oqjd7HTLRLIBlBb7"
@@ -72,9 +68,7 @@ import java.util.Objects;
  *     &lt;/AuthnStatement&gt;
  * &lt;/Assertion&gt;
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Security Assertion Markup Language (SAML) 2.0 Profile for OAuth 2.0
  *         Client Authentication and Authorization Grants (RFC 7522)
@@ -84,175 +78,162 @@ import java.util.Objects;
 public class SAML2AssertionDetails extends AssertionDetails {
 
 
-	/**
-	 * The subject format (optional).
-	 */
-	private final String subjectFormat;
+        /**
+         * The subject format (optional).
+         */
+        private final String subjectFormat;
 
 
-	/**
-	 * The subject authentication time (optional).
-	 */
-	private final Date subjectAuthTime;
+        /**
+         * The subject authentication time (optional).
+         */
+        private final Date subjectAuthTime;
 
 
-	/**
-	 * The subject Authentication Context Class Reference (ACR) (optional).
-	 */
-	private final ACR subjectACR;
+        /**
+         * The subject Authentication Context Class Reference (ACR) (optional).
+         */
+        private final ACR subjectACR;
 
 
-	/**
-	 * The time before which this assertion must not be accepted for
-	 * processing (optional).
-	 */
-	private final Date nbf;
+        /**
+         * The time before which this assertion must not be accepted for processing (optional).
+         */
+        private final Date nbf;
 
 
-	/**
-	 * The client IPv4 or IPv6 address (optional).
-	 */
-	private final InetAddress clientAddress;
+        /**
+         * The client IPv4 or IPv6 address (optional).
+         */
+        private final InetAddress clientAddress;
 
 
-	/**
-	 * The attribute statement (optional).
-	 */
-	private final Map<String,List<String>> attrStatement;
+        /**
+         * The attribute statement (optional).
+         */
+        private final Map<String, List<String>> attrStatement;
 
 
-	/**
-	 * Creates a new SAML 2.0 bearer assertion details instance. The
-	 * expiration time is set to five minutes from the current system time.
-	 * Generates a default identifier for the assertion. The issue time is
-	 * set to the current system time.
-	 *
-	 * @param issuer   The issuer. Must not be {@code null}.
-	 * @param subject  The subject. Must not be {@code null}.
-	 * @param audience The audience, typically the URI of the authorisation
-	 *                 server's token endpoint. Must not be {@code null}.
-	 */
-	public SAML2AssertionDetails(final Issuer issuer,
-				     final Subject subject,
-				     final Audience audience) {
+        /**
+         * Creates a new SAML 2.0 bearer assertion details instance. The expiration time is set to
+         * five minutes from the current system time. Generates a default identifier for the
+         * assertion. The issue time is set to the current system time.
+         *
+         * @param issuer   The issuer. Must not be {@code null}.
+         * @param subject  The subject. Must not be {@code null}.
+         * @param audience The audience, typically the URI of the authorisation server's token
+         *                 endpoint. Must not be {@code null}.
+         */
+        public SAML2AssertionDetails(final Issuer issuer,
+                                     final Subject subject,
+                                     final Audience audience) {
 
-		this(issuer, subject, null, null, null, audience.toSingleAudienceList(),
-			new Date(new Date().getTime() + 5*60*1000L), null, new Date(),
-			new Identifier(), null, null);
-	}
-
-
-	/**
-	 * Creates a new SAML 2.0 bearer assertion details instance.
-	 *
-	 * @param issuer          The issuer. Must not be {@code null}.
-	 * @param subject         The subject. Must not be {@code null}.
-	 * @param subjectFormat   The subject format, {@code null} if not
-	 *                        specified.
-	 * @param subjectAuthTime The subject authentication time, {@code null}
-	 *                        if not specified.
-	 * @param subjectACR      The subject Authentication Context Class
-	 *                        Reference (ACR), {@code null} if not
-	 *                        specified.
-	 * @param audience        The audience, typically including the URI of the
-	 *                        authorisation server's token endpoint. Must not be
-	 *                        {@code null}.
-	 * @param exp             The expiration time. Must not be {@code null}.
-	 * @param nbf             The time before which the assertion must not
-	 *                        be accepted for processing, {@code null} if
-	 *                        not specified.
-	 * @param iat             The time at which the assertion was issued.
-	 *                        Must not be {@code null}.
-	 * @param id              Unique identifier for the assertion. Must not
-	 *                        be {@code null}.
-	 * @param clientAddress   The client address, {@code null} if not
-	 *                        specified.
-	 * @param attrStatement   The attribute statement (in simplified form),
-	 *                        {@code null} if not specified.
-	 */
-	public SAML2AssertionDetails(final Issuer issuer,
-				     final Subject subject,
-				     final String subjectFormat,
-				     final Date subjectAuthTime,
-				     final ACR subjectACR,
-				     final List<Audience> audience,
-				     final Date exp,
-				     final Date nbf,
-				     final Date iat,
-				     final Identifier id,
-				     final InetAddress clientAddress,
-				     final Map<String,List<String>> attrStatement) {
-
-		super(issuer, subject, audience, Objects.requireNonNull(iat), exp, Objects.requireNonNull(id));
-		this.subjectFormat = subjectFormat;
-		this.subjectAuthTime = subjectAuthTime;
-		this.subjectACR = subjectACR;
-		this.clientAddress = clientAddress;
-		this.nbf = nbf;
-		this.attrStatement = attrStatement;
-	}
+                this(issuer, subject, null, null, null, audience.toSingleAudienceList(),
+                     new Date(new Date().getTime() + 5 * 60 * 1000L), null, new Date(),
+                     new Identifier(), null, null);
+        }
 
 
-	/**
-	 * Returns the optional subject format.
-	 *
-	 * @return The subject format, {@code null} if not specified.
-	 */
-	public String getSubjectFormat() {
-		return subjectFormat;
-	}
+        /**
+         * Creates a new SAML 2.0 bearer assertion details instance.
+         *
+         * @param issuer          The issuer. Must not be {@code null}.
+         * @param subject         The subject. Must not be {@code null}.
+         * @param subjectFormat   The subject format, {@code null} if not specified.
+         * @param subjectAuthTime The subject authentication time, {@code null} if not specified.
+         * @param subjectACR      The subject Authentication Context Class Reference (ACR),
+         *                        {@code null} if not specified.
+         * @param audience        The audience, typically including the URI of the authorisation
+         *                        server's token endpoint. Must not be {@code null}.
+         * @param exp             The expiration time. Must not be {@code null}.
+         * @param nbf             The time before which the assertion must not be accepted for
+         *                        processing, {@code null} if not specified.
+         * @param iat             The time at which the assertion was issued. Must not be
+         *                        {@code null}.
+         * @param id              Unique identifier for the assertion. Must not be {@code null}.
+         * @param clientAddress   The client address, {@code null} if not specified.
+         * @param attrStatement   The attribute statement (in simplified form), {@code null} if not
+         *                        specified.
+         */
+        public SAML2AssertionDetails(final Issuer issuer,
+                                     final Subject subject,
+                                     final String subjectFormat,
+                                     final Date subjectAuthTime,
+                                     final ACR subjectACR,
+                                     final List<Audience> audience,
+                                     final Date exp,
+                                     final Date nbf,
+                                     final Date iat,
+                                     final Identifier id,
+                                     final InetAddress clientAddress,
+                                     final Map<String, List<String>> attrStatement) {
+
+                super(issuer, subject, audience, Objects.requireNonNull(iat), exp, Objects.requireNonNull(id));
+                this.subjectFormat = subjectFormat;
+                this.subjectAuthTime = subjectAuthTime;
+                this.subjectACR = subjectACR;
+                this.clientAddress = clientAddress;
+                this.nbf = nbf;
+                this.attrStatement = attrStatement;
+        }
 
 
-	/**
-	 * Returns the optional subject authentication time.
-	 *
-	 * @return The subject authentication time, {@code null} if not
-	 *         specified.
-	 */
-	public Date getSubjectAuthenticationTime() {
-		return subjectAuthTime;
-	}
+        /**
+         * Returns the optional subject format.
+         *
+         * @return The subject format, {@code null} if not specified.
+         */
+        public String getSubjectFormat() {
+                return subjectFormat;
+        }
 
 
-	/**
-	 * Returns the optional subject Authentication Context Class Reference
-	 * (ACR).
-	 *
-	 * @return The subject ACR, {@code null} if not specified.
-	 */
-	public ACR getSubjectACR() {
-		return subjectACR;
-	}
+        /**
+         * Returns the optional subject authentication time.
+         *
+         * @return The subject authentication time, {@code null} if not specified.
+         */
+        public Date getSubjectAuthenticationTime() {
+                return subjectAuthTime;
+        }
 
 
-	/**
-	 * Returns the optional not-before time.
-	 *
-	 * @return The not-before time, {@code null} if not specified.
-	 */
-	public Date getNotBeforeTime() {
-		return nbf;
-	}
+        /**
+         * Returns the optional subject Authentication Context Class Reference (ACR).
+         *
+         * @return The subject ACR, {@code null} if not specified.
+         */
+        public ACR getSubjectACR() {
+                return subjectACR;
+        }
 
 
-	/**
-	 * Returns the optional client address to which this assertion is
-	 * bound.
-	 *
-	 * @return The client address, {@code null} if not specified.
-	 */
-	public InetAddress getClientInetAddress() {
-		return clientAddress;
-	}
+        /**
+         * Returns the optional not-before time.
+         *
+         * @return The not-before time, {@code null} if not specified.
+         */
+        public Date getNotBeforeTime() {
+                return nbf;
+        }
 
 
-	/**
-	 * Returns the optional attribute statement.
-	 *
-	 * @return The attribute statement (in simplified form), {@code null}
-	 *         if not specified.
-	 */
-	public Map<String, List<String>> getAttributeStatement() {
-		return attrStatement;
-	}
+        /**
+         * Returns the optional client address to which this assertion is bound.
+         *
+         * @return The client address, {@code null} if not specified.
+         */
+        public InetAddress getClientInetAddress() {
+                return clientAddress;
+        }
+
+
+        /**
+         * Returns the optional attribute statement.
+         *
+         * @return The attribute statement (in simplified form), {@code null} if not specified.
+         */
+        public Map<String, List<String>> getAttributeStatement() {
+                return attrStatement;
+        }
 }

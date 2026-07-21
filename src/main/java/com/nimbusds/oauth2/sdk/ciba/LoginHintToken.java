@@ -23,9 +23,7 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Login hint token.
- *
  * <p>Related specifications:
- *
  * <ul>
  *      <li>OpenID Connect CIBA Flow - Core 1.0.
  * </ul>
@@ -48,8 +46,8 @@ public class LoginHintToken extends Identifier {
 
 
         /**
-         * Creates a new login hint token with a randomly generated 256-bit
-         * (32-byte) value, Base64URL-encoded.
+         * Creates a new login hint token with a randomly generated 256-bit (32-byte) value,
+         * Base64URL-encoded.
          */
         public LoginHintToken() {
                 super();

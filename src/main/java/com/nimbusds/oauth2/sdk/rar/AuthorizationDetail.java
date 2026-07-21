@@ -30,11 +30,10 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
+
 /**
  * Authorisation detail.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  * </ul>
@@ -57,8 +56,7 @@ public class AuthorizationDetail {
                 /**
                  * Creates a new authorisation detail builder.
                  *
-                 * @param type The authorisation type. Must not be
-                 *             {@code null}.
+                 * @param type The authorisation type. Must not be {@code null}.
                  */
                 public Builder(final AuthorizationType type) {
                         jsonObject.put("type", type.getValue());
@@ -68,8 +66,7 @@ public class AuthorizationDetail {
                 /**
                  * Sets the locations.
                  *
-                 * @param locations The locations, {@code null} if not
-                 *                  specified.
+                 * @param locations The locations, {@code null} if not specified.
                  *
                  * @return This builder.
                  */
@@ -103,8 +100,7 @@ public class AuthorizationDetail {
                 /**
                  * Sets the data types.
                  *
-                 * @param dataTypes The data types, {@code null} if not
-                 *                  specified.
+                 * @param dataTypes The data types, {@code null} if not specified.
                  *
                  * @return This builder.
                  */
@@ -121,8 +117,7 @@ public class AuthorizationDetail {
                 /**
                  * Sets the identifier.
                  *
-                 * @param identifier The identifier, {@code null} if not
-                 *                   specified.
+                 * @param identifier The identifier, {@code null} if not specified.
                  *
                  * @return This builder.
                  */
@@ -139,8 +134,7 @@ public class AuthorizationDetail {
                 /**
                  * Sets the privileges.
                  *
-                 * @param privileges The privileges, {@code null} if not
-                 *                   specified.
+                 * @param privileges The privileges, {@code null} if not specified.
                  *
                  * @return This builder.
                  */
@@ -216,8 +210,7 @@ public class AuthorizationDetail {
         /**
          * Returns the locations.
          *
-         * @return The locations as an unmodifiable list, {@code null} if not
-         *         specified.
+         * @return The locations as an unmodifiable list, {@code null} if not specified.
          */
         public List<Location> getLocations() {
                 List<String> values = getStringListField("locations");
@@ -235,8 +228,7 @@ public class AuthorizationDetail {
         /**
          * Returns the actions.
          *
-         * @return The actions as an unmodifiable list, {@code null} if not
-         *         specified.
+         * @return The actions as an unmodifiable list, {@code null} if not specified.
          */
         public List<Action> getActions() {
                 List<String> values = getStringListField("actions");
@@ -254,8 +246,7 @@ public class AuthorizationDetail {
         /**
          * Returns the data types.
          *
-         * @return The data type as an unmodifiable list, {@code null} if not
-         *         specified.
+         * @return The data type as an unmodifiable list, {@code null} if not specified.
          */
         public List<DataType> getDataTypes() {
                 List<String> values = getStringListField("datatypes");
@@ -292,8 +283,7 @@ public class AuthorizationDetail {
         /**
          * Returns the privileges.
          *
-         * @return The privileges as an unmodifiable list, {@code null} if not
-         *         specified.
+         * @return The privileges as an unmodifiable list, {@code null} if not specified.
          */
         public List<Privilege> getPrivileges() {
                 List<String> values = getStringListField("privileges");
@@ -325,8 +315,7 @@ public class AuthorizationDetail {
          *
          * @param name The field name.
          *
-         * @return The field value, {@code null} if not specified or parsing
-         *         failed.
+         * @return The field value, {@code null} if not specified or parsing failed.
          */
         public String getStringField(final String name) {
                 try {
@@ -342,8 +331,7 @@ public class AuthorizationDetail {
          *
          * @param name The field name.
          *
-         * @return The field value, {@code null} if not specified or parsing
-         *         failed.
+         * @return The field value, {@code null} if not specified or parsing failed.
          */
         public List<String> getStringListField(final String name) {
                 try {
@@ -359,8 +347,7 @@ public class AuthorizationDetail {
          *
          * @param name The field name.
          *
-         * @return The field value, {@code null} if not specified or parsing
-         *         failed.
+         * @return The field value, {@code null} if not specified or parsing failed.
          */
         public JSONObject getJSONObjectField(final String name) {
                 try {
@@ -385,9 +372,13 @@ public class AuthorizationDetail {
 
         @Override
         public boolean equals(Object o) {
-                if (this == o) return true;
-                if (!(o instanceof AuthorizationDetail)) return false;
-                AuthorizationDetail detail = (AuthorizationDetail) o;
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof AuthorizationDetail)) {
+                        return false;
+                }
+                AuthorizationDetail detail = (AuthorizationDetail)o;
                 return Objects.equals(jsonObject, detail.jsonObject);
         }
 
@@ -399,8 +390,7 @@ public class AuthorizationDetail {
 
 
         /**
-         * Returns the JSON array representation of the specified authorisation
-         * details.
+         * Returns the JSON array representation of the specified authorisation details.
          *
          * @param details The authorisation details. Must not be {@code null}.
          *
@@ -408,7 +398,7 @@ public class AuthorizationDetail {
          */
         public static JSONArray toJSONArray(final List<AuthorizationDetail> details) {
                 JSONArray jsonArray = new JSONArray();
-                for (AuthorizationDetail detail : details) {
+                for (AuthorizationDetail detail: details) {
                         jsonArray.add(detail.toJSONObject());
                 }
                 return jsonArray;
@@ -416,8 +406,7 @@ public class AuthorizationDetail {
 
 
         /**
-         * Returns the JSON array string representation of the specified
-         * authorisation details.
+         * Returns the JSON array string representation of the specified authorisation details.
          *
          * @param details The authorisation details. Must not be {@code null}.
          *
@@ -454,8 +443,7 @@ public class AuthorizationDetail {
 
 
         /**
-         * Parses an authorisation details list from the specified JSON objects
-         * list.
+         * Parses an authorisation details list from the specified JSON objects list.
          *
          * @param jsonObjects The JSON objects list. Must not be {@code null}.
          *
@@ -468,7 +456,7 @@ public class AuthorizationDetail {
 
                 List<AuthorizationDetail> details = new LinkedList<>();
 
-                int i=0;
+                int i = 0;
                 for (JSONObject jsonObject: ListUtils.removeNullItems(jsonObjects)) {
 
                         AuthorizationDetail detail;
@@ -485,8 +473,7 @@ public class AuthorizationDetail {
 
 
         /**
-         * Parses an authorisation details list from the specified JSON array
-         * string.
+         * Parses an authorisation details list from the specified JSON array string.
          *
          * @param json The JSON string. Must not be {@code null}.
          *

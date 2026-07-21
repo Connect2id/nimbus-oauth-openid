@@ -23,10 +23,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -35,75 +32,75 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TokenIntrospectionErrorResponseTest {
 
 
-	@Test
-	void stdErrors() {
+        @Test
+        void stdErrors() {
 
-		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
-		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_CLIENT));
+                assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
+                assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_CLIENT));
 
-		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.MISSING_TOKEN));
-		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_REQUEST));
-		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_TOKEN));
-		assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.INSUFFICIENT_SCOPE));
+                assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.MISSING_TOKEN));
+                assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_REQUEST));
+                assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_TOKEN));
+                assertTrue(TokenIntrospectionErrorResponse.getStandardErrors().contains(BearerTokenError.INSUFFICIENT_SCOPE));
 
-		assertEquals(5, TokenIntrospectionErrorResponse.getStandardErrors().size());
-	}
-
-
-	@Test
-	void noErrorObject() {
-
-		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(null);
-		assertFalse(errorResponse.indicatesSuccess());
-		assertNull(errorResponse.getErrorObject());
-		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertNull(httpResponse.getEntityContentType());
-		assertNull(httpResponse.getContent());
-	}
+                assertEquals(5, TokenIntrospectionErrorResponse.getStandardErrors().size());
+        }
 
 
-	@Test
-	void invalidClientAuth()
-		throws Exception {
+        @Test
+        void noErrorObject() {
 
-		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(OAuth2Error.INVALID_CLIENT);
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(OAuth2Error.INVALID_CLIENT, errorResponse.getErrorObject());
-
-		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
-
-		assertEquals(401, httpResponse.getStatusCode());
-		assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
-		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode());
-		assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription());
-
-		errorResponse = TokenIntrospectionErrorResponse.parse(httpResponse);
-
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(OAuth2Error.INVALID_CLIENT, errorResponse.getErrorObject());
-	}
+                TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(null);
+                assertFalse(errorResponse.indicatesSuccess());
+                assertNull(errorResponse.getErrorObject());
+                HTTPResponse httpResponse = errorResponse.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertNull(httpResponse.getEntityContentType());
+                assertNull(httpResponse.getContent());
+        }
 
 
-	@Test
-	void invalidClientAuthz()
-		throws Exception {
+        @Test
+        void invalidClientAuth()
+                throws Exception {
 
-		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(BearerTokenError.INVALID_TOKEN);
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(BearerTokenError.INVALID_TOKEN, errorResponse.getErrorObject());
+                TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(OAuth2Error.INVALID_CLIENT);
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(OAuth2Error.INVALID_CLIENT, errorResponse.getErrorObject());
 
-		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
+                HTTPResponse httpResponse = errorResponse.toHTTPResponse();
 
-		assertEquals(401, httpResponse.getStatusCode());
-		assertEquals(BearerTokenError.INVALID_TOKEN.toWWWAuthenticateHeader(), httpResponse.getWWWAuthenticate());
-		assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
-		assertEquals(BearerTokenError.INVALID_TOKEN.getCode(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode());
-		assertEquals(BearerTokenError.INVALID_TOKEN.getDescription(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription());
+                assertEquals(401, httpResponse.getStatusCode());
+                assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
+                assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription());
 
-		errorResponse = TokenIntrospectionErrorResponse.parse(httpResponse);
+                errorResponse = TokenIntrospectionErrorResponse.parse(httpResponse);
 
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(BearerTokenError.INVALID_TOKEN, errorResponse.getErrorObject());
-	}
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(OAuth2Error.INVALID_CLIENT, errorResponse.getErrorObject());
+        }
+
+
+        @Test
+        void invalidClientAuthz()
+                throws Exception {
+
+                TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(BearerTokenError.INVALID_TOKEN);
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(BearerTokenError.INVALID_TOKEN, errorResponse.getErrorObject());
+
+                HTTPResponse httpResponse = errorResponse.toHTTPResponse();
+
+                assertEquals(401, httpResponse.getStatusCode());
+                assertEquals(BearerTokenError.INVALID_TOKEN.toWWWAuthenticateHeader(), httpResponse.getWWWAuthenticate());
+                assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
+                assertEquals(BearerTokenError.INVALID_TOKEN.getCode(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getCode());
+                assertEquals(BearerTokenError.INVALID_TOKEN.getDescription(), ErrorObject.parse(httpResponse.getContentAsJSONObject()).getDescription());
+
+                errorResponse = TokenIntrospectionErrorResponse.parse(httpResponse);
+
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(BearerTokenError.INVALID_TOKEN, errorResponse.getErrorObject());
+        }
 }

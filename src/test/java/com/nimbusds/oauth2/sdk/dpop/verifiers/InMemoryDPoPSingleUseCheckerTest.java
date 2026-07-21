@@ -1,104 +1,105 @@
  /*
- * oauth2-oidc-sdk
- *
- * Copyright 2012-2021, Connect2id Ltd and contributors.
- *
- * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
- * this file except in compliance with the License. You may obtain a copy of the
- * License at
- *
- *    http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software distributed
- * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
- * CONDITIONS OF ANY KIND, either express or implied. See the License for the
- * specific language governing permissions and limitations under the License.
- */
+  * oauth2-oidc-sdk
+  *
+  * Copyright 2012-2021, Connect2id Ltd and contributors.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+  * this file except in compliance with the License. You may obtain a copy of the
+  * License at
+  *
+  *    http://www.apache.org/licenses/LICENSE-2.0
+  *
+  * Unless required by applicable law or agreed to in writing, software distributed
+  * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+  * CONDITIONS OF ANY KIND, either express or implied. See the License for the
+  * specific language governing permissions and limitations under the License.
+  */
 
-package com.nimbusds.oauth2.sdk.dpop.verifiers;
+ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
  import com.nimbusds.oauth2.sdk.id.JWTID;
  import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.api.AfterEach;
+ import org.junit.jupiter.api.BeforeEach;
+ import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
-
-public class InMemoryDPoPSingleUseCheckerTest {
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.fail;
 
 
-	InMemoryDPoPSingleUseChecker checker;
+ public class InMemoryDPoPSingleUseCheckerTest {
 
 
-	public static final long LIFETIME_SECONDS = 2;
+         InMemoryDPoPSingleUseChecker checker;
 
 
-	public static final long PURGE_INTERVAL_SECONDS = 3;
+         public static final long LIFETIME_SECONDS = 2;
 
 
-	@BeforeEach
-	void setUp()
-		throws Exception {
-
-		checker = new InMemoryDPoPSingleUseChecker(
-			LIFETIME_SECONDS,
-			PURGE_INTERVAL_SECONDS
-		);
-	}
+         public static final long PURGE_INTERVAL_SECONDS = 3;
 
 
-	@AfterEach
-	void tearDown()
-		throws Exception {
+         @BeforeEach
+         void setUp()
+                 throws Exception {
 
-		if (checker == null) {
-			return;
-		}
+                 checker = new InMemoryDPoPSingleUseChecker(
+                         LIFETIME_SECONDS,
+                         PURGE_INTERVAL_SECONDS
+                 );
+         }
 
-		checker.shutdown();
-	}
+
+         @AfterEach
+         void tearDown()
+                 throws Exception {
+
+                 if (checker == null) {
+                         return;
+                 }
+
+                 checker.shutdown();
+         }
 
 
-	@Test
-	void run() throws Exception {
+         @Test
+         void run()
+                 throws Exception {
 
-		assertEquals(0, checker.getCacheSize());
+                 assertEquals(0, checker.getCacheSize());
 
-		DPoPIssuer issuer = new DPoPIssuer("client-123");
-		JWTID jti = new JWTID(12);
+                 DPoPIssuer issuer = new DPoPIssuer("client-123");
+                 JWTID jti = new JWTID(12);
 
-		DPoPProofUse dPoPProofUse = new DPoPProofUse(issuer, jti, LIFETIME_SECONDS);
+                 DPoPProofUse dPoPProofUse = new DPoPProofUse(issuer, jti, LIFETIME_SECONDS);
 
-		checker.markAsUsed(dPoPProofUse);
+                 checker.markAsUsed(dPoPProofUse);
 
-		assertEquals(1, checker.getCacheSize());
+                 assertEquals(1, checker.getCacheSize());
 
-		// Replay
-		try {
-			checker.markAsUsed(dPoPProofUse);
-			fail();
-		} catch (AlreadyUsedException e) {
-			assertEquals("Detected jti replay", e.getMessage());
-		}
+                 // Replay
+                 try {
+                         checker.markAsUsed(dPoPProofUse);
+                         fail();
+                 } catch (AlreadyUsedException e) {
+                         assertEquals("Detected jti replay", e.getMessage());
+                 }
 
-		Thread.sleep(PURGE_INTERVAL_SECONDS * 1000 * 2);
+                 Thread.sleep(PURGE_INTERVAL_SECONDS * 1000 * 2);
 
-		assertEquals(0, checker.getCacheSize());
+                 assertEquals(0, checker.getCacheSize());
 
-		checker.markAsUsed(dPoPProofUse);
+                 checker.markAsUsed(dPoPProofUse);
 
-		assertEquals(1, checker.getCacheSize());
+                 assertEquals(1, checker.getCacheSize());
 
-		// Replay
-		try {
-			checker.markAsUsed(dPoPProofUse);
-			fail();
-		} catch (AlreadyUsedException e) {
-			assertEquals("Detected jti replay", e.getMessage());
-		}
-	}
-}
+                 // Replay
+                 try {
+                         checker.markAsUsed(dPoPProofUse);
+                         fail();
+                 } catch (AlreadyUsedException e) {
+                         assertEquals("Detected jti replay", e.getMessage());
+                 }
+         }
+ }

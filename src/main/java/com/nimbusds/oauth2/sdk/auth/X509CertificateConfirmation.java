@@ -40,140 +40,139 @@ import java.util.Objects;
 public final class X509CertificateConfirmation extends AbstractConfirmation {
 
 
-	/**
-	 * The X.509 certificate SHA-256 thumbprint.
-	 */
-	private final Base64URL x5tS256;
+        /**
+         * The X.509 certificate SHA-256 thumbprint.
+         */
+        private final Base64URL x5tS256;
 
 
-	/**
-	 * Creates a new X.509 certificate SHA-256 confirmation.
-	 *
-	 * @param x5tS256 The X.509 certificate SHA-256 thumbprint. Must not
-	 *                be {@code null}.
-	 */
-	public X509CertificateConfirmation(final Base64URL x5tS256) {
-		this.x5tS256 = Objects.requireNonNull(x5tS256);
-	}
+        /**
+         * Creates a new X.509 certificate SHA-256 confirmation.
+         *
+         * @param x5tS256 The X.509 certificate SHA-256 thumbprint. Must not be {@code null}.
+         */
+        public X509CertificateConfirmation(final Base64URL x5tS256) {
+                this.x5tS256 = Objects.requireNonNull(x5tS256);
+        }
 
 
-	/**
-	 * Returns the X.509 certificate SHA-256 thumbprint.
-	 *
-	 * @return The X.509 certificate SHA-256 thumbprint.
-	 */
-	public Base64URL getValue() {
+        /**
+         * Returns the X.509 certificate SHA-256 thumbprint.
+         *
+         * @return The X.509 certificate SHA-256 thumbprint.
+         */
+        public Base64URL getValue() {
 
-		return x5tS256;
-	}
-
-
-	@Override
-	public Map.Entry<String,JSONObject> toJWTClaim() {
-
-		JSONObject cnf = new JSONObject();
-		cnf.put("x5t#S256", x5tS256.toString());
-
-		return new AbstractMap.SimpleImmutableEntry<>(
-			"cnf",
-			cnf
-		);
-	}
+                return x5tS256;
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof X509CertificateConfirmation)) return false;
-		X509CertificateConfirmation that = (X509CertificateConfirmation) o;
-		return x5tS256.equals(that.x5tS256);
-	}
+        @Override
+        public Map.Entry<String, JSONObject> toJWTClaim() {
+
+                JSONObject cnf = new JSONObject();
+                cnf.put("x5t#S256", x5tS256.toString());
+
+                return new AbstractMap.SimpleImmutableEntry<>(
+                        "cnf",
+                        cnf
+                );
+        }
 
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(x5tS256);
-	}
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof X509CertificateConfirmation)) {
+                        return false;
+                }
+                X509CertificateConfirmation that = (X509CertificateConfirmation)o;
+                return x5tS256.equals(that.x5tS256);
+        }
 
 
-	/**
-	 * Parses an X.509 certificate confirmation from the specified JWT
-	 * claims set.
-	 *
-	 * @param jwtClaimsSet The JWT claims set.
-	 *
-	 * @return The X.509 certificate confirmation, {@code null} if not
-	 *         found.
-	 */
-	public static X509CertificateConfirmation parse(final JWTClaimsSet jwtClaimsSet) {
-
-		JSONObject cnf = parseConfirmationJSONObject(jwtClaimsSet);
-
-		if (cnf == null) {
-			return null;
-		}
-
-		return parseFromConfirmationJSONObject(cnf);
-	}
+        @Override
+        public int hashCode() {
+                return Objects.hash(x5tS256);
+        }
 
 
-	/**
-	 * Parses an X.509 certificate confirmation from the specified JSON
-	 * object representation of a JWT claims set.
-	 *
-	 * @param jsonObject The JSON object.
-	 *
-	 * @return The X.509 certificate confirmation, {@code null} if not
-	 *         found.
-	 */
-	public static X509CertificateConfirmation parse(final JSONObject jsonObject) {
+        /**
+         * Parses an X.509 certificate confirmation from the specified JWT claims set.
+         *
+         * @param jwtClaimsSet The JWT claims set.
+         *
+         * @return The X.509 certificate confirmation, {@code null} if not found.
+         */
+        public static X509CertificateConfirmation parse(final JWTClaimsSet jwtClaimsSet) {
 
-		if (! jsonObject.containsKey("cnf")) {
-			return null;
-		}
+                JSONObject cnf = parseConfirmationJSONObject(jwtClaimsSet);
 
-		try {
-			return parseFromConfirmationJSONObject(JSONObjectUtils.getJSONObject(jsonObject, "cnf"));
-		} catch (ParseException e) {
-			return null;
-		}
-	}
+                if (cnf == null) {
+                        return null;
+                }
+
+                return parseFromConfirmationJSONObject(cnf);
+        }
 
 
-	/**
-	 * Parses an X.509 certificate confirmation from the specified
-	 * confirmation ("cnf") JSON object.
-	 *
-	 * @param cnf The confirmation JSON object, {@code null} if none.
-	 *
-	 * @return The X.509 certificate confirmation, {@code null} if not
-	 *         found.
-	 */
-	public static X509CertificateConfirmation parseFromConfirmationJSONObject(final JSONObject cnf) {
+        /**
+         * Parses an X.509 certificate confirmation from the specified JSON object representation of
+         * a JWT claims set.
+         *
+         * @param jsonObject The JSON object.
+         *
+         * @return The X.509 certificate confirmation, {@code null} if not found.
+         */
+        public static X509CertificateConfirmation parse(final JSONObject jsonObject) {
 
-		if (cnf == null) {
-			return null;
-		}
+                if (!jsonObject.containsKey("cnf")) {
+                        return null;
+                }
 
-		try {
-			String x5tString = JSONObjectUtils.getNonBlankString(cnf, "x5t#S256");
-			return new X509CertificateConfirmation(new Base64URL(x5tString));
-
-		} catch (ParseException e) {
-			return null;
-		}
-	}
+                try {
+                        return parseFromConfirmationJSONObject(JSONObjectUtils.getJSONObject(jsonObject, "cnf"));
+                } catch (ParseException e) {
+                        return null;
+                }
+        }
 
 
-	/**
-	 * Creates a confirmation of the specified X.509 certificate.
-	 *
-	 * @param x509Cert The X.509 certificate.
-	 *
-	 * @return The X.509 certificate confirmation.
-	 */
-	public static X509CertificateConfirmation of(final X509Certificate x509Cert) {
+        /**
+         * Parses an X.509 certificate confirmation from the specified confirmation ("cnf") JSON
+         * object.
+         *
+         * @param cnf The confirmation JSON object, {@code null} if none.
+         *
+         * @return The X.509 certificate confirmation, {@code null} if not found.
+         */
+        public static X509CertificateConfirmation parseFromConfirmationJSONObject(final JSONObject cnf) {
 
-		return new X509CertificateConfirmation(X509CertUtils.computeSHA256Thumbprint(x509Cert));
-	}
+                if (cnf == null) {
+                        return null;
+                }
+
+                try {
+                        String x5tString = JSONObjectUtils.getNonBlankString(cnf, "x5t#S256");
+                        return new X509CertificateConfirmation(new Base64URL(x5tString));
+
+                } catch (ParseException e) {
+                        return null;
+                }
+        }
+
+
+        /**
+         * Creates a confirmation of the specified X.509 certificate.
+         *
+         * @param x509Cert The X.509 certificate.
+         *
+         * @return The X.509 certificate confirmation.
+         */
+        public static X509CertificateConfirmation of(final X509Certificate x509Cert) {
+
+                return new X509CertificateConfirmation(X509CertUtils.computeSHA256Thumbprint(x509Cert));
+        }
 }

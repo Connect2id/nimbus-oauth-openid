@@ -18,20 +18,18 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import net.jcip.annotations.Immutable;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.jcip.annotations.Immutable;
-
 
 /**
- * Client credentials grant. Used in access token requests where the client is
- * acting on its own behalf.
- *
+ * Client credentials grant. Used in access token requests where the client is acting on its own
+ * behalf.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
@@ -40,54 +38,50 @@ import net.jcip.annotations.Immutable;
 public class ClientCredentialsGrant extends AuthorizationGrant {
 
 
-	/**
-	 * The grant type.
-	 */
-	public static final GrantType GRANT_TYPE = GrantType.CLIENT_CREDENTIALS;
+        /**
+         * The grant type.
+         */
+        public static final GrantType GRANT_TYPE = GrantType.CLIENT_CREDENTIALS;
 
 
-	/**
-	 * Creates a new client credentials grant. The actual client
-	 * credentials are included in the
-	 * {@link com.nimbusds.oauth2.sdk.auth.ClientAuthentication client
-	 * authentication} of the {@link com.nimbusds.oauth2.sdk.TokenRequest}.
-	 */
-	public ClientCredentialsGrant() {
+        /**
+         * Creates a new client credentials grant. The actual client credentials are included in the
+         * {@link com.nimbusds.oauth2.sdk.auth.ClientAuthentication client authentication} of the
+         * {@link com.nimbusds.oauth2.sdk.TokenRequest}.
+         */
+        public ClientCredentialsGrant() {
 
-		super(GRANT_TYPE);
-	}
-
-
-	@Override
-	public Map<String,List<String>> toParameters() {
-
-		Map<String,List<String>> params = new LinkedHashMap<>();
-		params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
-		return params;
-	}
+                super(GRANT_TYPE);
+        }
 
 
-	/**
-	 * Parses a client credentials grant from the specified request body
-	 * parameters.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * grant_type=client_credentials
-	 * </pre>
-	 *
-	 * @param params The parameters.
-	 *
-	 * @return The client credentials grant.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ClientCredentialsGrant parse(final Map<String,List<String>> params)
-		throws ParseException {
+        @Override
+        public Map<String, List<String>> toParameters() {
 
-		GrantType.ensure(GRANT_TYPE, params);
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
+                return params;
+        }
 
-		return new ClientCredentialsGrant();
-	}
+
+        /**
+         * Parses a client credentials grant from the specified request body parameters.
+         * <p>Example:
+         * <pre>
+         * grant_type=client_credentials
+         * </pre>
+         *
+         * @param params The parameters.
+         *
+         * @return The client credentials grant.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ClientCredentialsGrant parse(final Map<String, List<String>> params)
+                throws ParseException {
+
+                GrantType.ensure(GRANT_TYPE, params);
+
+                return new ClientCredentialsGrant();
+        }
 }

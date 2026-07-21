@@ -23,51 +23,49 @@ import com.nimbusds.oauth2.sdk.GeneralException;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class InvalidClientExceptionTest {
 
 
-	@Test
-	void inheritance() {
+        @Test
+        void inheritance() {
 
-		assertInstanceOf(GeneralException.class, InvalidClientException.BAD_ID);
-	}
-
-
-	@Test
-	void testStatic() {
-
-		assertEquals("Bad client ID", InvalidClientException.BAD_ID.getMessage());
-		assertEquals("Client not registered for the authentication method", InvalidClientException.NOT_REGISTERED_FOR_AUTH_METHOD.getMessage());
-		assertEquals("Client has no registered secret", InvalidClientException.NO_REGISTERED_SECRET.getMessage());
-		assertEquals("Client has no registered JWK set", InvalidClientException.NO_REGISTERED_JWK_SET.getMessage());
-		assertEquals("Expired client secret", InvalidClientException.EXPIRED_SECRET.getMessage());
-		assertEquals("Bad client secret", InvalidClientException.BAD_SECRET.getMessage());
-		assertEquals("Bad JWT HMAC", InvalidClientException.BAD_JWT_HMAC.getMessage());
-		assertEquals("No matching JWKs found", InvalidClientException.NO_MATCHING_JWK.getMessage());
-		assertEquals("Bad JWT signature", InvalidClientException.BAD_JWT_SIGNATURE.getMessage());
-		assertEquals("Couldn't validate client X.509 certificate: No matching client JWK found", InvalidClientException.BAD_SELF_SIGNED_CLIENT_CERTIFICATE.getMessage());
-	}
+                assertInstanceOf(GeneralException.class, InvalidClientException.BAD_ID);
+        }
 
 
-	@Test
-	void constructor() {
+        @Test
+        void testStatic() {
 
-		InvalidClientException e = new InvalidClientException("message");
-		assertEquals("message", e.getMessage());
-	}
+                assertEquals("Bad client ID", InvalidClientException.BAD_ID.getMessage());
+                assertEquals("Client not registered for the authentication method", InvalidClientException.NOT_REGISTERED_FOR_AUTH_METHOD.getMessage());
+                assertEquals("Client has no registered secret", InvalidClientException.NO_REGISTERED_SECRET.getMessage());
+                assertEquals("Client has no registered JWK set", InvalidClientException.NO_REGISTERED_JWK_SET.getMessage());
+                assertEquals("Expired client secret", InvalidClientException.EXPIRED_SECRET.getMessage());
+                assertEquals("Bad client secret", InvalidClientException.BAD_SECRET.getMessage());
+                assertEquals("Bad JWT HMAC", InvalidClientException.BAD_JWT_HMAC.getMessage());
+                assertEquals("No matching JWKs found", InvalidClientException.NO_MATCHING_JWK.getMessage());
+                assertEquals("Bad JWT signature", InvalidClientException.BAD_JWT_SIGNATURE.getMessage());
+                assertEquals("Couldn't validate client X.509 certificate: No matching client JWK found", InvalidClientException.BAD_SELF_SIGNED_CLIENT_CERTIFICATE.getMessage());
+        }
 
 
-	@Test
-	void toInvalidClientErrorObject() {
+        @Test
+        void constructor() {
 
-		ErrorObject error = new InvalidClientException("message").getErrorObject();
-		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), error.getCode());
-		assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), error.getDescription());
-		assertNull(error.getURI());
-	}
+                InvalidClientException e = new InvalidClientException("message");
+                assertEquals("message", e.getMessage());
+        }
+
+
+        @Test
+        void toInvalidClientErrorObject() {
+
+                ErrorObject error = new InvalidClientException("message").getErrorObject();
+                assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), error.getCode());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), error.getDescription());
+                assertNull(error.getURI());
+        }
 }

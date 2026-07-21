@@ -41,193 +41,195 @@ import org.junit.jupiter.api.Test;
 
 import javax.net.ssl.SSLSocketFactory;
 import java.net.URI;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import java.security.cert.X509Certificate;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class RequestObjectPOSTRequestTest {
 
 
-	private static JWT createRequestJWT() throws JOSEException {
+        private static JWT createRequestJWT()
+                throws JOSEException {
 
-		RSAKey rsaJWK = new RSAKeyGenerator(2048)
-			.keyID("s1")
-			.generate();
+                RSAKey rsaJWK = new RSAKeyGenerator(2048)
+                        .keyID("s1")
+                        .generate();
 
-		AuthorizationRequest ar = new AuthorizationRequest.Builder(
-			new ResponseType(ResponseType.Value.CODE),
-			new ClientID("123"))
-			.redirectionURI(URI.create("https://example.com/cb"))
-			.state(new State())
-			.build();
+                AuthorizationRequest ar = new AuthorizationRequest.Builder(
+                        new ResponseType(ResponseType.Value.CODE),
+                        new ClientID("123"))
+                        .redirectionURI(URI.create("https://example.com/cb"))
+                        .state(new State())
+                        .build();
 
-		SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), ar.toJWTClaimsSet());
-		jwt.sign(new RSASSASigner(rsaJWK));
-		return jwt;
-	}
-
-
-	@Test
-	void jwtLifeCycle() throws Exception {
-
-		JWT jwt = createRequestJWT();
-
-		URI endpoint = URI.create("https://c2id.com/requests");
-		RequestObjectPOSTRequest postRequest = new RequestObjectPOSTRequest(endpoint, jwt);
-		assertEquals(endpoint, postRequest.getEndpointURI());
-		assertNull(postRequest.getClientAuthentication());
-		assertNull(postRequest.getTLSClientAuthentication());
-		assertEquals(jwt, postRequest.getRequestObject());
-		assertNull(postRequest.getRequestJSONObject());
-
-		HTTPRequest httpRequest = postRequest.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JWT.toString(), httpRequest.getEntityContentType().toString());
-		assertEquals(jwt.serialize(), httpRequest.getQuery());
-
-		postRequest = RequestObjectPOSTRequest.parse(httpRequest);
-		assertEquals(endpoint, postRequest.getEndpointURI());
-		assertNull(postRequest.getClientAuthentication());
-		assertNull(postRequest.getTLSClientAuthentication());
-		assertEquals(jwt.serialize(), postRequest.getRequestObject().serialize());
-		assertNull(postRequest.getRequestJSONObject());
-	}
+                SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), ar.toJWTClaimsSet());
+                jwt.sign(new RSASSASigner(rsaJWK));
+                return jwt;
+        }
 
 
-	// Plain JSON object with self-signed mTLS
-	@Test
-	void jsonObjectLifeCycleSelfSignedTLSClientAuth() throws Exception {
+        @Test
+        void jwtLifeCycle()
+                throws Exception {
 
-		X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
+                JWT jwt = createRequestJWT();
 
-		JSONObject jsonObject = JSONObjectUtils.toJSONObject(createRequestJWT().getJWTClaimsSet());
+                URI endpoint = URI.create("https://c2id.com/requests");
+                RequestObjectPOSTRequest postRequest = new RequestObjectPOSTRequest(endpoint, jwt);
+                assertEquals(endpoint, postRequest.getEndpointURI());
+                assertNull(postRequest.getClientAuthentication());
+                assertNull(postRequest.getTLSClientAuthentication());
+                assertEquals(jwt, postRequest.getRequestObject());
+                assertNull(postRequest.getRequestJSONObject());
 
-		URI endpoint = URI.create("https://c2id.com/requests");
-		TLSClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(new ClientID("123"), (SSLSocketFactory) null);
-		RequestObjectPOSTRequest postRequest = new RequestObjectPOSTRequest(endpoint, clientAuth, jsonObject);
-		assertEquals(endpoint, postRequest.getEndpointURI());
-		assertEquals(clientAuth, postRequest.getClientAuthentication());
-		assertEquals(clientAuth, postRequest.getTLSClientAuthentication());
-		assertNull(postRequest.getRequestObject());
-		assertEquals(jsonObject, postRequest.getRequestJSONObject());
+                HTTPRequest httpRequest = postRequest.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JWT.toString(), httpRequest.getEntityContentType().toString());
+                assertEquals(jwt.serialize(), httpRequest.getQuery());
 
-		HTTPRequest httpRequest = postRequest.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertNull(httpRequest.getClientX509Certificate());
-		assertNull(httpRequest.getClientX509CertificateSubjectDN());
-		assertEquals(jsonObject, httpRequest.getQueryAsJSONObject());
-
-		httpRequest.setClientX509Certificate(clientCert); // simulate reverse proxy
-		httpRequest.setClientX509CertificateRootDN(clientCert.getIssuerDN().getName());
-		httpRequest.setClientX509CertificateSubjectDN(clientCert.getSubjectDN().getName());
-		postRequest = RequestObjectPOSTRequest.parse(httpRequest);
-
-		assertEquals(endpoint, postRequest.getEndpointURI());
-		SelfSignedTLSClientAuthentication selfSignedTLSClientAuth = (SelfSignedTLSClientAuthentication) postRequest.getTLSClientAuthentication();
-		assertEquals(clientAuth.getClientID(), selfSignedTLSClientAuth.getClientID());
-		assertEquals(clientCert, selfSignedTLSClientAuth.getClientX509Certificate());
-		assertNull(postRequest.getRequestObject());
-		assertEquals(jsonObject, postRequest.getRequestJSONObject());
-	}
+                postRequest = RequestObjectPOSTRequest.parse(httpRequest);
+                assertEquals(endpoint, postRequest.getEndpointURI());
+                assertNull(postRequest.getClientAuthentication());
+                assertNull(postRequest.getTLSClientAuthentication());
+                assertEquals(jwt.serialize(), postRequest.getRequestObject().serialize());
+                assertNull(postRequest.getRequestJSONObject());
+        }
 
 
-	// Plain JSON object with PKI-based mTLS
-	@Test
-	void jsonObjectLifeCyclePKITLSClientAuth() throws Exception {
+        // Plain JSON object with self-signed mTLS
+        @Test
+        void jsonObjectLifeCycleSelfSignedTLSClientAuth()
+                throws Exception {
 
-		JSONObject jsonObject = JSONObjectUtils.toJSONObject(createRequestJWT().getJWTClaimsSet());
+                X509Certificate clientCert = X509CertificateGenerator.generateSampleClientCertificate();
 
-		URI endpoint = URI.create("https://c2id.com/requests");
-		TLSClientAuthentication clientAuth = new PKITLSClientAuthentication(new ClientID("123"), (SSLSocketFactory) null);
-		RequestObjectPOSTRequest postRequest = new RequestObjectPOSTRequest(endpoint, clientAuth, jsonObject);
-		assertEquals(endpoint, postRequest.getEndpointURI());
-		assertEquals(clientAuth, postRequest.getClientAuthentication());
-		assertEquals(clientAuth, postRequest.getTLSClientAuthentication());
-		assertNull(postRequest.getRequestObject());
-		assertEquals(jsonObject, postRequest.getRequestJSONObject());
+                JSONObject jsonObject = JSONObjectUtils.toJSONObject(createRequestJWT().getJWTClaimsSet());
 
-		HTTPRequest httpRequest = postRequest.toHTTPRequest();
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertNull(httpRequest.getClientX509Certificate());
-		assertNull(httpRequest.getClientX509CertificateSubjectDN());
-		assertEquals(jsonObject, httpRequest.getQueryAsJSONObject());
+                URI endpoint = URI.create("https://c2id.com/requests");
+                TLSClientAuthentication clientAuth = new SelfSignedTLSClientAuthentication(new ClientID("123"), (SSLSocketFactory)null);
+                RequestObjectPOSTRequest postRequest = new RequestObjectPOSTRequest(endpoint, clientAuth, jsonObject);
+                assertEquals(endpoint, postRequest.getEndpointURI());
+                assertEquals(clientAuth, postRequest.getClientAuthentication());
+                assertEquals(clientAuth, postRequest.getTLSClientAuthentication());
+                assertNull(postRequest.getRequestObject());
+                assertEquals(jsonObject, postRequest.getRequestJSONObject());
 
-		httpRequest.setClientX509Certificate(X509CertificateGenerator.generateSelfSignedNotSelfIssuedCertificate(
-				"issuer", "123")); // simulate reverse proxy
-		postRequest = RequestObjectPOSTRequest.parse(httpRequest);
+                HTTPRequest httpRequest = postRequest.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertNull(httpRequest.getClientX509Certificate());
+                assertNull(httpRequest.getClientX509CertificateSubjectDN());
+                assertEquals(jsonObject, httpRequest.getQueryAsJSONObject());
 
-		assertEquals(endpoint, postRequest.getEndpointURI());
-		PKITLSClientAuthentication pkiTLSClientAuth = (PKITLSClientAuthentication) postRequest.getTLSClientAuthentication();
-		assertEquals(clientAuth.getClientID(), pkiTLSClientAuth.getClientID());
-		assertNull(postRequest.getRequestObject());
-		assertEquals(jsonObject, postRequest.getRequestJSONObject());
-	}
+                httpRequest.setClientX509Certificate(clientCert); // simulate reverse proxy
+                httpRequest.setClientX509CertificateRootDN(clientCert.getIssuerDN().getName());
+                httpRequest.setClientX509CertificateSubjectDN(clientCert.getSubjectDN().getName());
+                postRequest = RequestObjectPOSTRequest.parse(httpRequest);
 
-
-	@Test
-	void rejectNullJWT() {
-
-		try {
-			new RequestObjectPOSTRequest(
-				URI.create("https://c2id.com/requests"),
-				null);
-
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                assertEquals(endpoint, postRequest.getEndpointURI());
+                SelfSignedTLSClientAuthentication selfSignedTLSClientAuth = (SelfSignedTLSClientAuthentication)postRequest.getTLSClientAuthentication();
+                assertEquals(clientAuth.getClientID(), selfSignedTLSClientAuth.getClientID());
+                assertEquals(clientCert, selfSignedTLSClientAuth.getClientX509Certificate());
+                assertNull(postRequest.getRequestObject());
+                assertEquals(jsonObject, postRequest.getRequestJSONObject());
+        }
 
 
-	@Test
-	void rejectUnsecuredJWT() throws Exception {
+        // Plain JSON object with PKI-based mTLS
+        @Test
+        void jsonObjectLifeCyclePKITLSClientAuth()
+                throws Exception {
 
-		JWT jwt = createRequestJWT();
+                JSONObject jsonObject = JSONObjectUtils.toJSONObject(createRequestJWT().getJWTClaimsSet());
 
-		try {
-			new RequestObjectPOSTRequest(
-				URI.create("https://c2id.com/requests"),
-				new PlainJWT(jwt.getJWTClaimsSet()));
+                URI endpoint = URI.create("https://c2id.com/requests");
+                TLSClientAuthentication clientAuth = new PKITLSClientAuthentication(new ClientID("123"), (SSLSocketFactory)null);
+                RequestObjectPOSTRequest postRequest = new RequestObjectPOSTRequest(endpoint, clientAuth, jsonObject);
+                assertEquals(endpoint, postRequest.getEndpointURI());
+                assertEquals(clientAuth, postRequest.getClientAuthentication());
+                assertEquals(clientAuth, postRequest.getTLSClientAuthentication());
+                assertNull(postRequest.getRequestObject());
+                assertEquals(jsonObject, postRequest.getRequestJSONObject());
 
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The request object must not be an unsecured JWT (alg=none)", e.getMessage());
-		}
-	}
+                HTTPRequest httpRequest = postRequest.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertNull(httpRequest.getClientX509Certificate());
+                assertNull(httpRequest.getClientX509CertificateSubjectDN());
+                assertEquals(jsonObject, httpRequest.getQueryAsJSONObject());
+
+                httpRequest.setClientX509Certificate(X509CertificateGenerator.generateSelfSignedNotSelfIssuedCertificate(
+                        "issuer", "123")); // simulate reverse proxy
+                postRequest = RequestObjectPOSTRequest.parse(httpRequest);
+
+                assertEquals(endpoint, postRequest.getEndpointURI());
+                PKITLSClientAuthentication pkiTLSClientAuth = (PKITLSClientAuthentication)postRequest.getTLSClientAuthentication();
+                assertEquals(clientAuth.getClientID(), pkiTLSClientAuth.getClientID());
+                assertNull(postRequest.getRequestObject());
+                assertEquals(jsonObject, postRequest.getRequestJSONObject());
+        }
 
 
-	@Test
-	void rejectJSONObjectWithMissingTLSClientAuth() {
+        @Test
+        void rejectNullJWT() {
 
-		try {
-			new RequestObjectPOSTRequest(
-				URI.create("https://c2id.com/requests"),
-				null,
-				new JSONObject());
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                try {
+                        new RequestObjectPOSTRequest(
+                                URI.create("https://c2id.com/requests"),
+                                null);
+
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 
 
-	@Test
-	void rejectNullJSONObject() {
+        @Test
+        void rejectUnsecuredJWT()
+                throws Exception {
 
-		try {
-			new RequestObjectPOSTRequest(
-				URI.create("https://c2id.com/requests"),
-				new SelfSignedTLSClientAuthentication(new ClientID("123"), (SSLSocketFactory)null),
-				null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                JWT jwt = createRequestJWT();
+
+                try {
+                        new RequestObjectPOSTRequest(
+                                URI.create("https://c2id.com/requests"),
+                                new PlainJWT(jwt.getJWTClaimsSet()));
+
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The request object must not be an unsecured JWT (alg=none)", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void rejectJSONObjectWithMissingTLSClientAuth() {
+
+                try {
+                        new RequestObjectPOSTRequest(
+                                URI.create("https://c2id.com/requests"),
+                                null,
+                                new JSONObject());
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
+
+
+        @Test
+        void rejectNullJSONObject() {
+
+                try {
+                        new RequestObjectPOSTRequest(
+                                URI.create("https://c2id.com/requests"),
+                                new SelfSignedTLSClientAuthentication(new ClientID("123"), (SSLSocketFactory)null),
+                                null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 }

@@ -35,103 +35,103 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
- * In-memory DPoP proof JWT single use checker. Caches a hash of the checked
- * DPoP JWT "jti" (JWT ID) claims for a given DPoP issuer. {@link #shutdown()
- * Shut down} the checker when no longer in use.
+ * In-memory DPoP proof JWT single use checker. Caches a hash of the checked DPoP JWT "jti" (JWT ID)
+ * claims for a given DPoP issuer. {@link #shutdown() Shut down} the checker when no longer in use.
  */
 @ThreadSafe
 public class InMemoryDPoPSingleUseChecker implements SingleUseChecker<DPoPProofUse> {
 
-	private final Timer timer;
 
-	private final ConcurrentHashMap<String,Long> cachedJTIs = new ConcurrentHashMap<>();
-
-
-	/**
-	 * Creates a new DPoP proof JWT single use checker.
-	 *
-	 * @param lifetimeSeconds      The lifetime of cached DPoP proof "jti"
-	 *                             (JWT ID) claims, in seconds.
-	 * @param purgeIntervalSeconds The interval in seconds for purging the
-	 *                             cached "jti" (JWT ID) claims of checked
-	 *                             DPoP proofs.
-	 */
-	public InMemoryDPoPSingleUseChecker(final long lifetimeSeconds,
-					    final long purgeIntervalSeconds) {
-
-		timer = new Timer("dpop-single-use-jti-cache-purge-task", true);
-
-		timer.schedule(
-			new TimerTask() {
-				@Override
-				public void run() {
-					final long nowMS = new Date().getTime();
-					final long expHorizon = nowMS - lifetimeSeconds * 1000;
-					for (Map.Entry<String, Long> en: cachedJTIs.entrySet()) {
-						if (en.getValue() < expHorizon) {
-							cachedJTIs.remove(en.getKey());
-						}
-					}
-				}
-			},
-			purgeIntervalSeconds * 1000,
-			purgeIntervalSeconds * 1000);
-	}
+        private final Timer timer;
 
 
-	/**
-	 * Computes the SHA-256 hash for the specified access token.
-	 *
-	 * @param jti The access token. Must not be {@code null}.
-	 *
-	 * @return The hash, BASE64 URL encoded.
-	 *
-	 * @throws RuntimeException If hashing failed.
-	 */
-	static Base64URL computeSHA256(final JWTID jti) {
-
-		byte[] hash;
-		try {
-			MessageDigest md = MessageDigest.getInstance("SHA-256");
-			hash = md.digest(jti.getValue().getBytes(StandardCharsets.UTF_8));
-		} catch (NoSuchAlgorithmException e) {
-			throw new RuntimeException(e.getMessage(), e);
-		}
-
-		return Base64URL.encode(hash);
-	}
+        private final ConcurrentHashMap<String, Long> cachedJTIs = new ConcurrentHashMap<>();
 
 
-	@Override
-	public void markAsUsed(final DPoPProofUse dPoPProofUse)
-		throws AlreadyUsedException {
+        /**
+         * Creates a new DPoP proof JWT single use checker.
+         *
+         * @param lifetimeSeconds      The lifetime of cached DPoP proof "jti" (JWT ID) claims, in
+         *                             seconds.
+         * @param purgeIntervalSeconds The interval in seconds for purging the cached "jti" (JWT ID)
+         *                             claims of checked DPoP proofs.
+         */
+        public InMemoryDPoPSingleUseChecker(final long lifetimeSeconds,
+                                            final long purgeIntervalSeconds) {
 
-		String key = dPoPProofUse.getIssuer()+ ":" + computeSHA256(dPoPProofUse.getJWTID());
+                timer = new Timer("dpop-single-use-jti-cache-purge-task", true);
 
-		long nowMS = new Date().getTime();
+                timer.schedule(
+                        new TimerTask() {
+                                @Override
+                                public void run() {
+                                        final long nowMS = new Date().getTime();
+                                        final long expHorizon = nowMS - lifetimeSeconds * 1000;
+                                        for (Map.Entry<String, Long> en: cachedJTIs.entrySet()) {
+                                                if (en.getValue() < expHorizon) {
+                                                        cachedJTIs.remove(en.getKey());
+                                                }
+                                        }
+                                }
+                        },
+                        purgeIntervalSeconds * 1000,
+                        purgeIntervalSeconds * 1000);
+        }
 
-		if (cachedJTIs.putIfAbsent(key, nowMS) != null) {
-			throw new AlreadyUsedException("Detected jti replay");
-		}
-	}
+
+        /**
+         * Computes the SHA-256 hash for the specified access token.
+         *
+         * @param jti The access token. Must not be {@code null}.
+         *
+         * @return The hash, BASE64 URL encoded.
+         *
+         * @throws RuntimeException If hashing failed.
+         */
+        static Base64URL computeSHA256(final JWTID jti) {
+
+                byte[] hash;
+                try {
+                        MessageDigest md = MessageDigest.getInstance("SHA-256");
+                        hash = md.digest(jti.getValue().getBytes(StandardCharsets.UTF_8));
+                } catch (NoSuchAlgorithmException e) {
+                        throw new RuntimeException(e.getMessage(), e);
+                }
+
+                return Base64URL.encode(hash);
+        }
 
 
-	/**
-	 * Returns the number of cached items.
-	 *
-	 * @return The cached items, zero if none.
-	 */
-	public int getCacheSize() {
+        @Override
+        public void markAsUsed(final DPoPProofUse dPoPProofUse)
+                throws AlreadyUsedException {
 
-		return cachedJTIs.size();
-	}
+                String key = dPoPProofUse.getIssuer() + ":" + computeSHA256(dPoPProofUse.getJWTID());
+
+                long nowMS = new Date().getTime();
+
+                if (cachedJTIs.putIfAbsent(key, nowMS) != null) {
+                        throw new AlreadyUsedException("Detected jti replay");
+                }
+        }
 
 
-	/**
-	 * Shuts down this checker and frees any associated resources.
-	 */
-	public void shutdown() {
+        /**
+         * Returns the number of cached items.
+         *
+         * @return The cached items, zero if none.
+         */
+        public int getCacheSize() {
 
-		timer.cancel();
-	}
+                return cachedJTIs.size();
+        }
+
+
+        /**
+         * Shuts down this checker and frees any associated resources.
+         */
+        public void shutdown() {
+
+                timer.cancel();
+        }
 }

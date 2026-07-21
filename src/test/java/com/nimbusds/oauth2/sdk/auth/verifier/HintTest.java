@@ -26,10 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class HintTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("CLIENT_HAS_REMOTE_JWK_SET", Hint.CLIENT_HAS_REMOTE_JWK_SET.name());
-		assertEquals(1, Hint.values().length);
-	}
+                assertEquals("CLIENT_HAS_REMOTE_JWK_SET", Hint.CLIENT_HAS_REMOTE_JWK_SET.name());
+                assertEquals(1, Hint.values().length);
+        }
 }

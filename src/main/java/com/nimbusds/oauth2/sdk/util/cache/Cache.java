@@ -30,31 +30,28 @@ import java.util.Date;
 public interface Cache<K, V> {
 
 
-	/**
-	 * Returns the cached value for the specified key.
-	 *
-	 * <p>Returns {@code null} if:
-	 *
-	 * <ul>
-	 *   <li>no entry exists for the key, or
-	 *   <li>the entry's {@code instantExp} (set at {@link #put}) is in the
-	 *       past relative to the current time.
-	 * </ul>
-	 *
-	 * @param key The key. Must not be {@code null}.
-	 *
-	 * @return The cached value, or {@code null} if not found or expired.
-	 */
-	V get(K key);
+        /**
+         * Returns the cached value for the specified key.
+         * <p>Returns {@code null} if:
+         * <ul>
+         *   <li>no entry exists for the key, or
+         *   <li>the entry's {@code instantExp} (set at {@link #put}) is in the
+         *       past relative to the current time.
+         * </ul>
+         *
+         * @param key The key. Must not be {@code null}.
+         *
+         * @return The cached value, or {@code null} if not found or expired.
+         */
+        V get(K key);
 
 
-	/**
-	 * Puts a value into the cache.
-	 *
-	 * @param key        The key. Must not be {@code null}.
-	 * @param value      The value. Must not be {@code null}.
-	 * @param instantExp The instant when the cache entry expires. Must not be
-	 *                   {@code null}.
-	 */
-	void put(K key, V value, Date instantExp);
+        /**
+         * Puts a value into the cache.
+         *
+         * @param key        The key. Must not be {@code null}.
+         * @param value      The value. Must not be {@code null}.
+         * @param instantExp The instant when the cache entry expires. Must not be {@code null}.
+         */
+        void put(K key, V value, Date instantExp);
 }

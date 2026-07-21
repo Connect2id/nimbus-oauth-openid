@@ -33,188 +33,190 @@ import java.util.List;
 
 
 /**
- * The base class for representing identifiers. Provides constructors that
- * generate Base64URL-encoded secure random identifier values.
- *
+ * The base class for representing identifiers. Provides constructors that generate
+ * Base64URL-encoded secure random identifier values.
  * <p>Extending classes must override the {@link #equals} method.
  */
 public class Identifier implements Serializable, Comparable<Identifier>, JSONAware {
 
 
-	private static final long serialVersionUID = 365052911829193101L;
+        private static final long serialVersionUID = 365052911829193101L;
 
 
-	/**
-	 * The default byte length of generated identifiers.
-	 */
-	public static final int DEFAULT_BYTE_LENGTH = 32;
+        /**
+         * The default byte length of generated identifiers.
+         */
+        public static final int DEFAULT_BYTE_LENGTH = 32;
 
 
-	/**
-	 * Returns a string list representation of the specified identifier
-	 * collection. Omits {@code null} items in the collection.
-	 *
-	 * @param ids The identifiers, {@code null} if not specified.
-	 *
-	 * @return The string list, empty list if not specified.
-	 */
-	public static List<String> toStringList(final Collection<? extends Identifier> ids) {
-		if (ids == null) {
-			return Collections.emptyList();
-		}
-		List<String> stringList = new ArrayList<>(ids.size());
-		for (Identifier id: ids) {
-			if (id != null) {
-				stringList.add(id.getValue());
-			}
-		}
-		return stringList;
-	}
+        /**
+         * Returns a string list representation of the specified identifier collection. Omits
+         * {@code null} items in the collection.
+         *
+         * @param ids The identifiers, {@code null} if not specified.
+         *
+         * @return The string list, empty list if not specified.
+         */
+        public static List<String> toStringList(final Collection<? extends Identifier> ids) {
+                if (ids == null) {
+                        return Collections.emptyList();
+                }
+                List<String> stringList = new ArrayList<>(ids.size());
+                for (Identifier id: ids) {
+                        if (id != null) {
+                                stringList.add(id.getValue());
+                        }
+                }
+                return stringList;
+        }
 
 
-	/**
-	 * The secure random generator.
-	 */
-	protected static final SecureRandom secureRandom = new SecureRandom();
+        /**
+         * The secure random generator.
+         */
+        protected static final SecureRandom secureRandom = new SecureRandom();
 
 
-	/**
-	 * The identifier value.
-	 */
-	private final String value;
+        /**
+         * The identifier value.
+         */
+        private final String value;
 
 
-	/**
-	 * Creates a new identifier with the specified value.
-	 *
-	 * @param value The value. Must not be {@code null} or blank string.
-	 */
-	public Identifier(final String value) {
+        /**
+         * Creates a new identifier with the specified value.
+         *
+         * @param value The value. Must not be {@code null} or blank string.
+         */
+        public Identifier(final String value) {
 
-		if (StringUtils.isBlank(value))
-			throw new IllegalArgumentException("The value must not be null or blank");
+                if (StringUtils.isBlank(value)) {
+                        throw new IllegalArgumentException("The value must not be null or blank");
+                }
 
-		this.value = value.trim();
-	}
-
-
-	/**
-	 * Creates a new identifier with a randomly generated value of the
-	 * specified byte length, Base64URL-encoded.
-	 *
-	 * @param byteLength The byte length of the value to generate. Must be
-	 *                   greater than one.
-	 */
-	public Identifier(final int byteLength) {
-
-		if (byteLength < 1)
-			throw new IllegalArgumentException("The byte length must be a positive integer");
-
-		byte[] n = new byte[byteLength];
-
-		secureRandom.nextBytes(n);
-
-		value = Base64URL.encode(n).toString();
-	}
+                this.value = value.trim();
+        }
 
 
-	/**
-	 * Creates a new identifier with a randomly generated 256-bit
-	 * (32-byte) value, Base64URL-encoded.
-	 */
-	public Identifier() {
+        /**
+         * Creates a new identifier with a randomly generated value of the specified byte length,
+         * Base64URL-encoded.
+         *
+         * @param byteLength The byte length of the value to generate. Must be greater than one.
+         */
+        public Identifier(final int byteLength) {
 
-		this(DEFAULT_BYTE_LENGTH);
-	}
+                if (byteLength < 1) {
+                        throw new IllegalArgumentException("The byte length must be a positive integer");
+                }
 
+                byte[] n = new byte[byteLength];
 
-	/**
-	 * Returns the value of this identifier.
-	 *
-	 * @return The value.
-	 */
-	public String getValue() {
+                secureRandom.nextBytes(n);
 
-		return value;
-	}
-
-
-	/**
-	 * Returns the JSON string representation of this identifier.
-	 *
-	 * @return The JSON string.
-	 */
-	@Override
-	public String toJSONString() {
-
-		return  "\"" + JSONValue.escape(value) + '"';
-	}
+                value = Base64URL.encode(n).toString();
+        }
 
 
-	/**
-	 * @see #getValue
-	 */
-	@Override
-	public String toString() {
+        /**
+         * Creates a new identifier with a randomly generated 256-bit (32-byte) value,
+         * Base64URL-encoded.
+         */
+        public Identifier() {
 
-		return getValue();
-	}
-
-
-	@Override
-	public int compareTo(final Identifier other) {
-
-		return getValue().compareTo(other.getValue());
-	}
+                this(DEFAULT_BYTE_LENGTH);
+        }
 
 
-	@Override
-	public boolean equals(final Object o) {
-		if (this == o) return true;
-		if (o == null || getClass() != o.getClass()) return false;
+        /**
+         * Returns the value of this identifier.
+         *
+         * @return The value.
+         */
+        public String getValue() {
 
-		Identifier that = (Identifier) o;
-
-		return getValue() != null ? getValue().equals(that.getValue()) : that.getValue() == null;
-
-	}
-
-
-	@Override
-	public int hashCode() {
-		return getValue() != null ? getValue().hashCode() : 0;
-	}
+                return value;
+        }
 
 
-	/**
-	 * Parses an identifier from the specified string.
-	 *
-	 * @param s The string.
-	 *
-	 * @return The identifier.
-	 *
-	 * @throws ParseException If parsing failed due to a {@code null} or
-	 *                        blank string.
-	 */
-	public static Identifier parse(final String s)
-		throws ParseException {
-		try {
-			return new Identifier(s);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage());
-		}
-	}
+        /**
+         * Returns the JSON string representation of this identifier.
+         *
+         * @return The JSON string.
+         */
+        @Override
+        public String toJSONString() {
+
+                return "\"" + JSONValue.escape(value) + '"';
+        }
 
 
-	/**
-	 * Parses an identifier from the specified string.
-	 *
-	 * @param s The string.
-	 *
-	 * @return The identifier, {@code null} if the string is {@code null}
-	 *         or blank.
-	 */
-	public static Identifier parseOptional(final String s) {
-		return StringUtils.isNotBlank(s) ? new Identifier(s) : null;
-	}
+        /**
+         * @see #getValue
+         */
+        @Override
+        public String toString() {
+
+                return getValue();
+        }
+
+
+        @Override
+        public int compareTo(final Identifier other) {
+
+                return getValue().compareTo(other.getValue());
+        }
+
+
+        @Override
+        public boolean equals(final Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (o == null || getClass() != o.getClass()) {
+                        return false;
+                }
+
+                Identifier that = (Identifier)o;
+
+                return getValue() != null ? getValue().equals(that.getValue()) : that.getValue() == null;
+
+        }
+
+
+        @Override
+        public int hashCode() {
+                return getValue() != null ? getValue().hashCode() : 0;
+        }
+
+
+        /**
+         * Parses an identifier from the specified string.
+         *
+         * @param s The string.
+         *
+         * @return The identifier.
+         *
+         * @throws ParseException If parsing failed due to a {@code null} or blank string.
+         */
+        public static Identifier parse(final String s)
+                throws ParseException {
+                try {
+                        return new Identifier(s);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage());
+                }
+        }
+
+
+        /**
+         * Parses an identifier from the specified string.
+         *
+         * @param s The string.
+         *
+         * @return The identifier, {@code null} if the string is {@code null} or blank.
+         */
+        public static Identifier parseOptional(final String s) {
+                return StringUtils.isNotBlank(s) ? new Identifier(s) : null;
+        }
 }

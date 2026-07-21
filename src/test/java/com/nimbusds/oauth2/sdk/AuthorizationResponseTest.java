@@ -51,10 +51,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -63,554 +60,561 @@ import static org.junit.jupiter.api.Assertions.fail;
 class AuthorizationResponseTest {
 
 
-	private static final RSAPrivateKey RSA_PRIVATE_KEY;
+        private static final RSAPrivateKey RSA_PRIVATE_KEY;
 
 
-	private static final RSAPublicKey RSA_PUBLIC_KEY;
+        private static final RSAPublicKey RSA_PUBLIC_KEY;
 
 
-	static {
-		try {
-			KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
-			gen.initialize(2048);
-			KeyPair keyPair = gen.generateKeyPair();
-			RSA_PRIVATE_KEY = (RSAPrivateKey) keyPair.getPrivate();
-			RSA_PUBLIC_KEY = (RSAPublicKey) keyPair.getPublic();
-		} catch (NoSuchAlgorithmException e) {
-			throw new RuntimeException(e);
-		}
-	}
+        static {
+                try {
+                        KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+                        gen.initialize(2048);
+                        KeyPair keyPair = gen.generateKeyPair();
+                        RSA_PRIVATE_KEY = (RSAPrivateKey)keyPair.getPrivate();
+                        RSA_PUBLIC_KEY = (RSAPublicKey)keyPair.getPublic();
+                } catch (NoSuchAlgorithmException e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
-	// See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
-	@Test
-	void parseWithEncodedEqualsChar()
-		throws Exception {
+        // See https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/147/authorizationrequestparse-final-uri-uri
+        @Test
+        void parseWithEncodedEqualsChar()
+                throws Exception {
 
-		URI redirectURI = URI.create("https://example.com/in");
+                URI redirectURI = URI.create("https://example.com/in");
 
-		AuthorizationCode code = new AuthorizationCode("===code===");
-		State state = new State("===state===");
+                AuthorizationCode code = new AuthorizationCode("===code===");
+                State state = new State("===state===");
 
-		AuthorizationResponse response = new AuthorizationSuccessResponse(redirectURI, code, null, state, ResponseMode.QUERY);
+                AuthorizationResponse response = new AuthorizationSuccessResponse(redirectURI, code, null, state, ResponseMode.QUERY);
 
-		URI uri = response.toURI();
+                URI uri = response.toURI();
 
-		response = AuthorizationResponse.parse(uri);
+                response = AuthorizationResponse.parse(uri);
 
-		assertEquals(state, response.getState());
+                assertEquals(state, response.getState());
 
-		AuthorizationSuccessResponse successResponse = (AuthorizationSuccessResponse)response;
+                AuthorizationSuccessResponse successResponse = (AuthorizationSuccessResponse)response;
 
-		assertEquals(code, successResponse.getAuthorizationCode());
-		assertNull(successResponse.getAccessToken());
-	}
-
-
-	@Test
-	void toSuccessResponse()
-		throws Exception {
-
-		AuthorizationCode code = new AuthorizationCode();
-		State state = new State();
-		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(URI.create("https://example.com/in"), code, null, state, ResponseMode.QUERY);
-
-		URI uri = successResponse.toURI();
-
-		successResponse = AuthorizationResponse.parse(uri).toSuccessResponse();
-
-		assertEquals(code, successResponse.getAuthorizationCode());
-		assertEquals(state, successResponse.getState());
-	}
+                assertEquals(code, successResponse.getAuthorizationCode());
+                assertNull(successResponse.getAccessToken());
+        }
 
 
-	@Test
-	void toErrorResponse()
-		throws Exception {
+        @Test
+        void toSuccessResponse()
+                throws Exception {
 
-		State state = new State();
+                AuthorizationCode code = new AuthorizationCode();
+                State state = new State();
+                AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(URI.create("https://example.com/in"), code, null, state, ResponseMode.QUERY);
 
-		AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(URI.create("https://example.com/in"), OAuth2Error.ACCESS_DENIED, state, ResponseMode.QUERY);
+                URI uri = successResponse.toURI();
 
-		URI uri = errorResponse.toURI();
+                successResponse = AuthorizationResponse.parse(uri).toSuccessResponse();
 
-		errorResponse = AuthorizationResponse.parse(uri).toErrorResponse();
-
-		assertEquals(OAuth2Error.ACCESS_DENIED, errorResponse.getErrorObject());
-		assertEquals(state, errorResponse.getState());
-	}
-
-
-	@Test
-	void jarmParseQueryExample()
-		throws Exception {
-
-		URI uri = URI.create("https://client.example.com/cb?" +
-			"response=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLm" +
-			"V4YW1wbGUuY29tIiwiYXVkIjoiczZCaGRSa3F0MyIsImV4cCI6MTMxMTI4MTk3MCwiY29kZSI6IlB5eU" +
-			"ZhdXgybzdRMFlmWEJVMzJqaHcuNUZYU1FwdnI4YWt2OUNlUkRTZDBRQSIsInN0YXRlIjoiUzhOSjd1cW" +
-			"s1Zlk0RWpOdlBfR19GdHlKdTZwVXN2SDlqc1luaTlkTUFKdyJ9.HkdJ_TYgwBBj10C-aWuNUiA062Amq" +
-			"2b0_oyuc5P0aMTQphAqC2o9WbGSkpfuHVBowlb-zJ15tBvXDIABL_t83q6ajvjtq_pqsByiRK2dLVdUw" +
-			"KhW3P_9wjvI0K20gdoTNbNlP9Z41mhart4BqraIoI8e-L_EfAHfhCG_DDDv7Yg");
-
-		AuthorizationResponse response = AuthorizationResponse.parse(uri);
-
-		AuthorizationSuccessResponse successResponse = response.toSuccessResponse();
-		assertNull(successResponse.getAuthorizationCode());
-		assertNull(successResponse.getAccessToken());
-		assertNull(successResponse.getState());
-		assertEquals(ResponseMode.JWT, successResponse.getResponseMode());
-
-		JWT jwtResponse = successResponse.getJWTResponse();
-
-		JWTClaimsSet jwtClaimsSet = jwtResponse.getJWTClaimsSet();
-
-		assertEquals("https://accounts.example.com", jwtClaimsSet.getIssuer());
-		assertEquals("s6BhdRkqt3", jwtClaimsSet.getAudience().get(0));
-		assertEquals(1311281970L, jwtClaimsSet.getExpirationTime().getTime() / 1000L);
-		assertEquals("PyyFaux2o7Q0YfXBU32jhw.5FXSQpvr8akv9CeRDSd0QA", jwtClaimsSet.getStringClaim("code"));
-		assertEquals("S8NJ7uqk5fY4EjNvP_G_FtyJu6pUsvH9jsYni9dMAJw", jwtClaimsSet.getStringClaim("state"));
-		assertEquals(5, jwtClaimsSet.getClaims().size());
-	}
+                assertEquals(code, successResponse.getAuthorizationCode());
+                assertEquals(state, successResponse.getState());
+        }
 
 
-	@Test
-	void jarmParseFragmentExample()
-		throws Exception {
+        @Test
+        void toErrorResponse()
+                throws Exception {
 
-		URI uri = URI.create("https://client.example.com/cb#" +
-			"response=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLm" +
-			"V4YW1wbGUuY29tIiwiYXVkIjoiczZCaGRSa3F0MyIsImV4cCI6MTMxMTI4MTk3MCwiYWNjZXNzX3Rva2" +
-			"VuIjoiMllvdG5GWkZFanIxekNzaWNNV3BBQSIsInN0YXRlIjoiUzhOSjd1cWs1Zlk0RWpOdlBfR19GdH" +
-			"lKdTZwVXN2SDlqc1luaTlkTUFKdyIsInRva2VuX3R5cGUiOiJiZWFyZXIiLCJleHBpcmVzX2luIjoiMz" +
-			"YwMCIsInNjb3BlIjoiZXhhbXBsZSJ9.bgHLOu2dlDjtCnvTLK7hTN_JNwoZXEBnbXQx5vd9z17v1Hyzf" +
-			"Mqz00Vi002T-SWf2JEs3IVSvAe1xWLIY0TeuaiegklJx_gvB59SQIhXX2ifzRmqPoDdmJGaWZ3tnRyFW" +
-			"NnEogJDqGFCo2RHtk8fXkE5IEiBD0g-tN0GS_XnxlE");
+                State state = new State();
 
-		AuthorizationResponse response = AuthorizationResponse.parse(uri);
+                AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(URI.create("https://example.com/in"), OAuth2Error.ACCESS_DENIED, state, ResponseMode.QUERY);
 
-		AuthorizationSuccessResponse successResponse = response.toSuccessResponse();
-		assertNull(successResponse.getAuthorizationCode());
-		assertNull(successResponse.getAccessToken());
-		assertNull(successResponse.getState());
-		assertEquals(ResponseMode.JWT, successResponse.getResponseMode());
+                URI uri = errorResponse.toURI();
 
-		JWT jwtResponse = successResponse.getJWTResponse();
+                errorResponse = AuthorizationResponse.parse(uri).toErrorResponse();
 
-		JWTClaimsSet jwtClaimsSet = jwtResponse.getJWTClaimsSet();
-
-		assertEquals("https://accounts.example.com", jwtClaimsSet.getIssuer());
-		assertEquals("s6BhdRkqt3", jwtClaimsSet.getAudience().get(0));
-		assertEquals(1311281970L, jwtClaimsSet.getExpirationTime().getTime() / 1000L);
-		assertEquals("2YotnFZFEjr1zCsicMWpAA", jwtClaimsSet.getStringClaim("access_token"));
-		assertEquals("example", jwtClaimsSet.getStringClaim("scope"));
-		assertEquals("bearer", jwtClaimsSet.getStringClaim("token_type"));
-		assertEquals("3600", jwtClaimsSet.getStringClaim("expires_in"));
-		assertEquals("S8NJ7uqk5fY4EjNvP_G_FtyJu6pUsvH9jsYni9dMAJw", jwtClaimsSet.getStringClaim("state"));
-		assertEquals(8, jwtClaimsSet.getClaims().size());
-	}
+                assertEquals(OAuth2Error.ACCESS_DENIED, errorResponse.getErrorObject());
+                assertEquals(state, errorResponse.getState());
+        }
 
 
-	@Test
-	void jarmParseFormPOSTExample()
-		throws Exception {
+        @Test
+        void jarmParseQueryExample()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://client.example.org/cb"));
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody("response=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2" +
-			"FjY291bnRzLmV4YW1wbGUuY29tIiwiYXVkIjoiczZCaGRSa3F0MyIsImV4cCI6MTM" +
-			"xMTI4MTk3MCwiYWNjZXNzX3Rva2VuIjoiMllvdG5GWkZFanIxekNzaWNNV3BBQSIs" +
-			"InN0YXRlIjoiUzhOSjd1cWs1Zlk0RWpOdlBfR19GdHlKdTZwVXN2SDlqc1luaTlkT" +
-			"UFKdyIsInRva2VuX3R5cGUiOiJiZWFyZXIiLCJleHBpcmVzX2luIjoiMzYwMCIsIn" +
-			"Njb3BlIjoiZXhhbXBsZSJ9.bgHLOu2dlDjtCnvTLK7hTN_JNwoZXEBnbXQx5vd9z1" +
-			"7v1HyzfMqz00Vi002T-SWf2JEs3IVSvAe1xWLIY0TeuaiegklJx_gvB59SQIhXX2i" +
-			"fzRmqPoDdmJGaWZ3tnRyFWNnEogJDqGFCo2RHtk8fXkE5IEiBD0g-tN0GS_XnxlE");
+                URI uri = URI.create("https://client.example.com/cb?" +
+                                             "response=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLm" +
+                                             "V4YW1wbGUuY29tIiwiYXVkIjoiczZCaGRSa3F0MyIsImV4cCI6MTMxMTI4MTk3MCwiY29kZSI6IlB5eU" +
+                                             "ZhdXgybzdRMFlmWEJVMzJqaHcuNUZYU1FwdnI4YWt2OUNlUkRTZDBRQSIsInN0YXRlIjoiUzhOSjd1cW" +
+                                             "s1Zlk0RWpOdlBfR19GdHlKdTZwVXN2SDlqc1luaTlkTUFKdyJ9.HkdJ_TYgwBBj10C-aWuNUiA062Amq" +
+                                             "2b0_oyuc5P0aMTQphAqC2o9WbGSkpfuHVBowlb-zJ15tBvXDIABL_t83q6ajvjtq_pqsByiRK2dLVdUw" +
+                                             "KhW3P_9wjvI0K20gdoTNbNlP9Z41mhart4BqraIoI8e-L_EfAHfhCG_DDDv7Yg");
 
-		AuthorizationResponse response = AuthorizationResponse.parse(httpRequest);
+                AuthorizationResponse response = AuthorizationResponse.parse(uri);
 
-		AuthorizationSuccessResponse successResponse = response.toSuccessResponse();
-		assertNull(successResponse.getAuthorizationCode());
-		assertNull(successResponse.getAccessToken());
-		assertNull(successResponse.getState());
-		assertEquals(ResponseMode.JWT, successResponse.getResponseMode());
+                AuthorizationSuccessResponse successResponse = response.toSuccessResponse();
+                assertNull(successResponse.getAuthorizationCode());
+                assertNull(successResponse.getAccessToken());
+                assertNull(successResponse.getState());
+                assertEquals(ResponseMode.JWT, successResponse.getResponseMode());
 
-		JWT jwtResponse = successResponse.getJWTResponse();
+                JWT jwtResponse = successResponse.getJWTResponse();
 
-		JWTClaimsSet jwtClaimsSet = jwtResponse.getJWTClaimsSet();
+                JWTClaimsSet jwtClaimsSet = jwtResponse.getJWTClaimsSet();
 
-		assertEquals("https://accounts.example.com", jwtClaimsSet.getIssuer());
-		assertEquals("s6BhdRkqt3", jwtClaimsSet.getAudience().get(0));
-		assertEquals(1311281970L, jwtClaimsSet.getExpirationTime().getTime() / 1000L);
-		assertEquals("2YotnFZFEjr1zCsicMWpAA", jwtClaimsSet.getStringClaim("access_token"));
-		assertEquals("example", jwtClaimsSet.getStringClaim("scope"));
-		assertEquals("bearer", jwtClaimsSet.getStringClaim("token_type"));
-		assertEquals("3600", jwtClaimsSet.getStringClaim("expires_in"));
-		assertEquals("S8NJ7uqk5fY4EjNvP_G_FtyJu6pUsvH9jsYni9dMAJw", jwtClaimsSet.getStringClaim("state"));
-		assertEquals(8, jwtClaimsSet.getClaims().size());
-	}
+                assertEquals("https://accounts.example.com", jwtClaimsSet.getIssuer());
+                assertEquals("s6BhdRkqt3", jwtClaimsSet.getAudience().get(0));
+                assertEquals(1311281970L, jwtClaimsSet.getExpirationTime().getTime() / 1000L);
+                assertEquals("PyyFaux2o7Q0YfXBU32jhw.5FXSQpvr8akv9CeRDSd0QA", jwtClaimsSet.getStringClaim("code"));
+                assertEquals("S8NJ7uqk5fY4EjNvP_G_FtyJu6pUsvH9jsYni9dMAJw", jwtClaimsSet.getStringClaim("state"));
+                assertEquals(5, jwtClaimsSet.getClaims().size());
+        }
 
 
-	@Test
-	void jarmSuccessLifeCycleQuery()
-		throws Exception {
+        @Test
+        void jarmParseFragmentExample()
+                throws Exception {
 
-		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
-			URI.create("https://example.com/cb"),
-			new AuthorizationCode(),
-			null,
-			new State(),
-			ResponseMode.QUERY_JWT);
+                URI uri = URI.create("https://client.example.com/cb#" +
+                                             "response=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLm" +
+                                             "V4YW1wbGUuY29tIiwiYXVkIjoiczZCaGRSa3F0MyIsImV4cCI6MTMxMTI4MTk3MCwiYWNjZXNzX3Rva2" +
+                                             "VuIjoiMllvdG5GWkZFanIxekNzaWNNV3BBQSIsInN0YXRlIjoiUzhOSjd1cWs1Zlk0RWpOdlBfR19GdH" +
+                                             "lKdTZwVXN2SDlqc1luaTlkTUFKdyIsInRva2VuX3R5cGUiOiJiZWFyZXIiLCJleHBpcmVzX2luIjoiMz" +
+                                             "YwMCIsInNjb3BlIjoiZXhhbXBsZSJ9.bgHLOu2dlDjtCnvTLK7hTN_JNwoZXEBnbXQx5vd9z17v1Hyzf" +
+                                             "Mqz00Vi002T-SWf2JEs3IVSvAe1xWLIY0TeuaiegklJx_gvB59SQIhXX2ifzRmqPoDdmJGaWZ3tnRyFW" +
+                                             "NnEogJDqGFCo2RHtk8fXkE5IEiBD0g-tN0GS_XnxlE");
 
-		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			new Date(),
-			successResponse);
+                AuthorizationResponse response = AuthorizationResponse.parse(uri);
 
-		SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
-		signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
+                AuthorizationSuccessResponse successResponse = response.toSuccessResponse();
+                assertNull(successResponse.getAuthorizationCode());
+                assertNull(successResponse.getAccessToken());
+                assertNull(successResponse.getState());
+                assertEquals(ResponseMode.JWT, successResponse.getResponseMode());
+
+                JWT jwtResponse = successResponse.getJWTResponse();
+
+                JWTClaimsSet jwtClaimsSet = jwtResponse.getJWTClaimsSet();
+
+                assertEquals("https://accounts.example.com", jwtClaimsSet.getIssuer());
+                assertEquals("s6BhdRkqt3", jwtClaimsSet.getAudience().get(0));
+                assertEquals(1311281970L, jwtClaimsSet.getExpirationTime().getTime() / 1000L);
+                assertEquals("2YotnFZFEjr1zCsicMWpAA", jwtClaimsSet.getStringClaim("access_token"));
+                assertEquals("example", jwtClaimsSet.getStringClaim("scope"));
+                assertEquals("bearer", jwtClaimsSet.getStringClaim("token_type"));
+                assertEquals("3600", jwtClaimsSet.getStringClaim("expires_in"));
+                assertEquals("S8NJ7uqk5fY4EjNvP_G_FtyJu6pUsvH9jsYni9dMAJw", jwtClaimsSet.getStringClaim("state"));
+                assertEquals(8, jwtClaimsSet.getClaims().size());
+        }
+
+
+        @Test
+        void jarmParseFormPOSTExample()
+                throws Exception {
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://client.example.org/cb"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setBody("response=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2" +
+                                            "FjY291bnRzLmV4YW1wbGUuY29tIiwiYXVkIjoiczZCaGRSa3F0MyIsImV4cCI6MTM" +
+                                            "xMTI4MTk3MCwiYWNjZXNzX3Rva2VuIjoiMllvdG5GWkZFanIxekNzaWNNV3BBQSIs" +
+                                            "InN0YXRlIjoiUzhOSjd1cWs1Zlk0RWpOdlBfR19GdHlKdTZwVXN2SDlqc1luaTlkT" +
+                                            "UFKdyIsInRva2VuX3R5cGUiOiJiZWFyZXIiLCJleHBpcmVzX2luIjoiMzYwMCIsIn" +
+                                            "Njb3BlIjoiZXhhbXBsZSJ9.bgHLOu2dlDjtCnvTLK7hTN_JNwoZXEBnbXQx5vd9z1" +
+                                            "7v1HyzfMqz00Vi002T-SWf2JEs3IVSvAe1xWLIY0TeuaiegklJx_gvB59SQIhXX2i" +
+                                            "fzRmqPoDdmJGaWZ3tnRyFWNnEogJDqGFCo2RHtk8fXkE5IEiBD0g-tN0GS_XnxlE");
+
+                AuthorizationResponse response = AuthorizationResponse.parse(httpRequest);
+
+                AuthorizationSuccessResponse successResponse = response.toSuccessResponse();
+                assertNull(successResponse.getAuthorizationCode());
+                assertNull(successResponse.getAccessToken());
+                assertNull(successResponse.getState());
+                assertEquals(ResponseMode.JWT, successResponse.getResponseMode());
+
+                JWT jwtResponse = successResponse.getJWTResponse();
+
+                JWTClaimsSet jwtClaimsSet = jwtResponse.getJWTClaimsSet();
+
+                assertEquals("https://accounts.example.com", jwtClaimsSet.getIssuer());
+                assertEquals("s6BhdRkqt3", jwtClaimsSet.getAudience().get(0));
+                assertEquals(1311281970L, jwtClaimsSet.getExpirationTime().getTime() / 1000L);
+                assertEquals("2YotnFZFEjr1zCsicMWpAA", jwtClaimsSet.getStringClaim("access_token"));
+                assertEquals("example", jwtClaimsSet.getStringClaim("scope"));
+                assertEquals("bearer", jwtClaimsSet.getStringClaim("token_type"));
+                assertEquals("3600", jwtClaimsSet.getStringClaim("expires_in"));
+                assertEquals("S8NJ7uqk5fY4EjNvP_G_FtyJu6pUsvH9jsYni9dMAJw", jwtClaimsSet.getStringClaim("state"));
+                assertEquals(8, jwtClaimsSet.getClaims().size());
+        }
+
+
+        @Test
+        void jarmSuccessLifeCycleQuery()
+                throws Exception {
+
+                AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
+                        URI.create("https://example.com/cb"),
+                        new AuthorizationCode(),
+                        null,
+                        new State(),
+                        ResponseMode.QUERY_JWT);
+
+                JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        new Date(),
+                        successResponse);
+
+                SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
+                signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
 
                 AuthorizationSuccessResponse jwtSuccessResponse = new AuthorizationSuccessResponse(
-			successResponse.getRedirectionURI(),
+                        successResponse.getRedirectionURI(),
                         signedJWT,
-			successResponse.getResponseMode());
+                        successResponse.getResponseMode());
 
-		assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
-		assertEquals(signedJWT, jwtSuccessResponse.getJWTResponse());
-		assertEquals(successResponse.getResponseMode(), jwtSuccessResponse.getResponseMode());
+                assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
+                assertEquals(signedJWT, jwtSuccessResponse.getJWTResponse());
+                assertEquals(successResponse.getResponseMode(), jwtSuccessResponse.getResponseMode());
 
-		Map<String,List<String>> params = jwtSuccessResponse.toParameters();
-		assertEquals(((JWT) signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
-		assertEquals(1, params.size());
+                Map<String, List<String>> params = jwtSuccessResponse.toParameters();
+                assertEquals(((JWT)signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
+                assertEquals(1, params.size());
 
-		URI uri = jwtSuccessResponse.toURI();
+                URI uri = jwtSuccessResponse.toURI();
 
-		assertTrue(uri.toString().startsWith(successResponse.getRedirectionURI().toString()));
-		assertEquals("response=" + ((JWT) signedJWT).serialize(), uri.getQuery());
-		assertNull(uri.getFragment());
+                assertTrue(uri.toString().startsWith(successResponse.getRedirectionURI().toString()));
+                assertEquals("response=" + ((JWT)signedJWT).serialize(), uri.getQuery());
+                assertNull(uri.getFragment());
 
-		jwtSuccessResponse = AuthorizationResponse.parse(uri).toSuccessResponse();
-		assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
-		assertEquals(((JWT) signedJWT).serialize(), jwtSuccessResponse.getJWTResponse().serialize());
-		assertEquals(ResponseMode.JWT, jwtSuccessResponse.getResponseMode());
+                jwtSuccessResponse = AuthorizationResponse.parse(uri).toSuccessResponse();
+                assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
+                assertEquals(((JWT)signedJWT).serialize(), jwtSuccessResponse.getJWTResponse().serialize());
+                assertEquals(ResponseMode.JWT, jwtSuccessResponse.getResponseMode());
 
-		// Parse with validator now
-		JARMValidator jarmValidator = new JARMValidator(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			JWSAlgorithm.RS256,
-			new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
+                // Parse with validator now
+                JARMValidator jarmValidator = new JARMValidator(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        JWSAlgorithm.RS256,
+                        new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
 
-		AuthorizationSuccessResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toSuccessResponse();
+                AuthorizationSuccessResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toSuccessResponse();
 
-		assertEquals(successResponse.getAuthorizationCode(), validatedResponse.getAuthorizationCode());
-		assertEquals(successResponse.getState(), validatedResponse.getState());
-	}
+                assertEquals(successResponse.getAuthorizationCode(), validatedResponse.getAuthorizationCode());
+                assertEquals(successResponse.getState(), validatedResponse.getState());
+        }
 
 
-	@Test
-	void jarmSuccessLifeCycleFragment()
-		throws Exception {
+        @Test
+        void jarmSuccessLifeCycleFragment()
+                throws Exception {
 
-		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
-			URI.create("https://example.com/cb"),
-			null,
-			new BearerAccessToken(),
-			new State(),
-			ResponseMode.FRAGMENT_JWT);
+                AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
+                        URI.create("https://example.com/cb"),
+                        null,
+                        new BearerAccessToken(),
+                        new State(),
+                        ResponseMode.FRAGMENT_JWT);
 
-		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			new Date(),
-			successResponse);
+                JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        new Date(),
+                        successResponse);
 
-		SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
-		signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
+                SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
+                signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
 
                 AuthorizationSuccessResponse jwtSuccessResponse = new AuthorizationSuccessResponse(
-			successResponse.getRedirectionURI(),
+                        successResponse.getRedirectionURI(),
                         signedJWT,
-			successResponse.getResponseMode());
+                        successResponse.getResponseMode());
 
-		assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
-		assertEquals(signedJWT, jwtSuccessResponse.getJWTResponse());
-		assertEquals(successResponse.getResponseMode(), jwtSuccessResponse.getResponseMode());
+                assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
+                assertEquals(signedJWT, jwtSuccessResponse.getJWTResponse());
+                assertEquals(successResponse.getResponseMode(), jwtSuccessResponse.getResponseMode());
 
-		Map<String,List<String>> params = jwtSuccessResponse.toParameters();
-		assertEquals(((JWT) signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
-		assertEquals(1, params.size());
+                Map<String, List<String>> params = jwtSuccessResponse.toParameters();
+                assertEquals(((JWT)signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
+                assertEquals(1, params.size());
 
-		URI uri = jwtSuccessResponse.toURI();
+                URI uri = jwtSuccessResponse.toURI();
 
-		assertTrue(uri.toString().startsWith(successResponse.getRedirectionURI().toString()));
-		assertNull(uri.getQuery());
-		assertEquals("response=" + ((JWT) signedJWT).serialize(), uri.getFragment());
+                assertTrue(uri.toString().startsWith(successResponse.getRedirectionURI().toString()));
+                assertNull(uri.getQuery());
+                assertEquals("response=" + ((JWT)signedJWT).serialize(), uri.getFragment());
 
-		jwtSuccessResponse = AuthorizationResponse.parse(uri).toSuccessResponse();
-		assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
-		assertEquals(((JWT) signedJWT).serialize(), jwtSuccessResponse.getJWTResponse().serialize());
-		assertEquals(ResponseMode.JWT, jwtSuccessResponse.getResponseMode());
+                jwtSuccessResponse = AuthorizationResponse.parse(uri).toSuccessResponse();
+                assertEquals(successResponse.getRedirectionURI(), jwtSuccessResponse.getRedirectionURI());
+                assertEquals(((JWT)signedJWT).serialize(), jwtSuccessResponse.getJWTResponse().serialize());
+                assertEquals(ResponseMode.JWT, jwtSuccessResponse.getResponseMode());
 
-		// Parse with validator now
-		JARMValidator jarmValidator = new JARMValidator(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			JWSAlgorithm.RS256,
-			new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
+                // Parse with validator now
+                JARMValidator jarmValidator = new JARMValidator(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        JWSAlgorithm.RS256,
+                        new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
 
-		AuthorizationSuccessResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toSuccessResponse();
+                AuthorizationSuccessResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toSuccessResponse();
 
-		assertEquals(successResponse.getAccessToken(), validatedResponse.getAccessToken());
-		assertEquals(successResponse.getState(), validatedResponse.getState());
-	}
+                assertEquals(successResponse.getAccessToken(), validatedResponse.getAccessToken());
+                assertEquals(successResponse.getState(), validatedResponse.getState());
+        }
 
 
-	@Test
-	void jarmErrorLifeCycleQuery()
-		throws Exception {
+        @Test
+        void jarmErrorLifeCycleQuery()
+                throws Exception {
 
-		AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(
-			URI.create("https://example.com/cb"),
-			OAuth2Error.ACCESS_DENIED,
-			new State(),
-			ResponseMode.QUERY_JWT);
+                AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(
+                        URI.create("https://example.com/cb"),
+                        OAuth2Error.ACCESS_DENIED,
+                        new State(),
+                        ResponseMode.QUERY_JWT);
 
-		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			new Date(),
-			errorResponse);
+                JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        new Date(),
+                        errorResponse);
 
-		SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
-		signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
+                SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
+                signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
 
                 AuthorizationErrorResponse jwtErrorResponse = new AuthorizationErrorResponse(
-			errorResponse.getRedirectionURI(),
+                        errorResponse.getRedirectionURI(),
                         signedJWT,
-			errorResponse.getResponseMode());
+                        errorResponse.getResponseMode());
 
-		assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
-		assertEquals(signedJWT, jwtErrorResponse.getJWTResponse());
-		assertEquals(errorResponse.getResponseMode(), jwtErrorResponse.getResponseMode());
+                assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
+                assertEquals(signedJWT, jwtErrorResponse.getJWTResponse());
+                assertEquals(errorResponse.getResponseMode(), jwtErrorResponse.getResponseMode());
 
-		Map<String,List<String>> params = jwtErrorResponse.toParameters();
-		assertEquals(((JWT) signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
-		assertEquals(1, params.size());
+                Map<String, List<String>> params = jwtErrorResponse.toParameters();
+                assertEquals(((JWT)signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
+                assertEquals(1, params.size());
 
-		URI uri = jwtErrorResponse.toURI();
+                URI uri = jwtErrorResponse.toURI();
 
-		assertTrue(uri.toString().startsWith(errorResponse.getRedirectionURI().toString()));
-		assertEquals("response=" + ((JWT) signedJWT).serialize(), uri.getQuery());
-		assertNull(uri.getFragment());
+                assertTrue(uri.toString().startsWith(errorResponse.getRedirectionURI().toString()));
+                assertEquals("response=" + ((JWT)signedJWT).serialize(), uri.getQuery());
+                assertNull(uri.getFragment());
 
-		jwtErrorResponse = AuthorizationResponse.parse(uri).toErrorResponse();
-		assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
-		assertEquals(((JWT) signedJWT).serialize(), jwtErrorResponse.getJWTResponse().serialize());
-		assertEquals(ResponseMode.JWT, jwtErrorResponse.getResponseMode());
+                jwtErrorResponse = AuthorizationResponse.parse(uri).toErrorResponse();
+                assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
+                assertEquals(((JWT)signedJWT).serialize(), jwtErrorResponse.getJWTResponse().serialize());
+                assertEquals(ResponseMode.JWT, jwtErrorResponse.getResponseMode());
 
-		// Parse with validator now
-		JARMValidator jarmValidator = new JARMValidator(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			JWSAlgorithm.RS256,
-			new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
+                // Parse with validator now
+                JARMValidator jarmValidator = new JARMValidator(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        JWSAlgorithm.RS256,
+                        new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
 
-		AuthorizationErrorResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toErrorResponse();
+                AuthorizationErrorResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toErrorResponse();
 
-		assertEquals(errorResponse.getErrorObject(), validatedResponse.getErrorObject());
-		assertEquals(errorResponse.getState(), validatedResponse.getState());
-	}
+                assertEquals(errorResponse.getErrorObject(), validatedResponse.getErrorObject());
+                assertEquals(errorResponse.getState(), validatedResponse.getState());
+        }
 
 
-	@Test
-	void jarmErrorLifeCycleFragment()
-		throws Exception {
+        @Test
+        void jarmErrorLifeCycleFragment()
+                throws Exception {
 
-		AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(
-			URI.create("https://example.com/cb"),
-			OAuth2Error.ACCESS_DENIED,
-			new State(),
-			ResponseMode.FRAGMENT_JWT);
+                AuthorizationErrorResponse errorResponse = new AuthorizationErrorResponse(
+                        URI.create("https://example.com/cb"),
+                        OAuth2Error.ACCESS_DENIED,
+                        new State(),
+                        ResponseMode.FRAGMENT_JWT);
 
-		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			new Date(),
-			errorResponse);
+                JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        new Date(),
+                        errorResponse);
 
-		SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
-		signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
+                SignedJWT signedJWT = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), jwtClaimsSet);
+                signedJWT.sign(new RSASSASigner(RSA_PRIVATE_KEY));
 
                 AuthorizationErrorResponse jwtErrorResponse = new AuthorizationErrorResponse(
-			errorResponse.getRedirectionURI(),
+                        errorResponse.getRedirectionURI(),
                         signedJWT,
-			errorResponse.getResponseMode());
+                        errorResponse.getResponseMode());
 
-		assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
-		assertEquals(signedJWT, jwtErrorResponse.getJWTResponse());
-		assertEquals(errorResponse.getResponseMode(), jwtErrorResponse.getResponseMode());
+                assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
+                assertEquals(signedJWT, jwtErrorResponse.getJWTResponse());
+                assertEquals(errorResponse.getResponseMode(), jwtErrorResponse.getResponseMode());
 
-		Map<String,List<String>> params = jwtErrorResponse.toParameters();
-		assertEquals(((JWT) signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
-		assertEquals(1, params.size());
+                Map<String, List<String>> params = jwtErrorResponse.toParameters();
+                assertEquals(((JWT)signedJWT).serialize(), MultivaluedMapUtils.getFirstValue(params, "response"));
+                assertEquals(1, params.size());
 
-		URI uri = jwtErrorResponse.toURI();
+                URI uri = jwtErrorResponse.toURI();
 
-		assertTrue(uri.toString().startsWith(errorResponse.getRedirectionURI().toString()));
-		assertNull(uri.getQuery());
-		assertEquals("response=" + ((JWT) signedJWT).serialize(), uri.getFragment());
+                assertTrue(uri.toString().startsWith(errorResponse.getRedirectionURI().toString()));
+                assertNull(uri.getQuery());
+                assertEquals("response=" + ((JWT)signedJWT).serialize(), uri.getFragment());
 
-		jwtErrorResponse = AuthorizationResponse.parse(uri).toErrorResponse();
-		assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
-		assertEquals(((JWT) signedJWT).serialize(), jwtErrorResponse.getJWTResponse().serialize());
-		assertEquals(ResponseMode.JWT, jwtErrorResponse.getResponseMode());
+                jwtErrorResponse = AuthorizationResponse.parse(uri).toErrorResponse();
+                assertEquals(errorResponse.getRedirectionURI(), jwtErrorResponse.getRedirectionURI());
+                assertEquals(((JWT)signedJWT).serialize(), jwtErrorResponse.getJWTResponse().serialize());
+                assertEquals(ResponseMode.JWT, jwtErrorResponse.getResponseMode());
 
-		// Parse with validator now
-		JARMValidator jarmValidator = new JARMValidator(
-			new Issuer("https://c2id.com"),
-			new ClientID("123"),
-			JWSAlgorithm.RS256,
-			new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
+                // Parse with validator now
+                JARMValidator jarmValidator = new JARMValidator(
+                        new Issuer("https://c2id.com"),
+                        new ClientID("123"),
+                        JWSAlgorithm.RS256,
+                        new JWKSet(new RSAKey.Builder(RSA_PUBLIC_KEY).build()));
 
-		AuthorizationErrorResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toErrorResponse();
+                AuthorizationErrorResponse validatedResponse = AuthorizationResponse.parse(uri, jarmValidator).toErrorResponse();
 
-		assertEquals(errorResponse.getErrorObject(), validatedResponse.getErrorObject());
-		assertEquals(errorResponse.getState(), validatedResponse.getState());
-	}
-
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/297/redirecturi-containing-without-actual
-	@Test
-	void emptyQuery() {
-
-		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
-			URI.create("https://example.com/cb"),
-			null,
-			null,
-			null,
-			ResponseMode.QUERY);
-
-		assertEquals(successResponse.getRedirectionURI(), successResponse.toURI());
-	}
-
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/297/redirecturi-containing-without-actual
-	@Test
-	void emptyFragment() {
-
-		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
-			URI.create("https://example.com/cb"),
-			null,
-			null,
-			null,
-			ResponseMode.FRAGMENT);
-
-		assertEquals(successResponse.getRedirectionURI(), successResponse.toURI());
-	}
-
-	@Test
-	void redirectURIWithAppendedQuerySign() {
-
-		AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
-			URI.create("https://example.com/cb?"),
-			new AuthorizationCode(),
-			null,
-			null,
-			ResponseMode.QUERY);
-
-		assertEquals(successResponse.getRedirectionURI() + "code=" + successResponse.getAuthorizationCode(), successResponse.toURI().toString());
-	}
+                assertEquals(errorResponse.getErrorObject(), validatedResponse.getErrorObject());
+                assertEquals(errorResponse.getState(), validatedResponse.getState());
+        }
 
 
-	@Test
-	void parseUriJarmValidatorNull() throws Exception {
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/297/redirecturi-containing-without-actual
+        @Test
+        void emptyQuery() {
 
-		try {
-			AuthorizationResponse.parse(URI.create("https://localhost/cb?code=123&state=abc"), (JARMValidator) null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
+                        URI.create("https://example.com/cb"),
+                        null,
+                        null,
+                        null,
+                        ResponseMode.QUERY);
 
-
-	@Test
-	void parseHttpResponseJarmValidatorNull() throws Exception {
-
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_FOUND);
-		httpResponse.setLocation(URI.create("https://localhost/cb?code=123&state=abc"));
-
-		try {
-			AuthorizationResponse.parse(httpResponse, null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                assertEquals(successResponse.getRedirectionURI(), successResponse.toURI());
+        }
 
 
-	@Test
-	void parseHttpRequestJarmValidator() throws Exception {
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/297/redirecturi-containing-without-actual
+        @Test
+        void emptyFragment() {
 
-		Issuer issuer = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
-		Date exp = new Date(); // now
-		AuthorizationSuccessResponse response = new AuthorizationSuccessResponse(
-			URI.create("https://example.com/cb"),
-			new AuthorizationCode(),
-			null,
-			new State(),
-			null
-		);
+                AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
+                        URI.create("https://example.com/cb"),
+                        null,
+                        null,
+                        null,
+                        ResponseMode.FRAGMENT);
 
-		JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
-			issuer,
-			clientID,
-			exp,
-			response
-		);
-
-		Secret clientSecret = new Secret();
-
-		SignedJWT jarm = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), jwtClaimsSet);
-		jarm.sign(new MACSigner(clientSecret.getValueBytes()));
-
-		AuthorizationSuccessResponse jarmResponse = new AuthorizationSuccessResponse(
-			response.getRedirectionURI(),
-			jarm,
-			ResponseMode.FORM_POST_JWT
-		);
-
-		HTTPRequest httpRequest = jarmResponse.toHTTPRequest();
-
-		JARMValidator jarmValidator = new JARMValidator(issuer, clientID, JWSAlgorithm.HS256, clientSecret);
-
-		AuthorizationResponse parsedResponse = AuthorizationResponse.parse(httpRequest, jarmValidator);
-
-		assertEquals(response.getRedirectionURI(), parsedResponse.getRedirectionURI());
-		assertEquals(response.getState(), parsedResponse.getState());
-		assertEquals(issuer, parsedResponse.getIssuer());
-		assertEquals(response.getResponseMode(), parsedResponse.getResponseMode());
-	}
+                assertEquals(successResponse.getRedirectionURI(), successResponse.toURI());
+        }
 
 
-	@Test
-	void parseHttpRequest() throws Exception {
+        @Test
+        void redirectURIWithAppendedQuerySign() {
 
-		AuthorizationSuccessResponse response = new AuthorizationSuccessResponse(
-			URI.create("https://example.com/cb"),
-			new AuthorizationCode(),
-			null,
-			new State(),
-			ResponseMode.FORM_POST
-		);
+                AuthorizationSuccessResponse successResponse = new AuthorizationSuccessResponse(
+                        URI.create("https://example.com/cb?"),
+                        new AuthorizationCode(),
+                        null,
+                        null,
+                        ResponseMode.QUERY);
 
-		HTTPRequest httpRequest = response.toHTTPRequest();
+                assertEquals(successResponse.getRedirectionURI() + "code=" + successResponse.getAuthorizationCode(), successResponse.toURI().toString());
+        }
 
-		AuthorizationResponse parsedResponse = AuthorizationResponse.parse(httpRequest);
 
-		assertEquals(response.getRedirectionURI(), parsedResponse.getRedirectionURI());
-		assertEquals(response.getState(), parsedResponse.getState());
-		assertNull(parsedResponse.getIssuer());
-		assertNull(parsedResponse.getResponseMode());
-	}
+        @Test
+        void parseUriJarmValidatorNull()
+                throws Exception {
+
+                try {
+                        AuthorizationResponse.parse(URI.create("https://localhost/cb?code=123&state=abc"), (JARMValidator)null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseHttpResponseJarmValidatorNull()
+                throws Exception {
+
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_FOUND);
+                httpResponse.setLocation(URI.create("https://localhost/cb?code=123&state=abc"));
+
+                try {
+                        AuthorizationResponse.parse(httpResponse, null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseHttpRequestJarmValidator()
+                throws Exception {
+
+                Issuer issuer = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
+                Date exp = new Date(); // now
+                AuthorizationSuccessResponse response = new AuthorizationSuccessResponse(
+                        URI.create("https://example.com/cb"),
+                        new AuthorizationCode(),
+                        null,
+                        new State(),
+                        null
+                );
+
+                JWTClaimsSet jwtClaimsSet = JARMUtils.toJWTClaimsSet(
+                        issuer,
+                        clientID,
+                        exp,
+                        response
+                );
+
+                Secret clientSecret = new Secret();
+
+                SignedJWT jarm = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), jwtClaimsSet);
+                jarm.sign(new MACSigner(clientSecret.getValueBytes()));
+
+                AuthorizationSuccessResponse jarmResponse = new AuthorizationSuccessResponse(
+                        response.getRedirectionURI(),
+                        jarm,
+                        ResponseMode.FORM_POST_JWT
+                );
+
+                HTTPRequest httpRequest = jarmResponse.toHTTPRequest();
+
+                JARMValidator jarmValidator = new JARMValidator(issuer, clientID, JWSAlgorithm.HS256, clientSecret);
+
+                AuthorizationResponse parsedResponse = AuthorizationResponse.parse(httpRequest, jarmValidator);
+
+                assertEquals(response.getRedirectionURI(), parsedResponse.getRedirectionURI());
+                assertEquals(response.getState(), parsedResponse.getState());
+                assertEquals(issuer, parsedResponse.getIssuer());
+                assertEquals(response.getResponseMode(), parsedResponse.getResponseMode());
+        }
+
+
+        @Test
+        void parseHttpRequest()
+                throws Exception {
+
+                AuthorizationSuccessResponse response = new AuthorizationSuccessResponse(
+                        URI.create("https://example.com/cb"),
+                        new AuthorizationCode(),
+                        null,
+                        new State(),
+                        ResponseMode.FORM_POST
+                );
+
+                HTTPRequest httpRequest = response.toHTTPRequest();
+
+                AuthorizationResponse parsedResponse = AuthorizationResponse.parse(httpRequest);
+
+                assertEquals(response.getRedirectionURI(), parsedResponse.getRedirectionURI());
+                assertEquals(response.getState(), parsedResponse.getState());
+                assertNull(parsedResponse.getIssuer());
+                assertNull(parsedResponse.getResponseMode());
+        }
 }

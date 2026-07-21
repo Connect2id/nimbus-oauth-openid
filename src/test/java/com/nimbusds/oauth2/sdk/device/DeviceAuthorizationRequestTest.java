@@ -36,258 +36,265 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class DeviceAuthorizationRequestTest {
 
-	@Test
-	void registeredParameters() {
 
-		assertTrue(DeviceAuthorizationRequest.getRegisteredParameterNames().contains("client_id"));
-		assertTrue(DeviceAuthorizationRequest.getRegisteredParameterNames().contains("scope"));
-		assertEquals(2, DeviceAuthorizationRequest.getRegisteredParameterNames().size());
-	}
+        @Test
+        void registeredParameters() {
 
-
-	@Test
-	void minimal() throws Exception {
-
-		URI uri = new URI("https://c2id.com/devauthz/");
-
-		ClientID clientID = new ClientID("123456");
-
-		DeviceAuthorizationRequest req = new DeviceAuthorizationRequest(uri, clientID);
-
-		assertEquals(uri, req.getEndpointURI());
-		assertEquals(clientID, req.getClientID());
-
-		assertNull(req.getScope());
-
-		assertNull(req.getCustomParameter("custom-param"));
-		assertTrue(req.getCustomParameters().isEmpty());
-
-		HTTPRequest httpReq = req.toHTTPRequest();
-		Map<String, List<String>> params = httpReq.getBodyAsFormParameters();
-		assertEquals(HTTPRequest.Method.POST, httpReq.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED, httpReq.getEntityContentType());
-		assertEquals("application/json", httpReq.getAccept());
-		assertEquals(uri, httpReq.getURL().toURI());
-		assertEquals(1, params.size());
-
-		req = DeviceAuthorizationRequest.parse(httpReq);
-
-		assertEquals(uri, req.getEndpointURI());
-		assertEquals(clientID, req.getClientID());
-
-		assertNull(req.getScope());
-
-		assertNull(req.getCustomParameter("custom-param"));
-		assertTrue(req.getCustomParameters().isEmpty());
-	}
+                assertTrue(DeviceAuthorizationRequest.getRegisteredParameterNames().contains("client_id"));
+                assertTrue(DeviceAuthorizationRequest.getRegisteredParameterNames().contains("scope"));
+                assertEquals(2, DeviceAuthorizationRequest.getRegisteredParameterNames().size());
+        }
 
 
-	@Test
-	void full() throws Exception {
+        @Test
+        void minimal()
+                throws Exception {
 
-		URI uri = new URI("https://c2id.com/devauthz/");
+                URI uri = new URI("https://c2id.com/devauthz/");
 
-		ClientID clientID = new ClientID("123456");
-		Scope scope = Scope.parse("read write");
+                ClientID clientID = new ClientID("123456");
 
-		Map<String, List<String>> customParams = new HashMap<>();
-		customParams.put("x", Collections.singletonList("100"));
-		customParams.put("y", Collections.singletonList("200"));
-		customParams.put("z", Collections.singletonList("300"));
+                DeviceAuthorizationRequest req = new DeviceAuthorizationRequest(uri, clientID);
 
-		DeviceAuthorizationRequest req = new DeviceAuthorizationRequest(uri, clientID, scope, customParams);
+                assertEquals(uri, req.getEndpointURI());
+                assertEquals(clientID, req.getClientID());
 
-		assertEquals(uri, req.getEndpointURI());
-		assertEquals(clientID, req.getClientID());
-		assertEquals(scope, req.getScope());
+                assertNull(req.getScope());
 
-		HTTPRequest httpReq = req.toHTTPRequest();
-		Map<String, List<String>> params = httpReq.getBodyAsFormParameters();
-		assertEquals(HTTPRequest.Method.POST, httpReq.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED, httpReq.getEntityContentType());
-		assertEquals("application/json", httpReq.getAccept());
-		assertEquals(5, params.size());
+                assertNull(req.getCustomParameter("custom-param"));
+                assertTrue(req.getCustomParameters().isEmpty());
 
-		req = DeviceAuthorizationRequest.parse(httpReq);
+                HTTPRequest httpReq = req.toHTTPRequest();
+                Map<String, List<String>> params = httpReq.getBodyAsFormParameters();
+                assertEquals(HTTPRequest.Method.POST, httpReq.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED, httpReq.getEntityContentType());
+                assertEquals("application/json", httpReq.getAccept());
+                assertEquals(uri, httpReq.getURL().toURI());
+                assertEquals(1, params.size());
 
-		assertEquals(uri, req.getEndpointURI());
-		assertEquals(clientID, req.getClientID());
-		assertEquals(scope, req.getScope());
-		assertEquals(Collections.singletonList("100"), req.getCustomParameter("x"));
-		assertEquals(Collections.singletonList("200"), req.getCustomParameter("y"));
-		assertEquals(Collections.singletonList("300"), req.getCustomParameter("z"));
-		assertEquals(Collections.singletonList("100"), req.getCustomParameters().get("x"));
-		assertEquals(Collections.singletonList("200"), req.getCustomParameters().get("y"));
-		assertEquals(Collections.singletonList("300"), req.getCustomParameters().get("z"));
-		assertEquals(3, req.getCustomParameters().size());
-	}
+                req = DeviceAuthorizationRequest.parse(httpReq);
+
+                assertEquals(uri, req.getEndpointURI());
+                assertEquals(clientID, req.getClientID());
+
+                assertNull(req.getScope());
+
+                assertNull(req.getCustomParameter("custom-param"));
+                assertTrue(req.getCustomParameters().isEmpty());
+        }
 
 
-	@Test
-	void clientAuth() throws Exception {
+        @Test
+        void full()
+                throws Exception {
 
-		URI uri = new URI("https://c2id.com/devauthz/");
+                URI uri = new URI("https://c2id.com/devauthz/");
 
-		ClientSecretBasic clientAuth = new ClientSecretBasic(new ClientID("123456"), new Secret("secret"));
-		Scope scope = Scope.parse("read write");
+                ClientID clientID = new ClientID("123456");
+                Scope scope = Scope.parse("read write");
 
-		Map<String, List<String>> customParams = new HashMap<>();
-		customParams.put("q", Collections.singletonList("abc"));
-		customParams.put("r", Collections.singletonList("xyz"));
+                Map<String, List<String>> customParams = new HashMap<>();
+                customParams.put("x", Collections.singletonList("100"));
+                customParams.put("y", Collections.singletonList("200"));
+                customParams.put("z", Collections.singletonList("300"));
 
-		DeviceAuthorizationRequest req = new DeviceAuthorizationRequest(uri, clientAuth, scope, customParams);
+                DeviceAuthorizationRequest req = new DeviceAuthorizationRequest(uri, clientID, scope, customParams);
 
-		assertEquals(uri, req.getEndpointURI());
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, req.getClientAuthentication().getMethod());
-		assertEquals(clientAuth.getClientID(), req.getClientAuthentication().getClientID());
-		assertEquals(clientAuth.getClientSecret(),
-		                ((ClientSecretBasic) req.getClientAuthentication()).getClientSecret());
-		assertEquals(scope, req.getScope());
+                assertEquals(uri, req.getEndpointURI());
+                assertEquals(clientID, req.getClientID());
+                assertEquals(scope, req.getScope());
 
-		HTTPRequest httpReq = req.toHTTPRequest();
-		Map<String, List<String>> params = httpReq.getBodyAsFormParameters();
-		assertEquals(HTTPRequest.Method.POST, httpReq.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED, httpReq.getEntityContentType());
-		assertEquals("application/json", httpReq.getAccept());
-		assertEquals(3, params.size());
+                HTTPRequest httpReq = req.toHTTPRequest();
+                Map<String, List<String>> params = httpReq.getBodyAsFormParameters();
+                assertEquals(HTTPRequest.Method.POST, httpReq.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED, httpReq.getEntityContentType());
+                assertEquals("application/json", httpReq.getAccept());
+                assertEquals(5, params.size());
 
-		req = DeviceAuthorizationRequest.parse(httpReq);
+                req = DeviceAuthorizationRequest.parse(httpReq);
 
-		assertEquals(uri, req.getEndpointURI());
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, req.getClientAuthentication().getMethod());
-		assertEquals(clientAuth.getClientID(), req.getClientAuthentication().getClientID());
-		assertEquals(clientAuth.getClientSecret(),
-		                ((ClientSecretBasic) req.getClientAuthentication()).getClientSecret());
-		assertEquals(scope, req.getScope());
-		assertEquals(Collections.singletonList("abc"), req.getCustomParameter("q"));
-		assertEquals(Collections.singletonList("xyz"), req.getCustomParameter("r"));
-		assertEquals(Collections.singletonList("abc"), req.getCustomParameters().get("q"));
-		assertEquals(Collections.singletonList("xyz"), req.getCustomParameters().get("r"));
-		assertEquals(2, req.getCustomParameters().size());
-	}
+                assertEquals(uri, req.getEndpointURI());
+                assertEquals(clientID, req.getClientID());
+                assertEquals(scope, req.getScope());
+                assertEquals(Collections.singletonList("100"), req.getCustomParameter("x"));
+                assertEquals(Collections.singletonList("200"), req.getCustomParameter("y"));
+                assertEquals(Collections.singletonList("300"), req.getCustomParameter("z"));
+                assertEquals(Collections.singletonList("100"), req.getCustomParameters().get("x"));
+                assertEquals(Collections.singletonList("200"), req.getCustomParameters().get("y"));
+                assertEquals(Collections.singletonList("300"), req.getCustomParameters().get("z"));
+                assertEquals(3, req.getCustomParameters().size());
+        }
 
 
-	@Test
-	void builderMinimal() {
+        @Test
+        void clientAuth()
+                throws Exception {
 
-		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
-		                .build();
+                URI uri = new URI("https://c2id.com/devauthz/");
 
-		assertEquals(new ClientID("123"), request.getClientID());
-		assertNull(request.getEndpointURI());
-		assertNull(request.getScope());
-		assertTrue(request.getCustomParameters().isEmpty());
-	}
+                ClientSecretBasic clientAuth = new ClientSecretBasic(new ClientID("123456"), new Secret("secret"));
+                Scope scope = Scope.parse("read write");
 
+                Map<String, List<String>> customParams = new HashMap<>();
+                customParams.put("q", Collections.singletonList("abc"));
+                customParams.put("r", Collections.singletonList("xyz"));
 
-	@Test
-	void builderFull() throws Exception {
+                DeviceAuthorizationRequest req = new DeviceAuthorizationRequest(uri, clientAuth, scope, customParams);
 
-		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
-		                .endpointURI(new URI("https://c2id.com/devauthz")).scope(new Scope("openid", "email"))
-		                .build();
+                assertEquals(uri, req.getEndpointURI());
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, req.getClientAuthentication().getMethod());
+                assertEquals(clientAuth.getClientID(), req.getClientAuthentication().getClientID());
+                assertEquals(clientAuth.getClientSecret(),
+                             ((ClientSecretBasic)req.getClientAuthentication()).getClientSecret());
+                assertEquals(scope, req.getScope());
 
-		assertEquals(new ClientID("123"), request.getClientID());
-		assertEquals("https://c2id.com/devauthz", request.getEndpointURI().toString());
-		assertEquals(new Scope("openid", "email"), request.getScope());
-	}
+                HTTPRequest httpReq = req.toHTTPRequest();
+                Map<String, List<String>> params = httpReq.getBodyAsFormParameters();
+                assertEquals(HTTPRequest.Method.POST, httpReq.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED, httpReq.getEntityContentType());
+                assertEquals("application/json", httpReq.getAccept());
+                assertEquals(3, params.size());
 
+                req = DeviceAuthorizationRequest.parse(httpReq);
 
-	@Test
-	void builderFullAlt() throws Exception {
-
-		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
-		                .endpointURI(new URI("https://c2id.com/devauthz")).scope(new Scope("openid", "email"))
-		                .customParameter("x", "100").customParameter("y", "200").customParameter("z", "300")
-		                .build();
-
-		assertEquals(new ClientID("123"), request.getClientID());
-		assertEquals("https://c2id.com/devauthz", request.getEndpointURI().toString());
-		assertEquals(new Scope("openid", "email"), request.getScope());
-		assertEquals(Collections.singletonList("100"), request.getCustomParameter("x"));
-		assertEquals(Collections.singletonList("200"), request.getCustomParameter("y"));
-		assertEquals(Collections.singletonList("300"), request.getCustomParameter("z"));
-		assertEquals(Collections.singletonList("100"), request.getCustomParameters().get("x"));
-		assertEquals(Collections.singletonList("200"), request.getCustomParameters().get("y"));
-		assertEquals(Collections.singletonList("300"), request.getCustomParameters().get("z"));
-		assertEquals(3, request.getCustomParameters().size());
-	}
+                assertEquals(uri, req.getEndpointURI());
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, req.getClientAuthentication().getMethod());
+                assertEquals(clientAuth.getClientID(), req.getClientAuthentication().getClientID());
+                assertEquals(clientAuth.getClientSecret(),
+                             ((ClientSecretBasic)req.getClientAuthentication()).getClientSecret());
+                assertEquals(scope, req.getScope());
+                assertEquals(Collections.singletonList("abc"), req.getCustomParameter("q"));
+                assertEquals(Collections.singletonList("xyz"), req.getCustomParameter("r"));
+                assertEquals(Collections.singletonList("abc"), req.getCustomParameters().get("q"));
+                assertEquals(Collections.singletonList("xyz"), req.getCustomParameters().get("r"));
+                assertEquals(2, req.getCustomParameters().size());
+        }
 
 
-	@Test
-	void builderFullAuth() throws Exception {
+        @Test
+        void builderMinimal() {
 
-		DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(
-		                new ClientSecretPost(new ClientID("123"), new Secret("secret")))
-		                                .endpointURI(new URI("https://c2id.com/devauthz"))
-		                                .scope(new Scope("openid", "email")).customParameter("x", "100")
-		                                .customParameter("y", "200").customParameter("z", "300").build();
+                DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
+                        .build();
 
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST,
-		                request.getClientAuthentication().getMethod());
-		assertEquals(new ClientID("123"), request.getClientAuthentication().getClientID());
-		assertEquals("https://c2id.com/devauthz", request.getEndpointURI().toString());
-		assertEquals(new Scope("openid", "email"), request.getScope());
-		assertEquals(Collections.singletonList("100"), request.getCustomParameter("x"));
-		assertEquals(Collections.singletonList("200"), request.getCustomParameter("y"));
-		assertEquals(Collections.singletonList("300"), request.getCustomParameter("z"));
-		assertEquals(Collections.singletonList("100"), request.getCustomParameters().get("x"));
-		assertEquals(Collections.singletonList("200"), request.getCustomParameters().get("y"));
-		assertEquals(Collections.singletonList("300"), request.getCustomParameters().get("z"));
-		assertEquals(3, request.getCustomParameters().size());
-	}
+                assertEquals(new ClientID("123"), request.getClientID());
+                assertNull(request.getEndpointURI());
+                assertNull(request.getScope());
+                assertTrue(request.getCustomParameters().isEmpty());
+        }
 
 
-	@Test
-	void constructParseExceptionMissingClientID() throws Exception {
+        @Test
+        void builderFull()
+                throws Exception {
 
-		URI tokenEndpoint = new URI("https://c2id.com/devauthz");
+                DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
+                        .endpointURI(new URI("https://c2id.com/devauthz")).scope(new Scope("openid", "email"))
+                        .build();
 
-		try {
-			new DeviceAuthorizationRequest(tokenEndpoint, null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST,
-		                new URL("https://c2id.com/devauthz"));
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-
-		try {
-			DeviceAuthorizationRequest.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing client_id parameter", e.getMessage());
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Missing client_id parameter",
-			                e.getErrorObject().getDescription());
-			assertNull(e.getErrorObject().getURI());
-		}
-	}
+                assertEquals(new ClientID("123"), request.getClientID());
+                assertEquals("https://c2id.com/devauthz", request.getEndpointURI().toString());
+                assertEquals(new Scope("openid", "email"), request.getScope());
+        }
 
 
-	@Test
-	void copyConstructorBuilder() throws Exception {
+        @Test
+        void builderFullAlt()
+                throws Exception {
 
-		Map<String, List<String>> customParams = new HashMap<>();
-		customParams.put("apples", Collections.singletonList("10"));
+                DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID("123"))
+                        .endpointURI(new URI("https://c2id.com/devauthz")).scope(new Scope("openid", "email"))
+                        .customParameter("x", "100").customParameter("y", "200").customParameter("z", "300")
+                        .build();
 
-		DeviceAuthorizationRequest in = new DeviceAuthorizationRequest(new URI("https://c2id.com/devauthz"),
-		                new ClientID("123"), new Scope("openid"), customParams);
+                assertEquals(new ClientID("123"), request.getClientID());
+                assertEquals("https://c2id.com/devauthz", request.getEndpointURI().toString());
+                assertEquals(new Scope("openid", "email"), request.getScope());
+                assertEquals(Collections.singletonList("100"), request.getCustomParameter("x"));
+                assertEquals(Collections.singletonList("200"), request.getCustomParameter("y"));
+                assertEquals(Collections.singletonList("300"), request.getCustomParameter("z"));
+                assertEquals(Collections.singletonList("100"), request.getCustomParameters().get("x"));
+                assertEquals(Collections.singletonList("200"), request.getCustomParameters().get("y"));
+                assertEquals(Collections.singletonList("300"), request.getCustomParameters().get("z"));
+                assertEquals(3, request.getCustomParameters().size());
+        }
 
-		DeviceAuthorizationRequest out = new DeviceAuthorizationRequest.Builder(in).build();
 
-		assertEquals(in.getScope(), out.getScope());
-		assertEquals(in.getClientID(), out.getClientID());
-		assertEquals(in.getCustomParameters(), out.getCustomParameters());
-		assertEquals(in.getEndpointURI(), out.getEndpointURI());
-	}
+        @Test
+        void builderFullAuth()
+                throws Exception {
+
+                DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(
+                        new ClientSecretPost(new ClientID("123"), new Secret("secret")))
+                        .endpointURI(new URI("https://c2id.com/devauthz"))
+                        .scope(new Scope("openid", "email")).customParameter("x", "100")
+                        .customParameter("y", "200").customParameter("z", "300").build();
+
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST,
+                             request.getClientAuthentication().getMethod());
+                assertEquals(new ClientID("123"), request.getClientAuthentication().getClientID());
+                assertEquals("https://c2id.com/devauthz", request.getEndpointURI().toString());
+                assertEquals(new Scope("openid", "email"), request.getScope());
+                assertEquals(Collections.singletonList("100"), request.getCustomParameter("x"));
+                assertEquals(Collections.singletonList("200"), request.getCustomParameter("y"));
+                assertEquals(Collections.singletonList("300"), request.getCustomParameter("z"));
+                assertEquals(Collections.singletonList("100"), request.getCustomParameters().get("x"));
+                assertEquals(Collections.singletonList("200"), request.getCustomParameters().get("y"));
+                assertEquals(Collections.singletonList("300"), request.getCustomParameters().get("z"));
+                assertEquals(3, request.getCustomParameters().size());
+        }
+
+
+        @Test
+        void constructParseExceptionMissingClientID()
+                throws Exception {
+
+                URI tokenEndpoint = new URI("https://c2id.com/devauthz");
+
+                try {
+                        new DeviceAuthorizationRequest(tokenEndpoint, null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST,
+                                                          new URL("https://c2id.com/devauthz"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+
+                try {
+                        DeviceAuthorizationRequest.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing client_id parameter", e.getMessage());
+                        assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Invalid request: Missing client_id parameter",
+                                     e.getErrorObject().getDescription());
+                        assertNull(e.getErrorObject().getURI());
+                }
+        }
+
+
+        @Test
+        void copyConstructorBuilder()
+                throws Exception {
+
+                Map<String, List<String>> customParams = new HashMap<>();
+                customParams.put("apples", Collections.singletonList("10"));
+
+                DeviceAuthorizationRequest in = new DeviceAuthorizationRequest(new URI("https://c2id.com/devauthz"),
+                                                                               new ClientID("123"), new Scope("openid"), customParams);
+
+                DeviceAuthorizationRequest out = new DeviceAuthorizationRequest.Builder(in).build();
+
+                assertEquals(in.getScope(), out.getScope());
+                assertEquals(in.getClientID(), out.getClientID());
+                assertEquals(in.getCustomParameters(), out.getCustomParameters());
+                assertEquals(in.getEndpointURI(), out.getEndpointURI());
+        }
 }

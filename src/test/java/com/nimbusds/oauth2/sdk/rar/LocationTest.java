@@ -21,15 +21,14 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class LocationTest {
 
 
-	@Test
-	void uriConstructor() {
+        @Test
+        void uriConstructor() {
 
                 URI uri = URI.create("https://demo.c2id.com/userinfo");
 
@@ -43,8 +42,8 @@ class LocationTest {
         }
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
                 String value = "%location_123";
 
@@ -58,12 +57,12 @@ class LocationTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 assertNotSame(new Location("rs_1"), new Location("rs_2"));
                 assertNotSame(new Location("rs_1").hashCode(), new Location("rs_2").hashCode());
 
-		assertNotSame("rs_2", new Location("rs_1"));
+                assertNotSame("rs_2", new Location("rs_1"));
         }
 }

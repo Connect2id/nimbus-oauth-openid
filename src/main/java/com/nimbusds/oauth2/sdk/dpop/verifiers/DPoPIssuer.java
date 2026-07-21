@@ -18,10 +18,9 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import net.jcip.annotations.Immutable;
 
 
 /**
@@ -32,32 +31,31 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 public class DPoPIssuer extends Identifier {
 
 
-	private static final long serialVersionUID = 2801103134383988309L;
+        private static final long serialVersionUID = 2801103134383988309L;
 
 
-	/**
-	 * Creates a new DPoP issuer identifier.
-	 *
-	 * @param value The identifier value. Must not be empty, blank or
-	 *              {@code null}.
-	 */
-	public DPoPIssuer(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new DPoP issuer identifier.
+         *
+         * @param value The identifier value. Must not be empty, blank or {@code null}.
+         */
+        public DPoPIssuer(final String value) {
+                super(value);
+        }
 
 
-	/**
-	 * Creates a new DPoP issuer identifier from the specified client ID.
-	 *
-	 * @param clientID The client ID. Must not be {@code null}.
-	 */
-	public DPoPIssuer(final ClientID clientID) {
-		super(clientID.getValue());
-	}
+        /**
+         * Creates a new DPoP issuer identifier from the specified client ID.
+         *
+         * @param clientID The client ID. Must not be {@code null}.
+         */
+        public DPoPIssuer(final ClientID clientID) {
+                super(clientID.getValue());
+        }
 
 
-	@Override
-	public boolean equals(final Object o) {
-		return o instanceof DPoPIssuer && this.toString().equals(o.toString());
-	}
+        @Override
+        public boolean equals(final Object o) {
+                return o instanceof DPoPIssuer && this.toString().equals(o.toString());
+        }
 }

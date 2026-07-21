@@ -29,14 +29,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class RegistrationErrorTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		// http://tools.ietf.org/html/draft-ietf-oauth-dyn-reg-17#section-4.2
+                // http://tools.ietf.org/html/draft-ietf-oauth-dyn-reg-17#section-4.2
 
-		assertEquals("invalid_redirect_uri", RegistrationError.INVALID_REDIRECT_URI.getCode());
-		assertEquals("invalid_client_metadata", RegistrationError.INVALID_CLIENT_METADATA.getCode());
-		assertEquals("invalid_software_statement", RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode());
-		assertEquals("unapproved_software_statement", RegistrationError.UNAPPROVED_SOFTWARE_STATEMENT.getCode());
-	}
+                assertEquals("invalid_redirect_uri", RegistrationError.INVALID_REDIRECT_URI.getCode());
+                assertEquals("invalid_client_metadata", RegistrationError.INVALID_CLIENT_METADATA.getCode());
+                assertEquals("invalid_software_statement", RegistrationError.INVALID_SOFTWARE_STATEMENT.getCode());
+                assertEquals("unapproved_software_statement", RegistrationError.UNAPPROVED_SOFTWARE_STATEMENT.getCode());
+        }
 }

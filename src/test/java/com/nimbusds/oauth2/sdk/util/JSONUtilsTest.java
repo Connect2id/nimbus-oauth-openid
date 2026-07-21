@@ -18,77 +18,75 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class JSONUtilsTest {
 
 
-	// https://github.com/netplex/json-smart-v1/issues/7
-	@Test
-	void catchNumberFormatException() {
+        // https://github.com/netplex/json-smart-v1/issues/7
+        @Test
+        void catchNumberFormatException() {
 
-		String json = "2e+";
-		try {
-			JSONUtils.parseJSON(json);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid JSON", e.getMessage());
-			assertInstanceOf(net.minidev.json.parser.ParseException.class, e.getCause());
-		}
-	}
-
-
-	@Test
-	void testNull() {
-
-		try {
-			JSONUtils.parseJSON(null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The JSON string must not be null", e.getMessage());
-			assertInstanceOf(NullPointerException.class, e.getCause());
-		}
-	}
+                String json = "2e+";
+                try {
+                        JSONUtils.parseJSON(json);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid JSON", e.getMessage());
+                        assertInstanceOf(net.minidev.json.parser.ParseException.class, e.getCause());
+                }
+        }
 
 
-	private static String createMaliciousCVE202457699String() {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < 10000 ; i++) {
-			sb.append("{\"a\":");
-		}
-		sb.append("1");
-		for (int i = 0; i < 10000 ; i++) {
-			sb.append("}");
-		}
-		return sb.toString();
-	}
+        @Test
+        void testNull() {
+
+                try {
+                        JSONUtils.parseJSON(null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The JSON string must not be null", e.getMessage());
+                        assertInstanceOf(NullPointerException.class, e.getCause());
+                }
+        }
 
 
-	@Test
-	void restrictDepth() {
+        private static String createMaliciousCVE202457699String() {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < 10000; i++) {
+                        sb.append("{\"a\":");
+                }
+                sb.append("1");
+                for (int i = 0; i < 10000; i++) {
+                        sb.append("}");
+                }
+                return sb.toString();
+        }
+
+
+        @Test
+        void restrictDepth() {
 
                 try {
                         JSONUtils.parseJSON(createMaliciousCVE202457699String());
-			fail();
+                        fail();
                 } catch (ParseException e) {
                         assertEquals("Invalid JSON", e.getMessage());
-			net.minidev.json.parser.ParseException cause = (net.minidev.json.parser.ParseException) e.getCause();
-			assertEquals("Malicious payload, having non natural depths, parsing stoped on { at position 2000.", cause.getMessage());
+                        net.minidev.json.parser.ParseException cause = (net.minidev.json.parser.ParseException)e.getCause();
+                        assertEquals("Malicious payload, having non natural depths, parsing stoped on { at position 2000.", cause.getMessage());
                 }
 
                 try {
                         JSONUtils.parseJSONKeepingOrder(createMaliciousCVE202457699String());
-			fail();
+                        fail();
                 } catch (ParseException e) {
                         assertEquals("Invalid JSON", e.getMessage());
-			net.minidev.json.parser.ParseException cause = (net.minidev.json.parser.ParseException) e.getCause();
-			assertEquals("Malicious payload, having non natural depths, parsing stoped on { at position 2000.", cause.getMessage());
+                        net.minidev.json.parser.ParseException cause = (net.minidev.json.parser.ParseException)e.getCause();
+                        assertEquals("Malicious payload, having non natural depths, parsing stoped on { at position 2000.", cause.getMessage());
                 }
         }
 }

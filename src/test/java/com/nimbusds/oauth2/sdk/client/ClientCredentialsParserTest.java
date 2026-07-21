@@ -26,179 +26,175 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ClientCredentialsParserTest {
 
 
-	@Test
-	void parseMinimal()
-		throws Exception {
+        @Test
+        void parseMinimal()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("client_id", "123");
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("client_id", "123");
 
-		assertEquals(new ClientID("123"), ClientCredentialsParser.parseID(jsonObject));
-		assertNull(ClientCredentialsParser.parseIDIssueDate(jsonObject));
-		assertNull(ClientCredentialsParser.parseSecret(jsonObject));
-		assertNull(ClientCredentialsParser.parseRegistrationURI(jsonObject));
-		assertNull(ClientCredentialsParser.parseRegistrationAccessToken(jsonObject));
-	}
-
-
-	@Test
-	void noIDParseException() {
-
-		try {
-			ClientCredentialsParser.parseID(new JSONObject());
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key client_id", e.getMessage());
-		}
-	}
+                assertEquals(new ClientID("123"), ClientCredentialsParser.parseID(jsonObject));
+                assertNull(ClientCredentialsParser.parseIDIssueDate(jsonObject));
+                assertNull(ClientCredentialsParser.parseSecret(jsonObject));
+                assertNull(ClientCredentialsParser.parseRegistrationURI(jsonObject));
+                assertNull(ClientCredentialsParser.parseRegistrationAccessToken(jsonObject));
+        }
 
 
-	@Test
-	void parseSecretWithNoExpiration()
-		throws Exception {
+        @Test
+        void noIDParseException() {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("client_secret", "secret");
-
-		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
-
-		assertEquals("secret", secret.getValue());
-		assertFalse(secret.expired());
-	}
+                try {
+                        ClientCredentialsParser.parseID(new JSONObject());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key client_id", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseSecretWithFutureExpiration()
-		throws Exception {
+        @Test
+        void parseSecretWithNoExpiration()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("client_secret", "secret");
-		Date futureDate = new Date(new Date().getTime() + 3600 * 1000l);
-		jsonObject.put("client_secret_expires_at", futureDate.getTime() / 1000l);
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("client_secret", "secret");
 
-		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
-		assertEquals("secret", secret.getValue());
-		assertFalse(secret.expired());
-		assertEquals(futureDate.getTime() / 1000l, secret.getExpirationDate().getTime() / 1000l);
-	}
+                Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+
+                assertEquals("secret", secret.getValue());
+                assertFalse(secret.expired());
+        }
 
 
-	@Test
-	void parseSecretWithPastExpiration()
-		throws Exception {
+        @Test
+        void parseSecretWithFutureExpiration()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("client_secret", "secret");
-		Date pastDate = new Date(new Date().getTime() - 3600 * 1000l);
-		jsonObject.put("client_secret_expires_at", pastDate.getTime() / 1000l);
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("client_secret", "secret");
+                Date futureDate = new Date(new Date().getTime() + 3600 * 1000L);
+                jsonObject.put("client_secret_expires_at", futureDate.getTime() / 1000L);
 
-		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
-		assertEquals("secret", secret.getValue());
-		assertTrue(secret.expired());
-		assertEquals(pastDate.getTime() / 1000l, secret.getExpirationDate().getTime() / 1000l);
-	}
-
-
-	@Test
-	void parseSecretWithZeroExpiration()
-		throws Exception {
-
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("client_secret", "secret");
-		jsonObject.put("client_secret_expires_at", 0L);
-
-		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
-		assertEquals("secret", secret.getValue());
-		assertFalse(secret.expired());
-		assertNull(secret.getExpirationDate());
-	}
+                Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+                assertEquals("secret", secret.getValue());
+                assertFalse(secret.expired());
+                assertEquals(futureDate.getTime() / 1000L, secret.getExpirationDate().getTime() / 1000L);
+        }
 
 
-	@Test
-	void parseSecretWithNegativeExpiration()
-		throws Exception {
+        @Test
+        void parseSecretWithPastExpiration()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("client_secret", "secret");
-		jsonObject.put("client_secret_expires_at", -1L);
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("client_secret", "secret");
+                Date pastDate = new Date(new Date().getTime() - 3600 * 1000L);
+                jsonObject.put("client_secret_expires_at", pastDate.getTime() / 1000L);
 
-		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
-		assertEquals("secret", secret.getValue());
-		assertFalse(secret.expired());
-		assertNull(secret.getExpirationDate());
-	}
-
-
-	@Test
-	void parseRegistrationURI()
-		throws Exception {
-
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("registration_client_uri", "https://server.example.com/register/123");
-
-		assertEquals("https://server.example.com/register/123",
-			ClientCredentialsParser.parseRegistrationURI(jsonObject).toString());
-	}
+                Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+                assertEquals("secret", secret.getValue());
+                assertTrue(secret.expired());
+                assertEquals(pastDate.getTime() / 1000L, secret.getExpirationDate().getTime() / 1000L);
+        }
 
 
-	@Test
-	void parseRegistrationAccessToken()
-		throws Exception {
+        @Test
+        void parseSecretWithZeroExpiration()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("registration_access_token", "reg-token-12345");
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("client_secret", "secret");
+                jsonObject.put("client_secret_expires_at", 0L);
 
-		assertEquals("reg-token-12345", ClientCredentialsParser.parseRegistrationAccessToken(jsonObject).getValue());
-	}
-
-
-	@Test
-	void parseIDIssueDate()
-		throws Exception {
-
-		JSONObject jsonObject = new JSONObject();
-		Date issueDate = new Date(1234567890000L);
-		jsonObject.put("client_id_issued_at", issueDate.getTime() / 1000L);
-
-		Date parsedDate = ClientCredentialsParser.parseIDIssueDate(jsonObject);
-		assertEquals(issueDate.getTime() / 1000L, parsedDate.getTime() / 1000L);
-	}
+                Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+                assertEquals("secret", secret.getValue());
+                assertFalse(secret.expired());
+                assertNull(secret.getExpirationDate());
+        }
 
 
-	@Test
-	void parseComplete()
-		throws Exception {
+        @Test
+        void parseSecretWithNegativeExpiration()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("client_id", "client-456");
-		jsonObject.put("client_secret", "top-secret");
-		Date issueDate = new Date(1234567890000L);
-		jsonObject.put("client_id_issued_at", issueDate.getTime() / 1000L);
-		Date expirationDate = new Date(new Date().getTime() + 86400 * 1000L);
-		jsonObject.put("client_secret_expires_at", expirationDate.getTime() / 1000L);
-		jsonObject.put("registration_client_uri", "https://server.example.com/register/456");
-		jsonObject.put("registration_access_token", "access-456");
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("client_secret", "secret");
+                jsonObject.put("client_secret_expires_at", -1L);
 
-		assertEquals(new ClientID("client-456"), ClientCredentialsParser.parseID(jsonObject));
-		assertEquals(issueDate.getTime() / 1000L,
-			ClientCredentialsParser.parseIDIssueDate(jsonObject).getTime() / 1000L);
+                Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+                assertEquals("secret", secret.getValue());
+                assertFalse(secret.expired());
+                assertNull(secret.getExpirationDate());
+        }
 
-		Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
-		assertEquals("top-secret", secret.getValue());
-		assertFalse(secret.expired());
-		assertEquals(expirationDate.getTime() / 1000L, secret.getExpirationDate().getTime() / 1000L);
 
-		assertEquals("https://server.example.com/register/456", ClientCredentialsParser.parseRegistrationURI(jsonObject).toString());
-		assertEquals("access-456", ClientCredentialsParser.parseRegistrationAccessToken(jsonObject).getValue());
-	}
+        @Test
+        void parseRegistrationURI()
+                throws Exception {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("registration_client_uri", "https://server.example.com/register/123");
+
+                assertEquals("https://server.example.com/register/123",
+                             ClientCredentialsParser.parseRegistrationURI(jsonObject).toString());
+        }
+
+
+        @Test
+        void parseRegistrationAccessToken()
+                throws Exception {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("registration_access_token", "reg-token-12345");
+
+                assertEquals("reg-token-12345", ClientCredentialsParser.parseRegistrationAccessToken(jsonObject).getValue());
+        }
+
+
+        @Test
+        void parseIDIssueDate()
+                throws Exception {
+
+                JSONObject jsonObject = new JSONObject();
+                Date issueDate = new Date(1234567890000L);
+                jsonObject.put("client_id_issued_at", issueDate.getTime() / 1000L);
+
+                Date parsedDate = ClientCredentialsParser.parseIDIssueDate(jsonObject);
+                assertEquals(issueDate.getTime() / 1000L, parsedDate.getTime() / 1000L);
+        }
+
+
+        @Test
+        void parseComplete()
+                throws Exception {
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("client_id", "client-456");
+                jsonObject.put("client_secret", "top-secret");
+                Date issueDate = new Date(1234567890000L);
+                jsonObject.put("client_id_issued_at", issueDate.getTime() / 1000L);
+                Date expirationDate = new Date(new Date().getTime() + 86400 * 1000L);
+                jsonObject.put("client_secret_expires_at", expirationDate.getTime() / 1000L);
+                jsonObject.put("registration_client_uri", "https://server.example.com/register/456");
+                jsonObject.put("registration_access_token", "access-456");
+
+                assertEquals(new ClientID("client-456"), ClientCredentialsParser.parseID(jsonObject));
+                assertEquals(issueDate.getTime() / 1000L,
+                             ClientCredentialsParser.parseIDIssueDate(jsonObject).getTime() / 1000L);
+
+                Secret secret = ClientCredentialsParser.parseSecret(jsonObject);
+                assertEquals("top-secret", secret.getValue());
+                assertFalse(secret.expired());
+                assertEquals(expirationDate.getTime() / 1000L, secret.getExpirationDate().getTime() / 1000L);
+
+                assertEquals("https://server.example.com/register/456", ClientCredentialsParser.parseRegistrationURI(jsonObject).toString());
+                assertEquals("access-456", ClientCredentialsParser.parseRegistrationAccessToken(jsonObject).getValue());
+        }
 }

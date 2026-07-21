@@ -16,7 +16,6 @@
  */
 
 /**
- * OpenID Connect Client Initiated Backchannel Authentication (CIBA) Flow -
- * Core 1.0 classes.
+ * OpenID Connect Client Initiated Backchannel Authentication (CIBA) Flow - Core 1.0 classes.
  */
 package com.nimbusds.oauth2.sdk.ciba;

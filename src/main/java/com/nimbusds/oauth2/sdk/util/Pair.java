@@ -28,7 +28,7 @@ import java.util.Objects;
  * Pair of non-null objects.
  */
 @Immutable
-public final class Pair<L,R> implements Serializable {
+public final class Pair<L, R> implements Serializable {
 
 
         private static final long serialVersionUID = -7133723890887976347L;
@@ -74,14 +74,18 @@ public final class Pair<L,R> implements Serializable {
 
         @Override
         public boolean equals(Object o) {
-                if (this == o) return true;
-                if (!(o instanceof Pair)) return false;
-                Pair<?, ?> pair = (Pair<?, ?>) o;
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof Pair)) {
+                        return false;
+                }
+                Pair<?, ?> pair = (Pair<?, ?>)o;
                 // Equality is bidirectional
                 return
                         Objects.equals(getLeft(), pair.getLeft()) && Objects.equals(getRight(), pair.getRight())
-                        ||
-                        Objects.equals(getRight(), pair.getLeft()) && Objects.equals(getLeft(), pair.getRight())
+                                ||
+                                Objects.equals(getRight(), pair.getLeft()) && Objects.equals(getLeft(), pair.getRight())
                         ;
         }
 
@@ -101,10 +105,9 @@ public final class Pair<L,R> implements Serializable {
 
         @Override
         public String toString() {
-                final StringBuilder sb = new StringBuilder("{");
-                sb.append(left);
-                sb.append(",").append(right);
-                sb.append('}');
-                return sb.toString();
+                String sb = "{" + left +
+                        "," + right +
+                        '}';
+                return sb;
         }
 }

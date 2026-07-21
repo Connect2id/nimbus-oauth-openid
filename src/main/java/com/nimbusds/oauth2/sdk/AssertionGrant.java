@@ -19,11 +19,9 @@ package com.nimbusds.oauth2.sdk;
 
 
 /**
- * Assertion grant. Used in access token requests with an assertion, such as a
- * SAML 2.0 assertion or JSON Web Token (JWT).
- *
+ * Assertion grant. Used in access token requests with an assertion, such as a SAML 2.0 assertion or
+ * JSON Web Token (JWT).
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Assertion Framework for OAuth 2.0 Client Authentication and
  *         Authorization Grants (RFC 7521)
@@ -32,32 +30,32 @@ package com.nimbusds.oauth2.sdk;
 public abstract class AssertionGrant extends AuthorizationGrant {
 
 
-	private static final String MISSING_ASSERTION_PARAM_MESSAGE = "Missing or empty assertion parameter";
+        private static final String MISSING_ASSERTION_PARAM_MESSAGE = "Missing or empty assertion parameter";
 
 
-	/**
-	 * Caches missing {@code assertion} parameter exception.
-	 */
-	protected static final ParseException MISSING_ASSERTION_PARAM_EXCEPTION
-		= new ParseException(MISSING_ASSERTION_PARAM_MESSAGE,
-			OAuth2Error.INVALID_REQUEST.appendDescription(": " + MISSING_ASSERTION_PARAM_MESSAGE));
+        /**
+         * Caches missing {@code assertion} parameter exception.
+         */
+        protected static final ParseException MISSING_ASSERTION_PARAM_EXCEPTION
+                = new ParseException(MISSING_ASSERTION_PARAM_MESSAGE,
+                                     OAuth2Error.INVALID_REQUEST.appendDescription(": " + MISSING_ASSERTION_PARAM_MESSAGE));
 
 
-	/**
-	 * Creates a new assertion-based authorisation grant.
-	 *
-	 * @param type The authorisation grant type. Must not be {@code null}.
-	 */
-	protected AssertionGrant(final GrantType type) {
+        /**
+         * Creates a new assertion-based authorisation grant.
+         *
+         * @param type The authorisation grant type. Must not be {@code null}.
+         */
+        protected AssertionGrant(final GrantType type) {
 
-		super(type);
-	}
+                super(type);
+        }
 
 
-	/**
-	 * Gets the assertion.
-	 *
-	 * @return The assertion as a string.
-	 */
-	public abstract String getAssertion();
+        /**
+         * Gets the assertion.
+         *
+         * @return The assertion as a string.
+         */
+        public abstract String getAssertion();
 }

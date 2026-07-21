@@ -26,132 +26,130 @@ import org.junit.jupiter.api.Test;
 import java.net.URI;
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class AccessTokenTest {
 
 
-	@Test
-	void equality() {
+        @Test
+        void equality() {
 
-		AccessToken t1 = new TypelessAccessToken("abc");
-		AccessToken t2 = new BearerAccessToken("abc");
+                AccessToken t1 = new TypelessAccessToken("abc");
+                AccessToken t2 = new BearerAccessToken("abc");
 
                 assertEquals(t1, t2);
-	}
+        }
 
 
-	@Test
-	void equalityAlt() {
+        @Test
+        void equalityAlt() {
 
                 assertEquals(new TypelessAccessToken("abc"), new BearerAccessToken("abc"));
-	}
+        }
 
 
-	@Test
-	void inequalityCaseSensitive() {
+        @Test
+        void inequalityCaseSensitive() {
 
-		AccessToken t1 = new TypelessAccessToken("abc");
-		AccessToken t2 = new BearerAccessToken("ABC");
+                AccessToken t1 = new TypelessAccessToken("abc");
+                AccessToken t2 = new BearerAccessToken("ABC");
 
                 assertNotEquals(t1, t2);
-	}
+        }
 
 
-	@Test
-	void parseAccessToken_httpRequest_POST_header()
-		throws Exception {
+        @Test
+        void parseAccessToken_httpRequest_POST_header()
+                throws Exception {
 
-		for (AccessToken accessToken: Arrays.asList(new BearerAccessToken("nah6Aizohsh4"), new DPoPAccessToken("eiCh9Ooyi9ze"))) {
+                for (AccessToken accessToken: Arrays.asList(new BearerAccessToken("nah6Aizohsh4"), new DPoPAccessToken("eiCh9Ooyi9ze"))) {
 
-			HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/userinfo"));
-			httpRequest.setAuthorization(accessToken.toAuthorizationHeader());
+                        HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/userinfo"));
+                        httpRequest.setAuthorization(accessToken.toAuthorizationHeader());
 
-			AccessToken parsed = AccessToken.parse(httpRequest);
+                        AccessToken parsed = AccessToken.parse(httpRequest);
 
-			assertEquals(accessToken, parsed);
-			assertEquals(accessToken.getType(), parsed.getType());
-		}
-	}
-
-
-	@Test
-	void parseAccessToken_httpRequest_POST_header_unknownTokenType() {
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/userinfo"));
-		httpRequest.setAuthorization("XXXToken feiF6eig5ath");
-
-		try {
-			AccessToken.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Couldn't determine access token type from Authorization header", e.getMessage());
-		}
-	}
+                        assertEquals(accessToken, parsed);
+                        assertEquals(accessToken.getType(), parsed.getType());
+                }
+        }
 
 
-	@Test
-	void parseAccessToken_httpRequest_POST_form()
-		throws Exception {
+        @Test
+        void parseAccessToken_httpRequest_POST_header_unknownTokenType() {
 
-		BearerAccessToken accessToken = new BearerAccessToken("nah6Aizohsh4");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/userinfo"));
+                httpRequest.setAuthorization("XXXToken feiF6eig5ath");
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/accounts/"));
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody("access_token=" + accessToken.getValue());
-
-		AccessToken parsed = AccessToken.parse(httpRequest);
-
-		assertEquals(accessToken.getValue(), parsed.getValue());
-		assertEquals(AccessTokenType.UNKNOWN, parsed.getType());
-	}
+                try {
+                        AccessToken.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Couldn't determine access token type from Authorization header", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseAccessToken_httpRequest_GET()
-		throws Exception {
+        @Test
+        void parseAccessToken_httpRequest_POST_form()
+                throws Exception {
 
-		BearerAccessToken accessToken = new BearerAccessToken("nah6Aizohsh4");
+                BearerAccessToken accessToken = new BearerAccessToken("nah6Aizohsh4");
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, URI.create("https://c2id.com/accounts/"));
-		httpRequest.appendQueryString("access_token=" + accessToken.getValue());
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/accounts/"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setBody("access_token=" + accessToken.getValue());
 
-		AccessToken parsed = AccessToken.parse(httpRequest);
+                AccessToken parsed = AccessToken.parse(httpRequest);
 
-		assertEquals(accessToken.getValue(), parsed.getValue());
-		assertEquals(AccessTokenType.UNKNOWN, parsed.getType());
-	}
-
-
-	@Test
-	void parseAccessToken_httpRequest_POST_none() {
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/accounts/"));
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody("account=123");
-
-		try {
-			AccessToken.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing access token", e.getMessage());
-		}
-	}
+                assertEquals(accessToken.getValue(), parsed.getValue());
+                assertEquals(AccessTokenType.UNKNOWN, parsed.getType());
+        }
 
 
-	@Test
-	void parseAccessToken_httpRequest_GET_none() {
+        @Test
+        void parseAccessToken_httpRequest_GET()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, URI.create("https://c2id.com/accounts/"));
+                BearerAccessToken accessToken = new BearerAccessToken("nah6Aizohsh4");
 
-		try {
-			AccessToken.parse(httpRequest);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing access token", e.getMessage());
-		}
-	}
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, URI.create("https://c2id.com/accounts/"));
+                httpRequest.appendQueryString("access_token=" + accessToken.getValue());
+
+                AccessToken parsed = AccessToken.parse(httpRequest);
+
+                assertEquals(accessToken.getValue(), parsed.getValue());
+                assertEquals(AccessTokenType.UNKNOWN, parsed.getType());
+        }
+
+
+        @Test
+        void parseAccessToken_httpRequest_POST_none() {
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, URI.create("https://c2id.com/accounts/"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setBody("account=123");
+
+                try {
+                        AccessToken.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing access token", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseAccessToken_httpRequest_GET_none() {
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, URI.create("https://c2id.com/accounts/"));
+
+                try {
+                        AccessToken.parse(httpRequest);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing access token", e.getMessage());
+                }
+        }
 }

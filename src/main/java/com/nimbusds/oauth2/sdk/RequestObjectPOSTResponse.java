@@ -23,9 +23,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 /**
  * Request object POST response.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Financial-grade API - Part 2: Read and Write API Security Profile
  *     <li>The OAuth 2.0 Authorization Framework: JWT Secured Authorization
@@ -36,45 +34,45 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 public abstract class RequestObjectPOSTResponse implements Response {
 
 
-	/**
-	 * Casts this response to a request object POST success response.
-	 *
-	 * @return The request object POST success response.
-	 */
-	public RequestObjectPOSTSuccessResponse toSuccessResponse() {
+        /**
+         * Casts this response to a request object POST success response.
+         *
+         * @return The request object POST success response.
+         */
+        public RequestObjectPOSTSuccessResponse toSuccessResponse() {
 
-		return (RequestObjectPOSTSuccessResponse) this;
-	}
-
-
-	/**
-	 * Casts this response to a request object POST error response.
-	 *
-	 * @return The request object POST error response.
-	 */
-	public RequestObjectPOSTErrorResponse toErrorResponse() {
-
-		return (RequestObjectPOSTErrorResponse) this;
-	}
+                return (RequestObjectPOSTSuccessResponse)this;
+        }
 
 
-	/**
-	 * Parses a request object POST response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The request object POST success or error response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        request object POST response.
-	 */
-	public static RequestObjectPOSTResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Casts this response to a request object POST error response.
+         *
+         * @return The request object POST error response.
+         */
+        public RequestObjectPOSTErrorResponse toErrorResponse() {
 
-		if (httpResponse.getStatusCode() ==  HTTPResponse.SC_CREATED || httpResponse.getStatusCode() == HTTPResponse.SC_OK)
-			return RequestObjectPOSTSuccessResponse.parse(httpResponse);
-		else
-			return RequestObjectPOSTErrorResponse.parse(httpResponse);
-	}
+                return (RequestObjectPOSTErrorResponse)this;
+        }
+
+
+        /**
+         * Parses a request object POST response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The request object POST success or error response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a request object POST
+         *                        response.
+         */
+        public static RequestObjectPOSTResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                if (httpResponse.getStatusCode() == HTTPResponse.SC_CREATED || httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
+                        return RequestObjectPOSTSuccessResponse.parse(httpResponse);
+                } else {
+                        return RequestObjectPOSTErrorResponse.parse(httpResponse);
+                }
+        }
 }

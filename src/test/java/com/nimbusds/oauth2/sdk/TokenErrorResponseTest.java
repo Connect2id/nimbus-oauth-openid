@@ -18,23 +18,20 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import com.nimbusds.common.contenttype.ContentType;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -43,191 +40,191 @@ import org.junit.jupiter.api.Test;
 class TokenErrorResponseTest {
 
 
-	private static URI ERROR_PAGE_URI = null;
+        private static URI ERROR_PAGE_URI = null;
 
 
-	@BeforeEach
-	void setUp()
-		throws Exception {
+        @BeforeEach
+        void setUp()
+                throws Exception {
 
-		ERROR_PAGE_URI = new URI("https://server.example.com/error/123");
-	}
-
-
-	@Test
-	void standardErrors() {
-
-		Set<ErrorObject> errors = TokenErrorResponse.getStandardErrors();
-
-		assertTrue(errors.contains(OAuth2Error.INVALID_REQUEST));
-		assertTrue(errors.contains(OAuth2Error.INVALID_CLIENT));
-		assertTrue(errors.contains(OAuth2Error.INVALID_GRANT));
-		assertTrue(errors.contains(OAuth2Error.UNAUTHORIZED_CLIENT));
-		assertTrue(errors.contains(OAuth2Error.UNSUPPORTED_GRANT_TYPE));
-		assertTrue(errors.contains(OAuth2Error.INVALID_SCOPE));
-
-		assertEquals(6, errors.size());
-	}
+                ERROR_PAGE_URI = new URI("https://server.example.com/error/123");
+        }
 
 
-	@Test
-	void serializeAndParse()
-		throws Exception {
+        @Test
+        void standardErrors() {
 
-		ErrorObject err = OAuth2Error.INVALID_REQUEST.setURI(ERROR_PAGE_URI);
+                Set<ErrorObject> errors = TokenErrorResponse.getStandardErrors();
 
-		TokenErrorResponse r = new TokenErrorResponse(err);
+                assertTrue(errors.contains(OAuth2Error.INVALID_REQUEST));
+                assertTrue(errors.contains(OAuth2Error.INVALID_CLIENT));
+                assertTrue(errors.contains(OAuth2Error.INVALID_GRANT));
+                assertTrue(errors.contains(OAuth2Error.UNAUTHORIZED_CLIENT));
+                assertTrue(errors.contains(OAuth2Error.UNSUPPORTED_GRANT_TYPE));
+                assertTrue(errors.contains(OAuth2Error.INVALID_SCOPE));
 
-		assertFalse(r.indicatesSuccess());
-		assertEquals(OAuth2Error.INVALID_REQUEST, r.getErrorObject());
-
-
-		HTTPResponse httpResponse = r.toHTTPResponse();
-
-		assertEquals(HTTPResponse.SC_BAD_REQUEST, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals("no-store", httpResponse.getCacheControl());
-		assertEquals("no-cache", httpResponse.getPragma());
+                assertEquals(6, errors.size());
+        }
 
 
-		JSONObject jsonObject = JSONObjectUtils.parse(httpResponse.getContent());
+        @Test
+        void serializeAndParse()
+                throws Exception {
 
-		assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), (String)jsonObject.get("error"));
-		assertEquals(OAuth2Error.INVALID_REQUEST.getDescription(), (String)jsonObject.get("error_description"));
-		assertEquals(ERROR_PAGE_URI.toString(), (String)jsonObject.get("error_uri"));
-		assertEquals(3, jsonObject.size());
+                ErrorObject err = OAuth2Error.INVALID_REQUEST.setURI(ERROR_PAGE_URI);
 
+                TokenErrorResponse r = new TokenErrorResponse(err);
 
-		r = TokenErrorResponse.parse(httpResponse);
-
-		assertFalse(r.indicatesSuccess());
-		assertEquals(OAuth2Error.INVALID_REQUEST, r.getErrorObject());
-	}
+                assertFalse(r.indicatesSuccess());
+                assertEquals(OAuth2Error.INVALID_REQUEST, r.getErrorObject());
 
 
-	@Test
-	void serializeAndParseErrorObjectWithCustomParams()
-		throws Exception {
+                HTTPResponse httpResponse = r.toHTTPResponse();
 
-		Map<String,String> customParams = new HashMap<>();
-		customParams.put("client_auth_id", UUID.randomUUID().toString());
-
-		ErrorObject err = OAuth2Error.INVALID_CLIENT.setCustomParams(customParams);
-
-		TokenErrorResponse r = new TokenErrorResponse(err);
-
-		assertFalse(r.indicatesSuccess());
-
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, r.getErrorObject().getHTTPStatusCode());
-		assertEquals(OAuth2Error.INVALID_CLIENT, r.getErrorObject());
-		assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), r.getErrorObject().getDescription());
-		assertEquals(customParams.get("client_auth_id"), r.getErrorObject().getCustomParams().get("client_auth_id"));
-		assertEquals(1, r.getErrorObject().getCustomParams().size());
+                assertEquals(HTTPResponse.SC_BAD_REQUEST, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
+                assertEquals("no-store", httpResponse.getCacheControl());
+                assertEquals("no-cache", httpResponse.getPragma());
 
 
-		HTTPResponse httpResponse = r.toHTTPResponse();
+                JSONObject jsonObject = JSONObjectUtils.parse(httpResponse.getContent());
 
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, httpResponse.getStatusCode());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals("no-store", httpResponse.getCacheControl());
-		assertEquals("no-cache", httpResponse.getPragma());
-
-
-		JSONObject jsonObject = JSONObjectUtils.parse(httpResponse.getContent());
-
-		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), (String)jsonObject.get("error"));
-		assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), (String)jsonObject.get("error_description"));
-		assertEquals(customParams.get("client_auth_id"), jsonObject.get("client_auth_id"));
-		assertEquals(3, jsonObject.size());
+                assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), jsonObject.get("error"));
+                assertEquals(OAuth2Error.INVALID_REQUEST.getDescription(), jsonObject.get("error_description"));
+                assertEquals(ERROR_PAGE_URI.toString(), jsonObject.get("error_uri"));
+                assertEquals(3, jsonObject.size());
 
 
-		r = TokenErrorResponse.parse(httpResponse);
+                r = TokenErrorResponse.parse(httpResponse);
 
-		assertFalse(r.indicatesSuccess());
-
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, r.getErrorObject().getHTTPStatusCode());
-		assertEquals(OAuth2Error.INVALID_CLIENT, r.getErrorObject());
-		assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), r.getErrorObject().getDescription());
-		assertEquals(customParams.get("client_auth_id"), r.getErrorObject().getCustomParams().get("client_auth_id"));
-		assertEquals(1, r.getErrorObject().getCustomParams().size());
-	}
+                assertFalse(r.indicatesSuccess());
+                assertEquals(OAuth2Error.INVALID_REQUEST, r.getErrorObject());
+        }
 
 
-	@Test
-	void parseEmpty()
-		throws Exception {
+        @Test
+        void serializeAndParseErrorObjectWithCustomParams()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(404);
+                Map<String, String> customParams = new HashMap<>();
+                customParams.put("client_auth_id", UUID.randomUUID().toString());
 
-		TokenErrorResponse errorResponse = TokenErrorResponse.parse(httpResponse);
+                ErrorObject err = OAuth2Error.INVALID_CLIENT.setCustomParams(customParams);
 
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(404, errorResponse.getErrorObject().getHTTPStatusCode());
-		assertNull(errorResponse.getErrorObject().getCode());
-		assertNull(errorResponse.getErrorObject().getDescription());
-		assertNull(errorResponse.getErrorObject().getURI());
-	}
+                TokenErrorResponse r = new TokenErrorResponse(err);
 
+                assertFalse(r.indicatesSuccess());
 
-	@Test
-	void parseInvalidClient()
-		throws Exception {
-
-		HTTPResponse httpResponse = new HTTPResponse(401);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setContent("{\"error\":\"invalid_client\", \"error_description\":\"Client authentication failed\"}");
-
-		TokenErrorResponse errorResponse = TokenErrorResponse.parse(httpResponse);
-
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), errorResponse.getErrorObject().getCode());
-		assertEquals("Client authentication failed", errorResponse.getErrorObject().getDescription());
-	}
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, r.getErrorObject().getHTTPStatusCode());
+                assertEquals(OAuth2Error.INVALID_CLIENT, r.getErrorObject());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), r.getErrorObject().getDescription());
+                assertEquals(customParams.get("client_auth_id"), r.getErrorObject().getCustomParams().get("client_auth_id"));
+                assertEquals(1, r.getErrorObject().getCustomParams().size());
 
 
-	@Test
-	void parseErrorDescriptionWithIllegalChars()
-		throws Exception {
+                HTTPResponse httpResponse = r.toHTTPResponse();
 
-		String errorDescription = "\"Client authentication failed\r\nInvalid client_id\"";
-
-		HTTPResponse httpResponse = new HTTPResponse(401);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("error", OAuth2Error.INVALID_CLIENT.getCode());
-		jsonObject.put("error_description", errorDescription);
-		httpResponse.setContent(jsonObject.toJSONString());
-
-		TokenErrorResponse errorResponse = TokenErrorResponse.parse(httpResponse);
-
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), errorResponse.getErrorObject().getCode());
-		assertEquals(ErrorObject.removeIllegalChars(errorDescription), errorResponse.getErrorObject().getDescription());
-		assertNull(errorResponse.getErrorObject().getURI());
-	}
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, httpResponse.getStatusCode());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
+                assertEquals("no-store", httpResponse.getCacheControl());
+                assertEquals("no-cache", httpResponse.getPragma());
 
 
-	@Test
-	void tokenErrorWithoutObject()
-		throws Exception {
+                JSONObject jsonObject = JSONObjectUtils.parse(httpResponse.getContent());
 
-		TokenErrorResponse errorResponse = new TokenErrorResponse();
-		assertFalse(errorResponse.indicatesSuccess());
-		assertNull(errorResponse.getErrorObject());
-		assertTrue(errorResponse.toJSONObject().isEmpty());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), jsonObject.get("error"));
+                assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), jsonObject.get("error_description"));
+                assertEquals(customParams.get("client_auth_id"), jsonObject.get("client_auth_id"));
+                assertEquals(3, jsonObject.size());
 
-		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
-		assertEquals(400, httpResponse.getStatusCode());
-		assertNull(httpResponse.getEntityContentType());
-		assertNull(httpResponse.getContent());
 
-		errorResponse = TokenErrorResponse.parse(httpResponse);
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(400, errorResponse.getErrorObject().getHTTPStatusCode());
-		assertNull(errorResponse.getErrorObject().getCode());
-		assertNull(errorResponse.getErrorObject().getDescription());
-		assertNull(errorResponse.getErrorObject().getURI());
-		assertTrue(errorResponse.toJSONObject().isEmpty());
-	}
+                r = TokenErrorResponse.parse(httpResponse);
+
+                assertFalse(r.indicatesSuccess());
+
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, r.getErrorObject().getHTTPStatusCode());
+                assertEquals(OAuth2Error.INVALID_CLIENT, r.getErrorObject());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getDescription(), r.getErrorObject().getDescription());
+                assertEquals(customParams.get("client_auth_id"), r.getErrorObject().getCustomParams().get("client_auth_id"));
+                assertEquals(1, r.getErrorObject().getCustomParams().size());
+        }
+
+
+        @Test
+        void parseEmpty()
+                throws Exception {
+
+                HTTPResponse httpResponse = new HTTPResponse(404);
+
+                TokenErrorResponse errorResponse = TokenErrorResponse.parse(httpResponse);
+
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(404, errorResponse.getErrorObject().getHTTPStatusCode());
+                assertNull(errorResponse.getErrorObject().getCode());
+                assertNull(errorResponse.getErrorObject().getDescription());
+                assertNull(errorResponse.getErrorObject().getURI());
+        }
+
+
+        @Test
+        void parseInvalidClient()
+                throws Exception {
+
+                HTTPResponse httpResponse = new HTTPResponse(401);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setContent("{\"error\":\"invalid_client\", \"error_description\":\"Client authentication failed\"}");
+
+                TokenErrorResponse errorResponse = TokenErrorResponse.parse(httpResponse);
+
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), errorResponse.getErrorObject().getCode());
+                assertEquals("Client authentication failed", errorResponse.getErrorObject().getDescription());
+        }
+
+
+        @Test
+        void parseErrorDescriptionWithIllegalChars()
+                throws Exception {
+
+                String errorDescription = "\"Client authentication failed\r\nInvalid client_id\"";
+
+                HTTPResponse httpResponse = new HTTPResponse(401);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("error", OAuth2Error.INVALID_CLIENT.getCode());
+                jsonObject.put("error_description", errorDescription);
+                httpResponse.setContent(jsonObject.toJSONString());
+
+                TokenErrorResponse errorResponse = TokenErrorResponse.parse(httpResponse);
+
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), errorResponse.getErrorObject().getCode());
+                assertEquals(ErrorObject.removeIllegalChars(errorDescription), errorResponse.getErrorObject().getDescription());
+                assertNull(errorResponse.getErrorObject().getURI());
+        }
+
+
+        @Test
+        void tokenErrorWithoutObject()
+                throws Exception {
+
+                TokenErrorResponse errorResponse = new TokenErrorResponse();
+                assertFalse(errorResponse.indicatesSuccess());
+                assertNull(errorResponse.getErrorObject());
+                assertTrue(errorResponse.toJSONObject().isEmpty());
+
+                HTTPResponse httpResponse = errorResponse.toHTTPResponse();
+                assertEquals(400, httpResponse.getStatusCode());
+                assertNull(httpResponse.getEntityContentType());
+                assertNull(httpResponse.getContent());
+
+                errorResponse = TokenErrorResponse.parse(httpResponse);
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(400, errorResponse.getErrorObject().getHTTPStatusCode());
+                assertNull(errorResponse.getErrorObject().getCode());
+                assertNull(errorResponse.getErrorObject().getDescription());
+                assertNull(errorResponse.getErrorObject().getURI());
+                assertTrue(errorResponse.toJSONObject().isEmpty());
+        }
 }

@@ -22,113 +22,109 @@ import com.nimbusds.oauth2.sdk.Scope;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class NAAccessTokenTest {
 
 
-	@Test
-	void constructAndParse()
-		throws Exception {
+        @Test
+        void constructAndParse()
+                throws Exception {
 
-		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
-		long lifetime = 60L;
-		Scope scope = new Scope("read", "write");
-		NAAccessToken naToken = new NAAccessToken(tokenValue, lifetime, scope, TokenTypeURI.JWT);
+                String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
+                long lifetime = 60L;
+                Scope scope = new Scope("read", "write");
+                NAAccessToken naToken = new NAAccessToken(tokenValue, lifetime, scope, TokenTypeURI.JWT);
 
-		assertEquals(AccessTokenType.N_A, naToken.getType());
-		assertEquals(tokenValue, naToken.getValue());
-		assertEquals(lifetime, naToken.getLifetime());
-		assertEquals(scope, naToken.getScope());
-		assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
+                assertEquals(AccessTokenType.N_A, naToken.getType());
+                assertEquals(tokenValue, naToken.getValue());
+                assertEquals(lifetime, naToken.getLifetime());
+                assertEquals(scope, naToken.getScope());
+                assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
 
-		JSONObject jsonObject = naToken.toJSONObject();
+                JSONObject jsonObject = naToken.toJSONObject();
 
-		naToken = NAAccessToken.parse(jsonObject);
+                naToken = NAAccessToken.parse(jsonObject);
 
-		assertEquals(AccessTokenType.N_A, naToken.getType());
-		assertEquals(tokenValue, naToken.getValue());
-		assertEquals(lifetime, naToken.getLifetime());
-		assertEquals(scope, naToken.getScope());
-		assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
-	}
-
-
-	@Test
-	void constructAndParseMinimal()
-		throws Exception {
-
-		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
-		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, null);
-
-		assertEquals(AccessTokenType.N_A, naToken.getType());
-		assertEquals(tokenValue, naToken.getValue());
-		assertEquals(0L, naToken.getLifetime());
-		assertNull(naToken.getScope());
-		assertNull(naToken.getIssuedTokenType());
-
-		JSONObject jsonObject = naToken.toJSONObject();
-
-		naToken = NAAccessToken.parse(jsonObject);
-
-		assertEquals(AccessTokenType.N_A, naToken.getType());
-		assertEquals(tokenValue, naToken.getValue());
-		assertEquals(0L, naToken.getLifetime());
-		assertNull(naToken.getScope());
-		assertNull(naToken.getIssuedTokenType());
-	}
+                assertEquals(AccessTokenType.N_A, naToken.getType());
+                assertEquals(tokenValue, naToken.getValue());
+                assertEquals(lifetime, naToken.getLifetime());
+                assertEquals(scope, naToken.getScope());
+                assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
+        }
 
 
-	@Test
-	void toAuthorizationHeaderNotSupported() {
+        @Test
+        void constructAndParseMinimal()
+                throws Exception {
 
-		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
+                String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
+                NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, null);
 
-		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, null);
+                assertEquals(AccessTokenType.N_A, naToken.getType());
+                assertEquals(tokenValue, naToken.getValue());
+                assertEquals(0L, naToken.getLifetime());
+                assertNull(naToken.getScope());
+                assertNull(naToken.getIssuedTokenType());
 
-		Exception exception = null;
-		try {
-			naToken.toAuthorizationHeader();
-			fail();
-		} catch (UnsupportedOperationException e) {
-			exception = e;
-		}
-		assertInstanceOf(UnsupportedOperationException.class, exception);
-	}
+                JSONObject jsonObject = naToken.toJSONObject();
+
+                naToken = NAAccessToken.parse(jsonObject);
+
+                assertEquals(AccessTokenType.N_A, naToken.getType());
+                assertEquals(tokenValue, naToken.getValue());
+                assertEquals(0L, naToken.getLifetime());
+                assertNull(naToken.getScope());
+                assertNull(naToken.getIssuedTokenType());
+        }
 
 
-	@Test
-	void customParameters() {
+        @Test
+        void toAuthorizationHeaderNotSupported() {
 
-		NAAccessToken token = new NAAccessToken("abc", 600L, new Scope("read"), TokenTypeURI.ACCESS_TOKEN);
+                String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
 
-		assertTrue(token.getCustomParameters().isEmpty());
+                NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, null);
 
-		token.getCustomParameters().put("access_token_x", "xyz");
+                Exception exception = null;
+                try {
+                        naToken.toAuthorizationHeader();
+                        fail();
+                } catch (UnsupportedOperationException e) {
+                        exception = e;
+                }
+                assertInstanceOf(UnsupportedOperationException.class, exception);
+        }
 
-		assertEquals("xyz", token.getCustomParameters().get("access_token_x"));
-		assertEquals(1, token.getCustomParameters().size());
 
-		assertTrue(token.getParameterNames().contains("token_type"));
-		assertTrue(token.getParameterNames().contains("issued_token_type"));
-		assertTrue(token.getParameterNames().contains("access_token"));
-		assertTrue(token.getParameterNames().contains("expires_in"));
-		assertTrue(token.getParameterNames().contains("scope"));
-		assertTrue(token.getParameterNames().contains("access_token_x"));
-		assertEquals(6, token.getParameterNames().size());
+        @Test
+        void customParameters() {
 
-		JSONObject jsonObject = token.toJSONObject();
-		assertEquals(token.getType().getValue(), jsonObject.get("token_type"));
-		assertEquals(token.getIssuedTokenType().getURI().toString(), jsonObject.get("issued_token_type"));
-		assertEquals(token.getValue(), jsonObject.get("access_token"));
-		assertEquals(token.getLifetime(), jsonObject.get("expires_in"));
-		assertEquals(token.getScope().toString(), jsonObject.get("scope"));
-		assertEquals("xyz", jsonObject.get("access_token_x"));
-		assertEquals(6, jsonObject.size());
-	}
+                NAAccessToken token = new NAAccessToken("abc", 600L, new Scope("read"), TokenTypeURI.ACCESS_TOKEN);
+
+                assertTrue(token.getCustomParameters().isEmpty());
+
+                token.getCustomParameters().put("access_token_x", "xyz");
+
+                assertEquals("xyz", token.getCustomParameters().get("access_token_x"));
+                assertEquals(1, token.getCustomParameters().size());
+
+                assertTrue(token.getParameterNames().contains("token_type"));
+                assertTrue(token.getParameterNames().contains("issued_token_type"));
+                assertTrue(token.getParameterNames().contains("access_token"));
+                assertTrue(token.getParameterNames().contains("expires_in"));
+                assertTrue(token.getParameterNames().contains("scope"));
+                assertTrue(token.getParameterNames().contains("access_token_x"));
+                assertEquals(6, token.getParameterNames().size());
+
+                JSONObject jsonObject = token.toJSONObject();
+                assertEquals(token.getType().getValue(), jsonObject.get("token_type"));
+                assertEquals(token.getIssuedTokenType().getURI().toString(), jsonObject.get("issued_token_type"));
+                assertEquals(token.getValue(), jsonObject.get("access_token"));
+                assertEquals(token.getLifetime(), jsonObject.get("expires_in"));
+                assertEquals(token.getScope().toString(), jsonObject.get("scope"));
+                assertEquals("xyz", jsonObject.get("access_token_x"));
+                assertEquals(6, jsonObject.size());
+        }
 }

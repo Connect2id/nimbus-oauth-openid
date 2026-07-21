@@ -25,77 +25,76 @@ import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DPoPProofContextTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		DPoPIssuer issuer = new DPoPIssuer("123");
-		DPoPProofContext context = new DPoPProofContext(issuer);
-		assertEquals(issuer, context.getIssuer());
-		assertNull(context.getAccessTokenHash());
-		assertNull(context.getJWTClaimsSet());
-	}
-
-
-	@Test
-	void withAccessToken() throws Exception {
-
-		DPoPIssuer issuer = new DPoPIssuer("123");
-		AccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
-		Base64URL ath = DPoPUtils.computeSHA256(accessToken);
-
-		DPoPProofContext context = new DPoPProofContext(issuer);
-
-		assertEquals(issuer, context.getIssuer());
-		assertNull(context.getAccessTokenHash());
-		assertNull(context.getJWTClaimsSet());
-
-		context.setAccessTokenHash(ath);
-		assertEquals(issuer, context.getIssuer());
-		assertEquals(ath, context.getAccessTokenHash());
-		assertNull(context.getJWTClaimsSet());
-	}
+                DPoPIssuer issuer = new DPoPIssuer("123");
+                DPoPProofContext context = new DPoPProofContext(issuer);
+                assertEquals(issuer, context.getIssuer());
+                assertNull(context.getAccessTokenHash());
+                assertNull(context.getJWTClaimsSet());
+        }
 
 
-	@Test
-	void withJWTClaimsSet() {
+        @Test
+        void withAccessToken()
+                throws Exception {
 
-		DPoPIssuer issuer = new DPoPIssuer("123");
+                DPoPIssuer issuer = new DPoPIssuer("123");
+                AccessToken accessToken = new DPoPAccessToken("iat5luciwooSa8Ogh5eweicahG8soo8a");
+                Base64URL ath = DPoPUtils.computeSHA256(accessToken);
 
-		DPoPProofContext context = new DPoPProofContext(issuer);
+                DPoPProofContext context = new DPoPProofContext(issuer);
 
-		assertEquals(issuer, context.getIssuer());
-		assertNull(context.getAccessTokenHash());
-		assertNull(context.getJWTClaimsSet());
+                assertEquals(issuer, context.getIssuer());
+                assertNull(context.getAccessTokenHash());
+                assertNull(context.getJWTClaimsSet());
 
-		JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
-			.subject(issuer.getValue())
-			.build();
-
-		context.setJWTClaimsSet(jwtClaimsSet);
-		assertEquals(issuer, context.getIssuer());
-		assertNull(context.getAccessTokenHash());
-		assertEquals(jwtClaimsSet, context.getJWTClaimsSet());
-	}
+                context.setAccessTokenHash(ath);
+                assertEquals(issuer, context.getIssuer());
+                assertEquals(ath, context.getAccessTokenHash());
+                assertNull(context.getJWTClaimsSet());
+        }
 
 
-	@Test
-	void constructorRejectNullIssuer() {
+        @Test
+        void withJWTClaimsSet() {
 
-		NullPointerException exception = null;
-		try {
-			new DPoPProofContext(null);
-			fail();
-		} catch (NullPointerException e) {
-			exception = e;
-		}
-		assertNull(exception.getMessage());
-	}
+                DPoPIssuer issuer = new DPoPIssuer("123");
+
+                DPoPProofContext context = new DPoPProofContext(issuer);
+
+                assertEquals(issuer, context.getIssuer());
+                assertNull(context.getAccessTokenHash());
+                assertNull(context.getJWTClaimsSet());
+
+                JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
+                        .subject(issuer.getValue())
+                        .build();
+
+                context.setJWTClaimsSet(jwtClaimsSet);
+                assertEquals(issuer, context.getIssuer());
+                assertNull(context.getAccessTokenHash());
+                assertEquals(jwtClaimsSet, context.getJWTClaimsSet());
+        }
+
+
+        @Test
+        void constructorRejectNullIssuer() {
+
+                NullPointerException exception = null;
+                try {
+                        new DPoPProofContext(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        exception = e;
+                }
+                assertNull(exception.getMessage());
+        }
 }

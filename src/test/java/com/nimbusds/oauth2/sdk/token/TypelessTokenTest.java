@@ -21,90 +21,90 @@ package com.nimbusds.oauth2.sdk.token;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TypelessTokenTest {
 
 
-	@Test
-	void construct() {
+        @Test
+        void construct() {
 
-		String value = "iePhohph8hoozaet";
+                String value = "iePhohph8hoozaet";
 
-		TypelessToken token = new TypelessToken(value);
-		assertEquals(value, token.getValue());
+                TypelessToken token = new TypelessToken(value);
+                assertEquals(value, token.getValue());
 
-		assertTrue(token.getParameterNames().isEmpty());
+                assertTrue(token.getParameterNames().isEmpty());
 
-		assertTrue(token.toJSONObject().isEmpty());
+                assertTrue(token.toJSONObject().isEmpty());
 
-		assertEquals(token, new TypelessToken(value));
-		assertEquals(token.hashCode(), new TypelessToken(value).hashCode());
-	}
-
-
-	@Test
-	void equality() {
-
-		String value = "iePhohph8hoozaet";
-
-		TypelessToken token = new TypelessToken(value);
-		BearerAccessToken bearerAccessToken = new BearerAccessToken(value);
-
-		assertEquals(token, bearerAccessToken);
-		assertEquals(token.hashCode(), bearerAccessToken.hashCode());
-	}
+                assertEquals(token, new TypelessToken(value));
+                assertEquals(token.hashCode(), new TypelessToken(value).hashCode());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void equality() {
 
-		TypelessToken t1 = new TypelessToken("1");
-		TypelessToken t2 = new TypelessToken("2");
+                String value = "iePhohph8hoozaet";
 
-		assertNotSame(t1, t2);
-		assertNotSame(t1.hashCode(), t2.hashCode());
-	}
+                TypelessToken token = new TypelessToken(value);
+                BearerAccessToken bearerAccessToken = new BearerAccessToken(value);
 
-
-	@Test
-	void allowInheritance() {
-
-		class SubjectToken extends TypelessToken {
-
-			private static final long serialVersionUID = -7762251620348256618L;
-
-			public SubjectToken(final String value) {
-				super(value);
-			}
-		}
-
-		String value = "jooroo3eXuatha1a";
-		SubjectToken subjectToken = new SubjectToken(value);
-		assertEquals(value, subjectToken.getValue());
-	}
+                assertEquals(token, bearerAccessToken);
+                assertEquals(token.hashCode(), bearerAccessToken.hashCode());
+        }
 
 
-	@Test
-	void customParameters() {
+        @Test
+        void inequality() {
 
-		TypelessToken token = new TypelessToken("abc");
+                TypelessToken t1 = new TypelessToken("1");
+                TypelessToken t2 = new TypelessToken("2");
 
-		assertTrue(token.getCustomParameters().isEmpty());
+                assertNotSame(t1, t2);
+                assertNotSame(t1.hashCode(), t2.hashCode());
+        }
 
-		token.getCustomParameters().put("access_token_x", "xyz");
 
-		assertEquals("xyz", token.getCustomParameters().get("access_token_x"));
-		assertEquals(1, token.getCustomParameters().size());
+        @Test
+        void allowInheritance() {
 
-		assertTrue(token.getParameterNames().contains("access_token_x"));
-		assertEquals(1, token.getParameterNames().size());
+                class SubjectToken extends TypelessToken {
 
-		JSONObject jsonObject = token.toJSONObject();
-		assertEquals("xyz", jsonObject.get("access_token_x"));
-		assertEquals(1, jsonObject.size());
-	}
+
+                        private static final long serialVersionUID = -7762251620348256618L;
+
+
+                        public SubjectToken(final String value) {
+                                super(value);
+                        }
+                }
+
+                String value = "jooroo3eXuatha1a";
+                SubjectToken subjectToken = new SubjectToken(value);
+                assertEquals(value, subjectToken.getValue());
+        }
+
+
+        @Test
+        void customParameters() {
+
+                TypelessToken token = new TypelessToken("abc");
+
+                assertTrue(token.getCustomParameters().isEmpty());
+
+                token.getCustomParameters().put("access_token_x", "xyz");
+
+                assertEquals("xyz", token.getCustomParameters().get("access_token_x"));
+                assertEquals(1, token.getCustomParameters().size());
+
+                assertTrue(token.getParameterNames().contains("access_token_x"));
+                assertEquals(1, token.getParameterNames().size());
+
+                JSONObject jsonObject = token.toJSONObject();
+                assertEquals("xyz", jsonObject.get("access_token_x"));
+                assertEquals(1, jsonObject.size());
+        }
 }

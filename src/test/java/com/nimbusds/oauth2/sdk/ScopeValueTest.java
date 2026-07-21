@@ -30,34 +30,34 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class ScopeValueTest {
 
 
-	@Test
-	void minimalConstructor() {
+        @Test
+        void minimalConstructor() {
 
-		Scope.Value t = new Scope.Value("read");
+                Scope.Value t = new Scope.Value("read");
 
-		assertEquals("read", t.getValue());
+                assertEquals("read", t.getValue());
 
-		assertNull(t.getRequirement());
-	}
-
-
-	@Test
-	void fullConstructor() {
-
-		Scope.Value t = new Scope.Value("write", Scope.Value.Requirement.OPTIONAL);
-
-		assertEquals("write", t.getValue());
-
-		assertEquals(Scope.Value.Requirement.OPTIONAL, t.getRequirement());
-	}
+                assertNull(t.getRequirement());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void fullConstructor() {
 
-		Scope.Value t1 = new Scope.Value("read");
-		Scope.Value t2 = new Scope.Value("read");
+                Scope.Value t = new Scope.Value("write", Scope.Value.Requirement.OPTIONAL);
 
-		assertEquals(t1, t2);
-	}
+                assertEquals("write", t.getValue());
+
+                assertEquals(Scope.Value.Requirement.OPTIONAL, t.getRequirement());
+        }
+
+
+        @Test
+        void equality() {
+
+                Scope.Value t1 = new Scope.Value("read");
+                Scope.Value t2 = new Scope.Value("read");
+
+                assertEquals(t1, t2);
+        }
 }

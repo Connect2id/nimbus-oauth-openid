@@ -19,9 +19,7 @@ import java.util.*;
 
 /**
  * OAuth 2.0 token exchange grant.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Token Exchange (RFC 8693)
  * </ul>
@@ -30,324 +28,320 @@ import java.util.*;
 public class TokenExchangeGrant extends AuthorizationGrant {
 
 
-	/**
-	 * The grant type.
-	 */
-	public static final GrantType GRANT_TYPE = GrantType.TOKEN_EXCHANGE;
-
-
-	/**
-	 * The subject token representing the identity of the party on behalf
-	 * of whom the request is being made.
-	 */
-	private final Token subjectToken;
-
-
-	/**
-	 * Identifier for the type of the subject token.
-	 */
-	private final TokenTypeURI subjectTokenType;
-
-
-	/**
-	 * Optional token representing the identity of the acting party.
-	 */
-	private final Token actorToken;
-
-
-	/**
-	 * Identifier for the type of the actor token, if present.
-	 */
-	private final TokenTypeURI actorTokenType;
-
-
-	/**
-	 * Optional identifier for the requested type of security token.
-	 */
-	private final TokenTypeURI requestedTokenType;
-
-
-	/**
-	 * Optional audience for the requested security token.
-	 */
-	private final List<Audience> audience;
-
-
-	/**
-	 * Creates a new token exchange grant.
-	 *
-	 * @param subjectToken     The subject token representing the identity
-	 *                         of the party on behalf of whom the request
-	 *                         is being made. Must not be {@code null}.
-	 * @param subjectTokenType Identifier for the type of the subject
-	 *                         token. Must not be {@code null}.
-	 */
-	public TokenExchangeGrant(final Token subjectToken,
-				  final TokenTypeURI subjectTokenType) {
-
-		this(subjectToken, subjectTokenType, null, null, null, null);
-	}
-
-
-	/**
-	 * Creates a new token exchange grant.
-	 *
-	 * @param subjectToken       The subject token representing the
-	 *                           identity of the party on behalf of whom
-	 *                           the request is being made. Must not be
-	 *                           {@code null}.
-	 * @param subjectTokenType   Identifier for the type of the subject
-	 *                           token. Must not be {@code null}.
-	 * @param actorToken         Optional token representing the identity
-	 *                           of the acting party, {@code null} if not
-	 *                           specified.
-	 * @param actorTokenType     Identifier for the type of the actor
-	 *                           token, if present.
-	 * @param requestedTokenType Optional identifier for the requested type
-	 *                           of security token, {@code null} if not
-	 *                           specified.
-	 * @param audience           Optional audience for the requested
-	 *                           security token, {@code null} if not
-	 *                           specified.
-	 */
-	public TokenExchangeGrant(final Token subjectToken,
-				  final TokenTypeURI subjectTokenType,
-				  final Token actorToken,
-				  final TokenTypeURI actorTokenType,
-				  final TokenTypeURI requestedTokenType,
-				  final List<Audience> audience) {
-
-		super(GRANT_TYPE);
-		this.subjectToken = Objects.requireNonNull(subjectToken);
-		this.subjectTokenType = Objects.requireNonNull(subjectTokenType);
-		this.actorToken = actorToken;
-
-		if (actorToken != null && actorTokenType == null) {
-			throw new IllegalArgumentException("If an actor token is specified the actor token type must not be null");
-		}
-		this.actorTokenType = actorTokenType;
-
-		this.requestedTokenType = requestedTokenType;
-		this.audience = audience;
-	}
-
+        /**
+         * The grant type.
+         */
+        public static final GrantType GRANT_TYPE = GrantType.TOKEN_EXCHANGE;
+
+
+        /**
+         * The subject token representing the identity of the party on behalf of whom the request is
+         * being made.
+         */
+        private final Token subjectToken;
+
+
+        /**
+         * Identifier for the type of the subject token.
+         */
+        private final TokenTypeURI subjectTokenType;
+
+
+        /**
+         * Optional token representing the identity of the acting party.
+         */
+        private final Token actorToken;
+
+
+        /**
+         * Identifier for the type of the actor token, if present.
+         */
+        private final TokenTypeURI actorTokenType;
+
+
+        /**
+         * Optional identifier for the requested type of security token.
+         */
+        private final TokenTypeURI requestedTokenType;
+
+
+        /**
+         * Optional audience for the requested security token.
+         */
+        private final List<Audience> audience;
+
+
+        /**
+         * Creates a new token exchange grant.
+         *
+         * @param subjectToken     The subject token representing the identity of the party on
+         *                         behalf of whom the request is being made. Must not be
+         *                         {@code null}.
+         * @param subjectTokenType Identifier for the type of the subject token. Must not be
+         *                         {@code null}.
+         */
+        public TokenExchangeGrant(final Token subjectToken,
+                                  final TokenTypeURI subjectTokenType) {
+
+                this(subjectToken, subjectTokenType, null, null, null, null);
+        }
+
+
+        /**
+         * Creates a new token exchange grant.
+         *
+         * @param subjectToken       The subject token representing the identity of the party on
+         *                           behalf of whom the request is being made. Must not be
+         *                           {@code null}.
+         * @param subjectTokenType   Identifier for the type of the subject token. Must not be
+         *                           {@code null}.
+         * @param actorToken         Optional token representing the identity of the acting party,
+         *                           {@code null} if not specified.
+         * @param actorTokenType     Identifier for the type of the actor token, if present.
+         * @param requestedTokenType Optional identifier for the requested type of security token,
+         *                           {@code null} if not specified.
+         * @param audience           Optional audience for the requested security token,
+         *                           {@code null} if not specified.
+         */
+        public TokenExchangeGrant(final Token subjectToken,
+                                  final TokenTypeURI subjectTokenType,
+                                  final Token actorToken,
+                                  final TokenTypeURI actorTokenType,
+                                  final TokenTypeURI requestedTokenType,
+                                  final List<Audience> audience) {
+
+                super(GRANT_TYPE);
+                this.subjectToken = Objects.requireNonNull(subjectToken);
+                this.subjectTokenType = Objects.requireNonNull(subjectTokenType);
+                this.actorToken = actorToken;
+
+                if (actorToken != null && actorTokenType == null) {
+                        throw new IllegalArgumentException("If an actor token is specified the actor token type must not be null");
+                }
+                this.actorTokenType = actorTokenType;
 
-	/**
-	 * Returns the subject token representing the identity of the party on
-	 * behalf of whom the request is being made.
-	 *
-	 * @return The subject token.
-	 */
-	public Token getSubjectToken() {
+                this.requestedTokenType = requestedTokenType;
+                this.audience = audience;
+        }
 
-		return subjectToken;
-	}
 
+        /**
+         * Returns the subject token representing the identity of the party on behalf of whom the
+         * request is being made.
+         *
+         * @return The subject token.
+         */
+        public Token getSubjectToken() {
 
-	/**
-	 * Returns the identifier for the type of the subject token.
-	 *
-	 * @return The subject token type identifier.
-	 */
-	public TokenTypeURI getSubjectTokenType() {
+                return subjectToken;
+        }
 
-		return subjectTokenType;
-	}
 
+        /**
+         * Returns the identifier for the type of the subject token.
+         *
+         * @return The subject token type identifier.
+         */
+        public TokenTypeURI getSubjectTokenType() {
 
-	/**
-	 * Returns the optional token representing the identity of the acting
-	 * party.
-	 *
-	 * @return The actor token, {@code null} if not specified.
-	 */
-	public Token getActorToken() {
+                return subjectTokenType;
+        }
 
-		return actorToken;
-	}
 
+        /**
+         * Returns the optional token representing the identity of the acting party.
+         *
+         * @return The actor token, {@code null} if not specified.
+         */
+        public Token getActorToken() {
 
-	/**
-	 * Returns the identifier for the type of the optional actor token, if
-	 * present.
-	 *
-	 * @return The actor token type identifier, {@code null} if not
-	 *         present.
-	 */
-	public TokenTypeURI getActorTokenType() {
+                return actorToken;
+        }
 
-		return actorTokenType;
-	}
 
+        /**
+         * Returns the identifier for the type of the optional actor token, if present.
+         *
+         * @return The actor token type identifier, {@code null} if not present.
+         */
+        public TokenTypeURI getActorTokenType() {
 
-	/**
-	 * Returns the optional identifier for the requested type of security
-	 * token.
-	 *
-	 * @return The requested token type, {@code null} if not specified.
-	 */
-	public TokenTypeURI getRequestedTokenType() {
+                return actorTokenType;
+        }
 
-		return requestedTokenType;
-	}
 
+        /**
+         * Returns the optional identifier for the requested type of security token.
+         *
+         * @return The requested token type, {@code null} if not specified.
+         */
+        public TokenTypeURI getRequestedTokenType() {
 
-	/**
-	 * Returns the optional audience for the requested security token.
-	 *
-	 * @return The audience, {@code null} if not specified.
-	 */
-	public List<Audience> getAudience() {
+                return requestedTokenType;
+        }
 
-		return audience;
-	}
 
+        /**
+         * Returns the optional audience for the requested security token.
+         *
+         * @return The audience, {@code null} if not specified.
+         */
+        public List<Audience> getAudience() {
 
-	@Override
-	public Map<String, List<String>> toParameters() {
+                return audience;
+        }
 
-		Map<String, List<String>> params = new LinkedHashMap<>();
 
-		params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
+        @Override
+        public Map<String, List<String>> toParameters() {
 
-		if (CollectionUtils.isNotEmpty(audience)) {
-			params.put("audience", Audience.toStringList(audience));
-		}
+                Map<String, List<String>> params = new LinkedHashMap<>();
 
-		if (requestedTokenType != null) {
-			params.put("requested_token_type", Collections.singletonList(requestedTokenType.getURI().toString()));
-		}
+                params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
 
-		params.put("subject_token", Collections.singletonList(subjectToken.getValue()));
-		params.put("subject_token_type", Collections.singletonList(subjectTokenType.getURI().toString()));
+                if (CollectionUtils.isNotEmpty(audience)) {
+                        params.put("audience", Audience.toStringList(audience));
+                }
 
-		if (actorToken != null) {
-			params.put("actor_token", Collections.singletonList(actorToken.getValue()));
-			params.put("actor_token_type", Collections.singletonList(actorTokenType.getURI().toString()));
-		}
+                if (requestedTokenType != null) {
+                        params.put("requested_token_type", Collections.singletonList(requestedTokenType.getURI().toString()));
+                }
 
-		return params;
-	}
+                params.put("subject_token", Collections.singletonList(subjectToken.getValue()));
+                params.put("subject_token_type", Collections.singletonList(subjectTokenType.getURI().toString()));
 
+                if (actorToken != null) {
+                        params.put("actor_token", Collections.singletonList(actorToken.getValue()));
+                        params.put("actor_token_type", Collections.singletonList(actorTokenType.getURI().toString()));
+                }
 
-	private static List<Audience> parseAudience(final Map<String, List<String>> params) {
+                return params;
+        }
 
-		List<String> audienceList = params.get("audience");
 
-		if (CollectionUtils.isEmpty(audienceList)) {
-			return null;
-		}
+        private static List<Audience> parseAudience(final Map<String, List<String>> params) {
 
-		return Audience.create(audienceList);
-	}
+                List<String> audienceList = params.get("audience");
 
+                if (CollectionUtils.isEmpty(audienceList)) {
+                        return null;
+                }
 
-	private static TokenTypeURI parseTokenType(final Map<String, List<String>> params, final String key, final boolean mandatory)
-		throws ParseException {
+                return Audience.create(audienceList);
+        }
 
-		String tokenTypeString = MultivaluedMapUtils.getFirstValue(params, key);
 
-		if (StringUtils.isBlank(tokenTypeString)) {
-			if (mandatory) {
-				String msg = String.format("Missing or empty %s parameter", key);
-				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-			} else {
-				return null;
-			}
-		}
+        private static TokenTypeURI parseTokenType(final Map<String, List<String>> params,
+                                                   final String key,
+                                                   final boolean mandatory)
+                throws ParseException {
 
-		try {
-			return TokenTypeURI.parse(tokenTypeString);
-		} catch (ParseException uriSyntaxException) {
-			String msg = "Invalid " + key + " " + tokenTypeString;
-			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-		}
-	}
+                String tokenTypeString = MultivaluedMapUtils.getFirstValue(params, key);
 
+                if (StringUtils.isBlank(tokenTypeString)) {
+                        if (mandatory) {
+                                String msg = String.format("Missing or empty %s parameter", key);
+                                throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                        } else {
+                                return null;
+                        }
+                }
 
-	private static TypelessToken parseToken(final Map<String, List<String>> params, final String key, final boolean mandatory)
-		throws ParseException {
+                try {
+                        return TokenTypeURI.parse(tokenTypeString);
+                } catch (ParseException uriSyntaxException) {
+                        String msg = "Invalid " + key + " " + tokenTypeString;
+                        throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                }
+        }
 
-		String tokenString = MultivaluedMapUtils.getFirstValue(params, key);
 
-		if (StringUtils.isBlank(tokenString)) {
+        private static TypelessToken parseToken(final Map<String, List<String>> params,
+                                                final String key,
+                                                final boolean mandatory)
+                throws ParseException {
 
-			if (mandatory) {
-				String msg = String.format("Missing or empty %s parameter", key);
-				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-			} else {
-				return null;
-			}
-		}
+                String tokenString = MultivaluedMapUtils.getFirstValue(params, key);
 
-		return new TypelessToken(tokenString);
-	}
+                if (StringUtils.isBlank(tokenString)) {
 
+                        if (mandatory) {
+                                String msg = String.format("Missing or empty %s parameter", key);
+                                throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                        } else {
+                                return null;
+                        }
+                }
 
-	/**
-	 * Parses a token exchange grant from the specified request body
-	 * parameters.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * grant_type=urn:ietf:params:oauth:grant-type:token-exchange
-	 * resource=https://backend.example.com/api
-	 * subject_token=accVkjcJyb4BWCxGsndESCJQbdFMogUC5PbRDqceLTC
-	 * subject_token_type=urn:ietf:params:oauth:token-type:access_token
-	 * </pre>
-	 *
-	 * @param params The parameters.
-	 *
-	 * @return The token exchange grant.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static TokenExchangeGrant parse(final Map<String, List<String>> params)
-		throws ParseException {
+                return new TypelessToken(tokenString);
+        }
 
-		GrantType.ensure(GRANT_TYPE, params);
 
-		List<Audience> audience = parseAudience(params);
-		TokenTypeURI requestedTokenType = parseTokenType(params, "requested_token_type", false);
-		TypelessToken subjectToken = parseToken(params, "subject_token", true);
-		TokenTypeURI subjectTokenType = parseTokenType(params, "subject_token_type", true);
-		TypelessToken actorToken = parseToken(params, "actor_token", false);
-		TokenTypeURI actorTokenType = parseTokenType(params, "actor_token_type", false);
+        /**
+         * Parses a token exchange grant from the specified request body parameters.
+         * <p>Example:
+         * <pre>
+         * grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+         * resource=https://backend.example.com/api
+         * subject_token=accVkjcJyb4BWCxGsndESCJQbdFMogUC5PbRDqceLTC
+         * subject_token_type=urn:ietf:params:oauth:token-type:access_token
+         * </pre>
+         *
+         * @param params The parameters.
+         *
+         * @return The token exchange grant.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static TokenExchangeGrant parse(final Map<String, List<String>> params)
+                throws ParseException {
 
-		return new TokenExchangeGrant(subjectToken, subjectTokenType, actorToken, actorTokenType, requestedTokenType, audience);
-	}
+                GrantType.ensure(GRANT_TYPE, params);
 
+                List<Audience> audience = parseAudience(params);
+                TokenTypeURI requestedTokenType = parseTokenType(params, "requested_token_type", false);
+                TypelessToken subjectToken = parseToken(params, "subject_token", true);
+                TokenTypeURI subjectTokenType = parseTokenType(params, "subject_token_type", true);
+                TypelessToken actorToken = parseToken(params, "actor_token", false);
+                TokenTypeURI actorTokenType = parseTokenType(params, "actor_token_type", false);
 
-	@Override
-	public boolean equals(final Object o) {
+                return new TokenExchangeGrant(subjectToken, subjectTokenType, actorToken, actorTokenType, requestedTokenType, audience);
+        }
 
-		if (this == o) return true;
 
-		if (!(o instanceof TokenExchangeGrant)) return false;
+        @Override
+        public boolean equals(final Object o) {
 
-		TokenExchangeGrant that = (TokenExchangeGrant) o;
+                if (this == o) {
+                        return true;
+                }
 
-		return
-			getSubjectToken().equals(that.getSubjectToken()) &&
-			getSubjectTokenType().equals(that.getSubjectTokenType()) &&
+                if (!(o instanceof TokenExchangeGrant)) {
+                        return false;
+                }
 
-			Objects.equals(getActorToken(), that.getActorToken()) &&
-			Objects.equals(getActorTokenType(), that.getActorTokenType()) &&
-			Objects.equals(getRequestedTokenType(), that.getRequestedTokenType()) &&
-			Objects.equals(getAudience(), that.getAudience());
-	}
+                TokenExchangeGrant that = (TokenExchangeGrant)o;
 
+                return
+                        getSubjectToken().equals(that.getSubjectToken()) &&
+                                getSubjectTokenType().equals(that.getSubjectTokenType()) &&
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(
-			getSubjectToken(),
-			getSubjectTokenType(),
-			getActorToken(),
-			getActorTokenType(),
-			getRequestedTokenType(),
-			getAudience()
-		);
-	}
+                                Objects.equals(getActorToken(), that.getActorToken()) &&
+                                Objects.equals(getActorTokenType(), that.getActorTokenType()) &&
+                                Objects.equals(getRequestedTokenType(), that.getRequestedTokenType()) &&
+                                Objects.equals(getAudience(), that.getAudience());
+        }
+
+
+        @Override
+        public int hashCode() {
+                return Objects.hash(
+                        getSubjectToken(),
+                        getSubjectTokenType(),
+                        getActorToken(),
+                        getActorTokenType(),
+                        getRequestedTokenType(),
+                        getAudience()
+                );
+        }
 }

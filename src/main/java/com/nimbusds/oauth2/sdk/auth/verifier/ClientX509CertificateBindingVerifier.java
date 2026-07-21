@@ -22,13 +22,10 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 
 
 /**
- * Client X.509 certificate binding verifier. Intended for verifying that the
- * subject of a client X.509 certificate submitted during successful PKI mutual
- * TLS authentication (in
- * {@link com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod#TLS_CLIENT_AUTH
- * tls_client_auth}) matches the registered {@code tls_client_auth_subject_dn}
- * values for the submitted client ID.
- *
+ * Client X.509 certificate binding verifier. Intended for verifying that the subject of a client
+ * X.509 certificate submitted during successful PKI mutual TLS authentication (in
+ * {@link com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod#TLS_CLIENT_AUTH tls_client_auth})
+ * matches the registered {@code tls_client_auth_subject_dn} values for the submitted client ID.
  * <p>Implementations must be tread-safe.
  *
  * @deprecated use {@link PKIClientX509CertificateBindingVerifier}
@@ -37,19 +34,17 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 public interface ClientX509CertificateBindingVerifier<T> {
 
 
-	/**
-	 * Verifies that the specified X.509 certificate subject DN binds to
-	 * the claimed client ID.
-	 *
-	 * @param clientID  The claimed client ID. Not {@code null}.
-	 * @param subjectDN The X.509 certificate subject DN. Not {@code null}.
-	 * @param context   Additional context. May be {@code null}.
-	 *
-	 * @throws InvalidClientException If client ID and subject DN don't
-	 *                                bind or are invalid.
-	 */
-	void verifyCertificateBinding(final ClientID clientID,
-				      final String subjectDN,
-				      final Context<T> context)
-		throws InvalidClientException;
+        /**
+         * Verifies that the specified X.509 certificate subject DN binds to the claimed client ID.
+         *
+         * @param clientID  The claimed client ID. Not {@code null}.
+         * @param subjectDN The X.509 certificate subject DN. Not {@code null}.
+         * @param context   Additional context. May be {@code null}.
+         *
+         * @throws InvalidClientException If client ID and subject DN don't bind or are invalid.
+         */
+        void verifyCertificateBinding(final ClientID clientID,
+                                      final String subjectDN,
+                                      final Context<T> context)
+                throws InvalidClientException;
 }

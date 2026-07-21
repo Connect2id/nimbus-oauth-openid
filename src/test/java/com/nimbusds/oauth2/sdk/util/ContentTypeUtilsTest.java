@@ -18,85 +18,86 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
-import com.nimbusds.oauth2.sdk.ParseException;
 
 
 class ContentTypeUtilsTest {
 
 
-	@Test
-	void ensureContentTypeMatches() throws Exception {
+        @Test
+        void ensureContentTypeMatches()
+                throws Exception {
 
-		// Exact
-		ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON);
-		ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null, ContentType.APPLICATION_JSON);
+                // Exact
+                ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON);
+                ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null, ContentType.APPLICATION_JSON);
 
-		// Accept suffix
-		ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", ContentType.APPLICATION_JSON);
-		ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", new ContentType("application", "jws+json"));
-	}
-
-
-	@Test
-	void ensureContentTypeNullFound() {
-
-		try {
-			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing HTTP Content-Type header", e.getMessage());
-		}
-
-		try {
-			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null, null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing HTTP Content-Type header", e.getMessage());
-		}
-
-		try {
-			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing HTTP Content-Type header", e.getMessage());
-		}
-	}
+                // Accept suffix
+                ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", ContentType.APPLICATION_JSON);
+                ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", new ContentType("application", "jws+json"));
+        }
 
 
-	@Test
-	void ensureContentTypeMismatch() {
+        @Test
+        void ensureContentTypeNullFound() {
 
-		try {
-			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, ContentType.APPLICATION_JWT);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json, received application/jwt", e.getMessage());
-		}
+                try {
+                        ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing HTTP Content-Type header", e.getMessage());
+                }
 
-		try {
-			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null, ContentType.APPLICATION_JWT);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json, received application/jwt", e.getMessage());
-		}
+                try {
+                        ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null, null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing HTTP Content-Type header", e.getMessage());
+                }
 
-		try {
-			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", ContentType.APPLICATION_JWT);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/jwt", e.getMessage());
-		}
+                try {
+                        ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing HTTP Content-Type header", e.getMessage());
+                }
+        }
 
-		try {
-			ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", new ContentType("text", "json"));
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received text/json", e.getMessage());
-		}
-	}
+
+        @Test
+        void ensureContentTypeMismatch() {
+
+                try {
+                        ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, ContentType.APPLICATION_JWT);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json, received application/jwt", e.getMessage());
+                }
+
+                try {
+                        ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, null, ContentType.APPLICATION_JWT);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json, received application/jwt", e.getMessage());
+                }
+
+                try {
+                        ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", ContentType.APPLICATION_JWT);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/jwt", e.getMessage());
+                }
+
+                try {
+                        ContentTypeUtils.ensureContentType(ContentType.APPLICATION_JSON, "json", new ContentType("text", "json"));
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received text/json", e.getMessage());
+                }
+        }
 }

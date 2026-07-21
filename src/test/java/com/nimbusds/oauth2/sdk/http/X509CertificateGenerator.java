@@ -18,6 +18,11 @@
 package com.nimbusds.oauth2.sdk.http;
 
 
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
+import org.bouncycastle.operator.OperatorCreationException;
+
 import java.io.IOException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -26,71 +31,66 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Date;
 
-import org.bouncycastle.operator.OperatorCreationException;
-
-import com.nimbusds.oauth2.sdk.id.Issuer;
-import com.nimbusds.oauth2.sdk.id.Subject;
-import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
-
 
 public class X509CertificateGenerator {
 
 
-	public static X509Certificate generateCertificate(final Issuer issuer,
-							  final Subject subject,
-							  final RSAPublicKey rsaPublicKey,
-							  final RSAPrivateKey rsaPrivateKey)
-		throws IOException, OperatorCreationException {
+        public static X509Certificate generateCertificate(final Issuer issuer,
+                                                          final Subject subject,
+                                                          final RSAPublicKey rsaPublicKey,
+                                                          final RSAPrivateKey rsaPrivateKey)
+                throws IOException, OperatorCreationException {
 
 
-		Date now = new Date();
-		Date nbf = new Date(now.getTime() - 1000L); // 1 second ago
-		Date exp = new Date(now.getTime() + 365*24*60*60*1000L); // in 1 year
+                Date now = new Date();
+                Date nbf = new Date(now.getTime() - 1000L); // 1 second ago
+                Date exp = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000L); // in 1 year
 
-		return X509CertificateUtils.generate(issuer, subject, nbf, exp, rsaPublicKey, rsaPrivateKey);
-	}
-
-
-	/**
-	 * Technically this is not allowed (a self signed certificate should always be
-	 * self issued), but for tests this is good enough to simulate a PKI certificate.
-	 */
-	public static X509Certificate generateSelfSignedNotSelfIssuedCertificate(final String issuer,
-			final String subject)
-		throws Exception {
-
-		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-		keyPairGenerator.initialize(2048);
-		KeyPair keyPair = keyPairGenerator.generateKeyPair();
-
-		RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
-		RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
-
-		return generateCertificate(new Issuer(issuer), new Subject(subject), rsaPublicKey, rsaPrivateKey);
-	}
-
-	public static X509Certificate generateSelfSignedCertificate(final Issuer issuer,
-								    final RSAPublicKey rsaPublicKey,
-								    final RSAPrivateKey rsaPrivateKey)
-		throws IOException, OperatorCreationException {
-
-		return generateCertificate(issuer, new Subject(issuer.getValue()), rsaPublicKey, rsaPrivateKey);
-	}
+                return X509CertificateUtils.generate(issuer, subject, nbf, exp, rsaPublicKey, rsaPrivateKey);
+        }
 
 
-	public static X509Certificate generateSampleClientCertificate()
-		throws Exception {
+        /**
+         * Technically this is not allowed (a self signed certificate should always be self issued),
+         * but for tests this is good enough to simulate a PKI certificate.
+         */
+        public static X509Certificate generateSelfSignedNotSelfIssuedCertificate(final String issuer,
+                                                                                 final String subject)
+                throws Exception {
 
-		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-		keyPairGenerator.initialize(2048);
-		KeyPair keyPair = keyPairGenerator.generateKeyPair();
+                KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+                keyPairGenerator.initialize(2048);
+                KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
-		RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
-		RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
+                RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
+                RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
 
-		return X509CertificateGenerator.generateSelfSignedCertificate(
-			new Issuer("123"),
-			rsaPublicKey,
-			rsaPrivateKey);
-	}
+                return generateCertificate(new Issuer(issuer), new Subject(subject), rsaPublicKey, rsaPrivateKey);
+        }
+
+
+        public static X509Certificate generateSelfSignedCertificate(final Issuer issuer,
+                                                                    final RSAPublicKey rsaPublicKey,
+                                                                    final RSAPrivateKey rsaPrivateKey)
+                throws IOException, OperatorCreationException {
+
+                return generateCertificate(issuer, new Subject(issuer.getValue()), rsaPublicKey, rsaPrivateKey);
+        }
+
+
+        public static X509Certificate generateSampleClientCertificate()
+                throws Exception {
+
+                KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+                keyPairGenerator.initialize(2048);
+                KeyPair keyPair = keyPairGenerator.generateKeyPair();
+
+                RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
+                RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
+
+                return X509CertificateGenerator.generateSelfSignedCertificate(
+                        new Issuer("123"),
+                        rsaPublicKey,
+                        rsaPrivateKey);
+        }
 }

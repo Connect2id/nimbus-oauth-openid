@@ -18,13 +18,13 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-
-import com.nimbusds.oauth2.sdk.ParseException;
 
 
 /**
@@ -33,112 +33,115 @@ import com.nimbusds.oauth2.sdk.ParseException;
 public final class ResourceUtils {
 
 
-	/**
-	 * Returns {@code true} if the specified resource URI is valid.
-	 *
-	 * @param resourceURI The resource URI. Must not be {@code null}.
-	 *
-	 * @return {@code true} if the resource URI is valid, {@code false} if
-	 *         the URI is not absolute or has a fragment.
-	 *
-	 * @deprecated Use {@link #isLegalResourceURI} instead.
-	 */
-	@Deprecated
-	public static boolean isValidResourceURI(final URI resourceURI) {
+        /**
+         * Returns {@code true} if the specified resource URI is valid.
+         *
+         * @param resourceURI The resource URI. Must not be {@code null}.
+         *
+         * @return {@code true} if the resource URI is valid, {@code false} if the URI is not
+         * absolute or has a fragment.
+         *
+         * @deprecated Use {@link #isLegalResourceURI} instead.
+         */
+        @Deprecated
+        public static boolean isValidResourceURI(final URI resourceURI) {
 
-		return isLegalResourceURI(resourceURI);
-	}
-
-
-	/**
-	 * Returns {@code true} if the specified resource URI is legal.
-	 *
-	 * @param resourceURI The resource URI, {@code null} if not specified.
-	 *
-	 * @return {@code true} if the resource URI is legal or {@code null},
-	 *         {@code false} if the URI is not absolute or has a fragment.
-	 */
-	public static boolean isLegalResourceURI(final URI resourceURI) {
-
-		return resourceURI == null || (resourceURI.isAbsolute() && resourceURI.getFragment() == null);
-	}
+                return isLegalResourceURI(resourceURI);
+        }
 
 
-	/**
-	 * Ensures the specified resource URIs are legal.
-	 *
-	 * @param resourceURIs The resource URIs, {@code null} if not
-	 *                     specified.
-	 *
-	 * @return The checked resource URIs, {@code null} if not specified.
-	 *
-	 * @throws IllegalArgumentException If the resource URIs are not legal
-	 *                                  according to
-	 *                                  {@link #isLegalResourceURI}.
-	 */
-	public static List<URI> ensureLegalResourceURIs(final List<URI> resourceURIs) {
+        /**
+         * Returns {@code true} if the specified resource URI is legal.
+         *
+         * @param resourceURI The resource URI, {@code null} if not specified.
+         *
+         * @return {@code true} if the resource URI is legal or {@code null}, {@code false} if the
+         * URI is not absolute or has a fragment.
+         */
+        public static boolean isLegalResourceURI(final URI resourceURI) {
 
-		if (CollectionUtils.isEmpty(resourceURIs))
-			return resourceURIs;
-
-		for (URI resourceURI: resourceURIs) {
-
-			if (resourceURI == null)
-				continue; // skip
-
-			if (! ResourceUtils.isValidResourceURI(resourceURI))
-				throw new IllegalArgumentException("Resource URI must be absolute and without a fragment: " + resourceURI);
-		}
-
-		return resourceURIs;
-	}
+                return resourceURI == null || (resourceURI.isAbsolute() && resourceURI.getFragment() == null);
+        }
 
 
-	/**
-	 * Parses a list of resource URIs from the specified string list.
-	 *
-	 * @param stringList The string list, {@code null} if not specified.
-	 *
-	 * @return The resource URIs, {@code null} if not specified.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static List<URI> parseResourceURIs(final List<String> stringList)
-		throws ParseException {
+        /**
+         * Ensures the specified resource URIs are legal.
+         *
+         * @param resourceURIs The resource URIs, {@code null} if not specified.
+         *
+         * @return The checked resource URIs, {@code null} if not specified.
+         *
+         * @throws IllegalArgumentException If the resource URIs are not legal according to
+         *                                  {@link #isLegalResourceURI}.
+         */
+        public static List<URI> ensureLegalResourceURIs(final List<URI> resourceURIs) {
 
-		if (CollectionUtils.isEmpty(stringList)) {
-			return null;
-		}
+                if (CollectionUtils.isEmpty(resourceURIs)) {
+                        return resourceURIs;
+                }
 
-		List<URI> resources = new LinkedList<>();
+                for (URI resourceURI: resourceURIs) {
 
-		for (String uriValue: stringList) {
+                        if (resourceURI == null) {
+                                continue; // skip
+                        }
 
-			if (uriValue == null)
-				continue;
+                        if (!ResourceUtils.isValidResourceURI(resourceURI)) {
+                                throw new IllegalArgumentException("Resource URI must be absolute and without a fragment: " + resourceURI);
+                        }
+                }
 
-			String errMsg = "Illegal resource parameter: Must be an absolute URI and with no query or fragment";
-
-			URI resourceURI;
-			try {
-				resourceURI = new URI(uriValue);
-			} catch (URISyntaxException e) {
-				throw new ParseException(errMsg);
-			}
-
-			if (! ResourceUtils.isLegalResourceURI(resourceURI)) {
-				throw new ParseException(errMsg);
-			}
-
-			resources.add(resourceURI);
-		}
-
-		return Collections.unmodifiableList(resources);
-	}
+                return resourceURIs;
+        }
 
 
-	/**
-	 * Prevents public instantiation.
-	 */
-	private ResourceUtils() {}
+        /**
+         * Parses a list of resource URIs from the specified string list.
+         *
+         * @param stringList The string list, {@code null} if not specified.
+         *
+         * @return The resource URIs, {@code null} if not specified.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static List<URI> parseResourceURIs(final List<String> stringList)
+                throws ParseException {
+
+                if (CollectionUtils.isEmpty(stringList)) {
+                        return null;
+                }
+
+                List<URI> resources = new LinkedList<>();
+
+                for (String uriValue: stringList) {
+
+                        if (uriValue == null) {
+                                continue;
+                        }
+
+                        String errMsg = "Illegal resource parameter: Must be an absolute URI and with no query or fragment";
+
+                        URI resourceURI;
+                        try {
+                                resourceURI = new URI(uriValue);
+                        } catch (URISyntaxException e) {
+                                throw new ParseException(errMsg);
+                        }
+
+                        if (!ResourceUtils.isLegalResourceURI(resourceURI)) {
+                                throw new ParseException(errMsg);
+                        }
+
+                        resources.add(resourceURI);
+                }
+
+                return Collections.unmodifiableList(resources);
+        }
+
+
+        /**
+         * Prevents public instantiation.
+         */
+        private ResourceUtils() {
+        }
 }

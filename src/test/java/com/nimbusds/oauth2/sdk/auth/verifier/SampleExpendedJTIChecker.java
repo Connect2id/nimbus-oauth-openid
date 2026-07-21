@@ -19,8 +19,6 @@ package com.nimbusds.oauth2.sdk.auth.verifier;
 
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
-import com.nimbusds.oauth2.sdk.auth.verifier.Context;
-import com.nimbusds.oauth2.sdk.auth.verifier.ExpendedJTIChecker;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 
@@ -37,7 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class SampleExpendedJTIChecker implements ExpendedJTIChecker {
 
 
-        private static String createKey(final JWTID jti, final ClientID clientID, final ClientAuthenticationMethod method) {
+        private static String createKey(final JWTID jti,
+                                        final ClientID clientID,
+                                        final ClientAuthenticationMethod method) {
 
                 MessageDigest md;
                 try {
@@ -58,7 +58,10 @@ public class SampleExpendedJTIChecker implements ExpendedJTIChecker {
 
 
         @Override
-        public boolean isExpended(JWTID jti, ClientID clientID, ClientAuthenticationMethod method, Context context) {
+        public boolean isExpended(JWTID jti,
+                                  ClientID clientID,
+                                  ClientAuthenticationMethod method,
+                                  Context context) {
 
                 assertNotNull(jti);
                 assertNotNull(clientID);
@@ -77,7 +80,11 @@ public class SampleExpendedJTIChecker implements ExpendedJTIChecker {
 
 
         @Override
-        public void markExpended(JWTID jti, Date exp, ClientID clientID, ClientAuthenticationMethod method, Context context) {
+        public void markExpended(JWTID jti,
+                                 Date exp,
+                                 ClientID clientID,
+                                 ClientAuthenticationMethod method,
+                                 Context context) {
 
                 assertNotNull(jti);
                 assertNotNull(clientID);

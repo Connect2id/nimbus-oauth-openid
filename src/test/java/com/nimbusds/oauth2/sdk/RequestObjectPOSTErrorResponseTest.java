@@ -18,53 +18,52 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class RequestObjectPOSTErrorResponseTest {
 
 
-	@Test
-	void lifeCycle() throws Exception {
+        @Test
+        void lifeCycle()
+                throws Exception {
 
-		RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);
+                RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);
 
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
 
-		assertNull(errorResponse.getErrorObject().getCode());
-		assertNull(errorResponse.getErrorObject().getDescription());
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
+                assertNull(errorResponse.getErrorObject().getCode());
+                assertNull(errorResponse.getErrorObject().getDescription());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
 
-		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, httpResponse.getStatusCode());
-		assertNull(httpResponse.getEntityContentType());
-		assertNull(httpResponse.getContent());
+                HTTPResponse httpResponse = errorResponse.toHTTPResponse();
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, httpResponse.getStatusCode());
+                assertNull(httpResponse.getEntityContentType());
+                assertNull(httpResponse.getContent());
 
-		errorResponse = RequestObjectPOSTErrorResponse.parse(httpResponse);
+                errorResponse = RequestObjectPOSTErrorResponse.parse(httpResponse);
 
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
 
-		assertNull(errorResponse.getErrorObject().getCode());
-		assertNull(errorResponse.getErrorObject().getDescription());
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
-	}
+                assertNull(errorResponse.getErrorObject().getCode());
+                assertNull(errorResponse.getErrorObject().getDescription());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
+        }
 
 
-	@Test
-	void parseRejectHTTP2xx() {
+        @Test
+        void parseRejectHTTP2xx() {
 
-		for (int statusCode = 200; statusCode < 300; statusCode++) {
-			try {
-				RequestObjectPOSTErrorResponse.parse(new HTTPResponse(statusCode));
-				fail();
-			} catch (ParseException e) {
-				assertEquals("Unexpected HTTP status code, must not be 2xx", e.getMessage());
-			}
-		}
-	}
+                for (int statusCode = 200; statusCode < 300; statusCode++) {
+                        try {
+                                RequestObjectPOSTErrorResponse.parse(new HTTPResponse(statusCode));
+                                fail();
+                        } catch (ParseException e) {
+                                assertEquals("Unexpected HTTP status code, must not be 2xx", e.getMessage());
+                        }
+                }
+        }
 }

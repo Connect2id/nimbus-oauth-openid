@@ -25,9 +25,7 @@ import java.net.URI;
 
 /**
  * OAuth 2.0 Rich Authorisation Request (RAR) detail type.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  * </ul>

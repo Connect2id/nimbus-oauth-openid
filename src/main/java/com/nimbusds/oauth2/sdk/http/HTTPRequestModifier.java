@@ -24,12 +24,12 @@ package com.nimbusds.oauth2.sdk.http;
 public interface HTTPRequestModifier {
 
 
-    /**
-     * Modifies the specified {@link HTTPRequest}.
-     *
-     * @param httpRequest The original HTTP request.
-     *
-     * @return The HTTP request to use (potentially modified).
-     */
-    HTTPRequest modify(final HTTPRequest httpRequest);
+        /**
+         * Modifies the specified {@link HTTPRequest}.
+         *
+         * @param httpRequest The original HTTP request.
+         *
+         * @return The HTTP request to use (potentially modified).
+         */
+        HTTPRequest modify(final HTTPRequest httpRequest);
 }

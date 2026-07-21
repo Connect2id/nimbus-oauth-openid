@@ -34,11 +34,9 @@ import java.util.Set;
 
 
 /**
- * CIBA error response from an OpenID provider / OAuth 2.0 authorisation server
- * backend authentication endpoint.
- *
+ * CIBA error response from an OpenID provider / OAuth 2.0 authorisation server backend
+ * authentication endpoint.
  * <p>Standard CIBA errors:
- *
  * <ul>
  * 	<li>{@link OAuth2Error#INVALID_REQUEST}
  * 	<li>{@link OAuth2Error#INVALID_SCOPE}
@@ -51,21 +49,16 @@ import java.util.Set;
  * 	<li>{@link CIBAError#INVALID_USER_CODE}
  * 	<li>{@link CIBAError#INVALID_BINDING_MESSAGE}
  * </ul>
- *
  * <p>Example HTTP response:
- *
  * <pre>
  * HTTP/1.1 400 Bad Request
  * Content-Type: application/json
- *
  * {
  *   "error": "unauthorized_client",
  *   "error_description": "The client 'client.example.org' is not allowed to use CIBA"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *      <li>OpenID Connect CIBA Flow - Core 1.0
  * </ul>
@@ -74,147 +67,152 @@ import java.util.Set;
 public class CIBAErrorResponse extends CIBAResponse implements ErrorResponse {
 
 
-	/**
-	 * The standard OAuth 2.0 errors for a CIBA error response.
-	 */
-	private static final Set<ErrorObject> STANDARD_ERRORS;
-
-	static {
-		Set<ErrorObject> errors = new HashSet<>();
-		errors.add(OAuth2Error.INVALID_REQUEST);
-		errors.add(OAuth2Error.INVALID_SCOPE);
-		errors.add(OAuth2Error.INVALID_CLIENT);
-		errors.add(OAuth2Error.UNAUTHORIZED_CLIENT);
-		errors.add(OAuth2Error.ACCESS_DENIED);
-		errors.add(CIBAError.EXPIRED_LOGIN_HINT_TOKEN);
-		errors.add(CIBAError.UNKNOWN_USER_ID);
-		errors.add(CIBAError.MISSING_USER_CODE);
-		errors.add(CIBAError.INVALID_USER_CODE);
-		errors.add(CIBAError.INVALID_BINDING_MESSAGE);
-		STANDARD_ERRORS = Collections.unmodifiableSet(errors);
-	}
+        /**
+         * The standard OAuth 2.0 errors for a CIBA error response.
+         */
+        private static final Set<ErrorObject> STANDARD_ERRORS;
 
 
-	/**
-	 * Gets the standard OAuth 2.0 errors for a CIBA error response.
-	 *
-	 * @return The standard errors, as a read-only set.
-	 */
-	public static Set<ErrorObject> getStandardErrors() {
-
-		return STANDARD_ERRORS;
-	}
-
-	/**
-	 * The error.
-	 */
-	private final ErrorObject error;
-
-
-	/**
-	 * Creates a new CIBA error response. No OAuth 2.0 error is specified.
-	 */
-	protected CIBAErrorResponse() {
-
-		error = null;
-	}
+        static {
+                Set<ErrorObject> errors = new HashSet<>();
+                errors.add(OAuth2Error.INVALID_REQUEST);
+                errors.add(OAuth2Error.INVALID_SCOPE);
+                errors.add(OAuth2Error.INVALID_CLIENT);
+                errors.add(OAuth2Error.UNAUTHORIZED_CLIENT);
+                errors.add(OAuth2Error.ACCESS_DENIED);
+                errors.add(CIBAError.EXPIRED_LOGIN_HINT_TOKEN);
+                errors.add(CIBAError.UNKNOWN_USER_ID);
+                errors.add(CIBAError.MISSING_USER_CODE);
+                errors.add(CIBAError.INVALID_USER_CODE);
+                errors.add(CIBAError.INVALID_BINDING_MESSAGE);
+                STANDARD_ERRORS = Collections.unmodifiableSet(errors);
+        }
 
 
-	/**
-	 * Creates a new CIBA error response.
-	 *
-	 * @param error The error. Should match one of the
-	 *              {@link #getStandardErrors standard errors} for a CIBA
-	 *              error response. Must not be {@code null}.
-	 */
-	public CIBAErrorResponse(final ErrorObject error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * Gets the standard OAuth 2.0 errors for a CIBA error response.
+         *
+         * @return The standard errors, as a read-only set.
+         */
+        public static Set<ErrorObject> getStandardErrors() {
+
+                return STANDARD_ERRORS;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-
-		return false;
-	}
-
-
-	@Override
-	public ErrorObject getErrorObject() {
-
-		return error;
-	}
+        /**
+         * The error.
+         */
+        private final ErrorObject error;
 
 
-	/**
-	 * Returns the JSON object for this CIBA error response.
-	 *
-	 * @return The JSON object for this CIBA error response.
-	 */
-	public JSONObject toJSONObject() {
+        /**
+         * Creates a new CIBA error response. No OAuth 2.0 error is specified.
+         */
+        protected CIBAErrorResponse() {
 
-		if (error != null) {
-			return error.toJSONObject();
-		} else {
-			return new JSONObject();
-		}
-	}
+                error = null;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-
-		int statusCode = (error != null && error.getHTTPStatusCode() > 0) ?
-			error.getHTTPStatusCode() : HTTPResponse.SC_BAD_REQUEST;
-
-		HTTPResponse httpResponse = new HTTPResponse(statusCode);
-
-		if (error == null)
-			return httpResponse;
-
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
-		httpResponse.setBody(toJSONObject().toString());
-
-		return httpResponse;
-	}
-
-	/**
-	 * Parses a CIBA error response from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object to parse. Its status code must not
-	 *                   be 200 (OK). Must not be {@code null}.
-	 *
-	 * @return The CIBA error response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static CIBAErrorResponse parse(final JSONObject jsonObject)
-		throws ParseException {
-
-		// No error code?
-		if (! jsonObject.containsKey("error"))
-			return new CIBAErrorResponse();
-
-		return new CIBAErrorResponse(ErrorObject.parse(jsonObject));
-	}
+        /**
+         * Creates a new CIBA error response.
+         *
+         * @param error The error. Should match one of the
+         *              {@link #getStandardErrors standard errors} for a CIBA error response. Must
+         *              not be {@code null}.
+         */
+        public CIBAErrorResponse(final ErrorObject error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	/**
-	 * Parses a CIBA error response from the specified HTTP response.
-	 *
-	 * @param httpResponse The HTTP response to parse. Its status code must
-	 *                     not be 200 (OK). Must not be {@code null}.
-	 *
-	 * @return The CIBA error response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static CIBAErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        @Override
+        public boolean indicatesSuccess() {
 
-		httpResponse.ensureStatusCodeNotOK();
-		return new CIBAErrorResponse(ErrorObject.parse(httpResponse));
-	}
+                return false;
+        }
+
+
+        @Override
+        public ErrorObject getErrorObject() {
+
+                return error;
+        }
+
+
+        /**
+         * Returns the JSON object for this CIBA error response.
+         *
+         * @return The JSON object for this CIBA error response.
+         */
+        public JSONObject toJSONObject() {
+
+                if (error != null) {
+                        return error.toJSONObject();
+                } else {
+                        return new JSONObject();
+                }
+        }
+
+
+        @Override
+        public HTTPResponse toHTTPResponse() {
+
+                int statusCode = (error != null && error.getHTTPStatusCode() > 0) ?
+                        error.getHTTPStatusCode() : HTTPResponse.SC_BAD_REQUEST;
+
+                HTTPResponse httpResponse = new HTTPResponse(statusCode);
+
+                if (error == null) {
+                        return httpResponse;
+                }
+
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
+                httpResponse.setBody(toJSONObject().toString());
+
+                return httpResponse;
+        }
+
+
+        /**
+         * Parses a CIBA error response from the specified JSON object.
+         *
+         * @param jsonObject The JSON object to parse. Its status code must not be 200 (OK). Must
+         *                   not be {@code null}.
+         *
+         * @return The CIBA error response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static CIBAErrorResponse parse(final JSONObject jsonObject)
+                throws ParseException {
+
+                // No error code?
+                if (!jsonObject.containsKey("error")) {
+                        return new CIBAErrorResponse();
+                }
+
+                return new CIBAErrorResponse(ErrorObject.parse(jsonObject));
+        }
+
+
+        /**
+         * Parses a CIBA error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response to parse. Its status code must not be 200 (OK).
+         *                     Must not be {@code null}.
+         *
+         * @return The CIBA error response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static CIBAErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCodeNotOK();
+                return new CIBAErrorResponse(ErrorObject.parse(httpResponse));
+        }
 }

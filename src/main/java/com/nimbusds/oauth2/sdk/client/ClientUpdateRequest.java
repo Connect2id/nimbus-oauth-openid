@@ -36,15 +36,12 @@ import java.util.Objects;
 
 /**
  * Client registration request.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * PUT /register/s6BhdRkqt3 HTTP/1.1
  * Accept: application/json
  * Host: server.example.com
  * Authorization: Bearer reg-23410913-abewfq.123483
- *
  * {
  *  "client_id"                  :"s6BhdRkqt3",
  *  "client_secret"              : "cf136dc3c1fc93f31185e5885805d",
@@ -59,11 +56,8 @@ import java.util.Objects;
  *  "logo_uri"                   : "https://client.example.org/newlogo.png"
  *  "logo_uri#fr"                : "https://client.example.org/fr/newlogo.png"
  * }
- *
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Dynamic Client Registration Management Protocol (RFC 7592)
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
@@ -73,139 +67,138 @@ import java.util.Objects;
 public class ClientUpdateRequest extends ProtectedResourceRequest {
 
 
-	/**
-	 * The registered client ID.
-	 */
-	private final ClientID id;
+        /**
+         * The registered client ID.
+         */
+        private final ClientID id;
 
 
-	/**
-	 * The client metadata.
-	 */
-	private final ClientMetadata metadata;
+        /**
+         * The client metadata.
+         */
+        private final ClientMetadata metadata;
 
 
-	/**
-	 * The optional client secret.
-	 */
-	private final Secret secret;
+        /**
+         * The optional client secret.
+         */
+        private final Secret secret;
 
 
-	/**
-	 * Creates a new client update request.
-	 *
-	 * @param endpoint    The URI of the client update endpoint. May be
-	 *                    {@code null} if the {@link #toHTTPRequest()}
-	 *                    method is not going to be used.
-	 * @param id          The client ID. Must not be {@code null}.
-	 * @param accessToken The client registration access token. Must not be
-	 *                    {@code null}.
-	 * @param metadata    The client metadata. Must not be {@code null} and
-	 *                    must specify one or more redirection URIs.
-	 * @param secret      The optional client secret, {@code null} if not
-	 *                    specified.
-	 */
-	public ClientUpdateRequest(final URI endpoint,
-		                   final ClientID id,
-		                   final BearerAccessToken accessToken,
-				   final ClientMetadata metadata,
-				   final Secret secret) {
+        /**
+         * Creates a new client update request.
+         *
+         * @param endpoint    The URI of the client update endpoint. May be {@code null} if the
+         *                    {@link #toHTTPRequest()} method is not going to be used.
+         * @param id          The client ID. Must not be {@code null}.
+         * @param accessToken The client registration access token. Must not be {@code null}.
+         * @param metadata    The client metadata. Must not be {@code null} and must specify one or
+         *                    more redirection URIs.
+         * @param secret      The optional client secret, {@code null} if not specified.
+         */
+        public ClientUpdateRequest(final URI endpoint,
+                                   final ClientID id,
+                                   final BearerAccessToken accessToken,
+                                   final ClientMetadata metadata,
+                                   final Secret secret) {
 
-		super(endpoint, accessToken);
-		this.id = Objects.requireNonNull(id);
-		this.metadata = Objects.requireNonNull(metadata);
-		this.secret = secret;
-	}
+                super(endpoint, accessToken);
+                this.id = Objects.requireNonNull(id);
+                this.metadata = Objects.requireNonNull(metadata);
+                this.secret = secret;
+        }
 
 
-	/**
-	 * Gets the client ID. Corresponds to the {@code client_id} client
-	 * registration parameter.
-	 *
-	 * @return The client ID, {@code null} if not specified.
-	 */
-	public ClientID getClientID() {
+        /**
+         * Gets the client ID. Corresponds to the {@code client_id} client registration parameter.
+         *
+         * @return The client ID, {@code null} if not specified.
+         */
+        public ClientID getClientID() {
 
-		return id;
-	}
-
-
-	/**
-	 * Gets the associated client metadata.
-	 *
-	 * @return The client metadata.
-	 */
-	public ClientMetadata getClientMetadata() {
-
-		return metadata;
-	}
+                return id;
+        }
 
 
-	/**
-	 * Gets the client secret. Corresponds to the {@code client_secret}
-	 * registration parameters.
-	 *
-	 * @return The client secret, {@code null} if not specified.
-	 */
-	public Secret getClientSecret() {
+        /**
+         * Gets the associated client metadata.
+         *
+         * @return The client metadata.
+         */
+        public ClientMetadata getClientMetadata() {
 
-		return secret;
-	}
-
-
-	@Override
-	public HTTPRequest toHTTPRequest() {
-
-		if (getEndpointURI() == null)
-			throw new SerializeException("The endpoint URI is not specified");
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, getEndpointURI());
-
-		httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
-
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-
-		JSONObject jsonObject = metadata.toJSONObject();
-
-		jsonObject.put("client_id", id.getValue());
-
-		if (secret != null)
-			jsonObject.put("client_secret", secret.getValue());
-
-		httpRequest.setBody(jsonObject.toString());
-
-		return httpRequest;
-	}
+                return metadata;
+        }
 
 
-	/**
-	 * Parses a client update request from the specified HTTP PUT request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The client update request.
-	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a
-	 *                        client update request.
-	 */
-	public static ClientUpdateRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        /**
+         * Gets the client secret. Corresponds to the {@code client_secret} registration
+         * parameters.
+         *
+         * @return The client secret, {@code null} if not specified.
+         */
+        public Secret getClientSecret() {
 
-		httpRequest.ensureMethod(HTTPRequest.Method.PUT);
+                return secret;
+        }
 
-		BearerAccessToken accessToken = BearerAccessToken.parse(httpRequest.getAuthorization());
 
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+        @Override
+        public HTTPRequest toHTTPRequest() {
 
-		ClientID id = new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
+                if (getEndpointURI() == null) {
+                        throw new SerializeException("The endpoint URI is not specified");
+                }
 
-		ClientMetadata metadata = ClientMetadata.parse(jsonObject);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, getEndpointURI());
 
-		Secret clientSecret = null;
+                httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
 
-		if (jsonObject.get("client_secret") != null)
-			clientSecret = new Secret(JSONObjectUtils.getNonBlankString(jsonObject, "client_secret"));
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 
-		return new ClientUpdateRequest(httpRequest.getURI(), id, accessToken, metadata, clientSecret);
-	}
+                JSONObject jsonObject = metadata.toJSONObject();
+
+                jsonObject.put("client_id", id.getValue());
+
+                if (secret != null) {
+                        jsonObject.put("client_secret", secret.getValue());
+                }
+
+                httpRequest.setBody(jsonObject.toString());
+
+                return httpRequest;
+        }
+
+
+        /**
+         * Parses a client update request from the specified HTTP PUT request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The client update request.
+         *
+         * @throws ParseException If the HTTP request couldn't be parsed to a client update
+         *                        request.
+         */
+        public static ClientUpdateRequest parse(final HTTPRequest httpRequest)
+                throws ParseException {
+
+                httpRequest.ensureMethod(HTTPRequest.Method.PUT);
+
+                BearerAccessToken accessToken = BearerAccessToken.parse(httpRequest.getAuthorization());
+
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+
+                ClientID id = new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
+
+                ClientMetadata metadata = ClientMetadata.parse(jsonObject);
+
+                Secret clientSecret = null;
+
+                if (jsonObject.get("client_secret") != null) {
+                        clientSecret = new Secret(JSONObjectUtils.getNonBlankString(jsonObject, "client_secret"));
+                }
+
+                return new ClientUpdateRequest(httpRequest.getURI(), id, accessToken, metadata, clientSecret);
+        }
 }

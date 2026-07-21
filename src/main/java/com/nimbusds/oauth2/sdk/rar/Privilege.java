@@ -23,9 +23,7 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Privilege.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  * </ul>

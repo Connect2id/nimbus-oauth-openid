@@ -35,11 +35,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -48,452 +44,452 @@ import static org.junit.jupiter.api.Assertions.fail;
 class JakartaServletUtilsTest {
 
 
-	@Test
-	void constructFromServletRequestWithJSONEntityBody()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setHeader("Accept", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setHeader("Authorization", "Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve");
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/clients");
-		servletRequest.setQueryString(null);
-		String entityBody = "{\"grant_types\":[\"code\"]}";
-		servletRequest.setEntityBody(entityBody);
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getAccept());
-		assertEquals("Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve", httpRequest.getAuthorization());
-		assertNull(httpRequest.getClientIPAddress());
-		assertEquals(entityBody, httpRequest.getBody());
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
-		assertEquals(1, jsonObject.size());
-	}
-
-
-	@Test
-	void constructFromServletRequestWithJSONEntityBodyAndQueryString()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setHeader("Accept", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setHeader("Authorization", "Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve");
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/clients");
-		servletRequest.setQueryString("dry_run=true");
-		String entityBody = "{\"grant_types\":[\"code\"]}";
-		servletRequest.setEntityBody(entityBody);
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getAccept());
-		assertEquals("Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve", httpRequest.getAuthorization());
-		assertNull(httpRequest.getClientIPAddress());
-		Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
-		assertEquals(Collections.singletonList("true"), queryParams.get("dry_run"));
-		assertEquals(1, queryParams.size());
-		assertEquals(entityBody, httpRequest.getBody());
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
-		assertEquals(1, jsonObject.size());
-	}
-
-
-	@Test
-	void constructFromServletRequestWithMultiValuedHeader()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setHeader("Multivalued-Header", "A", "B", "C");
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(80);
-		servletRequest.setRequestURI("/clients");
-		servletRequest.setQueryString(null);
-		String entityBody = "{\"grant_types\":[\"code\"]}";
-		servletRequest.setEntityBody(entityBody);
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals("http://c2id.com/clients", httpRequest.getURI().toString());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		assertNull(httpRequest.getClientIPAddress());
-		assertEquals(Arrays.asList("A", "B", "C"), httpRequest.getHeaderValues("Multivalued-Header"));
-		assertEquals(entityBody, httpRequest.getBody());
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
-		assertEquals(1, jsonObject.size());
-	}
-
-
-	@Test
-	void constructFromServletRequestWithClientIPAddress()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("GET");
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/");
-		servletRequest.setQueryString(null);
-		servletRequest.setRemoteAddr("192.168.0.1");
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals("http://c2id.com:8080/", httpRequest.getURI().toString());
-		assertNull(httpRequest.getEntityContentType());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		assertNull(httpRequest.getBody());
-		assertEquals("192.168.0.1", httpRequest.getClientIPAddress());
-	}
-
-
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/376/servletutilscreatehttprequest-issue-with
-	@Test
-	void constructFromServletRequestWithJettyStyleIPv6AddressFormatting()
-		throws Exception {
-
-		String localIPv6Address = "FE80:0000:0000:0000:0202:B3FF:FE1E:8329";
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("GET");
-		servletRequest.setLocalAddr("[" + localIPv6Address + "]");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/");
-		servletRequest.setQueryString(null);
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertEquals("http://[" + localIPv6Address + "]:8080/", httpRequest.getURI().toString());
-		assertNull(httpRequest.getEntityContentType());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		assertNull(httpRequest.getURL().getQuery());
-	}
-
-
-	@Test
-	void constructWithSelfSignedClientCertificate()
-		throws Exception {
-
-		X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/clients");
-		servletRequest.setQueryString(null);
-		String entityBody = "{\"grant_types\":[\"code\"]}";
-		servletRequest.setEntityBody(entityBody);
-		servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", new X509Certificate[]{cert});
-
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		assertEquals(entityBody, httpRequest.getBody());
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
-		assertEquals(1, jsonObject.size());
-		assertEquals(cert, httpRequest.getClientX509Certificate());
-		assertEquals("CN=123", httpRequest.getClientX509CertificateSubjectDN());
-		assertEquals("CN=123", httpRequest.getClientX509CertificateRootDN());
-	}
-
-
-	@Test
-	void constructWithClientCertificate()
-		throws Exception {
-
-		X509Certificate cert = X509CertificateGenerator.generateCertificate(
-			new Issuer("123"),
-			new Subject("456"),
-			X509CertificateUtilsTest.RSA_PUBLIC_KEY,
-			X509CertificateUtilsTest.RSA_PRIVATE_KEY
-		);
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/clients");
-		servletRequest.setQueryString(null);
-		String entityBody = "{\"grant_types\":[\"code\"]}";
-		servletRequest.setEntityBody(entityBody);
-		servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", new X509Certificate[]{cert});
-
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		assertEquals(entityBody, httpRequest.getBody());
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
-		assertEquals(1, jsonObject.size());
-		assertEquals(cert, httpRequest.getClientX509Certificate());
-		assertEquals("CN=456", httpRequest.getClientX509CertificateSubjectDN());
-		assertNull(httpRequest.getClientX509CertificateRootDN(), "Root not recorded for non-self-signed cert");
-	}
-
-
-	@Test
-	void constructFromServletRequestURLEncoded()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_URLENCODED.toString());
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/token");
-		servletRequest.setQueryString(null);
-		servletRequest.setEntityBody("");
-		servletRequest.setParameter("token", "abc");
-		servletRequest.setParameter("type", "bearer");
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		Map<String, List<String>> queryParams = httpRequest.getBodyAsFormParameters();
-		assertEquals(Collections.singletonList("abc"), queryParams.get("token"));
-		assertEquals(Collections.singletonList("bearer"), queryParams.get("type"));
-		assertEquals(2, queryParams.size());
-	}
-
-
-	@Test
-	void constructFromServletRequestWithQueryString()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("GET");
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/token");
-		servletRequest.setQueryString("token=abc&type=bearer");
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
-		assertNull(httpRequest.getEntityContentType());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		Map<String,List<String>> queryParams = httpRequest.getQueryStringParameters();
-		assertEquals(Collections.singletonList("abc"), queryParams.get("token"));
-		assertEquals(Collections.singletonList("bearer"), queryParams.get("type"));
-		assertEquals(2, queryParams.size());
-	}
-
-
-	@Test
-	void servletRequestWithExceededEntityLengthLimit() {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/token");
-		servletRequest.setQueryString(null);
-
-		StringBuilder sb = new StringBuilder();
-		for (int i=0; i < 1001; i++) {
-			sb.append("a");
-		}
-
-		servletRequest.setEntityBody(sb.toString());
-
-		try {
-			JakartaServletUtils.createHTTPRequest(servletRequest, 1000);
-			fail();
-		} catch (IOException e) {
-			assertEquals("Request entity body is too large, limit is 1000 chars", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void servletRequestWithinEntityLengthLimit()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_URLENCODED.toString());
-		servletRequest.setLocalAddr("c2id.com");
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/token");
-		servletRequest.setQueryString(null);
-
-		StringBuilder sb = new StringBuilder();
-		for (int i=0; i < 1000; i++) {
-			sb.append("a");
-		}
-
-		servletRequest.setEntityBody(sb.toString());
-
-		JakartaServletUtils.createHTTPRequest(servletRequest, 1000);
-	}
-
-
-	@Test
-	void redirectApplyToServletResponse()
-		throws Exception {
-
-		HTTPResponse response = new HTTPResponse(302);
-		response.setLocation(new URI("https://client.com/cb"));
-
-		MockJakartaServletResponse servletResponse = new MockJakartaServletResponse();
-
-		JakartaServletUtils.applyHTTPResponse(response, servletResponse);
-
-		assertFalse(response.indicatesSuccess());
-		assertEquals(302, servletResponse.getStatus());
-		assertEquals("https://client.com/cb", servletResponse.getHeader("Location"));
-	}
-
-
-	@Test
-	void jsonContentApplyToServletResponse()
-		throws Exception {
-
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_JSON);
-		response.setCacheControl("no-cache");
-		response.setPragma("no-cache");
-		response.setBody("{\"apples\":\"123\"}");
-
-		MockJakartaServletResponse servletResponse = new MockJakartaServletResponse();
-
-		JakartaServletUtils.applyHTTPResponse(response, servletResponse);
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(200, servletResponse.getStatus());
-		assertEquals("application/json; charset=UTF-8", servletResponse.getContentType());
-		assertEquals("no-cache", servletResponse.getHeader("Cache-Control"));
-		assertEquals("no-cache", servletResponse.getHeader("Pragma"));
-		assertEquals("{\"apples\":\"123\"}", servletResponse.getContent());
-	}
-
-
-	// iss #211
-	@Test
-	void requestWithNullLocalAddress()
-		throws Exception {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setMethod("POST");
-		servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
-		servletRequest.setLocalAddr(null);
-		servletRequest.setLocalPort(8080);
-		servletRequest.setRequestURI("/clients");
-		servletRequest.setQueryString(null);
-		String entityBody = "{\"grant_types\":[\"code\"]}";
-		servletRequest.setEntityBody(entityBody);
-
-		HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
-		assertNull(httpRequest.getAccept());
-		assertNull(httpRequest.getAuthorization());
-		assertEquals(entityBody, httpRequest.getBody());
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
-		assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
-		assertEquals(1, jsonObject.size());
-	}
-
-
-	@Test
-	void extractClientCertificateNone() {
-
-		assertNull(JakartaServletUtils.extractClientX509Certificate(new MockJakartaServletRequest()));
-	}
-
-
-	@Test
-	void extractClientCertificateEmptyArray() {
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", new X509Certificate[]{});
-
-		assertNull(JakartaServletUtils.extractClientX509Certificate(servletRequest));
-	}
-
-
-	@Test
-	void extractClientCertificateOnePresent()
-		throws Exception {
-
-		X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();
-
-		X509Certificate[] certArray = new X509Certificate[]{cert};
-
-		MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-		servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", certArray);
-
-		assertEquals(cert, JakartaServletUtils.extractClientX509Certificate(servletRequest));
-	}
-
-
-	@Test
-	void parseQueryStringForAllSupportedHTTPMethods()
-		throws Exception {
-
-		for (HTTPRequest.Method method: HTTPRequest.Method.values()) {
-
-			MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-			servletRequest.setMethod(method.toString());
-			servletRequest.setRequestURI("/path/a/b/c");
-			servletRequest.setQueryString("dry_run=true");
-
-			HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-			assertEquals(method, httpRequest.getMethod());
-			Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
-			assertEquals(Collections.singletonList("true"), queryParams.get("dry_run"));
-			assertEquals(1, queryParams.size());
-			assertTrue(StringUtils.isBlank(httpRequest.getBody()));
-		}
-	}
-
-
-	@Test
-	void parseQueryStringMultipleForAllSupportedHTTPMethods()
-		throws Exception {
-
-		for (HTTPRequest.Method method: HTTPRequest.Method.values()) {
-
-			MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
-			servletRequest.setMethod(method.toString());
-			servletRequest.setRequestURI("/path/a/b/c");
-			servletRequest.setQueryString("dry_run=true&dry_run=false&x=100");
-
-			HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
-			assertEquals(method, httpRequest.getMethod());
-			Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
-			assertEquals(Arrays.asList("true", "false"), queryParams.get("dry_run"));
-			assertEquals(Collections.singletonList("100"), queryParams.get("x"));
-			assertEquals(2, queryParams.size());
-			assertTrue(StringUtils.isBlank(httpRequest.getBody()));
-		}
-	}
+        @Test
+        void constructFromServletRequestWithJSONEntityBody()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setHeader("Accept", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setHeader("Authorization", "Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve");
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/clients");
+                servletRequest.setQueryString(null);
+                String entityBody = "{\"grant_types\":[\"code\"]}";
+                servletRequest.setEntityBody(entityBody);
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getAccept());
+                assertEquals("Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve", httpRequest.getAuthorization());
+                assertNull(httpRequest.getClientIPAddress());
+                assertEquals(entityBody, httpRequest.getBody());
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
+                assertEquals(1, jsonObject.size());
+        }
+
+
+        @Test
+        void constructFromServletRequestWithJSONEntityBodyAndQueryString()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setHeader("Accept", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setHeader("Authorization", "Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve");
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/clients");
+                servletRequest.setQueryString("dry_run=true");
+                String entityBody = "{\"grant_types\":[\"code\"]}";
+                servletRequest.setEntityBody(entityBody);
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getAccept());
+                assertEquals("Bearer yoto9reech8AhP2eibieg1uix2ahg5Ve", httpRequest.getAuthorization());
+                assertNull(httpRequest.getClientIPAddress());
+                Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
+                assertEquals(Collections.singletonList("true"), queryParams.get("dry_run"));
+                assertEquals(1, queryParams.size());
+                assertEquals(entityBody, httpRequest.getBody());
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
+                assertEquals(1, jsonObject.size());
+        }
+
+
+        @Test
+        void constructFromServletRequestWithMultiValuedHeader()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setHeader("Multivalued-Header", "A", "B", "C");
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(80);
+                servletRequest.setRequestURI("/clients");
+                servletRequest.setQueryString(null);
+                String entityBody = "{\"grant_types\":[\"code\"]}";
+                servletRequest.setEntityBody(entityBody);
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals("http://c2id.com/clients", httpRequest.getURI().toString());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                assertNull(httpRequest.getClientIPAddress());
+                assertEquals(Arrays.asList("A", "B", "C"), httpRequest.getHeaderValues("Multivalued-Header"));
+                assertEquals(entityBody, httpRequest.getBody());
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
+                assertEquals(1, jsonObject.size());
+        }
+
+
+        @Test
+        void constructFromServletRequestWithClientIPAddress()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("GET");
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/");
+                servletRequest.setQueryString(null);
+                servletRequest.setRemoteAddr("192.168.0.1");
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals("http://c2id.com:8080/", httpRequest.getURI().toString());
+                assertNull(httpRequest.getEntityContentType());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                assertNull(httpRequest.getBody());
+                assertEquals("192.168.0.1", httpRequest.getClientIPAddress());
+        }
+
+
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/376/servletutilscreatehttprequest-issue-with
+        @Test
+        void constructFromServletRequestWithJettyStyleIPv6AddressFormatting()
+                throws Exception {
+
+                String localIPv6Address = "FE80:0000:0000:0000:0202:B3FF:FE1E:8329";
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("GET");
+                servletRequest.setLocalAddr("[" + localIPv6Address + "]");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/");
+                servletRequest.setQueryString(null);
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals("http://[" + localIPv6Address + "]:8080/", httpRequest.getURI().toString());
+                assertNull(httpRequest.getEntityContentType());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                assertNull(httpRequest.getURL().getQuery());
+        }
+
+
+        @Test
+        void constructWithSelfSignedClientCertificate()
+                throws Exception {
+
+                X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/clients");
+                servletRequest.setQueryString(null);
+                String entityBody = "{\"grant_types\":[\"code\"]}";
+                servletRequest.setEntityBody(entityBody);
+                servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", new X509Certificate[]{cert});
+
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                assertEquals(entityBody, httpRequest.getBody());
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
+                assertEquals(1, jsonObject.size());
+                assertEquals(cert, httpRequest.getClientX509Certificate());
+                assertEquals("CN=123", httpRequest.getClientX509CertificateSubjectDN());
+                assertEquals("CN=123", httpRequest.getClientX509CertificateRootDN());
+        }
+
+
+        @Test
+        void constructWithClientCertificate()
+                throws Exception {
+
+                X509Certificate cert = X509CertificateGenerator.generateCertificate(
+                        new Issuer("123"),
+                        new Subject("456"),
+                        X509CertificateUtilsTest.RSA_PUBLIC_KEY,
+                        X509CertificateUtilsTest.RSA_PRIVATE_KEY
+                );
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/clients");
+                servletRequest.setQueryString(null);
+                String entityBody = "{\"grant_types\":[\"code\"]}";
+                servletRequest.setEntityBody(entityBody);
+                servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", new X509Certificate[]{cert});
+
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                assertEquals(entityBody, httpRequest.getBody());
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
+                assertEquals(1, jsonObject.size());
+                assertEquals(cert, httpRequest.getClientX509Certificate());
+                assertEquals("CN=456", httpRequest.getClientX509CertificateSubjectDN());
+                assertNull(httpRequest.getClientX509CertificateRootDN(), "Root not recorded for non-self-signed cert");
+        }
+
+
+        @Test
+        void constructFromServletRequestURLEncoded()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_URLENCODED.toString());
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/token");
+                servletRequest.setQueryString(null);
+                servletRequest.setEntityBody("");
+                servletRequest.setParameter("token", "abc");
+                servletRequest.setParameter("type", "bearer");
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                Map<String, List<String>> queryParams = httpRequest.getBodyAsFormParameters();
+                assertEquals(Collections.singletonList("abc"), queryParams.get("token"));
+                assertEquals(Collections.singletonList("bearer"), queryParams.get("type"));
+                assertEquals(2, queryParams.size());
+        }
+
+
+        @Test
+        void constructFromServletRequestWithQueryString()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("GET");
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/token");
+                servletRequest.setQueryString("token=abc&type=bearer");
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertNull(httpRequest.getEntityContentType());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
+                assertEquals(Collections.singletonList("abc"), queryParams.get("token"));
+                assertEquals(Collections.singletonList("bearer"), queryParams.get("type"));
+                assertEquals(2, queryParams.size());
+        }
+
+
+        @Test
+        void servletRequestWithExceededEntityLengthLimit() {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/token");
+                servletRequest.setQueryString(null);
+
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < 1001; i++) {
+                        sb.append("a");
+                }
+
+                servletRequest.setEntityBody(sb.toString());
+
+                try {
+                        JakartaServletUtils.createHTTPRequest(servletRequest, 1000);
+                        fail();
+                } catch (IOException e) {
+                        assertEquals("Request entity body is too large, limit is 1000 chars", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void servletRequestWithinEntityLengthLimit()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_URLENCODED.toString());
+                servletRequest.setLocalAddr("c2id.com");
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/token");
+                servletRequest.setQueryString(null);
+
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < 1000; i++) {
+                        sb.append("a");
+                }
+
+                servletRequest.setEntityBody(sb.toString());
+
+                JakartaServletUtils.createHTTPRequest(servletRequest, 1000);
+        }
+
+
+        @Test
+        void redirectApplyToServletResponse()
+                throws Exception {
+
+                HTTPResponse response = new HTTPResponse(302);
+                response.setLocation(new URI("https://client.com/cb"));
+
+                MockJakartaServletResponse servletResponse = new MockJakartaServletResponse();
+
+                JakartaServletUtils.applyHTTPResponse(response, servletResponse);
+
+                assertFalse(response.indicatesSuccess());
+                assertEquals(302, servletResponse.getStatus());
+                assertEquals("https://client.com/cb", servletResponse.getHeader("Location"));
+        }
+
+
+        @Test
+        void jsonContentApplyToServletResponse()
+                throws Exception {
+
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_JSON);
+                response.setCacheControl("no-cache");
+                response.setPragma("no-cache");
+                response.setBody("{\"apples\":\"123\"}");
+
+                MockJakartaServletResponse servletResponse = new MockJakartaServletResponse();
+
+                JakartaServletUtils.applyHTTPResponse(response, servletResponse);
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(200, servletResponse.getStatus());
+                assertEquals("application/json; charset=UTF-8", servletResponse.getContentType());
+                assertEquals("no-cache", servletResponse.getHeader("Cache-Control"));
+                assertEquals("no-cache", servletResponse.getHeader("Pragma"));
+                assertEquals("{\"apples\":\"123\"}", servletResponse.getContent());
+        }
+
+
+        // iss #211
+        @Test
+        void requestWithNullLocalAddress()
+                throws Exception {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setMethod("POST");
+                servletRequest.setHeader("Content-Type", ContentType.APPLICATION_JSON.toString());
+                servletRequest.setLocalAddr(null);
+                servletRequest.setLocalPort(8080);
+                servletRequest.setRequestURI("/clients");
+                servletRequest.setQueryString(null);
+                String entityBody = "{\"grant_types\":[\"code\"]}";
+                servletRequest.setEntityBody(entityBody);
+
+                HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpRequest.getEntityContentType().toString());
+                assertNull(httpRequest.getAccept());
+                assertNull(httpRequest.getAuthorization());
+                assertEquals(entityBody, httpRequest.getBody());
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                assertEquals("code", JSONObjectUtils.getStringArray(jsonObject, "grant_types")[0]);
+                assertEquals(1, jsonObject.size());
+        }
+
+
+        @Test
+        void extractClientCertificateNone() {
+
+                assertNull(JakartaServletUtils.extractClientX509Certificate(new MockJakartaServletRequest()));
+        }
+
+
+        @Test
+        void extractClientCertificateEmptyArray() {
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", new X509Certificate[]{});
+
+                assertNull(JakartaServletUtils.extractClientX509Certificate(servletRequest));
+        }
+
+
+        @Test
+        void extractClientCertificateOnePresent()
+                throws Exception {
+
+                X509Certificate cert = X509CertificateGenerator.generateSampleClientCertificate();
+
+                X509Certificate[] certArray = new X509Certificate[]{cert};
+
+                MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                servletRequest.setAttribute("jakarta.servlet.request.X509Certificate", certArray);
+
+                assertEquals(cert, JakartaServletUtils.extractClientX509Certificate(servletRequest));
+        }
+
+
+        @Test
+        void parseQueryStringForAllSupportedHTTPMethods()
+                throws Exception {
+
+                for (HTTPRequest.Method method: HTTPRequest.Method.values()) {
+
+                        MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                        servletRequest.setMethod(method.toString());
+                        servletRequest.setRequestURI("/path/a/b/c");
+                        servletRequest.setQueryString("dry_run=true");
+
+                        HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                        assertEquals(method, httpRequest.getMethod());
+                        Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
+                        assertEquals(Collections.singletonList("true"), queryParams.get("dry_run"));
+                        assertEquals(1, queryParams.size());
+                        assertTrue(StringUtils.isBlank(httpRequest.getBody()));
+                }
+        }
+
+
+        @Test
+        void parseQueryStringMultipleForAllSupportedHTTPMethods()
+                throws Exception {
+
+                for (HTTPRequest.Method method: HTTPRequest.Method.values()) {
+
+                        MockJakartaServletRequest servletRequest = new MockJakartaServletRequest();
+                        servletRequest.setMethod(method.toString());
+                        servletRequest.setRequestURI("/path/a/b/c");
+                        servletRequest.setQueryString("dry_run=true&dry_run=false&x=100");
+
+                        HTTPRequest httpRequest = JakartaServletUtils.createHTTPRequest(servletRequest);
+                        assertEquals(method, httpRequest.getMethod());
+                        Map<String, List<String>> queryParams = httpRequest.getQueryStringParameters();
+                        assertEquals(Arrays.asList("true", "false"), queryParams.get("dry_run"));
+                        assertEquals(Collections.singletonList("100"), queryParams.get("x"));
+                        assertEquals(2, queryParams.size());
+                        assertTrue(StringUtils.isBlank(httpRequest.getBody()));
+                }
+        }
 }

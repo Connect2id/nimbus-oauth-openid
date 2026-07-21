@@ -47,9 +47,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -58,150 +56,153 @@ import static org.junit.jupiter.api.Assertions.fail;
 class JWTAssertionFactoryTest {
 
 
-	@Test
-	void supportedJWA() {
+        @Test
+        void supportedJWA() {
 
-		assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.HMAC_SHA));
-		assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.RSA));
-		assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.EC));
+                assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.HMAC_SHA));
+                assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.RSA));
+                assertTrue(JWTAssertionFactory.supportedJWAs().containsAll(JWSAlgorithm.Family.EC));
 
-		int algNum = JWSAlgorithm.Family.HMAC_SHA.size()
-			+ JWSAlgorithm.Family.RSA.size()
-			+ JWSAlgorithm.Family.EC.size();
+                int algNum = JWSAlgorithm.Family.HMAC_SHA.size()
+                        + JWSAlgorithm.Family.RSA.size()
+                        + JWSAlgorithm.Family.EC.size();
 
-		assertEquals(algNum, JWTAssertionFactory.supportedJWAs().size());
-	}
-
-
-	@Test
-	void createSignedRSA256() throws Exception {
-
-		Issuer op = new Issuer("https://c2id.com");
-
-		ClientID clientID = new ClientID("123");
-
-		RSAKey rsaJWK = new RSAKeyGenerator(2048)
-			.keyUse(KeyUse.SIGNATURE)
-			.keyID("1")
-			.generate();
-
-		Date now = new Date();
-		Date oneDayAgo = new Date(now.getTime() - 1000*60*60*24);
-		Date oneDayAhead = new Date(now.getTime() + 1000*60*60*24);
-
-		X509Certificate cert = X509CertificateUtils.generate(
-			new Issuer("https://ca.example.com"),
-			new Subject(clientID.getValue()),
-			oneDayAgo,
-			oneDayAhead,
-			rsaJWK.toRSAPublicKey(),
-			rsaJWK.toPrivateKey());
-
-		List<Base64> x5c = Collections.singletonList(Base64.encode(cert.getEncoded()));
-
-		Base64URL x5t256 = X509CertUtils.computeSHA256Thumbprint(cert);
-
-		JWTAssertionDetails details = new JWTAssertionDetails(
-			new Issuer(clientID.getValue()),
-			new Subject(op.getValue()),
-			new Audience(op.getValue() + "/token"));
-
-		for (Provider provider: Arrays.asList(null, BouncyCastleProviderSingleton.getInstance())) {
-
-			SignedJWT jwt = JWTAssertionFactory.create(
-				details,
-				JWSAlgorithm.RS256,
-				rsaJWK.toPrivateKey(),
-				rsaJWK.getKeyID(),
-				x5c,
-				x5t256,
-				provider);
-
-			assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
-			assertEquals(rsaJWK.getKeyID(), jwt.getHeader().getKeyID());
-			assertEquals(x5c, jwt.getHeader().getX509CertChain());
-			assertEquals(x5t256, jwt.getHeader().getX509CertSHA256Thumbprint());
-			assertEquals(4, jwt.getHeader().getIncludedParams().size());
-
-			assertEquals(details.toJWTClaimsSet(), jwt.getJWTClaimsSet());
-
-			RSASSAVerifier verifier = new RSASSAVerifier(rsaJWK.toRSAPublicKey());
-			verifier.getJCAContext().setProvider(provider);
-
-			assertTrue(jwt.verify(verifier));
-		}
-	}
+                assertEquals(algNum, JWTAssertionFactory.supportedJWAs().size());
+        }
 
 
-	@Test
-	void createSignedES256K() throws Exception {
+        @Test
+        void createSignedRSA256()
+                throws Exception {
 
-		Issuer op = new Issuer("https://c2id.com");
+                Issuer op = new Issuer("https://c2id.com");
 
-		ClientID clientID = new ClientID("123");
+                ClientID clientID = new ClientID("123");
 
-		ECKey ecJWK = new ECKeyGenerator(Curve.SECP256K1)
-			.keyUse(KeyUse.SIGNATURE)
-			.keyID("1")
-			.provider(BouncyCastleProviderSingleton.getInstance())
-			.generate();
+                RSAKey rsaJWK = new RSAKeyGenerator(2048)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .keyID("1")
+                        .generate();
 
-		JWTAssertionDetails details = new JWTAssertionDetails(
-			new Issuer(clientID.getValue()),
-			new Subject(op.getValue()),
-			new Audience(op.getValue() + "/token"));
+                Date now = new Date();
+                Date oneDayAgo = new Date(now.getTime() - 1000 * 60 * 60 * 24);
+                Date oneDayAhead = new Date(now.getTime() + 1000 * 60 * 60 * 24);
 
-		SignedJWT jwt = JWTAssertionFactory.create(
-			details,
-			JWSAlgorithm.ES256K,
-			ecJWK.toPrivateKey(),
-			null,
-			null,
-			null,
-			BouncyCastleProviderSingleton.getInstance());
+                X509Certificate cert = X509CertificateUtils.generate(
+                        new Issuer("https://ca.example.com"),
+                        new Subject(clientID.getValue()),
+                        oneDayAgo,
+                        oneDayAhead,
+                        rsaJWK.toRSAPublicKey(),
+                        rsaJWK.toPrivateKey());
 
-		assertEquals(JWSAlgorithm.ES256K, jwt.getHeader().getAlgorithm());
-		assertEquals(1, jwt.getHeader().getIncludedParams().size());
+                List<Base64> x5c = Collections.singletonList(Base64.encode(cert.getEncoded()));
 
-		assertEquals(details.toJWTClaimsSet(), jwt.getJWTClaimsSet());
+                Base64URL x5t256 = X509CertUtils.computeSHA256Thumbprint(cert);
 
-		ECDSAVerifier verifier = new ECDSAVerifier(ecJWK.toECPublicKey());
-		verifier.getJCAContext().setProvider(BouncyCastleProviderSingleton.getInstance());
-		assertTrue(jwt.verify(verifier));
-	}
+                JWTAssertionDetails details = new JWTAssertionDetails(
+                        new Issuer(clientID.getValue()),
+                        new Subject(op.getValue()),
+                        new Audience(op.getValue() + "/token"));
+
+                for (Provider provider: Arrays.asList(null, BouncyCastleProviderSingleton.getInstance())) {
+
+                        SignedJWT jwt = JWTAssertionFactory.create(
+                                details,
+                                JWSAlgorithm.RS256,
+                                rsaJWK.toPrivateKey(),
+                                rsaJWK.getKeyID(),
+                                x5c,
+                                x5t256,
+                                provider);
+
+                        assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
+                        assertEquals(rsaJWK.getKeyID(), jwt.getHeader().getKeyID());
+                        assertEquals(x5c, jwt.getHeader().getX509CertChain());
+                        assertEquals(x5t256, jwt.getHeader().getX509CertSHA256Thumbprint());
+                        assertEquals(4, jwt.getHeader().getIncludedParams().size());
+
+                        assertEquals(details.toJWTClaimsSet(), jwt.getJWTClaimsSet());
+
+                        RSASSAVerifier verifier = new RSASSAVerifier(rsaJWK.toRSAPublicKey());
+                        verifier.getJCAContext().setProvider(provider);
+
+                        assertTrue(jwt.verify(verifier));
+                }
+        }
 
 
-	@Test
-	void createSignedUnsupportedJWSAlg() throws Exception {
+        @Test
+        void createSignedES256K()
+                throws Exception {
 
-		Issuer op = new Issuer("https://c2id.com");
+                Issuer op = new Issuer("https://c2id.com");
 
-		ClientID clientID = new ClientID("123");
+                ClientID clientID = new ClientID("123");
 
-		ECKey ecJWK = new ECKeyGenerator(Curve.SECP256K1)
-			.keyUse(KeyUse.SIGNATURE)
-			.keyID("1")
-			.provider(BouncyCastleProviderSingleton.getInstance())
-			.generate();
+                ECKey ecJWK = new ECKeyGenerator(Curve.SECP256K1)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .keyID("1")
+                        .provider(BouncyCastleProviderSingleton.getInstance())
+                        .generate();
 
-		JWTAssertionDetails details = new JWTAssertionDetails(
-			new Issuer(clientID.getValue()),
-			new Subject(op.getValue()),
-			new Audience(op.getValue() + "/token"));
+                JWTAssertionDetails details = new JWTAssertionDetails(
+                        new Issuer(clientID.getValue()),
+                        new Subject(op.getValue()),
+                        new Audience(op.getValue() + "/token"));
 
-		try {
-			JWTAssertionFactory.create(
-				details,
-				new JWSAlgorithm("xxx"),
-				ecJWK.toPrivateKey(),
-				ecJWK.getKeyID(),
-				null,
-				null,
-				null);
+                SignedJWT jwt = JWTAssertionFactory.create(
+                        details,
+                        JWSAlgorithm.ES256K,
+                        ecJWK.toPrivateKey(),
+                        null,
+                        null,
+                        null,
+                        BouncyCastleProviderSingleton.getInstance());
 
-			fail();
-		} catch (JOSEException e) {
-			assertEquals("Unsupported JWS algorithm: xxx", e.getMessage());
-		}
-	}
+                assertEquals(JWSAlgorithm.ES256K, jwt.getHeader().getAlgorithm());
+                assertEquals(1, jwt.getHeader().getIncludedParams().size());
+
+                assertEquals(details.toJWTClaimsSet(), jwt.getJWTClaimsSet());
+
+                ECDSAVerifier verifier = new ECDSAVerifier(ecJWK.toECPublicKey());
+                verifier.getJCAContext().setProvider(BouncyCastleProviderSingleton.getInstance());
+                assertTrue(jwt.verify(verifier));
+        }
+
+
+        @Test
+        void createSignedUnsupportedJWSAlg()
+                throws Exception {
+
+                Issuer op = new Issuer("https://c2id.com");
+
+                ClientID clientID = new ClientID("123");
+
+                ECKey ecJWK = new ECKeyGenerator(Curve.SECP256K1)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .keyID("1")
+                        .provider(BouncyCastleProviderSingleton.getInstance())
+                        .generate();
+
+                JWTAssertionDetails details = new JWTAssertionDetails(
+                        new Issuer(clientID.getValue()),
+                        new Subject(op.getValue()),
+                        new Audience(op.getValue() + "/token"));
+
+                try {
+                        JWTAssertionFactory.create(
+                                details,
+                                new JWSAlgorithm("xxx"),
+                                ecJWK.toPrivateKey(),
+                                ecJWK.getKeyID(),
+                                null,
+                                null,
+                                null);
+
+                        fail();
+                } catch (JOSEException e) {
+                        assertEquals("Unsupported JWS algorithm: xxx", e.getMessage());
+                }
+        }
 }

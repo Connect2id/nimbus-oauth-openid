@@ -18,13 +18,13 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import com.nimbusds.jose.util.JSONObjectUtils;
+import com.nimbusds.jwt.JWTClaimsSet;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import com.nimbusds.jose.util.JSONObjectUtils;
-import com.nimbusds.jwt.JWTClaimsSet;
 
 
 /**
@@ -33,75 +33,77 @@ import com.nimbusds.jwt.JWTClaimsSet;
 public final class JWTClaimsSetUtils {
 
 
-	/**
-	 * Creates a JWT claims set from the specified multi-valued parameters.
-	 * Single-valued parameters are mapped to a string claim. Multi-valued
-	 * parameters are mapped to a string array claim.
-	 *
-	 * @param params The multi-valued parameters. Must not be {@code null}.
-	 *
-	 * @return The JWT claims set.
-	 */
-	public static JWTClaimsSet toJWTClaimsSet(final Map<String, List<String>> params) {
+        /**
+         * Creates a JWT claims set from the specified multi-valued parameters. Single-valued
+         * parameters are mapped to a string claim. Multi-valued parameters are mapped to a string
+         * array claim.
+         *
+         * @param params The multi-valued parameters. Must not be {@code null}.
+         *
+         * @return The JWT claims set.
+         */
+        public static JWTClaimsSet toJWTClaimsSet(final Map<String, List<String>> params) {
 
-		JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder();
+                JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder();
 
-		for (Map.Entry<String, List<String>> en: params.entrySet()) {
+                for (Map.Entry<String, List<String>> en: params.entrySet()) {
 
-			if (en.getValue().size() == 1) {
+                        if (en.getValue().size() == 1) {
 
-				String singleValue = en.getValue().get(0);
-				builder.claim(en.getKey(), singleValue);
+                                String singleValue = en.getValue().get(0);
+                                builder.claim(en.getKey(), singleValue);
 
-			} else if (en.getValue().size() > 0) {
+                        } else if (en.getValue().size() > 0) {
 
-				List<String> multiValue = en.getValue();
-				builder.claim(en.getKey(), multiValue);
-			}
-		}
+                                List<String> multiValue = en.getValue();
+                                builder.claim(en.getKey(), multiValue);
+                        }
+                }
 
-		return builder.build();
-	}
-
-
-	/**
-	 * Creates a multi-valued string parameters map from the specified JWT
-	 * claims set. {@link JWTClaimsSet#getRegisteredNames() registered JWT
-	 * claims} and {@code null} valued claims are not included in the
-	 * returned parameters.
-	 *
-	 * @param claimsSet The JWT claims set. Must not be {@code null}.
-	 *
-	 * @return The string parameters map.
-	 */
-	public static Map<String,List<String>> toMultiValuedParameters(final JWTClaimsSet claimsSet) {
-
-		Map<String,List<String>> params = new HashMap<>();
-
-		for (Map.Entry<String,Object> entry: claimsSet.toJSONObject().entrySet()) {
-
-			if (JWTClaimsSet.getRegisteredNames().contains(entry.getKey()))
-				continue; // skip sub, aud, iat, etc...
-
-			if (entry.getValue() == null)
-				continue; // skip null value
-
-			String value;
-			if (entry.getValue() instanceof Map) {
-				value = JSONObjectUtils.toJSONString((Map<String, ?>) entry.getValue());
-			} else {
-				value = entry.getValue().toString();
-			}
-
-			params.put(entry.getKey(), Collections.singletonList(value));
-		}
-
-		return params;
-	}
+                return builder.build();
+        }
 
 
-	/**
-	 * Prevents public instantiation.
-	 */
-	private JWTClaimsSetUtils() {}
+        /**
+         * Creates a multi-valued string parameters map from the specified JWT claims set.
+         * {@link JWTClaimsSet#getRegisteredNames() registered JWT claims} and {@code null} valued
+         * claims are not included in the returned parameters.
+         *
+         * @param claimsSet The JWT claims set. Must not be {@code null}.
+         *
+         * @return The string parameters map.
+         */
+        public static Map<String, List<String>> toMultiValuedParameters(final JWTClaimsSet claimsSet) {
+
+                Map<String, List<String>> params = new HashMap<>();
+
+                for (Map.Entry<String, Object> entry: claimsSet.toJSONObject().entrySet()) {
+
+                        if (JWTClaimsSet.getRegisteredNames().contains(entry.getKey())) {
+                                continue; // skip sub, aud, iat, etc...
+                        }
+
+                        if (entry.getValue() == null) {
+                                continue; // skip null value
+                        }
+
+                        String value;
+                        if (entry.getValue() instanceof Map) {
+                                value = JSONObjectUtils.toJSONString((Map<String, ?>)entry.getValue());
+                        } else {
+                                value = entry.getValue().toString();
+                        }
+
+                        params.put(entry.getKey(), Collections.singletonList(value));
+                }
+
+                return params;
+        }
+
+
+        /**
+         * Prevents public instantiation.
+         */
+        private JWTClaimsSetUtils() {
+        }
 }

@@ -23,18 +23,18 @@ package com.nimbusds.oauth2.sdk;
  */
 public enum ParameterRequirement {
 
-	/**
-	 * The parameter is required.
-	 */
-	REQUIRED,
+        /**
+         * The parameter is required.
+         */
+        REQUIRED,
 
-	/**
-	 * The parameter is optional.
-	 */
-	OPTIONAL,
+        /**
+         * The parameter is optional.
+         */
+        OPTIONAL,
 
-	/**
-	 * The parameter is not allowed.
-	 */
-	NOT_ALLOWED
+        /**
+         * The parameter is not allowed.
+         */
+        NOT_ALLOWED
 }

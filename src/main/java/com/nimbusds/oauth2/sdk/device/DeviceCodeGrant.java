@@ -30,9 +30,7 @@ import java.util.*;
 
 /**
  * Device code grant for the OAuth 2.0 Device Authorization Grant.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Device Authorization Grant (RFC 8628)
  * </ul>
@@ -41,101 +39,101 @@ import java.util.*;
 public class DeviceCodeGrant extends AuthorizationGrant {
 
 
-	/**
-	 * The grant type.
-	 */
-	public static final GrantType GRANT_TYPE = GrantType.DEVICE_CODE;
+        /**
+         * The grant type.
+         */
+        public static final GrantType GRANT_TYPE = GrantType.DEVICE_CODE;
 
 
-	/**
-	 * The device code received from the authorisation server.
-	 */
-	private final DeviceCode deviceCode;
+        /**
+         * The device code received from the authorisation server.
+         */
+        private final DeviceCode deviceCode;
 
 
-	/**
-	 * Creates a new device code grant.
-	 *
-	 * @param deviceCode The device code. Must not be {@code null}.
-	 */
-	public DeviceCodeGrant(final DeviceCode deviceCode) {
+        /**
+         * Creates a new device code grant.
+         *
+         * @param deviceCode The device code. Must not be {@code null}.
+         */
+        public DeviceCodeGrant(final DeviceCode deviceCode) {
 
-		super(GRANT_TYPE);
-		this.deviceCode = Objects.requireNonNull(deviceCode);
-	}
-
-
-	/**
-	 * Returns the device code received from the authorisation server.
-	 *
-	 * @return The device code received from the authorisation server.
-	 */
-	public DeviceCode getDeviceCode() {
-
-		return deviceCode;
-	}
+                super(GRANT_TYPE);
+                this.deviceCode = Objects.requireNonNull(deviceCode);
+        }
 
 
-	@Override
-	public Map<String, List<String>> toParameters() {
+        /**
+         * Returns the device code received from the authorisation server.
+         *
+         * @return The device code received from the authorisation server.
+         */
+        public DeviceCode getDeviceCode() {
 
-		Map<String, List<String>> params = new LinkedHashMap<>();
-		params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
-		params.put("device_code", Collections.singletonList(deviceCode.getValue()));
-		return params;
-	}
-
-
-	/**
-	 * Parses a device code grant from the specified request body
-	 * parameters.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code
-	 * &amp;device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS
-	 * </pre>
-	 *
-	 * @param params The parameters.
-	 *
-	 * @return The device code grant.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static DeviceCodeGrant parse(final Map<String, List<String>> params) throws ParseException {
-
-		GrantType.ensure(GRANT_TYPE, params);
-
-		String deviceCodeString = MultivaluedMapUtils.getFirstValue(params, "device_code");
-
-		if (deviceCodeString == null || deviceCodeString.trim().isEmpty()) {
-			String msg = "Missing or empty device_code parameter";
-			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-		}
-
-		DeviceCode deviceCode = new DeviceCode(deviceCodeString);
-
-		return new DeviceCodeGrant(deviceCode);
-	}
+                return deviceCode;
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
+        @Override
+        public Map<String, List<String>> toParameters() {
 
-		if (this == o)
-			return true;
-		if (!(o instanceof DeviceCodeGrant))
-			return false;
-
-		DeviceCodeGrant deviceCodeGrant = (DeviceCodeGrant) o;
-		return deviceCode.equals(deviceCodeGrant.deviceCode);
-	}
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
+                params.put("device_code", Collections.singletonList(deviceCode.getValue()));
+                return params;
+        }
 
 
-	@Override
-	public int hashCode() {
+        /**
+         * Parses a device code grant from the specified request body parameters.
+         * <p>Example:
+         * <pre>
+         * grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code
+         * &amp;device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS
+         * </pre>
+         *
+         * @param params The parameters.
+         *
+         * @return The device code grant.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static DeviceCodeGrant parse(final Map<String, List<String>> params)
+                throws ParseException {
 
-		return deviceCode.hashCode();
-	}
+                GrantType.ensure(GRANT_TYPE, params);
+
+                String deviceCodeString = MultivaluedMapUtils.getFirstValue(params, "device_code");
+
+                if (deviceCodeString == null || deviceCodeString.trim().isEmpty()) {
+                        String msg = "Missing or empty device_code parameter";
+                        throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                }
+
+                DeviceCode deviceCode = new DeviceCode(deviceCodeString);
+
+                return new DeviceCodeGrant(deviceCode);
+        }
+
+
+        @Override
+        public boolean equals(Object o) {
+
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof DeviceCodeGrant)) {
+                        return false;
+                }
+
+                DeviceCodeGrant deviceCodeGrant = (DeviceCodeGrant)o;
+                return deviceCode.equals(deviceCodeGrant.deviceCode);
+        }
+
+
+        @Override
+        public int hashCode() {
+
+                return deviceCode.hashCode();
+        }
 }

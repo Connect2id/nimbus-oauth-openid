@@ -21,17 +21,14 @@ import org.junit.jupiter.api.Test;
 
 import java.io.Serializable;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class PairTest {
 
 
-	@Test
-	void use() {
+        @Test
+        void use() {
 
                 String left = "one";
                 Number right = 1;
@@ -47,14 +44,14 @@ class PairTest {
                 assertEquals(pair, new Pair<>(right, left));
                 assertEquals(pair.hashCode(), new Pair<>(right, left).hashCode());
 
-		assertInstanceOf(Serializable.class, pair);
+                assertInstanceOf(Serializable.class, pair);
 
                 assertEquals("{one,1}", pair.toString());
         }
 
 
-	@Test
-	void leftMustNotBeNull() {
+        @Test
+        void leftMustNotBeNull() {
                 try {
                         new Pair<String, Number>(null, 1);
                         fail();
@@ -64,8 +61,8 @@ class PairTest {
         }
 
 
-	@Test
-	void rightMustNotBeNull() {
+        @Test
+        void rightMustNotBeNull() {
                 try {
                         new Pair<String, Number>("one", null);
                         fail();
@@ -74,8 +71,9 @@ class PairTest {
                 }
         }
 
-	@Test
-	void inequality() {
+
+        @Test
+        void inequality() {
 
                 Pair<String, Integer> p1 = new Pair<>("one", 1);
                 Pair<String, Integer> p2 = new Pair<>("two", 2);

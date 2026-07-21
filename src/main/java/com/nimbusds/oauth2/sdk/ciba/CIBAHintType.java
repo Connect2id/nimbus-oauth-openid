@@ -24,26 +24,26 @@ package com.nimbusds.oauth2.sdk.ciba;
 public enum CIBAHintType {
 
 
-	/**
-	 * Login hint token ({@code login_hint_token}).
-	 */
-	LOGIN_HINT_TOKEN,
+        /**
+         * Login hint token ({@code login_hint_token}).
+         */
+        LOGIN_HINT_TOKEN,
 
 
-	/**
-	 * ID token hint ({@code id_token_hint}).
-	 */
-	ID_TOKEN_HINT,
+        /**
+         * ID token hint ({@code id_token_hint}).
+         */
+        ID_TOKEN_HINT,
 
 
-	/**
-	 * Login hint ({@code login_hint}).
-	 */
-	LOGIN_HINT;
+        /**
+         * Login hint ({@code login_hint}).
+         */
+        LOGIN_HINT;
 
 
-	@Override
-	public String toString() {
-		return super.toString().toLowerCase();
-	}
+        @Override
+        public String toString() {
+                return super.toString().toLowerCase();
+        }
 }

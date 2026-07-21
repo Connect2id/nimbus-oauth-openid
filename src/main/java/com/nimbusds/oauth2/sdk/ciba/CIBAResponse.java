@@ -22,12 +22,11 @@ import com.nimbusds.oauth2.sdk.Response;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import net.minidev.json.JSONObject;
 
+
 /**
- * CIBA response from an OpenID provider / OAuth 2.0 authorisation server
- * backend authentication endpoint.
- *
+ * CIBA response from an OpenID provider / OAuth 2.0 authorisation server backend authentication
+ * endpoint.
  * <p>Related specifications:
- *
  * <ul>
  *      <li>OpenID Connect CIBA Flow - Core 1.0
  * </ul>
@@ -35,64 +34,64 @@ import net.minidev.json.JSONObject;
 public abstract class CIBAResponse implements Response {
 
 
-	/**
-	 * Casts this response to a successful CIBA request acknowledgement.
-	 *
-	 * @return The CIBA request acknowledgement.
-	 */
-	public CIBARequestAcknowledgement toRequestAcknowledgement() {
+        /**
+         * Casts this response to a successful CIBA request acknowledgement.
+         *
+         * @return The CIBA request acknowledgement.
+         */
+        public CIBARequestAcknowledgement toRequestAcknowledgement() {
 
-		return (CIBARequestAcknowledgement) this;
-	}
-
-
-	/**
-	 * Casts this response to a CIBA error response.
-	 *
-	 * @return The CIBA error response.
-	 */
-	public CIBAErrorResponse toErrorResponse() {
-
-		return (CIBAErrorResponse) this;
-	}
+                return (CIBARequestAcknowledgement)this;
+        }
 
 
-	/**
-	 * Parses a CIBA response from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object to parse. Must not be
-	 *                   {@code null}.
-	 *
-	 * @return The CIBA response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static CIBAResponse parse(final JSONObject jsonObject)
-		throws ParseException {
+        /**
+         * Casts this response to a CIBA error response.
+         *
+         * @return The CIBA error response.
+         */
+        public CIBAErrorResponse toErrorResponse() {
 
-		if (jsonObject.containsKey("auth_req_id")) {
-			return CIBARequestAcknowledgement.parse(jsonObject);
-		} else {
-			return CIBAErrorResponse.parse(jsonObject);
-		}
-	}
+                return (CIBAErrorResponse)this;
+        }
 
 
-	/**
-	 * Parses a CIBA response from the specified HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The CIBA response.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static CIBAResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Parses a CIBA response from the specified JSON object.
+         *
+         * @param jsonObject The JSON object to parse. Must not be {@code null}.
+         *
+         * @return The CIBA response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static CIBAResponse parse(final JSONObject jsonObject)
+                throws ParseException {
 
-		if (httpResponse.getStatusCode() == HTTPResponse.SC_OK)
-			return CIBARequestAcknowledgement.parse(httpResponse);
-		else
-			return CIBAErrorResponse.parse(httpResponse);
-	}
+                if (jsonObject.containsKey("auth_req_id")) {
+                        return CIBARequestAcknowledgement.parse(jsonObject);
+                } else {
+                        return CIBAErrorResponse.parse(jsonObject);
+                }
+        }
+
+
+        /**
+         * Parses a CIBA response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The CIBA response.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static CIBAResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                if (httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
+                        return CIBARequestAcknowledgement.parse(httpResponse);
+                } else {
+                        return CIBAErrorResponse.parse(httpResponse);
+                }
+        }
 }

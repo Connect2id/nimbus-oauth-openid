@@ -38,16 +38,13 @@ import java.util.Objects;
 
 /**
  * Client registration request.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * POST /register HTTP/1.1
  * Content-Type: application/json
  * Accept: application/json
  * Authorization: Bearer ey23f2.adfj230.af32-developer321
  * Host: server.example.com
- *
  * {
  *   "redirect_uris"              : [ "https://client.example.org/callback",
  *                                    "https://client.example.org/callback2" ],
@@ -59,15 +56,12 @@ import java.util.Objects;
  *   "jwks_uri"                   : "https://client.example.org/my_public_keys.jwks"
  * }
  * </pre>
- *
  * <p>Example HTTP request with a software statement:
- *
  * <pre>
  * POST /register HTTP/1.1
  * Content-Type: application/json
  * Accept: application/json
  * Host: server.example.com
- *
  * {
  *   "redirect_uris"               : [ "https://client.example.org/callback",
  *                                     "https://client.example.org/callback2" ],
@@ -75,11 +69,8 @@ import java.util.Objects;
  *   "scope"                       : "read write",
  *   "example_extension_parameter" : "example_value"
  * }
- *
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
  * </ul>
@@ -88,193 +79,188 @@ import java.util.Objects;
 public class ClientRegistrationRequest extends ProtectedResourceRequest {
 
 
-	/**
-	 * The client metadata.
-	 */
-	private final ClientMetadata metadata;
+        /**
+         * The client metadata.
+         */
+        private final ClientMetadata metadata;
 
 
-	/**
-	 * The optional software statement.
-	 */
-	private final SignedJWT softwareStatement;
+        /**
+         * The optional software statement.
+         */
+        private final SignedJWT softwareStatement;
 
 
-	/**
-	 * Creates a new client registration request.
-	 *
-	 * @param endpoint    The URI of the client registration endpoint. May
-	 *                    be {@code null} if the {@link #toHTTPRequest()}
-	 *                    method is not going to be used.
-	 * @param metadata    The client metadata. Must not be {@code null} and
-	 *                    must specify one or more redirection URIs.
-	 * @param accessToken An OAuth 2.0 Bearer access token for the request,
-	 *                    {@code null} if none.
-	 */
-	public ClientRegistrationRequest(final URI endpoint,
-		                         final ClientMetadata metadata,
-		                         final BearerAccessToken accessToken) {
+        /**
+         * Creates a new client registration request.
+         *
+         * @param endpoint    The URI of the client registration endpoint. May be {@code null} if
+         *                    the {@link #toHTTPRequest()} method is not going to be used.
+         * @param metadata    The client metadata. Must not be {@code null} and must specify one or
+         *                    more redirection URIs.
+         * @param accessToken An OAuth 2.0 Bearer access token for the request, {@code null} if
+         *                    none.
+         */
+        public ClientRegistrationRequest(final URI endpoint,
+                                         final ClientMetadata metadata,
+                                         final BearerAccessToken accessToken) {
 
-		this(endpoint, metadata, null, accessToken);
-	}
-
-
-	/**
-	 * Creates a new client registration request with an optional software
-	 * statement.
-	 *
-	 * @param endpoint          The URI of the client registration
-	 *                          endpoint. May be {@code null} if the
-	 *                          {@link #toHTTPRequest()} method is not
-	 *                          going to be used.
-	 * @param metadata          The client metadata. Must not be
-	 *                          {@code null} and must specify one or more
-	 *                          redirection URIs.
-	 * @param softwareStatement Optional software statement, as a signed
-	 *                          JWT with an {@code iss} claim; {@code null}
-	 *                          if not specified.
-	 * @param accessToken       An OAuth 2.0 Bearer access token for the
-	 *                          request, {@code null} if none.
-	 */
-	public ClientRegistrationRequest(final URI endpoint,
-					 final ClientMetadata metadata,
-					 final SignedJWT softwareStatement,
-					 final BearerAccessToken accessToken) {
-
-		super(endpoint, accessToken);
-		this.metadata = Objects.requireNonNull(metadata);
+                this(endpoint, metadata, null, accessToken);
+        }
 
 
-		if (softwareStatement != null) {
+        /**
+         * Creates a new client registration request with an optional software statement.
+         *
+         * @param endpoint          The URI of the client registration endpoint. May be {@code null}
+         *                          if the {@link #toHTTPRequest()} method is not going to be used.
+         * @param metadata          The client metadata. Must not be {@code null} and must specify
+         *                          one or more redirection URIs.
+         * @param softwareStatement Optional software statement, as a signed JWT with an {@code iss}
+         *                          claim; {@code null} if not specified.
+         * @param accessToken       An OAuth 2.0 Bearer access token for the request, {@code null}
+         *                          if none.
+         */
+        public ClientRegistrationRequest(final URI endpoint,
+                                         final ClientMetadata metadata,
+                                         final SignedJWT softwareStatement,
+                                         final BearerAccessToken accessToken) {
 
-			if (softwareStatement.getState() == JWSObject.State.UNSIGNED) {
-				throw new IllegalArgumentException("The software statement JWT must be signed");
-			}
-
-			JWTClaimsSet claimsSet;
-
-			try {
-				claimsSet = softwareStatement.getJWTClaimsSet();
-
-			} catch (java.text.ParseException e) {
-
-				throw new IllegalArgumentException("The software statement is not a valid signed JWT: " + e.getMessage());
-			}
-
-			if (claimsSet.getIssuer() == null) {
-
-				// http://tools.ietf.org/html/rfc7591#section-2.3
-				throw new IllegalArgumentException("The software statement JWT must contain an 'iss' claim");
-			}
-
-		}
-
-		this.softwareStatement = softwareStatement;
-	}
+                super(endpoint, accessToken);
+                this.metadata = Objects.requireNonNull(metadata);
 
 
-	/**
-	 * Gets the associated client metadata.
-	 *
-	 * @return The client metadata.
-	 */
-	public ClientMetadata getClientMetadata() {
+                if (softwareStatement != null) {
 
-		return metadata;
-	}
+                        if (softwareStatement.getState() == JWSObject.State.UNSIGNED) {
+                                throw new IllegalArgumentException("The software statement JWT must be signed");
+                        }
 
+                        JWTClaimsSet claimsSet;
 
-	/**
-	 * Gets the software statement.
-	 *
-	 * @return The software statement, as a signed JWT with an {@code iss}
-	 *         claim; {@code null} if not specified.
-	 */
-	public SignedJWT getSoftwareStatement() {
+                        try {
+                                claimsSet = softwareStatement.getJWTClaimsSet();
 
-		return softwareStatement;
-	}
+                        } catch (java.text.ParseException e) {
 
+                                throw new IllegalArgumentException("The software statement is not a valid signed JWT: " + e.getMessage());
+                        }
 
-	@Override
-	public HTTPRequest toHTTPRequest() {
+                        if (claimsSet.getIssuer() == null) {
 
-		if (getEndpointURI() == null)
-			throw new SerializeException("The endpoint URI is not specified");
+                                // http://tools.ietf.org/html/rfc7591#section-2.3
+                                throw new IllegalArgumentException("The software statement JWT must contain an 'iss' claim");
+                        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
+                }
 
-		if (getAccessToken() != null) {
-			httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
-		}
-
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-
-		JSONObject content = metadata.toJSONObject();
-
-		if (softwareStatement != null) {
-
-			// Signed state check done in constructor
-			content.put("software_statement", softwareStatement.serialize());
-		}
-
-		httpRequest.setBody(content.toString());
-
-		return httpRequest;
-	}
+                this.softwareStatement = softwareStatement;
+        }
 
 
-	/**
-	 * Parses a client registration request from the specified HTTP POST
-	 * request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The client registration request.
-	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a
-	 *                        client registration request.
-	 */
-	public static ClientRegistrationRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        /**
+         * Gets the associated client metadata.
+         *
+         * @return The client metadata.
+         */
+        public ClientMetadata getClientMetadata() {
 
-		httpRequest.ensureMethod(HTTPRequest.Method.POST);
+                return metadata;
+        }
 
-		// Get the JSON object content
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
 
-		// Extract the software statement if any
-		SignedJWT stmt = null;
+        /**
+         * Gets the software statement.
+         *
+         * @return The software statement, as a signed JWT with an {@code iss} claim; {@code null}
+         * if not specified.
+         */
+        public SignedJWT getSoftwareStatement() {
 
-		if (jsonObject.containsKey("software_statement")) {
+                return softwareStatement;
+        }
 
-			try {
-				stmt = SignedJWT.parse(JSONObjectUtils.getString(jsonObject, "software_statement"));
 
-			} catch (java.text.ParseException e) {
+        @Override
+        public HTTPRequest toHTTPRequest() {
 
-				throw new ParseException("Invalid software statement JWT: " + e.getMessage());
-			}
+                if (getEndpointURI() == null) {
+                        throw new SerializeException("The endpoint URI is not specified");
+                }
 
-			// Prevent the JWT from appearing in the metadata
-			jsonObject.remove("software_statement");
-		}
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 
-		// Parse the client metadata
-		ClientMetadata metadata = ClientMetadata.parse(jsonObject);
+                if (getAccessToken() != null) {
+                        httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
+                }
 
-		// Parse the optional bearer access token
-		BearerAccessToken accessToken = null;
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 
-		String authzHeaderValue = httpRequest.getAuthorization();
+                JSONObject content = metadata.toJSONObject();
 
-		if (StringUtils.isNotBlank(authzHeaderValue))
-			accessToken = BearerAccessToken.parse(authzHeaderValue);
+                if (softwareStatement != null) {
 
-		try {
-			return new ClientRegistrationRequest(httpRequest.getURI(), metadata, stmt, accessToken);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage(), e);
-		}
-	}
+                        // Signed state check done in constructor
+                        content.put("software_statement", softwareStatement.serialize());
+                }
+
+                httpRequest.setBody(content.toString());
+
+                return httpRequest;
+        }
+
+
+        /**
+         * Parses a client registration request from the specified HTTP POST request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The client registration request.
+         *
+         * @throws ParseException If the HTTP request couldn't be parsed to a client registration
+         *                        request.
+         */
+        public static ClientRegistrationRequest parse(final HTTPRequest httpRequest)
+                throws ParseException {
+
+                httpRequest.ensureMethod(HTTPRequest.Method.POST);
+
+                // Get the JSON object content
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+
+                // Extract the software statement if any
+                SignedJWT stmt = null;
+
+                if (jsonObject.containsKey("software_statement")) {
+
+                        try {
+                                stmt = SignedJWT.parse(JSONObjectUtils.getString(jsonObject, "software_statement"));
+
+                        } catch (java.text.ParseException e) {
+
+                                throw new ParseException("Invalid software statement JWT: " + e.getMessage());
+                        }
+
+                        // Prevent the JWT from appearing in the metadata
+                        jsonObject.remove("software_statement");
+                }
+
+                // Parse the client metadata
+                ClientMetadata metadata = ClientMetadata.parse(jsonObject);
+
+                // Parse the optional bearer access token
+                BearerAccessToken accessToken = null;
+
+                String authzHeaderValue = httpRequest.getAuthorization();
+
+                if (StringUtils.isNotBlank(authzHeaderValue)) {
+                        accessToken = BearerAccessToken.parse(authzHeaderValue);
+                }
+
+                try {
+                        return new ClientRegistrationRequest(httpRequest.getURI(), metadata, stmt, accessToken);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage(), e);
+                }
+        }
 }

@@ -18,17 +18,14 @@
 package com.nimbusds.oauth2.sdk.device;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * User code.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Device Authorization Grant (RFC 8628)
  * </ul>
@@ -37,169 +34,167 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 public final class UserCode extends Identifier {
 
 
-	private static final long serialVersionUID = 6249537737406015901L;
+        private static final long serialVersionUID = 6249537737406015901L;
 
 
-	public static final String LETTER_CHAR_SET = "BCDFGHJKLMNPQRSTVWXZ";
+        public static final String LETTER_CHAR_SET = "BCDFGHJKLMNPQRSTVWXZ";
 
 
-	public static final String DIGIT_CHAR_SET = "0123456789";
+        public static final String DIGIT_CHAR_SET = "0123456789";
 
 
-	/**
-	 * The character set used by the identifier. The identifier can only
-	 * contain characters from this set.
-	 */
-	private final String charset;
+        /**
+         * The character set used by the identifier. The identifier can only contain characters from
+         * this set.
+         */
+        private final String charset;
 
 
-	/**
-	 * Creates a new user code with the specified value.
-	 *
-	 * @param value   The code value. Must not be {@code null} or empty
-	 *                string.
-	 * @param charset The character set used by the identifier. The
-	 *                identifier can only contain characters from this set.
-	 *                If {@code null}, all characters are allowed.
-	 */
-	public UserCode(final String value, final String charset) {
+        /**
+         * Creates a new user code with the specified value.
+         *
+         * @param value   The code value. Must not be {@code null} or empty string.
+         * @param charset The character set used by the identifier. The identifier can only contain
+         *                characters from this set. If {@code null}, all characters are allowed.
+         */
+        public UserCode(final String value, final String charset) {
 
-		super(value);
+                super(value);
 
-		this.charset = charset;
-	}
+                this.charset = charset;
+        }
 
 
-	/**
-	 * Creates a new user code with the specified value and the
-	 * {@code LETTER_CHAR_SET}.
-	 *
-	 * @param value The code value. Must not be {@code null} or empty
-	 *              string.
-	 */
-	public UserCode(final String value) {
+        /**
+         * Creates a new user code with the specified value and the {@code LETTER_CHAR_SET}.
+         *
+         * @param value The code value. Must not be {@code null} or empty string.
+         */
+        public UserCode(final String value) {
 
-		this(value, LETTER_CHAR_SET);
-	}
+                this(value, LETTER_CHAR_SET);
+        }
 
 
-	/**
-	 * Creates a new user code with a randomly generated value with 8
-	 * characters from {@code LETTER_CHAR_SET}, in the form
-	 * {@code WDJB-MJHT}.
-	 */
-	public UserCode() {
+        /**
+         * Creates a new user code with a randomly generated value with 8 characters from
+         * {@code LETTER_CHAR_SET}, in the form {@code WDJB-MJHT}.
+         */
+        public UserCode() {
 
-		this(LETTER_CHAR_SET, 8);
-	}
-
-
-	/**
-	 * Creates a new user code with a randomly generated value from the
-	 * specified charset and length. A dash is added every 4 characters.
-	 *
-	 * @param charset The character set used by the identifier. The
-	 *                identifier will contain characters from this set.
-	 *                Must not be {@code null} or empty string.
-	 * @param length  The length of the value to generate.
-	 */
-	public UserCode(final String charset, final int length) {
-
-		this(generateValue(charset, length), charset);
-	}
+                this(LETTER_CHAR_SET, 8);
+        }
 
 
-	/**
-	 * Creates a new user code with a randomly generated value from the
-	 * specified charset and length. A dash is added every 4 characters.
-	 *
-	 * @param charset The character set used by the identifier. The
-	 *                identifier will contain characters from this set.
-	 *                Must not be {@code null} or empty string.
-	 * @param length  The length of the value to generate.
-	 */
-	private static String generateValue(final String charset, final int length) {
+        /**
+         * Creates a new user code with a randomly generated value from the specified charset and
+         * length. A dash is added every 4 characters.
+         *
+         * @param charset The character set used by the identifier. The identifier will contain
+         *                characters from this set. Must not be {@code null} or empty string.
+         * @param length  The length of the value to generate.
+         */
+        public UserCode(final String charset, final int length) {
 
-		if (StringUtils.isBlank(charset))
-			throw new IllegalArgumentException("The charset must not be null or empty string");
-
-		StringBuilder value = new StringBuilder();
-		for (int index = 0; index < length; index++) {
-			if (index > 0 && index % 4 == 0)
-				value.append('-');
-			value.append(charset.charAt(secureRandom.nextInt(charset.length())));
-		}
-		return value.toString();
-	}
+                this(generateValue(charset, length), charset);
+        }
 
 
-	/**
-	 * Returns the character set used by this {@code UserCode}.
-	 *
-	 * @return The character set, or {@code null} if unspecified.
-	 */
-	public String getCharset() {
+        /**
+         * Creates a new user code with a randomly generated value from the specified charset and
+         * length. A dash is added every 4 characters.
+         *
+         * @param charset The character set used by the identifier. The identifier will contain
+         *                characters from this set. Must not be {@code null} or empty string.
+         * @param length  The length of the value to generate.
+         */
+        private static String generateValue(final String charset, final int length) {
 
-		return charset;
-	}
+                if (StringUtils.isBlank(charset)) {
+                        throw new IllegalArgumentException("The charset must not be null or empty string");
+                }
 
-
-	/**
-	 * Returns the value with all invalid characters removed.
-	 *
-	 * @return The value with all invalid characters removed.
-	 */
-	public String getStrippedValue() {
-
-		return stripIllegalChars(getValue(), getCharset());
-	}
-
-
-	@Override
-	public int compareTo(final Identifier other) {
-
-		// fallback to default compare for other identifiers
-		if (!(other instanceof UserCode))
-			return super.compareTo(other);
-
-		return getStrippedValue().compareTo(((UserCode) other).getStrippedValue());
-	}
+                StringBuilder value = new StringBuilder();
+                for (int index = 0; index < length; index++) {
+                        if (index > 0 && index % 4 == 0) {
+                                value.append('-');
+                        }
+                        value.append(charset.charAt(secureRandom.nextInt(charset.length())));
+                }
+                return value.toString();
+        }
 
 
-	@Override
-	public int hashCode() {
+        /**
+         * Returns the character set used by this {@code UserCode}.
+         *
+         * @return The character set, or {@code null} if unspecified.
+         */
+        public String getCharset() {
 
-		return getStrippedValue() != null ? getStrippedValue().hashCode() : 0;
-	}
-
-
-	@Override
-	public boolean equals(final Object object) {
-
-		return object instanceof UserCode
-		                && this.getStrippedValue().equals(((UserCode) object).getStrippedValue());
-	}
+                return charset;
+        }
 
 
-	/**
-	 * Removes all characters from {@code value} that are not in
-	 * {@code charset}.
-	 *
-	 * @param value   The code value.
-	 * @param charset The allowed characters in {@code value}. If
-	 *                {@code null} all characters are retained.
-	 * @return The {@code value} with all invalid characters removed.
-	 */
-	public static String stripIllegalChars(final String value, final String charset) {
+        /**
+         * Returns the value with all invalid characters removed.
+         *
+         * @return The value with all invalid characters removed.
+         */
+        public String getStrippedValue() {
 
-		if (charset == null)
-			return value.toUpperCase();
+                return stripIllegalChars(getValue(), getCharset());
+        }
 
-		StringBuilder newValue = new StringBuilder();
-		for (char curChar : value.toUpperCase().toCharArray()) {
-			if (charset.indexOf(curChar) >= 0)
-				newValue.append(curChar);
-		}
-		return newValue.toString();
-	}
+
+        @Override
+        public int compareTo(final Identifier other) {
+
+                // fallback to default compare for other identifiers
+                if (!(other instanceof UserCode)) {
+                        return super.compareTo(other);
+                }
+
+                return getStrippedValue().compareTo(((UserCode)other).getStrippedValue());
+        }
+
+
+        @Override
+        public int hashCode() {
+
+                return getStrippedValue() != null ? getStrippedValue().hashCode() : 0;
+        }
+
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof UserCode
+                        && this.getStrippedValue().equals(((UserCode)object).getStrippedValue());
+        }
+
+
+        /**
+         * Removes all characters from {@code value} that are not in {@code charset}.
+         *
+         * @param value   The code value.
+         * @param charset The allowed characters in {@code value}. If {@code null} all characters
+         *                are retained.
+         *
+         * @return The {@code value} with all invalid characters removed.
+         */
+        public static String stripIllegalChars(final String value, final String charset) {
+
+                if (charset == null) {
+                        return value.toUpperCase();
+                }
+
+                StringBuilder newValue = new StringBuilder();
+                for (char curChar: value.toUpperCase().toCharArray()) {
+                        if (charset.indexOf(curChar) >= 0) {
+                                newValue.append(curChar);
+                        }
+                }
+                return newValue.toString();
+        }
 }

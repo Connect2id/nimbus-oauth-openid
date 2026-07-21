@@ -18,17 +18,15 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import com.nimbusds.oauth2.sdk.token.RefreshToken;
+import org.junit.jupiter.api.Test;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
-import com.nimbusds.oauth2.sdk.token.RefreshToken;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -37,94 +35,94 @@ import com.nimbusds.oauth2.sdk.token.RefreshToken;
 class RefreshTokenGrantTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		RefreshToken refreshToken = new RefreshToken();
-		RefreshTokenGrant grant = new RefreshTokenGrant(refreshToken);
-		assertEquals(GrantType.REFRESH_TOKEN, grant.getType());
-		assertEquals(refreshToken, grant.getRefreshToken());
+                RefreshToken refreshToken = new RefreshToken();
+                RefreshTokenGrant grant = new RefreshTokenGrant(refreshToken);
+                assertEquals(GrantType.REFRESH_TOKEN, grant.getType());
+                assertEquals(refreshToken, grant.getRefreshToken());
 
-		Map<String,List<String>> params = grant.toParameters();
-		assertEquals(Collections.singletonList(GrantType.REFRESH_TOKEN.getValue()), params.get("grant_type"));
-		assertEquals(Collections.singletonList(refreshToken.getValue()), params.get("refresh_token"));
-		assertEquals(2, params.size());
-	}
-
-
-	@Test
-	void parse()
-		throws Exception {
-
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("refresh_token"));
-		params.put("refresh_token", Collections.singletonList("abc123"));
-
-		RefreshTokenGrant grant = RefreshTokenGrant.parse(params);
-		assertEquals(GrantType.REFRESH_TOKEN, grant.getType());
-		assertEquals("abc123", grant.getRefreshToken().getValue());
-	}
+                Map<String, List<String>> params = grant.toParameters();
+                assertEquals(Collections.singletonList(GrantType.REFRESH_TOKEN.getValue()), params.get("grant_type"));
+                assertEquals(Collections.singletonList(refreshToken.getValue()), params.get("refresh_token"));
+                assertEquals(2, params.size());
+        }
 
 
-	@Test
-	void parseMissingGrantType() {
+        @Test
+        void parse()
+                throws Exception {
 
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("refresh_token", Collections.singletonList("abc123"));
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("refresh_token"));
+                params.put("refresh_token", Collections.singletonList("abc123"));
 
-		try {
-			RefreshTokenGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Missing grant_type parameter", e.getErrorObject().getDescription());
-		}
-	}
+                RefreshTokenGrant grant = RefreshTokenGrant.parse(params);
+                assertEquals(GrantType.REFRESH_TOKEN, grant.getType());
+                assertEquals("abc123", grant.getRefreshToken().getValue());
+        }
 
 
-	@Test
-	void parseUnsupportedGrantType() {
+        @Test
+        void parseMissingGrantType() {
 
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("unsupported"));
-		params.put("refresh_token", Collections.singletonList("abc123"));
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("refresh_token", Collections.singletonList("abc123"));
 
-		try {
-			RefreshTokenGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.UNSUPPORTED_GRANT_TYPE.getCode(), e.getErrorObject().getCode());
-			assertEquals("Unsupported grant type: The grant_type must be refresh_token", e.getErrorObject().getDescription());
-		}
-	}
-
-
-	@Test
-	void parseMissingRefreshToken() {
-
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("refresh_token"));
-
-		try {
-			RefreshTokenGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Missing or empty refresh_token parameter", e.getErrorObject().getDescription());
-		}
-	}
+                try {
+                        RefreshTokenGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Invalid request: Missing grant_type parameter", e.getErrorObject().getDescription());
+                }
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void parseUnsupportedGrantType() {
 
-		assertEquals(new RefreshTokenGrant(new RefreshToken("xyz")), new RefreshTokenGrant(new RefreshToken("xyz")));
-	}
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("unsupported"));
+                params.put("refresh_token", Collections.singletonList("abc123"));
+
+                try {
+                        RefreshTokenGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.UNSUPPORTED_GRANT_TYPE.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Unsupported grant type: The grant_type must be refresh_token", e.getErrorObject().getDescription());
+                }
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void parseMissingRefreshToken() {
 
-		assertNotEquals(new RefreshTokenGrant(new RefreshToken("abc")), new RefreshTokenGrant(new RefreshToken("xyz")));
-	}
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("refresh_token"));
+
+                try {
+                        RefreshTokenGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Invalid request: Missing or empty refresh_token parameter", e.getErrorObject().getDescription());
+                }
+        }
+
+
+        @Test
+        void equality() {
+
+                assertEquals(new RefreshTokenGrant(new RefreshToken("xyz")), new RefreshTokenGrant(new RefreshToken("xyz")));
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotEquals(new RefreshTokenGrant(new RefreshToken("abc")), new RefreshTokenGrant(new RefreshToken("xyz")));
+        }
 }

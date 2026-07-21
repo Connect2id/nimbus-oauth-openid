@@ -18,8 +18,8 @@
 package com.nimbusds.oauth2.sdk.util.date;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.ParseException;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -28,86 +28,89 @@ import static org.junit.jupiter.api.Assertions.fail;
 class SimpleDateTest {
 
 
-	@Test
-	void variant1() throws Exception {
+        @Test
+        void variant1()
+                throws Exception {
 
-		SimpleDate simpleDate = new SimpleDate(2019, 11, 1);
+                SimpleDate simpleDate = new SimpleDate(2019, 11, 1);
 
-		assertEquals(2019, simpleDate.getYear());
-		assertEquals(11, simpleDate.getMonth());
-		assertEquals(1, simpleDate.getDay());
+                assertEquals(2019, simpleDate.getYear());
+                assertEquals(11, simpleDate.getMonth());
+                assertEquals(1, simpleDate.getDay());
 
-		String isoDate = simpleDate.toISO8601String();
-		assertEquals("2019-11-01", isoDate);
+                String isoDate = simpleDate.toISO8601String();
+                assertEquals("2019-11-01", isoDate);
 
-		simpleDate = SimpleDate.parseISO8601String(isoDate);
+                simpleDate = SimpleDate.parseISO8601String(isoDate);
 
-		assertEquals(2019, simpleDate.getYear());
-		assertEquals(11, simpleDate.getMonth());
-		assertEquals(1, simpleDate.getDay());
-	}
-
-
-	@Test
-	void variant2() throws Exception {
-
-		SimpleDate simpleDate = new SimpleDate(2019, 1, 1);
-
-		assertEquals(2019, simpleDate.getYear());
-		assertEquals(1, simpleDate.getMonth());
-		assertEquals(1, simpleDate.getDay());
-
-		String isoDate = simpleDate.toISO8601String();
-		assertEquals("2019-01-01", isoDate);
-
-		simpleDate = SimpleDate.parseISO8601String(isoDate);
-
-		assertEquals(2019, simpleDate.getYear());
-		assertEquals(1, simpleDate.getMonth());
-		assertEquals(1, simpleDate.getDay());
-	}
+                assertEquals(2019, simpleDate.getYear());
+                assertEquals(11, simpleDate.getMonth());
+                assertEquals(1, simpleDate.getDay());
+        }
 
 
-	@Test
-	void variant3() throws Exception {
+        @Test
+        void variant2()
+                throws Exception {
 
-		SimpleDate simpleDate = new SimpleDate(2019, 12, 31);
+                SimpleDate simpleDate = new SimpleDate(2019, 1, 1);
 
-		assertEquals(2019, simpleDate.getYear());
-		assertEquals(12, simpleDate.getMonth());
-		assertEquals(31, simpleDate.getDay());
+                assertEquals(2019, simpleDate.getYear());
+                assertEquals(1, simpleDate.getMonth());
+                assertEquals(1, simpleDate.getDay());
 
-		String isoDate = simpleDate.toISO8601String();
-		assertEquals("2019-12-31", isoDate);
+                String isoDate = simpleDate.toISO8601String();
+                assertEquals("2019-01-01", isoDate);
 
-		simpleDate = SimpleDate.parseISO8601String(isoDate);
+                simpleDate = SimpleDate.parseISO8601String(isoDate);
 
-		assertEquals(2019, simpleDate.getYear());
-		assertEquals(12, simpleDate.getMonth());
-		assertEquals(31, simpleDate.getDay());
-	}
-
-
-	@Test
-	void parseException1() {
-
-		try {
-			SimpleDate.parseISO8601String("2019-11");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid ISO 8601 date: YYYY-MM-DD", e.getMessage());
-		}
-	}
+                assertEquals(2019, simpleDate.getYear());
+                assertEquals(1, simpleDate.getMonth());
+                assertEquals(1, simpleDate.getDay());
+        }
 
 
-	@Test
-	void parseException2() {
+        @Test
+        void variant3()
+                throws Exception {
 
-		try {
-			SimpleDate.parseISO8601String("2019");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid ISO 8601 date: YYYY-MM-DD", e.getMessage());
-		}
-	}
+                SimpleDate simpleDate = new SimpleDate(2019, 12, 31);
+
+                assertEquals(2019, simpleDate.getYear());
+                assertEquals(12, simpleDate.getMonth());
+                assertEquals(31, simpleDate.getDay());
+
+                String isoDate = simpleDate.toISO8601String();
+                assertEquals("2019-12-31", isoDate);
+
+                simpleDate = SimpleDate.parseISO8601String(isoDate);
+
+                assertEquals(2019, simpleDate.getYear());
+                assertEquals(12, simpleDate.getMonth());
+                assertEquals(31, simpleDate.getDay());
+        }
+
+
+        @Test
+        void parseException1() {
+
+                try {
+                        SimpleDate.parseISO8601String("2019-11");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid ISO 8601 date: YYYY-MM-DD", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseException2() {
+
+                try {
+                        SimpleDate.parseISO8601String("2019");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid ISO 8601 date: YYYY-MM-DD", e.getMessage());
+                }
+        }
 }

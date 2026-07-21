@@ -18,24 +18,19 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.jcip.annotations.Immutable;
 
 
 /**
  * Request object POST error response.
- *
  * <p>Example request object POST error response indicating an invalid JWS
  * signature:
- *
  * <pre>
  * HTTP/1.1 401 Unauthorized
  * Date: Tue, 2 May 2017 15:22:31 GMT
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Financial-grade API - Part 2: Read and Write API Security Profile
  *     <li>The OAuth 2.0 Authorization Framework: JWT Secured Authorization
@@ -47,64 +42,62 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 public final class RequestObjectPOSTErrorResponse extends RequestObjectPOSTResponse implements ErrorResponse {
 
 
-	/**
-	 * Holds the HTTP status code.
-	 */
-	private final ErrorObject errorObject;
+        /**
+         * Holds the HTTP status code.
+         */
+        private final ErrorObject errorObject;
 
 
-	/**
-	 * Creates a new request object POST error response.
-	 *
-	 * @param httpStatusCode The HTTP status code. Should be other than
-	 *                       2xx.
-	 */
-	public RequestObjectPOSTErrorResponse(final int httpStatusCode) {
-		errorObject = new ErrorObject(null, null, httpStatusCode);
-	}
+        /**
+         * Creates a new request object POST error response.
+         *
+         * @param httpStatusCode The HTTP status code. Should be other than 2xx.
+         */
+        public RequestObjectPOSTErrorResponse(final int httpStatusCode) {
+                errorObject = new ErrorObject(null, null, httpStatusCode);
+        }
 
 
-	public int getHTTPStatusCode() {
-		return errorObject.getHTTPStatusCode();
-	}
+        public int getHTTPStatusCode() {
+                return errorObject.getHTTPStatusCode();
+        }
 
 
-	@Override
-	public ErrorObject getErrorObject() {
-		return errorObject;
-	}
+        @Override
+        public ErrorObject getErrorObject() {
+                return errorObject;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return false;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return false;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		return new HTTPResponse(getHTTPStatusCode());
-	}
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                return new HTTPResponse(getHTTPStatusCode());
+        }
 
 
-	/**
-	 * Parses a request object POST error response from the specified
-	 * HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The request object POST error response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        request object POST error response.
-	 */
-	public static RequestObjectPOSTErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Parses a request object POST error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The request object POST error response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a request object POST
+         *                        error response.
+         */
+        public static RequestObjectPOSTErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
 
-		if (httpResponse.getStatusCode() >= 200 && httpResponse.getStatusCode() <= 299) {
-			throw new ParseException("Unexpected HTTP status code, must not be 2xx");
-		}
+                if (httpResponse.getStatusCode() >= 200 && httpResponse.getStatusCode() <= 299) {
+                        throw new ParseException("Unexpected HTTP status code, must not be 2xx");
+                }
 
-		return new RequestObjectPOSTErrorResponse(httpResponse.getStatusCode());
-	}
+                return new RequestObjectPOSTErrorResponse(httpResponse.getStatusCode());
+        }
 }

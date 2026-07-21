@@ -24,10 +24,10 @@ package com.nimbusds.oauth2.sdk;
 public interface ErrorResponse extends Response {
 
 
-	/**
-	 * Gets the error associated with the error response.
-	 *
-	 * @return The error, {@code null} if none.
-	 */
-	ErrorObject getErrorObject();
+        /**
+         * Gets the error associated with the error response.
+         *
+         * @return The error, {@code null} if none.
+         */
+        ErrorObject getErrorObject();
 }

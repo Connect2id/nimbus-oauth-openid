@@ -18,18 +18,13 @@
 package com.nimbusds.oauth2.sdk.auth;
 
 
+import com.nimbusds.jose.util.Base64;
+import org.junit.jupiter.api.Test;
+
 import java.security.MessageDigest;
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.nimbusds.jose.util.Base64;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -38,160 +33,160 @@ import org.junit.jupiter.api.Test;
 class SecretTest {
 
 
-	@Test
-	void fullConstructor() {
+        @Test
+        void fullConstructor() {
 
-		Date exp = new Date(new Date().getTime() + 3600*1000);
-		Secret secret = new Secret("password", exp);
-		assertEquals("password", secret.getValue());
-		assertEquals(exp, secret.getExpirationDate());
-		assertEquals(new Secret("password"), secret);
-	}
-
-
-	@Test
-	void emptySecret() {
-
-		Secret secret = new Secret("");
-		assertEquals("", secret.getValue());
-		assertEquals(0, secret.getValueBytes().length);
-	}
+                Date exp = new Date(new Date().getTime() + 3600 * 1000);
+                Secret secret = new Secret("password", exp);
+                assertEquals("password", secret.getValue());
+                assertEquals(exp, secret.getExpirationDate());
+                assertEquals(new Secret("password"), secret);
+        }
 
 
-	@Test
-	void erase() {
+        @Test
+        void emptySecret() {
 
-		Secret secret = new Secret("password");
-		assertEquals("password".length(), secret.getValue().length());
-		secret.erase();
-		assertNull(secret.getValue());
-	}
-
-
-	@Test
-	void notExpired() {
-
-		Date future = new Date(new Date().getTime() + 3600*1000);
-		Secret secret = new Secret("password", future);
-		assertFalse(secret.expired());
-	}
+                Secret secret = new Secret("");
+                assertEquals("", secret.getValue());
+                assertEquals(0, secret.getValueBytes().length);
+        }
 
 
-	@Test
-	void expired() {
+        @Test
+        void erase() {
 
-		Date past = new Date(new Date().getTime() - 3600*1000);
-		Secret secret = new Secret("password", past);
-		assertTrue(secret.expired());
-	}
-
-
-	@Test
-	void equality() {
-
-		assertEquals(new Secret("password"), new Secret("password"));
-		assertEquals(new Secret(""), new Secret(""));
-
-		// Compare erased secrets
-		Secret s1 = new Secret("password");
-		s1.erase();
-
-		Secret s2 = new Secret("password");
-		s2.erase();
-
-		assertNotEquals(s1, s2);
-
-		// Ensure expiration date is ignored in comparison
-		final Date now = new Date();
-		final Date tomorrow = new Date(now.getTime() + 24*60*60*1000L);
-		assertEquals(new Secret("password", tomorrow), new Secret("password", new Date()));
-	}
+                Secret secret = new Secret("password");
+                assertEquals("password".length(), secret.getValue().length());
+                secret.erase();
+                assertNull(secret.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void notExpired() {
 
-		assertNotEquals(new Secret("password"), new Secret("passw0rd"));
-		assertNotEquals(new Secret("password"), new Secret(""));
-
-		Secret erased = new Secret("password");
-		erased.erase();
-
-		assertNotEquals(erased, new Secret("password"));
-	}
+                Date future = new Date(new Date().getTime() + 3600 * 1000);
+                Secret secret = new Secret("password", future);
+                assertFalse(secret.expired());
+        }
 
 
-	@Test
-	void generateDefault() {
+        @Test
+        void expired() {
 
-		Secret secret = new Secret();
-
-		// Base64 < encoded byte length
-		assertEquals(Secret.DEFAULT_BYTE_LENGTH, new Base64(secret.getValue()).decode().length);
-	}
-
-
-	@Test
-	void generate() {
-
-		Secret secret = new Secret(32);
-
-		// Base64 < encoded byte length
-		assertEquals(32, new Base64(secret.getValue()).decode().length);
-		assertEquals(43, secret.getValueBytes().length);
-	}
+                Date past = new Date(new Date().getTime() - 3600 * 1000);
+                Secret secret = new Secret("password", past);
+                assertTrue(secret.expired());
+        }
 
 
-	@Test
-	void base64URLAlphabet() {
+        @Test
+        void equality() {
 
-		String base64URLAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+                assertEquals(new Secret("password"), new Secret("password"));
+                assertEquals(new Secret(""), new Secret(""));
 
-		// 100 trials
-		for (int i=0; i < 100; i++) {
+                // Compare erased secrets
+                Secret s1 = new Secret("password");
+                s1.erase();
 
-			Secret secret = new Secret();
+                Secret s2 = new Secret("password");
+                s2.erase();
 
-			for (char c: secret.getValue().toCharArray()) {
+                assertNotEquals(s1, s2);
 
-				assertTrue(base64URLAlphabet.contains(c + ""));
-			}
-		}
-	}
-
-
-	@Test
-	void sha256()
-		throws Exception {
-
-		Secret secret = new Secret();
-		byte[] value = secret.getValueBytes();
-
-		MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-		assertArrayEquals(sha256.digest(value), secret.getSHA256());
-
-		// Erase value
-		secret.erase();
-		assertNull(secret.getSHA256());
-	}
+                // Ensure expiration date is ignored in comparison
+                final Date now = new Date();
+                final Date tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000L);
+                assertEquals(new Secret("password", tomorrow), new Secret("password", new Date()));
+        }
 
 
-	@Test
-	void equalsSHA256() {
+        @Test
+        void inequality() {
 
-		Secret secret = new Secret();
-		Secret anotherSecret = new Secret(secret.getValue());
+                assertNotEquals(new Secret("password"), new Secret("passw0rd"));
+                assertNotEquals(new Secret("password"), new Secret(""));
 
-		assertEquals(secret, anotherSecret);
+                Secret erased = new Secret("password");
+                erased.erase();
 
-		assertTrue(secret.equalsSHA256Based(anotherSecret));
+                assertNotEquals(erased, new Secret("password"));
+        }
 
-		secret.erase();
-		assertFalse(secret.equalsSHA256Based(anotherSecret));
 
-		anotherSecret.erase();
-		assertFalse(secret.equalsSHA256Based(anotherSecret));
+        @Test
+        void generateDefault() {
 
-		assertFalse(secret.equalsSHA256Based(null));
-	}
+                Secret secret = new Secret();
+
+                // Base64 < encoded byte length
+                assertEquals(Secret.DEFAULT_BYTE_LENGTH, new Base64(secret.getValue()).decode().length);
+        }
+
+
+        @Test
+        void generate() {
+
+                Secret secret = new Secret(32);
+
+                // Base64 < encoded byte length
+                assertEquals(32, new Base64(secret.getValue()).decode().length);
+                assertEquals(43, secret.getValueBytes().length);
+        }
+
+
+        @Test
+        void base64URLAlphabet() {
+
+                String base64URLAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+                // 100 trials
+                for (int i = 0; i < 100; i++) {
+
+                        Secret secret = new Secret();
+
+                        for (char c: secret.getValue().toCharArray()) {
+
+                                assertTrue(base64URLAlphabet.contains(c + ""));
+                        }
+                }
+        }
+
+
+        @Test
+        void sha256()
+                throws Exception {
+
+                Secret secret = new Secret();
+                byte[] value = secret.getValueBytes();
+
+                MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+                assertArrayEquals(sha256.digest(value), secret.getSHA256());
+
+                // Erase value
+                secret.erase();
+                assertNull(secret.getSHA256());
+        }
+
+
+        @Test
+        void equalsSHA256() {
+
+                Secret secret = new Secret();
+                Secret anotherSecret = new Secret(secret.getValue());
+
+                assertEquals(secret, anotherSecret);
+
+                assertTrue(secret.equalsSHA256Based(anotherSecret));
+
+                secret.erase();
+                assertFalse(secret.equalsSHA256Based(anotherSecret));
+
+                anotherSecret.erase();
+                assertFalse(secret.equalsSHA256Based(anotherSecret));
+
+                assertFalse(secret.equalsSHA256Based(null));
+        }
 }

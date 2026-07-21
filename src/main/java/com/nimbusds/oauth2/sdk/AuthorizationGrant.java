@@ -30,9 +30,7 @@ import java.util.Objects;
 
 /**
  * Authorisation grant. Extending classes should be immutable.
- *
  * <p>Supported authorisation grant types:
- *
  * <ul>
  *     <li>{@link GrantType#AUTHORIZATION_CODE Authorisation code}
  *     <li>{@link GrantType#PASSWORD Resource owner password credentials}
@@ -44,9 +42,7 @@ import java.util.Objects;
  *     <li>{@link GrantType#CIBA}
  *     <li>{@link GrantType#TOKEN_EXCHANGE}
  * </ul>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
@@ -54,111 +50,108 @@ import java.util.Objects;
 public abstract class AuthorizationGrant {
 
 
-	/**
-	 * The authorisation grant type.
-	 */
-	private final GrantType type;
+        /**
+         * The authorisation grant type.
+         */
+        private final GrantType type;
 
 
-	/**
-	 * Creates a new authorisation grant.
-	 *
-	 * @param type               The authorisation grant type. Must not be
-	 *                           {@code null}.
-	 */
-	protected AuthorizationGrant(final GrantType type) {
-		this.type = Objects.requireNonNull(type);
-	}
+        /**
+         * Creates a new authorisation grant.
+         *
+         * @param type The authorisation grant type. Must not be {@code null}.
+         */
+        protected AuthorizationGrant(final GrantType type) {
+                this.type = Objects.requireNonNull(type);
+        }
 
 
-	/**
-	 * Gets the authorisation grant type.
-	 *
-	 * @return The authorisation grant type.
-	 */
-	public GrantType getType() {
+        /**
+         * Gets the authorisation grant type.
+         *
+         * @return The authorisation grant type.
+         */
+        public GrantType getType() {
 
-		return type;
-	}
-
-
-	/**
-	 * Returns the request body parameters for the authorisation grant.
-	 *
-	 * @return The parameters.
-	 */
-	public abstract Map<String,List<String>> toParameters();
+                return type;
+        }
 
 
-	/**
-	 * Parses an authorisation grant from the specified request body
-	 * parameters.
-	 *
-	 * @param params The request body parameters. Must not be {@code null}.
-	 *
-	 * @return The authorisation grant.
-	 *
-	 * @throws ParseException If parsing failed or the grant type is not
-	 *                        supported.
-	 */
-	public static AuthorizationGrant parse(final Map<String,List<String>> params)
-		throws ParseException {
+        /**
+         * Returns the request body parameters for the authorisation grant.
+         *
+         * @return The parameters.
+         */
+        public abstract Map<String, List<String>> toParameters();
 
-		// Parse grant type
-		String grantTypeString = MultivaluedMapUtils.getFirstValue(params, "grant_type");
 
-		if (grantTypeString == null) {
-			String msg = "Missing grant_type parameter";
-			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-		}
+        /**
+         * Parses an authorisation grant from the specified request body parameters.
+         *
+         * @param params The request body parameters. Must not be {@code null}.
+         *
+         * @return The authorisation grant.
+         *
+         * @throws ParseException If parsing failed or the grant type is not supported.
+         */
+        public static AuthorizationGrant parse(final Map<String, List<String>> params)
+                throws ParseException {
 
-		GrantType grantType;
-		try {
-			grantType = GrantType.parse(grantTypeString);
-		} catch (ParseException e) {
-			String msg = "Invalid grant type: " + e.getMessage();
-			throw new ParseException(msg, OAuth2Error.UNSUPPORTED_GRANT_TYPE.appendDescription(": " + msg));
-		}
+                // Parse grant type
+                String grantTypeString = MultivaluedMapUtils.getFirstValue(params, "grant_type");
 
-		if (grantType.equals(GrantType.AUTHORIZATION_CODE)) {
+                if (grantTypeString == null) {
+                        String msg = "Missing grant_type parameter";
+                        throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                }
 
-			return AuthorizationCodeGrant.parse(params);
+                GrantType grantType;
+                try {
+                        grantType = GrantType.parse(grantTypeString);
+                } catch (ParseException e) {
+                        String msg = "Invalid grant type: " + e.getMessage();
+                        throw new ParseException(msg, OAuth2Error.UNSUPPORTED_GRANT_TYPE.appendDescription(": " + msg));
+                }
 
-		} else if (grantType.equals(GrantType.REFRESH_TOKEN)) {
+                if (grantType.equals(GrantType.AUTHORIZATION_CODE)) {
 
-			return RefreshTokenGrant.parse(params);
+                        return AuthorizationCodeGrant.parse(params);
 
-		} else if (grantType.equals(GrantType.PASSWORD)) {
+                } else if (grantType.equals(GrantType.REFRESH_TOKEN)) {
 
-			return ResourceOwnerPasswordCredentialsGrant.parse(params);
+                        return RefreshTokenGrant.parse(params);
 
-		} else if (grantType.equals(GrantType.CLIENT_CREDENTIALS)) {
+                } else if (grantType.equals(GrantType.PASSWORD)) {
 
-			return ClientCredentialsGrant.parse(params);
+                        return ResourceOwnerPasswordCredentialsGrant.parse(params);
 
-		} else if (grantType.equals(GrantType.JWT_BEARER)) {
+                } else if (grantType.equals(GrantType.CLIENT_CREDENTIALS)) {
 
-			return JWTBearerGrant.parse(params);
+                        return ClientCredentialsGrant.parse(params);
 
-		} else if (grantType.equals(GrantType.SAML2_BEARER)) {
+                } else if (grantType.equals(GrantType.JWT_BEARER)) {
 
-			return SAML2BearerGrant.parse(params);
+                        return JWTBearerGrant.parse(params);
 
-		} else if (grantType.equals(GrantType.DEVICE_CODE)) {
+                } else if (grantType.equals(GrantType.SAML2_BEARER)) {
 
-			return DeviceCodeGrant.parse(params);
+                        return SAML2BearerGrant.parse(params);
 
-		} else if (grantType.equals(GrantType.CIBA)) {
+                } else if (grantType.equals(GrantType.DEVICE_CODE)) {
 
-			return CIBAGrant.parse(params);
+                        return DeviceCodeGrant.parse(params);
 
-		} else if (grantType.equals(GrantType.TOKEN_EXCHANGE)) {
+                } else if (grantType.equals(GrantType.CIBA)) {
 
-			return TokenExchangeGrant.parse(params);
+                        return CIBAGrant.parse(params);
 
-		} else {
+                } else if (grantType.equals(GrantType.TOKEN_EXCHANGE)) {
 
-			throw new ParseException("Invalid or unsupported grant type: " + grantType, OAuth2Error.UNSUPPORTED_GRANT_TYPE);
-		}
-	}
+                        return TokenExchangeGrant.parse(params);
+
+                } else {
+
+                        throw new ParseException("Invalid or unsupported grant type: " + grantType, OAuth2Error.UNSUPPORTED_GRANT_TYPE);
+                }
+        }
 }

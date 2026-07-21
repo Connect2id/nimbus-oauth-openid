@@ -41,10 +41,9 @@ public final class RedirectURIValidator {
 
 
         /**
-         * Prohibited {@code redirect_uri} query parameters. See "OAuth 2.0
-         * Redirect URI Validation Falls Short, Literally", by Tommaso
-         * Innocenti, Matteo Golinelli, Kaan Onarlioglu, Bruno Crispo, Engin
-         * Kirda. Presented at OAuth Security Workshop 2023.
+         * Prohibited {@code redirect_uri} query parameters. See "OAuth 2.0 Redirect URI Validation
+         * Falls Short, Literally", by Tommaso Innocenti, Matteo Golinelli, Kaan Onarlioglu, Bruno
+         * Crispo, Engin Kirda. Presented at OAuth Security Workshop 2023.
          */
         public static final Set<String> PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES =
                 Collections.unmodifiableSet(new HashSet<>(Arrays.asList("code", "state", "response")));
@@ -52,9 +51,7 @@ public final class RedirectURIValidator {
 
         /**
          * Ensures the specified redirection URI is legal.
-         *
          * <p>The URI:
-         *
          * <ul>
          *     <li>Must not contain fragment;
          *     <li>Must not have a {@link #PROHIBITED_REDIRECT_URI_SCHEMES
@@ -63,8 +60,7 @@ public final class RedirectURIValidator {
          *         prohibited query parameter}.
          * </ul>
          *
-         * @param redirectURI The redirect URI to check, {@code null} if not
-         *                    specified.
+         * @param redirectURI The redirect URI to check, {@code null} if not specified.
          *
          * @throws IllegalArgumentException If the redirection URI is illegal.
          */
@@ -87,5 +83,6 @@ public final class RedirectURIValidator {
         /**
          * Prevents public instantiation.
          */
-        private RedirectURIValidator() {}
+        private RedirectURIValidator() {
+        }
 }

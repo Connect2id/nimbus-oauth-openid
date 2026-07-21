@@ -25,9 +25,7 @@ import net.jcip.annotations.Immutable;
 
 /**
  * Client authentication method at the Token endpoint.
- *
  * <p>Constants are provided for four client authentication methods:
- *
  * <ul>
  *     <li>{@link #CLIENT_SECRET_BASIC client_secret_basic} (default)
  *     <li>{@link #CLIENT_SECRET_POST client_secret_post}
@@ -38,11 +36,8 @@ import net.jcip.annotations.Immutable;
  *     <li>{@link #REQUEST_OBJECT request_object}
  *     <li>{@link #NONE none}
  * </ul>
- *
  * <p>Use the constructor to define a custom client authentication method.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
@@ -55,154 +50,145 @@ import net.jcip.annotations.Immutable;
 public final class ClientAuthenticationMethod extends Identifier {
 
 
-	private static final long serialVersionUID = 1L;
+        private static final long serialVersionUID = 1L;
 
 
-	/**
-	 * Clients that have received a client secret from the authorisation
-	 * server authenticate with the authorisation server in accordance with
-	 * section 3.2.1 of OAuth 2.0 using HTTP Basic authentication. This is
-	 * the default if no method has been registered for the client.
-	 */
-	public static final ClientAuthenticationMethod CLIENT_SECRET_BASIC =
-		new ClientAuthenticationMethod("client_secret_basic");
+        /**
+         * Clients that have received a client secret from the authorisation server authenticate
+         * with the authorisation server in accordance with section 3.2.1 of OAuth 2.0 using HTTP
+         * Basic authentication. This is the default if no method has been registered for the
+         * client.
+         */
+        public static final ClientAuthenticationMethod CLIENT_SECRET_BASIC =
+                new ClientAuthenticationMethod("client_secret_basic");
 
 
-	/**
-	 * Clients that have received a client secret from the authorisation
-	 * server authenticate with the authorisation server in accordance with
-	 * section 3.2.1 of OAuth 2.0 by including the client credentials in
-	 * the request body.
-	 */
-	public static final ClientAuthenticationMethod CLIENT_SECRET_POST =
-		new ClientAuthenticationMethod("client_secret_post");
+        /**
+         * Clients that have received a client secret from the authorisation server authenticate
+         * with the authorisation server in accordance with section 3.2.1 of OAuth 2.0 by including
+         * the client credentials in the request body.
+         */
+        public static final ClientAuthenticationMethod CLIENT_SECRET_POST =
+                new ClientAuthenticationMethod("client_secret_post");
 
 
-	/**
-	 * Clients that have received a client secret from the authorisation
-	 * server, create a JWT using an HMAC SHA algorithm, such as HMAC
-	 * SHA-256. The HMAC (Hash-based Message Authentication Code) is
-	 * calculated using the value of client secret as the shared key. The
-	 * client authenticates in accordance with section 2.2 of (JWT) Bearer
-	 * Token Profiles and OAuth 2.0 Assertion Profile.
-	 */
-	public static final ClientAuthenticationMethod CLIENT_SECRET_JWT =
-		new ClientAuthenticationMethod("client_secret_jwt");
+        /**
+         * Clients that have received a client secret from the authorisation server, create a JWT
+         * using an HMAC SHA algorithm, such as HMAC SHA-256. The HMAC (Hash-based Message
+         * Authentication Code) is calculated using the value of client secret as the shared key.
+         * The client authenticates in accordance with section 2.2 of (JWT) Bearer Token Profiles
+         * and OAuth 2.0 Assertion Profile.
+         */
+        public static final ClientAuthenticationMethod CLIENT_SECRET_JWT =
+                new ClientAuthenticationMethod("client_secret_jwt");
 
 
-	/**
-	 * Clients that have registered a public key sign a JWT using the RSA
-	 * algorithm if a RSA key was registered or the ECDSA algorithm if an
-	 * Elliptic Curve key was registered (see JWA for the algorithm
-	 * identifiers). The client authenticates in accordance with section
-	 * 2.2 of (JWT) Bearer Token Profiles and OAuth 2.0 Assertion Profile.
-	 */
-	public static final ClientAuthenticationMethod PRIVATE_KEY_JWT =
-		new ClientAuthenticationMethod("private_key_jwt");
+        /**
+         * Clients that have registered a public key sign a JWT using the RSA algorithm if a RSA key
+         * was registered or the ECDSA algorithm if an Elliptic Curve key was registered (see JWA
+         * for the algorithm identifiers). The client authenticates in accordance with section 2.2
+         * of (JWT) Bearer Token Profiles and OAuth 2.0 Assertion Profile.
+         */
+        public static final ClientAuthenticationMethod PRIVATE_KEY_JWT =
+                new ClientAuthenticationMethod("private_key_jwt");
 
 
-	/**
-	 * PKI mutual TLS OAuth client authentication. See OAuth 2.0 Mutual TLS
-	 * Client Authentication and Certificate Bound Access Tokens (RFC
-	 * 8705), section 2.1.
-	 */
-	public static final ClientAuthenticationMethod TLS_CLIENT_AUTH =
-		new ClientAuthenticationMethod("tls_client_auth");
+        /**
+         * PKI mutual TLS OAuth client authentication. See OAuth 2.0 Mutual TLS Client
+         * Authentication and Certificate Bound Access Tokens (RFC 8705), section 2.1.
+         */
+        public static final ClientAuthenticationMethod TLS_CLIENT_AUTH =
+                new ClientAuthenticationMethod("tls_client_auth");
 
 
-	/**
-	 * Self-signed certificate mutual TLS OAuth client authentication. See
-	 * OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
-	 * Access Tokens (RFC 8705), section 2.2.
-	 */
-	public static final ClientAuthenticationMethod SELF_SIGNED_TLS_CLIENT_AUTH =
-		new ClientAuthenticationMethod("self_signed_tls_client_auth");
+        /**
+         * Self-signed certificate mutual TLS OAuth client authentication. See OAuth 2.0 Mutual TLS
+         * Client Authentication and Certificate Bound Access Tokens (RFC 8705), section 2.2.
+         */
+        public static final ClientAuthenticationMethod SELF_SIGNED_TLS_CLIENT_AUTH =
+                new ClientAuthenticationMethod("self_signed_tls_client_auth");
 
 
-	/**
-	 * Client verification by means of a request object at the
-	 * authorisation or PAR endpoints. Intended for OpenID Connect
-	 * Federation 1.0 clients undertaking automatic registration. See
-	 * OpenID Connect Federation 1.0.
-	 */
-	public static final ClientAuthenticationMethod REQUEST_OBJECT =
-		new ClientAuthenticationMethod("request_object");
+        /**
+         * Client verification by means of a request object at the authorisation or PAR endpoints.
+         * Intended for OpenID Connect Federation 1.0 clients undertaking automatic registration.
+         * See OpenID Connect Federation 1.0.
+         */
+        public static final ClientAuthenticationMethod REQUEST_OBJECT =
+                new ClientAuthenticationMethod("request_object");
 
 
-	/**
-	 * The client is a public client as defined in OAuth 2.0 and does not
-	 * have a client secret.
-	 */
-	public static final ClientAuthenticationMethod NONE =
-		new ClientAuthenticationMethod("none");
+        /**
+         * The client is a public client as defined in OAuth 2.0 and does not have a client secret.
+         */
+        public static final ClientAuthenticationMethod NONE =
+                new ClientAuthenticationMethod("none");
 
 
-	/**
-	 * Gets the default client authentication method.
-	 *
-	 * @return {@link #CLIENT_SECRET_BASIC}
-	 */
-	public static ClientAuthenticationMethod getDefault() {
+        /**
+         * Gets the default client authentication method.
+         *
+         * @return {@link #CLIENT_SECRET_BASIC}
+         */
+        public static ClientAuthenticationMethod getDefault() {
 
-		return CLIENT_SECRET_BASIC;
-	}
-
-
-	/**
-	 * Creates a new client authentication method with the specified value.
-	 *
-	 * @param value The authentication method value. Must not be
-	 *              {@code null} or empty string.
-	 */
-	public ClientAuthenticationMethod(final String value) {
-
-		super(value);
-	}
+                return CLIENT_SECRET_BASIC;
+        }
 
 
-	/**
-	 * Parses a client authentication method from the specified value.
-	 *
-	 * @param value The value.
-	 *
-	 * @return The client authentication method.
-	 *
-	 * @throws ParseException If parsing failed due to a {@code null} or
-	 *                        blank value.
-	 */
-	public static ClientAuthenticationMethod parse(final String value)
-		throws ParseException {
+        /**
+         * Creates a new client authentication method with the specified value.
+         *
+         * @param value The authentication method value. Must not be {@code null} or empty string.
+         */
+        public ClientAuthenticationMethod(final String value) {
 
-		if (CLIENT_SECRET_BASIC.getValue().equals(value)) {
-			return CLIENT_SECRET_BASIC;
-		} else if (CLIENT_SECRET_POST.getValue().equals(value)) {
-			return CLIENT_SECRET_POST;
-		} else if (CLIENT_SECRET_JWT.getValue().equals(value)) {
-			return CLIENT_SECRET_JWT;
-		} else if (PRIVATE_KEY_JWT.getValue().equals(value)) {
-			return PRIVATE_KEY_JWT;
-		} else if (TLS_CLIENT_AUTH.getValue().equals(value)) {
-			return TLS_CLIENT_AUTH;
-		} else if (SELF_SIGNED_TLS_CLIENT_AUTH.getValue().equals(value)) {
-			return SELF_SIGNED_TLS_CLIENT_AUTH;
-		} else if (REQUEST_OBJECT.getValue().equals(value)) {
-			return REQUEST_OBJECT;
-		} else if (NONE.getValue().equals(value)) {
-			return NONE;
-		} else {
-			try {
-				return new ClientAuthenticationMethod(value);
-			} catch (IllegalArgumentException e) {
-				throw new ParseException("Illegal client authentication method: " + e.getMessage());
-			}
-		}
-	}
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        /**
+         * Parses a client authentication method from the specified value.
+         *
+         * @param value The value.
+         *
+         * @return The client authentication method.
+         *
+         * @throws ParseException If parsing failed due to a {@code null} or blank value.
+         */
+        public static ClientAuthenticationMethod parse(final String value)
+                throws ParseException {
 
-		return object instanceof ClientAuthenticationMethod &&
-		       this.toString().equals(object.toString());
-	}
+                if (CLIENT_SECRET_BASIC.getValue().equals(value)) {
+                        return CLIENT_SECRET_BASIC;
+                } else if (CLIENT_SECRET_POST.getValue().equals(value)) {
+                        return CLIENT_SECRET_POST;
+                } else if (CLIENT_SECRET_JWT.getValue().equals(value)) {
+                        return CLIENT_SECRET_JWT;
+                } else if (PRIVATE_KEY_JWT.getValue().equals(value)) {
+                        return PRIVATE_KEY_JWT;
+                } else if (TLS_CLIENT_AUTH.getValue().equals(value)) {
+                        return TLS_CLIENT_AUTH;
+                } else if (SELF_SIGNED_TLS_CLIENT_AUTH.getValue().equals(value)) {
+                        return SELF_SIGNED_TLS_CLIENT_AUTH;
+                } else if (REQUEST_OBJECT.getValue().equals(value)) {
+                        return REQUEST_OBJECT;
+                } else if (NONE.getValue().equals(value)) {
+                        return NONE;
+                } else {
+                        try {
+                                return new ClientAuthenticationMethod(value);
+                        } catch (IllegalArgumentException e) {
+                                throw new ParseException("Illegal client authentication method: " + e.getMessage());
+                        }
+                }
+        }
+
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof ClientAuthenticationMethod &&
+                        this.toString().equals(object.toString());
+        }
 }

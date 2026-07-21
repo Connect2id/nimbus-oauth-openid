@@ -34,15 +34,12 @@ import java.util.Objects;
 
 /**
  * CIBA token push delivery to the client notification endpoint.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * POST /cb HTTP/1.1
  * Host: client.example.com
  * Authorization: Bearer 8d67dc78-7faa-4d41-aabd-67707b374255
  * Content-Type: application/json
- *
  * {
  *   "auth_req_id": "1c266114-a1be-4252-8ad1-04986c5b9ac1",
  *   "access_token": "G5kXH2wHvUra0sHlDy1iTkDJgsgUO1bN",
@@ -65,9 +62,7 @@ import java.util.Objects;
  *     dg"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *      <li>OpenID Connect CIBA Flow - Core 1.0
  * </ul>
@@ -76,131 +71,125 @@ import java.util.Objects;
 public class CIBATokenDelivery extends CIBAPushCallback {
 
 
-	/**
-	 * The tokens.
-	 */
-	private final Tokens tokens;
+        /**
+         * The tokens.
+         */
+        private final Tokens tokens;
 
 
-	/**
-	 * Creates a new CIBA push token delivery for OAuth 2.0.
-	 *
-	 * @param endpoint      The client notification endpoint. Must not be
-	 *                      {@code null}.
-	 * @param accessToken   The client notification token. Must not be
-	 *                      {@code null}.
-	 * @param authRequestID The CIBA request ID. Must not be {@code null}.
-	 * @param tokens        The OAuth 2.0 tokens to deliver. Must not be
-	 *                      {@code null}.
-	 */
-	public CIBATokenDelivery(final URI endpoint,
-				 final BearerAccessToken accessToken,
-				 final AuthRequestID authRequestID,
-				 final Tokens tokens) {
+        /**
+         * Creates a new CIBA push token delivery for OAuth 2.0.
+         *
+         * @param endpoint      The client notification endpoint. Must not be {@code null}.
+         * @param accessToken   The client notification token. Must not be {@code null}.
+         * @param authRequestID The CIBA request ID. Must not be {@code null}.
+         * @param tokens        The OAuth 2.0 tokens to deliver. Must not be {@code null}.
+         */
+        public CIBATokenDelivery(final URI endpoint,
+                                 final BearerAccessToken accessToken,
+                                 final AuthRequestID authRequestID,
+                                 final Tokens tokens) {
 
-		super(endpoint, accessToken, authRequestID);
-		this.tokens = Objects.requireNonNull(tokens);
-	}
+                super(endpoint, accessToken, authRequestID);
+                this.tokens = Objects.requireNonNull(tokens);
+        }
 
 
-	/**
-	 * Creates a new CIBA push token delivery for OpenID Connect.
-	 *
-	 * @param endpoint      The client notification endpoint. Must not be
-	 *                      {@code null}.
-	 * @param accessToken   The client notification token. Must not be
-	 *                      {@code null}.
-	 * @param authRequestID The CIBA request ID. Must not be {@code null}.
-	 * @param oidcTokens    The OpenID Connect tokens to deliver. Must not
-	 *                      be {@code null}.
-	 */
-	public CIBATokenDelivery(final URI endpoint,
-				 final BearerAccessToken accessToken,
-				 final AuthRequestID authRequestID,
-				 final OIDCTokens oidcTokens) {
+        /**
+         * Creates a new CIBA push token delivery for OpenID Connect.
+         *
+         * @param endpoint      The client notification endpoint. Must not be {@code null}.
+         * @param accessToken   The client notification token. Must not be {@code null}.
+         * @param authRequestID The CIBA request ID. Must not be {@code null}.
+         * @param oidcTokens    The OpenID Connect tokens to deliver. Must not be {@code null}.
+         */
+        public CIBATokenDelivery(final URI endpoint,
+                                 final BearerAccessToken accessToken,
+                                 final AuthRequestID authRequestID,
+                                 final OIDCTokens oidcTokens) {
 
-		super(endpoint, accessToken, authRequestID);
-		this.tokens = Objects.requireNonNull(oidcTokens);
-	}
+                super(endpoint, accessToken, authRequestID);
+                this.tokens = Objects.requireNonNull(oidcTokens);
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
+        @Override
+        public boolean indicatesSuccess() {
 
-		return true;
-	}
-
-
-	/**
-	 * Returns the OAuth 2.0 tokens.
-	 *
-	 * @return The tokens.
-	 */
-	public Tokens getTokens() {
-
-		return tokens;
-	}
+                return true;
+        }
 
 
-	/**
-	 * Returns the OpenID Connect tokens if present.
-	 *
-	 * @return The OpenID Connect tokens, {@code null} if none.
-	 */
-	public OIDCTokens getOIDCTokens() {
+        /**
+         * Returns the OAuth 2.0 tokens.
+         *
+         * @return The tokens.
+         */
+        public Tokens getTokens() {
 
-		return getTokens() instanceof OIDCTokens ? getTokens().toOIDCTokens() : null;
-	}
-
-
-	@Override
-	public HTTPRequest toHTTPRequest() {
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-		httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("auth_req_id", getAuthRequestID().getValue());
-		jsonObject.putAll(getTokens().toJSONObject());
-		httpRequest.setBody(jsonObject.toJSONString());
-		return httpRequest;
-	}
+                return tokens;
+        }
 
 
-	/**
-	 * Parses a CIBA push token delivery from the specified HTTP request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The CIBA push token delivery.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static CIBATokenDelivery parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        /**
+         * Returns the OpenID Connect tokens if present.
+         *
+         * @return The OpenID Connect tokens, {@code null} if none.
+         */
+        public OIDCTokens getOIDCTokens() {
 
-		URI uri = httpRequest.getURI();
-		httpRequest.ensureMethod(HTTPRequest.Method.POST);
-		httpRequest.ensureEntityContentType(ContentType.APPLICATION_JSON);
+                return getTokens() instanceof OIDCTokens ? getTokens().toOIDCTokens() : null;
+        }
 
-		BearerAccessToken clientNotificationToken = BearerAccessToken.parse(httpRequest);
 
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+        @Override
+        public HTTPRequest toHTTPRequest() {
 
-		AuthRequestID authRequestID = AuthRequestID.parse(JSONObjectUtils.getNonBlankString(jsonObject, "auth_req_id"));
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
+                httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("auth_req_id", getAuthRequestID().getValue());
+                jsonObject.putAll(getTokens().toJSONObject());
+                httpRequest.setBody(jsonObject.toJSONString());
+                return httpRequest;
+        }
 
-		if (jsonObject.get("id_token") != null) {
-			return new CIBATokenDelivery(
-				uri,
-				clientNotificationToken,
-				authRequestID,
-				OIDCTokens.parse(jsonObject));
-		} else {
-			return new CIBATokenDelivery(
-				uri,
-				clientNotificationToken,
-				authRequestID,
-				Tokens.parse(jsonObject));
-		}
-	}
+
+        /**
+         * Parses a CIBA push token delivery from the specified HTTP request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The CIBA push token delivery.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static CIBATokenDelivery parse(final HTTPRequest httpRequest)
+                throws ParseException {
+
+                URI uri = httpRequest.getURI();
+                httpRequest.ensureMethod(HTTPRequest.Method.POST);
+                httpRequest.ensureEntityContentType(ContentType.APPLICATION_JSON);
+
+                BearerAccessToken clientNotificationToken = BearerAccessToken.parse(httpRequest);
+
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+
+                AuthRequestID authRequestID = AuthRequestID.parse(JSONObjectUtils.getNonBlankString(jsonObject, "auth_req_id"));
+
+                if (jsonObject.get("id_token") != null) {
+                        return new CIBATokenDelivery(
+                                uri,
+                                clientNotificationToken,
+                                authRequestID,
+                                OIDCTokens.parse(jsonObject));
+                } else {
+                        return new CIBATokenDelivery(
+                                uri,
+                                clientNotificationToken,
+                                authRequestID,
+                                Tokens.parse(jsonObject));
+                }
+        }
 }

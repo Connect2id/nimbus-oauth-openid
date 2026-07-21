@@ -22,11 +22,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+
 class ActionTest {
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
                 String value = "write";
 
@@ -39,12 +40,12 @@ class ActionTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 assertNotSame(new Action("read"), new Action("write"));
                 assertNotSame(new Action("read").hashCode(), new Action("write").hashCode());
 
-		assertNotSame("write", new Action("read"));
+                assertNotSame("write", new Action("read"));
         }
 }

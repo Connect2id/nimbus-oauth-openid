@@ -21,10 +21,9 @@ package com.nimbusds.oauth2.sdk.id;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+
 /**
- * The base class for representing identifiers with an optional URI
- * representation.
- *
+ * The base class for representing identifiers with an optional URI representation.
  * <p>Extending classes must override the {@link #equals} method.
  */
 public class IdentifierWithOptionalURIRepresentation extends Identifier {
@@ -56,8 +55,7 @@ public class IdentifierWithOptionalURIRepresentation extends Identifier {
         /**
          * Returns the URI representation.
          *
-         * @return The URI, {@code null} if the identifier value cannot be
-         *         parsed to a URI.
+         * @return The URI, {@code null} if the identifier value cannot be parsed to a URI.
          */
         public URI getURI() {
                 try {

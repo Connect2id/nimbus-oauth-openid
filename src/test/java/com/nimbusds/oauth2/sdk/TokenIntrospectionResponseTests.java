@@ -26,24 +26,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class TokenIntrospectionResponseTests {
 
 
-	@Test
-	void castToSuccess() {
+        @Test
+        void castToSuccess() {
 
-		TokenIntrospectionSuccessResponse successResponse = new TokenIntrospectionSuccessResponse.Builder(true).build();
+                TokenIntrospectionSuccessResponse successResponse = new TokenIntrospectionSuccessResponse.Builder(true).build();
 
-		TokenIntrospectionResponse response = successResponse;
+                TokenIntrospectionResponse response = successResponse;
 
-		assertEquals(successResponse, response.toSuccessResponse());
-	}
+                assertEquals(successResponse, response.toSuccessResponse());
+        }
 
 
-	@Test
-	void castToError() {
+        @Test
+        void castToError() {
 
-		TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(OAuth2Error.SERVER_ERROR);
+                TokenIntrospectionErrorResponse errorResponse = new TokenIntrospectionErrorResponse(OAuth2Error.SERVER_ERROR);
 
-		TokenIntrospectionResponse response = errorResponse;
+                TokenIntrospectionResponse response = errorResponse;
 
-		assertEquals(errorResponse, response.toErrorResponse());
-	}
+                assertEquals(errorResponse, response.toErrorResponse());
+        }
 }

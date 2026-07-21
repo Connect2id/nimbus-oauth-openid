@@ -21,15 +21,14 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class IdentifierWithOptionalURIRepresentationTest {
 
 
-	@Test
-	void uriConstructor() {
+        @Test
+        void uriConstructor() {
 
                 URI uri = URI.create("https://demo.c2id.com/userinfo");
 
@@ -42,8 +41,8 @@ class IdentifierWithOptionalURIRepresentationTest {
         }
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
                 String value = "%%%not-legal-uri%%%";
                 IdentifierWithOptionalURIRepresentation identifier = new IdentifierWithOptionalURIRepresentation(value);
@@ -55,8 +54,8 @@ class IdentifierWithOptionalURIRepresentationTest {
         }
 
 
-	@Test
-	void stringConstructorValueParsesToURI() {
+        @Test
+        void stringConstructorValueParsesToURI() {
 
                 String value = "https://demo.c2id.com/userinfo";
                 IdentifierWithOptionalURIRepresentation identifier = new IdentifierWithOptionalURIRepresentation(value);
@@ -68,8 +67,8 @@ class IdentifierWithOptionalURIRepresentationTest {
         }
 
 
-	@Test
-	void uriConstructorNull() {
+        @Test
+        void uriConstructorNull() {
 
                 try {
                         new IdentifierWithOptionalURIRepresentation((URI)null);
@@ -80,8 +79,8 @@ class IdentifierWithOptionalURIRepresentationTest {
         }
 
 
-	@Test
-	void stringConstructorNull() {
+        @Test
+        void stringConstructorNull() {
 
                 try {
                         new IdentifierWithOptionalURIRepresentation((String)null);

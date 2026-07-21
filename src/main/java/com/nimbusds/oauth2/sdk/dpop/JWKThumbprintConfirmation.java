@@ -40,141 +40,141 @@ import java.util.Objects;
 public final class JWKThumbprintConfirmation extends AbstractConfirmation {
 
 
-	/**
-	 * The JWK SHA-256 thumbprint.
-	 */
-	private final Base64URL jkt;
+        /**
+         * The JWK SHA-256 thumbprint.
+         */
+        private final Base64URL jkt;
 
 
-	/**
-	 * Creates a new JWK SHA-256 thumbprint.
-	 *
-	 * @param jkt The JWK SHA-256 thumbprint. Must not be {@code null}.
-	 */
-	public JWKThumbprintConfirmation(final Base64URL jkt) {
-		this.jkt = Objects.requireNonNull(jkt);
-	}
+        /**
+         * Creates a new JWK SHA-256 thumbprint.
+         *
+         * @param jkt The JWK SHA-256 thumbprint. Must not be {@code null}.
+         */
+        public JWKThumbprintConfirmation(final Base64URL jkt) {
+                this.jkt = Objects.requireNonNull(jkt);
+        }
 
 
-	/**
-	 * Returns the JWK SHA-256 thumbprint.
-	 *
-	 * @return The JWK SHA-256 thumbprint.
-	 */
-	public Base64URL getValue() {
+        /**
+         * Returns the JWK SHA-256 thumbprint.
+         *
+         * @return The JWK SHA-256 thumbprint.
+         */
+        public Base64URL getValue() {
 
-		return jkt;
-	}
-
-
-	@Override
-	public Map.Entry<String,JSONObject> toJWTClaim() {
-
-		JSONObject cnf = new JSONObject();
-		cnf.put("jkt", jkt.toString());
-
-		return new AbstractMap.SimpleImmutableEntry<>(
-			"cnf",
-			cnf
-		);
-	}
+                return jkt;
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof JWKThumbprintConfirmation)) return false;
-		JWKThumbprintConfirmation that = (JWKThumbprintConfirmation) o;
-		return jkt.equals(that.jkt);
-	}
+        @Override
+        public Map.Entry<String, JSONObject> toJWTClaim() {
+
+                JSONObject cnf = new JSONObject();
+                cnf.put("jkt", jkt.toString());
+
+                return new AbstractMap.SimpleImmutableEntry<>(
+                        "cnf",
+                        cnf
+                );
+        }
 
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(jkt);
-	}
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof JWKThumbprintConfirmation)) {
+                        return false;
+                }
+                JWKThumbprintConfirmation that = (JWKThumbprintConfirmation)o;
+                return jkt.equals(that.jkt);
+        }
 
 
-	/**
-	 * Parses a JWK SHA-256 thumbprint confirmation from the specified JWT
-	 * claims set.
-	 *
-	 * @param jwtClaimsSet The JWT claims set.
-	 *
-	 * @return The JWK SHA-256 thumbprint confirmation, {@code null} if not
-	 *         found.
-	 */
-	public static JWKThumbprintConfirmation parse(final JWTClaimsSet jwtClaimsSet) {
-
-		JSONObject cnf = parseConfirmationJSONObject(jwtClaimsSet);
-
-		if (cnf == null) {
-			return null;
-		}
-
-		return parseFromConfirmationJSONObject(cnf);
-	}
+        @Override
+        public int hashCode() {
+                return Objects.hash(jkt);
+        }
 
 
-	/**
-	 * Parses a JWK SHA-256 thumbprint confirmation from the specified JSON
-	 * object representation of a JWT claims set.
-	 *
-	 * @param jsonObject The JSON object.
-	 *
-	 * @return The JWK SHA-256 thumbprint confirmation, {@code null} if not
-	 *         found.
-	 */
-	public static JWKThumbprintConfirmation parse(final JSONObject jsonObject) {
+        /**
+         * Parses a JWK SHA-256 thumbprint confirmation from the specified JWT claims set.
+         *
+         * @param jwtClaimsSet The JWT claims set.
+         *
+         * @return The JWK SHA-256 thumbprint confirmation, {@code null} if not found.
+         */
+        public static JWKThumbprintConfirmation parse(final JWTClaimsSet jwtClaimsSet) {
 
-		if (! jsonObject.containsKey("cnf")) {
-			return null;
-		}
+                JSONObject cnf = parseConfirmationJSONObject(jwtClaimsSet);
 
-		try {
-			return parseFromConfirmationJSONObject(JSONObjectUtils.getJSONObject(jsonObject, "cnf"));
-		} catch (ParseException e) {
-			return null;
-		}
-	}
+                if (cnf == null) {
+                        return null;
+                }
+
+                return parseFromConfirmationJSONObject(cnf);
+        }
 
 
-	/**
-	 * Parses a JWK SHA-256 thumbprint confirmation from the specified
-	 * confirmation ("cnf") JSON object.
-	 *
-	 * @param cnf The confirmation JSON object, {@code null} if none.
-	 *
-	 * @return The JWK SHA-256 thumbprint confirmation, {@code null} if not
-	 *         found.
-	 */
-	public static JWKThumbprintConfirmation parseFromConfirmationJSONObject(final JSONObject cnf) {
+        /**
+         * Parses a JWK SHA-256 thumbprint confirmation from the specified JSON object
+         * representation of a JWT claims set.
+         *
+         * @param jsonObject The JSON object.
+         *
+         * @return The JWK SHA-256 thumbprint confirmation, {@code null} if not found.
+         */
+        public static JWKThumbprintConfirmation parse(final JSONObject jsonObject) {
 
-		if (cnf == null) {
-			return null;
-		}
+                if (!jsonObject.containsKey("cnf")) {
+                        return null;
+                }
 
-		try {
-			String jktString = JSONObjectUtils.getNonBlankString(cnf, "jkt");
-			return new JWKThumbprintConfirmation(new Base64URL(jktString));
-		} catch (ParseException e) {
-			return null;
-		}
-	}
+                try {
+                        return parseFromConfirmationJSONObject(JSONObjectUtils.getJSONObject(jsonObject, "cnf"));
+                } catch (ParseException e) {
+                        return null;
+                }
+        }
 
 
-	/**
-	 * Creates a confirmation of the specified JWK.
-	 *
-	 * @param jwk The JWK.
-	 *
-	 * @return The JWK SHA-256 thumbprint confirmation.
-	 *
-	 * @throws JOSEException If the thumbprint computation failed.
-	 */
-	public static JWKThumbprintConfirmation of(final JWK jwk)
-		throws JOSEException {
+        /**
+         * Parses a JWK SHA-256 thumbprint confirmation from the specified confirmation ("cnf") JSON
+         * object.
+         *
+         * @param cnf The confirmation JSON object, {@code null} if none.
+         *
+         * @return The JWK SHA-256 thumbprint confirmation, {@code null} if not found.
+         */
+        public static JWKThumbprintConfirmation parseFromConfirmationJSONObject(final JSONObject cnf) {
 
-		return new JWKThumbprintConfirmation(jwk.computeThumbprint());
-	}
+                if (cnf == null) {
+                        return null;
+                }
+
+                try {
+                        String jktString = JSONObjectUtils.getNonBlankString(cnf, "jkt");
+                        return new JWKThumbprintConfirmation(new Base64URL(jktString));
+                } catch (ParseException e) {
+                        return null;
+                }
+        }
+
+
+        /**
+         * Creates a confirmation of the specified JWK.
+         *
+         * @param jwk The JWK.
+         *
+         * @return The JWK SHA-256 thumbprint confirmation.
+         *
+         * @throws JOSEException If the thumbprint computation failed.
+         */
+        public static JWKThumbprintConfirmation of(final JWK jwk)
+                throws JOSEException {
+
+                return new JWKThumbprintConfirmation(jwk.computeThumbprint());
+        }
 }

@@ -19,52 +19,56 @@ package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class InvalidDPoPNonceExceptionTest {
 
-	@Test
-	void withMessageAndCause() {
 
-        String message = "Invalid nonce";
-        Throwable cause = new Throwable("nonce expired");
-        InvalidDPoPNonceException exception = new InvalidDPoPNonceException(message, cause);
-        assertEquals(message, exception.getMessage());
-        assertEquals(cause, exception.getCause());
-    }
+        @Test
+        void withMessageAndCause() {
 
-	@Test
-	void withNullMessageAndNullCause() {
+                String message = "Invalid nonce";
+                Throwable cause = new Throwable("nonce expired");
+                InvalidDPoPNonceException exception = new InvalidDPoPNonceException(message, cause);
+                assertEquals(message, exception.getMessage());
+                assertEquals(cause, exception.getCause());
+        }
 
-        InvalidDPoPNonceException exception = new InvalidDPoPNonceException(null, null);
-        assertNull(exception.getMessage());
-        assertNull(exception.getCause());
-    }
 
-	@Test
-	void withMessageAndNullCause() {
+        @Test
+        void withNullMessageAndNullCause() {
 
-        String message = "Invalid nonce";
-        InvalidDPoPNonceException exception = new InvalidDPoPNonceException(message, null);
-        assertEquals(message, exception.getMessage());
-        assertNull(exception.getCause());
-    }
+                InvalidDPoPNonceException exception = new InvalidDPoPNonceException(null, null);
+                assertNull(exception.getMessage());
+                assertNull(exception.getCause());
+        }
 
-	@Test
-	void withNullMessageAndCause() {
 
-        Throwable cause = new Throwable("nonce expired");
-        InvalidDPoPNonceException exception = new InvalidDPoPNonceException(null, cause);
-        assertNull(exception.getMessage());
-        assertEquals(cause, exception.getCause());
-    }
+        @Test
+        void withMessageAndNullCause() {
 
-	@Test
-	void isInstanceOfInvalidDPoPProofException() {
+                String message = "Invalid nonce";
+                InvalidDPoPNonceException exception = new InvalidDPoPNonceException(message, null);
+                assertEquals(message, exception.getMessage());
+                assertNull(exception.getCause());
+        }
 
-        InvalidDPoPNonceException exception = new InvalidDPoPNonceException("msg", null);
-		assertInstanceOf(InvalidDPoPProofException.class, exception);
-    }
+
+        @Test
+        void withNullMessageAndCause() {
+
+                Throwable cause = new Throwable("nonce expired");
+                InvalidDPoPNonceException exception = new InvalidDPoPNonceException(null, cause);
+                assertNull(exception.getMessage());
+                assertEquals(cause, exception.getCause());
+        }
+
+
+        @Test
+        void isInstanceOfInvalidDPoPProofException() {
+
+                InvalidDPoPNonceException exception = new InvalidDPoPNonceException("msg", null);
+                assertInstanceOf(InvalidDPoPProofException.class, exception);
+        }
 }

@@ -21,15 +21,14 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class RedirectURIValidatorTest {
 
 
-	@Test
-	void prohibitedRedirectURISchemes() {
+        @Test
+        void prohibitedRedirectURISchemes() {
 
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_SCHEMES.contains("data"));
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_SCHEMES.contains("javascript"));
@@ -38,8 +37,8 @@ class RedirectURIValidatorTest {
         }
 
 
-	@Test
-	void prohibitedRedirectURIQueryParamNames() {
+        @Test
+        void prohibitedRedirectURIQueryParamNames() {
 
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.contains("code"));
                 assertTrue(RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES.contains("state"));
@@ -48,22 +47,22 @@ class RedirectURIValidatorTest {
         }
 
 
-	@Test
-	void ensureLegalNull() {
+        @Test
+        void ensureLegalNull() {
 
                 RedirectURIValidator.ensureLegal(null);
         }
 
 
-	@Test
-	void ensureLegalOk() {
+        @Test
+        void ensureLegalOk() {
 
                 RedirectURIValidator.ensureLegal(URI.create("https://rp.example.com:8080/cb?iss=123"));
         }
 
 
-	@Test
-	void ensureLegalRejectFragment() {
+        @Test
+        void ensureLegalRejectFragment() {
 
                 try {
                         RedirectURIValidator.ensureLegal(URI.create("https://rp.example.com/cb#fragment"));
@@ -74,8 +73,8 @@ class RedirectURIValidatorTest {
         }
 
 
-	@Test
-	void ensureLegalRejectScheme() {
+        @Test
+        void ensureLegalRejectScheme() {
 
                 for (String scheme: ClientMetadata.PROHIBITED_REDIRECT_URI_SCHEMES) {
                         try {
@@ -88,8 +87,8 @@ class RedirectURIValidatorTest {
         }
 
 
-	@Test
-	void ensureLegalRejectQueryParam() {
+        @Test
+        void ensureLegalRejectQueryParam() {
 
                 for (String queryParam: RedirectURIValidator.PROHIBITED_REDIRECT_URI_QUERY_PARAMETER_NAMES) {
                         try {

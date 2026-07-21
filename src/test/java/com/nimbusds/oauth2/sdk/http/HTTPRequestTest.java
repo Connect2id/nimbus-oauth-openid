@@ -40,8 +40,8 @@ import javax.net.ssl.SSLSession;
 import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
-import java.net.URL;
 import java.net.Proxy.Type;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -51,1333 +51,1336 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.*;
 
 import static net.jadler.Jadler.*;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class HTTPRequestTest {
 
-	private static final String LINE_SEPARATOR = System.lineSeparator();
 
-	@Test
-	void defaultHostnameVerifier() {
+        private static final String LINE_SEPARATOR = System.lineSeparator();
 
-		assertEquals(HttpsURLConnection.getDefaultHostnameVerifier(), HTTPRequest.getDefaultHostnameVerifier());
-	}
 
+        @Test
+        void defaultHostnameVerifier() {
 
-	@Test
-	void defaultSSLSocketFactory() {
+                assertEquals(HttpsURLConnection.getDefaultHostnameVerifier(), HTTPRequest.getDefaultHostnameVerifier());
+        }
 
-		assertNotNull(HTTPRequest.getDefaultSSLSocketFactory());
-	}
 
+        @Test
+        void defaultSSLSocketFactory() {
 
-	@Test
-	void constructorPOSTAndAccessors()
-		throws Exception {
+                assertNotNull(HTTPRequest.getDefaultSSLSocketFactory());
+        }
 
-		URL url = new URL("https://localhost/login");
 
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+        @Test
+        void constructorPOSTAndAccessors()
+                throws Exception {
 
-		assertEquals(HTTPRequest.Method.POST, request.getMethod());
-		assertEquals(url, request.getURL());
-		assertEquals(url.toURI(), request.getURI());
+                URL url = new URL("https://localhost/login");
 
-		request.ensureMethod(HTTPRequest.Method.POST);
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
 
-		try {
-			request.ensureMethod(HTTPRequest.Method.GET);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP request method must be GET", e.getMessage());
-		}
+                assertEquals(HTTPRequest.Method.POST, request.getMethod());
+                assertEquals(url, request.getURL());
+                assertEquals(url.toURI(), request.getURI());
 
-		assertNull(request.getEntityContentType());
-		request.setEntityContentType(ContentType.APPLICATION_JSON);
-		assertEquals(ContentType.APPLICATION_JSON.toString(), request.getEntityContentType().toString());
+                request.ensureMethod(HTTPRequest.Method.POST);
 
-		assertNull(request.getAuthorization());
-		request.setAuthorization("Bearer 123");
-		assertEquals("Bearer 123", request.getAuthorization());
+                try {
+                        request.ensureMethod(HTTPRequest.Method.GET);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP request method must be GET", e.getMessage());
+                }
 
-		assertNull(request.getAccept());
-		request.setAccept("text/plain");
-		assertEquals("text/plain", request.getAccept());
+                assertNull(request.getEntityContentType());
+                request.setEntityContentType(ContentType.APPLICATION_JSON);
+                assertEquals(ContentType.APPLICATION_JSON.toString(), request.getEntityContentType().toString());
 
-		request.appendQueryString("x=123&y=456");
-		assertEquals("x=123&y=456", request.getURL().getQuery());
-		assertEquals("x=123&y=456", request.getURI().getQuery());
+                assertNull(request.getAuthorization());
+                request.setAuthorization("Bearer 123");
+                assertEquals("Bearer 123", request.getAuthorization());
 
-		Map<String,List<String>> params = request.getQueryStringParameters();
-		assertEquals(Collections.singletonList("123"), params.get("x"));
-		assertEquals(Collections.singletonList("456"), params.get("y"));
+                assertNull(request.getAccept());
+                request.setAccept("text/plain");
+                assertEquals("text/plain", request.getAccept());
 
-		request.setBody("{\"apples\":\"123\"}");
-		JSONObject jsonObject = request.getBodyAsJSONObject();
-		assertEquals("123", jsonObject.get("apples"));
+                request.appendQueryString("x=123&y=456");
+                assertEquals("x=123&y=456", request.getURL().getQuery());
+                assertEquals("x=123&y=456", request.getURI().getQuery());
 
-		request.setFragment("fragment");
-		assertEquals("fragment", request.getFragment());
+                Map<String, List<String>> params = request.getQueryStringParameters();
+                assertEquals(Collections.singletonList("123"), params.get("x"));
+                assertEquals(Collections.singletonList("456"), params.get("y"));
 
-		assertEquals(0, request.getConnectTimeout());
-		request.setConnectTimeout(250);
-		assertEquals(250, request.getConnectTimeout());
+                request.setBody("{\"apples\":\"123\"}");
+                JSONObject jsonObject = request.getBodyAsJSONObject();
+                assertEquals("123", jsonObject.get("apples"));
 
-		assertEquals(0, request.getReadTimeout());
-		request.setReadTimeout(750);
-		assertEquals(750, request.getReadTimeout());
+                request.setFragment("fragment");
+                assertEquals("fragment", request.getFragment());
 
-		assertTrue(request.getFollowRedirects());
-		request.setFollowRedirects(false);
-		assertFalse(request.getFollowRedirects());
-	}
+                assertEquals(0, request.getConnectTimeout());
+                request.setConnectTimeout(250);
+                assertEquals(250, request.getConnectTimeout());
 
+                assertEquals(0, request.getReadTimeout());
+                request.setReadTimeout(750);
+                assertEquals(750, request.getReadTimeout());
 
-	@Test
-	void constructorPOSTAndAccessorsDeprecated()
-		throws Exception {
+                assertTrue(request.getFollowRedirects());
+                request.setFollowRedirects(false);
+                assertFalse(request.getFollowRedirects());
+        }
 
-		URL url = new URL("https://localhost/login");
 
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+        @Test
+        void constructorPOSTAndAccessorsDeprecated()
+                throws Exception {
 
-		assertEquals(HTTPRequest.Method.POST, request.getMethod());
-		assertEquals(url, request.getURL());
+                URL url = new URL("https://localhost/login");
 
-		request.ensureMethod(HTTPRequest.Method.POST);
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
 
-		try {
-			request.ensureMethod(HTTPRequest.Method.GET);
-			fail();
-		} catch (ParseException e) {
-			// ok
-		}
+                assertEquals(HTTPRequest.Method.POST, request.getMethod());
+                assertEquals(url, request.getURL());
 
-		assertNull(request.getEntityContentType());
-		request.setEntityContentType(ContentType.APPLICATION_JSON);
-		assertEquals(ContentType.APPLICATION_JSON.toString(), request.getEntityContentType().toString());
+                request.ensureMethod(HTTPRequest.Method.POST);
 
-		assertNull(request.getAuthorization());
-		request.setAuthorization("Bearer 123");
-		assertEquals("Bearer 123", request.getAuthorization());
+                try {
+                        request.ensureMethod(HTTPRequest.Method.GET);
+                        fail();
+                } catch (ParseException e) {
+                        // ok
+                }
 
-		assertNull(request.getAccept());
-		request.setAccept("text/plain");
-		assertEquals("text/plain", request.getAccept());
+                assertNull(request.getEntityContentType());
+                request.setEntityContentType(ContentType.APPLICATION_JSON);
+                assertEquals(ContentType.APPLICATION_JSON.toString(), request.getEntityContentType().toString());
 
-		assertNull(request.getQuery());
-		request.setQuery("x=123&y=456");
-		assertEquals("x=123&y=456", request.getQuery());
+                assertNull(request.getAuthorization());
+                request.setAuthorization("Bearer 123");
+                assertEquals("Bearer 123", request.getAuthorization());
 
-		Map<String,List<String>> params = request.getQueryParameters();
-		assertEquals(Collections.singletonList("123"), params.get("x"));
-		assertEquals(Collections.singletonList("456"), params.get("y"));
+                assertNull(request.getAccept());
+                request.setAccept("text/plain");
+                assertEquals("text/plain", request.getAccept());
 
-		request.setQuery("{\"apples\":\"123\"}");
-		JSONObject jsonObject = request.getQueryAsJSONObject();
-		assertEquals("123", jsonObject.get("apples"));
+                assertNull(request.getQuery());
+                request.setQuery("x=123&y=456");
+                assertEquals("x=123&y=456", request.getQuery());
 
-		request.setFragment("fragment");
-		assertEquals("fragment", request.getFragment());
+                Map<String, List<String>> params = request.getQueryParameters();
+                assertEquals(Collections.singletonList("123"), params.get("x"));
+                assertEquals(Collections.singletonList("456"), params.get("y"));
 
-		assertEquals(0, request.getConnectTimeout());
-		request.setConnectTimeout(250);
-		assertEquals(250, request.getConnectTimeout());
+                request.setQuery("{\"apples\":\"123\"}");
+                JSONObject jsonObject = request.getQueryAsJSONObject();
+                assertEquals("123", jsonObject.get("apples"));
 
-		assertEquals(0, request.getReadTimeout());
-		request.setReadTimeout(750);
-		assertEquals(750, request.getReadTimeout());
+                request.setFragment("fragment");
+                assertEquals("fragment", request.getFragment());
 
-		assertTrue(request.getFollowRedirects());
-		request.setFollowRedirects(false);
-		assertFalse(request.getFollowRedirects());
-	}
+                assertEquals(0, request.getConnectTimeout());
+                request.setConnectTimeout(250);
+                assertEquals(250, request.getConnectTimeout());
 
+                assertEquals(0, request.getReadTimeout());
+                request.setReadTimeout(750);
+                assertEquals(750, request.getReadTimeout());
 
-	@Test
-	void constructorGETAndAccessorsDeprecated()
-		throws Exception {
+                assertTrue(request.getFollowRedirects());
+                request.setFollowRedirects(false);
+                assertFalse(request.getFollowRedirects());
+        }
 
-		URL url = new URL("https://localhost/login");
 
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.GET, url);
+        @Test
+        void constructorGETAndAccessorsDeprecated()
+                throws Exception {
 
-		assertEquals(HTTPRequest.Method.GET, request.getMethod());
-		assertEquals(url, request.getURL());
+                URL url = new URL("https://localhost/login");
 
-		request.ensureMethod(HTTPRequest.Method.GET);
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.GET, url);
 
-		try {
-			request.ensureMethod(HTTPRequest.Method.POST);
-			fail();
-		} catch (ParseException e) {
-			// ok
-		}
+                assertEquals(HTTPRequest.Method.GET, request.getMethod());
+                assertEquals(url, request.getURL());
 
-		assertNull(request.getAuthorization());
-		request.setAuthorization("Bearer 123");
-		assertEquals("Bearer 123", request.getAuthorization());
+                request.ensureMethod(HTTPRequest.Method.GET);
 
-		assertNull(request.getAccept());
-		request.setAccept("text/plain");
-		assertEquals("text/plain", request.getAccept());
+                try {
+                        request.ensureMethod(HTTPRequest.Method.POST);
+                        fail();
+                } catch (ParseException e) {
+                        // ok
+                }
 
-		assertNull(request.getQuery());
-		request.setQuery("x=123&y=456");
-		assertEquals("x=123&y=456", request.getQuery());
+                assertNull(request.getAuthorization());
+                request.setAuthorization("Bearer 123");
+                assertEquals("Bearer 123", request.getAuthorization());
 
-		Map<String,List<String>> params = request.getQueryParameters();
-		assertEquals(Collections.singletonList("123"), params.get("x"));
-		assertEquals(Collections.singletonList("456"), params.get("y"));
+                assertNull(request.getAccept());
+                request.setAccept("text/plain");
+                assertEquals("text/plain", request.getAccept());
 
-		request.setFragment("fragment");
-		assertEquals("fragment", request.getFragment());
+                assertNull(request.getQuery());
+                request.setQuery("x=123&y=456");
+                assertEquals("x=123&y=456", request.getQuery());
 
-		assertEquals(0, request.getConnectTimeout());
-		request.setConnectTimeout(250);
-		assertEquals(250, request.getConnectTimeout());
+                Map<String, List<String>> params = request.getQueryParameters();
+                assertEquals(Collections.singletonList("123"), params.get("x"));
+                assertEquals(Collections.singletonList("456"), params.get("y"));
 
-		assertEquals(0, request.getReadTimeout());
-		request.setReadTimeout(750);
-		assertEquals(750, request.getReadTimeout());
+                request.setFragment("fragment");
+                assertEquals("fragment", request.getFragment());
 
-		assertTrue(request.getFollowRedirects());
-		request.setFollowRedirects(false);
-		assertFalse(request.getFollowRedirects());
-	}
+                assertEquals(0, request.getConnectTimeout());
+                request.setConnectTimeout(250);
+                assertEquals(250, request.getConnectTimeout());
 
+                assertEquals(0, request.getReadTimeout());
+                request.setReadTimeout(750);
+                assertEquals(750, request.getReadTimeout());
 
-	@Test
-	void withQueryStringAndBody()
-		throws Exception {
+                assertTrue(request.getFollowRedirects());
+                request.setFollowRedirects(false);
+                assertFalse(request.getFollowRedirects());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://localhost/token"));
-		String queryString = "q-param-1=a&q-param-2=b";
-		httpRequest.appendQueryString(queryString);
-		String body = "f-param-3=d&f-param-4=e";
-		httpRequest.setBody(body);
 
-		assertEquals(queryString, httpRequest.getURL().getQuery());
-		assertEquals(queryString, httpRequest.getURI().getQuery());
-		assertEquals(body, httpRequest.getBody());
-	}
+        @Test
+        void withQueryStringAndBody()
+                throws Exception {
 
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://localhost/token"));
+                String queryString = "q-param-1=a&q-param-2=b";
+                httpRequest.appendQueryString(queryString);
+                String body = "f-param-3=d&f-param-4=e";
+                httpRequest.setBody(body);
 
-	@Test
-	void appendQueryParameters()
-		throws Exception {
+                assertEquals(queryString, httpRequest.getURL().getQuery());
+                assertEquals(queryString, httpRequest.getURI().getQuery());
+                assertEquals(body, httpRequest.getBody());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
 
-		Map<String, List<String>> params = new LinkedHashMap<>();
-		params.put("client_id", Collections.singletonList("123"));
-		params.put("redirect_uri", Collections.singletonList("https://example.com/cb"));
-		params.put("x-param", Arrays.asList("one", "two"));
+        @Test
+        void appendQueryParameters()
+                throws Exception {
 
-		httpRequest.appendQueryParameters(params);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
 
-		assertEquals(
-			"http://localhost/login?client_id=123&redirect_uri=https%3A%2F%2Fexample.com%2Fcb&x-param=one&x-param=two",
-			httpRequest.getURL().toString()
-		);
-	}
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("client_id", Collections.singletonList("123"));
+                params.put("redirect_uri", Collections.singletonList("https://example.com/cb"));
+                params.put("x-param", Arrays.asList("one", "two"));
 
+                httpRequest.appendQueryParameters(params);
 
-	@Test
-	void appendQueryParametersToExistingQuery()
-		throws Exception {
+                assertEquals(
+                        "http://localhost/login?client_id=123&redirect_uri=https%3A%2F%2Fexample.com%2Fcb&x-param=one&x-param=two",
+                        httpRequest.getURL().toString()
+                );
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
-		Map<String, List<String>> params = new LinkedHashMap<>();
-		params.put("client_id", Collections.singletonList("123"));
-		params.put("redirect_uri", Collections.singletonList("https://example.com/cb"));
-		params.put("x-param", Arrays.asList("one", "two"));
+        @Test
+        void appendQueryParametersToExistingQuery()
+                throws Exception {
 
-		httpRequest.appendQueryParameters(params);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
-		assertEquals(
-			"http://localhost/login?tenant=abc&client_id=123&redirect_uri=https%3A%2F%2Fexample.com%2Fcb&x-param=one&x-param=two",
-			httpRequest.getURL().toString()
-		);
-	}
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("client_id", Collections.singletonList("123"));
+                params.put("redirect_uri", Collections.singletonList("https://example.com/cb"));
+                params.put("x-param", Arrays.asList("one", "two"));
 
+                httpRequest.appendQueryParameters(params);
 
-	@Test
-	void appendQueryParametersNull()
-		throws Exception {
+                assertEquals(
+                        "http://localhost/login?tenant=abc&client_id=123&redirect_uri=https%3A%2F%2Fexample.com%2Fcb&x-param=one&x-param=two",
+                        httpRequest.getURL().toString()
+                );
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
-		httpRequest.appendQueryParameters(null);
+        @Test
+        void appendQueryParametersNull()
+                throws Exception {
 
-		assertEquals(
-			"http://localhost/login?tenant=abc",
-			httpRequest.getURL().toString()
-		);
-	}
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
+                httpRequest.appendQueryParameters(null);
 
-	@Test
-	void appendQueryParametersEmpty()
-		throws Exception {
+                assertEquals(
+                        "http://localhost/login?tenant=abc",
+                        httpRequest.getURL().toString()
+                );
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
-		Map<String, List<String>> params = Collections.emptyMap();
+        @Test
+        void appendQueryParametersEmpty()
+                throws Exception {
 
-		httpRequest.appendQueryParameters(params);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?tenant=abc"));
 
-		assertEquals(
-			"http://localhost/login?tenant=abc",
-			httpRequest.getURL().toString()
-		);
-	}
+                Map<String, List<String>> params = Collections.emptyMap();
 
+                httpRequest.appendQueryParameters(params);
 
-	@Test
-	void appendQueryString()
-		throws Exception {
+                assertEquals(
+                        "http://localhost/login?tenant=abc",
+                        httpRequest.getURL().toString()
+                );
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
-		httpRequest.appendQueryString("apples=10&some%20pears=20");
-		assertEquals("http://localhost/login?apples=10&some%20pears=20", httpRequest.getURL().toString());
-	}
 
+        @Test
+        void appendQueryString()
+                throws Exception {
 
-	@Test
-	void appendQueryStringToExistingQuery()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
+                httpRequest.appendQueryString("apples=10&some%20pears=20");
+                assertEquals("http://localhost/login?apples=10&some%20pears=20", httpRequest.getURL().toString());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?oranges=0"));
-		httpRequest.appendQueryString("apples=10&some%20pears=20");
-		assertEquals("http://localhost/login?oranges=0&apples=10&some%20pears=20", httpRequest.getURL().toString());
-	}
 
+        @Test
+        void appendQueryStringToExistingQuery()
+                throws Exception {
 
-	@Test
-	void appendQueryStringNull()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login?oranges=0"));
+                httpRequest.appendQueryString("apples=10&some%20pears=20");
+                assertEquals("http://localhost/login?oranges=0&apples=10&some%20pears=20", httpRequest.getURL().toString());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
-		httpRequest.appendQueryString(null);
-		assertEquals("http://localhost/login", httpRequest.getURL().toString());
-	}
 
+        @Test
+        void appendQueryStringNull()
+                throws Exception {
 
-	@Test
-	void appendQueryStringEmpty()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
+                httpRequest.appendQueryString(null);
+                assertEquals("http://localhost/login", httpRequest.getURL().toString());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
-		httpRequest.appendQueryString("");
-		assertEquals("http://localhost/login", httpRequest.getURL().toString());
-	}
 
+        @Test
+        void appendQueryStringEmpty()
+                throws Exception {
 
-	@Test
-	void appendQueryStringBlank()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
+                httpRequest.appendQueryString("");
+                assertEquals("http://localhost/login", httpRequest.getURL().toString());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
-		httpRequest.appendQueryString(" ");
-		assertEquals("http://localhost/login", httpRequest.getURL().toString());
-	}
 
+        @Test
+        void appendQueryStringBlank()
+                throws Exception {
 
-	@Test
-	void appendQueryStringStartsWithQuestionMark()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost/login"));
+                httpRequest.appendQueryString(" ");
+                assertEquals("http://localhost/login", httpRequest.getURL().toString());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://localhost/token"));
 
-		try {
-			httpRequest.appendQueryString("?a=1&b=2");
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The query string must not start with ?", e.getMessage());
-		}
-	}
+        @Test
+        void appendQueryStringStartsWithQuestionMark()
+                throws Exception {
 
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://localhost/token"));
 
-	@Test
-	void parseJSONObject()
-		throws Exception {
+                try {
+                        httpRequest.appendQueryString("?a=1&b=2");
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The query string must not start with ?", e.getMessage());
+                }
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+        @Test
+        void parseJSONObject()
+                throws Exception {
 
-		httpRequest.setBody("{\"apples\":30, \"pears\":\"green\"}");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 
-		assertEquals(30, JSONObjectUtils.getInt(jsonObject, "apples"));
-		assertEquals("green", JSONObjectUtils.getString(jsonObject, "pears"));
-		assertEquals(2, jsonObject.size());
-	}
+                httpRequest.setBody("{\"apples\":30, \"pears\":\"green\"}");
 
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
 
-	@Test
-	void parseJSONObjectSubTypeSuffix()
-		throws Exception {
+                assertEquals(30, JSONObjectUtils.getInt(jsonObject, "apples"));
+                assertEquals("green", JSONObjectUtils.getString(jsonObject, "pears"));
+                assertEquals(2, jsonObject.size());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		httpRequest.setEntityContentType(ContentType.parse("application/fruit+json"));
+        @Test
+        void parseJSONObjectSubTypeSuffix()
+                throws Exception {
 
-		httpRequest.setBody("{\"apples\":30, \"pears\":\"green\"}");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
+                httpRequest.setEntityContentType(ContentType.parse("application/fruit+json"));
 
-		assertEquals(30, JSONObjectUtils.getInt(jsonObject, "apples"));
-		assertEquals("green", JSONObjectUtils.getString(jsonObject, "pears"));
-		assertEquals(2, jsonObject.size());
-	}
+                httpRequest.setBody("{\"apples\":30, \"pears\":\"green\"}");
 
+                JSONObject jsonObject = httpRequest.getBodyAsJSONObject();
 
-	@Test
-	void parseJSONObjectDeprecated()
-		throws Exception {
+                assertEquals(30, JSONObjectUtils.getInt(jsonObject, "apples"));
+                assertEquals("green", JSONObjectUtils.getString(jsonObject, "pears"));
+                assertEquals(2, jsonObject.size());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+        @Test
+        void parseJSONObjectDeprecated()
+                throws Exception {
 
-		httpRequest.setQuery("{\"apples\":30, \"pears\":\"green\"}");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		JSONObject jsonObject = httpRequest.getQueryAsJSONObject();
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 
-		assertEquals(30, JSONObjectUtils.getInt(jsonObject, "apples"));
-		assertEquals("green", JSONObjectUtils.getString(jsonObject, "pears"));
-		assertEquals(2, jsonObject.size());
-	}
+                httpRequest.setQuery("{\"apples\":30, \"pears\":\"green\"}");
 
+                JSONObject jsonObject = httpRequest.getQueryAsJSONObject();
 
-	@Test
-	void parseJSONObjectException()
-		throws Exception {
+                assertEquals(30, JSONObjectUtils.getInt(jsonObject, "apples"));
+                assertEquals("green", JSONObjectUtils.getString(jsonObject, "pears"));
+                assertEquals(2, jsonObject.size());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+        @Test
+        void parseJSONObjectException()
+                throws Exception {
 
-		httpRequest.setBody(" ");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		try {
-			httpRequest.getBodyAsJSONObject();
-			fail();
-		} catch (ParseException e) {
-			// ok
-			assertEquals("Invalid JSON", e.getMessage());
-		}
-	}
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 
+                httpRequest.setBody(" ");
 
-	@Test
-	void parseJSONObjectExceptionDeprecated()
-		throws Exception {
+                try {
+                        httpRequest.getBodyAsJSONObject();
+                        fail();
+                } catch (ParseException e) {
+                        // ok
+                        assertEquals("Invalid JSON", e.getMessage());
+                }
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+        @Test
+        void parseJSONObjectExceptionDeprecated()
+                throws Exception {
 
-		httpRequest.setQuery(" ");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost"));
 
-		try {
-			httpRequest.getQueryAsJSONObject();
-			fail();
-		} catch (ParseException e) {
-			// ok
-			assertEquals("Missing or empty HTTP query string / entity body", e.getMessage());
-		}
-	}
+                httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
 
+                httpRequest.setQuery(" ");
 
-	@Test
-	void sendWithHTTPRequestSenderInterfaceMinimal()
-		throws Exception {
+                try {
+                        httpRequest.getQueryAsJSONObject();
+                        fail();
+                } catch (ParseException e) {
+                        // ok
+                        assertEquals("Missing or empty HTTP query string / entity body", e.getMessage());
+                }
+        }
 
-		final HTTPRequest.Method method = HTTPRequest.Method.GET;
-		final URL url = new URL("http://localhost:8080/path?query");
 
-		HTTPRequest httpRequest = new HTTPRequest(method, url);
+        @Test
+        void sendWithHTTPRequestSenderInterfaceMinimal()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send(new HTTPRequestSender() {
-			@Override
-			public ReadOnlyHTTPResponse send(ReadOnlyHTTPRequest httpRequest) {
+                final HTTPRequest.Method method = HTTPRequest.Method.GET;
+                final URL url = new URL("http://localhost:8080/path?query");
 
-				assertEquals(method, httpRequest.getMethod());
-				assertEquals(url, httpRequest.getURL());
-				assertTrue(httpRequest.getHeaderMap().isEmpty());
-				assertNull(httpRequest.getBody());
-				return new HTTPResponse(204);
-			}
-		});
+                HTTPRequest httpRequest = new HTTPRequest(method, url);
 
-		assertEquals(204, httpResponse.getStatusCode());
-		assertNull(httpResponse.getStatusMessage());
-		assertTrue(httpResponse.getHeaderMap().isEmpty());
-		assertNull(httpResponse.getBody());
-	}
+                HTTPResponse httpResponse = httpRequest.send(new HTTPRequestSender() {
+                        @Override
+                        public ReadOnlyHTTPResponse send(ReadOnlyHTTPRequest httpRequest) {
 
+                                assertEquals(method, httpRequest.getMethod());
+                                assertEquals(url, httpRequest.getURL());
+                                assertTrue(httpRequest.getHeaderMap().isEmpty());
+                                assertNull(httpRequest.getBody());
+                                return new HTTPResponse(204);
+                        }
+                });
 
-	@Test
-	void sendWithHTTPRequestSenderInterfaceAllSet()
-		throws Exception {
+                assertEquals(204, httpResponse.getStatusCode());
+                assertNull(httpResponse.getStatusMessage());
+                assertTrue(httpResponse.getHeaderMap().isEmpty());
+                assertNull(httpResponse.getBody());
+        }
 
-		final HTTPRequest.Method method = HTTPRequest.Method.POST;
-		final URL url = new URL("http://localhost:8080/path?query");
-		final ContentType contentType = ContentType.APPLICATION_JSON;
-		final String authoriztion = new BearerAccessToken().toAuthorizationHeader();
-		final String body = "{'\"apples\":10}";
 
-		HTTPRequest httpRequest = new HTTPRequest(method, url);
-		httpRequest.setEntityContentType(contentType);
-		httpRequest.setAuthorization(authoriztion);
-		httpRequest.setBody(body);
+        @Test
+        void sendWithHTTPRequestSenderInterfaceAllSet()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send(new HTTPRequestSender() {
-			@Override
-			public ReadOnlyHTTPResponse send(ReadOnlyHTTPRequest httpRequest) {
+                final HTTPRequest.Method method = HTTPRequest.Method.POST;
+                final URL url = new URL("http://localhost:8080/path?query");
+                final ContentType contentType = ContentType.APPLICATION_JSON;
+                final String authoriztion = new BearerAccessToken().toAuthorizationHeader();
+                final String body = "{'\"apples\":10}";
 
-				assertEquals(method, httpRequest.getMethod());
-				assertEquals(url, httpRequest.getURL());
-				assertEquals(Collections.singletonList(contentType.toString()), httpRequest.getHeaderMap().get("Content-Type"));
-				assertEquals(Collections.singletonList(authoriztion), httpRequest.getHeaderMap().get("Authorization"));
-				assertEquals(2, httpRequest.getHeaderMap().size());
-				assertEquals(body, httpRequest.getBody());
+                HTTPRequest httpRequest = new HTTPRequest(method, url);
+                httpRequest.setEntityContentType(contentType);
+                httpRequest.setAuthorization(authoriztion);
+                httpRequest.setBody(body);
 
-				HTTPResponse out = new HTTPResponse(204);
-				out.setStatusMessage("No Content");
-				out.setEntityContentType(contentType);
-				out.setHeader("X-Header", "Value-1", "Value-2");
-				out.setBody("[1]");
-				return out;
-			}
-		});
+                HTTPResponse httpResponse = httpRequest.send(new HTTPRequestSender() {
+                        @Override
+                        public ReadOnlyHTTPResponse send(ReadOnlyHTTPRequest httpRequest) {
 
-		assertEquals(204, httpResponse.getStatusCode());
-		assertEquals("No Content", httpResponse.getStatusMessage());
-		assertEquals(Collections.singletonList(contentType.toString()), httpResponse.getHeaderMap().get("Content-Type"));
-		assertEquals(Arrays.asList("Value-1", "Value-2"), httpResponse.getHeaderMap().get("X-Header"));
-		assertEquals(2, httpResponse.getHeaderMap().size());
-		assertEquals("[1]", httpResponse.getBody());
-	}
+                                assertEquals(method, httpRequest.getMethod());
+                                assertEquals(url, httpRequest.getURL());
+                                assertEquals(Collections.singletonList(contentType.toString()), httpRequest.getHeaderMap().get("Content-Type"));
+                                assertEquals(Collections.singletonList(authoriztion), httpRequest.getHeaderMap().get("Authorization"));
+                                assertEquals(2, httpRequest.getHeaderMap().size());
+                                assertEquals(body, httpRequest.getBody());
 
+                                HTTPResponse out = new HTTPResponse(204);
+                                out.setStatusMessage("No Content");
+                                out.setEntityContentType(contentType);
+                                out.setHeader("X-Header", "Value-1", "Value-2");
+                                out.setBody("[1]");
+                                return out;
+                        }
+                });
 
-	@BeforeEach
-	void setUp() {
-		initJadler();
-	}
+                assertEquals(204, httpResponse.getStatusCode());
+                assertEquals("No Content", httpResponse.getStatusMessage());
+                assertEquals(Collections.singletonList(contentType.toString()), httpResponse.getHeaderMap().get("Content-Type"));
+                assertEquals(Arrays.asList("Value-1", "Value-2"), httpResponse.getHeaderMap().get("X-Header"));
+                assertEquals(2, httpResponse.getHeaderMap().size());
+                assertEquals("[1]", httpResponse.getBody());
+        }
 
 
-	@AfterEach
-	void tearDown() {
-		closeJadler();
-	}
+        @BeforeEach
+        void setUp() {
+                initJadler();
+        }
 
 
-	@Test
-	void test401Response()
-		throws Exception {
+        @AfterEach
+        void tearDown() {
+                closeJadler();
+        }
 
-		onRequest()
-			.havingMethodEqualTo("POST")
-			.havingHeaderEqualTo("Authorization", "Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW")
-			.havingHeaderEqualTo("Content-Type", ContentType.APPLICATION_URLENCODED.toString())
-			.havingPathEqualTo("/c2id/token")
-			.havingBodyEqualTo("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
-				"&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb")
-			.respond()
-			.withStatus(401)
-			.withHeader("WWW-Authenticate", "Bearer");
 
-		// Simulate token request with invalid token
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
-		httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setBody("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
-			"&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
+        @Test
+        void test401Response()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send();
-		assertEquals(401, httpResponse.getStatusCode());
-		assertEquals("Unauthorized", httpResponse.getStatusMessage());
-		assertEquals("Bearer", httpResponse.getWWWAuthenticate());
-	}
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Authorization", "Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW")
+                        .havingHeaderEqualTo("Content-Type", ContentType.APPLICATION_URLENCODED.toString())
+                        .havingPathEqualTo("/c2id/token")
+                        .havingBodyEqualTo("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
+                                                   "&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb")
+                        .respond()
+                        .withStatus(401)
+                        .withHeader("WWW-Authenticate", "Bearer");
 
+                // Simulate token request with invalid token
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
+                httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setBody("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
+                                            "&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-	@Test
-	void test401Response_deprecated()
-		throws Exception {
+                HTTPResponse httpResponse = httpRequest.send();
+                assertEquals(401, httpResponse.getStatusCode());
+                assertEquals("Unauthorized", httpResponse.getStatusMessage());
+                assertEquals("Bearer", httpResponse.getWWWAuthenticate());
+        }
 
-		onRequest()
-			.havingMethodEqualTo("POST")
-			.havingHeaderEqualTo("Authorization", "Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW")
-			.havingHeaderEqualTo("Content-Type", ContentType.APPLICATION_URLENCODED.toString())
-			.havingPathEqualTo("/c2id/token")
-			.havingBodyEqualTo("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
-				"&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb")
-			.respond()
-			.withStatus(401)
-			.withHeader("WWW-Authenticate", "Bearer");
 
-		// Simulate token request with invalid token
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
-		httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setQuery("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
-			"&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
+        @Test
+        void test401Response_deprecated()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send();
-		assertEquals(401, httpResponse.getStatusCode());
-		assertEquals("Unauthorized", httpResponse.getStatusMessage());
-		assertEquals("Bearer", httpResponse.getWWWAuthenticate());
-	}
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Authorization", "Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW")
+                        .havingHeaderEqualTo("Content-Type", ContentType.APPLICATION_URLENCODED.toString())
+                        .havingPathEqualTo("/c2id/token")
+                        .havingBodyEqualTo("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
+                                                   "&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb")
+                        .respond()
+                        .withStatus(401)
+                        .withHeader("WWW-Authenticate", "Bearer");
 
+                // Simulate token request with invalid token
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
+                httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setQuery("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
+                                             "&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-	@Test
-	void test404Response()
-		throws Exception {
+                HTTPResponse httpResponse = httpRequest.send();
+                assertEquals(401, httpResponse.getStatusCode());
+                assertEquals("Unauthorized", httpResponse.getStatusMessage());
+                assertEquals("Bearer", httpResponse.getWWWAuthenticate());
+        }
 
-		onRequest()
-			.respond()
-			.withStatus(404);
 
-		// Simulate token request with invalid token
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/c2id/.well-known/openid"));
+        @Test
+        void test404Response()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send();
-		assertEquals(404, httpResponse.getStatusCode());
-		assertEquals("Not Found", httpResponse.getStatusMessage());
-	}
+                onRequest()
+                        .respond()
+                        .withStatus(404);
 
+                // Simulate token request with invalid token
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/c2id/.well-known/openid"));
 
-	@Test
-	void test405Response()
-		throws Exception {
+                HTTPResponse httpResponse = httpRequest.send();
+                assertEquals(404, httpResponse.getStatusCode());
+                assertEquals("Not Found", httpResponse.getStatusMessage());
+        }
 
-		onRequest()
-			.respond()
-			.withStatus(405);
 
-		// Simulate token request with invalid token
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/c2id/.well-known/openid"));
+        @Test
+        void test405Response()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send();
-		assertEquals(405, httpResponse.getStatusCode());
-		assertEquals("Method Not Allowed", httpResponse.getStatusMessage());
-	}
+                onRequest()
+                        .respond()
+                        .withStatus(405);
 
+                // Simulate token request with invalid token
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/c2id/.well-known/openid"));
 
-	@Test
-	void toHttpURLConnection()
-		throws Exception {
+                HTTPResponse httpResponse = httpRequest.send();
+                assertEquals(405, httpResponse.getStatusCode());
+                assertEquals("Method Not Allowed", httpResponse.getStatusMessage());
+        }
 
-		// Simulate token request with invalid token
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
-		httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setConnectTimeout(250);
-		httpRequest.setReadTimeout(750);
-		httpRequest.setBody("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
-			"&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-		HttpURLConnection con = httpRequest.toHttpURLConnection();
-		assertEquals("POST", con.getRequestMethod());
-		assertEquals(250, con.getConnectTimeout());
-		assertEquals(750, con.getReadTimeout());
-		assertTrue(con.getInstanceFollowRedirects());
-	}
+        @Test
+        void toHttpURLConnection()
+                throws Exception {
 
+                // Simulate token request with invalid token
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
+                httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setConnectTimeout(250);
+                httpRequest.setReadTimeout(750);
+                httpRequest.setBody("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
+                                            "&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-	@Test
-	void toHttpURLConnectionDeprecated()
-		throws Exception {
+                HttpURLConnection con = httpRequest.toHttpURLConnection();
+                assertEquals("POST", con.getRequestMethod());
+                assertEquals(250, con.getConnectTimeout());
+                assertEquals(750, con.getReadTimeout());
+                assertTrue(con.getInstanceFollowRedirects());
+        }
 
-		// Simulate token request with invalid token
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
-		httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setConnectTimeout(250);
-		httpRequest.setReadTimeout(750);
-		httpRequest.setQuery("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
-			"&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-		HttpURLConnection con = httpRequest.toHttpURLConnection();
-		assertEquals("POST", con.getRequestMethod());
-		assertEquals(250, con.getConnectTimeout());
-		assertEquals(750, con.getReadTimeout());
-		assertTrue(con.getInstanceFollowRedirects());
-	}
+        @Test
+        void toHttpURLConnectionDeprecated()
+                throws Exception {
 
+                // Simulate token request with invalid token
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
+                httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setConnectTimeout(250);
+                httpRequest.setReadTimeout(750);
+                httpRequest.setQuery("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
+                                             "&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-	@Test
-	void toHttpURLConnectionAlt()
-		throws Exception {
+                HttpURLConnection con = httpRequest.toHttpURLConnection();
+                assertEquals("POST", con.getRequestMethod());
+                assertEquals(250, con.getConnectTimeout());
+                assertEquals(750, con.getReadTimeout());
+                assertTrue(con.getInstanceFollowRedirects());
+        }
 
-		// Simulate token request with invalid token
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
-		httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		httpRequest.setConnectTimeout(250);
-		httpRequest.setReadTimeout(750);
-		httpRequest.setFollowRedirects(false);
-		httpRequest.setBody("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
-			"&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-		HttpURLConnection con = httpRequest.toHttpURLConnection();
-		assertEquals("POST", con.getRequestMethod());
-		assertEquals(250, con.getConnectTimeout());
-		assertEquals(750, con.getReadTimeout());
-		assertFalse(con.getInstanceFollowRedirects());
-	}
+        @Test
+        void toHttpURLConnectionAlt()
+                throws Exception {
 
+                // Simulate token request with invalid token
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
+                httpRequest.setAuthorization("Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW");
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                httpRequest.setConnectTimeout(250);
+                httpRequest.setReadTimeout(750);
+                httpRequest.setFollowRedirects(false);
+                httpRequest.setBody("grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA" +
+                                            "&redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb");
 
-	@Test
-	void sendGET()
-		throws Exception {
+                HttpURLConnection con = httpRequest.toHttpURLConnection();
+                assertEquals("POST", con.getRequestMethod());
+                assertEquals(250, con.getConnectTimeout());
+                assertEquals(750, con.getReadTimeout());
+                assertFalse(con.getInstanceFollowRedirects());
+        }
 
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingQueryStringEqualTo("apples=10&pears=20")
-			.respond()
-			.withStatus(200)
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
-		httpRequest.appendQueryString("apples=10&pears=20");
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+        @Test
+        void sendGET()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send();
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingQueryStringEqualTo("apples=10&pears=20")
+                        .respond()
+                        .withStatus(200)
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
 
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
+                httpRequest.appendQueryString("apples=10&pears=20");
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
 
-		JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
+                HTTPResponse httpResponse = httpRequest.send();
 
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
 
-	@Test
-	void sendGETDeprecated()
-		throws Exception {
+                JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
 
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingQueryStringEqualTo("apples=10&pears=20")
-			.respond()
-			.withStatus(200)
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
-		httpRequest.setQuery("apples=10&pears=20");
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+        @Test
+        void sendGETDeprecated()
+                throws Exception {
 
-		HTTPResponse httpResponse = httpRequest.send();
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingQueryStringEqualTo("apples=10&pears=20")
+                        .respond()
+                        .withStatus(200)
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
 
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
+                httpRequest.setQuery("apples=10&pears=20");
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
 
-		JSONArray jsonArray = httpResponse.getContentAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
+                HTTPResponse httpResponse = httpRequest.send();
 
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
 
-	@Test
-	void sendPUTDeprecated()
-		throws Exception {
+                JSONArray jsonArray = httpResponse.getContentAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
 
-		onRequest()
-			.havingMethodEqualTo("PUT")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingBodyEqualTo("{\"apples\":10}")
-			.respond()
-			.withStatus(200)
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, new URL("http://localhost:" + port() + "/path"));
-		httpRequest.setQuery("{\"apples\":10}");
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
-
-		HTTPResponse httpResponse = httpRequest.send();
+        @Test
+        void sendPUTDeprecated()
+                throws Exception {
 
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
-
-		JSONArray jsonArray = httpResponse.getContentAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
-
-
-	@Test
-	void sendPOST()
-		throws Exception {
-
-		onRequest()
-			.havingMethodEqualTo("POST")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingQueryStringEqualTo(null)
-			.respond()
-			.withStatus(200)
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path"));
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
-		httpRequest.setBody("[10, 20]");
-
-		HTTPResponse httpResponse = httpRequest.send();
-
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
-
-		JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
-
-
-	@Test
-	void sendPOSTWithQueryString()
-		throws Exception {
-
-		onRequest()
-			.havingMethodEqualTo("POST")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingQueryStringEqualTo("apples=10&pears=20")
-			.respond()
-			.withStatus(200)
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path"));
-		httpRequest.appendQueryString("apples=10&pears=20");
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
-		httpRequest.setBody("[10, 20]");
-
-		HTTPResponse httpResponse = httpRequest.send();
-
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
-
-		JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
-
-
-	@Test
-	void sendPOSTAppendQueryString()
-		throws Exception {
-
-		onRequest()
-			.havingMethodEqualTo("POST")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingQueryStringEqualTo("oranges=0&apples=10&pears=20")
-			.respond()
-			.withStatus(200)
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path?oranges=0"));
-		httpRequest.appendQueryString("apples=10&pears=20");
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
-		httpRequest.setBody("[10, 20]");
-
-		HTTPResponse httpResponse = httpRequest.send();
-
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
-
-		JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
-
-
-	@Test
-	void withOtherResponseHeaders()
-		throws Exception {
-
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingQueryStringEqualTo("apples=10&pears=20")
-			.respond()
-			.withStatus(200)
-			.withHeader("SID", "abc")
-			.withHeader("X-App", "123")
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
-		httpRequest.appendQueryString("apples=10&pears=20");
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
-
-		HTTPResponse httpResponse = httpRequest.send();
-
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
-		assertEquals("abc", httpResponse.getHeaderValue("SID"));
-		assertEquals("123", httpResponse.getHeaderValue("X-App"));
-
-		JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
+                onRequest()
+                        .havingMethodEqualTo("PUT")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingBodyEqualTo("{\"apples\":10}")
+                        .respond()
+                        .withStatus(200)
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
 
-
-	@Test
-	void sendMultiValuedHeader()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.PUT, new URL("http://localhost:" + port() + "/path"));
+                httpRequest.setQuery("{\"apples\":10}");
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+
+                HTTPResponse httpResponse = httpRequest.send();
+
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+
+                JSONArray jsonArray = httpResponse.getContentAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
+
+
+        @Test
+        void sendPOST()
+                throws Exception {
+
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingQueryStringEqualTo(null)
+                        .respond()
+                        .withStatus(200)
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path"));
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+                httpRequest.setBody("[10, 20]");
+
+                HTTPResponse httpResponse = httpRequest.send();
+
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+
+                JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
+
+
+        @Test
+        void sendPOSTWithQueryString()
+                throws Exception {
+
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingQueryStringEqualTo("apples=10&pears=20")
+                        .respond()
+                        .withStatus(200)
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path"));
+                httpRequest.appendQueryString("apples=10&pears=20");
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+                httpRequest.setBody("[10, 20]");
+
+                HTTPResponse httpResponse = httpRequest.send();
+
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+
+                JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
+
+
+        @Test
+        void sendPOSTAppendQueryString()
+                throws Exception {
+
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingQueryStringEqualTo("oranges=0&apples=10&pears=20")
+                        .respond()
+                        .withStatus(200)
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path?oranges=0"));
+                httpRequest.appendQueryString("apples=10&pears=20");
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+                httpRequest.setBody("[10, 20]");
+
+                HTTPResponse httpResponse = httpRequest.send();
+
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+
+                JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
+
+
+        @Test
+        void withOtherResponseHeaders()
+                throws Exception {
+
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingQueryStringEqualTo("apples=10&pears=20")
+                        .respond()
+                        .withStatus(200)
+                        .withHeader("SID", "abc")
+                        .withHeader("X-App", "123")
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
+                httpRequest.appendQueryString("apples=10&pears=20");
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+
+                HTTPResponse httpResponse = httpRequest.send();
+
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+                assertEquals("abc", httpResponse.getHeaderValue("SID"));
+                assertEquals("123", httpResponse.getHeaderValue("X-App"));
+
+                JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
+
+
+        @Test
+        void sendMultiValuedHeader()
+                throws Exception {
 
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/path")
-			.respond()
-			.withStatus(200)
-			.withHeader("Set-Cookie", "cookie-1")
-			.withHeader("Set-Cookie", "cookie-2")
-			.withBody("Hello, world!")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType("text/plain");
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/path")
+                        .respond()
+                        .withStatus(200)
+                        .withHeader("Set-Cookie", "cookie-1")
+                        .withHeader("Set-Cookie", "cookie-2")
+                        .withBody("Hello, world!")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType("text/plain");
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
 
-		HTTPResponse httpResponse = httpRequest.send();
+                HTTPResponse httpResponse = httpRequest.send();
 
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		assertEquals(new HashSet<>(Arrays.asList("cookie-1", "cookie-2")), new HashSet<>(httpResponse.getHeaderValues("Set-Cookie")));
-		httpResponse.ensureEntityContentType(new ContentType("text", "plain"));
-		assertEquals("Hello, world!" + LINE_SEPARATOR, httpResponse.getBody());
-	}
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                assertEquals(new HashSet<>(Arrays.asList("cookie-1", "cookie-2")), new HashSet<>(httpResponse.getHeaderValues("Set-Cookie")));
+                httpResponse.ensureEntityContentType(new ContentType("text", "plain"));
+                assertEquals("Hello, world!" + LINE_SEPARATOR, httpResponse.getBody());
+        }
+
 
+        @Test
+        void sendMultiValuedHeaderDeprecated()
+                throws Exception {
 
-	@Test
-	void sendMultiValuedHeaderDeprecated()
-		throws Exception {
+                onRequest()
+                        .havingMethodEqualTo("GET")
+                        .havingPathEqualTo("/path")
+                        .respond()
+                        .withStatus(200)
+                        .withHeader("Set-Cookie", "cookie-1")
+                        .withHeader("Set-Cookie", "cookie-2")
+                        .withBody("Hello, world!")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType("text/plain");
 
-		onRequest()
-			.havingMethodEqualTo("GET")
-			.havingPathEqualTo("/path")
-			.respond()
-			.withStatus(200)
-			.withHeader("Set-Cookie", "cookie-1")
-			.withHeader("Set-Cookie", "cookie-2")
-			.withBody("Hello, world!")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType("text/plain");
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("http://localhost:" + port() + "/path"));
+                HTTPResponse httpResponse = httpRequest.send();
 
-		HTTPResponse httpResponse = httpRequest.send();
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                assertEquals(new HashSet<>(Arrays.asList("cookie-1", "cookie-2")), new HashSet<>(httpResponse.getHeaderValues("Set-Cookie")));
+                httpResponse.ensureEntityContentType(new ContentType("text", "plain"));
+                assertEquals("Hello, world!" + LINE_SEPARATOR, httpResponse.getContent());
+        }
 
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		assertEquals(new HashSet<>(Arrays.asList("cookie-1", "cookie-2")), new HashSet<>(httpResponse.getHeaderValues("Set-Cookie")));
-		httpResponse.ensureEntityContentType(new ContentType("text", "plain"));
-		assertEquals("Hello, world!" + LINE_SEPARATOR, httpResponse.getContent());
-	}
 
+        @Test
+        void withClientCertificate()
+                throws Exception {
 
-	@Test
-	void withClientCertificate()
-		throws Exception {
+                KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+                keyPairGenerator.initialize(2048);
+                KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
-		KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-		keyPairGenerator.initialize(2048);
-		KeyPair keyPair = keyPairGenerator.generateKeyPair();
+                RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
+                RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
 
-		RSAPublicKey rsaPublicKey = (RSAPublicKey)keyPair.getPublic();
-		RSAPrivateKey rsaPrivateKey = (RSAPrivateKey)keyPair.getPrivate();
+                X509Certificate cert = X509CertificateGenerator.generateSelfSignedCertificate(
+                        new Issuer("123"),
+                        rsaPublicKey,
+                        rsaPrivateKey);
 
-		X509Certificate cert = X509CertificateGenerator.generateSelfSignedCertificate(
-			new Issuer("123"),
-			rsaPublicKey,
-			rsaPrivateKey);
+                cert.checkValidity();
 
-		cert.checkValidity();
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                assertNull(httpRequest.getClientX509Certificate());
 
-		assertNull(httpRequest.getClientX509Certificate());
+                httpRequest.setClientX509Certificate(cert);
 
-		httpRequest.setClientX509Certificate(cert);
+                assertEquals(cert, httpRequest.getClientX509Certificate());
+        }
 
-		assertEquals(cert, httpRequest.getClientX509Certificate());
-	}
 
+        @Test
+        void getAndSetDefaultHostnameVerifier() {
 
-	@Test
-	void getAndSetDefaultHostnameVerifier() {
+                HostnameVerifier mockHostnameVerifier = new HostnameVerifier() {
+                        @Override
+                        public boolean verify(String s, SSLSession sslSession) {
+                                return false;
+                        }
+                };
 
-		HostnameVerifier mockHostnameVerifier = new HostnameVerifier() {
-			@Override
-			public boolean verify(String s, SSLSession sslSession) {
-				return false;
-			}
-		};
+                HostnameVerifier defaultHostnameVerifier = HTTPRequest.getDefaultHostnameVerifier();
 
-		HostnameVerifier defaultHostnameVerifier = HTTPRequest.getDefaultHostnameVerifier();
+                assertNotNull(defaultHostnameVerifier);
 
-		assertNotNull(defaultHostnameVerifier);
+                HTTPRequest.setDefaultHostnameVerifier(mockHostnameVerifier);
 
-		HTTPRequest.setDefaultHostnameVerifier(mockHostnameVerifier);
+                assertEquals(mockHostnameVerifier, HTTPRequest.getDefaultHostnameVerifier());
+        }
 
-		assertEquals(mockHostnameVerifier, HTTPRequest.getDefaultHostnameVerifier());
-	}
 
+        @Test
+        void rejectNullDefaultHostnameVerifier() {
 
-	@Test
-	void rejectNullDefaultHostnameVerifier() {
+                try {
+                        HTTPRequest.setDefaultHostnameVerifier(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The hostname verifier must not be null", e.getMessage());
+                }
+        }
 
-		try {
-			HTTPRequest.setDefaultHostnameVerifier(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The hostname verifier must not be null", e.getMessage());
-		}
-	}
 
+        @Test
+        void rejectNullDefaultSSLSocketFactory() {
 
-	@Test
-	void rejectNullDefaultSSLSocketFactory() {
+                try {
+                        HTTPRequest.setDefaultSSLSocketFactory(null);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The SSL socket factory must not be null", e.getMessage());
+                }
+        }
 
-		try {
-			HTTPRequest.setDefaultSSLSocketFactory(null);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The SSL socket factory must not be null", e.getMessage());
-		}
-	}
 
+        @Test
+        void getAndSetSubjectDN()
+                throws Exception {
 
-	@Test
-	void getAndSetSubjectDN()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                assertNull(httpRequest.getClientX509CertificateSubjectDN());
+                httpRequest.setClientX509CertificateSubjectDN("cn=subject");
+                assertEquals("cn=subject", httpRequest.getClientX509CertificateSubjectDN());
+        }
 
-		assertNull(httpRequest.getClientX509CertificateSubjectDN());
-		httpRequest.setClientX509CertificateSubjectDN("cn=subject");
-		assertEquals("cn=subject", httpRequest.getClientX509CertificateSubjectDN());
-	}
 
+        @Test
+        void getAndSetRootDN()
+                throws Exception {
 
-	@Test
-	void getAndSetRootDN()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                assertNull(httpRequest.getClientX509CertificateRootDN());
+                httpRequest.setClientX509CertificateRootDN("cn=root");
+                assertEquals("cn=root", httpRequest.getClientX509CertificateRootDN());
+        }
 
-		assertNull(httpRequest.getClientX509CertificateRootDN());
-		httpRequest.setClientX509CertificateRootDN("cn=root");
-		assertEquals("cn=root", httpRequest.getClientX509CertificateRootDN());
-	}
 
+        @Test
+        void clientIP()
+                throws Exception {
 
-	@Test
-	void clientIP()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                assertNull(httpRequest.getClientIPAddress());
 
-		assertNull(httpRequest.getClientIPAddress());
+                String ip = "192.168.0.1";
+                httpRequest.setClientIPAddress(ip);
+                assertEquals(ip, httpRequest.getClientIPAddress());
+        }
 
-		String ip = "192.168.0.1";
-		httpRequest.setClientIPAddress(ip);
-		assertEquals(ip, httpRequest.getClientIPAddress());
-	}
 
+        @Test
+        void multivaluedHeader()
+                throws Exception {
 
-	@Test
-	void multivaluedHeader()
-		throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                List<String> headerValues = Arrays.asList("V1", "V2");
 
-		List<String> headerValues = Arrays.asList("V1", "V2");
+                httpRequest.setHeader("X-Header", "V1", "V2");
 
-		httpRequest.setHeader("X-Header", "V1", "V2");
+                assertEquals(headerValues, httpRequest.getHeaderValues("X-Header"));
 
-		assertEquals(headerValues, httpRequest.getHeaderValues("X-Header"));
+                assertEquals("V1", httpRequest.getHeaderValue("X-Header"));
+        }
 
-		assertEquals("V1", httpRequest.getHeaderValue("X-Header"));
-	}
 
+        @Test
+        void proxy()
+                throws Exception {
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Host", "localhost:0")
+                        .respond()
+                        .withStatus(999);
 
-	@Test
-	void proxy() throws Exception {
-		onRequest()
-				.havingMethodEqualTo("POST")
-				.havingHeaderEqualTo("Host", "localhost:0")
-				.respond()
-				.withStatus(999);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:0/c2id/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:0/c2id/token"));
+                assertNull(httpRequest.getProxy());
 
-		assertNull(httpRequest.getProxy());
+                // Set proxy to use on this request
+                Proxy proxy = new Proxy(Type.HTTP, new InetSocketAddress("localhost", port()));
+                httpRequest.setProxy(proxy);
 
-		// Set proxy to use on this request
-		Proxy proxy = new Proxy(Type.HTTP, new InetSocketAddress("localhost", port()));
-		httpRequest.setProxy(proxy);
+                assertEquals(proxy, httpRequest.getProxy());
 
-		assertEquals(proxy, httpRequest.getProxy());
+                HTTPResponse httpResponse = httpRequest.send();
+                assertEquals(999, httpResponse.getStatusCode());
+        }
 
-		HTTPResponse httpResponse = httpRequest.send();
-		assertEquals(999, httpResponse.getStatusCode());
-	}
 
+        @Test
+        void noProxy()
+                throws Exception {
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Host", "localhost:" + port())
+                        .respond()
+                        .withStatus(999);
 
-	@Test
-	void noProxy() throws Exception{
-		onRequest()
-				.havingMethodEqualTo("POST")
-				.havingHeaderEqualTo("Host","localhost:" + port())
-				.respond()
-				.withStatus(999);
+                //No proxy set, default should be to not use a proxy (if none was set either via System properties or ProxySelector)
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
 
-		//No proxy set, default should be to not use a proxy (if none was set either via System properties or ProxySelector)
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/c2id/token"));
+                HTTPResponse httpResponse = httpRequest.send();
+                assertEquals(999, httpResponse.getStatusCode());
+        }
 
-		HTTPResponse httpResponse = httpRequest.send();
-		assertEquals(999, httpResponse.getStatusCode());
-	}
 
+        @Test
+        void dPoP()
+                throws Exception {
 
-	@Test
-	void dPoP() throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                assertNull(httpRequest.getDPoP());
 
-		assertNull(httpRequest.getDPoP());
+                RSAKey rsaJWK = new RSAKeyGenerator(2048)
+                        .generate();
 
-		RSAKey rsaJWK = new RSAKeyGenerator(2048)
-			.generate();
+                SignedJWT dPoP = new DefaultDPoPProofFactory(rsaJWK, JWSAlgorithm.RS256)
+                        .createDPoPJWT(httpRequest.getMethod().name(), httpRequest.getURI());
 
-		SignedJWT dPoP = new DefaultDPoPProofFactory(rsaJWK, JWSAlgorithm.RS256)
-			.createDPoPJWT(httpRequest.getMethod().name(), httpRequest.getURI());
+                httpRequest.setDPoP(dPoP);
 
-		httpRequest.setDPoP(dPoP);
+                assertEquals(dPoP.serialize(), httpRequest.getHeaderValue("DPoP"));
 
-		assertEquals(dPoP.serialize(), httpRequest.getHeaderValue("DPoP"));
+                assertEquals(dPoP.serialize(), httpRequest.getDPoP().serialize());
+        }
 
-		assertEquals(dPoP.serialize(), httpRequest.getDPoP().serialize());
-	}
 
+        @Test
+        void dPoPIllegal()
+                throws Exception {
 
-	@Test
-	void dPoPIllegal() throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                httpRequest.setHeader("DPoP", "illegal-jwt");
 
-		httpRequest.setHeader("DPoP", "illegal-jwt");
+                assertNull(httpRequest.getDPoP());
 
-		assertNull(httpRequest.getDPoP());
+                try {
+                        httpRequest.getPoPWithException();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
+                        java.text.ParseException cause = (java.text.ParseException)e.getCause();
+                        assertEquals("Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", cause.getMessage());
+                }
+        }
 
-		try {
-			httpRequest.getPoPWithException();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", e.getMessage());
-			java.text.ParseException cause = (java.text.ParseException) e.getCause();
-			assertEquals("Invalid serialized unsecured/JWS/JWE object: Missing part delimiters", cause.getMessage());
-		}
-	}
 
+        @Test
+        void dPoPSetNull()
+                throws Exception {
 
-	@Test
-	void dPoPSetNull() throws Exception {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
+                httpRequest.setDPoP(null);
+                assertNull(httpRequest.getDPoP());
+        }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
-		httpRequest.setDPoP(null);
-		assertNull(httpRequest.getDPoP());
-	}
 
+        @Test
+        void urlWithFragment()
+                throws Exception {
 
-	@Test
-	void urlWithFragment()
-		throws Exception {
+                String urlString = "http://localhost:8080/path/abc?query#fragment";
+                URL url = new URL(urlString);
 
-		String urlString = "http://localhost:8080/path/abc?query#fragment";
-		URL url = new URL(urlString);
+                assertEquals(urlString, url.toString());
 
-		assertEquals(urlString, url.toString());
+                assertEquals("http", url.getProtocol());
+                assertEquals("localhost:8080", url.getAuthority());
+                assertEquals("/path/abc", url.getPath());
+                assertEquals("query", url.getQuery());
+                assertEquals("fragment", url.getRef());
+        }
 
-		assertEquals("http", url.getProtocol());
-		assertEquals("localhost:8080", url.getAuthority());
-		assertEquals("/path/abc", url.getPath());
-		assertEquals("query", url.getQuery());
-		assertEquals("fragment", url.getRef());
-	}
 
+        @Test
+        void ensureMethodsSingleMethodMatch()
+                throws Exception {
 
-	@Test
-	void ensureMethodsSingleMethodMatch()
-		throws Exception {
+                URL url = new URL("https://localhost/login");
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
 
-		URL url = new URL("https://localhost/login");
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+                request.ensureMethods(HTTPRequest.Method.POST);
+        }
 
-		request.ensureMethods(HTTPRequest.Method.POST);
-	}
 
+        @Test
+        void ensureMethodsSingleMethodMismatch()
+                throws Exception {
 
-	@Test
-	void ensureMethodsSingleMethodMismatch()
-		throws Exception {
+                URL url = new URL("https://localhost/login");
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
 
-		URL url = new URL("https://localhost/login");
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+                try {
+                        request.ensureMethods(HTTPRequest.Method.GET);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP request method must be one of [GET]", e.getMessage());
+                }
+        }
 
-		try {
-			request.ensureMethods(HTTPRequest.Method.GET);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP request method must be one of [GET]", e.getMessage());
-		}
-	}
 
+        @Test
+        void ensureMethodsMultipleMethodsMatch()
+                throws Exception {
 
-	@Test
-	void ensureMethodsMultipleMethodsMatch()
-		throws Exception {
+                URL url = new URL("https://localhost/login");
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
 
-		URL url = new URL("https://localhost/login");
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+                request.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+        }
 
-		request.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
-	}
 
+        @Test
+        void ensureMethodsMultipleMethodsMismatch()
+                throws Exception {
 
-	@Test
-	void ensureMethodsMultipleMethodsMismatch()
-		throws Exception {
+                URL url = new URL("https://localhost/login");
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.DELETE, url);
 
-		URL url = new URL("https://localhost/login");
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.DELETE, url);
+                try {
+                        request.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
+                }
+        }
 
-		try {
-			request.ensureMethods(HTTPRequest.Method.GET, HTTPRequest.Method.POST);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP request method must be one of [GET, POST]", e.getMessage());
-		}
-	}
 
+        @Test
+        void ensureMethodsEmptyArray()
+                throws Exception {
 
-	@Test
-	void ensureMethodsEmptyArray()
-		throws Exception {
+                URL url = new URL("https://localhost/login");
+                HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
 
-		URL url = new URL("https://localhost/login");
-		HTTPRequest request = new HTTPRequest(HTTPRequest.Method.POST, url);
+                try {
+                        request.ensureMethods();
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The expected methods must not be empty", e.getMessage());
+                }
+        }
 
-		try {
-			request.ensureMethods();
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The expected methods must not be empty", e.getMessage());
-		}
-	}
 
-	@Test
-	void sendPOSTDebugCloseStreamsExceptions()
-		throws Exception {
+        @Test
+        void sendPOSTDebugCloseStreamsExceptions()
+                throws Exception {
 
-		onRequest()
-			.havingMethodEqualTo("POST")
-			.havingHeaderEqualTo("Authorization", "Bearer xyz")
-			.havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
-			.havingPathEqualTo("/path")
-			.havingQueryStringEqualTo(null)
-			.respond()
-			.withStatus(200)
-			.withBody("[10, 20]")
-			.withEncoding(StandardCharsets.UTF_8)
-			.withContentType(ContentType.APPLICATION_JSON.toString());
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingHeaderEqualTo("Authorization", "Bearer xyz")
+                        .havingHeaderEqualTo("Accept", ContentType.APPLICATION_JSON.toString())
+                        .havingPathEqualTo("/path")
+                        .havingQueryStringEqualTo(null)
+                        .respond()
+                        .withStatus(200)
+                        .withBody("[10, 20]")
+                        .withEncoding(StandardCharsets.UTF_8)
+                        .withContentType(ContentType.APPLICATION_JSON.toString());
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path"));
-		httpRequest.setFragment("fragment");
-		httpRequest.setAuthorization("Bearer xyz");
-		httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
-		httpRequest.setBody("[10, 20]");
-		httpRequest.setDebugCloseStreams(true);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("http://localhost:" + port() + "/path"));
+                httpRequest.setFragment("fragment");
+                httpRequest.setAuthorization("Bearer xyz");
+                httpRequest.setAccept(ContentType.APPLICATION_JSON.toString());
+                httpRequest.setBody("[10, 20]");
+                httpRequest.setDebugCloseStreams(true);
 
-		HTTPResponse httpResponse = httpRequest.send();
+                HTTPResponse httpResponse = httpRequest.send();
 
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals("OK", httpResponse.getStatusMessage());
-		httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals("OK", httpResponse.getStatusMessage());
+                httpResponse.ensureEntityContentType(ContentType.APPLICATION_JSON);
 
-		JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
-		assertEquals(10L, jsonArray.get(0));
-		assertEquals(20L, jsonArray.get(1));
-		assertEquals(2, jsonArray.size());
-	}
+                JSONArray jsonArray = httpResponse.getBodyAsJSONArray();
+                assertEquals(10L, jsonArray.get(0));
+                assertEquals(20L, jsonArray.get(1));
+                assertEquals(2, jsonArray.size());
+        }
 }

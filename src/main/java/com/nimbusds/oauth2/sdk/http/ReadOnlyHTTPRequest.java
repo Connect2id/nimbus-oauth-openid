@@ -21,6 +21,7 @@ package com.nimbusds.oauth2.sdk.http;
 import java.net.URI;
 import java.net.URL;
 
+
 /**
  * Read-only HTTP request.
  */
@@ -54,8 +55,7 @@ public interface ReadOnlyHTTPRequest extends ReadOnlyHTTPMessage {
         /**
          * Gets the HTTP connect timeout.
          *
-         * @return The HTTP connect timeout, in milliseconds. Zero implies no
-         *         timeout.
+         * @return The HTTP connect timeout, in milliseconds. Zero implies no timeout.
          */
         int getConnectTimeout();
 
@@ -63,8 +63,7 @@ public interface ReadOnlyHTTPRequest extends ReadOnlyHTTPMessage {
         /**
          * Gets the HTTP response read timeout.
          *
-         * @return The HTTP response read timeout, in milliseconds. Zero
-         *         implies no timeout.
+         * @return The HTTP response read timeout, in milliseconds. Zero implies no timeout.
          */
         int getReadTimeout();
 }

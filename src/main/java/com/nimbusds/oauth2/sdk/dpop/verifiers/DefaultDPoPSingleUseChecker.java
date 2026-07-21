@@ -18,95 +18,95 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
+import com.nimbusds.oauth2.sdk.id.JWTID;
+import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
+import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
+import net.jcip.annotations.ThreadSafe;
+
 import java.util.Date;
 import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
 
-import net.jcip.annotations.ThreadSafe;
-
-import com.nimbusds.oauth2.sdk.id.JWTID;
-import com.nimbusds.oauth2.sdk.util.singleuse.AlreadyUsedException;
-import com.nimbusds.oauth2.sdk.util.singleuse.SingleUseChecker;
-
 
 /**
- * DPoP proof JWT single use checker. Caches a hash of the checked DPoP JWT
- * "jti" (JWT ID) claims for a given DPoP issuer. The checker should be
- * {@link #shutdown() shut down} when no longer in use.
+ * DPoP proof JWT single use checker. Caches a hash of the checked DPoP JWT "jti" (JWT ID) claims
+ * for a given DPoP issuer. The checker should be {@link #shutdown() shut down} when no longer in
+ * use.
  */
 @ThreadSafe
 @Deprecated
 public class DefaultDPoPSingleUseChecker implements SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> {
 
-	private final Timer timer;
 
-	private final ConcurrentHashMap<String,Long> cachedJTIs = new ConcurrentHashMap<>();
-
-
-	/**
-	 * Creates a new DPoP proof JWT single use checker.
-	 *
-	 * @param lifetimeSeconds      The lifetime of cached DPoP proof "jti"
-	 *                             (JWT ID) claims, in seconds.
-	 * @param purgeIntervalSeconds The interval in seconds for purging the
-	 *                             cached "jti" (JWT ID) claims of checked
-	 *                             DPoP proofs.
-	 */
-	public DefaultDPoPSingleUseChecker(final long lifetimeSeconds,
-					   final long purgeIntervalSeconds) {
-
-		timer = new Timer("dpop-single-use-jti-cache-purge-task", true);
-
-		timer.schedule(
-			new TimerTask() {
-				@Override
-				public void run() {
-					final long nowMS = new Date().getTime();
-					final long expHorizon = nowMS - lifetimeSeconds * 1000;
-					for (Map.Entry<String, Long> en: cachedJTIs.entrySet()) {
-						if (en.getValue() < expHorizon) {
-							cachedJTIs.remove(en.getKey());
-						}
-					}
-				}
-			},
-			purgeIntervalSeconds * 1000,
-			purgeIntervalSeconds * 1000);
-	}
+        private final Timer timer;
 
 
-	@Override
-	public void markAsUsed(final Map.Entry<DPoPIssuer, JWTID> object)
-		throws AlreadyUsedException {
-
-		String key = object.getKey().getValue() + ":" + InMemoryDPoPSingleUseChecker.computeSHA256(object.getValue());
-
-		long nowMS = new Date().getTime();
-
-		if (cachedJTIs.putIfAbsent(key, nowMS) != null) {
-			throw new AlreadyUsedException("Detected jti replay");
-		}
-	}
+        private final ConcurrentHashMap<String, Long> cachedJTIs = new ConcurrentHashMap<>();
 
 
-	/**
-	 * Returns the number of cached items.
-	 *
-	 * @return The cached items, zero if none.
-	 */
-	public int getCacheSize() {
+        /**
+         * Creates a new DPoP proof JWT single use checker.
+         *
+         * @param lifetimeSeconds      The lifetime of cached DPoP proof "jti" (JWT ID) claims, in
+         *                             seconds.
+         * @param purgeIntervalSeconds The interval in seconds for purging the cached "jti" (JWT ID)
+         *                             claims of checked DPoP proofs.
+         */
+        public DefaultDPoPSingleUseChecker(final long lifetimeSeconds,
+                                           final long purgeIntervalSeconds) {
 
-		return cachedJTIs.size();
-	}
+                timer = new Timer("dpop-single-use-jti-cache-purge-task", true);
+
+                timer.schedule(
+                        new TimerTask() {
+                                @Override
+                                public void run() {
+                                        final long nowMS = new Date().getTime();
+                                        final long expHorizon = nowMS - lifetimeSeconds * 1000;
+                                        for (Map.Entry<String, Long> en: cachedJTIs.entrySet()) {
+                                                if (en.getValue() < expHorizon) {
+                                                        cachedJTIs.remove(en.getKey());
+                                                }
+                                        }
+                                }
+                        },
+                        purgeIntervalSeconds * 1000,
+                        purgeIntervalSeconds * 1000);
+        }
 
 
-	/**
-	 * Shuts down this checker and frees any associated resources.
-	 */
-	public void shutdown() {
+        @Override
+        public void markAsUsed(final Map.Entry<DPoPIssuer, JWTID> object)
+                throws AlreadyUsedException {
 
-		timer.cancel();
-	}
+                String key = object.getKey().getValue() + ":" + InMemoryDPoPSingleUseChecker.computeSHA256(object.getValue());
+
+                long nowMS = new Date().getTime();
+
+                if (cachedJTIs.putIfAbsent(key, nowMS) != null) {
+                        throw new AlreadyUsedException("Detected jti replay");
+                }
+        }
+
+
+        /**
+         * Returns the number of cached items.
+         *
+         * @return The cached items, zero if none.
+         */
+        public int getCacheSize() {
+
+                return cachedJTIs.size();
+        }
+
+
+        /**
+         * Shuts down this checker and frees any associated resources.
+         */
+        public void shutdown() {
+
+                timer.cancel();
+        }
 }

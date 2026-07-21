@@ -34,77 +34,78 @@ import static org.junit.jupiter.api.Assertions.fail;
 public class DefaultDPoPSingleUseCheckerTest {
 
 
-	DefaultDPoPSingleUseChecker checker;
+        DefaultDPoPSingleUseChecker checker;
 
 
-	public static final long LIFETIME_SECONDS = 2;
+        public static final long LIFETIME_SECONDS = 2;
 
 
-	public static final long PURGE_INTERVAL_SECONDS = 3;
+        public static final long PURGE_INTERVAL_SECONDS = 3;
 
 
-	@BeforeEach
-	void setUp()
-		throws Exception {
+        @BeforeEach
+        void setUp()
+                throws Exception {
 
-		checker = new DefaultDPoPSingleUseChecker(
-			LIFETIME_SECONDS,
-			PURGE_INTERVAL_SECONDS
-		);
-	}
-
-
-	@AfterEach
-	void tearDown()
-		throws Exception {
-
-		if (checker == null) {
-			return;
-		}
-
-		checker.shutdown();
-	}
+                checker = new DefaultDPoPSingleUseChecker(
+                        LIFETIME_SECONDS,
+                        PURGE_INTERVAL_SECONDS
+                );
+        }
 
 
-	@Test
-	void run() throws Exception {
+        @AfterEach
+        void tearDown()
+                throws Exception {
 
-		assertEquals(0, checker.getCacheSize());
+                if (checker == null) {
+                        return;
+                }
 
-		DPoPIssuer issuer = new DPoPIssuer("client-123");
-		JWTID jti = new JWTID(12);
+                checker.shutdown();
+        }
 
-		Map.Entry<DPoPIssuer, JWTID> en = new AbstractMap.SimpleImmutableEntry<>(
-			issuer,
-			jti
-		);
 
-		checker.markAsUsed(en);
+        @Test
+        void run()
+                throws Exception {
 
-		assertEquals(1, checker.getCacheSize());
+                assertEquals(0, checker.getCacheSize());
 
-		// Replay
-		try {
-			checker.markAsUsed(en);
-			fail();
-		} catch (AlreadyUsedException e) {
-			assertEquals("Detected jti replay", e.getMessage());
-		}
+                DPoPIssuer issuer = new DPoPIssuer("client-123");
+                JWTID jti = new JWTID(12);
 
-		Thread.sleep(PURGE_INTERVAL_SECONDS * 1000 * 2);
+                Map.Entry<DPoPIssuer, JWTID> en = new AbstractMap.SimpleImmutableEntry<>(
+                        issuer,
+                        jti
+                );
 
-		assertEquals(0, checker.getCacheSize());
+                checker.markAsUsed(en);
 
-		checker.markAsUsed(en);
+                assertEquals(1, checker.getCacheSize());
 
-		assertEquals(1, checker.getCacheSize());
+                // Replay
+                try {
+                        checker.markAsUsed(en);
+                        fail();
+                } catch (AlreadyUsedException e) {
+                        assertEquals("Detected jti replay", e.getMessage());
+                }
 
-		// Replay
-		try {
-			checker.markAsUsed(en);
-			fail();
-		} catch (AlreadyUsedException e) {
-			assertEquals("Detected jti replay", e.getMessage());
-		}
-	}
+                Thread.sleep(PURGE_INTERVAL_SECONDS * 1000 * 2);
+
+                assertEquals(0, checker.getCacheSize());
+
+                checker.markAsUsed(en);
+
+                assertEquals(1, checker.getCacheSize());
+
+                // Replay
+                try {
+                        checker.markAsUsed(en);
+                        fail();
+                } catch (AlreadyUsedException e) {
+                        assertEquals("Detected jti replay", e.getMessage());
+                }
+        }
 }

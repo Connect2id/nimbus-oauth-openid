@@ -29,15 +29,12 @@ import java.util.Objects;
 
 /**
  * Client information response.
- *
  * <p>Example HTTP response:
- *
  * <pre>
  * HTTP/1.1 200 OK
  * Content-Type: application/json
  * Cache-Control: no-store
  * Pragma: no-cache
- *
  * {
  *  "registration_access_token"  : "reg-23410913-abewfq.123483",
  *  "registration_client_uri"    : "https://server.example.com/register/s6BhdRkqt3",
@@ -56,9 +53,7 @@ import java.util.Objects;
  *  "jwks_uri"                   : "https://client.example.org/my_public_keys.jwks"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Dynamic Client Registration Management Protocol (RFC 7592)
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
@@ -66,98 +61,96 @@ import java.util.Objects;
  */
 @Immutable
 public class ClientInformationResponse
-	extends ClientRegistrationResponse
-	implements SuccessResponse {
+        extends ClientRegistrationResponse
+        implements SuccessResponse {
 
 
-	/**
-	 * The client information.
-	 */
-	private final ClientInformation clientInfo;
+        /**
+         * The client information.
+         */
+        private final ClientInformation clientInfo;
 
 
-	/**
-	 * {@code true} for a newly registered client.
-	 */
-	private final boolean forNewClient;
+        /**
+         * {@code true} for a newly registered client.
+         */
+        private final boolean forNewClient;
 
 
-	/**
-	 * Creates a new client information response.
-	 *
-	 * @param clientInfo   The client information. Must not be
-	 *                     {@code null}.
-	 * @param forNewClient {@code true} for a newly registered client,
-	 *                     {@code false} for a retrieved or updated client.
-	 */
-	public ClientInformationResponse(final ClientInformation clientInfo,
-					 final boolean forNewClient) {
+        /**
+         * Creates a new client information response.
+         *
+         * @param clientInfo   The client information. Must not be {@code null}.
+         * @param forNewClient {@code true} for a newly registered client, {@code false} for a
+         *                     retrieved or updated client.
+         */
+        public ClientInformationResponse(final ClientInformation clientInfo,
+                                         final boolean forNewClient) {
 
-		this.clientInfo = Objects.requireNonNull(clientInfo);
-		this.forNewClient = forNewClient;
-	}
-
-
-	@Override
-	public boolean indicatesSuccess() {
-
-		return true;
-	}
+                this.clientInfo = Objects.requireNonNull(clientInfo);
+                this.forNewClient = forNewClient;
+        }
 
 
-	/**
-	 * Gets the client information.
-	 *
-	 * @return The client information.
-	 */
-	public ClientInformation getClientInformation() {
+        @Override
+        public boolean indicatesSuccess() {
 
-		return clientInfo;
-	}
+                return true;
+        }
 
 
-	/**
-	 * Checks if the client information response is for a new client.
-	 *
-	 * @return {@code true} for a newly registered client, {@code false}
-	 *         for a retrieved or updated client.
-	 */
-	public boolean isForNewClient() {
+        /**
+         * Gets the client information.
+         *
+         * @return The client information.
+         */
+        public ClientInformation getClientInformation() {
 
-		return forNewClient;
-	}
-
-
-	@Override
-	public HTTPResponse toHTTPResponse() {
-
-		// 201 for POST, 200 for GET or PUT
-		HTTPResponse httpResponse = new HTTPResponse(forNewClient ? HTTPResponse.SC_CREATED : HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
-		httpResponse.setBody(clientInfo.toJSONObject().toString());
-		return httpResponse;
-	}
+                return clientInfo;
+        }
 
 
-	/**
-	 * Parses a client information response from the specified
-	 * HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The client information response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        client information response.
-	 */
-	public static ClientInformationResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Checks if the client information response is for a new client.
+         *
+         * @return {@code true} for a newly registered client, {@code false} for a retrieved or
+         * updated client.
+         */
+        public boolean isForNewClient() {
 
-		httpResponse.ensureStatusCode(HTTPResponse.SC_OK, HTTPResponse.SC_CREATED);
-		ClientInformation clientInfo = ClientInformation.parse(httpResponse.getBodyAsJSONObject());
-		boolean forNewClient = HTTPResponse.SC_CREATED == httpResponse.getStatusCode();
-		return new ClientInformationResponse(clientInfo, forNewClient);
-	}
+                return forNewClient;
+        }
+
+
+        @Override
+        public HTTPResponse toHTTPResponse() {
+
+                // 201 for POST, 200 for GET or PUT
+                HTTPResponse httpResponse = new HTTPResponse(forNewClient ? HTTPResponse.SC_CREATED : HTTPResponse.SC_OK);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
+                httpResponse.setBody(clientInfo.toJSONObject().toString());
+                return httpResponse;
+        }
+
+
+        /**
+         * Parses a client information response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The client information response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a client information
+         *                        response.
+         */
+        public static ClientInformationResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCode(HTTPResponse.SC_OK, HTTPResponse.SC_CREATED);
+                ClientInformation clientInfo = ClientInformation.parse(httpResponse.getBodyAsJSONObject());
+                boolean forNewClient = HTTPResponse.SC_CREATED == httpResponse.getStatusCode();
+                return new ClientInformationResponse(clientInfo, forNewClient);
+        }
 }

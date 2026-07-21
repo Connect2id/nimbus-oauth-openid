@@ -31,35 +31,35 @@ import java.util.Iterator;
 class Utils {
 
 
-	/**
-	 * Ensures that all client authentication candidates share the same
-	 * {@code client_id}.
-	 *
-	 * @param candidates The client authentication candidates. Must not
-	 *                   be {@code null} or empty.
-	 *
-	 * @return The common client ID.
-	 *
-	 * @throws ParseException If the candidates have different client IDs.
-	 */
-	static ClientID ensureSameClientID(final Collection<? extends ClientAuthentication> candidates)
-		throws ParseException {
+        /**
+         * Ensures that all client authentication candidates share the same {@code client_id}.
+         *
+         * @param candidates The client authentication candidates. Must not be {@code null} or
+         *                   empty.
+         *
+         * @return The common client ID.
+         *
+         * @throws ParseException If the candidates have different client IDs.
+         */
+        static ClientID ensureSameClientID(final Collection<? extends ClientAuthentication> candidates)
+                throws ParseException {
 
-		Iterator<? extends ClientAuthentication> it = candidates.iterator();
-		ClientID clientID = it.next().getClientID();
+                Iterator<? extends ClientAuthentication> it = candidates.iterator();
+                ClientID clientID = it.next().getClientID();
 
-		while (it.hasNext()) {
+                while (it.hasNext()) {
 
-			ClientID otherID = it.next().getClientID();
+                        ClientID otherID = it.next().getClientID();
 
-			if (! clientID.equals(otherID)) {
-				throw new ParseException("The client authentication methods have different client_id values");
-			}
-		}
+                        if (!clientID.equals(otherID)) {
+                                throw new ParseException("The client authentication methods have different client_id values");
+                        }
+                }
 
-		return clientID;
-	}
+                return clientID;
+        }
 
 
-	private Utils() { }
+        private Utils() {
+        }
 }

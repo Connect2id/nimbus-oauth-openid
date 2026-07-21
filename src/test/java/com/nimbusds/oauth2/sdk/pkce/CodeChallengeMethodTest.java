@@ -21,64 +21,64 @@ package com.nimbusds.oauth2.sdk.pkce;
 import com.nimbusds.oauth2.sdk.ParseException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class CodeChallengeMethodTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("plain", CodeChallengeMethod.PLAIN.getValue());
-		assertEquals("S256", CodeChallengeMethod.S256.getValue());
-	}
-
-
-	@Test
-	void testDefault() {
-
-		assertEquals(CodeChallengeMethod.PLAIN, CodeChallengeMethod.getDefault());
-	}
+                assertEquals("plain", CodeChallengeMethod.PLAIN.getValue());
+                assertEquals("S256", CodeChallengeMethod.S256.getValue());
+        }
 
 
-	@Test
-	void parse() throws Exception {
+        @Test
+        void testDefault() {
 
-		assertEquals(CodeChallengeMethod.PLAIN, CodeChallengeMethod.parse("plain"));
-		assertEquals(CodeChallengeMethod.S256, CodeChallengeMethod.parse("S256"));
-		assertEquals(new CodeChallengeMethod("S512"), CodeChallengeMethod.parse("S512"));
-	}
+                assertEquals(CodeChallengeMethod.PLAIN, CodeChallengeMethod.getDefault());
+        }
 
 
-	@Test
-	void parseEquality() throws Exception {
+        @Test
+        void parse()
+                throws Exception {
 
-		assertSame(CodeChallengeMethod.parse("plain"), CodeChallengeMethod.PLAIN);
-		assertSame(CodeChallengeMethod.parse("S256"), CodeChallengeMethod.S256);
-	}
-
-
-	@Test
-	void parseNull() {
-		try {
-			CodeChallengeMethod.parse("");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Illegal code challenge method: The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertEquals(CodeChallengeMethod.PLAIN, CodeChallengeMethod.parse("plain"));
+                assertEquals(CodeChallengeMethod.S256, CodeChallengeMethod.parse("S256"));
+                assertEquals(new CodeChallengeMethod("S512"), CodeChallengeMethod.parse("S512"));
+        }
 
 
-	@Test
-	void parseEmpty() {
-		try {
-			CodeChallengeMethod.parse("");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Illegal code challenge method: The value must not be null or blank", e.getMessage());
-		}
-	}
+        @Test
+        void parseEquality()
+                throws Exception {
+
+                assertSame(CodeChallengeMethod.parse("plain"), CodeChallengeMethod.PLAIN);
+                assertSame(CodeChallengeMethod.parse("S256"), CodeChallengeMethod.S256);
+        }
+
+
+        @Test
+        void parseNull() {
+                try {
+                        CodeChallengeMethod.parse("");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Illegal code challenge method: The value must not be null or blank", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseEmpty() {
+                try {
+                        CodeChallengeMethod.parse("");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Illegal code challenge method: The value must not be null or blank", e.getMessage());
+                }
+        }
 }

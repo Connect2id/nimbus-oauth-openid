@@ -25,10 +25,10 @@ package com.nimbusds.oauth2.sdk.http;
 public interface HTTPRequestConfigurator {
 
 
-    /**
-     * Configures the specified {@link HTTPRequest} instance.
-     *
-     * @param httpRequest The request instance.
-     */
-    void configure(final HTTPRequest httpRequest);
+        /**
+         * Configures the specified {@link HTTPRequest} instance.
+         *
+         * @param httpRequest The request instance.
+         */
+        void configure(final HTTPRequest httpRequest);
 }

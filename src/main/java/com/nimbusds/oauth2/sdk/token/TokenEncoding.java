@@ -24,14 +24,14 @@ package com.nimbusds.oauth2.sdk.token;
 public enum TokenEncoding {
 
 
-	/**
-	 * Opaque secure identifier.
-	 */
-	IDENTIFIER,
+        /**
+         * Opaque secure identifier.
+         */
+        IDENTIFIER,
 
 
-	/**
-	 * Self-contained, the authorisation is encoded (e.g. as JWT).
-	 */
-	SELF_CONTAINED
+        /**
+         * Self-contained, the authorisation is encoded (e.g. as JWT).
+         */
+        SELF_CONTAINED
 }

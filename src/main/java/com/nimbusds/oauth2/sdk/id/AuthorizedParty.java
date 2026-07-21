@@ -22,33 +22,31 @@ import net.jcip.annotations.Immutable;
 
 
 /**
- * Authorised party.
- * Use {@link com.nimbusds.openid.connect.sdk.claims.AuthorizedParty} instead.
+ * Authorised party. Use {@link com.nimbusds.openid.connect.sdk.claims.AuthorizedParty} instead.
  */
 @Deprecated
 @Immutable
 public final class AuthorizedParty extends Identifier {
 
 
-	private static final long serialVersionUID = -3566098638112409284L;
+        private static final long serialVersionUID = -3566098638112409284L;
 
 
-	/**
-	 * Creates a new authorised party identifier with the specified value.
-	 *
-	 * @param value The authorised party value. Must not be {@code null}
-	 *              or empty string.
-	 */
-	public AuthorizedParty(final String value) {
+        /**
+         * Creates a new authorised party identifier with the specified value.
+         *
+         * @param value The authorised party value. Must not be {@code null} or empty string.
+         */
+        public AuthorizedParty(final String value) {
 
-		super(value);
-	}
+                super(value);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof AuthorizedParty &&
-			this.toString().equals(object.toString());
-	}
+                return object instanceof AuthorizedParty &&
+                        this.toString().equals(object.toString());
+        }
 }

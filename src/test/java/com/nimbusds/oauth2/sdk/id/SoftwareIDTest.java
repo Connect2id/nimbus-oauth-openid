@@ -18,9 +18,9 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import java.util.UUID;
-
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -31,15 +31,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SoftwareIDTest {
 
 
-	@Test
-	void generateAndCompare() {
+        @Test
+        void generateAndCompare() {
 
-		SoftwareID id = new SoftwareID();
+                SoftwareID id = new SoftwareID();
 
-		UUID uuid = UUID.fromString(id.getValue());
+                UUID uuid = UUID.fromString(id.getValue());
 
-//		System.out.println("Generated software ID as UUID: " + uuid);
+                //		System.out.println("Generated software ID as UUID: " + uuid);
 
-		assertEquals(new SoftwareID(id.getValue()), id);
-	}
+                assertEquals(new SoftwareID(id.getValue()), id);
+        }
 }

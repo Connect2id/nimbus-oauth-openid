@@ -18,15 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop;
 
 
-import java.net.URI;
-import java.util.Arrays;
-import java.util.Date;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -47,133 +38,149 @@ import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.Arrays;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 class DefaultDPoPProofFactoryTest {
 
 
-	static final JWK RSA_JWK;
-
-	static final JWK EC_JWK;
-
-	static final JWK ED_JWK;
-
-	static final JWTID JTI = new JWTID();
-
-	static final String HTM = "POST";
-
-	static final URI HTU = URI.create("https://c2id.com/token");
-
-	static final AccessToken ACCESS_TOKEN = new BearerAccessToken();
-
-	static final Nonce NONCE = new Nonce();
-
-	static {
-		try {
-			RSA_JWK = new RSAKeyGenerator(2048)
-				.generate();
-
-			EC_JWK = new ECKeyGenerator(Curve.P_256)
-				.generate();
-
-			ED_JWK = new OctetKeyPairGenerator(Curve.Ed25519)
-				.generate();
-
-		} catch (JOSEException e) {
-			throw new RuntimeException(e);
-		}
-	}
+        static final JWK RSA_JWK;
 
 
-	@Test
-	void minimalConstructorRSA()
-		throws Exception {
-
-		JWSVerifier verifier = new RSASSAVerifier(RSA_JWK.toPublicJWK().toRSAKey());
-
-		for (JWSAlgorithm jwsAlg: JWSAlgorithm.Family.RSA) {
-			cycle(RSA_JWK, jwsAlg, verifier);
-		}
-
-		cycle(EC_JWK, JWSAlgorithm.ES256, new ECDSAVerifier(EC_JWK.toPublicJWK().toECKey()));
-
-		cycle(ED_JWK, JWSAlgorithm.EdDSA, new Ed25519Verifier(ED_JWK.toPublicJWK().toOctetKeyPair()));
-	}
+        static final JWK EC_JWK;
 
 
-	static void cycle(final JWK jwk, final JWSAlgorithm jwsAlg, final JWSVerifier jwsVerifier)
-		throws Exception {
-
-		DefaultDPoPProofFactory factory = new DefaultDPoPProofFactory(jwk, jwsAlg);
-
-		assertEquals(jwk.toPublicJWK(), factory.getPublicJWK());
-
-		assertEquals(jwsAlg, factory.getJWSAlgorithm());
-
-		SignedJWT jwt;
-
-		for (boolean withNonce: Arrays.asList(false, true)) {
-
-			if (withNonce) {
-				jwt = factory.createDPoPJWT(HTM, HTU, NONCE);
-			} else {
-				jwt = factory.createDPoPJWT(HTM, HTU);
-			}
-
-			assertTrue(jwt.verify(jwsVerifier));
-
-			JWSHeader header = jwt.getHeader();
-			assertEquals(jwsAlg, header.getAlgorithm());
-			assertEquals(DefaultDPoPProofFactory.TYPE, header.getType());
-			assertEquals(factory.getPublicJWK(), header.getJWK());
-			assertEquals(3, header.getIncludedParams().size());
-
-			JWTClaimsSet claimsSet = jwt.getJWTClaimsSet();
-			String jti = claimsSet.getJWTID();
-			assertEquals(DefaultDPoPProofFactory.MINIMAL_JTI_BYTE_LENGTH, new Base64URL(jti).decode().length);
-			assertEquals(HTM, claimsSet.getStringClaim("htm"));
-			assertEquals(HTU, claimsSet.getURIClaim("htu"));
-			DateUtils.isWithin(claimsSet.getIssueTime(), new Date(), 2);
-
-			if (withNonce) {
-				assertEquals(NONCE.getValue(), claimsSet.getStringClaim("nonce"));
-				assertEquals(5, claimsSet.getClaims().size());
-			} else {
-				assertEquals(4, claimsSet.getClaims().size());
-			}
-		}
-	}
+        static final JWK ED_JWK;
 
 
-	@Test
-	void fullySpecified()
-		throws Exception {
+        static final JWTID JTI = new JWTID();
 
-		DefaultDPoPProofFactory factory = new DefaultDPoPProofFactory(RSA_JWK, JWSAlgorithm.RS256);
 
-		assertEquals(RSA_JWK.toPublicJWK(), factory.getPublicJWK());
+        static final String HTM = "POST";
 
-		assertEquals(JWSAlgorithm.RS256, factory.getJWSAlgorithm());
 
-		Date iat = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
+        static final URI HTU = URI.create("https://c2id.com/token");
 
-		SignedJWT jwt = factory.createDPoPJWT(JTI, HTM, HTU, iat, ACCESS_TOKEN, NONCE);
 
-		assertTrue(jwt.verify(new RSASSAVerifier(RSA_JWK.toPublicJWK().toRSAKey())));
+        static final AccessToken ACCESS_TOKEN = new BearerAccessToken();
 
-		JWSHeader header = jwt.getHeader();
-		assertEquals(JWSAlgorithm.RS256, header.getAlgorithm());
-		assertEquals(DefaultDPoPProofFactory.TYPE, header.getType());
-		assertEquals(factory.getPublicJWK(), header.getJWK());
-		assertEquals(3, header.getIncludedParams().size());
 
-		JWTClaimsSet claimsSet = jwt.getJWTClaimsSet();
-		assertEquals(JTI.getValue(), claimsSet.getJWTID());
-		assertEquals(HTM, claimsSet.getStringClaim("htm"));
-		assertEquals(HTU, claimsSet.getURIClaim("htu"));
-		assertEquals(iat, claimsSet.getIssueTime());
-		assertEquals(DPoPUtils.computeSHA256(ACCESS_TOKEN).toString(), claimsSet.getStringClaim("ath"));
-		assertEquals(NONCE.getValue(), claimsSet.getStringClaim("nonce"));
-		assertEquals(6, claimsSet.getClaims().size());
-	}
+        static final Nonce NONCE = new Nonce();
+
+
+        static {
+                try {
+                        RSA_JWK = new RSAKeyGenerator(2048)
+                                .generate();
+
+                        EC_JWK = new ECKeyGenerator(Curve.P_256)
+                                .generate();
+
+                        ED_JWK = new OctetKeyPairGenerator(Curve.Ed25519)
+                                .generate();
+
+                } catch (JOSEException e) {
+                        throw new RuntimeException(e);
+                }
+        }
+
+
+        @Test
+        void minimalConstructorRSA()
+                throws Exception {
+
+                JWSVerifier verifier = new RSASSAVerifier(RSA_JWK.toPublicJWK().toRSAKey());
+
+                for (JWSAlgorithm jwsAlg: JWSAlgorithm.Family.RSA) {
+                        cycle(RSA_JWK, jwsAlg, verifier);
+                }
+
+                cycle(EC_JWK, JWSAlgorithm.ES256, new ECDSAVerifier(EC_JWK.toPublicJWK().toECKey()));
+
+                cycle(ED_JWK, JWSAlgorithm.EdDSA, new Ed25519Verifier(ED_JWK.toPublicJWK().toOctetKeyPair()));
+        }
+
+
+        static void cycle(final JWK jwk, final JWSAlgorithm jwsAlg, final JWSVerifier jwsVerifier)
+                throws Exception {
+
+                DefaultDPoPProofFactory factory = new DefaultDPoPProofFactory(jwk, jwsAlg);
+
+                assertEquals(jwk.toPublicJWK(), factory.getPublicJWK());
+
+                assertEquals(jwsAlg, factory.getJWSAlgorithm());
+
+                SignedJWT jwt;
+
+                for (boolean withNonce: Arrays.asList(false, true)) {
+
+                        if (withNonce) {
+                                jwt = factory.createDPoPJWT(HTM, HTU, NONCE);
+                        } else {
+                                jwt = factory.createDPoPJWT(HTM, HTU);
+                        }
+
+                        assertTrue(jwt.verify(jwsVerifier));
+
+                        JWSHeader header = jwt.getHeader();
+                        assertEquals(jwsAlg, header.getAlgorithm());
+                        assertEquals(DefaultDPoPProofFactory.TYPE, header.getType());
+                        assertEquals(factory.getPublicJWK(), header.getJWK());
+                        assertEquals(3, header.getIncludedParams().size());
+
+                        JWTClaimsSet claimsSet = jwt.getJWTClaimsSet();
+                        String jti = claimsSet.getJWTID();
+                        assertEquals(DefaultDPoPProofFactory.MINIMAL_JTI_BYTE_LENGTH, new Base64URL(jti).decode().length);
+                        assertEquals(HTM, claimsSet.getStringClaim("htm"));
+                        assertEquals(HTU, claimsSet.getURIClaim("htu"));
+                        DateUtils.isWithin(claimsSet.getIssueTime(), new Date(), 2);
+
+                        if (withNonce) {
+                                assertEquals(NONCE.getValue(), claimsSet.getStringClaim("nonce"));
+                                assertEquals(5, claimsSet.getClaims().size());
+                        } else {
+                                assertEquals(4, claimsSet.getClaims().size());
+                        }
+                }
+        }
+
+
+        @Test
+        void fullySpecified()
+                throws Exception {
+
+                DefaultDPoPProofFactory factory = new DefaultDPoPProofFactory(RSA_JWK, JWSAlgorithm.RS256);
+
+                assertEquals(RSA_JWK.toPublicJWK(), factory.getPublicJWK());
+
+                assertEquals(JWSAlgorithm.RS256, factory.getJWSAlgorithm());
+
+                Date iat = DateUtils.fromSecondsSinceEpoch(new Date().getTime() / 1000);
+
+                SignedJWT jwt = factory.createDPoPJWT(JTI, HTM, HTU, iat, ACCESS_TOKEN, NONCE);
+
+                assertTrue(jwt.verify(new RSASSAVerifier(RSA_JWK.toPublicJWK().toRSAKey())));
+
+                JWSHeader header = jwt.getHeader();
+                assertEquals(JWSAlgorithm.RS256, header.getAlgorithm());
+                assertEquals(DefaultDPoPProofFactory.TYPE, header.getType());
+                assertEquals(factory.getPublicJWK(), header.getJWK());
+                assertEquals(3, header.getIncludedParams().size());
+
+                JWTClaimsSet claimsSet = jwt.getJWTClaimsSet();
+                assertEquals(JTI.getValue(), claimsSet.getJWTID());
+                assertEquals(HTM, claimsSet.getStringClaim("htm"));
+                assertEquals(HTU, claimsSet.getURIClaim("htu"));
+                assertEquals(iat, claimsSet.getIssueTime());
+                assertEquals(DPoPUtils.computeSHA256(ACCESS_TOKEN).toString(), claimsSet.getStringClaim("ath"));
+                assertEquals(NONCE.getValue(), claimsSet.getStringClaim("nonce"));
+                assertEquals(6, claimsSet.getClaims().size());
+        }
 }

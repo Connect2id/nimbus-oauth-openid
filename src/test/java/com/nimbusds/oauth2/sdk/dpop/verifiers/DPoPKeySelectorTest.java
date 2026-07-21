@@ -34,132 +34,132 @@ import java.security.Key;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DPoPKeySelectorTest {
 
 
-	private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
+        private static final DPoPIssuer ISSUER = new DPoPIssuer(new ClientID("123"));
 
 
-	@Test
-	void withRSA() throws Exception {
+        @Test
+        void withRSA()
+                throws Exception {
 
-		RSAKey jwk = new RSAKeyGenerator(2048).generate();
+                RSAKey jwk = new RSAKeyGenerator(2048).generate();
 
-		for (JWSAlgorithm alg: JWSAlgorithm.Family.RSA) {
+                for (JWSAlgorithm alg: JWSAlgorithm.Family.RSA) {
 
-			JWSHeader header = new JWSHeader.Builder(alg)
-				.type(DPoPProofFactory.TYPE)
-				.jwk(jwk.toPublicJWK())
-				.build();
+                        JWSHeader header = new JWSHeader.Builder(alg)
+                                .type(DPoPProofFactory.TYPE)
+                                .jwk(jwk.toPublicJWK())
+                                .build();
 
-			List<Key> candidates = new DPoPKeySelector(Collections.singleton(alg))
-				.selectJWSKeys(header, new DPoPProofContext(ISSUER));
+                        List<Key> candidates = new DPoPKeySelector(Collections.singleton(alg))
+                                .selectJWSKeys(header, new DPoPProofContext(ISSUER));
 
-			assertEquals(1, candidates.size());
+                        assertEquals(1, candidates.size());
 
-			assertArrayEquals(jwk.toRSAPublicKey().getEncoded(), candidates.get(0).getEncoded());
-		}
-	}
-
-
-	@Test
-	void withEC() throws Exception {
-
-		for (JWSAlgorithm alg: JWSAlgorithm.Family.EC) {
-
-			if (JWSAlgorithm.ES256K.equals(alg)) {
-				continue; // skip
-			}
-
-			ECKey jwk = new ECKeyGenerator(Curve.forJWSAlgorithm(alg).iterator().next()).generate();
-
-			JWSHeader header = new JWSHeader.Builder(alg)
-				.type(DPoPProofFactory.TYPE)
-				.jwk(jwk.toPublicJWK())
-				.build();
-
-			List<Key> candidates = new DPoPKeySelector(Collections.singleton(alg))
-				.selectJWSKeys(header, new DPoPProofContext(ISSUER));
-
-			assertEquals(1, candidates.size());
-
-			assertArrayEquals(jwk.toECPublicKey().getEncoded(), candidates.get(0).getEncoded());
-		}
-	}
+                        assertArrayEquals(jwk.toRSAPublicKey().getEncoded(), candidates.get(0).getEncoded());
+                }
+        }
 
 
-	@Test
-	void constructorEmptyAcceptable() {
+        @Test
+        void withEC()
+                throws Exception {
 
-		try {
-			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                for (JWSAlgorithm alg: JWSAlgorithm.Family.EC) {
 
+                        if (JWSAlgorithm.ES256K.equals(alg)) {
+                                continue; // skip
+                        }
 
-	@Test
-	void constructorNullAcceptable() {
+                        ECKey jwk = new ECKeyGenerator(Curve.forJWSAlgorithm(alg).iterator().next()).generate();
 
-		try {
-			new DPoPKeySelector(Collections.<JWSAlgorithm>emptySet());
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                        JWSHeader header = new JWSHeader.Builder(alg)
+                                .type(DPoPProofFactory.TYPE)
+                                .jwk(jwk.toPublicJWK())
+                                .build();
 
+                        List<Key> candidates = new DPoPKeySelector(Collections.singleton(alg))
+                                .selectJWSKeys(header, new DPoPProofContext(ISSUER));
 
-	@Test
-	void algNotAccepted() {
+                        assertEquals(1, candidates.size());
 
-		try {
-			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
-				.selectJWSKeys(new JWSHeader(JWSAlgorithm.HS256), new DPoPProofContext(ISSUER));
-			fail();
-		} catch (KeySourceException e) {
-			assertEquals("JWS header algorithm not accepted: HS256", e.getMessage());
-		}
-	}
+                        assertArrayEquals(jwk.toECPublicKey().getEncoded(), candidates.get(0).getEncoded());
+                }
+        }
 
 
-	@Test
-	void missingJWKHeader() {
+        @Test
+        void constructorEmptyAcceptable() {
 
-		try {
-			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
-				.selectJWSKeys(new JWSHeader(JWSAlgorithm.RS256), new DPoPProofContext(ISSUER));
-			fail();
-		} catch (KeySourceException e) {
-			assertEquals("Missing JWS jwk header parameter", e.getMessage());
-		}
-	}
+                try {
+                        new DPoPKeySelector(Collections.emptySet());
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 
 
-	@Test
-	void algAndJWKMismatch() throws Exception {
+        @Test
+        void constructorNullAcceptable() {
 
-		RSAKey jwk = new RSAKeyGenerator(2048).generate();
+                try {
+                        new DPoPKeySelector(Collections.emptySet());
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 
-		try {
-			new DPoPKeySelector(Collections.singleton(JWSAlgorithm.ES256))
-				.selectJWSKeys(
-					new JWSHeader.Builder(JWSAlgorithm.ES256)
-						.jwk(jwk.toPublicJWK())
-						.build(),
-					new DPoPProofContext(ISSUER)
-				);
-			fail();
-		} catch (KeySourceException e) {
-			assertEquals("JWS header alg / jwk mismatch: alg=ES256 jwk.kty=RSA", e.getMessage());
-		}
-	}
+
+        @Test
+        void algNotAccepted() {
+
+                try {
+                        new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
+                                .selectJWSKeys(new JWSHeader(JWSAlgorithm.HS256), new DPoPProofContext(ISSUER));
+                        fail();
+                } catch (KeySourceException e) {
+                        assertEquals("JWS header algorithm not accepted: HS256", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void missingJWKHeader() {
+
+                try {
+                        new DPoPKeySelector(Collections.singleton(JWSAlgorithm.RS256))
+                                .selectJWSKeys(new JWSHeader(JWSAlgorithm.RS256), new DPoPProofContext(ISSUER));
+                        fail();
+                } catch (KeySourceException e) {
+                        assertEquals("Missing JWS jwk header parameter", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void algAndJWKMismatch()
+                throws Exception {
+
+                RSAKey jwk = new RSAKeyGenerator(2048).generate();
+
+                try {
+                        new DPoPKeySelector(Collections.singleton(JWSAlgorithm.ES256))
+                                .selectJWSKeys(
+                                        new JWSHeader.Builder(JWSAlgorithm.ES256)
+                                                .jwk(jwk.toPublicJWK())
+                                                .build(),
+                                        new DPoPProofContext(ISSUER)
+                                );
+                        fail();
+                } catch (KeySourceException e) {
+                        assertEquals("JWS header alg / jwk mismatch: alg=ES256 jwk.kty=RSA", e.getMessage());
+                }
+        }
 }

@@ -18,56 +18,58 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import java.net.URI;
-import java.util.Date;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 class ClientInformationResponseTest {
 
 
-	private static ClientInformation createSampleClientInformation() {
+        private static ClientInformation createSampleClientInformation() {
 
-		ClientID clientID = new ClientID();
-		Date iat = new Date();
-		ClientMetadata metadata = new ClientMetadata();
-		metadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		metadata.applyDefaults();
-		Secret secret = new Secret();
-		return new ClientInformation(clientID, iat, metadata, secret);
-	}
-
-
-	@Test
-	void lifeCycle201() throws Exception {
-
-		ClientInformation clientInfo = createSampleClientInformation();
-
-		ClientInformationResponse response = new ClientInformationResponse(clientInfo, true);
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(201, httpResponse.getStatusCode());
-
-		assertEquals(clientInfo.toJSONObject(), httpResponse.getContentAsJSONObject());
-	}
+                ClientID clientID = new ClientID();
+                Date iat = new Date();
+                ClientMetadata metadata = new ClientMetadata();
+                metadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                metadata.applyDefaults();
+                Secret secret = new Secret();
+                return new ClientInformation(clientID, iat, metadata, secret);
+        }
 
 
-	@Test
-	void lifeCycle200() throws Exception {
+        @Test
+        void lifeCycle201()
+                throws Exception {
 
-		ClientInformation clientInfo = createSampleClientInformation();
+                ClientInformation clientInfo = createSampleClientInformation();
 
-		ClientInformationResponse response = new ClientInformationResponse(clientInfo, false);
+                ClientInformationResponse response = new ClientInformationResponse(clientInfo, true);
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(200, httpResponse.getStatusCode());
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(201, httpResponse.getStatusCode());
 
-		assertEquals(clientInfo.toJSONObject(), httpResponse.getContentAsJSONObject());
-	}
+                assertEquals(clientInfo.toJSONObject(), httpResponse.getContentAsJSONObject());
+        }
+
+
+        @Test
+        void lifeCycle200()
+                throws Exception {
+
+                ClientInformation clientInfo = createSampleClientInformation();
+
+                ClientInformationResponse response = new ClientInformationResponse(clientInfo, false);
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(200, httpResponse.getStatusCode());
+
+                assertEquals(clientInfo.toJSONObject(), httpResponse.getContentAsJSONObject());
+        }
 }

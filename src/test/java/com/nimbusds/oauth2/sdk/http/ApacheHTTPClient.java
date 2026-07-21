@@ -68,13 +68,13 @@ public class ApacheHTTPClient implements HTTPRequestSender {
                 }
                 builder.setUri(httpRequest.getURI());
 
-                for (Map.Entry<String, List<String>> en : httpRequest.getHeaderMap().entrySet()) {
+                for (Map.Entry<String, List<String>> en: httpRequest.getHeaderMap().entrySet()) {
                         String headerName = en.getKey();
                         List<String> headerValues = en.getValue();
                         if (CollectionUtils.isEmpty(headerValues)) {
                                 continue; // no header values, skip header
                         }
-                        for (String headerValue : headerValues) {
+                        for (String headerValue: headerValues) {
                                 builder.setHeader(headerName, headerValue);
                         }
                 }
@@ -94,7 +94,7 @@ public class ApacheHTTPClient implements HTTPRequestSender {
                 HTTPResponse httpResponse = new HTTPResponse(statusLine.getStatusCode());
                 httpResponse.setStatusMessage(statusLine.getReasonPhrase());
 
-                for (Header header : response.getAllHeaders()) {
+                for (Header header: response.getAllHeaders()) {
                         httpResponse.setHeader(header.getName(), header.getValue());
                 }
 

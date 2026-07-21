@@ -18,295 +18,295 @@
 package com.nimbusds.oauth2.sdk.jarm;
 
 
-import java.util.Arrays;
-import java.util.Date;
-
 import com.nimbusds.jwt.JWTClaimsSet;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 class JARMClaimsVerifierTest {
 
-	@Test
-	void happyMinimal()
-		throws Exception {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void happyMinimal()
+                throws Exception {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		Date now = new Date();
-		Date exp = new Date(now.getTime() + 5*60*1000);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.audience(clientID.getValue())
-			.expirationTime(exp)
-			.build();
+                Date now = new Date();
+                Date exp = new Date(now.getTime() + 5 * 60 * 1000);
 
-		verifier.verify(claimsSet, null);
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .audience(clientID.getValue())
+                        .expirationTime(exp)
+                        .build();
 
+                verifier.verify(claimsSet, null);
+        }
 
-	@Test
-	void missingIssuer() {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void missingIssuer() {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		Date now = new Date();
-		Date exp = new Date(now.getTime() + 5*60*1000);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.audience(clientID.getValue())
-			.expirationTime(exp)
-			.build();
+                Date now = new Date();
+                Date exp = new Date(now.getTime() + 5 * 60 * 1000);
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("Missing JWT issuer (iss) claim", e.getMessage());
-		}
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .audience(clientID.getValue())
+                        .expirationTime(exp)
+                        .build();
 
+                try {
+                        verifier.verify(claimsSet, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("Missing JWT issuer (iss) claim", e.getMessage());
+                }
+        }
 
-	@Test
-	void missingAudience() {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void missingAudience() {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		Date now = new Date();
-		Date exp = new Date(now.getTime() + 5*60*1000);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.expirationTime(exp)
-			.build();
+                Date now = new Date();
+                Date exp = new Date(now.getTime() + 5 * 60 * 1000);
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("Missing JWT audience (aud) claim", e.getMessage());
-		}
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .expirationTime(exp)
+                        .build();
 
+                try {
+                        verifier.verify(claimsSet, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("Missing JWT audience (aud) claim", e.getMessage());
+                }
+        }
 
-	@Test
-	void missingExpirationTime() {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void missingExpirationTime() {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.audience(clientID.getValue())
-			.build();
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("Missing JWT expiration (exp) claim", e.getMessage());
-		}
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .audience(clientID.getValue())
+                        .build();
 
+                try {
+                        verifier.verify(claimsSet, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("Missing JWT expiration (exp) claim", e.getMessage());
+                }
+        }
 
-	@Test
-	void unexpectedIssuer() {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void unexpectedIssuer() {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		Date now = new Date();
-		Date exp = new Date(now.getTime() + 5*60*1000);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer("https://other-issuer.com")
-			.audience(clientID.getValue())
-			.expirationTime(exp)
-			.build();
+                Date now = new Date();
+                Date exp = new Date(now.getTime() + 5 * 60 * 1000);
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("Unexpected JWT issuer: https://other-issuer.com", e.getMessage());
-		}
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer("https://other-issuer.com")
+                        .audience(clientID.getValue())
+                        .expirationTime(exp)
+                        .build();
 
+                try {
+                        verifier.verify(claimsSet, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("Unexpected JWT issuer: https://other-issuer.com", e.getMessage());
+                }
+        }
 
-	@Test
-	void audienceMismatch() {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void audienceMismatch() {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		Date now = new Date();
-		Date exp = new Date(now.getTime() + 5*60*1000);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.audience("789")
-			.expirationTime(exp)
-			.build();
+                Date now = new Date();
+                Date exp = new Date(now.getTime() + 5 * 60 * 1000);
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("Unexpected JWT audience: [789]", e.getMessage());
-		}
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .audience("789")
+                        .expirationTime(exp)
+                        .build();
 
+                try {
+                        verifier.verify(claimsSet, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("Unexpected JWT audience: [789]", e.getMessage());
+                }
+        }
 
-	@Test
-	void multipleAudienceMismatch() {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void multipleAudienceMismatch() {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		Date now = new Date();
-		Date exp = new Date(now.getTime() + 5*60*1000);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.audience(Arrays.asList("456", "789"))
-			.expirationTime(exp)
-			.build();
+                Date now = new Date();
+                Date exp = new Date(now.getTime() + 5 * 60 * 1000);
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("Unexpected JWT audience: [456, 789]", e.getMessage());
-		}
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .audience(Arrays.asList("456", "789"))
+                        .expirationTime(exp)
+                        .build();
 
+                try {
+                        verifier.verify(claimsSet, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("Unexpected JWT audience: [456, 789]", e.getMessage());
+                }
+        }
 
-	@Test
-	void expired() {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void expired() {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 0);
 
-		Date now = new Date();
-		Date exp = new Date(now.getTime() + 5*60*1000);
-		final Date oneHourAgo = new Date(now.getTime() - 60*60*1000L);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.audience(clientID.getValue())
-			.expirationTime(oneHourAgo)
-			.build();
+                Date now = new Date();
+                Date exp = new Date(now.getTime() + 5 * 60 * 1000);
+                final Date oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000L);
 
-		try {
-			verifier.verify(claimsSet, null);
-			fail();
-		} catch (BadJWTException e) {
-			assertEquals("Expired JWT", e.getMessage());
-		}
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .audience(clientID.getValue())
+                        .expirationTime(oneHourAgo)
+                        .build();
 
+                try {
+                        verifier.verify(claimsSet, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("Expired JWT", e.getMessage());
+                }
+        }
 
-	@Test
-	void issuedAtWithPositiveClockSkew()
-		throws Exception {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void issuedAtWithPositiveClockSkew()
+                throws Exception {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 60);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 60);
 
-		final Date now = new Date();
-		final Date in30Seconds = new Date(now.getTime() + 30*1000L);
-		final Date inOneHour = new Date(now.getTime() + 60*60*1000L);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.audience(clientID.getValue())
-			.expirationTime(inOneHour)
-			.issueTime(in30Seconds)
-			.build();
+                final Date now = new Date();
+                final Date in30Seconds = new Date(now.getTime() + 30 * 1000L);
+                final Date inOneHour = new Date(now.getTime() + 60 * 60 * 1000L);
 
-		verifier.verify(claimsSet, null);
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .audience(clientID.getValue())
+                        .expirationTime(inOneHour)
+                        .issueTime(in30Seconds)
+                        .build();
 
+                verifier.verify(claimsSet, null);
+        }
 
-	@Test
-	void expirationWithNegativeClockSkew()
-		throws Exception {
 
-		Issuer iss = new Issuer("https://c2id.com");
-		ClientID clientID = new ClientID("123");
+        @Test
+        void expirationWithNegativeClockSkew()
+                throws Exception {
 
-		JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 60);
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
 
-		assertEquals(iss, verifier.getExpectedIssuer());
-		assertEquals(clientID, verifier.getClientID());
+                JARMClaimsVerifier verifier = new JARMClaimsVerifier(iss, clientID, 60);
 
-		final Date now = new Date();
-		final Date oneHourAgo = new Date(now.getTime() - 60*60*1000L);
-		final Date before30Seconds = new Date(now.getTime() - 30*1000L);
+                assertEquals(iss, verifier.getExpectedIssuer());
+                assertEquals(clientID, verifier.getClientID());
 
-		JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-			.issuer(iss.getValue())
-			.audience(clientID.getValue())
-			.expirationTime(before30Seconds)
-			.issueTime(oneHourAgo)
-			.build();
+                final Date now = new Date();
+                final Date oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000L);
+                final Date before30Seconds = new Date(now.getTime() - 30 * 1000L);
 
-		verifier.verify(claimsSet, null);
-	}
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .audience(clientID.getValue())
+                        .expirationTime(before30Seconds)
+                        .issueTime(oneHourAgo)
+                        .build();
+
+                verifier.verify(claimsSet, null);
+        }
 }

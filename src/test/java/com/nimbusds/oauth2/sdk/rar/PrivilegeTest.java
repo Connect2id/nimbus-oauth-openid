@@ -22,11 +22,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+
 class PrivilegeTest {
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
                 String value = "admin";
 
@@ -39,12 +40,12 @@ class PrivilegeTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 assertNotSame(new Privilege("admin"), new Privilege("audit"));
                 assertNotSame(new Privilege("admin").hashCode(), new Privilege("audit").hashCode());
 
-		assertNotSame("audit", new Privilege("admin"));
+                assertNotSame("audit", new Privilege("admin"));
         }
 }

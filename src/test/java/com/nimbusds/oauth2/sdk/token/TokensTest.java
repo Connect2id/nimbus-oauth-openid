@@ -18,17 +18,13 @@
 package com.nimbusds.oauth2.sdk.token;
 
 
+import com.nimbusds.oauth2.sdk.Scope;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
 import java.util.Collections;
 
-import net.minidev.json.JSONObject;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
-import com.nimbusds.oauth2.sdk.Scope;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -37,200 +33,200 @@ import com.nimbusds.oauth2.sdk.Scope;
 class TokensTest {
 
 
-	@Test
-	void bearerAllDefined()
-		throws Exception {
+        @Test
+        void bearerAllDefined()
+                throws Exception {
 
-		AccessToken accessToken = new BearerAccessToken(
-			"Chei4euPai5Phai0mohnaexeex7shou4",
-			60L,
-			Scope.parse("openid email"),
-			TokenTypeURI.ACCESS_TOKEN
-		);
-		RefreshToken refreshToken = new RefreshToken();
+                AccessToken accessToken = new BearerAccessToken(
+                        "Chei4euPai5Phai0mohnaexeex7shou4",
+                        60L,
+                        Scope.parse("openid email"),
+                        TokenTypeURI.ACCESS_TOKEN
+                );
+                RefreshToken refreshToken = new RefreshToken();
 
-		Tokens tokens = new Tokens(accessToken, refreshToken);
+                Tokens tokens = new Tokens(accessToken, refreshToken);
 
-		assertEquals(accessToken, tokens.getAccessToken());
-		assertEquals(accessToken, tokens.getBearerAccessToken());
-		assertNull(tokens.getDPoPAccessToken());
-		assertEquals(refreshToken, tokens.getRefreshToken());
+                assertEquals(accessToken, tokens.getAccessToken());
+                assertEquals(accessToken, tokens.getBearerAccessToken());
+                assertNull(tokens.getDPoPAccessToken());
+                assertEquals(refreshToken, tokens.getRefreshToken());
 
-		assertTrue(tokens.getParameterNames().contains("token_type"));
-		assertTrue(tokens.getParameterNames().contains("access_token"));
-		assertTrue(tokens.getParameterNames().contains("expires_in"));
-		assertTrue(tokens.getParameterNames().contains("scope"));
-		assertTrue(tokens.getParameterNames().contains("issued_token_type"));
-		assertTrue(tokens.getParameterNames().contains("refresh_token"));
-		assertEquals(6, tokens.getParameterNames().size());
+                assertTrue(tokens.getParameterNames().contains("token_type"));
+                assertTrue(tokens.getParameterNames().contains("access_token"));
+                assertTrue(tokens.getParameterNames().contains("expires_in"));
+                assertTrue(tokens.getParameterNames().contains("scope"));
+                assertTrue(tokens.getParameterNames().contains("issued_token_type"));
+                assertTrue(tokens.getParameterNames().contains("refresh_token"));
+                assertEquals(6, tokens.getParameterNames().size());
 
-		JSONObject jsonObject = tokens.toJSONObject();
-		assertEquals("Bearer", jsonObject.get("token_type"));
-		assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
-		assertEquals(60L, jsonObject.get("expires_in"));
-		assertEquals("openid email", jsonObject.get("scope"));
-		assertEquals(TokenTypeURI.ACCESS_TOKEN.getURI().toString(), jsonObject.get("issued_token_type"));
-		assertEquals(refreshToken.getValue(), jsonObject.get("refresh_token"));
-		assertEquals(6, jsonObject.size());
+                JSONObject jsonObject = tokens.toJSONObject();
+                assertEquals("Bearer", jsonObject.get("token_type"));
+                assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
+                assertEquals(60L, jsonObject.get("expires_in"));
+                assertEquals("openid email", jsonObject.get("scope"));
+                assertEquals(TokenTypeURI.ACCESS_TOKEN.getURI().toString(), jsonObject.get("issued_token_type"));
+                assertEquals(refreshToken.getValue(), jsonObject.get("refresh_token"));
+                assertEquals(6, jsonObject.size());
 
-		tokens = Tokens.parse(jsonObject);
+                tokens = Tokens.parse(jsonObject);
 
-		assertEquals(accessToken.getValue(), tokens.getAccessToken().getValue());
-		assertEquals(accessToken.getLifetime(), tokens.getAccessToken().getLifetime());
-		assertEquals(accessToken.getScope(), tokens.getAccessToken().getScope());
-		assertEquals(accessToken.getIssuedTokenType(), tokens.getAccessToken().getIssuedTokenType());
-		assertEquals(refreshToken.getValue(), tokens.getRefreshToken().getValue());
-	}
-
-
-	@Test
-	void dPoPAllDefined()
-		throws Exception {
-
-		AccessToken accessToken = new DPoPAccessToken(
-			"Chei4euPai5Phai0mohnaexeex7shou4",
-			60L,
-			Scope.parse("openid email"),
-			TokenTypeURI.ACCESS_TOKEN
-		);
-		RefreshToken refreshToken = new RefreshToken();
-
-		Tokens tokens = new Tokens(accessToken, refreshToken);
-
-		assertEquals(accessToken, tokens.getAccessToken());
-		assertNull(tokens.getBearerAccessToken());
-		assertEquals(accessToken, tokens.getDPoPAccessToken());
-		assertEquals(refreshToken, tokens.getRefreshToken());
-
-		assertTrue(tokens.getParameterNames().contains("token_type"));
-		assertTrue(tokens.getParameterNames().contains("access_token"));
-		assertTrue(tokens.getParameterNames().contains("expires_in"));
-		assertTrue(tokens.getParameterNames().contains("scope"));
-		assertTrue(tokens.getParameterNames().contains("refresh_token"));
-		assertTrue(tokens.getParameterNames().contains("issued_token_type"));
-		assertEquals(6, tokens.getParameterNames().size());
-
-		JSONObject jsonObject = tokens.toJSONObject();
-		assertEquals("DPoP", jsonObject.get("token_type"));
-		assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
-		assertEquals(60L, jsonObject.get("expires_in"));
-		assertEquals("openid email", jsonObject.get("scope"));
-		assertEquals(TokenTypeURI.ACCESS_TOKEN.getURI().toString(), jsonObject.get("issued_token_type"));
-		assertEquals(refreshToken.getValue(), jsonObject.get("refresh_token"));
-		assertEquals(6, jsonObject.size());
-
-		tokens = Tokens.parse(jsonObject);
-
-		assertEquals(accessToken.getValue(), tokens.getAccessToken().getValue());
-		assertEquals(accessToken.getLifetime(), tokens.getAccessToken().getLifetime());
-		assertEquals(accessToken.getScope(), tokens.getAccessToken().getScope());
-		assertEquals(accessToken.getIssuedTokenType(), tokens.getAccessToken().getIssuedTokenType());
-		assertEquals(refreshToken.getValue(), tokens.getRefreshToken().getValue());
-	}
+                assertEquals(accessToken.getValue(), tokens.getAccessToken().getValue());
+                assertEquals(accessToken.getLifetime(), tokens.getAccessToken().getLifetime());
+                assertEquals(accessToken.getScope(), tokens.getAccessToken().getScope());
+                assertEquals(accessToken.getIssuedTokenType(), tokens.getAccessToken().getIssuedTokenType());
+                assertEquals(refreshToken.getValue(), tokens.getRefreshToken().getValue());
+        }
 
 
-	@Test
-	void minimalAccessTokenOnly()
-		throws Exception {
+        @Test
+        void dPoPAllDefined()
+                throws Exception {
 
-		AccessToken accessToken = new BearerAccessToken();
+                AccessToken accessToken = new DPoPAccessToken(
+                        "Chei4euPai5Phai0mohnaexeex7shou4",
+                        60L,
+                        Scope.parse("openid email"),
+                        TokenTypeURI.ACCESS_TOKEN
+                );
+                RefreshToken refreshToken = new RefreshToken();
 
-		Tokens tokens = new Tokens(accessToken, null);
+                Tokens tokens = new Tokens(accessToken, refreshToken);
 
-		assertEquals(accessToken, tokens.getAccessToken());
-		assertEquals(accessToken, tokens.getBearerAccessToken());
-		assertNull(tokens.getRefreshToken());
+                assertEquals(accessToken, tokens.getAccessToken());
+                assertNull(tokens.getBearerAccessToken());
+                assertEquals(accessToken, tokens.getDPoPAccessToken());
+                assertEquals(refreshToken, tokens.getRefreshToken());
 
-		assertTrue(tokens.getParameterNames().contains("token_type"));
-		assertTrue(tokens.getParameterNames().contains("access_token"));
-		assertEquals(2, tokens.getParameterNames().size());
+                assertTrue(tokens.getParameterNames().contains("token_type"));
+                assertTrue(tokens.getParameterNames().contains("access_token"));
+                assertTrue(tokens.getParameterNames().contains("expires_in"));
+                assertTrue(tokens.getParameterNames().contains("scope"));
+                assertTrue(tokens.getParameterNames().contains("refresh_token"));
+                assertTrue(tokens.getParameterNames().contains("issued_token_type"));
+                assertEquals(6, tokens.getParameterNames().size());
 
-		JSONObject jsonObject = tokens.toJSONObject();
-		assertEquals("Bearer", jsonObject.get("token_type"));
-		assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
-		assertEquals(2, jsonObject.size());
+                JSONObject jsonObject = tokens.toJSONObject();
+                assertEquals("DPoP", jsonObject.get("token_type"));
+                assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
+                assertEquals(60L, jsonObject.get("expires_in"));
+                assertEquals("openid email", jsonObject.get("scope"));
+                assertEquals(TokenTypeURI.ACCESS_TOKEN.getURI().toString(), jsonObject.get("issued_token_type"));
+                assertEquals(refreshToken.getValue(), jsonObject.get("refresh_token"));
+                assertEquals(6, jsonObject.size());
 
-		tokens = Tokens.parse(jsonObject);
+                tokens = Tokens.parse(jsonObject);
 
-		assertEquals(accessToken.getValue(), tokens.getAccessToken().getValue());
-		assertEquals(0, tokens.getAccessToken().getLifetime());
-		assertNull(tokens.getAccessToken().getScope());
-		assertNull(tokens.getAccessToken().getIssuedTokenType());
-		assertNull(tokens.getRefreshToken());
-	}
-
-
-	@Test
-	void metadata() {
-		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
-		assertTrue(tokens.getMetadata().isEmpty());
-		tokens.getMetadata().put("key", "value");
-		assertEquals(Collections.singletonMap("key", "value"), tokens.getMetadata());
-		tokens.getMetadata().clear();
-		assertTrue(tokens.getMetadata().isEmpty());
-	}
-
-
-	@Test
-	void missingAccessToken() {
-
-		try {
-			new Tokens(null, null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                assertEquals(accessToken.getValue(), tokens.getAccessToken().getValue());
+                assertEquals(accessToken.getLifetime(), tokens.getAccessToken().getLifetime());
+                assertEquals(accessToken.getScope(), tokens.getAccessToken().getScope());
+                assertEquals(accessToken.getIssuedTokenType(), tokens.getAccessToken().getIssuedTokenType());
+                assertEquals(refreshToken.getValue(), tokens.getRefreshToken().getValue());
+        }
 
 
-	@Test
-	void toBearerAccessTokenRecreate() {
+        @Test
+        void minimalAccessTokenOnly()
+                throws Exception {
 
-		String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
-		long lifetime = 3600;
-		Scope scope = new Scope("read", "write");
-		TokenTypeURI tokenTypeURI = TokenTypeURI.ACCESS_TOKEN;
+                AccessToken accessToken = new BearerAccessToken();
 
-		AccessToken accessToken = new AccessToken(AccessTokenType.BEARER, value, lifetime, scope, tokenTypeURI) {
-			@Override
-			public String toAuthorizationHeader() {
-				throw new UnsupportedOperationException();
-			}
-		};
+                Tokens tokens = new Tokens(accessToken, null);
 
-		Tokens tokens = new Tokens(accessToken, null);
+                assertEquals(accessToken, tokens.getAccessToken());
+                assertEquals(accessToken, tokens.getBearerAccessToken());
+                assertNull(tokens.getRefreshToken());
 
-		BearerAccessToken bearerAccessToken = tokens.getBearerAccessToken();
-		assertEquals(AccessTokenType.BEARER, bearerAccessToken.getType());
-		assertEquals(value, bearerAccessToken.getValue());
-		assertEquals(lifetime, bearerAccessToken.getLifetime());
-		assertEquals(scope, bearerAccessToken.getScope());
-		assertEquals(tokenTypeURI, bearerAccessToken.getIssuedTokenType());
-	}
+                assertTrue(tokens.getParameterNames().contains("token_type"));
+                assertTrue(tokens.getParameterNames().contains("access_token"));
+                assertEquals(2, tokens.getParameterNames().size());
+
+                JSONObject jsonObject = tokens.toJSONObject();
+                assertEquals("Bearer", jsonObject.get("token_type"));
+                assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
+                assertEquals(2, jsonObject.size());
+
+                tokens = Tokens.parse(jsonObject);
+
+                assertEquals(accessToken.getValue(), tokens.getAccessToken().getValue());
+                assertEquals(0, tokens.getAccessToken().getLifetime());
+                assertNull(tokens.getAccessToken().getScope());
+                assertNull(tokens.getAccessToken().getIssuedTokenType());
+                assertNull(tokens.getRefreshToken());
+        }
 
 
-	@Test
-	void toDPoPAccessTokenRecreate() {
+        @Test
+        void metadata() {
+                Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
+                assertTrue(tokens.getMetadata().isEmpty());
+                tokens.getMetadata().put("key", "value");
+                assertEquals(Collections.singletonMap("key", "value"), tokens.getMetadata());
+                tokens.getMetadata().clear();
+                assertTrue(tokens.getMetadata().isEmpty());
+        }
 
-		String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
-		long lifetime = 3600;
-		Scope scope = new Scope("read", "write");
-		TokenTypeURI tokenTypeURI = TokenTypeURI.ACCESS_TOKEN;
 
-		AccessToken accessToken = new AccessToken(AccessTokenType.DPOP, value, lifetime, scope, tokenTypeURI) {
-			@Override
-			public String toAuthorizationHeader() {
-				throw new UnsupportedOperationException();
-			}
-		};
+        @Test
+        void missingAccessToken() {
 
-		Tokens tokens = new Tokens(accessToken, null);
+                try {
+                        new Tokens(null, null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 
-		DPoPAccessToken dPoPAccessToken = tokens.getDPoPAccessToken();
-		assertEquals(AccessTokenType.DPOP, dPoPAccessToken.getType());
-		assertEquals(value, dPoPAccessToken.getValue());
-		assertEquals(lifetime, dPoPAccessToken.getLifetime());
-		assertEquals(scope, dPoPAccessToken.getScope());
-		assertEquals(tokenTypeURI, dPoPAccessToken.getIssuedTokenType());
-	}
+
+        @Test
+        void toBearerAccessTokenRecreate() {
+
+                String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
+                long lifetime = 3600;
+                Scope scope = new Scope("read", "write");
+                TokenTypeURI tokenTypeURI = TokenTypeURI.ACCESS_TOKEN;
+
+                AccessToken accessToken = new AccessToken(AccessTokenType.BEARER, value, lifetime, scope, tokenTypeURI) {
+                        @Override
+                        public String toAuthorizationHeader() {
+                                throw new UnsupportedOperationException();
+                        }
+                };
+
+                Tokens tokens = new Tokens(accessToken, null);
+
+                BearerAccessToken bearerAccessToken = tokens.getBearerAccessToken();
+                assertEquals(AccessTokenType.BEARER, bearerAccessToken.getType());
+                assertEquals(value, bearerAccessToken.getValue());
+                assertEquals(lifetime, bearerAccessToken.getLifetime());
+                assertEquals(scope, bearerAccessToken.getScope());
+                assertEquals(tokenTypeURI, bearerAccessToken.getIssuedTokenType());
+        }
+
+
+        @Test
+        void toDPoPAccessTokenRecreate() {
+
+                String value = "a45e77b1-5af1-4a84-b500-e94d123b1103";
+                long lifetime = 3600;
+                Scope scope = new Scope("read", "write");
+                TokenTypeURI tokenTypeURI = TokenTypeURI.ACCESS_TOKEN;
+
+                AccessToken accessToken = new AccessToken(AccessTokenType.DPOP, value, lifetime, scope, tokenTypeURI) {
+                        @Override
+                        public String toAuthorizationHeader() {
+                                throw new UnsupportedOperationException();
+                        }
+                };
+
+                Tokens tokens = new Tokens(accessToken, null);
+
+                DPoPAccessToken dPoPAccessToken = tokens.getDPoPAccessToken();
+                assertEquals(AccessTokenType.DPOP, dPoPAccessToken.getType());
+                assertEquals(value, dPoPAccessToken.getValue());
+                assertEquals(lifetime, dPoPAccessToken.getLifetime());
+                assertEquals(scope, dPoPAccessToken.getScope());
+                assertEquals(tokenTypeURI, dPoPAccessToken.getIssuedTokenType());
+        }
 }

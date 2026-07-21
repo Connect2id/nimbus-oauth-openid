@@ -26,9 +26,7 @@ import java.util.Objects;
 
 /**
  * Abstract request with client authentication.
- *
  * <p>Client authentication methods:
- *
  * <ul>
  *     <li>{@link com.nimbusds.oauth2.sdk.auth.ClientSecretBasic client_secret_basic}
  *     <li>{@link com.nimbusds.oauth2.sdk.auth.ClientSecretPost client_secret_post}
@@ -41,35 +39,33 @@ import java.util.Objects;
 public abstract class AbstractAuthenticatedRequest extends AbstractRequest {
 
 
-	/**
-	 * The client authentication.
-	 */
-	private final ClientAuthentication clientAuth;
+        /**
+         * The client authentication.
+         */
+        private final ClientAuthentication clientAuth;
 
 
-	/**
-	 * Creates a new abstract request with client authentication.
-	 *
-	 * @param endpoint   The URI of the endpoint. May be {@code null} if
-	 *                   the {@link #toHTTPRequest} method is not going to
-	 *                   be used.
-	 * @param clientAuth The client authentication. Must not be
-	 *                   {@code null}.
-	 */
-	protected AbstractAuthenticatedRequest(final URI endpoint,
-					       final ClientAuthentication clientAuth) {
+        /**
+         * Creates a new abstract request with client authentication.
+         *
+         * @param endpoint   The URI of the endpoint. May be {@code null} if the
+         *                   {@link #toHTTPRequest} method is not going to be used.
+         * @param clientAuth The client authentication. Must not be {@code null}.
+         */
+        protected AbstractAuthenticatedRequest(final URI endpoint,
+                                               final ClientAuthentication clientAuth) {
 
-		super(endpoint);
-		this.clientAuth = Objects.requireNonNull(clientAuth);
-	}
+                super(endpoint);
+                this.clientAuth = Objects.requireNonNull(clientAuth);
+        }
 
 
-	/**
-	 * Returns the client authentication.
-	 *
-	 * @return The client authentication.
-	 */
-	public ClientAuthentication getClientAuthentication() {
-		return clientAuth;
-	}
+        /**
+         * Returns the client authentication.
+         *
+         * @return The client authentication.
+         */
+        public ClientAuthentication getClientAuthentication() {
+                return clientAuth;
+        }
 }

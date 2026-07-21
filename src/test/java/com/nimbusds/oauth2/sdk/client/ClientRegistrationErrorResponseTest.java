@@ -18,15 +18,13 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -35,76 +33,76 @@ import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 class ClientRegistrationErrorResponseTest {
 
 
-	@Test
-	void stdErrors() {
+        @Test
+        void stdErrors() {
 
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.MISSING_TOKEN));
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_REQUEST));
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_TOKEN));
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.INSUFFICIENT_SCOPE));
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.INVALID_REDIRECT_URI));
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.INVALID_CLIENT_METADATA));
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.INVALID_SOFTWARE_STATEMENT));
-		assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.UNAPPROVED_SOFTWARE_STATEMENT));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.MISSING_TOKEN));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_REQUEST));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.INVALID_TOKEN));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(BearerTokenError.INSUFFICIENT_SCOPE));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.INVALID_REDIRECT_URI));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.INVALID_CLIENT_METADATA));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.INVALID_SOFTWARE_STATEMENT));
+                assertTrue(ClientRegistrationErrorResponse.getStandardErrors().contains(RegistrationError.UNAPPROVED_SOFTWARE_STATEMENT));
 
-		assertEquals(8, ClientRegistrationErrorResponse.getStandardErrors().size());
-	}
-
-
-	@Test
-	void errorObject() {
-
-		ClientRegistrationErrorResponse errorResponse =
-			new ClientRegistrationErrorResponse(RegistrationError.INVALID_REDIRECT_URI);
-
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(RegistrationError.INVALID_REDIRECT_URI, errorResponse.getErrorObject());
-	}
+                assertEquals(8, ClientRegistrationErrorResponse.getStandardErrors().size());
+        }
 
 
-	@Test
-	void toHTTPResponse()
-		throws Exception {
+        @Test
+        void errorObject() {
 
-		HTTPResponse httpResponse =
-			new ClientRegistrationErrorResponse(RegistrationError.INVALID_CLIENT_METADATA).toHTTPResponse();
+                ClientRegistrationErrorResponse errorResponse =
+                        new ClientRegistrationErrorResponse(RegistrationError.INVALID_REDIRECT_URI);
 
-		assertEquals(400, httpResponse.getStatusCode());
-		assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
-		JSONObject content = httpResponse.getContentAsJSONObject();
-		assertEquals("invalid_client_metadata", (String)content.get("error"));
-		assertEquals("Invalid client metadata field", (String)content.get("error_description"));
-
-		assertEquals("no-store", httpResponse.getCacheControl());
-		assertEquals("no-cache", httpResponse.getPragma());
-	}
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(RegistrationError.INVALID_REDIRECT_URI, errorResponse.getErrorObject());
+        }
 
 
-	@Test
-	void parse()
-		throws Exception {
+        @Test
+        void toHTTPResponse()
+                throws Exception {
 
-		HTTPResponse httpResponse =
-			new ClientRegistrationErrorResponse(RegistrationError.INVALID_CLIENT_METADATA).toHTTPResponse();
+                HTTPResponse httpResponse =
+                        new ClientRegistrationErrorResponse(RegistrationError.INVALID_CLIENT_METADATA).toHTTPResponse();
 
-		ClientRegistrationErrorResponse errorResponse =
-			ClientRegistrationErrorResponse.parse(httpResponse);
+                assertEquals(400, httpResponse.getStatusCode());
+                assertTrue(ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType()));
+                JSONObject content = httpResponse.getContentAsJSONObject();
+                assertEquals("invalid_client_metadata", content.get("error"));
+                assertEquals("Invalid client metadata field", content.get("error_description"));
 
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(RegistrationError.INVALID_CLIENT_METADATA, errorResponse.getErrorObject());
-	}
+                assertEquals("no-store", httpResponse.getCacheControl());
+                assertEquals("no-cache", httpResponse.getPragma());
+        }
 
 
-	@Test
-	void parse404NotFound()
-		throws Exception {
+        @Test
+        void parse()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(404);
+                HTTPResponse httpResponse =
+                        new ClientRegistrationErrorResponse(RegistrationError.INVALID_CLIENT_METADATA).toHTTPResponse();
 
-		ClientRegistrationErrorResponse errorResponse =
-			ClientRegistrationErrorResponse.parse(httpResponse);
+                ClientRegistrationErrorResponse errorResponse =
+                        ClientRegistrationErrorResponse.parse(httpResponse);
 
-		assertFalse(errorResponse.indicatesSuccess());
-		assertTrue(errorResponse.getErrorObject().toJSONObject().isEmpty());
-	}
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(RegistrationError.INVALID_CLIENT_METADATA, errorResponse.getErrorObject());
+        }
+
+
+        @Test
+        void parse404NotFound()
+                throws Exception {
+
+                HTTPResponse httpResponse = new HTTPResponse(404);
+
+                ClientRegistrationErrorResponse errorResponse =
+                        ClientRegistrationErrorResponse.parse(httpResponse);
+
+                assertFalse(errorResponse.indicatesSuccess());
+                assertTrue(errorResponse.getErrorObject().toJSONObject().isEmpty());
+        }
 }

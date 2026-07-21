@@ -18,17 +18,16 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
+import org.junit.jupiter.api.Test;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
 
 
 /**
@@ -37,55 +36,55 @@ import org.junit.jupiter.api.Test;
 class ClientCredentialsGrantTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		ClientCredentialsGrant grant = new ClientCredentialsGrant();
-		assertEquals(GrantType.CLIENT_CREDENTIALS, grant.getType());
+                ClientCredentialsGrant grant = new ClientCredentialsGrant();
+                assertEquals(GrantType.CLIENT_CREDENTIALS, grant.getType());
 
-		Map<String,List<String>> params = grant.toParameters();
-		assertEquals("client_credentials", MultivaluedMapUtils.getFirstValue(params, "grant_type"));
-		assertEquals(1, params.size());
-	}
-
-
-	@Test
-	void parse()
-		throws Exception {
-
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("client_credentials"));
-
-		ClientCredentialsGrant grant = ClientCredentialsGrant.parse(params);
-		assertEquals(GrantType.CLIENT_CREDENTIALS, grant.getType());
-	}
+                Map<String, List<String>> params = grant.toParameters();
+                assertEquals("client_credentials", MultivaluedMapUtils.getFirstValue(params, "grant_type"));
+                assertEquals(1, params.size());
+        }
 
 
-	@Test
-	void parseMissingGrantType() {
+        @Test
+        void parse()
+                throws Exception {
 
-		try {
-			ClientCredentialsGrant.parse(new HashMap<>());
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Missing grant_type parameter", e.getErrorObject().getDescription());
-		}
-	}
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("client_credentials"));
+
+                ClientCredentialsGrant grant = ClientCredentialsGrant.parse(params);
+                assertEquals(GrantType.CLIENT_CREDENTIALS, grant.getType());
+        }
 
 
-	@Test
-	void parseInvalidGrantType(){
+        @Test
+        void parseMissingGrantType() {
 
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("invalid-grant"));
+                try {
+                        ClientCredentialsGrant.parse(new HashMap<>());
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Invalid request: Missing grant_type parameter", e.getErrorObject().getDescription());
+                }
+        }
 
-		try {
-			ClientCredentialsGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.UNSUPPORTED_GRANT_TYPE.getCode(), e.getErrorObject().getCode());
-			assertEquals("Unsupported grant type: The grant_type must be client_credentials", e.getErrorObject().getDescription());
-		}
-	}
+
+        @Test
+        void parseInvalidGrantType() {
+
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("invalid-grant"));
+
+                try {
+                        ClientCredentialsGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.UNSUPPORTED_GRANT_TYPE.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Unsupported grant type: The grant_type must be client_credentials", e.getErrorObject().getDescription());
+                }
+        }
 }

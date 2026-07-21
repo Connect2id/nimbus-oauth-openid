@@ -17,276 +17,279 @@
 
 package com.nimbusds.oauth2.sdk.device;
 
+import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.nimbusds.common.contenttype.ContentType;
+import static org.junit.jupiter.api.Assertions.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
 
 class DeviceAuthorizationResponseTest {
 
-	@Test
-	void registeredParameters() {
 
-		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("device_code"));
-		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("user_code"));
-		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames()
-		                .contains("verification_uri"));
-		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames()
-		                .contains("verification_uri_complete"));
-		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("expires_in"));
-		assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("interval"));
-		assertEquals(6, DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().size());
-	}
+        @Test
+        void registeredParameters() {
 
-
-	@Test
-	void minimalSuccess() throws Exception {
-
-		DeviceCode deviceCode = new DeviceCode();
-		UserCode userCode = new UserCode();
-		URI verificationUri = new URI("https://c2id.com/devauthz/");
-		long lifetime = 1800;
-
-		DeviceAuthorizationSuccessResponse resp = new DeviceAuthorizationSuccessResponse(deviceCode, userCode,
-		                verificationUri, lifetime);
-
-		assertEquals(deviceCode, resp.getDeviceCode());
-		assertEquals(userCode, resp.getUserCode());
-		assertEquals(verificationUri, resp.getVerificationUri());
-		assertEquals(lifetime, resp.getLifetime());
-
-		assertNull(resp.getVerificationUriComplete());
-		assertEquals(5, resp.getInterval());
-
-		assertTrue(resp.getCustomParameters().isEmpty());
-
-		HTTPResponse httpResp = resp.toHTTPResponse();
-		JSONObject params = httpResp.getContentAsJSONObject();
-		assertEquals(deviceCode.getValue(), params.get("device_code"));
-		assertEquals(userCode.getValue(), params.get("user_code"));
-		assertEquals(verificationUri.toString(), params.get("verification_uri"));
-		assertFalse(params.containsKey("verification_uri_complete"));
-		assertEquals(lifetime, JSONObjectUtils.getLong(params, "expires_in"));
-		assertEquals(5L, JSONObjectUtils.getLong(params,"interval"));
-		assertEquals(5, params.size());
-
-		resp = DeviceAuthorizationResponse.parse(httpResp).toSuccessResponse();
-
-		assertEquals(deviceCode, resp.getDeviceCode());
-		assertEquals(userCode, resp.getUserCode());
-		assertEquals(verificationUri, resp.getVerificationUri());
-		assertEquals(lifetime, resp.getLifetime());
-
-		assertNull(resp.getVerificationUriComplete());
-		assertEquals(5, resp.getInterval());
-
-		assertTrue(resp.getCustomParameters().isEmpty());
-	}
+                assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("device_code"));
+                assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("user_code"));
+                assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames()
+                                                             .contains("verification_uri"));
+                assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames()
+                                                             .contains("verification_uri_complete"));
+                assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("expires_in"));
+                assertTrue(DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().contains("interval"));
+                assertEquals(6, DeviceAuthorizationSuccessResponse.getRegisteredParameterNames().size());
+        }
 
 
-	@Test
-	void full() throws Exception {
+        @Test
+        void minimalSuccess()
+                throws Exception {
 
-		DeviceCode deviceCode = new DeviceCode();
-		UserCode userCode = new UserCode();
-		URI verificationUri = new URI("https://c2id.com/devauthz/");
-		URI verificationUriComplete = new URI("https://c2id.com/devauthz/complete");
-		long lifetime = 3600;
-		long interval = 10;
+                DeviceCode deviceCode = new DeviceCode();
+                UserCode userCode = new UserCode();
+                URI verificationUri = new URI("https://c2id.com/devauthz/");
+                long lifetime = 1800;
 
-		Map<String, Object> customParams = new HashMap<>();
-		customParams.put("x", "100");
-		customParams.put("y", "200");
-		customParams.put("z", "300");
+                DeviceAuthorizationSuccessResponse resp = new DeviceAuthorizationSuccessResponse(deviceCode, userCode,
+                                                                                                 verificationUri, lifetime);
 
-		DeviceAuthorizationSuccessResponse resp = new DeviceAuthorizationSuccessResponse(deviceCode, userCode,
-		                verificationUri, verificationUriComplete, lifetime, interval, customParams);
+                assertEquals(deviceCode, resp.getDeviceCode());
+                assertEquals(userCode, resp.getUserCode());
+                assertEquals(verificationUri, resp.getVerificationUri());
+                assertEquals(lifetime, resp.getLifetime());
 
-		assertEquals(deviceCode, resp.getDeviceCode());
-		assertEquals(userCode, resp.getUserCode());
-		assertEquals(verificationUri, resp.getVerificationUri());
-		assertEquals(verificationUriComplete, resp.getVerificationUriComplete());
-		assertEquals(lifetime, resp.getLifetime());
-		assertEquals(interval, resp.getInterval());
-		assertEquals("100", resp.getCustomParameters().get("x"));
-		assertEquals("200", resp.getCustomParameters().get("y"));
-		assertEquals("300", resp.getCustomParameters().get("z"));
-		assertEquals(3, resp.getCustomParameters().size());
+                assertNull(resp.getVerificationUriComplete());
+                assertEquals(5, resp.getInterval());
 
-		HTTPResponse httpResp = resp.toHTTPResponse();
-		JSONObject params = httpResp.getContentAsJSONObject();
-		assertEquals(deviceCode.getValue(), params.get("device_code"));
-		assertEquals(userCode.getValue(), params.get("user_code"));
-		assertEquals(verificationUri.toString(), params.get("verification_uri"));
-		assertEquals(verificationUriComplete.toString(), params.get("verification_uri_complete"));
-		assertEquals(lifetime, params.get("expires_in"));
-		assertEquals(interval, params.get("interval"));
-		assertEquals("100", params.get("x"));
-		assertEquals("200", params.get("y"));
-		assertEquals("300", params.get("z"));
-		assertEquals(9, params.size());
+                assertTrue(resp.getCustomParameters().isEmpty());
 
-		resp = DeviceAuthorizationResponse.parse(httpResp).toSuccessResponse();
+                HTTPResponse httpResp = resp.toHTTPResponse();
+                JSONObject params = httpResp.getContentAsJSONObject();
+                assertEquals(deviceCode.getValue(), params.get("device_code"));
+                assertEquals(userCode.getValue(), params.get("user_code"));
+                assertEquals(verificationUri.toString(), params.get("verification_uri"));
+                assertFalse(params.containsKey("verification_uri_complete"));
+                assertEquals(lifetime, JSONObjectUtils.getLong(params, "expires_in"));
+                assertEquals(5L, JSONObjectUtils.getLong(params, "interval"));
+                assertEquals(5, params.size());
 
-		assertEquals(deviceCode, resp.getDeviceCode());
-		assertEquals(userCode, resp.getUserCode());
-		assertEquals(verificationUri, resp.getVerificationUri());
-		assertEquals(verificationUriComplete, resp.getVerificationUriComplete());
-		assertEquals(lifetime, resp.getLifetime());
-		assertEquals(interval, resp.getInterval());
-		assertEquals("100", resp.getCustomParameters().get("x"));
-		assertEquals("200", resp.getCustomParameters().get("y"));
-		assertEquals("300", resp.getCustomParameters().get("z"));
-		assertEquals(3, resp.getCustomParameters().size());
-	}
+                resp = DeviceAuthorizationResponse.parse(httpResp).toSuccessResponse();
+
+                assertEquals(deviceCode, resp.getDeviceCode());
+                assertEquals(userCode, resp.getUserCode());
+                assertEquals(verificationUri, resp.getVerificationUri());
+                assertEquals(lifetime, resp.getLifetime());
+
+                assertNull(resp.getVerificationUriComplete());
+                assertEquals(5, resp.getInterval());
+
+                assertTrue(resp.getCustomParameters().isEmpty());
+        }
 
 
-	@Test
-	void constructParseExceptionMissingDeviceCode() throws Exception {
+        @Test
+        void full()
+                throws Exception {
 
-		DeviceCode deviceCode = null;
-		UserCode userCode = new UserCode();
-		URI verificationUri = new URI("https://c2id.com/devauthz/");
-		long lifetime = 3600;
+                DeviceCode deviceCode = new DeviceCode();
+                UserCode userCode = new UserCode();
+                URI verificationUri = new URI("https://c2id.com/devauthz/");
+                URI verificationUriComplete = new URI("https://c2id.com/devauthz/complete");
+                long lifetime = 3600;
+                long interval = 10;
 
-		try {
-			new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
+                Map<String, Object> customParams = new HashMap<>();
+                customParams.put("x", "100");
+                customParams.put("y", "200");
+                customParams.put("z", "300");
 
-		JSONObject o = new JSONObject();
-		o.put("user_code", userCode.getValue());
-		o.put("verification_uri", verificationUri.toString());
-		o.put("expires_in", lifetime);
+                DeviceAuthorizationSuccessResponse resp = new DeviceAuthorizationSuccessResponse(deviceCode, userCode,
+                                                                                                 verificationUri, verificationUriComplete, lifetime, interval, customParams);
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
-		httpResponse.setBody(o.toString());
+                assertEquals(deviceCode, resp.getDeviceCode());
+                assertEquals(userCode, resp.getUserCode());
+                assertEquals(verificationUri, resp.getVerificationUri());
+                assertEquals(verificationUriComplete, resp.getVerificationUriComplete());
+                assertEquals(lifetime, resp.getLifetime());
+                assertEquals(interval, resp.getInterval());
+                assertEquals("100", resp.getCustomParameters().get("x"));
+                assertEquals("200", resp.getCustomParameters().get("y"));
+                assertEquals("300", resp.getCustomParameters().get("z"));
+                assertEquals(3, resp.getCustomParameters().size());
 
-		try {
-			DeviceAuthorizationSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key device_code", e.getMessage());
-		}
-	}
+                HTTPResponse httpResp = resp.toHTTPResponse();
+                JSONObject params = httpResp.getContentAsJSONObject();
+                assertEquals(deviceCode.getValue(), params.get("device_code"));
+                assertEquals(userCode.getValue(), params.get("user_code"));
+                assertEquals(verificationUri.toString(), params.get("verification_uri"));
+                assertEquals(verificationUriComplete.toString(), params.get("verification_uri_complete"));
+                assertEquals(lifetime, params.get("expires_in"));
+                assertEquals(interval, params.get("interval"));
+                assertEquals("100", params.get("x"));
+                assertEquals("200", params.get("y"));
+                assertEquals("300", params.get("z"));
+                assertEquals(9, params.size());
 
+                resp = DeviceAuthorizationResponse.parse(httpResp).toSuccessResponse();
 
-	@Test
-	void constructParseExceptionMissingUserCode() throws Exception {
-
-		DeviceCode deviceCode = new DeviceCode();
-		UserCode userCode = null;
-		URI verificationUri = new URI("https://c2id.com/devauthz/");
-		long lifetime = 3600;
-
-		try {
-			new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-
-		JSONObject o = new JSONObject();
-		o.put("device_code", deviceCode.getValue());
-		o.put("verification_uri", verificationUri.toString());
-		o.put("expires_in", lifetime);
-
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
-		httpResponse.setBody(o.toString());
-
-		try {
-			DeviceAuthorizationSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key user_code", e.getMessage());
-		}
-	}
+                assertEquals(deviceCode, resp.getDeviceCode());
+                assertEquals(userCode, resp.getUserCode());
+                assertEquals(verificationUri, resp.getVerificationUri());
+                assertEquals(verificationUriComplete, resp.getVerificationUriComplete());
+                assertEquals(lifetime, resp.getLifetime());
+                assertEquals(interval, resp.getInterval());
+                assertEquals("100", resp.getCustomParameters().get("x"));
+                assertEquals("200", resp.getCustomParameters().get("y"));
+                assertEquals("300", resp.getCustomParameters().get("z"));
+                assertEquals(3, resp.getCustomParameters().size());
+        }
 
 
-	@Test
-	void constructParseExceptionMissingVerificationUri() throws Exception {
+        @Test
+        void constructParseExceptionMissingDeviceCode()
+                throws Exception {
 
-		DeviceCode deviceCode = new DeviceCode();
-		UserCode userCode = new UserCode();
-		URI verificationUri = null;
-		long lifetime = 3600;
+                DeviceCode deviceCode = null;
+                UserCode userCode = new UserCode();
+                URI verificationUri = new URI("https://c2id.com/devauthz/");
+                long lifetime = 3600;
 
-		try {
-			new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
+                try {
+                        new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
 
-		JSONObject o = new JSONObject();
-		o.put("device_code", deviceCode.getValue());
-		o.put("user_code", userCode.getValue());
-		o.put("expires_in", lifetime);
+                JSONObject o = new JSONObject();
+                o.put("user_code", userCode.getValue());
+                o.put("verification_uri", verificationUri.toString());
+                o.put("expires_in", lifetime);
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
-		httpResponse.setBody(o.toString());
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
+                httpResponse.setBody(o.toString());
 
-		try {
-			DeviceAuthorizationSuccessResponse.parse(httpResponse);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing JSON object member with key verification_uri", e.getMessage());
-		}
-	}
-
-
-	@Test
-	void constructExceptionLifetime0() throws Exception {
-
-		DeviceCode deviceCode = new DeviceCode();
-		UserCode userCode = new UserCode();
-		URI verificationUri = new URI("https://c2id.com/devauthz/");
-		long lifetime = 0;
-
-		try {
-			new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
-			fail();
-		} catch (IllegalArgumentException e) {
-			assertEquals("The lifetime must be greater than 0", e.getMessage());
-		}
-	}
+                try {
+                        DeviceAuthorizationSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key device_code", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void toErrorResponse() throws Exception {
+        @Test
+        void constructParseExceptionMissingUserCode()
+                throws Exception {
 
-		DeviceAuthorizationErrorResponse response = new DeviceAuthorizationErrorResponse(
-		                DeviceAuthorizationGrantError.AUTHORIZATION_PENDING);
+                DeviceCode deviceCode = new DeviceCode();
+                UserCode userCode = null;
+                URI verificationUri = new URI("https://c2id.com/devauthz/");
+                long lifetime = 3600;
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                try {
+                        new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
 
-		response = DeviceAuthorizationResponse.parse(httpResponse).toErrorResponse();
+                JSONObject o = new JSONObject();
+                o.put("device_code", deviceCode.getValue());
+                o.put("verification_uri", verificationUri.toString());
+                o.put("expires_in", lifetime);
 
-		assertEquals(DeviceAuthorizationGrantError.AUTHORIZATION_PENDING, response.getErrorObject());
-	}
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
+                httpResponse.setBody(o.toString());
+
+                try {
+                        DeviceAuthorizationSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key user_code", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void constructParseExceptionMissingVerificationUri()
+                throws Exception {
+
+                DeviceCode deviceCode = new DeviceCode();
+                UserCode userCode = new UserCode();
+                URI verificationUri = null;
+                long lifetime = 3600;
+
+                try {
+                        new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+
+                JSONObject o = new JSONObject();
+                o.put("device_code", deviceCode.getValue());
+                o.put("user_code", userCode.getValue());
+                o.put("expires_in", lifetime);
+
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
+                httpResponse.setBody(o.toString());
+
+                try {
+                        DeviceAuthorizationSuccessResponse.parse(httpResponse);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing JSON object member with key verification_uri", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void constructExceptionLifetime0()
+                throws Exception {
+
+                DeviceCode deviceCode = new DeviceCode();
+                UserCode userCode = new UserCode();
+                URI verificationUri = new URI("https://c2id.com/devauthz/");
+                long lifetime = 0;
+
+                try {
+                        new DeviceAuthorizationSuccessResponse(deviceCode, userCode, verificationUri, lifetime);
+                        fail();
+                } catch (IllegalArgumentException e) {
+                        assertEquals("The lifetime must be greater than 0", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void toErrorResponse()
+                throws Exception {
+
+                DeviceAuthorizationErrorResponse response = new DeviceAuthorizationErrorResponse(
+                        DeviceAuthorizationGrantError.AUTHORIZATION_PENDING);
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = DeviceAuthorizationResponse.parse(httpResponse).toErrorResponse();
+
+                assertEquals(DeviceAuthorizationGrantError.AUTHORIZATION_PENDING, response.getErrorObject());
+        }
 }

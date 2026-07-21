@@ -18,19 +18,16 @@
 package com.nimbusds.oauth2.sdk.token;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.Scope;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
 
-import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.Scope;
-
 
 /**
- * Access token of type not applicable (N/A), intended for use in OAuth 2.0
- * token exchange scenarios.
- *
+ * Access token of type not applicable (N/A), intended for use in OAuth 2.0 token exchange
+ * scenarios.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Token Exchange (RFC 8693)
  * </ul>
@@ -39,50 +36,49 @@ import com.nimbusds.oauth2.sdk.Scope;
 public class NAAccessToken extends AccessToken {
 
 
-	private static final long serialVersionUID = 268047904352224888L;
+        private static final long serialVersionUID = 268047904352224888L;
 
 
-	/**
-	 * Creates a new N/A access token with the specified value.
-	 *
-	 * @param value           The access token value. Must not be
-	 *                        {@code null} or empty string.
-	 * @param lifetime        The lifetime in seconds, 0 if not specified.
-	 * @param scope           The scope, {@code null} if not specified.
-	 * @param issuedTokenType The token type URI, {@code null} if not
-	 *                        specified.
-	 */
-	public NAAccessToken(final String value, final long lifetime, final Scope scope, final TokenTypeURI issuedTokenType) {
+        /**
+         * Creates a new N/A access token with the specified value.
+         *
+         * @param value           The access token value. Must not be {@code null} or empty string.
+         * @param lifetime        The lifetime in seconds, 0 if not specified.
+         * @param scope           The scope, {@code null} if not specified.
+         * @param issuedTokenType The token type URI, {@code null} if not specified.
+         */
+        public NAAccessToken(final String value,
+                             final long lifetime,
+                             final Scope scope,
+                             final TokenTypeURI issuedTokenType) {
 
-		super(AccessTokenType.N_A, value, lifetime, scope, issuedTokenType);
-	}
-
-
-	@Override
-	public String toAuthorizationHeader() {
-		throw new UnsupportedOperationException();
-	}
+                super(AccessTokenType.N_A, value, lifetime, scope, issuedTokenType);
+        }
 
 
-	/**
-	 * Parses a N/A access token from a JSON object access token response.
-	 *
-	 * @param jsonObject The JSON object to parse. Must not be
-	 *                   {@code null}.
-	 *
-	 * @return The N/A access token.
-	 *
-	 * @throws ParseException If the JSON object couldn't be parsed to a
-	 *                        N/A access token.
-	 */
-	public static NAAccessToken parse(final JSONObject jsonObject)
-		throws ParseException {
+        @Override
+        public String toAuthorizationHeader() {
+                throw new UnsupportedOperationException();
+        }
 
-		AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.N_A);
-		String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
-		long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
-		Scope scope = AccessTokenParseUtils.parseScopeFromJSONObject(jsonObject);
-		TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
-		return new NAAccessToken(accessTokenValue, lifetime, scope, issuedTokenType);
-	}
+
+        /**
+         * Parses a N/A access token from a JSON object access token response.
+         *
+         * @param jsonObject The JSON object to parse. Must not be {@code null}.
+         *
+         * @return The N/A access token.
+         *
+         * @throws ParseException If the JSON object couldn't be parsed to a N/A access token.
+         */
+        public static NAAccessToken parse(final JSONObject jsonObject)
+                throws ParseException {
+
+                AccessTokenParseUtils.parseAndEnsureTypeFromJSONObject(jsonObject, AccessTokenType.N_A);
+                String accessTokenValue = AccessTokenParseUtils.parseValueFromJSONObject(jsonObject);
+                long lifetime = AccessTokenParseUtils.parseLifetimeFromJSONObject(jsonObject);
+                Scope scope = AccessTokenParseUtils.parseScopeFromJSONObject(jsonObject);
+                TokenTypeURI issuedTokenType = AccessTokenParseUtils.parseIssuedTokenTypeFromJSONObject(jsonObject);
+                return new NAAccessToken(accessTokenValue, lifetime, scope, issuedTokenType);
+        }
 }

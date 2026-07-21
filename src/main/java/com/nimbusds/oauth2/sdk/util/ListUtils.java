@@ -28,31 +28,30 @@ import java.util.List;
 public class ListUtils {
 
 
-	/**
-	 * Returns a copy of the specified list with all {@code null} items
-	 * removed.
-	 *
-	 * @param list The list. May be {@code null}.
-	 *
-	 * @return The list with all {@code null} items removed, {@code null}
-	 *         if not specified.
-	 */
-	public static <T> List<T> removeNullItems(final List<T> list) {
-		if (list == null) {
-			return null;
-		}
-		List<T> out = new LinkedList<>();
-		for (T item: list) {
-			if (item != null) {
-				out.add(item);
-			}
-		}
-		return out;
-	}
+        /**
+         * Returns a copy of the specified list with all {@code null} items removed.
+         *
+         * @param list The list. May be {@code null}.
+         *
+         * @return The list with all {@code null} items removed, {@code null} if not specified.
+         */
+        public static <T> List<T> removeNullItems(final List<T> list) {
+                if (list == null) {
+                        return null;
+                }
+                List<T> out = new LinkedList<>();
+                for (T item: list) {
+                        if (item != null) {
+                                out.add(item);
+                        }
+                }
+                return out;
+        }
 
 
-	/**
-	 * Prevents public instantiation.
-	 */
-	private ListUtils() {}
+        /**
+         * Prevents public instantiation.
+         */
+        private ListUtils() {
+        }
 }

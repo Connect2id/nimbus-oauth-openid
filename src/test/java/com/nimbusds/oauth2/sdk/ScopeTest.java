@@ -18,163 +18,159 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import org.junit.jupiter.api.Test;
+
 import java.util.Collection;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ScopeTest {
 
 
-	@Test
-	void copyConstructor() {
+        @Test
+        void copyConstructor() {
 
-		Scope scope = new Scope(Scope.parse("read write"));
-		assertTrue(scope.contains("read"));
-		assertTrue(scope.contains("write"));
-		assertEquals(2, scope.size());
-	}
-
-
-	@Test
-	void copyConstructorNull() {
-
-		Scope scope = new Scope((Scope)null);
-		assertTrue(scope.isEmpty());
-	}
+                Scope scope = new Scope(Scope.parse("read write"));
+                assertTrue(scope.contains("read"));
+                assertTrue(scope.contains("write"));
+                assertEquals(2, scope.size());
+        }
 
 
-	@Test
-	void varargConstructor() {
+        @Test
+        void copyConstructorNull() {
 
-		Scope scope = new Scope(new Scope.Value("read"), new Scope.Value("write"));
-
-		assertTrue(scope.contains(new Scope.Value("read")));
-		assertTrue(scope.contains(new Scope.Value("write")));
-		assertEquals(2, scope.size());
-	}
+                Scope scope = new Scope((Scope)null);
+                assertTrue(scope.isEmpty());
+        }
 
 
-	@Test
-	void stringVarargConstructor() {
+        @Test
+        void varargConstructor() {
 
-		Scope scope = new Scope("read", "write");
+                Scope scope = new Scope(new Scope.Value("read"), new Scope.Value("write"));
 
-		assertTrue(scope.contains(new Scope.Value("read")));
-		assertTrue(scope.contains(new Scope.Value("write")));
-		assertEquals(2, scope.size());
-	}
-
-
-	@Test
-	void run() {
-
-		Scope scope = new Scope();
-
-		scope.add(new Scope.Value("read"));
-		scope.add(new Scope.Value("write"));
-
-		assertTrue(scope.contains(new Scope.Value("read")));
-		assertTrue(scope.contains("read"));
-		assertTrue(scope.contains(new Scope.Value("write")));
-		assertTrue(scope.contains("write"));
-		assertEquals(2, scope.size());
-
-		assertFalse(scope.contains(new Scope.Value("no-such-value")));
-		assertFalse(scope.contains("no-such-value"));
-
-		String out = scope.toString();
-
-//		System.out.println("Scope: " + out);
-
-		assertEquals("read write", out);
-
-		Scope scopeParsed = Scope.parse(out);
-
-		assertTrue(scope.contains(new Scope.Value("read")));
-		assertTrue(scope.contains(new Scope.Value("write")));
-		assertEquals(2, scopeParsed.size());
-
-		assertEquals(scope, scopeParsed);
-	}
+                assertTrue(scope.contains(new Scope.Value("read")));
+                assertTrue(scope.contains(new Scope.Value("write")));
+                assertEquals(2, scope.size());
+        }
 
 
-	@Test
-	void listSerializationAndParsing() {
+        @Test
+        void stringVarargConstructor() {
 
-		Scope scope = Scope.parse("read write");
+                Scope scope = new Scope("read", "write");
 
-		List<String> list = scope.toStringList();
-
-		assertEquals("read", list.get(0));
-		assertEquals("write", list.get(1));
-		assertEquals(2, list.size());
-
-		assertEquals("read write", Scope.parse(list).toString());
-	}
+                assertTrue(scope.contains(new Scope.Value("read")));
+                assertTrue(scope.contains(new Scope.Value("write")));
+                assertEquals(2, scope.size());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void run() {
 
-		Scope s1 = Scope.parse("read");
-		Scope s2 = Scope.parse("write");
+                Scope scope = new Scope();
 
-		assertNotEquals(s1, s2);
-	}
+                scope.add(new Scope.Value("read"));
+                scope.add(new Scope.Value("write"));
 
+                assertTrue(scope.contains(new Scope.Value("read")));
+                assertTrue(scope.contains("read"));
+                assertTrue(scope.contains(new Scope.Value("write")));
+                assertTrue(scope.contains("write"));
+                assertEquals(2, scope.size());
 
-	@Test
-	void parseNullString() {
+                assertFalse(scope.contains(new Scope.Value("no-such-value")));
+                assertFalse(scope.contains("no-such-value"));
 
-		assertNull(Scope.parse((String)null));
-	}
+                String out = scope.toString();
 
+                //		System.out.println("Scope: " + out);
 
-	@Test
-	void parseNullCollection() {
+                assertEquals("read write", out);
 
-		assertNull(Scope.parse((Collection<String>)null));
-	}
+                Scope scopeParsed = Scope.parse(out);
 
+                assertTrue(scope.contains(new Scope.Value("read")));
+                assertTrue(scope.contains(new Scope.Value("write")));
+                assertEquals(2, scopeParsed.size());
 
-	@Test
-	void parseEmptyString() {
-
-		Scope s = Scope.parse("");
-
-		assertEquals(0, s.size());
-	}
-
-
-	@Test
-	void addString() {
-
-		Scope scope = new Scope();
-
-		assertTrue(scope.add("openid"));
-		assertTrue(scope.contains("openid"));
-		assertEquals(1, scope.size());
-
-		assertFalse(scope.add("openid"));
-		assertTrue(scope.contains("openid"));
-		assertEquals(1, scope.size());
-	}
+                assertEquals(scope, scopeParsed);
+        }
 
 
-	@Test
-	void parseCommaDelimitedNoLongerSupported() {
+        @Test
+        void listSerializationAndParsing() {
 
-		Scope scope = Scope.parse("read,write,admin");
+                Scope scope = Scope.parse("read write");
 
-		assertTrue(scope.contains("read,write,admin"));
-		assertEquals(1, scope.size());
-	}
+                List<String> list = scope.toStringList();
+
+                assertEquals("read", list.get(0));
+                assertEquals("write", list.get(1));
+                assertEquals(2, list.size());
+
+                assertEquals("read write", Scope.parse(list).toString());
+        }
+
+
+        @Test
+        void inequality() {
+
+                Scope s1 = Scope.parse("read");
+                Scope s2 = Scope.parse("write");
+
+                assertNotEquals(s1, s2);
+        }
+
+
+        @Test
+        void parseNullString() {
+
+                assertNull(Scope.parse((String)null));
+        }
+
+
+        @Test
+        void parseNullCollection() {
+
+                assertNull(Scope.parse((Collection<String>)null));
+        }
+
+
+        @Test
+        void parseEmptyString() {
+
+                Scope s = Scope.parse("");
+
+                assertEquals(0, s.size());
+        }
+
+
+        @Test
+        void addString() {
+
+                Scope scope = new Scope();
+
+                assertTrue(scope.add("openid"));
+                assertTrue(scope.contains("openid"));
+                assertEquals(1, scope.size());
+
+                assertFalse(scope.add("openid"));
+                assertTrue(scope.contains("openid"));
+                assertEquals(1, scope.size());
+        }
+
+
+        @Test
+        void parseCommaDelimitedNoLongerSupported() {
+
+                Scope scope = Scope.parse("read,write,admin");
+
+                assertTrue(scope.contains("read,write,admin"));
+                assertEquals(1, scope.size());
+        }
 }

@@ -18,11 +18,6 @@
 package com.nimbusds.oauth2.sdk.dpop.verifiers;
 
 
-import java.security.Key;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -33,6 +28,11 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.proc.JWSKeySelector;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 
+import java.security.Key;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Set;
+
 
 /**
  * DPoP key selector based on the "jwk" JWS header parameter.
@@ -40,59 +40,58 @@ import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 class DPoPKeySelector implements JWSKeySelector<DPoPProofContext> {
 
 
-	/**
-	 * The accepted JWS algorithms.
-	 */
-	private final Set<JWSAlgorithm> acceptedJWSAlgs;
+        /**
+         * The accepted JWS algorithms.
+         */
+        private final Set<JWSAlgorithm> acceptedJWSAlgs;
 
 
-	/**
-	 * Creates a new DPoP key selector.
-	 *
-	 * @param acceptedJWSAlgs The accepted JWS algorithms. Must not be
-	 *                        empty or {@code null}.
-	 */
-	DPoPKeySelector(final Set<JWSAlgorithm> acceptedJWSAlgs) {
-		if (CollectionUtils.isEmpty(acceptedJWSAlgs)) {
-			throw new IllegalArgumentException();
-		}
-		this.acceptedJWSAlgs = acceptedJWSAlgs;
-	}
+        /**
+         * Creates a new DPoP key selector.
+         *
+         * @param acceptedJWSAlgs The accepted JWS algorithms. Must not be empty or {@code null}.
+         */
+        DPoPKeySelector(final Set<JWSAlgorithm> acceptedJWSAlgs) {
+                if (CollectionUtils.isEmpty(acceptedJWSAlgs)) {
+                        throw new IllegalArgumentException();
+                }
+                this.acceptedJWSAlgs = acceptedJWSAlgs;
+        }
 
 
-	@Override
-	public List<Key> selectJWSKeys(final JWSHeader header, final DPoPProofContext context)
-		throws KeySourceException {
+        @Override
+        public List<Key> selectJWSKeys(final JWSHeader header, final DPoPProofContext context)
+                throws KeySourceException {
 
-		JWSAlgorithm alg = header.getAlgorithm();
+                JWSAlgorithm alg = header.getAlgorithm();
 
-		if (! acceptedJWSAlgs.contains(alg)) {
-			throw new KeySourceException("JWS header algorithm not accepted: " + alg);
-		}
+                if (!acceptedJWSAlgs.contains(alg)) {
+                        throw new KeySourceException("JWS header algorithm not accepted: " + alg);
+                }
 
-		JWK jwk = header.getJWK();
+                JWK jwk = header.getJWK();
 
-		if (jwk == null) {
-			throw new KeySourceException("Missing JWS jwk header parameter");
-		}
+                if (jwk == null) {
+                        throw new KeySourceException("Missing JWS jwk header parameter");
+                }
 
-		List<Key> candidates = new LinkedList<>();
-		if (JWSAlgorithm.Family.RSA.contains(alg) && jwk instanceof RSAKey) {
-			try {
-				candidates.add(((RSAKey)jwk).toRSAPublicKey());
-			} catch (JOSEException e) {
-				throw new KeySourceException("Invalid RSA JWK: " + e.getMessage(), e);
-			}
-		} else if (JWSAlgorithm.Family.EC.contains(alg) && jwk instanceof ECKey) {
-			try {
-				candidates.add(((ECKey)jwk).toECPublicKey());
-			} catch (JOSEException e) {
-				throw new KeySourceException("Invalid EC JWK: " + e.getMessage(), e);
-			}
-		} else {
-			throw new KeySourceException("JWS header alg / jwk mismatch: alg=" + alg + " jwk.kty=" + jwk.getKeyType());
-		}
+                List<Key> candidates = new LinkedList<>();
+                if (JWSAlgorithm.Family.RSA.contains(alg) && jwk instanceof RSAKey) {
+                        try {
+                                candidates.add(((RSAKey)jwk).toRSAPublicKey());
+                        } catch (JOSEException e) {
+                                throw new KeySourceException("Invalid RSA JWK: " + e.getMessage(), e);
+                        }
+                } else if (JWSAlgorithm.Family.EC.contains(alg) && jwk instanceof ECKey) {
+                        try {
+                                candidates.add(((ECKey)jwk).toECPublicKey());
+                        } catch (JOSEException e) {
+                                throw new KeySourceException("Invalid EC JWK: " + e.getMessage(), e);
+                        }
+                } else {
+                        throw new KeySourceException("JWS header alg / jwk mismatch: alg=" + alg + " jwk.kty=" + jwk.getKeyType());
+                }
 
-		return candidates;
-	}
+                return candidates;
+        }
 }

@@ -43,194 +43,170 @@ import java.util.Set;
 public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
 
 
-	/**
-	 * Creates a new DPoP proof JWT verifier for a protected resource.
-	 *
-	 * @param acceptedJWSAlgs     The accepted JWS algorithms. Must be
-	 *                            supported and not {@code null}.
-	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
-	 *                            clock skew, in seconds. A proof with
-	 *                            "iat" in the future is accepted if it is
-	 *                            within this skew tolerance. Intended to
-	 *                            prevent rejections due to client and
-	 *                            server system time differences.
-	 * @param maxAgeSeconds       The maximum accepted DPoP proof "iat" age
-	 *                            relative to the current system time, in
-	 *                            seconds. Intended to limit replay by
-	 *                            bounding how long a proof is valid after
-	 *                            issue.
-	 * @param singleUseChecker    The single use checker for the DPoP proof
-	 *                            "jti" (JWT ID) claims, {@code null} if
-	 *                            not specified.
-	 */
-	public DPoPProtectedResourceRequestVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
-						    final long maxClockSkewSeconds,
-						    final long maxAgeSeconds,
-						    final SingleUseChecker<DPoPProofUse> singleUseChecker) {
+        /**
+         * Creates a new DPoP proof JWT verifier for a protected resource.
+         *
+         * @param acceptedJWSAlgs     The accepted JWS algorithms. Must be supported and not
+         *                            {@code null}.
+         * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat" clock skew, in seconds.
+         *                            A proof with "iat" in the future is accepted if it is within
+         *                            this skew tolerance. Intended to prevent rejections due to
+         *                            client and server system time differences.
+         * @param maxAgeSeconds       The maximum accepted DPoP proof "iat" age relative to the
+         *                            current system time, in seconds. Intended to limit replay by
+         *                            bounding how long a proof is valid after issue.
+         * @param singleUseChecker    The single use checker for the DPoP proof "jti" (JWT ID)
+         *                            claims, {@code null} if not specified.
+         */
+        public DPoPProtectedResourceRequestVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
+                                                    final long maxClockSkewSeconds,
+                                                    final long maxAgeSeconds,
+                                                    final SingleUseChecker<DPoPProofUse> singleUseChecker) {
 
-		super(acceptedJWSAlgs, maxClockSkewSeconds, maxAgeSeconds, singleUseChecker);
-	}
+                super(acceptedJWSAlgs, maxClockSkewSeconds, maxAgeSeconds, singleUseChecker);
+        }
 
 
-	/**
-	 * Creates a new DPoP proof JWT verifier for a protected resource.
-	 *
-	 * @param acceptedJWSAlgs     The accepted JWS algorithms. Must be
-	 *                            supported and not {@code null}.
-	 * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat"
-	 *                            clock skew, in seconds. A proof with
-	 *                            "iat" in the future is accepted if it is
-	 *                            within this skew tolerance. Intended to
-	 *                            prevent rejections due to client and
-	 *                            server system time differences.
-	 * @param singleUseChecker    The single use checker for the DPoP proof
-	 *                            "jti" (JWT ID) claims, {@code null} if
-	 *                            not specified.
-	 */
-	@Deprecated
-	public DPoPProtectedResourceRequestVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
-						    final long maxClockSkewSeconds,
-						    final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
+        /**
+         * Creates a new DPoP proof JWT verifier for a protected resource.
+         *
+         * @param acceptedJWSAlgs     The accepted JWS algorithms. Must be supported and not
+         *                            {@code null}.
+         * @param maxClockSkewSeconds The maximum permitted DPoP proof "iat" clock skew, in seconds.
+         *                            A proof with "iat" in the future is accepted if it is within
+         *                            this skew tolerance. Intended to prevent rejections due to
+         *                            client and server system time differences.
+         * @param singleUseChecker    The single use checker for the DPoP proof "jti" (JWT ID)
+         *                            claims, {@code null} if not specified.
+         */
+        @Deprecated
+        public DPoPProtectedResourceRequestVerifier(final Set<JWSAlgorithm> acceptedJWSAlgs,
+                                                    final long maxClockSkewSeconds,
+                                                    final SingleUseChecker<Map.Entry<DPoPIssuer, JWTID>> singleUseChecker) {
 
-		super(acceptedJWSAlgs, maxClockSkewSeconds, singleUseChecker);
-	}
+                super(acceptedJWSAlgs, maxClockSkewSeconds, singleUseChecker);
+        }
 
 
-	/**
-	 * Verifies the specified DPoP proof and its access token and JWK
-	 * SHA-256 thumbprint bindings.
-	 *
-	 * @param method      The HTTP request method (case-insensitive). Must
-	 *                    not be {@code null}.
-	 * @param uri         The HTTP URI. Any query or fragment component
-	 *                    will be stripped from it before DPoP validation.
-	 *                    Must not be {@code null}.
-	 * @param issuer      Unique identifier for the DPoP proof issuer, such
-	 *                    as its client ID. Must not be {@code null}.
-	 * @param proof       The DPoP proof JWT, {@code null} if not received.
-	 * @param accessToken The received and successfully validated DPoP
-	 *                    access token. Must not be {@code null}.
-	 * @param cnf         The JWK SHA-256 thumbprint confirmation for the
-	 *                    DPoP access token. Must not be {@code null}.
-	 *
-	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid
-	 *                                        or missing.
-	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
-	 *                                        invalid or missing.
-	 * @throws AccessTokenValidationException If the DPoP access token
-	 *                                        binding validation failed.
-	 * @throws JOSEException                  If an internal JOSE exception
-	 *                                        is encountered.
-	 */
-	@Deprecated
-	public void verify(final String method,
-			   final URI uri,
-			   final DPoPIssuer issuer,
-			   final SignedJWT proof,
-			   final DPoPAccessToken accessToken,
-			   final JWKThumbprintConfirmation cnf)
-		throws
-		InvalidDPoPProofException,
-		AccessTokenValidationException,
-		JOSEException {
+        /**
+         * Verifies the specified DPoP proof and its access token and JWK SHA-256 thumbprint
+         * bindings.
+         *
+         * @param method      The HTTP request method (case-insensitive). Must not be {@code null}.
+         * @param uri         The HTTP URI. Any query or fragment component will be stripped from it
+         *                    before DPoP validation. Must not be {@code null}.
+         * @param issuer      Unique identifier for the DPoP proof issuer, such as its client ID.
+         *                    Must not be {@code null}.
+         * @param proof       The DPoP proof JWT, {@code null} if not received.
+         * @param accessToken The received and successfully validated DPoP access token. Must not be
+         *                    {@code null}.
+         * @param cnf         The JWK SHA-256 thumbprint confirmation for the DPoP access token.
+         *                    Must not be {@code null}.
+         *
+         * @throws InvalidDPoPProofException      If the DPoP proof is invalid or missing.
+         * @throws InvalidDPoPNonceException      If the DPoP proof nonce is invalid or missing.
+         * @throws AccessTokenValidationException If the DPoP access token binding validation
+         *                                        failed.
+         * @throws JOSEException                  If an internal JOSE exception is encountered.
+         */
+        @Deprecated
+        public void verify(final String method,
+                           final URI uri,
+                           final DPoPIssuer issuer,
+                           final SignedJWT proof,
+                           final DPoPAccessToken accessToken,
+                           final JWKThumbprintConfirmation cnf)
+                throws
+                InvalidDPoPProofException,
+                AccessTokenValidationException,
+                JOSEException {
 
-		verify(method, uri, issuer, proof, accessToken, cnf, (Set<Nonce>) null, null);
-	}
+                verify(method, uri, issuer, proof, accessToken, cnf, (Set<Nonce>)null, null);
+        }
 
 
-	/**
-	 * Verifies the specified DPoP proof and its access token and JWK
-	 * SHA-256 thumbprint bindings.
-	 *
-	 * @param method      The HTTP request method (case-insensitive). Must
-	 *                    not be {@code null}.
-	 * @param uri         The HTTP URI. Any query or fragment component
-	 *                    will be stripped from it before DPoP validation.
-	 *                    Must not be {@code null}.
-	 * @param issuer      Unique identifier for the DPoP proof issuer, such
-	 *                    as its client ID. Must not be {@code null}.
-	 * @param proof       The DPoP proof JWT, {@code null} if not received.
-	 * @param accessToken The received and successfully validated DPoP
-	 *                    access token. Must not be {@code null}.
-	 * @param cnf         The JWK SHA-256 thumbprint confirmation for the
-	 *                    DPoP access token. Must not be {@code null}.
-	 * @param nonce       The accepted DPoP proof JWT nonce, {@code null}
-	 *                    if none is expected.
-	 *
-	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid
-	 *                                        or missing.
-	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
-	 *                                        invalid or missing.
-	 * @throws AccessTokenValidationException If the DPoP access token
-	 *                                        binding validation failed.
-	 * @throws JOSEException                  If an internal JOSE exception
-	 *                                        is encountered.
-	 */
-	public void verify(final String method,
-			   final URI uri,
-			   final DPoPIssuer issuer,
-			   final SignedJWT proof,
-			   final DPoPAccessToken accessToken,
-			   final JWKThumbprintConfirmation cnf,
-			   final Nonce nonce)
-		throws
-		InvalidDPoPProofException,
-		AccessTokenValidationException,
-		JOSEException {
+        /**
+         * Verifies the specified DPoP proof and its access token and JWK SHA-256 thumbprint
+         * bindings.
+         *
+         * @param method      The HTTP request method (case-insensitive). Must not be {@code null}.
+         * @param uri         The HTTP URI. Any query or fragment component will be stripped from it
+         *                    before DPoP validation. Must not be {@code null}.
+         * @param issuer      Unique identifier for the DPoP proof issuer, such as its client ID.
+         *                    Must not be {@code null}.
+         * @param proof       The DPoP proof JWT, {@code null} if not received.
+         * @param accessToken The received and successfully validated DPoP access token. Must not be
+         *                    {@code null}.
+         * @param cnf         The JWK SHA-256 thumbprint confirmation for the DPoP access token.
+         *                    Must not be {@code null}.
+         * @param nonce       The accepted DPoP proof JWT nonce, {@code null} if none is expected.
+         *
+         * @throws InvalidDPoPProofException      If the DPoP proof is invalid or missing.
+         * @throws InvalidDPoPNonceException      If the DPoP proof nonce is invalid or missing.
+         * @throws AccessTokenValidationException If the DPoP access token binding validation
+         *                                        failed.
+         * @throws JOSEException                  If an internal JOSE exception is encountered.
+         */
+        public void verify(final String method,
+                           final URI uri,
+                           final DPoPIssuer issuer,
+                           final SignedJWT proof,
+                           final DPoPAccessToken accessToken,
+                           final JWKThumbprintConfirmation cnf,
+                           final Nonce nonce)
+                throws
+                InvalidDPoPProofException,
+                AccessTokenValidationException,
+                JOSEException {
 
-		verify(method, uri, issuer, proof, accessToken, cnf, nonce != null ? Collections.singleton(nonce) : null, null);
-	}
+                verify(method, uri, issuer, proof, accessToken, cnf, nonce != null ? Collections.singleton(nonce) : null, null);
+        }
 
 
-	/**
-	 * Verifies the specified DPoP proof and its access token and JWK
-	 * SHA-256 thumbprint bindings.
-	 *
-	 * @param method      The HTTP request method (case-insensitive). Must
-	 *                    not be {@code null}.
-	 * @param uri         The HTTP URI. Any query or fragment component
-	 *                    will be stripped from it before DPoP validation.
-	 *                    Must not be {@code null}.
-	 * @param issuer      Unique identifier for the DPoP proof issuer, such
-	 *                    as its client ID. Must not be {@code null}.
-	 * @param proof       The DPoP proof JWT, {@code null} if not received.
-	 * @param accessToken The received and successfully validated DPoP
-	 *                    access token. Must not be {@code null}.
-	 * @param cnf         The JWK SHA-256 thumbprint confirmation for the
-	 *                    DPoP access token. Must not be {@code null}.
-	 * @param nonces      The accepted DPoP proof JWT nonce values,
-	 *                    {@code null} if none are is expected.
-	 * @param ctxReceiver To access the DPoP proof JWT claims set,
-	 *                    {@code null} if not required.
-	 *
-	 * @throws InvalidDPoPProofException      If the DPoP proof is invalid
-	 *                                        or missing.
-	 * @throws InvalidDPoPNonceException      If the DPoP proof nonce is
-	 *                                        invalid or missing.
-	 * @throws AccessTokenValidationException If the DPoP access token
-	 *                                        binding validation failed.
-	 * @throws JOSEException                  If an internal JOSE exception
-	 *                                        is encountered.
-	 */
-	public void verify(final String method,
-			   final URI uri,
-			   final DPoPIssuer issuer,
-			   final SignedJWT proof,
-			   final DPoPAccessToken accessToken,
-			   final JWKThumbprintConfirmation cnf,
-			   final Set<Nonce> nonces,
-			   final Receiver<DPoPProofContext> ctxReceiver)
-		throws
-		InvalidDPoPProofException,
-		AccessTokenValidationException,
-		JOSEException {
+        /**
+         * Verifies the specified DPoP proof and its access token and JWK SHA-256 thumbprint
+         * bindings.
+         *
+         * @param method      The HTTP request method (case-insensitive). Must not be {@code null}.
+         * @param uri         The HTTP URI. Any query or fragment component will be stripped from it
+         *                    before DPoP validation. Must not be {@code null}.
+         * @param issuer      Unique identifier for the DPoP proof issuer, such as its client ID.
+         *                    Must not be {@code null}.
+         * @param proof       The DPoP proof JWT, {@code null} if not received.
+         * @param accessToken The received and successfully validated DPoP access token. Must not be
+         *                    {@code null}.
+         * @param cnf         The JWK SHA-256 thumbprint confirmation for the DPoP access token.
+         *                    Must not be {@code null}.
+         * @param nonces      The accepted DPoP proof JWT nonce values, {@code null} if none are is
+         *                    expected.
+         * @param ctxReceiver To access the DPoP proof JWT claims set, {@code null} if not
+         *                    required.
+         *
+         * @throws InvalidDPoPProofException      If the DPoP proof is invalid or missing.
+         * @throws InvalidDPoPNonceException      If the DPoP proof nonce is invalid or missing.
+         * @throws AccessTokenValidationException If the DPoP access token binding validation
+         *                                        failed.
+         * @throws JOSEException                  If an internal JOSE exception is encountered.
+         */
+        public void verify(final String method,
+                           final URI uri,
+                           final DPoPIssuer issuer,
+                           final SignedJWT proof,
+                           final DPoPAccessToken accessToken,
+                           final JWKThumbprintConfirmation cnf,
+                           final Set<Nonce> nonces,
+                           final Receiver<DPoPProofContext> ctxReceiver)
+                throws
+                InvalidDPoPProofException,
+                AccessTokenValidationException,
+                JOSEException {
 
-		if (proof == null) {
-			throw new InvalidDPoPProofException("Missing required DPoP proof");
-		}
+                if (proof == null) {
+                        throw new InvalidDPoPProofException("Missing required DPoP proof");
+                }
 
-		Objects.requireNonNull(accessToken);
-		Objects.requireNonNull(cnf);
-		super.verify(method, uri, issuer, proof, accessToken, cnf, nonces, ctxReceiver);
-	}
+                Objects.requireNonNull(accessToken);
+                Objects.requireNonNull(cnf);
+                super.verify(method, uri, issuer, proof, accessToken, cnf, nonces, ctxReceiver);
+        }
 }

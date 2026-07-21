@@ -25,21 +25,22 @@ package com.nimbusds.oauth2.sdk.util.store;
  */
 public interface Store<K, V> {
 
-	/**
-	 * Returns the stored value for the specified key, or {@code null} if no entry
-	 * exists.
-	 *
-	 * @param key The key. Must not be {@code null}.
-	 *
-	 * @return The stored value, or {@code null} if not found.
-	 */
-	V get(K key);
 
-	/**
-	 * Puts a value into the store.
-	 *
-	 * @param key   The key. Must not be {@code null}.
-	 * @param value The value. Must not be {@code null}.
-	 */
-	void put(K key, V value);
+        /**
+         * Returns the stored value for the specified key, or {@code null} if no entry exists.
+         *
+         * @param key The key. Must not be {@code null}.
+         *
+         * @return The stored value, or {@code null} if not found.
+         */
+        V get(K key);
+
+
+        /**
+         * Puts a value into the store.
+         *
+         * @param key   The key. Must not be {@code null}.
+         * @param value The value. Must not be {@code null}.
+         */
+        void put(K key, V value);
 }

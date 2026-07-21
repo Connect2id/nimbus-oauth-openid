@@ -18,153 +18,149 @@
 package com.nimbusds.oauth2.sdk.assertions.saml2;
 
 
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-
 import com.nimbusds.jwt.proc.ClockSkewAware;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 
 /**
  * Tests the SAML 2.0 assertion details verifier.
  */
-class SAML2AssertionDetailsVerifierTest{
+class SAML2AssertionDetailsVerifierTest {
 
 
-	@Test
-	void clockSkewSettings() {
+        @Test
+        void clockSkewSettings() {
 
-		assertEquals(60, SAML2AssertionDetailsVerifier.DEFAULT_MAX_CLOCK_SKEW_SECONDS);
+                assertEquals(60, SAML2AssertionDetailsVerifier.DEFAULT_MAX_CLOCK_SKEW_SECONDS);
 
-		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
-			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
+                SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
+                        new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
 
-		assertInstanceOf(ClockSkewAware.class, verifier);
+                assertInstanceOf(ClockSkewAware.class, verifier);
 
-		assertEquals(SAML2AssertionDetailsVerifier.DEFAULT_MAX_CLOCK_SKEW_SECONDS, verifier.getMaxClockSkew());
-		verifier.setMaxClockSkew(120);
-		assertEquals(120, verifier.getMaxClockSkew());
-	}
-
-
-	@Test
-	void good()
-		throws Exception {
-
-		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
-			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
-
-		assertTrue(verifier.getExpectedAudience().contains(new Audience("https://c2id.com/token")));
-
-		SAML2AssertionDetails details = new SAML2AssertionDetails(
-			new Issuer("123"),
-			new Subject("alice"),
-			new Audience("https://c2id.com/token"));
-
-		verifier.verify(details);
-	}
+                assertEquals(SAML2AssertionDetailsVerifier.DEFAULT_MAX_CLOCK_SKEW_SECONDS, verifier.getMaxClockSkew());
+                verifier.setMaxClockSkew(120);
+                assertEquals(120, verifier.getMaxClockSkew());
+        }
 
 
-	@Test
-	void expired() {
+        @Test
+        void good()
+                throws Exception {
 
-		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
-			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
+                SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
+                        new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
 
-		verifier.setMaxClockSkew(0);
+                assertTrue(verifier.getExpectedAudience().contains(new Audience("https://c2id.com/token")));
 
-		final Date now = new Date();
-		final Date oneHourAgo = new Date(now.getTime() - 60*60*1000L);
-		final Date twoHoursAgo = new Date(now.getTime() - 2*60*60*1000L);
+                SAML2AssertionDetails details = new SAML2AssertionDetails(
+                        new Issuer("123"),
+                        new Subject("alice"),
+                        new Audience("https://c2id.com/token"));
 
-		SAML2AssertionDetails details = new SAML2AssertionDetails(
-			new Issuer("123"),
-			new Subject("alice"),
-			null,
-			twoHoursAgo,
-			null,
-			new Audience("https://c2id.com/token").toSingleAudienceList(),
-			oneHourAgo,
-			twoHoursAgo,
-			twoHoursAgo,
-			new Identifier(),
-			null, null);
-
-		try {
-			verifier.verify(details);
-			fail();
-		} catch (BadSAML2AssertionException e) {
-			assertEquals("Expired SAML 2.0 assertion", e.getMessage());
-		}
-	}
+                verifier.verify(details);
+        }
 
 
-	@Test
-	void notBeforeWithSkew()
-		throws Exception {
+        @Test
+        void expired() {
 
-		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
-			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
+                SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
+                        new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
 
-		verifier.setMaxClockSkew(60);
+                verifier.setMaxClockSkew(0);
 
-		final Date now = new Date();
-		final Date thirtySecondsAhead = new Date(now.getTime() + 30*1000L);
-		final Date in5Mins = new Date(now.getTime() + 5*60*1000L);
+                final Date now = new Date();
+                final Date oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000L);
+                final Date twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000L);
 
-		SAML2AssertionDetails details = new SAML2AssertionDetails(
-			new Issuer("123"),
-			new Subject("alice"),
-			null,
-			now,
-			null,
-			new Audience("https://c2id.com/token").toSingleAudienceList(),
-			in5Mins,
-			thirtySecondsAhead,
-			thirtySecondsAhead,
-			new Identifier(),
-			null, null);
+                SAML2AssertionDetails details = new SAML2AssertionDetails(
+                        new Issuer("123"),
+                        new Subject("alice"),
+                        null,
+                        twoHoursAgo,
+                        null,
+                        new Audience("https://c2id.com/token").toSingleAudienceList(),
+                        oneHourAgo,
+                        twoHoursAgo,
+                        twoHoursAgo,
+                        new Identifier(),
+                        null, null);
 
-		verifier.verify(details);
-	}
+                try {
+                        verifier.verify(details);
+                        fail();
+                } catch (BadSAML2AssertionException e) {
+                        assertEquals("Expired SAML 2.0 assertion", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void expiredWithSkew()
-		throws Exception {
+        @Test
+        void notBeforeWithSkew()
+                throws Exception {
 
-		SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
-			new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
+                SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
+                        new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
 
-		verifier.setMaxClockSkew(60);
+                verifier.setMaxClockSkew(60);
 
-		final Date now = new Date();
-		final Date thirtySecondsAhead = new Date(now.getTime() + 30*1000L);
+                final Date now = new Date();
+                final Date thirtySecondsAhead = new Date(now.getTime() + 30 * 1000L);
+                final Date in5Mins = new Date(now.getTime() + 5 * 60 * 1000L);
 
-		SAML2AssertionDetails details = new SAML2AssertionDetails(
-			new Issuer("123"),
-			new Subject("alice"),
-			null,
-			now,
-			null,
-			new Audience("https://c2id.com/token").toSingleAudienceList(),
-			thirtySecondsAhead,
-			now,
-			now,
-			new Identifier(),
-			null, null);
+                SAML2AssertionDetails details = new SAML2AssertionDetails(
+                        new Issuer("123"),
+                        new Subject("alice"),
+                        null,
+                        now,
+                        null,
+                        new Audience("https://c2id.com/token").toSingleAudienceList(),
+                        in5Mins,
+                        thirtySecondsAhead,
+                        thirtySecondsAhead,
+                        new Identifier(),
+                        null, null);
 
-		verifier.verify(details);
-	}
+                verifier.verify(details);
+        }
+
+
+        @Test
+        void expiredWithSkew()
+                throws Exception {
+
+                SAML2AssertionDetailsVerifier verifier = new SAML2AssertionDetailsVerifier(
+                        new HashSet<>(Collections.singletonList(new Audience("https://c2id.com/token"))));
+
+                verifier.setMaxClockSkew(60);
+
+                final Date now = new Date();
+                final Date thirtySecondsAhead = new Date(now.getTime() + 30 * 1000L);
+
+                SAML2AssertionDetails details = new SAML2AssertionDetails(
+                        new Issuer("123"),
+                        new Subject("alice"),
+                        null,
+                        now,
+                        null,
+                        new Audience("https://c2id.com/token").toSingleAudienceList(),
+                        thirtySecondsAhead,
+                        now,
+                        now,
+                        new Identifier(),
+                        null, null);
+
+                verifier.verify(details);
+        }
 }

@@ -18,10 +18,10 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import org.junit.jupiter.api.Test;
+
 import java.util.HashMap;
 import java.util.Map;
-
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,27 +30,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MapUtilsTest {
 
 
-	@Test
-	void isEmpty() {
+        @Test
+        void isEmpty() {
 
-		assertTrue(MapUtils.isEmpty(null));
-		assertTrue(MapUtils.isEmpty(new HashMap<>()));
+                assertTrue(MapUtils.isEmpty(null));
+                assertTrue(MapUtils.isEmpty(new HashMap<>()));
 
-		Map<String,String> someMap = new HashMap<>();
-		someMap.put("k1", "v1");
-		assertFalse(MapUtils.isEmpty(someMap));
-	}
+                Map<String, String> someMap = new HashMap<>();
+                someMap.put("k1", "v1");
+                assertFalse(MapUtils.isEmpty(someMap));
+        }
 
 
-	@Test
-	void isNotEmpty() {
+        @Test
+        void isNotEmpty() {
 
-		Map<String,String> someMap = new HashMap<>();
-		someMap.put("k1", "v1");
+                Map<String, String> someMap = new HashMap<>();
+                someMap.put("k1", "v1");
 
-		assertTrue(MapUtils.isNotEmpty(someMap));
+                assertTrue(MapUtils.isNotEmpty(someMap));
 
-		assertFalse(MapUtils.isNotEmpty(null));
-		assertFalse(MapUtils.isNotEmpty(new HashMap<>()));
-	}
+                assertFalse(MapUtils.isNotEmpty(null));
+                assertFalse(MapUtils.isNotEmpty(new HashMap<>()));
+        }
 }

@@ -35,10 +35,8 @@ import java.util.Set;
 
 
 /**
- * JSON Web Token (JWT) bearer assertion details (claims set) verifier for
- * OAuth 2.0 client authentication and authorisation grants. Intended for
- * initial validation of JWT assertions:
- *
+ * JSON Web Token (JWT) bearer assertion details (claims set) verifier for OAuth 2.0 client
+ * authentication and authorisation grants. Intended for initial validation of JWT assertions:
  * <ul>
  *     <li>Audience check
  *     <li>Expiration time check
@@ -46,9 +44,7 @@ import java.util.Set;
  *     <li>Not-before time check (if set)
  *     <li>Subject and issuer presence check
  * </ul>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and
  *         Authorization Grants (RFC 7523)
@@ -58,99 +54,96 @@ import java.util.Set;
 public class JWTAssertionDetailsVerifier extends DefaultJWTClaimsVerifier {
 
 
-	/**
-	 * The expected audience.
-	 */
-	private final Set<Audience> expectedAudience;
+        /**
+         * The expected audience.
+         */
+        private final Set<Audience> expectedAudience;
 
 
-	/**
-	 * The maximum number of seconds the expiration time can be ahead of
-	 * the current time.
-	 */
-	private final long expMaxAhead;
+        /**
+         * The maximum number of seconds the expiration time can be ahead of the current time.
+         */
+        private final long expMaxAhead;
 
 
-	/**
-	 * Creates a new JWT bearer assertion details (claims set) verifier.
-	 *
-	 * @param aud The permitted audience (aud) claim. Must not be empty or
-	 *            {@code null}. Should be the identity of the recipient,
-	 *            such as the issuer URI for an OpenID provider.
-	 */
-	public JWTAssertionDetailsVerifier(final Set<Audience> aud) {
+        /**
+         * Creates a new JWT bearer assertion details (claims set) verifier.
+         *
+         * @param aud The permitted audience (aud) claim. Must not be empty or {@code null}. Should
+         *            be the identity of the recipient, such as the issuer URI for an OpenID
+         *            provider.
+         */
+        public JWTAssertionDetailsVerifier(final Set<Audience> aud) {
 
-		this(aud, -1L);
-	}
+                this(aud, -1L);
+        }
 
 
-	/**
-	 * Creates a new JWT bearer assertion details (claims set) verifier.
-	 *
-	 * @param aud         The permitted audience (aud) claim. Must not be
-	 *                    empty or {@code null}. Should be the identity of
-	 *                    the recipient, such as the issuer URI for an
-	 *                    OpenID provider.
-	 * @param expMaxAhead The maximum number of seconds the expiration time
-	 *                    (exp) claim can be ahead of the current time, if
-	 *                    zero or negative this check is disabled.
-	 */
-	public JWTAssertionDetailsVerifier(final Set<Audience> aud,
-					   final long expMaxAhead) {
+        /**
+         * Creates a new JWT bearer assertion details (claims set) verifier.
+         *
+         * @param aud         The permitted audience (aud) claim. Must not be empty or {@code null}.
+         *                    Should be the identity of the recipient, such as the issuer URI for an
+         *                    OpenID provider.
+         * @param expMaxAhead The maximum number of seconds the expiration time (exp) claim can be
+         *                    ahead of the current time, if zero or negative this check is
+         *                    disabled.
+         */
+        public JWTAssertionDetailsVerifier(final Set<Audience> aud,
+                                           final long expMaxAhead) {
 
-		super(
+                super(
                         new HashSet<>(Identifier.toStringList(aud)),
-			null,
+                        null,
                         new HashSet<>(Arrays.asList("aud", "exp", "sub", "iss")),
-			null);
+                        null);
 
-		if (CollectionUtils.isEmpty(aud)) {
-			throw new IllegalArgumentException("The expected audience set must not be null or empty");
-		}
+                if (CollectionUtils.isEmpty(aud)) {
+                        throw new IllegalArgumentException("The expected audience set must not be null or empty");
+                }
 
-		this.expectedAudience = aud;
+                this.expectedAudience = aud;
 
-		this.expMaxAhead = expMaxAhead;
-	}
-
-
-	/**
-	 * Returns the expected audience values.
-	 *
-	 * @return The expected audience (aud) claim values.
-	 */
-	@Deprecated
-	public Set<Audience> getExpectedAudience() {
-
-		return expectedAudience;
-	}
+                this.expMaxAhead = expMaxAhead;
+        }
 
 
-	/**
-	 * Returns the maximum number of seconds the expiration time (exp)
-	 * claim can be ahead of the current time.
-	 *
-	 * @return The maximum number of seconds, if zero or negative this
-	 *         check is disabled.
-	 */
-	public long getExpirationTimeMaxAhead() {
+        /**
+         * Returns the expected audience values.
+         *
+         * @return The expected audience (aud) claim values.
+         */
+        @Deprecated
+        public Set<Audience> getExpectedAudience() {
 
-		return expMaxAhead;
-	}
+                return expectedAudience;
+        }
 
 
-	@Override
-	public void verify(final JWTClaimsSet claimsSet, final SecurityContext context)
-		throws BadJWTException {
+        /**
+         * Returns the maximum number of seconds the expiration time (exp) claim can be ahead of the
+         * current time.
+         *
+         * @return The maximum number of seconds, if zero or negative this check is disabled.
+         */
+        public long getExpirationTimeMaxAhead() {
 
-		super.verify(claimsSet, context);
+                return expMaxAhead;
+        }
 
-		if (expMaxAhead > 0) {
-			long now = DateUtils.toSecondsSinceEpoch(new Date());
-			long exp = DateUtils.toSecondsSinceEpoch(claimsSet.getExpirationTime());
-			if (now + expMaxAhead < exp) {
-				throw new BadJWTException("JWT expiration too far ahead");
-			}
-		}
-	}
+
+        @Override
+        public void verify(final JWTClaimsSet claimsSet, final SecurityContext context)
+                throws BadJWTException {
+
+                super.verify(claimsSet, context);
+
+                if (expMaxAhead > 0) {
+                        long now = DateUtils.toSecondsSinceEpoch(new Date());
+                        long exp = DateUtils.toSecondsSinceEpoch(claimsSet.getExpirationTime());
+                        if (now + expMaxAhead < exp) {
+                                throw new BadJWTException("JWT expiration too far ahead");
+                        }
+                }
+        }
 }

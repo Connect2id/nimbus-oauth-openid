@@ -24,91 +24,86 @@ import net.jcip.annotations.Immutable;
 
 
 /**
- * Opaque value used to maintain state between a request and a callback. Also
- * serves as protection against XSRF attacks, among other uses.
+ * Opaque value used to maintain state between a request and a callback. Also serves as protection
+ * against XSRF attacks, among other uses.
  */
 @Immutable
 public final class State extends Identifier {
 
 
-	private static final long serialVersionUID = 5357710275974915335L;
+        private static final long serialVersionUID = 5357710275974915335L;
 
 
-	/**
-	 * Creates a new state with the specified value.
-	 *
-	 * @param value The state value. Must not be {@code null} or empty
-	 *              string.
-	 */
-	public State(final String value) {
+        /**
+         * Creates a new state with the specified value.
+         *
+         * @param value The state value. Must not be {@code null} or empty string.
+         */
+        public State(final String value) {
 
-		super(value);
-	}
-
-
-	/**
-	 * Creates a new state with a randomly generated value of the specified
-	 * byte length, Base64URL-encoded.
-	 *
-	 * @param byteLength The byte length of the value to generate. Must be
-	 *                   greater than one.
-	 */
-	public State(final int byteLength) {
-
-		super(byteLength);
-	}
+                super(value);
+        }
 
 
-	/**
-	 * Creates a new state with a randomly generated 256-bit (32-byte)
-	 * value, Base64URL-encoded.
-	 */
-	public State() {
+        /**
+         * Creates a new state with a randomly generated value of the specified byte length,
+         * Base64URL-encoded.
+         *
+         * @param byteLength The byte length of the value to generate. Must be greater than one.
+         */
+        public State(final int byteLength) {
 
-		super();
-	}
-
-
-	@Override
-	public boolean equals(final Object object) {
-
-		return object instanceof State &&
-		       this.toString().equals(object.toString());
-	}
+                super(byteLength);
+        }
 
 
-	/**
-	 * Parses a state from the specified string.
-	 *
-	 * @param s The string.
-	 *
-	 * @return The state, {@code null} if the string is {@code null} or
-	 *         blank.
-	 *
-	 * @throws ParseException If parsing failed due to a {@code null} or
-	 *                        blank string.
-	 */
-	public static State parse(final String s)
-		throws ParseException {
+        /**
+         * Creates a new state with a randomly generated 256-bit (32-byte) value,
+         * Base64URL-encoded.
+         */
+        public State() {
 
-		try {
-			return new State(s);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage());
-		}
-	}
+                super();
+        }
 
 
-	/**
-	 * Parses a state from the specified string.
-	 *
-	 * @param s The string.
-	 *
-	 * @return The state, {@code null} if the string is {@code null} or
-	 *         blank.
-	 */
-	public static State parseOptional(final String s) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return StringUtils.isNotBlank(s) ? new State(s) : null;
-	}
+                return object instanceof State &&
+                        this.toString().equals(object.toString());
+        }
+
+
+        /**
+         * Parses a state from the specified string.
+         *
+         * @param s The string.
+         *
+         * @return The state, {@code null} if the string is {@code null} or blank.
+         *
+         * @throws ParseException If parsing failed due to a {@code null} or blank string.
+         */
+        public static State parse(final String s)
+                throws ParseException {
+
+                try {
+                        return new State(s);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage());
+                }
+        }
+
+
+        /**
+         * Parses a state from the specified string.
+         *
+         * @param s The string.
+         *
+         * @return The state, {@code null} if the string is {@code null} or blank.
+         */
+        public static State parseOptional(final String s) {
+
+                return StringUtils.isNotBlank(s) ? new State(s) : null;
+        }
 }

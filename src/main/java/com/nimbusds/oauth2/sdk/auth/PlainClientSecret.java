@@ -24,11 +24,8 @@ import java.util.Objects;
 
 
 /**
- * Base abstract class for plain secret based client authentication at the
- * Token endpoint.
- *
+ * Base abstract class for plain secret based client authentication at the Token endpoint.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  *     <li>OpenID Connect Core 1.0
@@ -37,36 +34,35 @@ import java.util.Objects;
 public abstract class PlainClientSecret extends ClientAuthentication {
 
 
-	/**
-	 * The client secret.
-	 */
-	private final Secret secret;
+        /**
+         * The client secret.
+         */
+        private final Secret secret;
 
 
-	/**
-	 * Creates a new plain secret based client authentication.
-	 *
-	 * @param method   The client authentication method. Must not be
-	 *                 {@code null}.
-	 * @param clientID The client identifier. Must not be {@code null}.
-	 * @param secret   The client secret. Must not be {@code null}.
-	 */
-	protected PlainClientSecret(final ClientAuthenticationMethod method,
-				    final ClientID clientID,
-				    final Secret secret) {
+        /**
+         * Creates a new plain secret based client authentication.
+         *
+         * @param method   The client authentication method. Must not be {@code null}.
+         * @param clientID The client identifier. Must not be {@code null}.
+         * @param secret   The client secret. Must not be {@code null}.
+         */
+        protected PlainClientSecret(final ClientAuthenticationMethod method,
+                                    final ClientID clientID,
+                                    final Secret secret) {
 
-		super(method, clientID);
-		this.secret = Objects.requireNonNull(secret);
-	}
+                super(method, clientID);
+                this.secret = Objects.requireNonNull(secret);
+        }
 
 
-	/**
-	 * Gets the client secret.
-	 *
-	 * @return The client secret.
-	 */
-	public Secret getClientSecret() {
+        /**
+         * Gets the client secret.
+         *
+         * @return The client secret.
+         */
+        public Secret getClientSecret() {
 
-		return secret;
-	}
+                return secret;
+        }
 }

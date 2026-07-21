@@ -27,34 +27,34 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class StringUtilsTest {
 
 
-	@Test
-	void isAlpha() {
+        @Test
+        void isAlpha() {
 
-		String s = "TheQuickBrownFoxJumpsOverTheLazyDog";
+                String s = "TheQuickBrownFoxJumpsOverTheLazyDog";
 
-		assertTrue(StringUtils.isAlpha(s));
+                assertTrue(StringUtils.isAlpha(s));
 
-		assertTrue(StringUtils.isAlpha(null));
-		assertTrue(StringUtils.isAlpha(""));
+                assertTrue(StringUtils.isAlpha(null));
+                assertTrue(StringUtils.isAlpha(""));
 
-		assertFalse(StringUtils.isAlpha(" "));
-		assertFalse(StringUtils.isAlpha("123"));
-		assertFalse(StringUtils.isAlpha("123abc"));
-	}
+                assertFalse(StringUtils.isAlpha(" "));
+                assertFalse(StringUtils.isAlpha("123"));
+                assertFalse(StringUtils.isAlpha("123abc"));
+        }
 
 
-	@Test
-	void isNumeric() {
+        @Test
+        void isNumeric() {
 
-		String s = "1234567890";
+                String s = "1234567890";
 
-		assertTrue(StringUtils.isNumeric(s));
+                assertTrue(StringUtils.isNumeric(s));
 
-		assertTrue(StringUtils.isNumeric(null));
-		assertTrue(StringUtils.isNumeric(""));
+                assertTrue(StringUtils.isNumeric(null));
+                assertTrue(StringUtils.isNumeric(""));
 
-		assertFalse(StringUtils.isNumeric(" "));
-		assertFalse(StringUtils.isNumeric("abc"));
-		assertFalse(StringUtils.isNumeric("abc123"));
-	}
+                assertFalse(StringUtils.isNumeric(" "));
+                assertFalse(StringUtils.isNumeric("abc"));
+                assertFalse(StringUtils.isNumeric("abc123"));
+        }
 }

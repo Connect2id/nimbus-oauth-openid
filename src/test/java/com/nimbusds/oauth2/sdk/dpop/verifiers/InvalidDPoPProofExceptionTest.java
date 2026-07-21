@@ -27,23 +27,23 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class InvalidDPoPProofExceptionTest {
 
 
-	@Test
-	void messageConstructor() {
+        @Test
+        void messageConstructor() {
 
-		String message = "message";
-		InvalidDPoPProofException exception = new InvalidDPoPProofException(message);
-		assertEquals(message, exception.getMessage());
-		assertNull(exception.getCause());
-	}
+                String message = "message";
+                InvalidDPoPProofException exception = new InvalidDPoPProofException(message);
+                assertEquals(message, exception.getMessage());
+                assertNull(exception.getCause());
+        }
 
 
-	@Test
-	void messageAndCauseConstructor() {
+        @Test
+        void messageAndCauseConstructor() {
 
-		String message = "message";
-		Throwable cause = new Throwable("abc");
-		InvalidDPoPProofException exception = new InvalidDPoPProofException(message, cause);
-		assertEquals(message, exception.getMessage());
-		assertEquals(cause, exception.getCause());
-	}
+                String message = "message";
+                Throwable cause = new Throwable("abc");
+                InvalidDPoPProofException exception = new InvalidDPoPProofException(message, cause);
+                assertEquals(message, exception.getMessage());
+                assertEquals(cause, exception.getCause());
+        }
 }

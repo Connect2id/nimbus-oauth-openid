@@ -18,80 +18,81 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import java.net.URI;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.nimbusds.oauth2.sdk.Scope;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.AccessToken;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.token.Tokens;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class CIBAPushCallbackTest {
 
 
-	private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
-
-	private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken();
-
-	private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
-
-	private static final AccessToken ACCESS_TOKEN = new BearerAccessToken(16, 120, new Scope("openid", "email"));
+        private static final URI ENDPOINT = URI.create("https://client.example.com/ciba");
 
 
-	@Test
-	void parseTokenDelivery()
-		throws Exception {
-
-		Tokens tokens = new Tokens(ACCESS_TOKEN, null);
-
-		CIBAPushCallback pushCallback = new CIBATokenDelivery(
-			ENDPOINT,
-			CLIENT_NOTIFICATION_TOKEN,
-			AUTH_REQUEST_ID,
-			tokens);
-
-		HTTPRequest httpRequest = pushCallback.toHTTPRequest();
-
-		pushCallback = CIBAPushCallback.parse(httpRequest);
-
-		assertTrue(pushCallback.indicatesSuccess());
-
-		CIBATokenDelivery tokenDelivery = pushCallback.toTokenDelivery();
-
-		assertEquals(ENDPOINT, tokenDelivery.getEndpointURI());
-		assertEquals(CLIENT_NOTIFICATION_TOKEN, tokenDelivery.getAccessToken());
-		assertEquals(AUTH_REQUEST_ID, tokenDelivery.getAuthRequestID());
-		assertEquals(tokens.toJSONObject(), tokenDelivery.getTokens().toJSONObject());
-	}
+        private static final BearerAccessToken CLIENT_NOTIFICATION_TOKEN = new BearerAccessToken();
 
 
-	@Test
-	void parseErrorDelivery()
-		throws Exception {
+        private static final AuthRequestID AUTH_REQUEST_ID = new AuthRequestID();
 
-		CIBAPushCallback pushCallback = new CIBAErrorDelivery(
-			ENDPOINT,
-			CLIENT_NOTIFICATION_TOKEN,
-			AUTH_REQUEST_ID,
-			CIBAError.EXPIRED_TOKEN);
 
-		HTTPRequest httpRequest = pushCallback.toHTTPRequest();
+        private static final AccessToken ACCESS_TOKEN = new BearerAccessToken(16, 120, new Scope("openid", "email"));
 
-		pushCallback = CIBAPushCallback.parse(httpRequest);
 
-		assertFalse(pushCallback.indicatesSuccess());
+        @Test
+        void parseTokenDelivery()
+                throws Exception {
 
-		CIBAErrorDelivery errorDelivery = pushCallback.toErrorDelivery();
+                Tokens tokens = new Tokens(ACCESS_TOKEN, null);
 
-		assertEquals(ENDPOINT, errorDelivery.getEndpointURI());
-		assertEquals(CLIENT_NOTIFICATION_TOKEN, errorDelivery.getAccessToken());
-		assertEquals(AUTH_REQUEST_ID, errorDelivery.getAuthRequestID());
-		assertEquals(CIBAError.EXPIRED_TOKEN, errorDelivery.getErrorObject());
-	}
+                CIBAPushCallback pushCallback = new CIBATokenDelivery(
+                        ENDPOINT,
+                        CLIENT_NOTIFICATION_TOKEN,
+                        AUTH_REQUEST_ID,
+                        tokens);
+
+                HTTPRequest httpRequest = pushCallback.toHTTPRequest();
+
+                pushCallback = CIBAPushCallback.parse(httpRequest);
+
+                assertTrue(pushCallback.indicatesSuccess());
+
+                CIBATokenDelivery tokenDelivery = pushCallback.toTokenDelivery();
+
+                assertEquals(ENDPOINT, tokenDelivery.getEndpointURI());
+                assertEquals(CLIENT_NOTIFICATION_TOKEN, tokenDelivery.getAccessToken());
+                assertEquals(AUTH_REQUEST_ID, tokenDelivery.getAuthRequestID());
+                assertEquals(tokens.toJSONObject(), tokenDelivery.getTokens().toJSONObject());
+        }
+
+
+        @Test
+        void parseErrorDelivery()
+                throws Exception {
+
+                CIBAPushCallback pushCallback = new CIBAErrorDelivery(
+                        ENDPOINT,
+                        CLIENT_NOTIFICATION_TOKEN,
+                        AUTH_REQUEST_ID,
+                        CIBAError.EXPIRED_TOKEN);
+
+                HTTPRequest httpRequest = pushCallback.toHTTPRequest();
+
+                pushCallback = CIBAPushCallback.parse(httpRequest);
+
+                assertFalse(pushCallback.indicatesSuccess());
+
+                CIBAErrorDelivery errorDelivery = pushCallback.toErrorDelivery();
+
+                assertEquals(ENDPOINT, errorDelivery.getEndpointURI());
+                assertEquals(CLIENT_NOTIFICATION_TOKEN, errorDelivery.getAccessToken());
+                assertEquals(AUTH_REQUEST_ID, errorDelivery.getAuthRequestID());
+                assertEquals(CIBAError.EXPIRED_TOKEN, errorDelivery.getErrorObject());
+        }
 }

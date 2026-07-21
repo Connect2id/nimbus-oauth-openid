@@ -26,78 +26,74 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class JOSEUtilsTest {
 
-	@Test
-	void containsNoneJWSAlgNullCollection() {
+
+        @Test
+        void containsNoneJWSAlgNullCollection() {
                 assertFalse(JOSEUtils.containsNoneJWSAlg(null));
         }
 
 
-	@Test
-	void containsNoneJWSAlgEmptyCollection() {
+        @Test
+        void containsNoneJWSAlgEmptyCollection() {
                 assertFalse(JOSEUtils.containsNoneJWSAlg(new ArrayList<>()));
         }
 
 
-	@Test
-	void containsNoneJWSAlgValidAlgorithms() {
+        @Test
+        void containsNoneJWSAlgValidAlgorithms() {
                 assertFalse(JOSEUtils.containsNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.HS256, JWSAlgorithm.ES256)));
         }
 
 
-	@Test
-	void containsNoneJWSAlgWithNullElements() {
+        @Test
+        void containsNoneJWSAlgWithNullElements() {
                 assertFalse(JOSEUtils.containsNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, null, JWSAlgorithm.HS256)));
         }
 
 
-	@Test
-	void containsNoneJWSAlgContainsNone() {
+        @Test
+        void containsNoneJWSAlgContainsNone() {
                 assertTrue(JOSEUtils.containsNoneJWSAlg(Collections.singletonList(JWSAlgorithm.parse("none"))));
         }
 
 
-	@Test
-	void containsNoneJWSAlgContainsNoneWithOthers() {
+        @Test
+        void containsNoneJWSAlgContainsNoneWithOthers() {
                 assertTrue(JOSEUtils.containsNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.parse("none"), JWSAlgorithm.HS256)));
         }
 
 
-	@Test
-	void ensureNoNoneJWSAlgNullCollection() {
+        @Test
+        void ensureNoNoneJWSAlgNullCollection() {
                 JOSEUtils.ensureNoNoneJWSAlg(null);
         }
 
 
-	@Test
-	void ensureNoNoneJWSAlgEmptyCollection() {
+        @Test
+        void ensureNoNoneJWSAlgEmptyCollection() {
                 JOSEUtils.ensureNoNoneJWSAlg(new ArrayList<>());
         }
 
 
-	@Test
-	void ensureNoNoneJWSAlgValidAlgorithms() {
+        @Test
+        void ensureNoNoneJWSAlgValidAlgorithms() {
                 JOSEUtils.ensureNoNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.HS256, JWSAlgorithm.ES256));
         }
 
 
-	@Test
-	void ensureNoNoneJWSAlgWithNullElements() {
+        @Test
+        void ensureNoNoneJWSAlgWithNullElements() {
                 JOSEUtils.ensureNoNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, null, JWSAlgorithm.HS256));
         }
 
 
-	@Test
-	void ensureNoNoneJWSAlgContainsNone() {
+        @Test
+        void ensureNoNoneJWSAlgContainsNone() {
                 try {
                         JOSEUtils.ensureNoNoneJWSAlg(Collections.singletonList(JWSAlgorithm.parse("none")));
                         fail();
@@ -107,8 +103,8 @@ class JOSEUtilsTest {
         }
 
 
-	@Test
-	void ensureNoNoneJWSAlgContainsNoneWithOthers() {
+        @Test
+        void ensureNoNoneJWSAlgContainsNoneWithOthers() {
                 try {
                         JOSEUtils.ensureNoNoneJWSAlg(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.parse("none"), JWSAlgorithm.HS256));
                         fail();
@@ -118,23 +114,23 @@ class JOSEUtilsTest {
         }
 
 
-	@Test
-	void toStringListNullCollection() {
+        @Test
+        void toStringListNullCollection() {
                 List<String> result = JOSEUtils.toStringList(null);
                 assertNull(result);
         }
 
 
-	@Test
-	void toStringListEmptyCollection() {
+        @Test
+        void toStringListEmptyCollection() {
                 List<String> result = JOSEUtils.toStringList(new ArrayList<JWSAlgorithm>());
                 assertNotNull(result);
                 assertTrue(result.isEmpty());
         }
 
 
-	@Test
-	void toStringListSingleJWSAlgorithm() {
+        @Test
+        void toStringListSingleJWSAlgorithm() {
                 List<String> result = JOSEUtils.toStringList(Collections.singletonList(JWSAlgorithm.RS256));
                 assertNotNull(result);
                 assertEquals(1, result.size());
@@ -142,8 +138,8 @@ class JOSEUtilsTest {
         }
 
 
-	@Test
-	void toStringListMultipleJWSAlgorithms() {
+        @Test
+        void toStringListMultipleJWSAlgorithms() {
                 List<String> result = JOSEUtils.toStringList(Arrays.asList(JWSAlgorithm.RS256, JWSAlgorithm.HS256, JWSAlgorithm.ES256));
                 assertNotNull(result);
                 assertEquals(3, result.size());
@@ -153,8 +149,8 @@ class JOSEUtilsTest {
         }
 
 
-	@Test
-	void toStringListSingleJWEAlgorithm() {
+        @Test
+        void toStringListSingleJWEAlgorithm() {
                 List<String> result = JOSEUtils.toStringList(Collections.singletonList(JWEAlgorithm.A128KW));
                 assertNotNull(result);
                 assertEquals(1, result.size());
@@ -162,8 +158,8 @@ class JOSEUtilsTest {
         }
 
 
-	@Test
-	void toStringListMultipleJWEAlgorithms() {
+        @Test
+        void toStringListMultipleJWEAlgorithms() {
                 List<String> result = JOSEUtils.toStringList(Arrays.asList(JWEAlgorithm.ECDH_ES, JWEAlgorithm.ECDH_ES_A128KW, JWEAlgorithm.ECDH_ES_A256KW));
                 assertNotNull(result);
                 assertEquals(3, result.size());
@@ -173,8 +169,8 @@ class JOSEUtilsTest {
         }
 
 
-	@Test
-	void toStringListWithNullElements() {
+        @Test
+        void toStringListWithNullElements() {
                 List<String> result = JOSEUtils.toStringList(Arrays.asList(JWSAlgorithm.RS256, null, JWSAlgorithm.HS256));
                 assertNotNull(result);
                 assertEquals(2, result.size());

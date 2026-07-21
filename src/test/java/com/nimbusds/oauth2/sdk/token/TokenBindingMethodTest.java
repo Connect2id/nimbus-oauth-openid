@@ -21,11 +21,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
 class TokenBindingMethodTest {
 
 
-	@Test
-	void names() {
+        @Test
+        void names() {
 
                 assertEquals("MTLS", TokenBindingMethod.MTLS.name());
                 assertEquals("DPOP", TokenBindingMethod.DPOP.name());

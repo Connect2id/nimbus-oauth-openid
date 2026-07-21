@@ -33,7 +33,9 @@ public final class DPoPProofUse {
 
         private final DPoPIssuer iss;
 
+
         private final JWTID jti;
+
 
         private final long maxAge;
 
@@ -43,10 +45,9 @@ public final class DPoPProofUse {
          *
          * @param iss    The DPoP proof issuer. Must not be {@code null}.
          * @param jti    The DPoP proof JWT ID. Must not be {@code null}.
-         * @param maxAge The maximum accepted DPoP proof "iat" age relative to
-         *               the current system time, in seconds. Intended to limit
-         *               replay by bounding how long a proof is valid after
-         *               issue.
+         * @param maxAge The maximum accepted DPoP proof "iat" age relative to the current system
+         *               time, in seconds. Intended to limit replay by bounding how long a proof is
+         *               valid after issue.
          */
         public DPoPProofUse(final DPoPIssuer iss, final JWTID jti, final long maxAge) {
                 this.jti = Objects.requireNonNull(jti);
@@ -79,9 +80,8 @@ public final class DPoPProofUse {
 
 
         /**
-         * Returns the maximum accepted DPoP proof "iat" age relative to the
-         * current system time, in seconds. Intended to limit replay by
-         * bounding how long a proof is valid after issue.
+         * Returns the maximum accepted DPoP proof "iat" age relative to the current system time, in
+         * seconds. Intended to limit replay by bounding how long a proof is valid after issue.
          *
          * @return The maximum accepted DPoP proof {@code iat} age.
          */

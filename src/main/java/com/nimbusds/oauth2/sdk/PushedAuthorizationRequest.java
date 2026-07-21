@@ -34,23 +34,18 @@ import java.util.*;
 
 /**
  * Pushed authorisation request (PAR).
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * POST /as/par HTTP/1.1
  * Host: as.example.com
  * Content-Type: application/x-www-form-urlencoded
  * Authorization: Basic czZCaGRSa3F0Mzo3RmpmcDBaQnIxS3REUmJuZlZkbUl3
- *
  * response_type=code
  * &amp;client_id=s6BhdRkqt3
  * &amp;state=af0ifjsldkj
  * &amp;redirect_uri=https%3A%2F%2Fclient.example.org%2Fcb
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Pushed Authorization Requests (RFC 9126)
  * </ul>
@@ -59,184 +54,174 @@ import java.util.*;
 public class PushedAuthorizationRequest extends AbstractOptionallyAuthenticatedRequest {
 
 
-	/**
-	 * The pushed authorisation request.
-	 */
-	private final AuthorizationRequest authzRequest;
+        /**
+         * The pushed authorisation request.
+         */
+        private final AuthorizationRequest authzRequest;
 
 
-	/**
-	 * Creates a new pushed authorisation request for a confidential
-	 * client.
-	 *
-	 * @param endpoint     The URI of the PAR endpoint. May be
-	 *                     {@code null} if the {@link #toHTTPRequest}
-	 *                     method is not going to be used.
-	 * @param clientAuth   The client authentication. Must not be
-	 *                     {@code null}.
-	 * @param authzRequest The authorisation request. Must not be
-	 *                     {@code null}.
-	 */
-	public PushedAuthorizationRequest(final URI endpoint,
-					  final ClientAuthentication clientAuth,
-					  final AuthorizationRequest authzRequest) {
-		this(endpoint, Collections.singletonList(clientAuth), authzRequest);
-	}
+        /**
+         * Creates a new pushed authorisation request for a confidential client.
+         *
+         * @param endpoint     The URI of the PAR endpoint. May be {@code null} if the
+         *                     {@link #toHTTPRequest} method is not going to be used.
+         * @param clientAuth   The client authentication. Must not be {@code null}.
+         * @param authzRequest The authorisation request. Must not be {@code null}.
+         */
+        public PushedAuthorizationRequest(final URI endpoint,
+                                          final ClientAuthentication clientAuth,
+                                          final AuthorizationRequest authzRequest) {
+                this(endpoint, Collections.singletonList(clientAuth), authzRequest);
+        }
 
 
-	/**
-	 * Creates a new pushed authorisation request for a confidential
-	 * client.
-	 *
-	 * @param endpoint             The URI of the PAR endpoint. May be
-	 *                             {@code null} if the
-	 *                             {@link #toHTTPRequest} method is not
-	 *                             going to be used.
-	 * @param clientAuthCandidates The client authentication candidates.
-	 *                             Must not be {@code null}.
-	 * @param authzRequest         The authorisation request. Must not be
-	 *                             {@code null}.
-	 */
-	public PushedAuthorizationRequest(final URI endpoint,
-					  final List<ClientAuthentication> clientAuthCandidates,
-					  final AuthorizationRequest authzRequest) {
-		super(endpoint, Objects.requireNonNull(clientAuthCandidates));
-		for (ClientAuthentication ca: clientAuthCandidates) {
-			Objects.requireNonNull(ca);
-		}
+        /**
+         * Creates a new pushed authorisation request for a confidential client.
+         *
+         * @param endpoint             The URI of the PAR endpoint. May be {@code null} if the
+         *                             {@link #toHTTPRequest} method is not going to be used.
+         * @param clientAuthCandidates The client authentication candidates. Must not be
+         *                             {@code null}.
+         * @param authzRequest         The authorisation request. Must not be {@code null}.
+         */
+        public PushedAuthorizationRequest(final URI endpoint,
+                                          final List<ClientAuthentication> clientAuthCandidates,
+                                          final AuthorizationRequest authzRequest) {
+                super(endpoint, Objects.requireNonNull(clientAuthCandidates));
+                for (ClientAuthentication ca: clientAuthCandidates) {
+                        Objects.requireNonNull(ca);
+                }
 
-		if (authzRequest.getRequestURI() != null) {
-			throw new IllegalArgumentException("The request_uri parameter is prohibited");
-		}
-		this.authzRequest = authzRequest;
-	}
+                if (authzRequest.getRequestURI() != null) {
+                        throw new IllegalArgumentException("The request_uri parameter is prohibited");
+                }
+                this.authzRequest = authzRequest;
+        }
 
 
-	/**
-	 * Creates a new pushed authorisation request for a public client.
-	 *
-	 * @param endpoint     The URI of the PAR endpoint. May be
-	 *                     {@code null} if the {@link #toHTTPRequest}
-	 *                     method is not going to be used.
-	 * @param authzRequest The authorisation request. Must not be
-	 *                     {@code null}.
-	 */
-	public PushedAuthorizationRequest(final URI endpoint,
-					  final AuthorizationRequest authzRequest) {
+        /**
+         * Creates a new pushed authorisation request for a public client.
+         *
+         * @param endpoint     The URI of the PAR endpoint. May be {@code null} if the
+         *                     {@link #toHTTPRequest} method is not going to be used.
+         * @param authzRequest The authorisation request. Must not be {@code null}.
+         */
+        public PushedAuthorizationRequest(final URI endpoint,
+                                          final AuthorizationRequest authzRequest) {
 
-		super(endpoint, (ClientAuthentication) null);
-		if (authzRequest.getRequestURI() != null) {
-			throw new IllegalArgumentException("The request_uri parameter is prohibited");
-		}
-		this.authzRequest = authzRequest;
-	}
+                super(endpoint, (ClientAuthentication)null);
+                if (authzRequest.getRequestURI() != null) {
+                        throw new IllegalArgumentException("The request_uri parameter is prohibited");
+                }
+                this.authzRequest = authzRequest;
+        }
 
 
-	/**
-	 * Returns the pushed authorisation request.
-	 *
-	 * @return The pushed authorisation request.
-	 */
-	public AuthorizationRequest getAuthorizationRequest() {
-		return authzRequest;
-	}
+        /**
+         * Returns the pushed authorisation request.
+         *
+         * @return The pushed authorisation request.
+         */
+        public AuthorizationRequest getAuthorizationRequest() {
+                return authzRequest;
+        }
 
 
-	@Override
-	public HTTPRequest toHTTPRequest() {
+        @Override
+        public HTTPRequest toHTTPRequest() {
 
-		if (getEndpointURI() == null)
-			throw new SerializeException("The endpoint URI is not specified");
+                if (getEndpointURI() == null) {
+                        throw new SerializeException("The endpoint URI is not specified");
+                }
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-		httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
+                httpRequest.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 
-		if (getClientAuthentication() != null) {
-			for (ClientAuthentication ca: getClientAuthenticationCandidates()) {
-				ca.applyTo(httpRequest);
-			}
-		}
+                if (getClientAuthentication() != null) {
+                        for (ClientAuthentication ca: getClientAuthenticationCandidates()) {
+                                ca.applyTo(httpRequest);
+                        }
+                }
 
-		Map<String, List<String>> params;
-		try {
-			params = new LinkedHashMap<>(httpRequest.getBodyAsFormParameters());
-		} catch (ParseException e) {
-			throw new SerializeException(e.getMessage(), e);
-		}
-		params.putAll(authzRequest.toParameters());
-		httpRequest.setBody(URLUtils.serializeParameters(params));
+                Map<String, List<String>> params;
+                try {
+                        params = new LinkedHashMap<>(httpRequest.getBodyAsFormParameters());
+                } catch (ParseException e) {
+                        throw new SerializeException(e.getMessage(), e);
+                }
+                params.putAll(authzRequest.toParameters());
+                httpRequest.setBody(URLUtils.serializeParameters(params));
 
-		return httpRequest;
-	}
+                return httpRequest;
+        }
 
 
-	/**
-	 * Parses a pushed authorisation request from the specified HTTP
-	 * request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The pushed authorisation request.
-	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a
-	 *                        pushed authorisation request.
-	 */
-	public static PushedAuthorizationRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        /**
+         * Parses a pushed authorisation request from the specified HTTP request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The pushed authorisation request.
+         *
+         * @throws ParseException If the HTTP request couldn't be parsed to a pushed authorisation
+         *                        request.
+         */
+        public static PushedAuthorizationRequest parse(final HTTPRequest httpRequest)
+                throws ParseException {
 
-		// Only HTTP POST accepted
-		URI uri = httpRequest.getURI();
-		httpRequest.ensureMethod(HTTPRequest.Method.POST);
-		httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
+                // Only HTTP POST accepted
+                URI uri = httpRequest.getURI();
+                httpRequest.ensureMethod(HTTPRequest.Method.POST);
+                httpRequest.ensureEntityContentType(ContentType.APPLICATION_URLENCODED);
 
-		// Parse client authentication candidates, if any
-		List<ClientAuthentication> clientAuthCandidates;
-		try {
-			clientAuthCandidates = ClientAuthentication.parseCandidates(httpRequest);
-		} catch (ParseException e) {
-			throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
-		}
+                // Parse client authentication candidates, if any
+                List<ClientAuthentication> clientAuthCandidates;
+                try {
+                        clientAuthCandidates = ClientAuthentication.parseCandidates(httpRequest);
+                } catch (ParseException e) {
+                        throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + e.getMessage()));
+                }
 
-		// No fragment! May use query component!
-		Map<String,List<String>> params = httpRequest.getBodyAsFormParameters();
+                // No fragment! May use query component!
+                Map<String, List<String>> params = httpRequest.getBodyAsFormParameters();
 
-		if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
+                if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
 
-			ClientID clientID = null;
-			for (ClientAuthentication ca: clientAuthCandidates) {
-				if (ca ==  null) {
-					continue;
-				}
-				clientID = ca.getClientID();
-				for (String paramName: ca.getFormParameterNames()) {
-					// strip form params for client auth
-					params.remove(paramName);
-				}
-			}
+                        ClientID clientID = null;
+                        for (ClientAuthentication ca: clientAuthCandidates) {
+                                if (ca == null) {
+                                        continue;
+                                }
+                                clientID = ca.getClientID();
+                                for (String paramName: ca.getFormParameterNames()) {
+                                        // strip form params for client auth
+                                        params.remove(paramName);
+                                }
+                        }
 
-			// client_id not required in authZ params if auth is present
-			if (! params.containsKey("client_id") && clientID != null) {
-				params.put("client_id", Collections.singletonList(clientID.getValue()));
-			}
-		}
+                        // client_id not required in authZ params if auth is present
+                        if (!params.containsKey("client_id") && clientID != null) {
+                                params.put("client_id", Collections.singletonList(clientID.getValue()));
+                        }
+                }
 
-		// Parse the authZ request, allow for OpenID
-		AuthorizationRequest authzRequest;
-		if (AuthenticationRequestDetector.isLikelyOpenID(params)) {
-			authzRequest = AuthenticationRequest.parse(params);
-		} else {
-			authzRequest = AuthorizationRequest.parse(params);
-		}
+                // Parse the authZ request, allow for OpenID
+                AuthorizationRequest authzRequest;
+                if (AuthenticationRequestDetector.isLikelyOpenID(params)) {
+                        authzRequest = AuthenticationRequest.parse(params);
+                } else {
+                        authzRequest = AuthorizationRequest.parse(params);
+                }
 
-		if (authzRequest.getRequestURI() != null) {
-			String msg = "The request_uri parameter is prohibited";
-			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-		}
+                if (authzRequest.getRequestURI() != null) {
+                        String msg = "The request_uri parameter is prohibited";
+                        throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                }
 
-		if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
-			return new PushedAuthorizationRequest(uri, clientAuthCandidates, authzRequest);
-		} else {
-			return new PushedAuthorizationRequest(uri, authzRequest);
-		}
-	}
+                if (CollectionUtils.isNotEmpty(clientAuthCandidates)) {
+                        return new PushedAuthorizationRequest(uri, clientAuthCandidates, authzRequest);
+                } else {
+                        return new PushedAuthorizationRequest(uri, authzRequest);
+                }
+        }
 }

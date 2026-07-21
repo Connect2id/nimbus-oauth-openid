@@ -18,11 +18,11 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import org.junit.jupiter.api.Test;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -34,24 +34,24 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 class SubjectTest {
 
 
-	@Test
-	void compareTo() {
+        @Test
+        void compareTo() {
 
-		List<Subject> list = Arrays.asList(new Subject("bob"), new Subject("claire"), new Subject("alice"));
+                List<Subject> list = Arrays.asList(new Subject("bob"), new Subject("claire"), new Subject("alice"));
 
-		Collections.sort(list);
+                Collections.sort(list);
 
-		assertEquals("alice", list.get(0).getValue());
-		assertEquals("bob", list.get(1).getValue());
-		assertEquals("claire", list.get(2).getValue());
-	}
+                assertEquals("alice", list.get(0).getValue());
+                assertEquals("bob", list.get(1).getValue());
+                assertEquals("claire", list.get(2).getValue());
+        }
 
 
-	@Test
-	void castToComparable() {
+        @Test
+        void castToComparable() {
 
-		Subject subject = new Subject("alice");
+                Subject subject = new Subject("alice");
 
-		assertInstanceOf(Comparable.class, subject);
-	}
+                assertInstanceOf(Comparable.class, subject);
+        }
 }

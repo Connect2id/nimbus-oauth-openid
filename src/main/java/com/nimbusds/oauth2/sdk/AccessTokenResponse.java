@@ -29,15 +29,12 @@ import java.util.*;
 
 /**
  * Access token response from the Token endpoint.
- *
  * <p>Example HTTP response:
- *
  * <pre>
  * HTTP/1.1 200 OK
  * Content-Type: application/json;charset=UTF-8
  * Cache-Control: no-store
  * Pragma: no-cache
- *
  * {
  *   "access_token"      : "2YotnFZFEjr1zCsicMWpAA",
  *   "token_type"        : "example",
@@ -46,9 +43,7 @@ import java.util.*;
  *   "example_parameter" : "example_value"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
@@ -57,175 +52,173 @@ import java.util.*;
 public class AccessTokenResponse extends TokenResponse implements SuccessResponse {
 
 
-	/**
-	 * The tokens.
-	 */
-	private final Tokens tokens;
+        /**
+         * The tokens.
+         */
+        private final Tokens tokens;
 
 
-	/**
-	 * Optional custom parameters.
-	 */
-	private final Map<String,Object> customParams;
+        /**
+         * Optional custom parameters.
+         */
+        private final Map<String, Object> customParams;
 
 
-	/**
-	 * Creates a new access token response.
-	 *
-	 * @param tokens The tokens. Must not be {@code null}.
-	 */
-	public AccessTokenResponse(final Tokens tokens) {
+        /**
+         * Creates a new access token response.
+         *
+         * @param tokens The tokens. Must not be {@code null}.
+         */
+        public AccessTokenResponse(final Tokens tokens) {
 
-		this(tokens, null);
-	}
-
-
-	/**
-	 * Creates a new access token response.
-	 *
-	 * @param tokens       The tokens. Must not be {@code null}.
-	 * @param customParams Optional custom parameters, {@code null} if
-	 *                     none.
-	 */
-	public AccessTokenResponse(final Tokens tokens,
-				   final Map<String,Object> customParams) {
-
-		this.tokens = Objects.requireNonNull(tokens);
-		this.customParams = customParams;
-	}
+                this(tokens, null);
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
+        /**
+         * Creates a new access token response.
+         *
+         * @param tokens       The tokens. Must not be {@code null}.
+         * @param customParams Optional custom parameters, {@code null} if none.
+         */
+        public AccessTokenResponse(final Tokens tokens,
+                                   final Map<String, Object> customParams) {
 
-		return true;
-	}
-
-
-	/**
-	 * Returns the tokens.
-	 *
-	 * @return The tokens.
-	 */
-	public Tokens getTokens() {
-
-		return tokens;
-	}
+                this.tokens = Objects.requireNonNull(tokens);
+                this.customParams = customParams;
+        }
 
 
-	/**
-	 * Returns the custom parameters.
-	 *
-	 * @return The custom parameters, as an unmodifiable map, empty map if
-	 *         none.
-	 */
-	public Map<String,Object> getCustomParameters() {
+        @Override
+        public boolean indicatesSuccess() {
 
-		if (customParams == null)
-			return Collections.emptyMap();
-
-		return Collections.unmodifiableMap(customParams);
-	}
+                return true;
+        }
 
 
-	@Deprecated
-	public Map<String,Object> getCustomParams() {
+        /**
+         * Returns the tokens.
+         *
+         * @return The tokens.
+         */
+        public Tokens getTokens() {
 
-		return getCustomParameters();
-	}
-
-
-	/**
-	 * Returns a JSON object representation of this access token response.
-	 *
-	 * <p>Example JSON object:
-	 *
-	 * <pre>
-	 * {
-	 *   "access_token"  : "SlAV32hkKG",
-	 *   "token_type"    : "Bearer",
-	 *   "refresh_token" : "8xLOxBtZp8",
-	 *   "expires_in"    : 3600
-	 * }
-	 * </pre>
-	 *
-	 * @return The JSON object.
-	 */
-	public JSONObject toJSONObject() {
-
-		JSONObject o = tokens.toJSONObject();
-
-		if (customParams != null)
-			o.putAll(customParams);
-
-		return o;
-	}
+                return tokens;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
+        /**
+         * Returns the custom parameters.
+         *
+         * @return The custom parameters, as an unmodifiable map, empty map if none.
+         */
+        public Map<String, Object> getCustomParameters() {
 
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+                if (customParams == null) {
+                        return Collections.emptyMap();
+                }
 
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
-
-		httpResponse.setBody(toJSONObject().toString());
-
-		return httpResponse;
-	}
-
-
-	/**
-	 * Parses an access token response from the specified JSON object.
-	 *
-	 * @param jsonObject The JSON object to parse. Must not be {@code null}.
-	 *
-	 * @return The access token response.
-	 *
-	 * @throws ParseException If the JSON object couldn't be parsed to an
-	 *                        access token response.
-	 */
-	public static AccessTokenResponse parse(final JSONObject jsonObject)
-		throws ParseException {
-
-		Tokens tokens = Tokens.parse(jsonObject);
-
-		// Determine the custom param names
-		Set<String> customParamNames = new HashSet<>(jsonObject.keySet());
-		customParamNames.removeAll(tokens.getParameterNames());
-
-		Map<String,Object> customParams = null;
-
-		if (! customParamNames.isEmpty()) {
-
-			customParams = new HashMap<>();
-
-			for (String name: customParamNames) {
-				customParams.put(name, jsonObject.get(name));
-			}
-		}
-
-		return new AccessTokenResponse(tokens, customParams);
-	}
+                return Collections.unmodifiableMap(customParams);
+        }
 
 
-	/**
-	 * Parses an access token response from the specified HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The access token response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an
-	 *                        access token response.
-	 */
-	public static AccessTokenResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        @Deprecated
+        public Map<String, Object> getCustomParams() {
 
-		httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
-		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
-		return parse(jsonObject);
-	}
+                return getCustomParameters();
+        }
+
+
+        /**
+         * Returns a JSON object representation of this access token response.
+         * <p>Example JSON object:
+         * <pre>
+         * {
+         *   "access_token"  : "SlAV32hkKG",
+         *   "token_type"    : "Bearer",
+         *   "refresh_token" : "8xLOxBtZp8",
+         *   "expires_in"    : 3600
+         * }
+         * </pre>
+         *
+         * @return The JSON object.
+         */
+        public JSONObject toJSONObject() {
+
+                JSONObject o = tokens.toJSONObject();
+
+                if (customParams != null) {
+                        o.putAll(customParams);
+                }
+
+                return o;
+        }
+
+
+        @Override
+        public HTTPResponse toHTTPResponse() {
+
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
+
+                httpResponse.setBody(toJSONObject().toString());
+
+                return httpResponse;
+        }
+
+
+        /**
+         * Parses an access token response from the specified JSON object.
+         *
+         * @param jsonObject The JSON object to parse. Must not be {@code null}.
+         *
+         * @return The access token response.
+         *
+         * @throws ParseException If the JSON object couldn't be parsed to an access token
+         *                        response.
+         */
+        public static AccessTokenResponse parse(final JSONObject jsonObject)
+                throws ParseException {
+
+                Tokens tokens = Tokens.parse(jsonObject);
+
+                // Determine the custom param names
+                Set<String> customParamNames = new HashSet<>(jsonObject.keySet());
+                customParamNames.removeAll(tokens.getParameterNames());
+
+                Map<String, Object> customParams = null;
+
+                if (!customParamNames.isEmpty()) {
+
+                        customParams = new HashMap<>();
+
+                        for (String name: customParamNames) {
+                                customParams.put(name, jsonObject.get(name));
+                        }
+                }
+
+                return new AccessTokenResponse(tokens, customParams);
+        }
+
+
+        /**
+         * Parses an access token response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The access token response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to an access token
+         *                        response.
+         */
+        public static AccessTokenResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCode(HTTPResponse.SC_OK);
+                JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
+                return parse(jsonObject);
+        }
 }

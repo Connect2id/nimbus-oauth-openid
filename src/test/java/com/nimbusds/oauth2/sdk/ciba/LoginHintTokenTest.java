@@ -23,11 +23,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
 class LoginHintTokenTest {
 
 
-	@Test
-	void valueConstructor() {
+        @Test
+        void valueConstructor() {
 
                 String value = "475b3872-8287-4872-9b94-eb4ac26d3ee9";
                 LoginHintToken token = new LoginHintToken(value);
@@ -40,8 +41,8 @@ class LoginHintTokenTest {
         }
 
 
-	@Test
-	void randomConstructor() {
+        @Test
+        void randomConstructor() {
 
                 LoginHintToken token = new LoginHintToken();
                 Base64URL base64URL = new Base64URL(token.getValue());

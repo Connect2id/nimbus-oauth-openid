@@ -29,79 +29,76 @@ import net.jcip.annotations.Immutable;
 public final class Subject extends Identifier {
 
 
-	private static final long serialVersionUID = 4305952346483638353L;
+        private static final long serialVersionUID = 4305952346483638353L;
 
 
-	/**
-	 * Creates a new subject identifier with the specified value.
-	 *
-	 * @param value The subject identifier value. Must not be {@code null}
-	 *              or empty string.
-	 */
-	public Subject(final String value) {
+        /**
+         * Creates a new subject identifier with the specified value.
+         *
+         * @param value The subject identifier value. Must not be {@code null} or empty string.
+         */
+        public Subject(final String value) {
 
-		super(value);
-	}
-
-
-	/**
-	 * Creates a new subject identifier with the specified value.
-	 *
-	 * @param value The value. Must not be {@code null}.
-	 */
-	public Subject(final Identifier value) {
-
-		super(value.getValue());
-	}
+                super(value);
+        }
 
 
-	/**
-	 * Creates a new subject identifier with a randomly generated value of
-	 * the specified byte length, Base64URL-encoded.
-	 *
-	 * @param byteLength The byte length of the value to generate. Must be
-	 *                   greater than one.
-	 */
-	public Subject(final int byteLength) {
+        /**
+         * Creates a new subject identifier with the specified value.
+         *
+         * @param value The value. Must not be {@code null}.
+         */
+        public Subject(final Identifier value) {
 
-		super(byteLength);
-	}
+                super(value.getValue());
+        }
 
 
-	/**
-	 * Creates a new subject identifier with a randomly generated 256-bit
-	 * (32-byte) value, Base64URL-encoded.
-	 */
-	public Subject() {
+        /**
+         * Creates a new subject identifier with a randomly generated value of the specified byte
+         * length, Base64URL-encoded.
+         *
+         * @param byteLength The byte length of the value to generate. Must be greater than one.
+         */
+        public Subject(final int byteLength) {
 
-		super();
-	}
-
-
-	@Override
-	public boolean equals(final Object object) {
-
-		return object instanceof Subject &&
-		       this.toString().equals(object.toString());
-	}
+                super(byteLength);
+        }
 
 
-	/**
-	 * Parses a subject identifier from the specified string.
-	 *
-	 * @param s The string.
-	 *
-	 * @return The subject identifier.
-	 *
-	 * @throws ParseException If parsing failed due to a {@code null} or
-	 *                        blank string.
-	 */
-	public static Subject parse(final String s)
-		throws ParseException {
-		try {
-			return new Subject(s);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException(e.getMessage());
-		}
-	}
+        /**
+         * Creates a new subject identifier with a randomly generated 256-bit (32-byte) value,
+         * Base64URL-encoded.
+         */
+        public Subject() {
+
+                super();
+        }
+
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof Subject &&
+                        this.toString().equals(object.toString());
+        }
+
+
+        /**
+         * Parses a subject identifier from the specified string.
+         *
+         * @param s The string.
+         *
+         * @return The subject identifier.
+         *
+         * @throws ParseException If parsing failed due to a {@code null} or blank string.
+         */
+        public static Subject parse(final String s)
+                throws ParseException {
+                try {
+                        return new Subject(s);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException(e.getMessage());
+                }
+        }
 }

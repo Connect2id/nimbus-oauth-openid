@@ -25,9 +25,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 
 /**
  * The base abstract for client registration responses.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
  * </ul>
@@ -35,50 +33,49 @@ import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 public abstract class ClientRegistrationResponse implements Response {
 
 
-	/**
-	 * Casts this response to a client information response.
-	 *
-	 * @return The client information response.
-	 */
-	public ClientInformationResponse toSuccessResponse() {
+        /**
+         * Casts this response to a client information response.
+         *
+         * @return The client information response.
+         */
+        public ClientInformationResponse toSuccessResponse() {
 
-		return (ClientInformationResponse) this;
-	}
-
-
-	/**
-	 * Casts this response to a client registration error response.
-	 *
-	 * @return The client registration error response.
-	 */
-	public ClientRegistrationErrorResponse toErrorResponse() {
-
-		return (ClientRegistrationErrorResponse) this;
-	}
+                return (ClientInformationResponse)this;
+        }
 
 
-	/**
-	 * Parses a client registration response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The client registration response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        client registration response.
-	 */
-	public static ClientRegistrationResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Casts this response to a client registration error response.
+         *
+         * @return The client registration error response.
+         */
+        public ClientRegistrationErrorResponse toErrorResponse() {
 
-		if (httpResponse.getStatusCode() == HTTPResponse.SC_CREATED ||
-		    httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
+                return (ClientRegistrationErrorResponse)this;
+        }
 
-			return ClientInformationResponse.parse(httpResponse);
 
-		} else {
+        /**
+         * Parses a client registration response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The client registration response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a client registration
+         *                        response.
+         */
+        public static ClientRegistrationResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
 
-			return ClientRegistrationErrorResponse.parse(httpResponse);
-		}
-	}
+                if (httpResponse.getStatusCode() == HTTPResponse.SC_CREATED ||
+                        httpResponse.getStatusCode() == HTTPResponse.SC_OK) {
+
+                        return ClientInformationResponse.parse(httpResponse);
+
+                } else {
+
+                        return ClientRegistrationErrorResponse.parse(httpResponse);
+                }
+        }
 }

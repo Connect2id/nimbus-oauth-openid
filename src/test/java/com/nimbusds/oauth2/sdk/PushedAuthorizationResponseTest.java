@@ -18,67 +18,68 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.net.URI;
 
-import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class PushedAuthorizationResponseTest {
 
 
-	@Test
-	void parseSuccess() throws Exception {
+        @Test
+        void parseSuccess()
+                throws Exception {
 
-		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
-		long lifetime = 3600L;
+                URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
+                long lifetime = 3600L;
 
-		PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
+                PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(201, httpResponse.getStatusCode());
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(201, httpResponse.getStatusCode());
 
-		response = PushedAuthorizationResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(requestURI, response.getRequestURI());
-		assertEquals(lifetime, response.getLifetime());
-	}
-
-	// Be lenient on HTTP 200
-	@Test
-	void parseSuccess200() throws Exception {
-
-		URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
-		long lifetime = 3600L;
-
-		PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		assertEquals(201, httpResponse.getStatusCode());
-
-		HTTPResponse modifiedHTTPResponse = new HTTPResponse(200);
-		modifiedHTTPResponse.setEntityContentType(httpResponse.getEntityContentType());
-		modifiedHTTPResponse.setContent(httpResponse.getContent());
-
-		response = PushedAuthorizationResponse.parse(modifiedHTTPResponse).toSuccessResponse();
-		assertEquals(requestURI, response.getRequestURI());
-		assertEquals(lifetime, response.getLifetime());
-	}
+                response = PushedAuthorizationResponse.parse(httpResponse).toSuccessResponse();
+                assertEquals(requestURI, response.getRequestURI());
+                assertEquals(lifetime, response.getLifetime());
+        }
 
 
-	@Test
-	void parseError() throws Exception {
+        // Be lenient on HTTP 200
+        @Test
+        void parseSuccess200()
+                throws Exception {
 
-		PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(new ErrorObject(null, null, 400));
+                URI requestURI = URI.create("urn:ietf:params:oauth:request_uri:tioteej8");
+                long lifetime = 3600L;
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                PushedAuthorizationSuccessResponse response = new PushedAuthorizationSuccessResponse(requestURI, lifetime);
 
-		response = PushedAuthorizationResponse.parse(httpResponse).toErrorResponse();
-		assertFalse(response.indicatesSuccess());
-		assertTrue(response.getErrorObject().toParameters().isEmpty());
-	}
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                assertEquals(201, httpResponse.getStatusCode());
+
+                HTTPResponse modifiedHTTPResponse = new HTTPResponse(200);
+                modifiedHTTPResponse.setEntityContentType(httpResponse.getEntityContentType());
+                modifiedHTTPResponse.setContent(httpResponse.getContent());
+
+                response = PushedAuthorizationResponse.parse(modifiedHTTPResponse).toSuccessResponse();
+                assertEquals(requestURI, response.getRequestURI());
+                assertEquals(lifetime, response.getLifetime());
+        }
+
+
+        @Test
+        void parseError()
+                throws Exception {
+
+                PushedAuthorizationErrorResponse response = new PushedAuthorizationErrorResponse(new ErrorObject(null, null, 400));
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                response = PushedAuthorizationResponse.parse(httpResponse).toErrorResponse();
+                assertFalse(response.indicatesSuccess());
+                assertTrue(response.getErrorObject().toParameters().isEmpty());
+        }
 }

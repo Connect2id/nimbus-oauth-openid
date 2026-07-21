@@ -25,9 +25,7 @@ import java.util.UUID;
 
 /**
  * Identifier for an OAuth 2.0 client software.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Dynamic Client Registration Protocol (RFC 7591)
  * </ul>
@@ -36,35 +34,33 @@ import java.util.UUID;
 public final class SoftwareID extends Identifier {
 
 
-	private static final long serialVersionUID = -5570812158568461305L;
+        private static final long serialVersionUID = -5570812158568461305L;
 
 
-	/**
-	 * Creates a new OAuth 2.0 client software identifier with the
-	 * specified value.
-	 *
-	 * @param value The software identifier value. Must not be {@code null}
-	 *              or empty string.
-	 */
-	public SoftwareID(final String value) {
+        /**
+         * Creates a new OAuth 2.0 client software identifier with the specified value.
+         *
+         * @param value The software identifier value. Must not be {@code null} or empty string.
+         */
+        public SoftwareID(final String value) {
 
-		super(value);
-	}
+                super(value);
+        }
 
 
-	/**
-	 * Creates a new OAuth 2.0 client software that is a type 4 UUID.
-	 */
-	public SoftwareID() {
+        /**
+         * Creates a new OAuth 2.0 client software that is a type 4 UUID.
+         */
+        public SoftwareID() {
 
-		this(UUID.randomUUID().toString());
-	}
+                this(UUID.randomUUID().toString());
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        @Override
+        public boolean equals(final Object object) {
 
-		return object instanceof SoftwareID &&
-		       this.toString().equals(object.toString());
-	}
+                return object instanceof SoftwareID &&
+                        this.toString().equals(object.toString());
+        }
 }

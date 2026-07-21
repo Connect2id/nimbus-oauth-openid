@@ -29,11 +29,8 @@ import java.util.*;
 
 
 /**
- * Authorisation code grant. Used in access token requests with an
- * authorisation code.
- *
+ * Authorisation code grant. Used in access token requests with an authorisation code.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  *     <li>Proof Key for Code Exchange by OAuth Public Clients (RFC 7636)
@@ -43,201 +40,199 @@ import java.util.*;
 public class AuthorizationCodeGrant extends AuthorizationGrant {
 
 
-	/**
-	 * The grant type.
-	 */
-	public static final GrantType GRANT_TYPE = GrantType.AUTHORIZATION_CODE;
+        /**
+         * The grant type.
+         */
+        public static final GrantType GRANT_TYPE = GrantType.AUTHORIZATION_CODE;
 
 
-	/**
-	 * The authorisation code received from the authorisation server.
-	 */
-	private final AuthorizationCode code;
+        /**
+         * The authorisation code received from the authorisation server.
+         */
+        private final AuthorizationCode code;
 
 
-	/**
-	 * The conditionally required redirection URI in the initial
-	 * authorisation request.
-	 */
-	private final URI redirectURI;
+        /**
+         * The conditionally required redirection URI in the initial authorisation request.
+         */
+        private final URI redirectURI;
 
 
-	/**
-	 * The optional authorisation code verifier for PKCE.
-	 */
-	private final CodeVerifier codeVerifier;
+        /**
+         * The optional authorisation code verifier for PKCE.
+         */
+        private final CodeVerifier codeVerifier;
 
 
-	/**
-	 * Creates a new authorisation code grant.
-	 *
-	 * @param code        The authorisation code. Must not be {@code null}.
-	 * @param redirectURI The redirection URI of the original authorisation
-	 *                    request. Required if the {redirect_uri}
-	 *                    parameter was included in the authorisation
-	 *                    request, else {@code null}.
-	 */
-	public AuthorizationCodeGrant(final AuthorizationCode code,
-				      final URI redirectURI) {
+        /**
+         * Creates a new authorisation code grant.
+         *
+         * @param code        The authorisation code. Must not be {@code null}.
+         * @param redirectURI The redirection URI of the original authorisation request. Required if
+         *                    the {redirect_uri} parameter was included in the authorisation
+         *                    request, else {@code null}.
+         */
+        public AuthorizationCodeGrant(final AuthorizationCode code,
+                                      final URI redirectURI) {
 
-		this(code, redirectURI, null);
-	}
-
-
-	/**
-	 * Creates a new authorisation code grant.
-	 *
-	 * @param code         The authorisation code. Must not be {@code null}.
-	 * @param redirectURI  The redirection URI of the original
-	 *                     authorisation request. Required if the
-	 *                     {redirect_uri} parameter was included in the
-	 *                     authorisation request, else {@code null}.
-	 * @param codeVerifier The authorisation code verifier for PKCE,
-	 *                     {@code null} if not specified.
-	 */
-	public AuthorizationCodeGrant(final AuthorizationCode code,
-				      final URI redirectURI,
-				      final CodeVerifier codeVerifier) {
-
-		super(GRANT_TYPE);
-		this.code = Objects.requireNonNull(code);
-		this.redirectURI = redirectURI;
-		this.codeVerifier = codeVerifier;
-	}
+                this(code, redirectURI, null);
+        }
 
 
-	/**
-	 * Gets the authorisation code.
-	 *
-	 * @return The authorisation code.
-	 */
-	public AuthorizationCode getAuthorizationCode() {
+        /**
+         * Creates a new authorisation code grant.
+         *
+         * @param code         The authorisation code. Must not be {@code null}.
+         * @param redirectURI  The redirection URI of the original authorisation request. Required
+         *                     if the {redirect_uri} parameter was included in the authorisation
+         *                     request, else {@code null}.
+         * @param codeVerifier The authorisation code verifier for PKCE, {@code null} if not
+         *                     specified.
+         */
+        public AuthorizationCodeGrant(final AuthorizationCode code,
+                                      final URI redirectURI,
+                                      final CodeVerifier codeVerifier) {
 
-		return code;
-	}
-
-
-	/**
-	 * Gets the redirection URI of the original authorisation request.
-	 *
-	 * @return The redirection URI, {@code null} if the
-	 *         {@code redirect_uri} parameter was not included in the
-	 *         original authorisation request.
-	 */
-	public URI getRedirectionURI() {
-
-		return redirectURI;
-	}
+                super(GRANT_TYPE);
+                this.code = Objects.requireNonNull(code);
+                this.redirectURI = redirectURI;
+                this.codeVerifier = codeVerifier;
+        }
 
 
-	/**
-	 * Gets the authorisation code verifier for PKCE.
-	 *
-	 * @return The authorisation code verifier, {@code null} if not
-	 *         specified.
-	 */
-	public CodeVerifier getCodeVerifier() {
+        /**
+         * Gets the authorisation code.
+         *
+         * @return The authorisation code.
+         */
+        public AuthorizationCode getAuthorizationCode() {
 
-		return codeVerifier;
-	}
-
-
-	@Override
-	public Map<String,List<String>> toParameters() {
-
-		Map<String,List<String>> params = new LinkedHashMap<>();
-		params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
-		params.put("code", Collections.singletonList(code.getValue()));
-
-		if (redirectURI != null)
-			params.put("redirect_uri", Collections.singletonList(redirectURI.toString()));
-
-		if (codeVerifier != null)
-			params.put("code_verifier", Collections.singletonList(codeVerifier.getValue()));
-
-		return params;
-	}
+                return code;
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof AuthorizationCodeGrant)) return false;
-		AuthorizationCodeGrant that = (AuthorizationCodeGrant) o;
-		return code.equals(that.code) && Objects.equals(redirectURI, that.redirectURI) && Objects.equals(getCodeVerifier(), that.getCodeVerifier());
-	}
+        /**
+         * Gets the redirection URI of the original authorisation request.
+         *
+         * @return The redirection URI, {@code null} if the {@code redirect_uri} parameter was not
+         * included in the original authorisation request.
+         */
+        public URI getRedirectionURI() {
+
+                return redirectURI;
+        }
 
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(code, redirectURI, getCodeVerifier());
-	}
+        /**
+         * Gets the authorisation code verifier for PKCE.
+         *
+         * @return The authorisation code verifier, {@code null} if not specified.
+         */
+        public CodeVerifier getCodeVerifier() {
+
+                return codeVerifier;
+        }
 
 
-	/**
-	 * Parses an authorisation code grant from the specified request body
-	 * parameters.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * grant_type=authorization_code
-	 * code=SplxlOBeZQQYbYS6WxSbIA
-	 * redirect_uri=https://Fclient.example.com/cb
-	 * </pre>
-	 *
-	 * @param params The parameters.
-	 *
-	 * @return The authorisation code grant.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static AuthorizationCodeGrant parse(final Map<String,List<String>> params)
-		throws ParseException {
+        @Override
+        public Map<String, List<String>> toParameters() {
 
-		GrantType.ensure(GRANT_TYPE, params);
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
+                params.put("code", Collections.singletonList(code.getValue()));
 
-		// Parse authorisation code
-		String codeString = MultivaluedMapUtils.getFirstValue(params, "code");
+                if (redirectURI != null) {
+                        params.put("redirect_uri", Collections.singletonList(redirectURI.toString()));
+                }
 
-		if (codeString == null || codeString.trim().isEmpty()) {
-			String msg = "Missing or empty code parameter";
-			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-		}
+                if (codeVerifier != null) {
+                        params.put("code_verifier", Collections.singletonList(codeVerifier.getValue()));
+                }
 
-		AuthorizationCode code = new AuthorizationCode(codeString);
-
-		// Parse optional redirection URI
-		String redirectURIString = MultivaluedMapUtils.getFirstValue(params, "redirect_uri");
-
-		URI redirectURI = null;
-
-		if (redirectURIString != null) {
-			try {
-				redirectURI = new URI(redirectURIString);
-			} catch (URISyntaxException e) {
-				String msg = "Invalid redirect_uri parameter";
-				throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg), e);
-			}
-		}
+                return params;
+        }
 
 
-		// Parse optional code verifier
-		String codeVerifierString = MultivaluedMapUtils.getFirstValue(params,"code_verifier");
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (!(o instanceof AuthorizationCodeGrant)) {
+                        return false;
+                }
+                AuthorizationCodeGrant that = (AuthorizationCodeGrant)o;
+                return code.equals(that.code) && Objects.equals(redirectURI, that.redirectURI) && Objects.equals(getCodeVerifier(), that.getCodeVerifier());
+        }
 
-		CodeVerifier codeVerifier = null;
 
-		if (StringUtils.isNotBlank(codeVerifierString)) {
+        @Override
+        public int hashCode() {
+                return Objects.hash(code, redirectURI, getCodeVerifier());
+        }
 
-			try {
-				codeVerifier = new CodeVerifier(codeVerifierString);
-			} catch (IllegalArgumentException e) {
-				// Illegal code verifier
-				String msg = "Illegal code verifier: " + e.getMessage();
-				throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg), e);
-			}
-		}
 
-		return new AuthorizationCodeGrant(code, redirectURI, codeVerifier);
-	}
+        /**
+         * Parses an authorisation code grant from the specified request body parameters.
+         * <p>Example:
+         * <pre>
+         * grant_type=authorization_code
+         * code=SplxlOBeZQQYbYS6WxSbIA
+         * redirect_uri=https://Fclient.example.com/cb
+         * </pre>
+         *
+         * @param params The parameters.
+         *
+         * @return The authorisation code grant.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static AuthorizationCodeGrant parse(final Map<String, List<String>> params)
+                throws ParseException {
+
+                GrantType.ensure(GRANT_TYPE, params);
+
+                // Parse authorisation code
+                String codeString = MultivaluedMapUtils.getFirstValue(params, "code");
+
+                if (codeString == null || codeString.trim().isEmpty()) {
+                        String msg = "Missing or empty code parameter";
+                        throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                }
+
+                AuthorizationCode code = new AuthorizationCode(codeString);
+
+                // Parse optional redirection URI
+                String redirectURIString = MultivaluedMapUtils.getFirstValue(params, "redirect_uri");
+
+                URI redirectURI = null;
+
+                if (redirectURIString != null) {
+                        try {
+                                redirectURI = new URI(redirectURIString);
+                        } catch (URISyntaxException e) {
+                                String msg = "Invalid redirect_uri parameter";
+                                throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg), e);
+                        }
+                }
+
+
+                // Parse optional code verifier
+                String codeVerifierString = MultivaluedMapUtils.getFirstValue(params, "code_verifier");
+
+                CodeVerifier codeVerifier = null;
+
+                if (StringUtils.isNotBlank(codeVerifierString)) {
+
+                        try {
+                                codeVerifier = new CodeVerifier(codeVerifierString);
+                        } catch (IllegalArgumentException e) {
+                                // Illegal code verifier
+                                String msg = "Illegal code verifier: " + e.getMessage();
+                                throw new ParseException(e.getMessage(), OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg), e);
+                        }
+                }
+
+                return new AuthorizationCodeGrant(code, redirectURI, codeVerifier);
+        }
 }

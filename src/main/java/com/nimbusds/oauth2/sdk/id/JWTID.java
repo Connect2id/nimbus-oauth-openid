@@ -28,48 +28,46 @@ import net.jcip.annotations.Immutable;
 public final class JWTID extends Identifier {
 
 
-	private static final long serialVersionUID = 6958512198352608856L;
+        private static final long serialVersionUID = 6958512198352608856L;
 
 
-	/**
-	 * Creates a new JWT identifier with the specified value.
-	 *
-	 * @param value The JWT identifier value. Must not be {@code null} or
-	 *              empty string.
-	 */
-	public JWTID(final String value) {
+        /**
+         * Creates a new JWT identifier with the specified value.
+         *
+         * @param value The JWT identifier value. Must not be {@code null} or empty string.
+         */
+        public JWTID(final String value) {
 
-		super(value);
-	}
-
-
-	/**
-	 * Creates a new JWT identifier with a randomly generated value of the
-	 * specified byte length, Base64URL-encoded.
-	 *
-	 * @param byteLength The byte length of the value to generate. Must be
-	 *                   greater than one.
-	 */
-	public JWTID(final int byteLength) {
-
-		super(byteLength);
-	}
+                super(value);
+        }
 
 
-	/**
-	 * Creates a new JWT identifier with a randomly generated 256-bit
-	 * (32-byte) value, Base64URL-encoded.
-	 */
-	public JWTID() {
+        /**
+         * Creates a new JWT identifier with a randomly generated value of the specified byte
+         * length, Base64URL-encoded.
+         *
+         * @param byteLength The byte length of the value to generate. Must be greater than one.
+         */
+        public JWTID(final int byteLength) {
 
-		super();
-	}
+                super(byteLength);
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        /**
+         * Creates a new JWT identifier with a randomly generated 256-bit (32-byte) value,
+         * Base64URL-encoded.
+         */
+        public JWTID() {
 
-		return object instanceof JWTID &&
-		       this.toString().equals(object.toString());
-	}
+                super();
+        }
+
+
+        @Override
+        public boolean equals(final Object object) {
+
+                return object instanceof JWTID &&
+                        this.toString().equals(object.toString());
+        }
 }

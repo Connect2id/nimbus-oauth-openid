@@ -22,11 +22,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+
 class DataTypeTest {
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
                 String value = "photo";
 
@@ -39,8 +40,8 @@ class DataTypeTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 assertNotSame(new DataType("photo"), new DataType("email"));
                 assertNotSame(new DataType("photo").hashCode(), new DataType("email").hashCode());

@@ -18,11 +18,11 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import org.junit.jupiter.api.Test;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -31,36 +31,36 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class ListUtilsTest {
 
 
-	@Test
-	void removeNullItemsNull() {
+        @Test
+        void removeNullItemsNull() {
 
-		assertNull(ListUtils.removeNullItems(null));
-	}
-
-
-	@Test
-	void removeNullItemsEmpty() {
-
-		List<String> list = Collections.emptyList();
-
-		assertEquals(list, ListUtils.removeNullItems(list));
-	}
+                assertNull(ListUtils.removeNullItems(null));
+        }
 
 
-	@Test
-	void removeNullItemsNoneRemoved() {
+        @Test
+        void removeNullItemsEmpty() {
 
-		List<String> list = Arrays.asList("a", "b", "c");
+                List<String> list = Collections.emptyList();
 
-		assertEquals(list, ListUtils.removeNullItems(list));
-	}
+                assertEquals(list, ListUtils.removeNullItems(list));
+        }
 
 
-	@Test
-	void removeNullItemsOneRemoved() {
+        @Test
+        void removeNullItemsNoneRemoved() {
 
-		List<String> list = Arrays.asList("a", "b", null, "d");
+                List<String> list = Arrays.asList("a", "b", "c");
 
-		assertEquals(Arrays.asList("a", "b", "d"), ListUtils.removeNullItems(list));
-	}
+                assertEquals(list, ListUtils.removeNullItems(list));
+        }
+
+
+        @Test
+        void removeNullItemsOneRemoved() {
+
+                List<String> list = Arrays.asList("a", "b", null, "d");
+
+                assertEquals(Arrays.asList("a", "b", "d"), ListUtils.removeNullItems(list));
+        }
 }

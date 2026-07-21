@@ -24,11 +24,12 @@ import java.net.URI;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+
 class AuthorizationTypeTest {
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
                 String value = "account_information";
 
@@ -41,8 +42,8 @@ class AuthorizationTypeTest {
         }
 
 
-	@Test
-	void uriConstructor() {
+        @Test
+        void uriConstructor() {
 
                 URI uri = URI.create("https://rar.example.com/types/account_information");
 
@@ -56,12 +57,12 @@ class AuthorizationTypeTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 assertNotSame(new AuthorizationType("account_information"), new Action("payment_initiation"));
                 assertNotSame(new AuthorizationType("account_information").hashCode(), new Action("payment_initiation").hashCode());
 
-		assertNotSame("payment_initiation", new AuthorizationType("account_information"));
+                assertNotSame("payment_initiation", new AuthorizationType("account_information"));
         }
 }

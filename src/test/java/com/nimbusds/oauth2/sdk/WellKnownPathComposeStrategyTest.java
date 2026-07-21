@@ -26,11 +26,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class WellKnownPathComposeStrategyTest {
 
 
-	@Test
-	void wellKnownPathStrategy() {
+        @Test
+        void wellKnownPathStrategy() {
 
-		assertEquals("INFIX", WellKnownPathComposeStrategy.INFIX.name());
-		assertEquals("POSTFIX", WellKnownPathComposeStrategy.POSTFIX.name());
-		assertEquals(2, WellKnownPathComposeStrategy.values().length);
-	}
+                assertEquals("INFIX", WellKnownPathComposeStrategy.INFIX.name());
+                assertEquals("POSTFIX", WellKnownPathComposeStrategy.POSTFIX.name());
+                assertEquals(2, WellKnownPathComposeStrategy.values().length);
+        }
 }

@@ -18,14 +18,6 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
-
-import static net.jadler.Jadler.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
 import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
 import com.nimbusds.oauth2.sdk.auth.Secret;
@@ -41,68 +33,79 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+
+import static net.jadler.Jadler.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 
 class HTTPTokenRequestTest {
 
 
-	@BeforeEach
-	void setUp() {
-		initJadler();
-	}
+        @BeforeEach
+        void setUp() {
+                initJadler();
+        }
 
 
-	@AfterEach
-	void tearDown() {
-		closeJadler();
-	}
+        @AfterEach
+        void tearDown() {
+                closeJadler();
+        }
 
 
-	@Test
-	void post()
-		throws Exception {
+        @Test
+        void post()
+                throws Exception {
 
-		final AuthorizationCodeGrant codeGrant = new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://example.com/cb"));
-		TokenRequest tokenRequest = new TokenRequest(URI.create("http://localhost:" + port() + "/token"), new ClientSecretBasic(new ClientID("123"), new Secret("secret")), codeGrant);
+                final AuthorizationCodeGrant codeGrant = new AuthorizationCodeGrant(new AuthorizationCode("abc"), URI.create("https://example.com/cb"));
+                TokenRequest tokenRequest = new TokenRequest(URI.create("http://localhost:" + port() + "/token"), new ClientSecretBasic(new ClientID("123"), new Secret("secret")), codeGrant);
 
-		BearerAccessToken token = new BearerAccessToken("xyz");
-		AccessTokenResponse tokenResponse = new AccessTokenResponse(new Tokens(token, null));
+                BearerAccessToken token = new BearerAccessToken("xyz");
+                AccessTokenResponse tokenResponse = new AccessTokenResponse(new Tokens(token, null));
 
-		onRequest()
-			.havingMethodEqualTo("POST")
-			.havingPathEqualTo("/token")
-			.havingHeaderEqualTo("Content-Type", ContentType.APPLICATION_URLENCODED.toString())
-			.havingBody(new BaseMatcher<String>() {
-				@Override
-				public boolean matches(Object o) {
-					Map<String,List<String>> postParams = URLUtils.parseParameters(o.toString());
-					Map<String,List<String>> expectedPostParams = codeGrant.toParameters();
-					for (Map.Entry<String,List<String>> exp: expectedPostParams.entrySet()) {
-						if (! postParams.get(exp.getKey()).equals(exp.getValue()))
-							return false;
-					}
-					return expectedPostParams.size() == postParams.size();
-				}
-				@Override
-				public void describeTo(Description description) {
+                onRequest()
+                        .havingMethodEqualTo("POST")
+                        .havingPathEqualTo("/token")
+                        .havingHeaderEqualTo("Content-Type", ContentType.APPLICATION_URLENCODED.toString())
+                        .havingBody(new BaseMatcher<String>() {
+                                @Override
+                                public boolean matches(Object o) {
+                                        Map<String, List<String>> postParams = URLUtils.parseParameters(o.toString());
+                                        Map<String, List<String>> expectedPostParams = codeGrant.toParameters();
+                                        for (Map.Entry<String, List<String>> exp: expectedPostParams.entrySet()) {
+                                                if (!postParams.get(exp.getKey()).equals(exp.getValue())) {
+                                                        return false;
+                                                }
+                                        }
+                                        return expectedPostParams.size() == postParams.size();
+                                }
 
-				}
-			})
-			.respond()
-			.withStatus(200)
-			.withHeader("Content-Type", "application/json")
-			.withBody(tokenResponse.toJSONObject().toJSONString());
 
-		HTTPRequest httpRequest = tokenRequest.toHTTPRequest();
+                                @Override
+                                public void describeTo(Description description) {
 
-		assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
-		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
+                                }
+                        })
+                        .respond()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody(tokenResponse.toJSONObject().toJSONString());
 
-		HTTPResponse httpResponse = httpRequest.send();
+                HTTPRequest httpRequest = tokenRequest.toHTTPRequest();
 
-		assertEquals(200, httpResponse.getStatusCode());
+                assertEquals(HTTPRequest.Method.POST, httpRequest.getMethod());
+                assertEquals(ContentType.APPLICATION_URLENCODED.toString(), httpRequest.getEntityContentType().toString());
 
-		AccessTokenResponse receivedTokenResponse = AccessTokenResponse.parse(httpResponse);
-		assertEquals(tokenResponse.getTokens().getBearerAccessToken(), receivedTokenResponse.getTokens().getBearerAccessToken());
-		assertNull(receivedTokenResponse.getTokens().getRefreshToken());
-	}
+                HTTPResponse httpResponse = httpRequest.send();
+
+                assertEquals(200, httpResponse.getStatusCode());
+
+                AccessTokenResponse receivedTokenResponse = AccessTokenResponse.parse(httpResponse);
+                assertEquals(tokenResponse.getTokens().getBearerAccessToken(), receivedTokenResponse.getTokens().getBearerAccessToken());
+                assertNull(receivedTokenResponse.getTokens().getRefreshToken());
+        }
 }

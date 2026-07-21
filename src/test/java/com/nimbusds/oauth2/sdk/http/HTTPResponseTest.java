@@ -36,476 +36,473 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class HTTPResponseTest {
 
 
-	@Test
-	void statusCodeConstants() {
-
-		assertEquals(200, HTTPResponse.SC_OK);
-		assertEquals(201, HTTPResponse.SC_CREATED);
-		assertEquals(302, HTTPResponse.SC_FOUND);
-		assertEquals(400, HTTPResponse.SC_BAD_REQUEST);
-		assertEquals(401, HTTPResponse.SC_UNAUTHORIZED);
-		assertEquals(403, HTTPResponse.SC_FORBIDDEN);
-		assertEquals(404, HTTPResponse.SC_NOT_FOUND);
-		assertEquals(500, HTTPResponse.SC_SERVER_ERROR);
-		assertEquals(503, HTTPResponse.SC_SERVICE_UNAVAILABLE);
-	}
-
-
-	@Test
-	void constructorAndAccessors()
-		throws Exception {
-
-		HTTPResponse response = new HTTPResponse(200);
+        @Test
+        void statusCodeConstants() {
+
+                assertEquals(200, HTTPResponse.SC_OK);
+                assertEquals(201, HTTPResponse.SC_CREATED);
+                assertEquals(302, HTTPResponse.SC_FOUND);
+                assertEquals(400, HTTPResponse.SC_BAD_REQUEST);
+                assertEquals(401, HTTPResponse.SC_UNAUTHORIZED);
+                assertEquals(403, HTTPResponse.SC_FORBIDDEN);
+                assertEquals(404, HTTPResponse.SC_NOT_FOUND);
+                assertEquals(500, HTTPResponse.SC_SERVER_ERROR);
+                assertEquals(503, HTTPResponse.SC_SERVICE_UNAVAILABLE);
+        }
+
+
+        @Test
+        void constructorAndAccessors()
+                throws Exception {
+
+                HTTPResponse response = new HTTPResponse(200);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(200, response.getStatusCode());
-
-		response.ensureStatusCode(200);
-		response.ensureStatusCode(200, 201);
-
-		try {
-			response.ensureStatusCode(302);
-			fail();
-		} catch (ParseException e) {
-			// ok
-			assertEquals("Unexpected HTTP status code 200, must be [302]", e.getMessage());
-		}
-
-		assertNull(response.getStatusMessage());
-		response.setStatusMessage("OK");
-		assertEquals("OK", response.getStatusMessage());
-
-		assertNull(response.getEntityContentType());
-		response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), response.getEntityContentType().toString());
-
-		assertNull(response.getLocation());
-		URI location = new URI("https://client.com/cb");
-		response.setLocation(location);
-		assertEquals(location, response.getLocation());
-
-		assertNull(response.getCacheControl());
-		response.setCacheControl("no-cache");
-		assertEquals("no-cache", response.getCacheControl());
-
-		assertNull(response.getPragma());
-		response.setPragma("no-cache");
-		assertEquals("no-cache", response.getPragma());
-
-		assertNull(response.getWWWAuthenticate());
-		response.setWWWAuthenticate("Basic");
-		assertEquals("Basic", response.getWWWAuthenticate());
+                assertTrue(response.indicatesSuccess());
+                assertEquals(200, response.getStatusCode());
+
+                response.ensureStatusCode(200);
+                response.ensureStatusCode(200, 201);
+
+                try {
+                        response.ensureStatusCode(302);
+                        fail();
+                } catch (ParseException e) {
+                        // ok
+                        assertEquals("Unexpected HTTP status code 200, must be [302]", e.getMessage());
+                }
+
+                assertNull(response.getStatusMessage());
+                response.setStatusMessage("OK");
+                assertEquals("OK", response.getStatusMessage());
+
+                assertNull(response.getEntityContentType());
+                response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                assertEquals(ContentType.APPLICATION_URLENCODED.toString(), response.getEntityContentType().toString());
+
+                assertNull(response.getLocation());
+                URI location = new URI("https://client.com/cb");
+                response.setLocation(location);
+                assertEquals(location, response.getLocation());
+
+                assertNull(response.getCacheControl());
+                response.setCacheControl("no-cache");
+                assertEquals("no-cache", response.getCacheControl());
+
+                assertNull(response.getPragma());
+                response.setPragma("no-cache");
+                assertEquals("no-cache", response.getPragma());
+
+                assertNull(response.getWWWAuthenticate());
+                response.setWWWAuthenticate("Basic");
+                assertEquals("Basic", response.getWWWAuthenticate());
 
-		assertNull(response.getDPoPNonce());
-		response.setDPoPNonce(new Nonce("waeHieMa4dan"));
-		assertEquals(new Nonce("waeHieMa4dan"), response.getDPoPNonce());
-
-
-		assertNull(response.getBody());
-
-		try {
-			response.getBodyAsJSONObject();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/x-www-form-urlencoded", e.getMessage());
-		}
-
-		try {
-			response.getBodyAsJWT();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/jwt or have the +jwt suffix, received application/x-www-form-urlencoded", e.getMessage());
-		}
-
-		response.setEntityContentType(ContentType.APPLICATION_JSON);
-		response.setBody("{\"apples\":\"123\"}");
-		assertEquals("{\"apples\":\"123\"}", response.getBody());
-
-		JSONObject jsonObject = response.getBodyAsJSONObject();
-		assertEquals("123", (String)jsonObject.get("apples"));
-
-		// From http://tools.ietf.org/html/draft-ietf-oauth-json-web-token-13#section-3.1
-		String exampleJWTString = "eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9" +
-			"." +
-			"eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt" +
-			"cGxlLmNvbS9pc19yb290Ijp0cnVlfQ" +
-			"." +
-			"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
-
-		response.setEntityContentType(ContentType.APPLICATION_JWT);
-		response.setBody(exampleJWTString);
-
-		JWT jwt = response.getBodyAsJWT();
-		assertEquals(JWSAlgorithm.HS256, jwt.getHeader().getAlgorithm());
+                assertNull(response.getDPoPNonce());
+                response.setDPoPNonce(new Nonce("waeHieMa4dan"));
+                assertEquals(new Nonce("waeHieMa4dan"), response.getDPoPNonce());
+
+
+                assertNull(response.getBody());
+
+                try {
+                        response.getBodyAsJSONObject();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/x-www-form-urlencoded", e.getMessage());
+                }
+
+                try {
+                        response.getBodyAsJWT();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/jwt or have the +jwt suffix, received application/x-www-form-urlencoded", e.getMessage());
+                }
+
+                response.setEntityContentType(ContentType.APPLICATION_JSON);
+                response.setBody("{\"apples\":\"123\"}");
+                assertEquals("{\"apples\":\"123\"}", response.getBody());
+
+                JSONObject jsonObject = response.getBodyAsJSONObject();
+                assertEquals("123", jsonObject.get("apples"));
+
+                // From http://tools.ietf.org/html/draft-ietf-oauth-json-web-token-13#section-3.1
+                String exampleJWTString = "eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9" +
+                        "." +
+                        "eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt" +
+                        "cGxlLmNvbS9pc19yb290Ijp0cnVlfQ" +
+                        "." +
+                        "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+
+                response.setEntityContentType(ContentType.APPLICATION_JWT);
+                response.setBody(exampleJWTString);
+
+                JWT jwt = response.getBodyAsJWT();
+                assertEquals(JWSAlgorithm.HS256, jwt.getHeader().getAlgorithm());
 
-		SignedJWT signedJWT = response.getBodyAsSignedJWT();
-		assertEquals(JWSAlgorithm.HS256, signedJWT.getHeader().getAlgorithm());
-	}
+                SignedJWT signedJWT = response.getBodyAsSignedJWT();
+                assertEquals(JWSAlgorithm.HS256, signedJWT.getHeader().getAlgorithm());
+        }
 
 
-	@Test
-	void constructorAndAccessorsDeprecated()
-		throws Exception {
+        @Test
+        void constructorAndAccessorsDeprecated()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
+                HTTPResponse response = new HTTPResponse(200);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(200, response.getStatusCode());
+                assertTrue(response.indicatesSuccess());
+                assertEquals(200, response.getStatusCode());
 
-		response.ensureStatusCode(200);
-		response.ensureStatusCode(200, 201);
+                response.ensureStatusCode(200);
+                response.ensureStatusCode(200, 201);
 
-		try {
-			response.ensureStatusCode(302);
-			fail();
-		} catch (ParseException e) {
-			// ok
-			assertEquals("Unexpected HTTP status code 200, must be [302]", e.getMessage());
-		}
+                try {
+                        response.ensureStatusCode(302);
+                        fail();
+                } catch (ParseException e) {
+                        // ok
+                        assertEquals("Unexpected HTTP status code 200, must be [302]", e.getMessage());
+                }
 
-		assertNull(response.getStatusMessage());
-		response.setStatusMessage("OK");
-		assertEquals("OK", response.getStatusMessage());
+                assertNull(response.getStatusMessage());
+                response.setStatusMessage("OK");
+                assertEquals("OK", response.getStatusMessage());
 
-		assertNull(response.getEntityContentType());
-		response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		assertEquals(ContentType.APPLICATION_URLENCODED.toString(), response.getEntityContentType().toString());
+                assertNull(response.getEntityContentType());
+                response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                assertEquals(ContentType.APPLICATION_URLENCODED.toString(), response.getEntityContentType().toString());
 
-		assertNull(response.getLocation());
-		URI location = new URI("https://client.com/cb");
-		response.setLocation(location);
-		assertEquals(location, response.getLocation());
+                assertNull(response.getLocation());
+                URI location = new URI("https://client.com/cb");
+                response.setLocation(location);
+                assertEquals(location, response.getLocation());
 
-		assertNull(response.getCacheControl());
-		response.setCacheControl("no-cache");
-		assertEquals("no-cache", response.getCacheControl());
+                assertNull(response.getCacheControl());
+                response.setCacheControl("no-cache");
+                assertEquals("no-cache", response.getCacheControl());
 
-		assertNull(response.getPragma());
-		response.setPragma("no-cache");
-		assertEquals("no-cache", response.getPragma());
+                assertNull(response.getPragma());
+                response.setPragma("no-cache");
+                assertEquals("no-cache", response.getPragma());
 
-		assertNull(response.getWWWAuthenticate());
-		response.setWWWAuthenticate("Basic");
-		assertEquals("Basic", response.getWWWAuthenticate());
+                assertNull(response.getWWWAuthenticate());
+                response.setWWWAuthenticate("Basic");
+                assertEquals("Basic", response.getWWWAuthenticate());
 
-		assertNull(response.getDPoPNonce());
-		response.setDPoPNonce(new Nonce("waeHieMa4dan"));
-		assertEquals(new Nonce("waeHieMa4dan"), response.getDPoPNonce());
+                assertNull(response.getDPoPNonce());
+                response.setDPoPNonce(new Nonce("waeHieMa4dan"));
+                assertEquals(new Nonce("waeHieMa4dan"), response.getDPoPNonce());
 
 
-		assertNull(response.getContent());
+                assertNull(response.getContent());
 
-		try {
-			response.getContentAsJSONObject();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/x-www-form-urlencoded", e.getMessage());
-		}
+                try {
+                        response.getContentAsJSONObject();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/x-www-form-urlencoded", e.getMessage());
+                }
 
-		try {
-			response.getContentAsJWT();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/jwt or have the +jwt suffix, received application/x-www-form-urlencoded", e.getMessage());
-		}
+                try {
+                        response.getContentAsJWT();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/jwt or have the +jwt suffix, received application/x-www-form-urlencoded", e.getMessage());
+                }
 
-		response.setEntityContentType(ContentType.APPLICATION_JSON);
-		response.setContent("{\"apples\":\"123\"}");
-		assertEquals("{\"apples\":\"123\"}", response.getBody());
+                response.setEntityContentType(ContentType.APPLICATION_JSON);
+                response.setContent("{\"apples\":\"123\"}");
+                assertEquals("{\"apples\":\"123\"}", response.getBody());
 
-		JSONObject jsonObject = response.getContentAsJSONObject();
-		assertEquals("123", (String)jsonObject.get("apples"));
+                JSONObject jsonObject = response.getContentAsJSONObject();
+                assertEquals("123", jsonObject.get("apples"));
 
-		// From http://tools.ietf.org/html/draft-ietf-oauth-json-web-token-13#section-3.1
-		String exampleJWTString = "eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9" +
-			"." +
-			"eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt" +
-			"cGxlLmNvbS9pc19yb290Ijp0cnVlfQ" +
-			"." +
-			"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+                // From http://tools.ietf.org/html/draft-ietf-oauth-json-web-token-13#section-3.1
+                String exampleJWTString = "eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9" +
+                        "." +
+                        "eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt" +
+                        "cGxlLmNvbS9pc19yb290Ijp0cnVlfQ" +
+                        "." +
+                        "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
 
-		response.setEntityContentType(ContentType.APPLICATION_JWT);
-		response.setContent(exampleJWTString);
+                response.setEntityContentType(ContentType.APPLICATION_JWT);
+                response.setContent(exampleJWTString);
 
-		JWT jwt = response.getContentAsJWT();
-		assertEquals(JWSAlgorithm.HS256, jwt.getHeader().getAlgorithm());
-	}
+                JWT jwt = response.getContentAsJWT();
+                assertEquals(JWSAlgorithm.HS256, jwt.getHeader().getAlgorithm());
+        }
 
 
-	@Test
-	void getBodyAsFormParameters()
-		throws Exception {
+        @Test
+        void getBodyAsFormParameters()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		response.setBody("apples=10&pears=20");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                response.setBody("apples=10&pears=20");
 
-		Map<String, List<String>> params = response.getBodyAsFormParameters();
-		assertEquals(Collections.singletonList("10"), params.get("apples"));
-		assertEquals(Collections.singletonList("20"), params.get("pears"));
-		assertEquals(2, params.size());
-	}
+                Map<String, List<String>> params = response.getBodyAsFormParameters();
+                assertEquals(Collections.singletonList("10"), params.get("apples"));
+                assertEquals(Collections.singletonList("20"), params.get("pears"));
+                assertEquals(2, params.size());
+        }
 
 
-	@Test
-	void getBodyAsFormParametersNoBody()
-		throws Exception {
+        @Test
+        void getBodyAsFormParametersNoBody()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
 
-		assertTrue(response.getBodyAsFormParameters().isEmpty());
-	}
+                assertTrue(response.getBodyAsFormParameters().isEmpty());
+        }
 
 
-	@Test
-	void getBodyAsFormParametersEmptyBody()
-		throws Exception {
+        @Test
+        void getBodyAsFormParametersEmptyBody()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		response.setBody("");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                response.setBody("");
 
-		assertTrue(response.getBodyAsFormParameters().isEmpty());
-	}
+                assertTrue(response.getBodyAsFormParameters().isEmpty());
+        }
 
 
-	@Test
-	void getBodyAsFormParametersBlankBody()
-		throws Exception {
+        @Test
+        void getBodyAsFormParametersBlankBody()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
-		response.setBody(" ");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_URLENCODED);
+                response.setBody(" ");
 
-		assertTrue(response.getBodyAsFormParameters().isEmpty());
-	}
+                assertTrue(response.getBodyAsFormParameters().isEmpty());
+        }
 
 
-	@Test
-	void getBodyAsFormParametersMissingContentType() {
+        @Test
+        void getBodyAsFormParametersMissingContentType() {
 
-		HTTPResponse response = new HTTPResponse(200);
+                HTTPResponse response = new HTTPResponse(200);
 
-		try {
-			response.getBodyAsFormParameters();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing HTTP Content-Type header", e.getMessage());
-		}
-	}
+                try {
+                        response.getBodyAsFormParameters();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing HTTP Content-Type header", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void getBodyAsFormParametersIllegalContentType() {
+        @Test
+        void getBodyAsFormParametersIllegalContentType() {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_JWT);
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_JWT);
 
-		try {
-			response.getBodyAsFormParameters();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/x-www-form-urlencoded, received application/jwt", e.getMessage());
-		}
-	}
+                try {
+                        response.getBodyAsFormParameters();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/x-www-form-urlencoded, received application/jwt", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void getBodyAsJSONObject()
-		throws Exception {
+        @Test
+        void getBodyAsJSONObject()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_JSON);
-		response.setBody("{}");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_JSON);
+                response.setBody("{}");
 
-		assertTrue(response.getBodyAsJSONObject().isEmpty());
-	}
+                assertTrue(response.getBodyAsJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void getBodyAsJSONObjectSubTypeSuffix()
-		throws Exception {
+        @Test
+        void getBodyAsJSONObjectSubTypeSuffix()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.parse("application/fruit+json"));
-		response.setBody("{}");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.parse("application/fruit+json"));
+                response.setBody("{}");
 
-		assertTrue(response.getBodyAsJSONObject().isEmpty());
-	}
+                assertTrue(response.getBodyAsJSONObject().isEmpty());
+        }
 
 
-	@Test
-	void getBodyAsJSONObjectMissingContentType() {
+        @Test
+        void getBodyAsJSONObjectMissingContentType() {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setBody("{}");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setBody("{}");
 
-		try {
-			response.getBodyAsJSONObject();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Missing HTTP Content-Type header", e.getMessage());
-		}
-	}
+                try {
+                        response.getBodyAsJSONObject();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Missing HTTP Content-Type header", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void getBodyAsJSONObjectContentTypeNotAccepted() {
+        @Test
+        void getBodyAsJSONObjectContentTypeNotAccepted() {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_JWT);
-		response.setBody("{}");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_JWT);
+                response.setBody("{}");
 
-		try {
-			response.getBodyAsJSONObject();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/jwt", e.getMessage());
-		}
-	}
+                try {
+                        response.getBodyAsJSONObject();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/jwt", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void getBodyAsJSONObjectSuffixNotAccepted() {
+        @Test
+        void getBodyAsJSONObjectSuffixNotAccepted() {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(new ContentType("application", "fruit+jwt"));
-		response.setBody("{}");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(new ContentType("application", "fruit+jwt"));
+                response.setBody("{}");
 
-		try {
-			response.getBodyAsJSONObject();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/fruit+jwt", e.getMessage());
-		}
-	}
+                try {
+                        response.getBodyAsJSONObject();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP Content-Type header must be application/json or have the +json suffix, received application/fruit+jwt", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void getBodyAsJSONArray()
-		throws Exception {
+        @Test
+        void getBodyAsJSONArray()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_JSON);
-		response.setBody("[\"apples\",\"pears\"]");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_JSON);
+                response.setBody("[\"apples\",\"pears\"]");
 
-		JSONArray array = response.getBodyAsJSONArray();
-		assertEquals("apples", array.get(0));
-		assertEquals("pears", array.get(1));
-		assertEquals(2, array.size());
-	}
+                JSONArray array = response.getBodyAsJSONArray();
+                assertEquals("apples", array.get(0));
+                assertEquals("pears", array.get(1));
+                assertEquals(2, array.size());
+        }
 
 
-	@Test
-	void getBodyAsJSONArraySubTypeSuffix()
-		throws Exception {
+        @Test
+        void getBodyAsJSONArraySubTypeSuffix()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.parse("application/something+json"));
-		response.setBody("[\"apples\",\"pears\"]");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.parse("application/something+json"));
+                response.setBody("[\"apples\",\"pears\"]");
 
-		JSONArray array = response.getBodyAsJSONArray();
-		assertEquals("apples", array.get(0));
-		assertEquals("pears", array.get(1));
-		assertEquals(2, array.size());
-	}
+                JSONArray array = response.getBodyAsJSONArray();
+                assertEquals("apples", array.get(0));
+                assertEquals("pears", array.get(1));
+                assertEquals(2, array.size());
+        }
 
 
-	@Test
-	void getContentAsJSONArrayDeprecated()
-		throws Exception {
+        @Test
+        void getContentAsJSONArrayDeprecated()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_JSON);
-		response.setContent("[\"apples\",\"pears\"]");
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_JSON);
+                response.setContent("[\"apples\",\"pears\"]");
 
-		JSONArray array = response.getContentAsJSONArray();
-		assertEquals("apples", array.get(0));
-		assertEquals("pears", array.get(1));
-		assertEquals(2, array.size());
-	}
+                JSONArray array = response.getContentAsJSONArray();
+                assertEquals("apples", array.get(0));
+                assertEquals("pears", array.get(1));
+                assertEquals(2, array.size());
+        }
 
 
-	@Test
-	void getBodyAsSignedJWTNotSignedJWT() {
+        @Test
+        void getBodyAsSignedJWTNotSignedJWT() {
 
-		HTTPResponse response = new HTTPResponse(200);
-		response.setEntityContentType(ContentType.APPLICATION_JWT);
-		response.setBody(new PlainJWT(new PlainHeader(), new JWTClaimsSet.Builder().subject("alice").build()).serialize());
+                HTTPResponse response = new HTTPResponse(200);
+                response.setEntityContentType(ContentType.APPLICATION_JWT);
+                response.setBody(new PlainJWT(new PlainHeader(), new JWTClaimsSet.Builder().subject("alice").build()).serialize());
 
-		try {
-			response.getBodyAsSignedJWT();
-			fail();
-		} catch (ParseException e) {
-			assertEquals("The HTTP message body is not a signed JWT", e.getMessage());
-		}
-	}
+                try {
+                        response.getBodyAsSignedJWT();
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("The HTTP message body is not a signed JWT", e.getMessage());
+                }
+        }
 
 
-	@Test
-	void preserveHeaderCase() {
-		HTTPResponse response = new HTTPResponse(302);
-		response.setHeader("Location", "http://example.org");
+        @Test
+        void preserveHeaderCase() {
+                HTTPResponse response = new HTTPResponse(302);
+                response.setHeader("Location", "http://example.org");
 
-		assertEquals("Location", response.getHeaderMap().keySet().iterator().next());
-	}
+                assertEquals("Location", response.getHeaderMap().keySet().iterator().next());
+        }
 
 
-	@Test
-	void getHeaderWithCaseMismatch()
-		throws Exception{
+        @Test
+        void getHeaderWithCaseMismatch()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(302);
-		response.setHeader("location", "http://example.org");
+                HTTPResponse response = new HTTPResponse(302);
+                response.setHeader("location", "http://example.org");
 
-		assertEquals(new URI("http://example.org"), response.getLocation());
-	}
+                assertEquals(new URI("http://example.org"), response.getLocation());
+        }
 
 
-	@Test
-	void removeHeaderWithCaseMismatch()
-		throws Exception{
+        @Test
+        void removeHeaderWithCaseMismatch()
+                throws Exception {
 
-		HTTPResponse response = new HTTPResponse(302);
-		response.setHeader("location", "http://example.org");
+                HTTPResponse response = new HTTPResponse(302);
+                response.setHeader("location", "http://example.org");
 
-		assertEquals(new URI("http://example.org"), response.getLocation());
+                assertEquals(new URI("http://example.org"), response.getLocation());
 
-		response.setHeader("LOCATION", (String) null);
+                response.setHeader("LOCATION", (String)null);
 
-		assertNull(response.getLocation());
-	}
+                assertNull(response.getLocation());
+        }
 
 
-	@Test
-	void clientIP() {
+        @Test
+        void clientIP() {
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
+                HTTPResponse httpResponse = new HTTPResponse(200);
 
-		assertNull(httpResponse.getClientIPAddress());
+                assertNull(httpResponse.getClientIPAddress());
 
-		String ip = "192.168.0.1";
-		httpResponse.setClientIPAddress(ip);
-		assertEquals(ip, httpResponse.getClientIPAddress());
-	}
+                String ip = "192.168.0.1";
+                httpResponse.setClientIPAddress(ip);
+                assertEquals(ip, httpResponse.getClientIPAddress());
+        }
 
 
-	@Test
-	void dPoPNonceEmpty() {
+        @Test
+        void dPoPNonceEmpty() {
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setHeader("DPoP-Nonce", "");
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setHeader("DPoP-Nonce", "");
 
-		assertNull(httpResponse.getDPoPNonce());
-	}
+                assertNull(httpResponse.getDPoPNonce());
+        }
 }

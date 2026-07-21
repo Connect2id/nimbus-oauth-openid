@@ -38,22 +38,17 @@ import java.util.Objects;
 
 /**
  * Request object POST request.
- *
  * <p>Example request object POST request:
- *
  * <pre>
  * POST /requests HTTP/1.1
  * Host: c2id.com
  * Content-Type: application/jws
  * Content-Length: 1288
- *
  * eyJhbGciOiJSUzI1NiIsImtpZCI6ImsyYmRjIn0.ew0KICJpc3MiOiA
  * (... abbreviated for brevity ...)
  * zCYIb_NMXvtTIVc1jpspnTSD7xMbpL-2QgwUsAlMGzw
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Financial-grade API - Part 2: Read and Write API Security Profile
  *     <li>The OAuth 2.0 Authorization Framework: JWT Secured Authorization
@@ -65,192 +60,184 @@ import java.util.Objects;
 public final class RequestObjectPOSTRequest extends AbstractOptionallyAuthenticatedRequest {
 
 
-	/**
-	 * The request object as JWT, {@code null} for a
-	 * {@link #requestJSONObject plain JSON object}.
-	 */
-	private final JWT requestObject;
+        /**
+         * The request object as JWT, {@code null} for a
+         * {@link #requestJSONObject plain JSON object}.
+         */
+        private final JWT requestObject;
 
 
-	/**
-	 * The request parameters as plain JSON object, {@code null} for
-	 * {@link #requestObject JWT}.
-	 */
-	private final JSONObject requestJSONObject;
+        /**
+         * The request parameters as plain JSON object, {@code null} for
+         * {@link #requestObject JWT}.
+         */
+        private final JSONObject requestJSONObject;
 
 
-	/**
-	 * Creates a new request object POST request.
-	 *
-	 * @param endpoint      The URI of the request object endpoint. May be
-	 *                      {@code null} if the {@link #toHTTPRequest}
-	 *                      method is not going to be used.
-	 * @param requestObject The request object. Must not be {@code null}.
-	 */
-	public RequestObjectPOSTRequest(final URI endpoint,
-					final JWT requestObject) {
+        /**
+         * Creates a new request object POST request.
+         *
+         * @param endpoint      The URI of the request object endpoint. May be {@code null} if the
+         *                      {@link #toHTTPRequest} method is not going to be used.
+         * @param requestObject The request object. Must not be {@code null}.
+         */
+        public RequestObjectPOSTRequest(final URI endpoint,
+                                        final JWT requestObject) {
 
-		super(endpoint, (ClientAuthentication) null);
+                super(endpoint, (ClientAuthentication)null);
 
-		this.requestObject = Objects.requireNonNull(requestObject);
+                this.requestObject = Objects.requireNonNull(requestObject);
 
-		if (requestObject instanceof PlainJWT) {
-			throw new IllegalArgumentException("The request object must not be an unsecured JWT (alg=none)");
-		}
+                if (requestObject instanceof PlainJWT) {
+                        throw new IllegalArgumentException("The request object must not be an unsecured JWT (alg=none)");
+                }
 
-		requestJSONObject = null;
-	}
-
-
-	/**
-	 * Creates a new request object POST request where the parameters are
-	 * submitted as plain JSON object, and the client authenticates by
-	 * means of mutual TLS. TLS also ensures the integrity and
-	 * confidentiality of the request parameters. This method is not
-	 * standard.
-	 *
-	 * @param endpoint          The URI of the request object endpoint. May
-	 *                          be {@code null} if the
-	 *                          {@link #toHTTPRequest} method is not going
-	 *                          to be used.
-	 * @param tlsClientAuth     The mutual TLS client authentication. Must
-	 *                          not be {@code null}.
-	 * @param requestJSONObject The request parameters as plain JSON
-	 *                          object. Must not be {@code null}.
-	 */
-	public RequestObjectPOSTRequest(final URI endpoint,
-					final TLSClientAuthentication tlsClientAuth,
-					final JSONObject requestJSONObject) {
-
-		super(endpoint, Objects.requireNonNull(tlsClientAuth));
-		this.requestJSONObject = Objects.requireNonNull(requestJSONObject);
-		requestObject = null;
-	}
+                requestJSONObject = null;
+        }
 
 
-	/**
-	 * Returns the request object as JWT.
-	 *
-	 * @return The request object as JWT, {@code null} if the request
-	 *         parameters are specified as {@link #getRequestJSONObject()
-	 *         plain JSON object} instead.
-	 */
-	public JWT getRequestObject() {
+        /**
+         * Creates a new request object POST request where the parameters are submitted as plain
+         * JSON object, and the client authenticates by means of mutual TLS. TLS also ensures the
+         * integrity and confidentiality of the request parameters. This method is not standard.
+         *
+         * @param endpoint          The URI of the request object endpoint. May be {@code null} if
+         *                          the {@link #toHTTPRequest} method is not going to be used.
+         * @param tlsClientAuth     The mutual TLS client authentication. Must not be {@code null}.
+         * @param requestJSONObject The request parameters as plain JSON object. Must not be
+         *                          {@code null}.
+         */
+        public RequestObjectPOSTRequest(final URI endpoint,
+                                        final TLSClientAuthentication tlsClientAuth,
+                                        final JSONObject requestJSONObject) {
 
-		return requestObject;
-	}
-
-
-	/**
-	 * Returns the request object as plain JSON object.
-	 *
-	 * @return The request parameters as plain JSON object, {@code null}
-	 *         if the request object is specified as a
-	 *         {@link #getRequestObject() JWT}.
-	 */
-	public JSONObject getRequestJSONObject() {
-
-		return requestJSONObject;
-	}
+                super(endpoint, Objects.requireNonNull(tlsClientAuth));
+                this.requestJSONObject = Objects.requireNonNull(requestJSONObject);
+                requestObject = null;
+        }
 
 
-	/**
-	 * Returns the mutual TLS client authentication.
-	 *
-	 * @return The mutual TLS client authentication.
-	 */
-	public TLSClientAuthentication getTLSClientAuthentication() {
+        /**
+         * Returns the request object as JWT.
+         *
+         * @return The request object as JWT, {@code null} if the request parameters are specified
+         * as {@link #getRequestJSONObject() plain JSON object} instead.
+         */
+        public JWT getRequestObject() {
 
-		return (TLSClientAuthentication) getClientAuthentication();
-	}
-
-
-	@Override
-	public HTTPRequest toHTTPRequest() {
-
-		if (getEndpointURI() == null)
-			throw new SerializeException("The endpoint URI is not specified");
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
-
-		if (getRequestObject() != null) {
-			httpRequest.setEntityContentType(ContentType.APPLICATION_JWT);
-			httpRequest.setBody(getRequestObject().serialize());
-		} else if (getRequestJSONObject() != null) {
-			httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
-			httpRequest.setBody(getRequestJSONObject().toJSONString());
-			getTLSClientAuthentication().applyTo(httpRequest);
-		}
-
-		return httpRequest;
-	}
+                return requestObject;
+        }
 
 
-	/**
-	 * Parses a request object POST request from the specified HTTP
-	 * request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The request object POST request.
-	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a
-	 *                        request object POST request.
-	 */
-	public static RequestObjectPOSTRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        /**
+         * Returns the request object as plain JSON object.
+         *
+         * @return The request parameters as plain JSON object, {@code null} if the request object
+         * is specified as a {@link #getRequestObject() JWT}.
+         */
+        public JSONObject getRequestJSONObject() {
 
-		// Only HTTP POST accepted
-		httpRequest.ensureMethod(HTTPRequest.Method.POST);
+                return requestJSONObject;
+        }
 
-		if (httpRequest.getEntityContentType() == null) {
-			throw new ParseException("Missing Content-Type");
-		}
 
-		if (
-			ContentType.APPLICATION_JOSE.matches(httpRequest.getEntityContentType()) ||
-			ContentType.APPLICATION_JWT.matches(httpRequest.getEntityContentType())) {
+        /**
+         * Returns the mutual TLS client authentication.
+         *
+         * @return The mutual TLS client authentication.
+         */
+        public TLSClientAuthentication getTLSClientAuthentication() {
 
-			// Signed or signed and encrypted request object
+                return (TLSClientAuthentication)getClientAuthentication();
+        }
 
-			JWT requestObject;
-			try {
-				requestObject = JWTParser.parse(httpRequest.getQuery());
-			} catch (java.text.ParseException e) {
-				throw new ParseException("Invalid request object JWT: " + e.getMessage());
-			}
 
-			if (requestObject instanceof PlainJWT) {
-				throw new ParseException("The request object is an unsecured JWT (alg=none)");
-			}
+        @Override
+        public HTTPRequest toHTTPRequest() {
 
-			return new RequestObjectPOSTRequest(httpRequest.getURI(), requestObject);
+                if (getEndpointURI() == null) {
+                        throw new SerializeException("The endpoint URI is not specified");
+                }
 
-		} else if (ContentType.APPLICATION_JSON.matches(httpRequest.getEntityContentType())) {
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, getEndpointURI());
 
-			JSONObject jsonObject = httpRequest.getQueryAsJSONObject();
+                if (getRequestObject() != null) {
+                        httpRequest.setEntityContentType(ContentType.APPLICATION_JWT);
+                        httpRequest.setBody(getRequestObject().serialize());
+                } else if (getRequestJSONObject() != null) {
+                        httpRequest.setEntityContentType(ContentType.APPLICATION_JSON);
+                        httpRequest.setBody(getRequestJSONObject().toJSONString());
+                        getTLSClientAuthentication().applyTo(httpRequest);
+                }
 
-			if (jsonObject.get("client_id") == null) {
-				throw new ParseException("Missing client_id in JSON object");
-			}
+                return httpRequest;
+        }
 
-			ClientID clientID = new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
 
-			TLSClientAuthentication tlsClientAuth;
-			if (httpRequest.getClientX509Certificate() != null && httpRequest.getClientX509CertificateSubjectDN() != null &&
-					httpRequest.getClientX509CertificateSubjectDN().equals(httpRequest.getClientX509CertificateRootDN())) {
-				tlsClientAuth = new SelfSignedTLSClientAuthentication(clientID, httpRequest.getClientX509Certificate());
-			} else if (httpRequest.getClientX509Certificate() != null) {
-				tlsClientAuth = new PKITLSClientAuthentication(clientID, httpRequest.getClientX509Certificate());
-			} else {
-				throw new ParseException("Missing mutual TLS client authentication");
-			}
+        /**
+         * Parses a request object POST request from the specified HTTP request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The request object POST request.
+         *
+         * @throws ParseException If the HTTP request couldn't be parsed to a request object POST
+         *                        request.
+         */
+        public static RequestObjectPOSTRequest parse(final HTTPRequest httpRequest)
+                throws ParseException {
 
-			return new RequestObjectPOSTRequest(httpRequest.getURI(), tlsClientAuth, jsonObject);
+                // Only HTTP POST accepted
+                httpRequest.ensureMethod(HTTPRequest.Method.POST);
 
-		} else {
+                if (httpRequest.getEntityContentType() == null) {
+                        throw new ParseException("Missing Content-Type");
+                }
 
-			throw new ParseException("Unexpected Content-Type: " + httpRequest.getEntityContentType());
-		}
-	}
+                if (
+                        ContentType.APPLICATION_JOSE.matches(httpRequest.getEntityContentType()) ||
+                                ContentType.APPLICATION_JWT.matches(httpRequest.getEntityContentType())) {
+
+                        // Signed or signed and encrypted request object
+
+                        JWT requestObject;
+                        try {
+                                requestObject = JWTParser.parse(httpRequest.getQuery());
+                        } catch (java.text.ParseException e) {
+                                throw new ParseException("Invalid request object JWT: " + e.getMessage());
+                        }
+
+                        if (requestObject instanceof PlainJWT) {
+                                throw new ParseException("The request object is an unsecured JWT (alg=none)");
+                        }
+
+                        return new RequestObjectPOSTRequest(httpRequest.getURI(), requestObject);
+
+                } else if (ContentType.APPLICATION_JSON.matches(httpRequest.getEntityContentType())) {
+
+                        JSONObject jsonObject = httpRequest.getQueryAsJSONObject();
+
+                        if (jsonObject.get("client_id") == null) {
+                                throw new ParseException("Missing client_id in JSON object");
+                        }
+
+                        ClientID clientID = new ClientID(JSONObjectUtils.getNonBlankString(jsonObject, "client_id"));
+
+                        TLSClientAuthentication tlsClientAuth;
+                        if (httpRequest.getClientX509Certificate() != null && httpRequest.getClientX509CertificateSubjectDN() != null &&
+                                httpRequest.getClientX509CertificateSubjectDN().equals(httpRequest.getClientX509CertificateRootDN())) {
+                                tlsClientAuth = new SelfSignedTLSClientAuthentication(clientID, httpRequest.getClientX509Certificate());
+                        } else if (httpRequest.getClientX509Certificate() != null) {
+                                tlsClientAuth = new PKITLSClientAuthentication(clientID, httpRequest.getClientX509Certificate());
+                        } else {
+                                throw new ParseException("Missing mutual TLS client authentication");
+                        }
+
+                        return new RequestObjectPOSTRequest(httpRequest.getURI(), tlsClientAuth, jsonObject);
+
+                } else {
+
+                        throw new ParseException("Unexpected Content-Type: " + httpRequest.getEntityContentType());
+                }
+        }
 }

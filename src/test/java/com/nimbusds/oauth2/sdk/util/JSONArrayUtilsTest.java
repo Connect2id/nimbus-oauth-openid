@@ -18,142 +18,139 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+import net.minidev.json.JSONArray;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
 import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.nimbusds.oauth2.sdk.ParseException;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import net.minidev.json.JSONArray;
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class JSONArrayUtilsTest {
 
 
-	@Test
-	void jsonArrayParse()
-		throws Exception {
+        @Test
+        void jsonArrayParse()
+                throws Exception {
 
-		String s = "[\"apples\", \"pears\"]";
+                String s = "[\"apples\", \"pears\"]";
 
-		JSONArray a = JSONArrayUtils.parse(s);
-		assertEquals("apples", a.get(0));
-		assertEquals("pears", a.get(1));
-		assertEquals(2, a.size());
-	}
-
-
-	@Test
-	void parseWithTrailingWhiteSpace()
-		throws Exception {
-
-		assertEquals(0, JSONArrayUtils.parse("[] ").size());
-		assertEquals(0, JSONArrayUtils.parse("[]\n").size());
-		assertEquals(0, JSONArrayUtils.parse("[]\r\n").size());
-	}
+                JSONArray a = JSONArrayUtils.parse(s);
+                assertEquals("apples", a.get(0));
+                assertEquals("pears", a.get(1));
+                assertEquals(2, a.size());
+        }
 
 
-	@Test
-	void toStringList() {
+        @Test
+        void parseWithTrailingWhiteSpace()
+                throws Exception {
 
-		JSONArray jsonArray = new JSONArray();
-		jsonArray.add("apple");
-		jsonArray.add(1);
-		jsonArray.add(true);
-
-		List<String> stringList = JSONArrayUtils.toStringList(jsonArray);
-		assertEquals("apple", stringList.get(0));
-		assertEquals("1", stringList.get(1));
-		assertEquals("true", stringList.get(2));
-		assertEquals(3, stringList.size());
-	}
+                assertEquals(0, JSONArrayUtils.parse("[] ").size());
+                assertEquals(0, JSONArrayUtils.parse("[]\n").size());
+                assertEquals(0, JSONArrayUtils.parse("[]\r\n").size());
+        }
 
 
-	@Test
-	void toStringListNullInput() {
+        @Test
+        void toStringList() {
 
-		assertTrue(JSONArrayUtils.toStringList(null).isEmpty());
-	}
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("apple");
+                jsonArray.add(1);
+                jsonArray.add(true);
 
-
-	@Test
-	void toStringListEmptyInput() {
-
-		assertTrue(JSONArrayUtils.toStringList(new JSONArray()).isEmpty());
-	}
-
-
-	@Test
-	void toURIList()
-		throws Exception {
-
-		JSONArray jsonArray = new JSONArray();
-		jsonArray.add("https://example.com");
-		jsonArray.add("ldap://localhost");
-
-		List<URI> uriList = JSONArrayUtils.toURIList(jsonArray);
-		assertEquals("https://example.com", uriList.get(0).toString());
-		assertEquals("ldap://localhost", uriList.get(1).toString());
-		assertEquals(2, uriList.size());
-	}
+                List<String> stringList = JSONArrayUtils.toStringList(jsonArray);
+                assertEquals("apple", stringList.get(0));
+                assertEquals("1", stringList.get(1));
+                assertEquals("true", stringList.get(2));
+                assertEquals(3, stringList.size());
+        }
 
 
-	@Test
-	void toURIListParseException() {
+        @Test
+        void toStringListNullInput() {
 
-		JSONArray jsonArray = new JSONArray();
-		jsonArray.add("https://example.com");
-		jsonArray.add("a b c");
-
-		try {
-			JSONArrayUtils.toURIList(jsonArray);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Illegal URI: Illegal character in path at index 1: a b c", e.getMessage());
-		}
-	}
+                assertTrue(JSONArrayUtils.toStringList(null).isEmpty());
+        }
 
 
-	@Test
-	void toURIListNullInput()
-		throws Exception {
+        @Test
+        void toStringListEmptyInput() {
 
-		assertTrue(JSONArrayUtils.toURIList(null).isEmpty());
-	}
-
-
-	@Test
-	void toURIListEmptyInput()
-		throws Exception {
-
-		assertTrue(JSONArrayUtils.toURIList(new JSONArray()).isEmpty());
-	}
+                assertTrue(JSONArrayUtils.toStringList(new JSONArray()).isEmpty());
+        }
 
 
-	@Test
-	void toJSONObjectListAsMap()
-		throws Exception {
+        @Test
+        void toURIList()
+                throws Exception {
 
-		Map<String, Object> o1 = new HashMap<>();
-		o1.put("k1", "v1");
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("https://example.com");
+                jsonArray.add("ldap://localhost");
 
-		Map<String, Object> o2 = new HashMap<>();
-		o2.put("k2", "v2");
+                List<URI> uriList = JSONArrayUtils.toURIList(jsonArray);
+                assertEquals("https://example.com", uriList.get(0).toString());
+                assertEquals("ldap://localhost", uriList.get(1).toString());
+                assertEquals(2, uriList.size());
+        }
 
-		JSONArray jsonArray = new JSONArray();
-		jsonArray.add(o1);
-		jsonArray.add(o2);
 
-		List<JSONObject> objectList = JSONArrayUtils.toJSONObjectList(jsonArray);
+        @Test
+        void toURIListParseException() {
 
-		assertEquals("v1", objectList.get(0).get("k1"));
-		assertEquals("v2", objectList.get(1).get("k2"));
-	}
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("https://example.com");
+                jsonArray.add("a b c");
+
+                try {
+                        JSONArrayUtils.toURIList(jsonArray);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Illegal URI: Illegal character in path at index 1: a b c", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void toURIListNullInput()
+                throws Exception {
+
+                assertTrue(JSONArrayUtils.toURIList(null).isEmpty());
+        }
+
+
+        @Test
+        void toURIListEmptyInput()
+                throws Exception {
+
+                assertTrue(JSONArrayUtils.toURIList(new JSONArray()).isEmpty());
+        }
+
+
+        @Test
+        void toJSONObjectListAsMap()
+                throws Exception {
+
+                Map<String, Object> o1 = new HashMap<>();
+                o1.put("k1", "v1");
+
+                Map<String, Object> o2 = new HashMap<>();
+                o2.put("k2", "v2");
+
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add(o1);
+                jsonArray.add(o2);
+
+                List<JSONObject> objectList = JSONArrayUtils.toJSONObjectList(jsonArray);
+
+                assertEquals("v1", objectList.get(0).get("k1"));
+                assertEquals("v2", objectList.get(1).get("k2"));
+        }
 }

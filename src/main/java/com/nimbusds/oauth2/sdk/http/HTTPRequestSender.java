@@ -34,8 +34,8 @@ public interface HTTPRequestSender {
          *
          * @return The HTTP response.
          *
-         * @throws IOException If the HTTP request couldn't be sent, due to a
-         *                     network or another error.
+         * @throws IOException If the HTTP request couldn't be sent, due to a network or another
+         *                     error.
          */
         ReadOnlyHTTPResponse send(final ReadOnlyHTTPRequest httpRequest)
                 throws IOException;

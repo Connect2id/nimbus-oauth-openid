@@ -18,76 +18,73 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.net.URI;
-import java.util.Date;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class RequestObjectPOSTResponseTest {
 
 
-	@Test
-	void parseSuccess()
-		throws Exception {
+        @Test
+        void parseSuccess()
+                throws Exception {
 
-		Issuer issuer = new Issuer("https://c2id.com");
-		Audience audience = new Audience("123");
-		URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
-		long expTs = DateUtils.toSecondsSinceEpoch(new Date());
-		Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
+                Issuer issuer = new Issuer("https://c2id.com");
+                Audience audience = new Audience("123");
+                URI requestURI = URI.create("urn:requests:aashoo1Ooj6ahc5C");
+                long expTs = DateUtils.toSecondsSinceEpoch(new Date());
+                Date exp = DateUtils.fromSecondsSinceEpoch(expTs);
 
-		RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
+                RequestObjectPOSTSuccessResponse response = new RequestObjectPOSTSuccessResponse(issuer, audience, requestURI, exp);
 
-		assertEquals(issuer, response.getIssuer());
-		assertEquals(audience, response.getAudience());
-		assertEquals(requestURI, response.getRequestURI());
-		assertEquals(exp, response.getExpirationTime());
+                assertEquals(issuer, response.getIssuer());
+                assertEquals(audience, response.getAudience());
+                assertEquals(requestURI, response.getRequestURI());
+                assertEquals(exp, response.getExpirationTime());
 
-		assertTrue(response.indicatesSuccess());
+                assertTrue(response.indicatesSuccess());
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-		response = RequestObjectPOSTResponse.parse(httpResponse).toSuccessResponse();
+                response = RequestObjectPOSTResponse.parse(httpResponse).toSuccessResponse();
 
-		assertEquals(issuer, response.getIssuer());
-		assertEquals(audience, response.getAudience());
-		assertEquals(requestURI, response.getRequestURI());
-		assertEquals(exp, response.getExpirationTime());
+                assertEquals(issuer, response.getIssuer());
+                assertEquals(audience, response.getAudience());
+                assertEquals(requestURI, response.getRequestURI());
+                assertEquals(exp, response.getExpirationTime());
 
-		assertTrue(response.indicatesSuccess());
-	}
+                assertTrue(response.indicatesSuccess());
+        }
 
 
-	@Test
-	void parseError()
-		throws Exception {
+        @Test
+        void parseError()
+                throws Exception {
 
-		RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);
+                RequestObjectPOSTErrorResponse errorResponse = new RequestObjectPOSTErrorResponse(HTTPResponse.SC_UNAUTHORIZED);
 
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
 
-		assertNull(errorResponse.getErrorObject().getCode());
-		assertNull(errorResponse.getErrorObject().getDescription());
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
+                assertNull(errorResponse.getErrorObject().getCode());
+                assertNull(errorResponse.getErrorObject().getDescription());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
 
-		HTTPResponse httpResponse = errorResponse.toHTTPResponse();
+                HTTPResponse httpResponse = errorResponse.toHTTPResponse();
 
-		errorResponse = RequestObjectPOSTResponse.parse(httpResponse).toErrorResponse();
+                errorResponse = RequestObjectPOSTResponse.parse(httpResponse).toErrorResponse();
 
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getHTTPStatusCode());
 
-		assertNull(errorResponse.getErrorObject().getCode());
-		assertNull(errorResponse.getErrorObject().getDescription());
-		assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
-	}
+                assertNull(errorResponse.getErrorObject().getCode());
+                assertNull(errorResponse.getErrorObject().getDescription());
+                assertEquals(HTTPResponse.SC_UNAUTHORIZED, errorResponse.getErrorObject().getHTTPStatusCode());
+        }
 }

@@ -18,117 +18,115 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
 import com.nimbusds.jose.util.Base64;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class StateTest {
 
 
-	@Test
-	void valueConstructor() {
+        @Test
+        void valueConstructor() {
 
-		String value = "abc";
+                String value = "abc";
 
-		State state = new State(value);
+                State state = new State(value);
 
-		assertEquals(value, state.getValue());
-		assertEquals(value, state.toString());
-	}
-
-
-	@Test
-	void emptyValue() {
-
-		try {
-			new State("");
-
-			fail("Failed to raise exception");
-
-		} catch (IllegalArgumentException e) {
-
-			// ok
-		}
-	}
+                assertEquals(value, state.getValue());
+                assertEquals(value, state.toString());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void emptyValue() {
 
-		State s1 = new State("abc");
+                try {
+                        new State("");
 
-		State s2 = new State("abc");
+                        fail("Failed to raise exception");
 
-		assertEquals(s1, s2);
-	}
+                } catch (IllegalArgumentException e) {
 
-
-	@Test
-	void inequality() {
-
-		State s1 = new State("abc");
-
-		State s2 = new State("def");
-
-		assertNotEquals(s1, s2);
-	}
+                        // ok
+                }
+        }
 
 
-	@Test
-	void inequalityNull() {
+        @Test
+        void equality() {
 
-		State s1 = new State("abc");
+                State s1 = new State("abc");
 
-		assertNotEquals(null, s1);
-	}
+                State s2 = new State("abc");
 
-
-	@Test
-	void testHashCode() {
-
-		State s1 = new State("abc");
-
-		State s2 = new State("abc");
-
-		assertEquals(s1.hashCode(), s2.hashCode());
-	}
+                assertEquals(s1, s2);
+        }
 
 
-	@Test
-	void generation() {
+        @Test
+        void inequality() {
 
-		State state = new State();
+                State s1 = new State("abc");
 
-//		System.out.println("Random state (default byte length): " + state);
+                State s2 = new State("def");
 
-		assertEquals(Identifier.DEFAULT_BYTE_LENGTH, new Base64(state.toString()).decode().length);
-	}
-
-
-	@Test
-	void generationVarLength() {
-
-		State state = new State(16);
-
-//		System.out.println("Random state (16 byte length): " + state);
-
-		assertEquals(16, new Base64(state.toString()).decode().length);
-	}
+                assertNotEquals(s1, s2);
+        }
 
 
-	@Test
-	void jsonValue() {
+        @Test
+        void inequalityNull() {
 
-		State state = new State("abc");
+                State s1 = new State("abc");
 
-		String json = state.toJSONString();
+                assertNotEquals(null, s1);
+        }
 
-//		System.out.println("\"state\":" + json);
 
-		assertEquals("\"abc\"", json);
-	}
+        @Test
+        void testHashCode() {
+
+                State s1 = new State("abc");
+
+                State s2 = new State("abc");
+
+                assertEquals(s1.hashCode(), s2.hashCode());
+        }
+
+
+        @Test
+        void generation() {
+
+                State state = new State();
+
+                //		System.out.println("Random state (default byte length): " + state);
+
+                assertEquals(Identifier.DEFAULT_BYTE_LENGTH, new Base64(state.toString()).decode().length);
+        }
+
+
+        @Test
+        void generationVarLength() {
+
+                State state = new State(16);
+
+                //		System.out.println("Random state (16 byte length): " + state);
+
+                assertEquals(16, new Base64(state.toString()).decode().length);
+        }
+
+
+        @Test
+        void jsonValue() {
+
+                State state = new State("abc");
+
+                String json = state.toJSONString();
+
+                //		System.out.println("\"state\":" + json);
+
+                assertEquals("\"abc\"", json);
+        }
 }

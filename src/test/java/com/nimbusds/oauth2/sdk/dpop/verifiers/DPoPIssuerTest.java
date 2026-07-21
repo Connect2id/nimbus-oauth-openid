@@ -28,36 +28,36 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 class DPoPIssuerTest {
 
 
-	@Test
-	void stringConstructor() {
+        @Test
+        void stringConstructor() {
 
-		String value = "123";
-		DPoPIssuer issuer = new DPoPIssuer(value);
-		assertEquals(value, issuer.getValue());
-	}
-
-
-	@Test
-	void clientIDConstructor() {
-
-		ClientID clientID = new ClientID("123");
-		DPoPIssuer issuer = new DPoPIssuer(clientID);
-		assertEquals(clientID.getValue(), issuer.getValue());
-	}
+                String value = "123";
+                DPoPIssuer issuer = new DPoPIssuer(value);
+                assertEquals(value, issuer.getValue());
+        }
 
 
-	@Test
-	void equalityAndHashCode() {
+        @Test
+        void clientIDConstructor() {
 
-		assertEquals(new DPoPIssuer("123"), new DPoPIssuer("123"));
-		assertEquals(new DPoPIssuer("123").hashCode(), new DPoPIssuer("123").hashCode());
-	}
+                ClientID clientID = new ClientID("123");
+                DPoPIssuer issuer = new DPoPIssuer(clientID);
+                assertEquals(clientID.getValue(), issuer.getValue());
+        }
 
 
-	@Test
-	void inequalityAndHashCode() {
+        @Test
+        void equalityAndHashCode() {
 
-		assertNotSame(new DPoPIssuer("123"), new DPoPIssuer("abc"));
-		assertNotSame(new DPoPIssuer("123").hashCode(), new DPoPIssuer("abc").hashCode());
-	}
+                assertEquals(new DPoPIssuer("123"), new DPoPIssuer("123"));
+                assertEquals(new DPoPIssuer("123").hashCode(), new DPoPIssuer("123").hashCode());
+        }
+
+
+        @Test
+        void inequalityAndHashCode() {
+
+                assertNotSame(new DPoPIssuer("123"), new DPoPIssuer("abc"));
+                assertNotSame(new DPoPIssuer("123").hashCode(), new DPoPIssuer("abc").hashCode());
+        }
 }

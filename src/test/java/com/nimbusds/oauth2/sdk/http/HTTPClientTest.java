@@ -26,25 +26,27 @@ import java.net.URL;
 import java.util.Collections;
 
 import static net.jadler.Jadler.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class HTTPClientTest {
 
-	@BeforeEach
-	void setUp() {
+
+        @BeforeEach
+        void setUp() {
                 initJadler();
         }
 
 
-	@AfterEach
-	void tearDown() {
+        @AfterEach
+        void tearDown() {
                 closeJadler();
         }
 
-	@Test
-	void withHTTPClientHTTPGET() throws Exception {
+
+        @Test
+        void withHTTPClientHTTPGET()
+                throws Exception {
 
                 onRequest()
                         .havingMethodEqualTo("GET")
@@ -74,8 +76,10 @@ class HTTPClientTest {
                 assertEquals("[]", httpResponse.getBody());
         }
 
-	@Test
-	void withHTTPClientHTTPPOST() throws Exception {
+
+        @Test
+        void withHTTPClientHTTPPOST()
+                throws Exception {
 
                 onRequest()
                         .havingMethodEqualTo("POST")

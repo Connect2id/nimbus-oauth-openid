@@ -20,11 +20,10 @@ package com.nimbusds.oauth2.sdk.rar;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import net.jcip.annotations.Immutable;
 
+
 /**
  * Data type.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  * </ul>

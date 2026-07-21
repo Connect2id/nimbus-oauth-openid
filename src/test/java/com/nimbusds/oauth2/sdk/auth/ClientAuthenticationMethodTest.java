@@ -28,63 +28,63 @@ import static org.junit.jupiter.api.Assertions.fail;
 class ClientAuthenticationMethodTest {
 
 
-	@Test
-	void constants() {
+        @Test
+        void constants() {
 
-		assertEquals("client_secret_basic", ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue());
-		assertEquals("client_secret_post", ClientAuthenticationMethod.CLIENT_SECRET_POST.getValue());
-		assertEquals("client_secret_jwt", ClientAuthenticationMethod.CLIENT_SECRET_JWT.getValue());
-		assertEquals("private_key_jwt", ClientAuthenticationMethod.PRIVATE_KEY_JWT.getValue());
-		assertEquals("tls_client_auth", ClientAuthenticationMethod.TLS_CLIENT_AUTH.getValue());
-		assertEquals("self_signed_tls_client_auth", ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH.getValue());
-		assertEquals("request_object", ClientAuthenticationMethod.REQUEST_OBJECT.getValue());
-		assertEquals("none", ClientAuthenticationMethod.NONE.getValue());
-	}
-
-
-	@Test
-	void getDefault() {
-
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC,
-		             ClientAuthenticationMethod.getDefault());
-	}
+                assertEquals("client_secret_basic", ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue());
+                assertEquals("client_secret_post", ClientAuthenticationMethod.CLIENT_SECRET_POST.getValue());
+                assertEquals("client_secret_jwt", ClientAuthenticationMethod.CLIENT_SECRET_JWT.getValue());
+                assertEquals("private_key_jwt", ClientAuthenticationMethod.PRIVATE_KEY_JWT.getValue());
+                assertEquals("tls_client_auth", ClientAuthenticationMethod.TLS_CLIENT_AUTH.getValue());
+                assertEquals("self_signed_tls_client_auth", ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH.getValue());
+                assertEquals("request_object", ClientAuthenticationMethod.REQUEST_OBJECT.getValue());
+                assertEquals("none", ClientAuthenticationMethod.NONE.getValue());
+        }
 
 
-	@Test
-	void parse()
-		throws Exception {
+        @Test
+        void getDefault() {
 
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, ClientAuthenticationMethod.parse("client_secret_basic"));
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, ClientAuthenticationMethod.parse("client_secret_post"));
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_JWT, ClientAuthenticationMethod.parse("client_secret_jwt"));
-		assertEquals(ClientAuthenticationMethod.PRIVATE_KEY_JWT, ClientAuthenticationMethod.parse("private_key_jwt"));
-		assertEquals(ClientAuthenticationMethod.TLS_CLIENT_AUTH, ClientAuthenticationMethod.parse("tls_client_auth"));
-		assertEquals(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, ClientAuthenticationMethod.parse("self_signed_tls_client_auth"));
-		assertEquals(ClientAuthenticationMethod.REQUEST_OBJECT, ClientAuthenticationMethod.parse("request_object"));
-		assertEquals(ClientAuthenticationMethod.NONE, ClientAuthenticationMethod.parse("none"));
-	}
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC,
+                             ClientAuthenticationMethod.getDefault());
+        }
 
 
-	@Test
-	void parseNull() {
+        @Test
+        void parse()
+                throws Exception {
 
-		try {
-			ClientAuthenticationMethod.parse(null);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Illegal client authentication method: The value must not be null or blank", e.getMessage());
-		}
-	}
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, ClientAuthenticationMethod.parse("client_secret_basic"));
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, ClientAuthenticationMethod.parse("client_secret_post"));
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_JWT, ClientAuthenticationMethod.parse("client_secret_jwt"));
+                assertEquals(ClientAuthenticationMethod.PRIVATE_KEY_JWT, ClientAuthenticationMethod.parse("private_key_jwt"));
+                assertEquals(ClientAuthenticationMethod.TLS_CLIENT_AUTH, ClientAuthenticationMethod.parse("tls_client_auth"));
+                assertEquals(ClientAuthenticationMethod.SELF_SIGNED_TLS_CLIENT_AUTH, ClientAuthenticationMethod.parse("self_signed_tls_client_auth"));
+                assertEquals(ClientAuthenticationMethod.REQUEST_OBJECT, ClientAuthenticationMethod.parse("request_object"));
+                assertEquals(ClientAuthenticationMethod.NONE, ClientAuthenticationMethod.parse("none"));
+        }
 
 
-	@Test
-	void parseEmptyValue() {
+        @Test
+        void parseNull() {
 
-		try {
-			ClientAuthenticationMethod.parse("");
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Illegal client authentication method: The value must not be null or blank", e.getMessage());
-		}
-	}
+                try {
+                        ClientAuthenticationMethod.parse(null);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Illegal client authentication method: The value must not be null or blank", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseEmptyValue() {
+
+                try {
+                        ClientAuthenticationMethod.parse("");
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Illegal client authentication method: The value must not be null or blank", e.getMessage());
+                }
+        }
 }

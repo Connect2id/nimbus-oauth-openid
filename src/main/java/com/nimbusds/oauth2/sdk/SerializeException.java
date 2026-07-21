@@ -24,28 +24,28 @@ package com.nimbusds.oauth2.sdk;
 public class SerializeException extends RuntimeException {
 
 
-	private static final long serialVersionUID = -1441994426154259304L;
+        private static final long serialVersionUID = -1441994426154259304L;
 
 
-	/**
-	 * Creates a new serialisation exception.
-	 *
-	 * @param message The exception message. May be {@code null}.
-	 */
-	public SerializeException(final String message) {
+        /**
+         * Creates a new serialisation exception.
+         *
+         * @param message The exception message. May be {@code null}.
+         */
+        public SerializeException(final String message) {
 
-		this(message, null);
-	}
+                this(message, null);
+        }
 
 
-	/**
-	 * Creates a new serialisation exception.
-	 *
-	 * @param message The exception message. May be {@code null}.
-	 * @param cause   The exception cause, {@code null} if not specified.
-	 */
-	public SerializeException(final String message, final Throwable cause) {
+        /**
+         * Creates a new serialisation exception.
+         *
+         * @param message The exception message. May be {@code null}.
+         * @param cause   The exception cause, {@code null} if not specified.
+         */
+        public SerializeException(final String message, final Throwable cause) {
 
-		super(message, cause);
-	}
+                super(message, cause);
+        }
 }

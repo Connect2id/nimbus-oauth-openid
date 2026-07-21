@@ -27,26 +27,25 @@ import java.net.URI;
 public abstract class AbstractRequest implements Request {
 
 
-	/**
-	 * The request endpoint.
-	 */
-	private final URI endpoint;
+        /**
+         * The request endpoint.
+         */
+        private final URI endpoint;
 
 
-	/**
-	 * Creates a new base abstract request.
-	 *
-	 * @param endpoint The URI of the endpoint. May be {@code null} if the
-	 *                 {@link #toHTTPRequest} method is not going to be
-	 *                 used.
-	 */
-	protected AbstractRequest(final URI endpoint) {
-		this.endpoint = endpoint;
-	}
+        /**
+         * Creates a new base abstract request.
+         *
+         * @param endpoint The URI of the endpoint. May be {@code null} if the
+         *                 {@link #toHTTPRequest} method is not going to be used.
+         */
+        protected AbstractRequest(final URI endpoint) {
+                this.endpoint = endpoint;
+        }
 
 
-	@Override
-	public URI getEndpointURI() {
-		return endpoint;
-	}
+        @Override
+        public URI getEndpointURI() {
+                return endpoint;
+        }
 }

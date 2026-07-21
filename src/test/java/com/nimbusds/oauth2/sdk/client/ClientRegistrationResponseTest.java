@@ -18,87 +18,87 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import java.net.URI;
-import java.util.Date;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 class ClientRegistrationResponseTest {
 
 
-	private static ClientInformation createSampleClientInformation() {
+        private static ClientInformation createSampleClientInformation() {
 
-		ClientID clientID = new ClientID("123");
-		Date iat = new Date();
-		ClientMetadata metadata = new ClientMetadata();
-		metadata.setRedirectionURI(URI.create("https://example.com/cb"));
-		metadata.applyDefaults();
-		Secret secret = new Secret();
-		return new ClientInformation(clientID, iat, metadata, secret);
-	}
-
-
-	// for new client
-	@Test
-	void toCreatedResponse()
-		throws Exception {
-
-		ClientInformation clientInfo = createSampleClientInformation();
-
-		boolean forNewClient = true;
-		ClientInformationResponse clientInfoResponse = new ClientInformationResponse(clientInfo, forNewClient);
-		assertEquals(forNewClient, clientInfoResponse.isForNewClient());
-
-		HTTPResponse httpResponse = clientInfoResponse.toHTTPResponse();
-		assertEquals(HTTPResponse.SC_CREATED, httpResponse.getStatusCode());
-
-		clientInfoResponse = ClientRegistrationResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(forNewClient, clientInfoResponse.isForNewClient());
-
-		assertEquals(clientInfo.getID(), clientInfoResponse.getClientInformation().getID());
-		assertEquals(clientInfo.getMetadata().getRedirectionURI(), clientInfoResponse.getClientInformation().getMetadata().getRedirectionURI());
-	}
+                ClientID clientID = new ClientID("123");
+                Date iat = new Date();
+                ClientMetadata metadata = new ClientMetadata();
+                metadata.setRedirectionURI(URI.create("https://example.com/cb"));
+                metadata.applyDefaults();
+                Secret secret = new Secret();
+                return new ClientInformation(clientID, iat, metadata, secret);
+        }
 
 
-	// for retrieved or updated client
-	@Test
-	void toSuccessResponse()
-		throws Exception {
+        // for new client
+        @Test
+        void toCreatedResponse()
+                throws Exception {
 
-		ClientInformation clientInfo = createSampleClientInformation();
+                ClientInformation clientInfo = createSampleClientInformation();
 
-		boolean forNewClient = false;
-		ClientInformationResponse clientInfoResponse = new ClientInformationResponse(clientInfo, forNewClient);
-		assertEquals(forNewClient, clientInfoResponse.isForNewClient());
+                boolean forNewClient = true;
+                ClientInformationResponse clientInfoResponse = new ClientInformationResponse(clientInfo, forNewClient);
+                assertEquals(forNewClient, clientInfoResponse.isForNewClient());
 
-		HTTPResponse httpResponse = clientInfoResponse.toHTTPResponse();
-		assertEquals(HTTPResponse.SC_OK, httpResponse.getStatusCode());
+                HTTPResponse httpResponse = clientInfoResponse.toHTTPResponse();
+                assertEquals(HTTPResponse.SC_CREATED, httpResponse.getStatusCode());
 
-		clientInfoResponse = ClientRegistrationResponse.parse(httpResponse).toSuccessResponse();
-		assertEquals(forNewClient, clientInfoResponse.isForNewClient());
+                clientInfoResponse = ClientRegistrationResponse.parse(httpResponse).toSuccessResponse();
+                assertEquals(forNewClient, clientInfoResponse.isForNewClient());
 
-		assertEquals(clientInfo.getID(), clientInfoResponse.getClientInformation().getID());
-		assertEquals(clientInfo.getMetadata().getRedirectionURI(), clientInfoResponse.getClientInformation().getMetadata().getRedirectionURI());
-	}
+                assertEquals(clientInfo.getID(), clientInfoResponse.getClientInformation().getID());
+                assertEquals(clientInfo.getMetadata().getRedirectionURI(), clientInfoResponse.getClientInformation().getMetadata().getRedirectionURI());
+        }
 
 
-	@Test
-	void toErrorResponse()
-		throws Exception {
+        // for retrieved or updated client
+        @Test
+        void toSuccessResponse()
+                throws Exception {
 
-		ClientRegistrationErrorResponse clientRegErrorResponse = new ClientRegistrationErrorResponse(OAuth2Error.INVALID_REQUEST);
+                ClientInformation clientInfo = createSampleClientInformation();
 
-		HTTPResponse httpResponse = clientRegErrorResponse.toHTTPResponse();
+                boolean forNewClient = false;
+                ClientInformationResponse clientInfoResponse = new ClientInformationResponse(clientInfo, forNewClient);
+                assertEquals(forNewClient, clientInfoResponse.isForNewClient());
 
-		clientRegErrorResponse = ClientRegistrationResponse.parse(httpResponse).toErrorResponse();
+                HTTPResponse httpResponse = clientInfoResponse.toHTTPResponse();
+                assertEquals(HTTPResponse.SC_OK, httpResponse.getStatusCode());
 
-		assertEquals(OAuth2Error.INVALID_REQUEST, clientRegErrorResponse.getErrorObject());
-	}
+                clientInfoResponse = ClientRegistrationResponse.parse(httpResponse).toSuccessResponse();
+                assertEquals(forNewClient, clientInfoResponse.isForNewClient());
+
+                assertEquals(clientInfo.getID(), clientInfoResponse.getClientInformation().getID());
+                assertEquals(clientInfo.getMetadata().getRedirectionURI(), clientInfoResponse.getClientInformation().getMetadata().getRedirectionURI());
+        }
+
+
+        @Test
+        void toErrorResponse()
+                throws Exception {
+
+                ClientRegistrationErrorResponse clientRegErrorResponse = new ClientRegistrationErrorResponse(OAuth2Error.INVALID_REQUEST);
+
+                HTTPResponse httpResponse = clientRegErrorResponse.toHTTPResponse();
+
+                clientRegErrorResponse = ClientRegistrationResponse.parse(httpResponse).toErrorResponse();
+
+                assertEquals(OAuth2Error.INVALID_REQUEST, clientRegErrorResponse.getErrorObject());
+        }
 }

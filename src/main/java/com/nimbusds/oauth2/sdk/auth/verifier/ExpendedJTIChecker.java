@@ -35,13 +35,11 @@ public interface ExpendedJTIChecker<T> {
          *
          * @param jti      The JWT ID. Must not be {@code null}.
          * @param clientID The client ID. Must not be {@code null}.
-         * @param method   The client authentication method. Must not be
-         *                 {@code null}.
-         * @param context  Additional context to be passed to the client
-         *                 credentials selector. May be {@code null}.
+         * @param method   The client authentication method. Must not be {@code null}.
+         * @param context  Additional context to be passed to the client credentials selector. May
+         *                 be {@code null}.
          *
-         * @return {@code true} if the JWT ID is expended, {@code false} if
-         *         not.
+         * @return {@code true} if the JWT ID is expended, {@code false} if not.
          */
         boolean isExpended(final JWTID jti,
                            final ClientID clientID,
@@ -55,10 +53,9 @@ public interface ExpendedJTIChecker<T> {
          * @param jti      The JWT ID. Must not be {@code null}.
          * @param exp      The JWT expiration time. Must not be {@code null}.
          * @param clientID The client ID. Must not be {@code null}.
-         * @param method   The client authentication method. Must not be
-         *                 {@code null}.
-         * @param context  Additional context to be passed to the client
-         *                 credentials selector. May be {@code null}.
+         * @param method   The client authentication method. Must not be {@code null}.
+         * @param context  Additional context to be passed to the client credentials selector. May
+         *                 be {@code null}.
          */
         void markExpended(final JWTID jti,
                           final Date exp,

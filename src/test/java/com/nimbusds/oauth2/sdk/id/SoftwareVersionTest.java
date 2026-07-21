@@ -29,11 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SoftwareVersionTest {
 
 
-	@Test
-	void constructAndCompare() {
+        @Test
+        void constructAndCompare() {
 
-		SoftwareVersion version = new SoftwareVersion("1.0");
+                SoftwareVersion version = new SoftwareVersion("1.0");
 
-		assertEquals(new SoftwareVersion("1.0"), version);
-	}
+                assertEquals(new SoftwareVersion("1.0"), version);
+        }
 }

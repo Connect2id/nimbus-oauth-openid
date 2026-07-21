@@ -27,63 +27,61 @@ import com.nimbusds.oauth2.sdk.token.Tokens;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class TokenResponseTest {
 
 
-	@Test
-	void toSuccessResponse()
-		throws Exception {
+        @Test
+        void toSuccessResponse()
+                throws Exception {
 
-		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
-		AccessTokenResponse accessTokenResponse = new AccessTokenResponse(tokens);
+                Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
+                AccessTokenResponse accessTokenResponse = new AccessTokenResponse(tokens);
 
-		HTTPResponse httpResponse = accessTokenResponse.toHTTPResponse();
+                HTTPResponse httpResponse = accessTokenResponse.toHTTPResponse();
 
-		accessTokenResponse = TokenResponse.parse(httpResponse).toSuccessResponse();
+                accessTokenResponse = TokenResponse.parse(httpResponse).toSuccessResponse();
 
-		assertEquals(tokens.getAccessToken(), accessTokenResponse.getTokens().getAccessToken());
-		assertEquals(tokens.getRefreshToken(), accessTokenResponse.getTokens().getRefreshToken());
-	}
-
-
-	@Test
-	void toErrorResponse()
-		throws Exception {
-
-		TokenErrorResponse tokenErrorResponse = new TokenErrorResponse(BearerTokenError.INVALID_TOKEN);
-
-		HTTPResponse httpResponse = tokenErrorResponse.toHTTPResponse();
-
-		tokenErrorResponse = TokenResponse.parse(httpResponse).toErrorResponse();
-
-		assertEquals(BearerTokenError.INVALID_TOKEN, tokenErrorResponse.getErrorObject());
-	}
+                assertEquals(tokens.getAccessToken(), accessTokenResponse.getTokens().getAccessToken());
+                assertEquals(tokens.getRefreshToken(), accessTokenResponse.getTokens().getRefreshToken());
+        }
 
 
-	@Test
-	void parseErrorDescriptionWithIllegalChars()
-		throws Exception {
+        @Test
+        void toErrorResponse()
+                throws Exception {
 
-		String errorDescription = "\"Client authentication failed\r\nInvalid client_id\"";
+                TokenErrorResponse tokenErrorResponse = new TokenErrorResponse(BearerTokenError.INVALID_TOKEN);
 
-		HTTPResponse httpResponse = new HTTPResponse(401);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                HTTPResponse httpResponse = tokenErrorResponse.toHTTPResponse();
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("error", OAuth2Error.INVALID_CLIENT.getCode());
-		jsonObject.put("error_description", errorDescription);
-		httpResponse.setContent(jsonObject.toJSONString());
+                tokenErrorResponse = TokenResponse.parse(httpResponse).toErrorResponse();
 
-		TokenErrorResponse errorResponse = TokenResponse.parse(httpResponse).toErrorResponse();
+                assertEquals(BearerTokenError.INVALID_TOKEN, tokenErrorResponse.getErrorObject());
+        }
 
-		assertFalse(errorResponse.indicatesSuccess());
-		assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), errorResponse.getErrorObject().getCode());
-		assertEquals(ErrorObject.removeIllegalChars(errorDescription), errorResponse.getErrorObject().getDescription());
-		assertNull(errorResponse.getErrorObject().getURI());
-	}
+
+        @Test
+        void parseErrorDescriptionWithIllegalChars()
+                throws Exception {
+
+                String errorDescription = "\"Client authentication failed\r\nInvalid client_id\"";
+
+                HTTPResponse httpResponse = new HTTPResponse(401);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("error", OAuth2Error.INVALID_CLIENT.getCode());
+                jsonObject.put("error_description", errorDescription);
+                httpResponse.setContent(jsonObject.toJSONString());
+
+                TokenErrorResponse errorResponse = TokenResponse.parse(httpResponse).toErrorResponse();
+
+                assertFalse(errorResponse.indicatesSuccess());
+                assertEquals(OAuth2Error.INVALID_CLIENT.getCode(), errorResponse.getErrorObject().getCode());
+                assertEquals(ErrorObject.removeIllegalChars(errorDescription), errorResponse.getErrorObject().getDescription());
+                assertNull(errorResponse.getErrorObject().getURI());
+        }
 }

@@ -26,11 +26,9 @@ import java.util.*;
 
 
 /**
- * Resource owner password credentials grant. Used in access token requests
- * with the resource owner's username and password.
- *
+ * Resource owner password credentials grant. Used in access token requests with the resource
+ * owner's username and password.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
@@ -39,133 +37,135 @@ import java.util.*;
 public class ResourceOwnerPasswordCredentialsGrant extends AuthorizationGrant {
 
 
-	/**
-	 * The grant type.
-	 */
-	public static final GrantType GRANT_TYPE = GrantType.PASSWORD;
+        /**
+         * The grant type.
+         */
+        public static final GrantType GRANT_TYPE = GrantType.PASSWORD;
 
 
-	/**
-	 * The username.
-	 */
-	private final String username;
+        /**
+         * The username.
+         */
+        private final String username;
 
 
-	/**
-	 * The password.
-	 */
-	private final Secret password;
+        /**
+         * The password.
+         */
+        private final Secret password;
 
 
-	/**
-	 * Creates a new resource owner password credentials grant.
-	 *
-	 * @param username The resource owner's username. Must not be
-	 *                 {@code null}.
-	 * @param password The resource owner's password. Must not be
-	 *                 {@code null}.
-	 */
-	public ResourceOwnerPasswordCredentialsGrant(final String username,
-						     final Secret password) {
+        /**
+         * Creates a new resource owner password credentials grant.
+         *
+         * @param username The resource owner's username. Must not be {@code null}.
+         * @param password The resource owner's password. Must not be {@code null}.
+         */
+        public ResourceOwnerPasswordCredentialsGrant(final String username,
+                                                     final Secret password) {
 
-		super(GRANT_TYPE);
-		this.username = Objects.requireNonNull(username);
-		this.password = Objects.requireNonNull(password);
-	}
+                super(GRANT_TYPE);
+                this.username = Objects.requireNonNull(username);
+                this.password = Objects.requireNonNull(password);
+        }
 
 
-	/**
-	 * Gets the resource owner's username.
-	 *
-	 * @return The username.
-	 */
-	public String getUsername() {
+        /**
+         * Gets the resource owner's username.
+         *
+         * @return The username.
+         */
+        public String getUsername() {
 
-		return username;
-	}
-
-
-	/**
-	 * Gets the resource owner's password.
-	 *
-	 * @return The password.
-	 */
-	public Secret getPassword() {
-
-		return password;
-	}
+                return username;
+        }
 
 
-	@Override
-	public Map<String,List<String>> toParameters() {
+        /**
+         * Gets the resource owner's password.
+         *
+         * @return The password.
+         */
+        public Secret getPassword() {
 
-		Map<String,List<String>> params = new LinkedHashMap<>();
-		params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
-		params.put("username", Collections.singletonList(username));
-		params.put("password", Collections.singletonList(password.getValue()));
-		return params;
-	}
-
-
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (o == null || getClass() != o.getClass()) return false;
-		ResourceOwnerPasswordCredentialsGrant that = (ResourceOwnerPasswordCredentialsGrant) o;
-		if (!username.equals(that.username)) return false;
-		return password.equals(that.password);
-	}
+                return password;
+        }
 
 
-	@Override
-	public int hashCode() {
-		int result = username.hashCode();
-		result = 31 * result + password.hashCode();
-		return result;
-	}
+        @Override
+        public Map<String, List<String>> toParameters() {
+
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
+                params.put("username", Collections.singletonList(username));
+                params.put("password", Collections.singletonList(password.getValue()));
+                return params;
+        }
 
 
-	/**
-	 * Parses a resource owner password credentials grant from the
-	 * specified request body parameters.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * grant_type=password
-	 * username=johndoe
-	 * password=A3ddj3w
-	 * </pre>
-	 *
-	 * @param params The parameters.
-	 *
-	 * @return The resource owner password credentials grant.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static ResourceOwnerPasswordCredentialsGrant parse(final Map<String,List<String>> params)
-		throws ParseException {
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (o == null || getClass() != o.getClass()) {
+                        return false;
+                }
+                ResourceOwnerPasswordCredentialsGrant that = (ResourceOwnerPasswordCredentialsGrant)o;
+                if (!username.equals(that.username)) {
+                        return false;
+                }
+                return password.equals(that.password);
+        }
 
-		GrantType.ensure(GRANT_TYPE, params);
 
-		// Parse the username
-		String username = MultivaluedMapUtils.getFirstValue(params, "username");
+        @Override
+        public int hashCode() {
+                int result = username.hashCode();
+                result = 31 * result + password.hashCode();
+                return result;
+        }
 
-		if (username == null || username.trim().isEmpty()) {
-			String msg = "Missing or empty username parameter";
-			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-		}
 
-		// Parse the password
-		String passwordString = MultivaluedMapUtils.getFirstValue(params, "password");
+        /**
+         * Parses a resource owner password credentials grant from the specified request body
+         * parameters.
+         * <p>Example:
+         * <pre>
+         * grant_type=password
+         * username=johndoe
+         * password=A3ddj3w
+         * </pre>
+         *
+         * @param params The parameters.
+         *
+         * @return The resource owner password credentials grant.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static ResourceOwnerPasswordCredentialsGrant parse(final Map<String, List<String>> params)
+                throws ParseException {
 
-		if (passwordString == null || passwordString.trim().isEmpty()) {
-			String msg = "Missing or empty password parameter";
-			throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
-		}
+                GrantType.ensure(GRANT_TYPE, params);
 
-		Secret password = new Secret(passwordString);
+                // Parse the username
+                String username = MultivaluedMapUtils.getFirstValue(params, "username");
 
-		return new ResourceOwnerPasswordCredentialsGrant(username, password);
-	}
+                if (username == null || username.trim().isEmpty()) {
+                        String msg = "Missing or empty username parameter";
+                        throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                }
+
+                // Parse the password
+                String passwordString = MultivaluedMapUtils.getFirstValue(params, "password");
+
+                if (passwordString == null || passwordString.trim().isEmpty()) {
+                        String msg = "Missing or empty password parameter";
+                        throw new ParseException(msg, OAuth2Error.INVALID_REQUEST.appendDescription(": " + msg));
+                }
+
+                Secret password = new Secret(passwordString);
+
+                return new ResourceOwnerPasswordCredentialsGrant(username, password);
+        }
 }

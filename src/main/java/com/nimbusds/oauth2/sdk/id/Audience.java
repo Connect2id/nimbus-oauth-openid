@@ -18,17 +18,15 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import net.jcip.annotations.Immutable;
+
 import java.net.URI;
 import java.util.*;
-
-import net.jcip.annotations.Immutable;
 
 
 /**
  * Audience identifier.
- *
  * <p>Provides helper methods for:
- *
  * <ul>
  *     <li>Converting to / from string arrays and collections
  *     <li>Matching audience values
@@ -38,168 +36,163 @@ import net.jcip.annotations.Immutable;
 public final class Audience extends Identifier {
 
 
-	private static final long serialVersionUID = 9149519511538940783L;
+        private static final long serialVersionUID = 9149519511538940783L;
 
 
-	/**
-	 * Creates a new audience identifier with the specified value.
-	 *
-	 * @param value The audience identifier value. Must not be {@code null}
-	 *              or empty string.
-	 */
-	public Audience(final String value) {
+        /**
+         * Creates a new audience identifier with the specified value.
+         *
+         * @param value The audience identifier value. Must not be {@code null} or empty string.
+         */
+        public Audience(final String value) {
 
-		super(value);
-	}
-
-
-	/**
-	 * Creates a new audience identifier with the specified URI value.
-	 *
-	 * @param value The URI value. Must not be {@code null}.
-	 */
-	public Audience(final URI value) {
-
-		super(value.toString());
-	}
+                super(value);
+        }
 
 
-	/**
-	 * Creates a new audience identifier with the specified value.
-	 *
-	 * @param value The value. Must not be {@code null}.
-	 */
-	public Audience(final Identifier value) {
+        /**
+         * Creates a new audience identifier with the specified URI value.
+         *
+         * @param value The URI value. Must not be {@code null}.
+         */
+        public Audience(final URI value) {
 
-		super(value.getValue());
-	}
-
-
-	/**
-	 * Returns a singleton list of this audience.
-	 *
-	 * @return A singleton list consisting of this audience only.
-	 */
-	public List<Audience> toSingleAudienceList() {
-
-		List<Audience> audienceList = new ArrayList<>(1);
-		audienceList.add(this);
-		return audienceList;
-	}
+                super(value.toString());
+        }
 
 
-	@Override
-	public boolean equals(final Object object) {
+        /**
+         * Creates a new audience identifier with the specified value.
+         *
+         * @param value The value. Must not be {@code null}.
+         */
+        public Audience(final Identifier value) {
 
-		return object instanceof Audience &&
-		       this.toString().equals(object.toString());
-	}
-
-
-	/**
-	 * Returns a string list representation of the specified audience.
-	 *
-	 * @param audience The audience. May be {@code null}.
-	 *
-	 * @return The string list, {@code null} if the argument was
-	 *         {@code null}.
-	 */
-	public static List<String> toStringList(final Audience audience) {
-
-		if (audience == null) {
-			return null;
-		}
-		return Collections.singletonList(audience.getValue());
-	}
+                super(value.getValue());
+        }
 
 
-	/**
-	 * Returns a string list representation of the specified audience list.
-	 *
-	 * @param audienceList The audience list. May be {@code null}.
-	 *
-	 * @return The string list, {@code null} if the argument was
-	 *         {@code null}.
-	 */
-	public static List<String> toStringList(final List<Audience> audienceList) {
+        /**
+         * Returns a singleton list of this audience.
+         *
+         * @return A singleton list consisting of this audience only.
+         */
+        public List<Audience> toSingleAudienceList() {
 
-		if (audienceList == null) {
-			return null;
-		}
-
-		List<String> list = new ArrayList<>(audienceList.size());
-		for (Audience aud: audienceList) {
-			list.add(aud.getValue());
-		}
-		return list;
-	}
+                List<Audience> audienceList = new ArrayList<>(1);
+                audienceList.add(this);
+                return audienceList;
+        }
 
 
-	/**
-	 * Creates an audience list from the specified string list
-	 * representation.
-	 *
-	 * @param strings The string list. May be {@code null}.
-	 *
-	 * @return The audience list, {@code null} if the argument was
-	 *         {@code null}.
-	 */
-	public static List<Audience> create(final List<String> strings) {
+        @Override
+        public boolean equals(final Object object) {
 
-		if (strings == null) {
-			return null;
-		}
-
-		List<Audience> audienceList = new ArrayList<>(strings.size());
-
-		for (String s: strings) {
-			audienceList.add(new Audience(s));
-		}
-		return audienceList;
-	}
+                return object instanceof Audience &&
+                        this.toString().equals(object.toString());
+        }
 
 
-	/**
-	 * Creates an audience list from the specified string array.
-	 *
-	 * @param strings The strings. May be {@code null}.
-	 *
-	 * @return The audience list, {@code null} if the argument was
-	 *         {@code null}.
-	 */
-	public static List<Audience> create(final String ... strings) {
+        /**
+         * Returns a string list representation of the specified audience.
+         *
+         * @param audience The audience. May be {@code null}.
+         *
+         * @return The string list, {@code null} if the argument was {@code null}.
+         */
+        public static List<String> toStringList(final Audience audience) {
 
-		if (strings == null) {
-			return null;
-		}
-
-		return create(Arrays.asList(strings));
-	}
+                if (audience == null) {
+                        return null;
+                }
+                return Collections.singletonList(audience.getValue());
+        }
 
 
-	/**
-	 * Returns {@code true} if the specified collections have at at least
-	 * one matching audience value.
-	 *
-	 * @param c1 The first audience collection. May be {@code null}.
-	 * @param c2 The second audience collection. May be {@code null}.
-	 *
-	 * @return {@code true} if the specified collections have at at least
-	 *         one matching audience value, {@code false} if there are no
-	 *         matches or either collection is {@code null} or empty.
-	 */
-	public static boolean matchesAny(final Collection<Audience> c1, final Collection<Audience> c2) {
+        /**
+         * Returns a string list representation of the specified audience list.
+         *
+         * @param audienceList The audience list. May be {@code null}.
+         *
+         * @return The string list, {@code null} if the argument was {@code null}.
+         */
+        public static List<String> toStringList(final List<Audience> audienceList) {
 
-		if (c1 == null || c2 == null) {
-			return false;
-		}
+                if (audienceList == null) {
+                        return null;
+                }
 
-		for (Audience aud: c1) {
-			if (c2.contains(aud)) {
-				return true;
-			}
-		}
+                List<String> list = new ArrayList<>(audienceList.size());
+                for (Audience aud: audienceList) {
+                        list.add(aud.getValue());
+                }
+                return list;
+        }
 
-		return false;
-	}
+
+        /**
+         * Creates an audience list from the specified string list representation.
+         *
+         * @param strings The string list. May be {@code null}.
+         *
+         * @return The audience list, {@code null} if the argument was {@code null}.
+         */
+        public static List<Audience> create(final List<String> strings) {
+
+                if (strings == null) {
+                        return null;
+                }
+
+                List<Audience> audienceList = new ArrayList<>(strings.size());
+
+                for (String s: strings) {
+                        audienceList.add(new Audience(s));
+                }
+                return audienceList;
+        }
+
+
+        /**
+         * Creates an audience list from the specified string array.
+         *
+         * @param strings The strings. May be {@code null}.
+         *
+         * @return The audience list, {@code null} if the argument was {@code null}.
+         */
+        public static List<Audience> create(final String... strings) {
+
+                if (strings == null) {
+                        return null;
+                }
+
+                return create(Arrays.asList(strings));
+        }
+
+
+        /**
+         * Returns {@code true} if the specified collections have at at least one matching audience
+         * value.
+         *
+         * @param c1 The first audience collection. May be {@code null}.
+         * @param c2 The second audience collection. May be {@code null}.
+         *
+         * @return {@code true} if the specified collections have at at least one matching audience
+         * value, {@code false} if there are no matches or either collection is {@code null} or
+         * empty.
+         */
+        public static boolean matchesAny(final Collection<Audience> c1,
+                                         final Collection<Audience> c2) {
+
+                if (c1 == null || c2 == null) {
+                        return false;
+                }
+
+                for (Audience aud: c1) {
+                        if (c2.contains(aud)) {
+                                return true;
+                        }
+                }
+
+                return false;
+        }
 }

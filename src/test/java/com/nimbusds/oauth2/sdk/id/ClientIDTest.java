@@ -29,16 +29,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ClientIDTest {
 
 
-	@Test
-	void identifierConstructor() {
+        @Test
+        void identifierConstructor() {
 
-		assertEquals("123", new ClientID(new Issuer("123")).getValue());
-	}
+                assertEquals("123", new ClientID(new Issuer("123")).getValue());
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void equality() {
 
-		assertEquals(new ClientID("123"), new ClientID(new Issuer("123")));
-	}
+                assertEquals(new ClientID("123"), new ClientID(new Issuer("123")));
+        }
 }

@@ -29,9 +29,7 @@ import java.security.NoSuchAlgorithmException;
 
 /**
  * Authorisation code challenge.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Proof Key for Code Exchange by OAuth Public Clients (RFC 7636)
  * </ul>
@@ -39,85 +37,82 @@ import java.security.NoSuchAlgorithmException;
 public class CodeChallenge extends Identifier {
 
 
-	private static final long serialVersionUID = 1353706942392517197L;
+        private static final long serialVersionUID = 1353706942392517197L;
 
 
-	/**
-	 * Creates a new code challenge with the specified value.
-	 *
-	 * @param value The code challenge value. Must not be {@code null} or
-	 *              empty string.
-	 */
-	private CodeChallenge(final String value) {
-		super(value);
-	}
+        /**
+         * Creates a new code challenge with the specified value.
+         *
+         * @param value The code challenge value. Must not be {@code null} or empty string.
+         */
+        private CodeChallenge(final String value) {
+                super(value);
+        }
 
 
-	/**
-	 * Computes the code challenge using the specified method and verifier.
-	 *
-	 * @param method       The code challenge method. Must be supported and
-	 *                     not {@code null}.
-	 * @param codeVerifier The code verifier. Must not be {@code null}.
-	 *
-	 * @return The computed code challenge.
-	 */
-	public static CodeChallenge compute(final CodeChallengeMethod method, final CodeVerifier codeVerifier) {
+        /**
+         * Computes the code challenge using the specified method and verifier.
+         *
+         * @param method       The code challenge method. Must be supported and not {@code null}.
+         * @param codeVerifier The code verifier. Must not be {@code null}.
+         *
+         * @return The computed code challenge.
+         */
+        public static CodeChallenge compute(final CodeChallengeMethod method,
+                                            final CodeVerifier codeVerifier) {
 
-		if (CodeChallengeMethod.PLAIN.equals(method)) {
-			return new CodeChallenge(codeVerifier.getValue());
-		}
+                if (CodeChallengeMethod.PLAIN.equals(method)) {
+                        return new CodeChallenge(codeVerifier.getValue());
+                }
 
-		if (CodeChallengeMethod.S256.equals(method)) {
+                if (CodeChallengeMethod.S256.equals(method)) {
 
-			MessageDigest md;
+                        MessageDigest md;
 
-			try {
-				md = MessageDigest.getInstance("SHA-256");
-			} catch (NoSuchAlgorithmException e) {
-				throw new IllegalStateException(e.getMessage());
-			}
+                        try {
+                                md = MessageDigest.getInstance("SHA-256");
+                        } catch (NoSuchAlgorithmException e) {
+                                throw new IllegalStateException(e.getMessage());
+                        }
 
-			byte[] hash = md.digest(codeVerifier.getValueBytes());
+                        byte[] hash = md.digest(codeVerifier.getValueBytes());
 
-			return new CodeChallenge(Base64URL.encode(hash).toString());
-		}
+                        return new CodeChallenge(Base64URL.encode(hash).toString());
+                }
 
-		throw new IllegalArgumentException("Unsupported code challenge method: " + method);
-	}
-
-
-	/**
-	 * Parses a code challenge from the specified string.
-	 *
-	 * @param s The string.
-	 *
-	 * @return The code challenge.
-	 *
-	 * @throws ParseException If parsing failed due to a {@code null} or
-	 *                        blank value.
-	 */
-	public static CodeChallenge parse(final String s)
-		throws ParseException {
-
-		try {
-			return new CodeChallenge(s);
-		} catch (IllegalArgumentException e) {
-			throw new ParseException("Invalid code challenge: " + e.getMessage(), e);
-		}
-	}
+                throw new IllegalArgumentException("Unsupported code challenge method: " + method);
+        }
 
 
-	/**
-	 * Parses a code challenge from the specified string.
-	 *
-	 * @param s The string.
-	 *
-	 * @return The code challenge, {@code null} if the string is
-	 *         {@code null} or blank.
-	 */
-	public static CodeChallenge parseOptional(final String s) {
+        /**
+         * Parses a code challenge from the specified string.
+         *
+         * @param s The string.
+         *
+         * @return The code challenge.
+         *
+         * @throws ParseException If parsing failed due to a {@code null} or blank value.
+         */
+        public static CodeChallenge parse(final String s)
+                throws ParseException {
 
-		return StringUtils.isNotBlank(s) ? new CodeChallenge(s) : null;
-	}
+                try {
+                        return new CodeChallenge(s);
+                } catch (IllegalArgumentException e) {
+                        throw new ParseException("Invalid code challenge: " + e.getMessage(), e);
+                }
+        }
+
+
+        /**
+         * Parses a code challenge from the specified string.
+         *
+         * @param s The string.
+         *
+         * @return The code challenge, {@code null} if the string is {@code null} or blank.
+         */
+        public static CodeChallenge parseOptional(final String s) {
+
+                return StringUtils.isNotBlank(s) ? new CodeChallenge(s) : null;
+        }
 }

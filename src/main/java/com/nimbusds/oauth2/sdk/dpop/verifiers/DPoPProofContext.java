@@ -31,80 +31,80 @@ import java.util.Objects;
 public class DPoPProofContext implements SecurityContext {
 
 
-	/**
-	 * The DPoP issuer.
-	 */
-	private final DPoPIssuer issuer;
+        /**
+         * The DPoP issuer.
+         */
+        private final DPoPIssuer issuer;
 
 
-	/**
-	 * The JWT claims set, {@code null} if not available.
-	 */
-	private JWTClaimsSet claimsSet;
+        /**
+         * The JWT claims set, {@code null} if not available.
+         */
+        private JWTClaimsSet claimsSet;
 
 
-	/**
-	 * The "ath" (access token hash) claim, {@code null} if not applicable.
-	 */
-	private Base64URL ath;
+        /**
+         * The "ath" (access token hash) claim, {@code null} if not applicable.
+         */
+        private Base64URL ath;
 
 
-	/**
-	 * Creates a new DPoP proof JWT verification context.
-	 *
-	 * @param issuer The DPoP proof issuer. Must not be {@code null}.
-	 */
-	public DPoPProofContext(final DPoPIssuer issuer) {
-		this.issuer = Objects.requireNonNull(issuer);
-	}
+        /**
+         * Creates a new DPoP proof JWT verification context.
+         *
+         * @param issuer The DPoP proof issuer. Must not be {@code null}.
+         */
+        public DPoPProofContext(final DPoPIssuer issuer) {
+                this.issuer = Objects.requireNonNull(issuer);
+        }
 
 
-	/**
-	 * Returns the DPoP proof issuer.
-	 *
-	 * @return The DPoP proof issuer.
-	 */
-	public DPoPIssuer getIssuer() {
-		return issuer;
-	}
+        /**
+         * Returns the DPoP proof issuer.
+         *
+         * @return The DPoP proof issuer.
+         */
+        public DPoPIssuer getIssuer() {
+                return issuer;
+        }
 
 
-	/**
-	 * Sets the "ath" (access token hash) claim.
-	 *
-	 * @param ath The "ath" claim, {@code null} if not applicable.
-	 */
-	public void setAccessTokenHash(final Base64URL ath) {
-		this.ath = ath;
-	}
+        /**
+         * Sets the "ath" (access token hash) claim.
+         *
+         * @param ath The "ath" claim, {@code null} if not applicable.
+         */
+        public void setAccessTokenHash(final Base64URL ath) {
+                this.ath = ath;
+        }
 
 
-	/**
-	 * Gets the "ath" (access token hash) claim.
-	 *
-	 * @return The "ath" claim, {@code null} if not applicable.
-	 */
-	public Base64URL getAccessTokenHash() {
-		return ath;
-	}
+        /**
+         * Gets the "ath" (access token hash) claim.
+         *
+         * @return The "ath" claim, {@code null} if not applicable.
+         */
+        public Base64URL getAccessTokenHash() {
+                return ath;
+        }
 
 
-	/**
-	 * Sets the DPoP proof JWT claims set.
-	 *
-	 * @param claimsSet The claims set, {@code null} if not available.
-	 */
-	public void setJWTClaimsSet(final JWTClaimsSet claimsSet) {
-		this.claimsSet = claimsSet;
-	}
+        /**
+         * Sets the DPoP proof JWT claims set.
+         *
+         * @param claimsSet The claims set, {@code null} if not available.
+         */
+        public void setJWTClaimsSet(final JWTClaimsSet claimsSet) {
+                this.claimsSet = claimsSet;
+        }
 
 
-	/**
-	 * Gets the DPoP proof JWT claims set.
-	 *
-	 * @return The claims set, {@code null} if not available.
-	 */
-	public JWTClaimsSet getJWTClaimsSet() {
-		return claimsSet;
-	}
+        /**
+         * Gets the DPoP proof JWT claims set.
+         *
+         * @return The claims set, {@code null} if not available.
+         */
+        public JWTClaimsSet getJWTClaimsSet() {
+                return claimsSet;
+        }
 }

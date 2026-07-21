@@ -15,7 +15,6 @@
  * specific language governing permissions and limitations under the License.
  */
 /**
- * OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer (DPoP)
- * utilities.
+ * OAuth 2.0 Demonstrating Proof-of-Possession at the Application Layer (DPoP) utilities.
  */
 package com.nimbusds.oauth2.sdk.dpop;

@@ -18,8 +18,8 @@
 package com.nimbusds.oauth2.sdk.auth.verifier;
 
 
-import org.junit.jupiter.api.Test;
 import com.nimbusds.oauth2.sdk.client.ClientMetadata;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -31,17 +31,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class ContextTest {
 
 
-	@Test
-	void methods() {
+        @Test
+        void methods() {
 
-		Context<ClientMetadata> ctx = new Context<>();
+                Context<ClientMetadata> ctx = new Context<>();
 
-		assertNull(ctx.get());
+                assertNull(ctx.get());
 
-		ClientMetadata metadata = new ClientMetadata();
+                ClientMetadata metadata = new ClientMetadata();
 
-		ctx.set(metadata);
+                ctx.set(metadata);
 
-		assertEquals(metadata, ctx.get());
-	}
+                assertEquals(metadata, ctx.get());
+        }
 }

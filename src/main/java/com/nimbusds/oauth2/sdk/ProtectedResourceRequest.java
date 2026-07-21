@@ -24,48 +24,43 @@ import java.net.URI;
 
 
 /**
- * Base abstract class for protected resource requests using an OAuth 2.0
- * access token.
- *
+ * Base abstract class for protected resource requests using an OAuth 2.0 access token.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
  */
- public abstract class ProtectedResourceRequest extends AbstractRequest {
+public abstract class ProtectedResourceRequest extends AbstractRequest {
 
 
- 	/**
-	 * The access token (optional).
-	 */
-	private final AccessToken accessToken;
+        /**
+         * The access token (optional).
+         */
+        private final AccessToken accessToken;
 
 
-	/**
-	 * Creates a new protected resource request.
-	 *
-	 * @param uri         The URI of the protected resource. May be
-	 *                    {@code null} if the {@link #toHTTPRequest()}
-	 *                    method is not going to be used.
-	 * @param accessToken An access token for the request, {@code null} if
-	 *                    none.
-	 */
-	protected ProtectedResourceRequest(final URI uri, final AccessToken accessToken) {
+        /**
+         * Creates a new protected resource request.
+         *
+         * @param uri         The URI of the protected resource. May be {@code null} if the
+         *                    {@link #toHTTPRequest()} method is not going to be used.
+         * @param accessToken An access token for the request, {@code null} if none.
+         */
+        protected ProtectedResourceRequest(final URI uri, final AccessToken accessToken) {
 
-		super(uri);
+                super(uri);
 
-		this.accessToken = accessToken;
-	}
+                this.accessToken = accessToken;
+        }
 
 
-	/**
-	 * Gets the access token for this protected resource request.
-	 *
-	 * @return The access token, {@code null} if none.
-	 */
-	public AccessToken getAccessToken() {
+        /**
+         * Gets the access token for this protected resource request.
+         *
+         * @return The access token, {@code null} if none.
+         */
+        public AccessToken getAccessToken() {
 
-		return accessToken;
-	}
- }
+                return accessToken;
+        }
+}

@@ -18,17 +18,14 @@
 package com.nimbusds.oauth2.sdk.client;
 
 
-import java.net.URL;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
+import org.junit.jupiter.api.Test;
+
+import java.net.URL;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -37,26 +34,26 @@ import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 class ClientDeleteRequestTest {
 
 
-	@Test
-	void parseWithMissingAuthorizationHeader()
-		throws Exception {
+        @Test
+        void parseWithMissingAuthorizationHeader()
+                throws Exception {
 
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.DELETE, new URL("https://c2id.com/client-reg/123"));
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.DELETE, new URL("https://c2id.com/client-reg/123"));
 
-		try {
-			ClientDeleteRequest.parse(httpRequest);
+                try {
+                        ClientDeleteRequest.parse(httpRequest);
 
-			fail();
+                        fail();
 
-		} catch (ParseException e) {
+                } catch (ParseException e) {
 
-			assertInstanceOf(BearerTokenError.class, e.getErrorObject());
+                        assertInstanceOf(BearerTokenError.class, e.getErrorObject());
 
-			BearerTokenError bte = (BearerTokenError)e.getErrorObject();
+                        BearerTokenError bte = (BearerTokenError)e.getErrorObject();
 
-			assertEquals(401, bte.getHTTPStatusCode());
-			assertNull(bte.getCode());
-			assertEquals("Bearer", bte.toWWWAuthenticateHeader());
-		}
-	}
+                        assertEquals(401, bte.getHTTPStatusCode());
+                        assertNull(bte.getCode());
+                        assertEquals("Bearer", bte.toWWWAuthenticateHeader());
+                }
+        }
 }

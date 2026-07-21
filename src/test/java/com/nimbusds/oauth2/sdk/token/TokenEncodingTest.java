@@ -29,12 +29,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class TokenEncodingTest {
 
 
-	@Test
-	void names() {
+        @Test
+        void names() {
 
-		assertEquals("IDENTIFIER", TokenEncoding.IDENTIFIER.toString());
-		assertEquals("SELF_CONTAINED", TokenEncoding.SELF_CONTAINED.toString());
+                assertEquals("IDENTIFIER", TokenEncoding.IDENTIFIER.toString());
+                assertEquals("SELF_CONTAINED", TokenEncoding.SELF_CONTAINED.toString());
 
-		assertEquals(2, TokenEncoding.values().length);
-	}
+                assertEquals(2, TokenEncoding.values().length);
+        }
 }

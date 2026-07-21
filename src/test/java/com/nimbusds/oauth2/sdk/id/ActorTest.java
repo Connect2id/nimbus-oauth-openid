@@ -28,104 +28,104 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class ActorTest {
 
 
-	@Test
-	void minimalConstructor()
-		throws Exception {
+        @Test
+        void minimalConstructor()
+                throws Exception {
 
-		Actor actor = new Actor(new Subject("claire"));
-		assertEquals("claire", actor.getSubject().getValue());
-		assertNull(actor.getIssuer());
-		assertNull(actor.getParent());
+                Actor actor = new Actor(new Subject("claire"));
+                assertEquals("claire", actor.getSubject().getValue());
+                assertNull(actor.getIssuer());
+                assertNull(actor.getParent());
 
-		JSONObject jsonObject = actor.toJSONObject();
-		assertEquals("claire", jsonObject.get("sub"));
-		assertEquals(1, jsonObject.size());
+                JSONObject jsonObject = actor.toJSONObject();
+                assertEquals("claire", jsonObject.get("sub"));
+                assertEquals(1, jsonObject.size());
 
-		actor = Actor.parse(jsonObject);
-		assertEquals("claire", actor.getSubject().getValue());
-		assertNull(actor.getIssuer());
-		assertNull(actor.getParent());
+                actor = Actor.parse(jsonObject);
+                assertEquals("claire", actor.getSubject().getValue());
+                assertNull(actor.getIssuer());
+                assertNull(actor.getParent());
 
-		// top-level JSON object
-		JSONObject topLevel = new JSONObject();
-		topLevel.put("act", actor.toJSONObject());
+                // top-level JSON object
+                JSONObject topLevel = new JSONObject();
+                topLevel.put("act", actor.toJSONObject());
 
-		actor = Actor.parseTopLevel(topLevel);
-		assertEquals("claire", actor.getSubject().getValue());
-		assertNull(actor.getIssuer());
-		assertNull(actor.getParent());
-	}
-
-
-	@Test
-	void fullConstructor()
-		throws Exception {
-
-		Actor parent = new Actor(new Subject("cindy"));
-
-		Actor actor = new Actor(new Subject("claire"), new Issuer("https://openid.c2id.com"), parent);
-		assertEquals("claire", actor.getSubject().getValue());
-		assertEquals("https://openid.c2id.com", actor.getIssuer().getValue());
-		assertEquals(parent, actor.getParent());
-
-		JSONObject jsonObject = actor.toJSONObject();
-		assertEquals("claire", jsonObject.get("sub"));
-		assertEquals("https://openid.c2id.com", jsonObject.get("iss"));
-		assertEquals("cindy", ((JSONObject)jsonObject.get("act")).get("sub"));
-		assertEquals(3, jsonObject.size());
-
-		actor = Actor.parse(jsonObject);
-		assertEquals("claire", actor.getSubject().getValue());
-		assertEquals("https://openid.c2id.com", actor.getIssuer().getValue());
-		assertEquals("cindy", actor.getParent().getSubject().getValue());
-		assertNull(actor.getParent().getIssuer());
-		assertNull(actor.getParent().getParent());
-
-		// top-level JSON object
-		JSONObject topLevel = new JSONObject();
-		topLevel.put("act", actor.toJSONObject());
-
-		actor = Actor.parseTopLevel(topLevel);
-		assertEquals("claire", actor.getSubject().getValue());
-		assertEquals("https://openid.c2id.com", actor.getIssuer().getValue());
-		assertEquals("cindy", actor.getParent().getSubject().getValue());
-		assertNull(actor.getParent().getIssuer());
-		assertNull(actor.getParent().getParent());
-	}
+                actor = Actor.parseTopLevel(topLevel);
+                assertEquals("claire", actor.getSubject().getValue());
+                assertNull(actor.getIssuer());
+                assertNull(actor.getParent());
+        }
 
 
-	@Test
-	void parseEmptyTopLevel()
-		throws Exception {
+        @Test
+        void fullConstructor()
+                throws Exception {
 
-		JSONObject jsonObject = new JSONObject();
+                Actor parent = new Actor(new Subject("cindy"));
 
-		assertNull(Actor.parseTopLevel(jsonObject));
-	}
+                Actor actor = new Actor(new Subject("claire"), new Issuer("https://openid.c2id.com"), parent);
+                assertEquals("claire", actor.getSubject().getValue());
+                assertEquals("https://openid.c2id.com", actor.getIssuer().getValue());
+                assertEquals(parent, actor.getParent());
+
+                JSONObject jsonObject = actor.toJSONObject();
+                assertEquals("claire", jsonObject.get("sub"));
+                assertEquals("https://openid.c2id.com", jsonObject.get("iss"));
+                assertEquals("cindy", ((JSONObject)jsonObject.get("act")).get("sub"));
+                assertEquals(3, jsonObject.size());
+
+                actor = Actor.parse(jsonObject);
+                assertEquals("claire", actor.getSubject().getValue());
+                assertEquals("https://openid.c2id.com", actor.getIssuer().getValue());
+                assertEquals("cindy", actor.getParent().getSubject().getValue());
+                assertNull(actor.getParent().getIssuer());
+                assertNull(actor.getParent().getParent());
+
+                // top-level JSON object
+                JSONObject topLevel = new JSONObject();
+                topLevel.put("act", actor.toJSONObject());
+
+                actor = Actor.parseTopLevel(topLevel);
+                assertEquals("claire", actor.getSubject().getValue());
+                assertEquals("https://openid.c2id.com", actor.getIssuer().getValue());
+                assertEquals("cindy", actor.getParent().getSubject().getValue());
+                assertNull(actor.getParent().getIssuer());
+                assertNull(actor.getParent().getParent());
+        }
 
 
-	@Test
-	void testToString() {
+        @Test
+        void parseEmptyTopLevel()
+                throws Exception {
 
-		Actor actor = new Actor(new Subject("claire"));
+                JSONObject jsonObject = new JSONObject();
 
-		assertEquals("{\"sub\":\"claire\"}", actor.toString());
-	}
+                assertNull(Actor.parseTopLevel(jsonObject));
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void testToString() {
 
-		assertEquals(new Actor(new Subject("claire")), new Actor(new Subject("claire")));
+                Actor actor = new Actor(new Subject("claire"));
 
-		assertEquals(
-			new Actor(new Subject("claire"), new Issuer("https://openid.com"), null),
-			new Actor(new Subject("claire"), new Issuer("https://openid.com"), null)
-		);
+                assertEquals("{\"sub\":\"claire\"}", actor.toString());
+        }
 
-		assertEquals(
-			new Actor(new Subject("claire"), new Issuer("https://openid.com"),
-			new Actor(new Subject("cindy"))), new Actor(new Subject("claire"), new Issuer("https://openid.com"), new Actor(new Subject("cindy")))
-		);
-	}
+
+        @Test
+        void equality() {
+
+                assertEquals(new Actor(new Subject("claire")), new Actor(new Subject("claire")));
+
+                assertEquals(
+                        new Actor(new Subject("claire"), new Issuer("https://openid.com"), null),
+                        new Actor(new Subject("claire"), new Issuer("https://openid.com"), null)
+                );
+
+                assertEquals(
+                        new Actor(new Subject("claire"), new Issuer("https://openid.com"),
+                                  new Actor(new Subject("cindy"))), new Actor(new Subject("claire"), new Issuer("https://openid.com"), new Actor(new Subject("cindy")))
+                );
+        }
 }

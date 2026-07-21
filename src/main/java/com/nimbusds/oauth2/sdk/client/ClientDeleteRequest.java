@@ -31,18 +31,14 @@ import java.util.Objects;
 
 /**
  * Client delete request.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * DELETE /register/s6BhdRkqt3 HTTP/1.1
  * Accept: application/json
  * Host: server.example.com
  * Authorization: Bearer reg-23410913-abewfq.123483
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Dynamic Client Registration Management Protocol (RFC 7592)
  * </ul>
@@ -51,51 +47,50 @@ import java.util.Objects;
 public class ClientDeleteRequest extends ProtectedResourceRequest {
 
 
-	/**
-	 * Creates a new client delete request.
-	 *
-	 * @param endpoint    The URI of the client configuration endpoint. May
-	 *                    be {@code null} if the {@link #toHTTPRequest()}
-	 *                    method is not going to be used.
-	 * @param accessToken An OAuth 2.0 Bearer access token for the request,
-	 *                    {@code null} if none.
-	 */
-	public ClientDeleteRequest(final URI endpoint, final BearerAccessToken accessToken) {
+        /**
+         * Creates a new client delete request.
+         *
+         * @param endpoint    The URI of the client configuration endpoint. May be {@code null} if
+         *                    the {@link #toHTTPRequest()} method is not going to be used.
+         * @param accessToken An OAuth 2.0 Bearer access token for the request, {@code null} if
+         *                    none.
+         */
+        public ClientDeleteRequest(final URI endpoint, final BearerAccessToken accessToken) {
 
-		super(endpoint, Objects.requireNonNull(accessToken));
-	}
-
-
-	@Override
-	public HTTPRequest toHTTPRequest() {
-
-		if (getEndpointURI() == null)
-			throw new SerializeException("The endpoint URI is not specified");
-
-		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.DELETE, getEndpointURI());
-		httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
-		return httpRequest;
-	}
+                super(endpoint, Objects.requireNonNull(accessToken));
+        }
 
 
-	/**
-	 * Parses a client delete request from the specified HTTP DELETE
-	 * request.
-	 *
-	 * @param httpRequest The HTTP request. Must not be {@code null}.
-	 *
-	 * @return The client add (register) request.
-	 *
-	 * @throws ParseException If the HTTP request couldn't be parsed to a
-	 *                        client delete request.
-	 */
-	public static ClientDeleteRequest parse(final HTTPRequest httpRequest)
-		throws ParseException {
+        @Override
+        public HTTPRequest toHTTPRequest() {
 
-		httpRequest.ensureMethod(HTTPRequest.Method.DELETE);
-		return new ClientDeleteRequest(
-			httpRequest.getURI(),
-			BearerAccessToken.parse(httpRequest.getAuthorization())
-		);
-	}
+                if (getEndpointURI() == null) {
+                        throw new SerializeException("The endpoint URI is not specified");
+                }
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.DELETE, getEndpointURI());
+                httpRequest.setAuthorization(getAccessToken().toAuthorizationHeader());
+                return httpRequest;
+        }
+
+
+        /**
+         * Parses a client delete request from the specified HTTP DELETE request.
+         *
+         * @param httpRequest The HTTP request. Must not be {@code null}.
+         *
+         * @return The client add (register) request.
+         *
+         * @throws ParseException If the HTTP request couldn't be parsed to a client delete
+         *                        request.
+         */
+        public static ClientDeleteRequest parse(final HTTPRequest httpRequest)
+                throws ParseException {
+
+                httpRequest.ensureMethod(HTTPRequest.Method.DELETE);
+                return new ClientDeleteRequest(
+                        httpRequest.getURI(),
+                        BearerAccessToken.parse(httpRequest.getAuthorization())
+                );
+        }
 }

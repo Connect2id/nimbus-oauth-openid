@@ -18,126 +18,126 @@
 package com.nimbusds.oauth2.sdk.as;
 
 
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
 import java.net.URI;
 import java.util.Set;
 
-import net.minidev.json.JSONObject;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class AuthorizationServerEndpointMetadataTest {
 
 
-	@Test
-	void registeredParameters() {
+        @Test
+        void registeredParameters() {
 
-		Set<String> paramNames = AuthorizationServerEndpointMetadata.getRegisteredParameterNames();
+                Set<String> paramNames = AuthorizationServerEndpointMetadata.getRegisteredParameterNames();
 
-		assertTrue(paramNames.contains("authorization_endpoint"));
-		assertTrue(paramNames.contains("token_endpoint"));
-		assertTrue(paramNames.contains("registration_endpoint"));
-		assertTrue(paramNames.contains("pushed_authorization_request_endpoint"));
-		assertTrue(paramNames.contains("request_object_endpoint"));
-		assertTrue(paramNames.contains("introspection_endpoint"));
-		assertTrue(paramNames.contains("revocation_endpoint"));
-		assertTrue(paramNames.contains("device_authorization_endpoint"));
-		assertTrue(paramNames.contains("backchannel_authentication_endpoint"));
-		assertTrue(paramNames.contains("federation_registration_endpoint"));
-		assertEquals(10, paramNames.size());
-	}
-
-
-	@Test
-	void empty() throws Exception {
-
-		AuthorizationServerEndpointMetadata endpointMetadata = new AuthorizationServerEndpointMetadata();
-
-		assertNull(endpointMetadata.getAuthorizationEndpointURI());
-		assertNull(endpointMetadata.getTokenEndpointURI());
-		assertNull(endpointMetadata.getRegistrationEndpointURI());
-		assertNull(endpointMetadata.getPushedAuthorizationRequestEndpointURI());
-		assertNull(endpointMetadata.getRequestObjectEndpoint());
-		assertNull(endpointMetadata.getIntrospectionEndpointURI());
-		assertNull(endpointMetadata.getRevocationEndpointURI());
-		assertNull(endpointMetadata.getDeviceAuthorizationEndpointURI());
-		assertNull(endpointMetadata.getBackChannelAuthenticationEndpoint());
-		assertNull(endpointMetadata.getFederationRegistrationEndpointURI());
-
-		JSONObject jsonObject = endpointMetadata.toJSONObject();
-
-		ReadOnlyAuthorizationServerEndpointMetadata parsedEndpointMetadata = AuthorizationServerEndpointMetadata.parse(jsonObject);
-
-		assertNull(parsedEndpointMetadata.getAuthorizationEndpointURI());
-		assertNull(parsedEndpointMetadata.getTokenEndpointURI());
-		assertNull(parsedEndpointMetadata.getRegistrationEndpointURI());
-		assertNull(parsedEndpointMetadata.getPushedAuthorizationRequestEndpointURI());
-		assertNull(parsedEndpointMetadata.getRequestObjectEndpoint());
-		assertNull(parsedEndpointMetadata.getIntrospectionEndpointURI());
-		assertNull(parsedEndpointMetadata.getRevocationEndpointURI());
-		assertNull(parsedEndpointMetadata.getDeviceAuthorizationEndpointURI());
-		assertNull(parsedEndpointMetadata.getBackChannelAuthenticationEndpointURI());
-		assertNull(parsedEndpointMetadata.getBackChannelAuthenticationEndpoint());
-		assertNull(endpointMetadata.getFederationRegistrationEndpointURI());
-	}
+                assertTrue(paramNames.contains("authorization_endpoint"));
+                assertTrue(paramNames.contains("token_endpoint"));
+                assertTrue(paramNames.contains("registration_endpoint"));
+                assertTrue(paramNames.contains("pushed_authorization_request_endpoint"));
+                assertTrue(paramNames.contains("request_object_endpoint"));
+                assertTrue(paramNames.contains("introspection_endpoint"));
+                assertTrue(paramNames.contains("revocation_endpoint"));
+                assertTrue(paramNames.contains("device_authorization_endpoint"));
+                assertTrue(paramNames.contains("backchannel_authentication_endpoint"));
+                assertTrue(paramNames.contains("federation_registration_endpoint"));
+                assertEquals(10, paramNames.size());
+        }
 
 
-	@Test
-	void getterAndSetters() throws Exception {
+        @Test
+        void empty()
+                throws Exception {
 
-		AuthorizationServerEndpointMetadata endpointMetadata = new AuthorizationServerEndpointMetadata();
+                AuthorizationServerEndpointMetadata endpointMetadata = new AuthorizationServerEndpointMetadata();
 
-		endpointMetadata.setAuthorizationEndpointURI(new URI("https://c2id.com/authz"));
-		assertEquals(new URI("https://c2id.com/authz"), endpointMetadata.getAuthorizationEndpointURI());
+                assertNull(endpointMetadata.getAuthorizationEndpointURI());
+                assertNull(endpointMetadata.getTokenEndpointURI());
+                assertNull(endpointMetadata.getRegistrationEndpointURI());
+                assertNull(endpointMetadata.getPushedAuthorizationRequestEndpointURI());
+                assertNull(endpointMetadata.getRequestObjectEndpoint());
+                assertNull(endpointMetadata.getIntrospectionEndpointURI());
+                assertNull(endpointMetadata.getRevocationEndpointURI());
+                assertNull(endpointMetadata.getDeviceAuthorizationEndpointURI());
+                assertNull(endpointMetadata.getBackChannelAuthenticationEndpoint());
+                assertNull(endpointMetadata.getFederationRegistrationEndpointURI());
 
-		endpointMetadata.setTokenEndpointURI(new URI("https://c2id.com/token"));
-		assertEquals(new URI("https://c2id.com/token"), endpointMetadata.getTokenEndpointURI());
+                JSONObject jsonObject = endpointMetadata.toJSONObject();
 
-		endpointMetadata.setRegistrationEndpointURI(new URI("https://c2id.com/reg"));
-		assertEquals(new URI("https://c2id.com/reg"), endpointMetadata.getRegistrationEndpointURI());
+                ReadOnlyAuthorizationServerEndpointMetadata parsedEndpointMetadata = AuthorizationServerEndpointMetadata.parse(jsonObject);
 
-		endpointMetadata.setIntrospectionEndpointURI(new URI("https://c2id.com/inspect"));
-		assertEquals(new URI("https://c2id.com/inspect"), endpointMetadata.getIntrospectionEndpointURI());
+                assertNull(parsedEndpointMetadata.getAuthorizationEndpointURI());
+                assertNull(parsedEndpointMetadata.getTokenEndpointURI());
+                assertNull(parsedEndpointMetadata.getRegistrationEndpointURI());
+                assertNull(parsedEndpointMetadata.getPushedAuthorizationRequestEndpointURI());
+                assertNull(parsedEndpointMetadata.getRequestObjectEndpoint());
+                assertNull(parsedEndpointMetadata.getIntrospectionEndpointURI());
+                assertNull(parsedEndpointMetadata.getRevocationEndpointURI());
+                assertNull(parsedEndpointMetadata.getDeviceAuthorizationEndpointURI());
+                assertNull(parsedEndpointMetadata.getBackChannelAuthenticationEndpointURI());
+                assertNull(parsedEndpointMetadata.getBackChannelAuthenticationEndpoint());
+                assertNull(endpointMetadata.getFederationRegistrationEndpointURI());
+        }
 
-		endpointMetadata.setRevocationEndpointURI(new URI("https://c2id.com/revoke"));
-		assertEquals(new URI("https://c2id.com/revoke"), endpointMetadata.getRevocationEndpointURI());
 
-		endpointMetadata.setPushedAuthorizationRequestEndpointURI(new URI("https://c2id.com/par"));
-		assertEquals(new URI("https://c2id.com/par"), endpointMetadata.getPushedAuthorizationRequestEndpointURI());
+        @Test
+        void getterAndSetters()
+                throws Exception {
 
-		endpointMetadata.setRequestObjectEndpoint(new URI("https://c2id.com/jar"));
-		assertEquals(new URI("https://c2id.com/jar"), endpointMetadata.getRequestObjectEndpoint());
+                AuthorizationServerEndpointMetadata endpointMetadata = new AuthorizationServerEndpointMetadata();
 
-		endpointMetadata.setDeviceAuthorizationEndpointURI(new URI("https://c2id.com/device"));
-		assertEquals(new URI("https://c2id.com/device"), endpointMetadata.getDeviceAuthorizationEndpointURI());
+                endpointMetadata.setAuthorizationEndpointURI(new URI("https://c2id.com/authz"));
+                assertEquals(new URI("https://c2id.com/authz"), endpointMetadata.getAuthorizationEndpointURI());
 
-		endpointMetadata.setBackChannelAuthenticationEndpointURI(new URI("https://c2id.com/ciba"));
-		assertEquals(new URI("https://c2id.com/ciba"), endpointMetadata.getBackChannelAuthenticationEndpointURI());
+                endpointMetadata.setTokenEndpointURI(new URI("https://c2id.com/token"));
+                assertEquals(new URI("https://c2id.com/token"), endpointMetadata.getTokenEndpointURI());
 
-		endpointMetadata.setFederationRegistrationEndpointURI(new URI("https://c2id.com/reg/federation"));
-		assertEquals(new URI("https://c2id.com/reg/federation"), endpointMetadata.getFederationRegistrationEndpointURI());
+                endpointMetadata.setRegistrationEndpointURI(new URI("https://c2id.com/reg"));
+                assertEquals(new URI("https://c2id.com/reg"), endpointMetadata.getRegistrationEndpointURI());
 
-		JSONObject jsonObject = endpointMetadata.toJSONObject();
+                endpointMetadata.setIntrospectionEndpointURI(new URI("https://c2id.com/inspect"));
+                assertEquals(new URI("https://c2id.com/inspect"), endpointMetadata.getIntrospectionEndpointURI());
 
-		for (String paramName: AuthorizationServerEndpointMetadata.getRegisteredParameterNames()) {
-			assertTrue(jsonObject.containsKey(paramName), paramName);
-		}
+                endpointMetadata.setRevocationEndpointURI(new URI("https://c2id.com/revoke"));
+                assertEquals(new URI("https://c2id.com/revoke"), endpointMetadata.getRevocationEndpointURI());
 
-		endpointMetadata = AuthorizationServerEndpointMetadata.parse(jsonObject);
+                endpointMetadata.setPushedAuthorizationRequestEndpointURI(new URI("https://c2id.com/par"));
+                assertEquals(new URI("https://c2id.com/par"), endpointMetadata.getPushedAuthorizationRequestEndpointURI());
 
-		assertEquals(new URI("https://c2id.com/authz"), endpointMetadata.getAuthorizationEndpointURI());
-		assertEquals(new URI("https://c2id.com/token"), endpointMetadata.getTokenEndpointURI());
-		assertEquals(new URI("https://c2id.com/reg"), endpointMetadata.getRegistrationEndpointURI());
-		assertEquals(new URI("https://c2id.com/inspect"), endpointMetadata.getIntrospectionEndpointURI());
-		assertEquals(new URI("https://c2id.com/revoke"), endpointMetadata.getRevocationEndpointURI());
-		assertEquals(new URI("https://c2id.com/par"), endpointMetadata.getPushedAuthorizationRequestEndpointURI());
-		assertEquals(new URI("https://c2id.com/jar"), endpointMetadata.getRequestObjectEndpoint());
-		assertEquals(new URI("https://c2id.com/device"), endpointMetadata.getDeviceAuthorizationEndpointURI());
-		assertEquals(new URI("https://c2id.com/ciba"), endpointMetadata.getBackChannelAuthenticationEndpointURI());
-		assertEquals(new URI("https://c2id.com/ciba"), endpointMetadata.getBackChannelAuthenticationEndpoint());
-		assertEquals(new URI("https://c2id.com/reg/federation"), endpointMetadata.getFederationRegistrationEndpointURI());
-	}
+                endpointMetadata.setRequestObjectEndpoint(new URI("https://c2id.com/jar"));
+                assertEquals(new URI("https://c2id.com/jar"), endpointMetadata.getRequestObjectEndpoint());
+
+                endpointMetadata.setDeviceAuthorizationEndpointURI(new URI("https://c2id.com/device"));
+                assertEquals(new URI("https://c2id.com/device"), endpointMetadata.getDeviceAuthorizationEndpointURI());
+
+                endpointMetadata.setBackChannelAuthenticationEndpointURI(new URI("https://c2id.com/ciba"));
+                assertEquals(new URI("https://c2id.com/ciba"), endpointMetadata.getBackChannelAuthenticationEndpointURI());
+
+                endpointMetadata.setFederationRegistrationEndpointURI(new URI("https://c2id.com/reg/federation"));
+                assertEquals(new URI("https://c2id.com/reg/federation"), endpointMetadata.getFederationRegistrationEndpointURI());
+
+                JSONObject jsonObject = endpointMetadata.toJSONObject();
+
+                for (String paramName: AuthorizationServerEndpointMetadata.getRegisteredParameterNames()) {
+                        assertTrue(jsonObject.containsKey(paramName), paramName);
+                }
+
+                endpointMetadata = AuthorizationServerEndpointMetadata.parse(jsonObject);
+
+                assertEquals(new URI("https://c2id.com/authz"), endpointMetadata.getAuthorizationEndpointURI());
+                assertEquals(new URI("https://c2id.com/token"), endpointMetadata.getTokenEndpointURI());
+                assertEquals(new URI("https://c2id.com/reg"), endpointMetadata.getRegistrationEndpointURI());
+                assertEquals(new URI("https://c2id.com/inspect"), endpointMetadata.getIntrospectionEndpointURI());
+                assertEquals(new URI("https://c2id.com/revoke"), endpointMetadata.getRevocationEndpointURI());
+                assertEquals(new URI("https://c2id.com/par"), endpointMetadata.getPushedAuthorizationRequestEndpointURI());
+                assertEquals(new URI("https://c2id.com/jar"), endpointMetadata.getRequestObjectEndpoint());
+                assertEquals(new URI("https://c2id.com/device"), endpointMetadata.getDeviceAuthorizationEndpointURI());
+                assertEquals(new URI("https://c2id.com/ciba"), endpointMetadata.getBackChannelAuthenticationEndpointURI());
+                assertEquals(new URI("https://c2id.com/ciba"), endpointMetadata.getBackChannelAuthenticationEndpoint());
+                assertEquals(new URI("https://c2id.com/reg/federation"), endpointMetadata.getFederationRegistrationEndpointURI());
+        }
 }

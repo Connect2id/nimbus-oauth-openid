@@ -18,60 +18,60 @@
 package com.nimbusds.oauth2.sdk.ciba;
 
 
-import net.minidev.json.JSONObject;
-import org.junit.jupiter.api.Test;
 import com.nimbusds.common.contenttype.ContentType;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import net.minidev.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 class CIBAResponseTest {
 
 
-	@Test
-	void parseRequestAcknowledgement()
-		throws Exception {
+        @Test
+        void parseRequestAcknowledgement()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(200);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("auth_req_id",  "1c266114-a1be-4252-8ad1-04986c5b9ac1");
-		jsonObject.put("expires_in",  120);
-		jsonObject.put("interval",  2);
-		httpResponse.setContent(jsonObject.toJSONString());
+                HTTPResponse httpResponse = new HTTPResponse(200);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("auth_req_id", "1c266114-a1be-4252-8ad1-04986c5b9ac1");
+                jsonObject.put("expires_in", 120);
+                jsonObject.put("interval", 2);
+                httpResponse.setContent(jsonObject.toJSONString());
 
-		CIBAResponse response = CIBAResponse.parse(httpResponse);
+                CIBAResponse response = CIBAResponse.parse(httpResponse);
 
-		CIBARequestAcknowledgement successResponse = response.toRequestAcknowledgement();
+                CIBARequestAcknowledgement successResponse = response.toRequestAcknowledgement();
 
-		assertEquals(new AuthRequestID("1c266114-a1be-4252-8ad1-04986c5b9ac1"), successResponse.getAuthRequestID());
-		assertEquals(120, successResponse.getExpiresIn());
-		assertEquals(2, successResponse.getMinWaitInterval().intValue());
-	}
-
-
-	@Test
-	void parseErrorResponseAsJSONObject()
-		throws Exception {
-
-		CIBAResponse response = CIBAResponse.parse(OAuth2Error.INVALID_REQUEST.toJSONObject());
-		CIBAErrorResponse errorResponse = response.toErrorResponse();
-		assertEquals(OAuth2Error.INVALID_REQUEST, errorResponse.getErrorObject());
-	}
+                assertEquals(new AuthRequestID("1c266114-a1be-4252-8ad1-04986c5b9ac1"), successResponse.getAuthRequestID());
+                assertEquals(120, successResponse.getExpiresIn());
+                assertEquals(2, successResponse.getMinWaitInterval().intValue());
+        }
 
 
-	@Test
-	void parseErrorResponseAsHTTPResponse()
-		throws Exception {
+        @Test
+        void parseErrorResponseAsJSONObject()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_BAD_REQUEST);
-		httpResponse.setContentType("application/json");
-		httpResponse.setContent(OAuth2Error.INVALID_REQUEST.toJSONObject().toJSONString());
+                CIBAResponse response = CIBAResponse.parse(OAuth2Error.INVALID_REQUEST.toJSONObject());
+                CIBAErrorResponse errorResponse = response.toErrorResponse();
+                assertEquals(OAuth2Error.INVALID_REQUEST, errorResponse.getErrorObject());
+        }
 
-		CIBAResponse response = CIBAResponse.parse(httpResponse);
-		CIBAErrorResponse errorResponse = response.toErrorResponse();
-		assertEquals(OAuth2Error.INVALID_REQUEST, errorResponse.getErrorObject());
-	}
+
+        @Test
+        void parseErrorResponseAsHTTPResponse()
+                throws Exception {
+
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_BAD_REQUEST);
+                httpResponse.setContentType("application/json");
+                httpResponse.setContent(OAuth2Error.INVALID_REQUEST.toJSONObject().toJSONString());
+
+                CIBAResponse response = CIBAResponse.parse(httpResponse);
+                CIBAErrorResponse errorResponse = response.toErrorResponse();
+                assertEquals(OAuth2Error.INVALID_REQUEST, errorResponse.getErrorObject());
+        }
 }

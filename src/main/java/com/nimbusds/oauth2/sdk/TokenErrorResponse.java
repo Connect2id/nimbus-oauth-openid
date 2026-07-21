@@ -31,9 +31,7 @@ import java.util.Set;
 
 /**
  * OAuth 2.0 Token error response.
- *
  * <p>Standard token errors:
- *
  * <ul>
  *     <li>{@link OAuth2Error#INVALID_REQUEST}
  *     <li>{@link OAuth2Error#INVALID_CLIENT}
@@ -42,22 +40,17 @@ import java.util.Set;
  *     <li>{@link OAuth2Error#UNSUPPORTED_GRANT_TYPE}
  *     <li>{@link OAuth2Error#INVALID_SCOPE}
  * </ul>
- *
  * <p>Example HTTP response:
- *
  * <pre>
  * HTTP/1.1 400 Bad Request
  * Content-Type: application/json
  * Cache-Control: no-store
  * Pragma: no-cache
- *
  * {
  *  "error": "invalid_request"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 (RFC 6749)
  * </ul>
@@ -66,157 +59,156 @@ import java.util.Set;
 public class TokenErrorResponse extends TokenResponse implements ErrorResponse {
 
 
-	/**
-	 * The standard OAuth 2.0 errors for an Access Token error response.
-	 */
-	private static final Set<ErrorObject> STANDARD_ERRORS;
+        /**
+         * The standard OAuth 2.0 errors for an Access Token error response.
+         */
+        private static final Set<ErrorObject> STANDARD_ERRORS;
 
 
-	static {
-		Set<ErrorObject> errors = new HashSet<>();
-		errors.add(OAuth2Error.INVALID_REQUEST);
-		errors.add(OAuth2Error.INVALID_CLIENT);
-		errors.add(OAuth2Error.INVALID_GRANT);
-		errors.add(OAuth2Error.UNAUTHORIZED_CLIENT);
-		errors.add(OAuth2Error.UNSUPPORTED_GRANT_TYPE);
-		errors.add(OAuth2Error.INVALID_SCOPE);
-		STANDARD_ERRORS = Collections.unmodifiableSet(errors);
-	}
+        static {
+                Set<ErrorObject> errors = new HashSet<>();
+                errors.add(OAuth2Error.INVALID_REQUEST);
+                errors.add(OAuth2Error.INVALID_CLIENT);
+                errors.add(OAuth2Error.INVALID_GRANT);
+                errors.add(OAuth2Error.UNAUTHORIZED_CLIENT);
+                errors.add(OAuth2Error.UNSUPPORTED_GRANT_TYPE);
+                errors.add(OAuth2Error.INVALID_SCOPE);
+                STANDARD_ERRORS = Collections.unmodifiableSet(errors);
+        }
 
 
-	/**
-	 * Gets the standard OAuth 2.0 errors for an Access Token error
-	 * response.
-	 *
-	 * @return The standard errors, as a read-only set.
-	 */
-	public static Set<ErrorObject> getStandardErrors() {
+        /**
+         * Gets the standard OAuth 2.0 errors for an Access Token error response.
+         *
+         * @return The standard errors, as a read-only set.
+         */
+        public static Set<ErrorObject> getStandardErrors() {
 
-		return STANDARD_ERRORS;
-	}
-
-
-	/**
-	 * The error.
-	 */
-	private final ErrorObject error;
+                return STANDARD_ERRORS;
+        }
 
 
-	/**
-	 * Creates a new OAuth 2.0 Access Token error response. No OAuth 2.0
-	 * error is specified.
-	 */
-	protected TokenErrorResponse() {
-
-		error = null;
-	}
+        /**
+         * The error.
+         */
+        private final ErrorObject error;
 
 
-	/**
-	 * Creates a new OAuth 2.0 Access Token error response.
-	 *
-	 * @param error The error. Should match one of the
-	 *              {@link #getStandardErrors standard errors} for a token
-	 *              error response. Must not be {@code null}.
-	 */
-	public TokenErrorResponse(final ErrorObject error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * Creates a new OAuth 2.0 Access Token error response. No OAuth 2.0 error is specified.
+         */
+        protected TokenErrorResponse() {
+
+                error = null;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-
-		return false;
-	}
-
-
-	@Override
-	public ErrorObject getErrorObject() {
-
-		return error;
-	}
+        /**
+         * Creates a new OAuth 2.0 Access Token error response.
+         *
+         * @param error The error. Should match one of the
+         *              {@link #getStandardErrors standard errors} for a token error response. Must
+         *              not be {@code null}.
+         */
+        public TokenErrorResponse(final ErrorObject error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	/**
-	 * Returns the JSON object for this token error response.
-	 *
-	 * @return The JSON object for this token error response.
-	 */
-	public JSONObject toJSONObject() {
+        @Override
+        public boolean indicatesSuccess() {
 
-		JSONObject o = new JSONObject();
-
-		// No error?
-		if (error == null)
-			return o;
-
-		o.putAll(error.toJSONObject());
-
-		return o;
-	}
+                return false;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
+        @Override
+        public ErrorObject getErrorObject() {
 
-		int statusCode = (error != null && error.getHTTPStatusCode() > 0) ?
-			error.getHTTPStatusCode() : HTTPResponse.SC_BAD_REQUEST;
-
-		HTTPResponse httpResponse = new HTTPResponse(statusCode);
-
-		if (error == null)
-			return httpResponse;
-
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
-		httpResponse.setBody(toJSONObject().toString());
-		return httpResponse;
-	}
+                return error;
+        }
 
 
-	/**
-	 * Parses an OAuth 2.0 Token Error response from the specified JSON
-	 * object.
-	 *
-	 * @param jsonObject The JSON object to parse. Its status code must not
-	 *                   be 200 (OK). Must not be {@code null}.
-	 *
-	 * @return The token error response.
-	 *
-	 * @throws ParseException If the JSON object couldn't be parsed to an
-	 *                        OAuth 2.0 Token Error response.
-	 */
-	public static TokenErrorResponse parse(final JSONObject jsonObject)
-		throws ParseException {
+        /**
+         * Returns the JSON object for this token error response.
+         *
+         * @return The JSON object for this token error response.
+         */
+        public JSONObject toJSONObject() {
 
-		// No error code?
-		if (! jsonObject.containsKey("error"))
-			return new TokenErrorResponse();
+                JSONObject o = new JSONObject();
 
-		ErrorObject error = ErrorObject.parse(jsonObject).setHTTPStatusCode(HTTPResponse.SC_BAD_REQUEST);
+                // No error?
+                if (error == null) {
+                        return o;
+                }
 
-		return new TokenErrorResponse(error);
-	}
+                o.putAll(error.toJSONObject());
+
+                return o;
+        }
 
 
-	/**
-	 * Parses an OAuth 2.0 Token Error response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response to parse. Its status code must
-	 *                     not be 200 (OK). Must not be {@code null}.
-	 *
-	 * @return The token error response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to an
-	 *                        OAuth 2.0 Token Error response.
-	 */
-	public static TokenErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        @Override
+        public HTTPResponse toHTTPResponse() {
 
-		httpResponse.ensureStatusCodeNotOK();
-		return new TokenErrorResponse(ErrorObject.parse(httpResponse));
-	}
+                int statusCode = (error != null && error.getHTTPStatusCode() > 0) ?
+                        error.getHTTPStatusCode() : HTTPResponse.SC_BAD_REQUEST;
+
+                HTTPResponse httpResponse = new HTTPResponse(statusCode);
+
+                if (error == null) {
+                        return httpResponse;
+                }
+
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
+                httpResponse.setBody(toJSONObject().toString());
+                return httpResponse;
+        }
+
+
+        /**
+         * Parses an OAuth 2.0 Token Error response from the specified JSON object.
+         *
+         * @param jsonObject The JSON object to parse. Its status code must not be 200 (OK). Must
+         *                   not be {@code null}.
+         *
+         * @return The token error response.
+         *
+         * @throws ParseException If the JSON object couldn't be parsed to an OAuth 2.0 Token Error
+         *                        response.
+         */
+        public static TokenErrorResponse parse(final JSONObject jsonObject)
+                throws ParseException {
+
+                // No error code?
+                if (!jsonObject.containsKey("error")) {
+                        return new TokenErrorResponse();
+                }
+
+                ErrorObject error = ErrorObject.parse(jsonObject).setHTTPStatusCode(HTTPResponse.SC_BAD_REQUEST);
+
+                return new TokenErrorResponse(error);
+        }
+
+
+        /**
+         * Parses an OAuth 2.0 Token Error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response to parse. Its status code must not be 200 (OK).
+         *                     Must not be {@code null}.
+         *
+         * @return The token error response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to an OAuth 2.0 Token
+         *                        Error response.
+         */
+        public static TokenErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCodeNotOK();
+                return new TokenErrorResponse(ErrorObject.parse(httpResponse));
+        }
 }

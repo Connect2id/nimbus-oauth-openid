@@ -30,18 +30,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class AuthorizationDetailTest {
 
 
-	@Test
-	void minimal()
-		throws Exception {
+        @Test
+        void minimal()
+                throws Exception {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
 
@@ -62,9 +59,9 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void allStandardFields()
-		throws Exception {
+        @Test
+        void allStandardFields()
+                throws Exception {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
                 List<Location> locations = Arrays.asList(new Location("rs1"), new Location("rs2"));
@@ -111,8 +108,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void builderMethodsNulls() {
+        @Test
+        void builderMethodsNulls() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
                 List<Location> locations = Arrays.asList(new Location("rs1"), new Location("rs2"));
@@ -150,8 +147,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void builderCustomField() {
+        @Test
+        void builderCustomField() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
                 String ref = "d0b3b92b-dddd-437d-a23e-faabc55f9647";
@@ -170,8 +167,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void emptyIdentifier() {
+        @Test
+        void emptyIdentifier() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
 
@@ -183,8 +180,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void blankIdentifier() {
+        @Test
+        void blankIdentifier() {
 
                 AuthorizationType type = new AuthorizationType("payment_initiation");
 
@@ -196,18 +193,19 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void getStringFieldIllegalValue() throws Exception {
+        @Test
+        void getStringFieldIllegalValue()
+                throws Exception {
 
                 String json =
                         "{" +
-                        "  \"type\": \"payment_initiation\"," +
-                        "  \"actions\": [" +
-                        "     \"initiate\"," +
-                        "     \"status\"," +
-                        "     \"cancel\"" +
-                        "  ]" +
-                        "}";
+                                "  \"type\": \"payment_initiation\"," +
+                                "  \"actions\": [" +
+                                "     \"initiate\"," +
+                                "     \"status\"," +
+                                "     \"cancel\"" +
+                                "  ]" +
+                                "}";
 
                 AuthorizationDetail detail = AuthorizationDetail.parse(JSONObjectUtils.parse(json));
 
@@ -215,18 +213,19 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void getJSONObjectFieldIllegalValue() throws Exception {
+        @Test
+        void getJSONObjectFieldIllegalValue()
+                throws Exception {
 
                 String json =
                         "{" +
-                        "  \"type\": \"payment_initiation\"," +
-                        "  \"actions\": [" +
-                        "     \"initiate\"," +
-                        "     \"status\"," +
-                        "     \"cancel\"" +
-                        "  ]" +
-                        "}";
+                                "  \"type\": \"payment_initiation\"," +
+                                "  \"actions\": [" +
+                                "     \"initiate\"," +
+                                "     \"status\"," +
+                                "     \"cancel\"" +
+                                "  ]" +
+                                "}";
 
                 AuthorizationDetail detail = AuthorizationDetail.parse(JSONObjectUtils.parse(json));
 
@@ -234,32 +233,32 @@ class AuthorizationDetailTest {
         }
 
 
-	// https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
-	@Test
-	void parseExampleFigure2()
-		throws Exception {
+        // https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
+        @Test
+        void parseExampleFigure2()
+                throws Exception {
 
                 String json =
                         "{" +
-                        "  \"type\": \"payment_initiation\"," +
-                        "  \"actions\": [" +
-                        "     \"initiate\"," +
-                        "     \"status\"," +
-                        "     \"cancel\"" +
-                        "  ]," +
-                        "  \"locations\": [" +
-                        "     \"https://example.com/payments\"" +
-                        "  ]," +
-                        "  \"instructedAmount\": {" +
-                        "     \"currency\": \"EUR\"," +
-                        "     \"amount\": \"123.50\"" +
-                        "  }," +
-                        "  \"creditorName\": \"Merchant A\"," +
-                        "  \"creditorAccount\": {" +
-                        "     \"iban\": \"DE02100100109307118603\"" +
-                        "  }," +
-                        "  \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
-                        "}";
+                                "  \"type\": \"payment_initiation\"," +
+                                "  \"actions\": [" +
+                                "     \"initiate\"," +
+                                "     \"status\"," +
+                                "     \"cancel\"" +
+                                "  ]," +
+                                "  \"locations\": [" +
+                                "     \"https://example.com/payments\"" +
+                                "  ]," +
+                                "  \"instructedAmount\": {" +
+                                "     \"currency\": \"EUR\"," +
+                                "     \"amount\": \"123.50\"" +
+                                "  }," +
+                                "  \"creditorName\": \"Merchant A\"," +
+                                "  \"creditorAccount\": {" +
+                                "     \"iban\": \"DE02100100109307118603\"" +
+                                "  }," +
+                                "  \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
+                                "}";
 
                 AuthorizationDetail detail = AuthorizationDetail.parse(JSONObjectUtils.parse(json));
 
@@ -294,32 +293,32 @@ class AuthorizationDetailTest {
         }
 
 
-	// https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
-	@Test
-	void buildExampleFigure2()
-		throws Exception {
+        // https://www.rfc-editor.org/rfc/rfc9396.html#figure-2
+        @Test
+        void buildExampleFigure2()
+                throws Exception {
 
                 String json =
                         "{" +
-                        "  \"type\": \"payment_initiation\"," +
-                        "  \"actions\": [" +
-                        "     \"initiate\"," +
-                        "     \"status\"," +
-                        "     \"cancel\"" +
-                        "  ]," +
-                        "  \"locations\": [" +
-                        "     \"https://example.com/payments\"" +
-                        "  ]," +
-                        "  \"instructedAmount\": {" +
-                        "     \"currency\": \"EUR\"," +
-                        "     \"amount\": \"123.50\"" +
-                        "  }," +
-                        "  \"creditorName\": \"Merchant A\"," +
-                        "  \"creditorAccount\": {" +
-                        "     \"iban\": \"DE02100100109307118603\"" +
-                        "  }," +
-                        "  \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
-                        "}";
+                                "  \"type\": \"payment_initiation\"," +
+                                "  \"actions\": [" +
+                                "     \"initiate\"," +
+                                "     \"status\"," +
+                                "     \"cancel\"" +
+                                "  ]," +
+                                "  \"locations\": [" +
+                                "     \"https://example.com/payments\"" +
+                                "  ]," +
+                                "  \"instructedAmount\": {" +
+                                "     \"currency\": \"EUR\"," +
+                                "     \"amount\": \"123.50\"" +
+                                "  }," +
+                                "  \"creditorName\": \"Merchant A\"," +
+                                "  \"creditorAccount\": {" +
+                                "     \"iban\": \"DE02100100109307118603\"" +
+                                "  }," +
+                                "  \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
+                                "}";
 
                 JSONObject instructedAmount = new JSONObject();
                 instructedAmount.put("currency", "EUR");
@@ -346,8 +345,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void parseMissingType() {
+        @Test
+        void parseMissingType() {
 
                 try {
                         AuthorizationDetail.parse(new JSONObject());
@@ -358,8 +357,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void parseIllegalType() {
+        @Test
+        void parseIllegalType() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", 123); // must be string
@@ -373,8 +372,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void parseEmptyType() {
+        @Test
+        void parseEmptyType() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", ""); // must be string
@@ -388,8 +387,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void parseBlankType() {
+        @Test
+        void parseBlankType() {
 
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", " "); // must be string
@@ -403,9 +402,9 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void parseArrayExampleFigure9()
-		throws Exception {
+        @Test
+        void parseArrayExampleFigure9()
+                throws Exception {
 
                 String json = "[" +
                         "   {" +
@@ -482,9 +481,9 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void arraySerializeParse()
-		throws Exception {
+        @Test
+        void arraySerializeParse()
+                throws Exception {
 
                 AuthorizationDetail detail_1 = new AuthorizationDetail.Builder(new AuthorizationType("api_1"))
                         .build();
@@ -505,17 +504,17 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void parseArrayEmpty()
-		throws Exception {
+        @Test
+        void parseArrayEmpty()
+                throws Exception {
 
-                assertTrue(AuthorizationDetail.parseList(Collections.<JSONObject>emptyList()).isEmpty());
+                assertTrue(AuthorizationDetail.parseList(Collections.emptyList()).isEmpty());
         }
 
 
-	@Test
-	void parseArrayIllegalObjects()
-		throws Exception {
+        @Test
+        void parseArrayIllegalObjects()
+                throws Exception {
 
                 String json = "[{},{}]";
 
@@ -538,8 +537,8 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void parseArrayIllegalJSON() {
+        @Test
+        void parseArrayIllegalJSON() {
 
                 try {
                         AuthorizationDetail.parseList("xxx");
@@ -550,14 +549,14 @@ class AuthorizationDetailTest {
         }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void inequality() {
 
                 AuthorizationDetail detail_1 = new AuthorizationDetail.Builder(new AuthorizationType("account_information")).build();
                 AuthorizationDetail detail_2 = new AuthorizationDetail.Builder(new AuthorizationType("payment_initiation")).build();
 
                 assertNotSame(detail_1, detail_2);
 
-		assertNotSame("abc", detail_1);
+                assertNotSame("abc", detail_1);
         }
 }

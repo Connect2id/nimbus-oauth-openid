@@ -18,11 +18,11 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import org.junit.jupiter.api.Test;
+
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
-
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -34,33 +34,33 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 class IdentifierTest {
 
 
-	@Test
-	void constant() {
+        @Test
+        void constant() {
 
-		assertEquals(32, Identifier.DEFAULT_BYTE_LENGTH);
-	}
-
-
-	@Test
-	void forSerializableInstance() {
-
-		assertInstanceOf(Serializable.class, (new Identifier() {
-
-			public boolean equals(final Object object) {
-				return true;
-			}
-
-		}));
-	}
+                assertEquals(32, Identifier.DEFAULT_BYTE_LENGTH);
+        }
 
 
-	@Test
-	void toStringListOmitNullItems() {
+        @Test
+        void forSerializableInstance() {
 
-		List<Identifier> in = Arrays.asList(new Identifier("a"), new Identifier("b"), null, new Identifier("c"), null);
+                assertInstanceOf(Serializable.class, (new Identifier() {
 
-		List<String> out = Identifier.toStringList(in);
+                        public boolean equals(final Object object) {
+                                return true;
+                        }
 
-		assertEquals(Arrays.asList("a", "b", "c"), out);
-	}
+                }));
+        }
+
+
+        @Test
+        void toStringListOmitNullItems() {
+
+                List<Identifier> in = Arrays.asList(new Identifier("a"), new Identifier("b"), null, new Identifier("c"), null);
+
+                List<String> out = Identifier.toStringList(in);
+
+                assertEquals(Arrays.asList("a", "b", "c"), out);
+        }
 }

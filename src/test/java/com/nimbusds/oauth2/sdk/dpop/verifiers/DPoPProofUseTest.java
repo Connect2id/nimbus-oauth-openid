@@ -23,11 +23,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+
 class DPoPProofUseTest {
 
 
-	@Test
-	void constructorAndGetters_zeroMaxAge() {
+        @Test
+        void constructorAndGetters_zeroMaxAge() {
 
                 DPoPIssuer issuer = new DPoPIssuer("123");
                 JWTID jti = new JWTID("ooc6kiL3");
@@ -38,8 +39,8 @@ class DPoPProofUseTest {
         }
 
 
-	@Test
-	void constructorAndGetters_positiveMaxAge() {
+        @Test
+        void constructorAndGetters_positiveMaxAge() {
 
                 DPoPIssuer issuer = new DPoPIssuer("123");
                 JWTID jti = new JWTID("ooc6kiL3");
@@ -50,8 +51,8 @@ class DPoPProofUseTest {
         }
 
 
-	@Test
-	void rejectNegativeMaxAge() {
+        @Test
+        void rejectNegativeMaxAge() {
                 DPoPIssuer issuer = new DPoPIssuer("123");
                 JWTID jti = new JWTID("ooc6kiL3");
                 try {

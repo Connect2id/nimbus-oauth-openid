@@ -25,116 +25,114 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class CollectionUtilsTest {
 
 
-	@Test
-	void contains() {
-		
-		Collection<String> collection = Arrays.asList("a", "b", "c");
+        @Test
+        void contains() {
 
-		assertTrue(CollectionUtils.contains(collection, "a"));
-		assertTrue(CollectionUtils.contains(collection, "b"));
-		assertTrue(CollectionUtils.contains(collection, "c"));
-		assertFalse(CollectionUtils.contains(collection, "d"));
-		assertFalse(CollectionUtils.contains(collection, null));
-	}
+                Collection<String> collection = Arrays.asList("a", "b", "c");
 
-
-	@Test
-	void containsNull() {
-		
-		assertFalse(CollectionUtils.contains(null, "d"));
-		assertFalse(CollectionUtils.contains(null, null));
-	}
+                assertTrue(CollectionUtils.contains(collection, "a"));
+                assertTrue(CollectionUtils.contains(collection, "b"));
+                assertTrue(CollectionUtils.contains(collection, "c"));
+                assertFalse(CollectionUtils.contains(collection, "d"));
+                assertFalse(CollectionUtils.contains(collection, null));
+        }
 
 
-	@Test
-	void intersect() {
-		
-		assertFalse(CollectionUtils.intersect(null, null));
-		assertFalse(CollectionUtils.intersect(null, Collections.emptySet()));
-		assertFalse(CollectionUtils.intersect(Collections.emptySet(), Collections.emptySet()));
-		assertFalse(CollectionUtils.intersect(Collections.emptySet(), null));
+        @Test
+        void containsNull() {
 
-		assertTrue(CollectionUtils.intersect(Collections.singleton("1"), Collections.singleton("1")));
-		assertTrue(CollectionUtils.intersect(new HashSet<>(Arrays.asList("1", "2")), new HashSet<>(Arrays.asList("2", "3"))));
-
-		assertFalse(CollectionUtils.intersect(new HashSet<>(Arrays.asList("1", "2")), new HashSet<>(Arrays.asList("3", "4"))));
-		assertFalse(CollectionUtils.intersect(Collections.singleton("1"), Collections.singleton("2")));
-	}
+                assertFalse(CollectionUtils.contains(null, "d"));
+                assertFalse(CollectionUtils.contains(null, null));
+        }
 
 
-	@Test
-	void isEmptyNull() {
+        @Test
+        void intersect() {
 
-		assertTrue(CollectionUtils.isEmpty(null));
-	}
+                assertFalse(CollectionUtils.intersect(null, null));
+                assertFalse(CollectionUtils.intersect(null, Collections.emptySet()));
+                assertFalse(CollectionUtils.intersect(Collections.emptySet(), Collections.emptySet()));
+                assertFalse(CollectionUtils.intersect(Collections.emptySet(), null));
 
+                assertTrue(CollectionUtils.intersect(Collections.singleton("1"), Collections.singleton("1")));
+                assertTrue(CollectionUtils.intersect(new HashSet<>(Arrays.asList("1", "2")), new HashSet<>(Arrays.asList("2", "3"))));
 
-	@Test
-	void isEmptyEmpty() {
-
-		assertTrue(CollectionUtils.isEmpty(Collections.emptyList()));
-		assertTrue(CollectionUtils.isEmpty(Collections.emptySet()));
-	}
-
-
-	@Test
-	void isEmptyNonEmpty() {
-
-		assertFalse(CollectionUtils.isEmpty(Collections.singleton("a")));
-		assertFalse(CollectionUtils.isEmpty(Arrays.asList("a", "b")));
-	}
+                assertFalse(CollectionUtils.intersect(new HashSet<>(Arrays.asList("1", "2")), new HashSet<>(Arrays.asList("3", "4"))));
+                assertFalse(CollectionUtils.intersect(Collections.singleton("1"), Collections.singleton("2")));
+        }
 
 
-	@Test
-	void isNotEmptyNull() {
+        @Test
+        void isEmptyNull() {
 
-		assertFalse(CollectionUtils.isNotEmpty(null));
-	}
-
-
-	@Test
-	void isNotEmptyEmpty() {
-
-		assertFalse(CollectionUtils.isNotEmpty(Collections.emptyList()));
-		assertFalse(CollectionUtils.isNotEmpty(Collections.emptySet()));
-	}
+                assertTrue(CollectionUtils.isEmpty(null));
+        }
 
 
-	@Test
-	void isNotEmptyNonEmpty() {
+        @Test
+        void isEmptyEmpty() {
 
-		assertTrue(CollectionUtils.isNotEmpty(Collections.singleton("a")));
-		assertTrue(CollectionUtils.isNotEmpty(Arrays.asList("a", "b")));
-	}
-
-
-	@Test
-	void ensureNonNullItemsNull() {
-
-		CollectionUtils.ensureNonNullItems(null);
-	}
+                assertTrue(CollectionUtils.isEmpty(Collections.emptyList()));
+                assertTrue(CollectionUtils.isEmpty(Collections.emptySet()));
+        }
 
 
-	@Test
-	void ensureNonNullItemsNoNullItems() {
+        @Test
+        void isEmptyNonEmpty() {
 
-		CollectionUtils.ensureNonNullItems(Arrays.asList("a", "b", "c"));
-		CollectionUtils.ensureNonNullItems(Collections.emptyList());
-	}
+                assertFalse(CollectionUtils.isEmpty(Collections.singleton("a")));
+                assertFalse(CollectionUtils.isEmpty(Arrays.asList("a", "b")));
+        }
 
 
-	@Test
-	void ensureNonNullItemsWithNullItems() {
-		assertThrows(IllegalArgumentException.class, () ->
+        @Test
+        void isNotEmptyNull() {
 
-			CollectionUtils.ensureNonNullItems(Arrays.asList("a", null, "c")));
-	}
+                assertFalse(CollectionUtils.isNotEmpty(null));
+        }
+
+
+        @Test
+        void isNotEmptyEmpty() {
+
+                assertFalse(CollectionUtils.isNotEmpty(Collections.emptyList()));
+                assertFalse(CollectionUtils.isNotEmpty(Collections.emptySet()));
+        }
+
+
+        @Test
+        void isNotEmptyNonEmpty() {
+
+                assertTrue(CollectionUtils.isNotEmpty(Collections.singleton("a")));
+                assertTrue(CollectionUtils.isNotEmpty(Arrays.asList("a", "b")));
+        }
+
+
+        @Test
+        void ensureNonNullItemsNull() {
+
+                CollectionUtils.ensureNonNullItems(null);
+        }
+
+
+        @Test
+        void ensureNonNullItemsNoNullItems() {
+
+                CollectionUtils.ensureNonNullItems(Arrays.asList("a", "b", "c"));
+                CollectionUtils.ensureNonNullItems(Collections.emptyList());
+        }
+
+
+        @Test
+        void ensureNonNullItemsWithNullItems() {
+                assertThrows(IllegalArgumentException.class, ()->
+
+                        CollectionUtils.ensureNonNullItems(Arrays.asList("a", null, "c")));
+        }
 }

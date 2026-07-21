@@ -17,143 +17,143 @@
 
 package com.nimbusds.oauth2.sdk.device;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 
 class UserCodeTest {
 
-	@Test
-	void valueConstructor() {
 
-		String value = "abc";
+        @Test
+        void valueConstructor() {
 
-		UserCode code = new UserCode(value);
+                String value = "abc";
 
-		assertEquals(value, code.getValue());
-		assertEquals(value, code.toString());
-		assertEquals(UserCode.LETTER_CHAR_SET, code.getCharset());
-		assertEquals("BC", code.getStrippedValue());
-	}
+                UserCode code = new UserCode(value);
 
-
-	@Test
-	void valueAndCharsetConstructor() {
-
-		String value = "12345678";
-
-		UserCode code = new UserCode(value, UserCode.DIGIT_CHAR_SET);
-
-		assertEquals(value, code.getValue());
-		assertEquals(value, code.toString());
-		assertEquals(UserCode.DIGIT_CHAR_SET, code.getCharset());
-		assertEquals("12345678", code.getStrippedValue());
-	}
+                assertEquals(value, code.getValue());
+                assertEquals(value, code.toString());
+                assertEquals(UserCode.LETTER_CHAR_SET, code.getCharset());
+                assertEquals("BC", code.getStrippedValue());
+        }
 
 
-	@Test
-	void emptyValue() {
+        @Test
+        void valueAndCharsetConstructor() {
 
-		try {
-			new UserCode("");
+                String value = "12345678";
 
-			fail("Failed to raise exception");
+                UserCode code = new UserCode(value, UserCode.DIGIT_CHAR_SET);
 
-		} catch (IllegalArgumentException e) {
-
-			// ok
-		}
-	}
-
-
-	@Test
-	void equality() {
-
-		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
-
-		UserCode c2 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
-
-		assertEquals(c1, c2);
-	}
+                assertEquals(value, code.getValue());
+                assertEquals(value, code.toString());
+                assertEquals(UserCode.DIGIT_CHAR_SET, code.getCharset());
+                assertEquals("12345678", code.getStrippedValue());
+        }
 
 
-	@Test
-	void equalityStripped() {
+        @Test
+        void emptyValue() {
 
-		UserCode c1 = new UserCode("abc-def", UserCode.LETTER_CHAR_SET);
+                try {
+                        new UserCode("");
 
-		UserCode c2 = new UserCode("1ABCDEF8", UserCode.LETTER_CHAR_SET);
+                        fail("Failed to raise exception");
 
-		assertEquals(c1, c2);
-	}
+                } catch (IllegalArgumentException e) {
 
-
-	@Test
-	void inequality() {
-
-		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
-
-		UserCode c2 = new UserCode("def", UserCode.LETTER_CHAR_SET);
-
-		assertNotEquals(c1, c2);
-	}
+                        // ok
+                }
+        }
 
 
-	@Test
-	void inequalityNull() {
+        @Test
+        void equality() {
 
-		UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
+                UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
-		assertNotEquals(null, c1);
-	}
+                UserCode c2 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
-
-	@Test
-	void testHashCode() {
-
-		UserCode c1 = new UserCode("abc");
-
-		UserCode c2 = new UserCode("abc");
-
-		assertEquals(c1.hashCode(), c2.hashCode());
-	}
+                assertEquals(c1, c2);
+        }
 
 
-	@Test
-	void generation() {
+        @Test
+        void equalityStripped() {
 
-		UserCode code = new UserCode();
+                UserCode c1 = new UserCode("abc-def", UserCode.LETTER_CHAR_SET);
 
-//		System.out.println("Random user code (default length): " + code);
+                UserCode c2 = new UserCode("1ABCDEF8", UserCode.LETTER_CHAR_SET);
 
-		assertEquals(8 + 1, code.toString().length());
-		assertEquals(8, code.getStrippedValue().length());
-	}
-
-
-	@Test
-	void generationVarLengthAndCharset() {
-
-		UserCode code = new UserCode(UserCode.DIGIT_CHAR_SET, 16);
-
-//		System.out.println("Random user code (16 char length): " + code);
-
-		assertEquals(16 + 3, code.toString().length());
-		assertEquals(16, code.getStrippedValue().length());
-	}
+                assertEquals(c1, c2);
+        }
 
 
-	@Test
-	void jsonValue() {
+        @Test
+        void inequality() {
 
-		UserCode code = new UserCode("abc");
+                UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
 
-		String json = code.toJSONString();
+                UserCode c2 = new UserCode("def", UserCode.LETTER_CHAR_SET);
 
-//		System.out.println("\"user_code\":" + json);
+                assertNotEquals(c1, c2);
+        }
 
-		assertEquals("\"abc\"", json);
-	}
+
+        @Test
+        void inequalityNull() {
+
+                UserCode c1 = new UserCode("abc", UserCode.LETTER_CHAR_SET);
+
+                assertNotEquals(null, c1);
+        }
+
+
+        @Test
+        void testHashCode() {
+
+                UserCode c1 = new UserCode("abc");
+
+                UserCode c2 = new UserCode("abc");
+
+                assertEquals(c1.hashCode(), c2.hashCode());
+        }
+
+
+        @Test
+        void generation() {
+
+                UserCode code = new UserCode();
+
+                //		System.out.println("Random user code (default length): " + code);
+
+                assertEquals(8 + 1, code.toString().length());
+                assertEquals(8, code.getStrippedValue().length());
+        }
+
+
+        @Test
+        void generationVarLengthAndCharset() {
+
+                UserCode code = new UserCode(UserCode.DIGIT_CHAR_SET, 16);
+
+                //		System.out.println("Random user code (16 char length): " + code);
+
+                assertEquals(16 + 3, code.toString().length());
+                assertEquals(16, code.getStrippedValue().length());
+        }
+
+
+        @Test
+        void jsonValue() {
+
+                UserCode code = new UserCode("abc");
+
+                String json = code.toJSONString();
+
+                //		System.out.println("\"user_code\":" + json);
+
+                assertEquals("\"abc\"", json);
+        }
 }

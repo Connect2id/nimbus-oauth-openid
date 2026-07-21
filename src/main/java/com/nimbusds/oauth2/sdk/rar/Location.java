@@ -22,11 +22,10 @@ import net.jcip.annotations.Immutable;
 
 import java.net.URI;
 
+
 /**
  * Location, such as resource server URI.
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  * </ul>

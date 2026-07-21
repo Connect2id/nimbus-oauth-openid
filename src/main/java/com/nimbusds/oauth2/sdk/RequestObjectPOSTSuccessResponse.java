@@ -34,14 +34,11 @@ import java.util.Objects;
 
 /**
  * Request object POST success response.
- *
  * <p>Example request object POST success response:
- *
  * <pre>
  * HTTP/1.1 201 Created
  * Date: Tue, 2 May 2017 15:22:31 GMT
  * Content-Type: application/json
- *
  * {
  *   "iss"         : "https://c2id.com",
  *   "aud"         : "s6bhdrkqt3",
@@ -49,9 +46,7 @@ import java.util.Objects;
  *   "exp"         : 1493738581
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Financial-grade API - Part 2: Read and Write API Security Profile
  *     <li>The OAuth 2.0 Authorization Framework: JWT Secured Authorization
@@ -63,163 +58,158 @@ import java.util.Objects;
 public final class RequestObjectPOSTSuccessResponse extends RequestObjectPOSTResponse implements SuccessResponse {
 
 
-	/**
-	 * The issuer.
-	 */
-	private final Issuer iss;
+        /**
+         * The issuer.
+         */
+        private final Issuer iss;
 
 
-	/**
-	 * The audience (client ID).
-	 */
-	private final Audience aud;
+        /**
+         * The audience (client ID).
+         */
+        private final Audience aud;
 
 
-	/**
-	 * The request URI.
-	 */
-	private final URI requestURI;
+        /**
+         * The request URI.
+         */
+        private final URI requestURI;
 
 
-	/**
-	 * The request URI expiration time.
-	 */
-	private final Date exp;
+        /**
+         * The request URI expiration time.
+         */
+        private final Date exp;
 
 
-	/**
-	 * Creates a new request object POST success response.
-	 *
-	 * @param iss        The issuer. Must not be {@code null}.
-	 * @param aud        The audience (the intended client ID). Must not be
-	 *                   {@code null}.
-	 * @param requestURI The request URI. Must not be {@code null}.
-	 * @param exp        The request URI expiration time. Must not be
-	 *                   {@code null}.
-	 */
-	public RequestObjectPOSTSuccessResponse(final Issuer iss,
-						final Audience aud,
-						final URI requestURI,
-						final Date exp) {
-		this.iss = Objects.requireNonNull(iss);
-		this.aud = Objects.requireNonNull(aud);
-		this.requestURI = Objects.requireNonNull(requestURI);
-		this.exp = Objects.requireNonNull(exp);
-	}
+        /**
+         * Creates a new request object POST success response.
+         *
+         * @param iss        The issuer. Must not be {@code null}.
+         * @param aud        The audience (the intended client ID). Must not be {@code null}.
+         * @param requestURI The request URI. Must not be {@code null}.
+         * @param exp        The request URI expiration time. Must not be {@code null}.
+         */
+        public RequestObjectPOSTSuccessResponse(final Issuer iss,
+                                                final Audience aud,
+                                                final URI requestURI,
+                                                final Date exp) {
+                this.iss = Objects.requireNonNull(iss);
+                this.aud = Objects.requireNonNull(aud);
+                this.requestURI = Objects.requireNonNull(requestURI);
+                this.exp = Objects.requireNonNull(exp);
+        }
 
 
-	/**
-	 * Returns the issuer.
-	 *
-	 * @return The issuer.
-	 */
-	public Issuer getIssuer() {
-		return iss;
-	}
+        /**
+         * Returns the issuer.
+         *
+         * @return The issuer.
+         */
+        public Issuer getIssuer() {
+                return iss;
+        }
 
 
-	/**
-	 * Returns the audience (the intended client ID).
-	 *
-	 * @return The audience.
-	 */
-	public Audience getAudience() {
-		return aud;
-	}
+        /**
+         * Returns the audience (the intended client ID).
+         *
+         * @return The audience.
+         */
+        public Audience getAudience() {
+                return aud;
+        }
 
 
-	/**
-	 * Returns the request URI.
-	 *
-	 * @return The request URI.
-	 */
-	public URI getRequestURI() {
-		return requestURI;
-	}
+        /**
+         * Returns the request URI.
+         *
+         * @return The request URI.
+         */
+        public URI getRequestURI() {
+                return requestURI;
+        }
 
 
-	/**
-	 * Returns the expiration time.
-	 *
-	 * @return The expiration time.
-	 */
-	public Date getExpirationTime() {
-		return exp;
-	}
+        /**
+         * Returns the expiration time.
+         *
+         * @return The expiration time.
+         */
+        public Date getExpirationTime() {
+                return exp;
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return true;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return true;
+        }
 
 
-	/**
-	 * Returns a JSON object representation of this request object POST
-	 * success response.
-	 *
-	 * @return The JSON object.
-	 */
-	public JSONObject toJSONObject() {
+        /**
+         * Returns a JSON object representation of this request object POST success response.
+         *
+         * @return The JSON object.
+         */
+        public JSONObject toJSONObject() {
 
-		JSONObject jsonObject = new JSONObject();
+                JSONObject jsonObject = new JSONObject();
 
-		jsonObject.put("iss", iss.getValue());
-		jsonObject.put("aud", aud.getValue());
-		jsonObject.put("request_uri", requestURI.toString());
-		jsonObject.put("exp", DateUtils.toSecondsSinceEpoch(exp));
+                jsonObject.put("iss", iss.getValue());
+                jsonObject.put("aud", aud.getValue());
+                jsonObject.put("request_uri", requestURI.toString());
+                jsonObject.put("exp", DateUtils.toSecondsSinceEpoch(exp));
 
-		return jsonObject;
-	}
-
-
-	@Override
-	public HTTPResponse toHTTPResponse() {
-
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_CREATED);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setContent(toJSONObject().toJSONString());
-		return httpResponse;
-	}
+                return jsonObject;
+        }
 
 
-	/**
-	 * Parses a request object POST success response from the specified
-	 * JSON object.
-	 *
-	 * @param jsonObject The JSON object to parse. Must not be {@code null}.
-	 *
-	 * @return The request object POST success response.
-	 *
-	 * @throws ParseException If the JSON object couldn't be parsed to a
-	 *                        request object POST success response.
-	 */
-	public static RequestObjectPOSTSuccessResponse parse(final JSONObject jsonObject)
-		throws ParseException {
+        @Override
+        public HTTPResponse toHTTPResponse() {
 
-		return new RequestObjectPOSTSuccessResponse(
-			new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "iss")),
-			new Audience(JSONObjectUtils.getNonBlankString(jsonObject, "aud")),
-			JSONObjectUtils.getURI(jsonObject, "request_uri"),
-			DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "exp")));
-	}
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_CREATED);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setContent(toJSONObject().toJSONString());
+                return httpResponse;
+        }
 
 
-	/**
-	 * Parses a request object POST success response from the specified
-	 * HTTP response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The request object POST success response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        request object POST success response.
-	 */
-	public static RequestObjectPOSTSuccessResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Parses a request object POST success response from the specified JSON object.
+         *
+         * @param jsonObject The JSON object to parse. Must not be {@code null}.
+         *
+         * @return The request object POST success response.
+         *
+         * @throws ParseException If the JSON object couldn't be parsed to a request object POST
+         *                        success response.
+         */
+        public static RequestObjectPOSTSuccessResponse parse(final JSONObject jsonObject)
+                throws ParseException {
 
-		httpResponse.ensureStatusCode(HTTPResponse.SC_CREATED, HTTPResponse.SC_OK);
-		return parse(httpResponse.getContentAsJSONObject());
-	}
+                return new RequestObjectPOSTSuccessResponse(
+                        new Issuer(JSONObjectUtils.getNonBlankString(jsonObject, "iss")),
+                        new Audience(JSONObjectUtils.getNonBlankString(jsonObject, "aud")),
+                        JSONObjectUtils.getURI(jsonObject, "request_uri"),
+                        DateUtils.fromSecondsSinceEpoch(JSONObjectUtils.getNonNegativeLong(jsonObject, "exp")));
+        }
+
+
+        /**
+         * Parses a request object POST success response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The request object POST success response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a request object POST
+         *                        success response.
+         */
+        public static RequestObjectPOSTSuccessResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
+
+                httpResponse.ensureStatusCode(HTTPResponse.SC_CREATED, HTTPResponse.SC_OK);
+                return parse(httpResponse.getContentAsJSONObject());
+        }
 }

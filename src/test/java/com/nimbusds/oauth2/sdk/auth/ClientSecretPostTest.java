@@ -18,81 +18,78 @@
 package com.nimbusds.oauth2.sdk.auth;
 
 
-import java.util.*;
-
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import org.junit.jupiter.api.Test;
+
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ClientSecretPostTest {
 
 
-	@Test
-	void serializeAndParse()
-		throws Exception {
+        @Test
+        void serializeAndParse()
+                throws Exception {
 
-		// Test vectors from OAuth 2.0 RFC
+                // Test vectors from OAuth 2.0 RFC
 
-		final String id = "s6BhdRkqt3";
-		final String pw = "7Fjfp0ZBr1KtDRbnfVdmIw";
+                final String id = "s6BhdRkqt3";
+                final String pw = "7Fjfp0ZBr1KtDRbnfVdmIw";
 
-		ClientID clientID = new ClientID(id);
-		Secret secret = new Secret(pw);
+                ClientID clientID = new ClientID(id);
+                Secret secret = new Secret(pw);
 
-		ClientSecretPost csp = new ClientSecretPost(clientID, secret);
+                ClientSecretPost csp = new ClientSecretPost(clientID, secret);
 
-		assertInstanceOf(PlainClientSecret.class, csp);
+                assertInstanceOf(PlainClientSecret.class, csp);
 
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, csp.getMethod());
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, csp.getMethod());
 
-		assertEquals(new HashSet<>(Arrays.asList("client_id", "client_secret")), csp.getFormParameterNames());
+                assertEquals(new HashSet<>(Arrays.asList("client_id", "client_secret")), csp.getFormParameterNames());
 
-		assertEquals(id, csp.getClientID().getValue());
-		assertEquals(pw, csp.getClientSecret().getValue());
+                assertEquals(id, csp.getClientID().getValue());
+                assertEquals(pw, csp.getClientSecret().getValue());
 
-		Map<String,List<String>> params = csp.toParameters();
+                Map<String, List<String>> params = csp.toParameters();
 
-		assertEquals(Collections.singletonList(id), params.get("client_id"));
-		assertEquals(Collections.singletonList(pw), params.get("client_secret"));
-		assertEquals(2, params.size());
+                assertEquals(Collections.singletonList(id), params.get("client_id"));
+                assertEquals(Collections.singletonList(pw), params.get("client_secret"));
+                assertEquals(2, params.size());
 
-		csp = ClientSecretPost.parse(params);
+                csp = ClientSecretPost.parse(params);
 
-		assertEquals(id, csp.getClientID().toString());
-		assertEquals(pw, csp.getClientSecret().getValue());
-	}
-
-
-	@Test
-	void parseMissingClientID() {
-
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("client_secret", Collections.singletonList("secret"));
-		try {
-			ClientSecretPost.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Malformed client secret post authentication: Missing client_id parameter", e.getMessage());
-		}
-	}
+                assertEquals(id, csp.getClientID().toString());
+                assertEquals(pw, csp.getClientSecret().getValue());
+        }
 
 
-	@Test
-	void parseMissingClientSecret() {
+        @Test
+        void parseMissingClientID() {
 
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("client_id", Collections.singletonList("alice"));
-		try {
-			ClientSecretPost.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals("Malformed client secret post authentication: Missing client_secret parameter", e.getMessage());
-		}
-	}
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("client_secret", Collections.singletonList("secret"));
+                try {
+                        ClientSecretPost.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Malformed client secret post authentication: Missing client_id parameter", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void parseMissingClientSecret() {
+
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("client_id", Collections.singletonList("alice"));
+                try {
+                        ClientSecretPost.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals("Malformed client secret post authentication: Missing client_secret parameter", e.getMessage());
+                }
+        }
 }

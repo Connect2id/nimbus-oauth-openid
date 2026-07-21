@@ -29,549 +29,546 @@ import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class AccessTokenResponseTest {
 
 
-	@Test
-	void constructor()
-		throws Exception {
-
-		Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
-		AccessTokenResponse response = new AccessTokenResponse(tokens);
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertEquals(tokens.getRefreshToken(), response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = AccessTokenResponse.parse(httpResponse);
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertEquals(tokens.getRefreshToken(), response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
-	}
-
-
-	@Test
-	void constructorMinimal()
-		throws Exception {
-
-		Tokens tokens = new Tokens(new BearerAccessToken(), null);
-
-		AccessTokenResponse response = new AccessTokenResponse(tokens, null);
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertNull(response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = AccessTokenResponse.parse(httpResponse);
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertNull(response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
-	}
-
-
-	@Test
-	void constructorForTokenExchange()
-		throws Exception {
-
-		BearerAccessToken accessToken = new BearerAccessToken(
-			"paip0cotheCh0Quahshaithoono1fie4",
-			60,
-			new Scope("read", "write"),
-			TokenTypeURI.ACCESS_TOKEN
-		);
-
-		Tokens tokens = new Tokens(accessToken, null);
-
-		AccessTokenResponse response = new AccessTokenResponse(tokens, null);
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertNull(response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
-
-		HTTPResponse httpResponse = response.toHTTPResponse();
-
-		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
-		assertEquals(accessToken.getType().getValue(), jsonObject.get("token_type"));
-		assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
-		assertEquals(accessToken.getLifetime(), jsonObject.get("expires_in"));
-		assertEquals(accessToken.getScope().toString(), jsonObject.get("scope"));
-		assertEquals(accessToken.getIssuedTokenType().toString(), jsonObject.get("issued_token_type"));
-		assertEquals(5, jsonObject.size());
-
-		response = AccessTokenResponse.parse(httpResponse);
-
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(accessToken.getLifetime(), response.getTokens().getAccessToken().getLifetime());
-		assertEquals(accessToken.getScope(), response.getTokens().getAccessToken().getScope());
-		assertEquals(accessToken.getIssuedTokenType(), response.getTokens().getAccessToken().getIssuedTokenType());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertEquals(accessToken.getValue(), response.getTokens().getAccessToken().getValue());
-		assertNull(response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
-	}
-
-
-	@Test
-	void tokenExchangeWithTokenTypeNotApplicable()
-		throws Exception {
+        @Test
+        void constructor()
+                throws Exception {
+
+                Tokens tokens = new Tokens(new BearerAccessToken(), new RefreshToken());
+                AccessTokenResponse response = new AccessTokenResponse(tokens);
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertEquals(tokens.getRefreshToken(), response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                response = AccessTokenResponse.parse(httpResponse);
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertEquals(tokens.getRefreshToken(), response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
+        }
+
+
+        @Test
+        void constructorMinimal()
+                throws Exception {
+
+                Tokens tokens = new Tokens(new BearerAccessToken(), null);
+
+                AccessTokenResponse response = new AccessTokenResponse(tokens, null);
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertNull(response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                response = AccessTokenResponse.parse(httpResponse);
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertNull(response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
+        }
+
+
+        @Test
+        void constructorForTokenExchange()
+                throws Exception {
+
+                BearerAccessToken accessToken = new BearerAccessToken(
+                        "paip0cotheCh0Quahshaithoono1fie4",
+                        60,
+                        new Scope("read", "write"),
+                        TokenTypeURI.ACCESS_TOKEN
+                );
+
+                Tokens tokens = new Tokens(accessToken, null);
+
+                AccessTokenResponse response = new AccessTokenResponse(tokens, null);
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertNull(response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
+
+                HTTPResponse httpResponse = response.toHTTPResponse();
+
+                JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
+                assertEquals(accessToken.getType().getValue(), jsonObject.get("token_type"));
+                assertEquals(accessToken.getValue(), jsonObject.get("access_token"));
+                assertEquals(accessToken.getLifetime(), jsonObject.get("expires_in"));
+                assertEquals(accessToken.getScope().toString(), jsonObject.get("scope"));
+                assertEquals(accessToken.getIssuedTokenType().toString(), jsonObject.get("issued_token_type"));
+                assertEquals(5, jsonObject.size());
+
+                response = AccessTokenResponse.parse(httpResponse);
+
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(accessToken.getLifetime(), response.getTokens().getAccessToken().getLifetime());
+                assertEquals(accessToken.getScope(), response.getTokens().getAccessToken().getScope());
+                assertEquals(accessToken.getIssuedTokenType(), response.getTokens().getAccessToken().getIssuedTokenType());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertEquals(accessToken.getValue(), response.getTokens().getAccessToken().getValue());
+                assertNull(response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
+        }
+
+
+        @Test
+        void tokenExchangeWithTokenTypeNotApplicable()
+                throws Exception {
 
-		String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
-		NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, TokenTypeURI.JWT);
+                String tokenValue = "paip0cotheCh0Quahshaithoono1fie4";
+                NAAccessToken naToken = new NAAccessToken(tokenValue, 0L, null, TokenTypeURI.JWT);
 
-		assertEquals(AccessTokenType.N_A, naToken.getType());
-		assertEquals(tokenValue, naToken.getValue());
-		assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
+                assertEquals(AccessTokenType.N_A, naToken.getType());
+                assertEquals(tokenValue, naToken.getValue());
+                assertEquals(TokenTypeURI.JWT, naToken.getIssuedTokenType());
 
-		Tokens tokens = new Tokens(naToken, null);
+                Tokens tokens = new Tokens(naToken, null);
 
-		AccessTokenResponse response = new AccessTokenResponse(tokens, null);
+                AccessTokenResponse response = new AccessTokenResponse(tokens, null);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertNull(response.getTokens().getBearerAccessToken());
-		assertNull(response.getTokens().getDPoPAccessToken());
-		assertNull(response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertNull(response.getTokens().getBearerAccessToken());
+                assertNull(response.getTokens().getDPoPAccessToken());
+                assertNull(response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
+                HTTPResponse httpResponse = response.toHTTPResponse();
 
-		JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
-		assertEquals(naToken.getType().getValue(), jsonObject.get("token_type"));
-		assertEquals(naToken.getValue(), jsonObject.get("access_token"));
-		assertEquals(naToken.getIssuedTokenType().toString(), jsonObject.get("issued_token_type"));
-		assertEquals(3, jsonObject.size());
+                JSONObject jsonObject = httpResponse.getBodyAsJSONObject();
+                assertEquals(naToken.getType().getValue(), jsonObject.get("token_type"));
+                assertEquals(naToken.getValue(), jsonObject.get("access_token"));
+                assertEquals(naToken.getIssuedTokenType().toString(), jsonObject.get("issued_token_type"));
+                assertEquals(3, jsonObject.size());
 
-		response = AccessTokenResponse.parse(httpResponse);
+                response = AccessTokenResponse.parse(httpResponse);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken().getValue(), response.getTokens().getAccessToken().getValue());
-		assertEquals(naToken.getLifetime(), response.getTokens().getAccessToken().getLifetime());
-		assertEquals(naToken.getScope(), response.getTokens().getAccessToken().getScope());
-		assertEquals(naToken.getIssuedTokenType(), response.getTokens().getAccessToken().getIssuedTokenType());
-		assertNull(response.getTokens().getRefreshToken());
-		assertTrue(response.getCustomParameters().isEmpty());
-		assertTrue(response.getCustomParams().isEmpty());
-	}
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken().getValue(), response.getTokens().getAccessToken().getValue());
+                assertEquals(naToken.getLifetime(), response.getTokens().getAccessToken().getLifetime());
+                assertEquals(naToken.getScope(), response.getTokens().getAccessToken().getScope());
+                assertEquals(naToken.getIssuedTokenType(), response.getTokens().getAccessToken().getIssuedTokenType());
+                assertNull(response.getTokens().getRefreshToken());
+                assertTrue(response.getCustomParameters().isEmpty());
+                assertTrue(response.getCustomParams().isEmpty());
+        }
 
 
-	@Test
-	void constructorWithCustomParams()
-		throws Exception {
+        @Test
+        void constructorWithCustomParams()
+                throws Exception {
 
-		Tokens tokens = new Tokens(new BearerAccessToken(), null);
-		Map<String,Object> customParams = new HashMap<>();
-		customParams.put("sub_sid", "abc");
+                Tokens tokens = new Tokens(new BearerAccessToken(), null);
+                Map<String, Object> customParams = new HashMap<>();
+                customParams.put("sub_sid", "abc");
 
-		AccessTokenResponse response = new AccessTokenResponse(tokens, customParams);
+                AccessTokenResponse response = new AccessTokenResponse(tokens, customParams);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertNull(response.getTokens().getRefreshToken());
-		assertEquals("abc", (String) response.getCustomParameters().get("sub_sid"));
-		assertEquals("abc", (String) response.getCustomParams().get("sub_sid"));
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertNull(response.getTokens().getRefreshToken());
+                assertEquals("abc", response.getCustomParameters().get("sub_sid"));
+                assertEquals("abc", response.getCustomParams().get("sub_sid"));
 
-		HTTPResponse httpResponse = response.toHTTPResponse();
-		response = AccessTokenResponse.parse(httpResponse);
+                HTTPResponse httpResponse = response.toHTTPResponse();
+                response = AccessTokenResponse.parse(httpResponse);
 
-		assertTrue(response.indicatesSuccess());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
-		assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
-		assertNull(response.getTokens().getRefreshToken());
-		assertEquals("abc", (String) response.getCustomParameters().get("sub_sid"));
-		assertEquals("abc", (String) response.getCustomParams().get("sub_sid"));
-	}
+                assertTrue(response.indicatesSuccess());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getAccessToken());
+                assertEquals(tokens.getAccessToken(), response.getTokens().getBearerAccessToken());
+                assertNull(response.getTokens().getRefreshToken());
+                assertEquals("abc", response.getCustomParameters().get("sub_sid"));
+                assertEquals("abc", response.getCustomParams().get("sub_sid"));
+        }
 
 
-	@Test
-	void constructorRejectNullTokens() {
+        @Test
+        void constructorRejectNullTokens() {
 
-		try {
-			new AccessTokenResponse(null);
-			fail();
-		} catch (NullPointerException e) {
-			assertNull(e.getMessage());
-		}
-	}
+                try {
+                        new AccessTokenResponse(null);
+                        fail();
+                } catch (NullPointerException e) {
+                        assertNull(e.getMessage());
+                }
+        }
 
 
-	@Test
-	void parseFromHTTPResponseWithCustomParams()
-		throws Exception {
+        @Test
+        void parseFromHTTPResponseWithCustomParams()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
 
-		JSONObject o = new JSONObject();
+                JSONObject o = new JSONObject();
 
-		final String accessTokenString = "SlAV32hkKG";
-		o.put("access_token", accessTokenString);
+                final String accessTokenString = "SlAV32hkKG";
+                o.put("access_token", accessTokenString);
 
-		o.put("token_type", "Bearer");
+                o.put("token_type", "Bearer");
 
-		final String refreshTokenString = "8xLOxBtZp8";
-		o.put("refresh_token", refreshTokenString);
+                final String refreshTokenString = "8xLOxBtZp8";
+                o.put("refresh_token", refreshTokenString);
 
-		final long exp = 3600;
-		o.put("expires_in", exp);
+                final long exp = 3600;
+                o.put("expires_in", exp);
 
-		o.put("sub_sid", "abc");
-		o.put("priority", 10);
+                o.put("sub_sid", "abc");
+                o.put("priority", 10);
 
-		httpResponse.setBody(o.toString());
+                httpResponse.setBody(o.toString());
 
 
-		AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
+                AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
 
-		assertTrue(atr.indicatesSuccess());
+                assertTrue(atr.indicatesSuccess());
 
-		AccessToken accessToken = atr.getTokens().getAccessToken();
-		assertEquals(accessTokenString, accessToken.getValue());
+                AccessToken accessToken = atr.getTokens().getAccessToken();
+                assertEquals(accessTokenString, accessToken.getValue());
 
-		BearerAccessToken bearerAccessToken = atr.getTokens().getBearerAccessToken();
-		assertEquals(accessTokenString, bearerAccessToken.getValue());
+                BearerAccessToken bearerAccessToken = atr.getTokens().getBearerAccessToken();
+                assertEquals(accessTokenString, bearerAccessToken.getValue());
 
-		assertEquals(exp, accessToken.getLifetime());
-		assertNull(accessToken.getScope());
+                assertEquals(exp, accessToken.getLifetime());
+                assertNull(accessToken.getScope());
 
-		RefreshToken refreshToken = atr.getTokens().getRefreshToken();
-		assertEquals(refreshTokenString, refreshToken.getValue());
+                RefreshToken refreshToken = atr.getTokens().getRefreshToken();
+                assertEquals(refreshTokenString, refreshToken.getValue());
 
-		// Custom param
-		assertEquals("abc", (String)atr.getCustomParameters().get("sub_sid"));
-		assertEquals("abc", (String)atr.getCustomParams().get("sub_sid"));
-		assertEquals(10, ((Number)atr.getCustomParameters().get("priority")).intValue());
-		assertEquals(10, ((Number)atr.getCustomParams().get("priority")).intValue());
-		assertEquals(2, atr.getCustomParameters().size());
-		assertEquals(2, atr.getCustomParams().size());
+                // Custom param
+                assertEquals("abc", atr.getCustomParameters().get("sub_sid"));
+                assertEquals("abc", atr.getCustomParams().get("sub_sid"));
+                assertEquals(10, ((Number)atr.getCustomParameters().get("priority")).intValue());
+                assertEquals(10, ((Number)atr.getCustomParams().get("priority")).intValue());
+                assertEquals(2, atr.getCustomParameters().size());
+                assertEquals(2, atr.getCustomParams().size());
 
-		// Test pair getter
-		Tokens pair = atr.getTokens();
-		assertEquals(accessToken, pair.getAccessToken());
-		assertEquals(refreshToken, pair.getRefreshToken());
+                // Test pair getter
+                Tokens pair = atr.getTokens();
+                assertEquals(accessToken, pair.getAccessToken());
+                assertEquals(refreshToken, pair.getRefreshToken());
 
-		httpResponse = atr.toHTTPResponse();
+                httpResponse = atr.toHTTPResponse();
 
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals("no-store", httpResponse.getCacheControl());
-		assertEquals("no-cache", httpResponse.getPragma());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
+                assertEquals("no-store", httpResponse.getCacheControl());
+                assertEquals("no-cache", httpResponse.getPragma());
 
-		o = httpResponse.getBodyAsJSONObject();
+                o = httpResponse.getBodyAsJSONObject();
 
-		assertEquals(accessTokenString, o.get("access_token"));
-		assertEquals("Bearer", o.get("token_type"));
-		assertEquals(refreshTokenString, o.get("refresh_token"));
-		assertEquals(3600L, o.get("expires_in"));
+                assertEquals(accessTokenString, o.get("access_token"));
+                assertEquals("Bearer", o.get("token_type"));
+                assertEquals(refreshTokenString, o.get("refresh_token"));
+                assertEquals(3600L, o.get("expires_in"));
 
-		// Custom param
-		assertEquals("abc", (String)o.get("sub_sid"));
-		assertEquals(10, ((Number)o.get("priority")).intValue());
-	}
+                // Custom param
+                assertEquals("abc", o.get("sub_sid"));
+                assertEquals(10, ((Number)o.get("priority")).intValue());
+        }
 
 
-	@Test
-	void parseFromAltHTTPResponse()
-		throws Exception {
+        @Test
+        void parseFromAltHTTPResponse()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
 
-		JSONObject o = new JSONObject();
+                JSONObject o = new JSONObject();
 
-		final String accessTokenString = "SlAV32hkKG";
-		o.put("access_token", accessTokenString);
+                final String accessTokenString = "SlAV32hkKG";
+                o.put("access_token", accessTokenString);
 
-		o.put("token_type", "bearer");
+                o.put("token_type", "bearer");
 
-		httpResponse.setBody(o.toString());
+                httpResponse.setBody(o.toString());
 
-		AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
+                AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
 
-		assertTrue(atr.indicatesSuccess());
-		AccessToken accessToken = atr.getTokens().getAccessToken();
-		assertEquals(accessTokenString, accessToken.getValue());
-		BearerAccessToken bearerAccessToken = atr.getTokens().getBearerAccessToken();
-		assertEquals(accessTokenString, bearerAccessToken.getValue());
-		assertNull(accessToken.getScope());
+                assertTrue(atr.indicatesSuccess());
+                AccessToken accessToken = atr.getTokens().getAccessToken();
+                assertEquals(accessTokenString, accessToken.getValue());
+                BearerAccessToken bearerAccessToken = atr.getTokens().getBearerAccessToken();
+                assertEquals(accessTokenString, bearerAccessToken.getValue());
+                assertNull(accessToken.getScope());
 
-		Tokens tokens = atr.getTokens();
-		assertEquals(accessToken, tokens.getAccessToken());
+                Tokens tokens = atr.getTokens();
+                assertEquals(accessToken, tokens.getAccessToken());
 
-		httpResponse = atr.toHTTPResponse();
+                httpResponse = atr.toHTTPResponse();
 
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals("no-store", httpResponse.getCacheControl());
-		assertEquals("no-cache", httpResponse.getPragma());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
+                assertEquals("no-store", httpResponse.getCacheControl());
+                assertEquals("no-cache", httpResponse.getPragma());
 
-		o = httpResponse.getBodyAsJSONObject();
+                o = httpResponse.getBodyAsJSONObject();
 
-		assertEquals(accessTokenString, o.get("access_token"));
-		assertEquals("Bearer", o.get("token_type"));
-	}
+                assertEquals(accessTokenString, o.get("access_token"));
+                assertEquals("Bearer", o.get("token_type"));
+        }
 
 
-	@Test
-	void parseFromHTTPResponseWithRAR()
-		throws Exception {
+        @Test
+        void parseFromHTTPResponseWithRAR()
+                throws Exception {
 
-		HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
-		httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-		httpResponse.setCacheControl("no-store");
-		httpResponse.setPragma("no-cache");
+                HTTPResponse httpResponse = new HTTPResponse(HTTPResponse.SC_OK);
+                httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
+                httpResponse.setCacheControl("no-store");
+                httpResponse.setPragma("no-cache");
 
-		JSONObject o = new JSONObject();
+                JSONObject o = new JSONObject();
 
-		final String accessTokenString = "SlAV32hkKG";
-		o.put("access_token", accessTokenString);
+                final String accessTokenString = "SlAV32hkKG";
+                o.put("access_token", accessTokenString);
 
-		o.put("token_type", "bearer");
+                o.put("token_type", "bearer");
 
-		List<AuthorizationDetail> authorizationDetails = Collections.singletonList(new AuthorizationDetail.Builder(new AuthorizationType("example_api")).build());
-		o.put("authorization_details", AuthorizationDetail.toJSONArray(authorizationDetails));
+                List<AuthorizationDetail> authorizationDetails = Collections.singletonList(new AuthorizationDetail.Builder(new AuthorizationType("example_api")).build());
+                o.put("authorization_details", AuthorizationDetail.toJSONArray(authorizationDetails));
 
-		httpResponse.setBody(o.toString());
+                httpResponse.setBody(o.toString());
 
-		AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
+                AccessTokenResponse atr = AccessTokenResponse.parse(httpResponse);
 
-		assertTrue(atr.indicatesSuccess());
-		AccessToken accessToken = atr.getTokens().getAccessToken();
-		assertEquals(accessTokenString, accessToken.getValue());
-		BearerAccessToken bearerAccessToken = atr.getTokens().getBearerAccessToken();
-		assertEquals(accessTokenString, bearerAccessToken.getValue());
-		assertNull(accessToken.getScope());
-		assertEquals(authorizationDetails, accessToken.getAuthorizationDetails());
+                assertTrue(atr.indicatesSuccess());
+                AccessToken accessToken = atr.getTokens().getAccessToken();
+                assertEquals(accessTokenString, accessToken.getValue());
+                BearerAccessToken bearerAccessToken = atr.getTokens().getBearerAccessToken();
+                assertEquals(accessTokenString, bearerAccessToken.getValue());
+                assertNull(accessToken.getScope());
+                assertEquals(authorizationDetails, accessToken.getAuthorizationDetails());
 
-		Tokens tokens = atr.getTokens();
-		assertEquals(accessToken, tokens.getAccessToken());
+                Tokens tokens = atr.getTokens();
+                assertEquals(accessToken, tokens.getAccessToken());
 
-		httpResponse = atr.toHTTPResponse();
+                httpResponse = atr.toHTTPResponse();
 
-		assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
-		assertEquals("no-store", httpResponse.getCacheControl());
-		assertEquals("no-cache", httpResponse.getPragma());
+                assertEquals(ContentType.APPLICATION_JSON.toString(), httpResponse.getEntityContentType().toString());
+                assertEquals("no-store", httpResponse.getCacheControl());
+                assertEquals("no-cache", httpResponse.getPragma());
 
-		o = httpResponse.getBodyAsJSONObject();
+                o = httpResponse.getBodyAsJSONObject();
 
-		assertEquals(accessTokenString, o.get("access_token"));
-		assertEquals("Bearer", o.get("token_type"));
-		assertEquals(AuthorizationDetail.toJSONArray(authorizationDetails), o.get("authorization_details"));
-		assertEquals(3, o.size());
-	}
+                assertEquals(accessTokenString, o.get("access_token"));
+                assertEquals("Bearer", o.get("token_type"));
+                assertEquals(AuthorizationDetail.toJSONArray(authorizationDetails), o.get("authorization_details"));
+                assertEquals(3, o.size());
+        }
 
 
-	@Test
-	void parseJSONObjectNoSideEffects()
-		throws Exception {
+        @Test
+        void parseJSONObjectNoSideEffects()
+                throws Exception {
 
-		// {
-		//   "access_token":"2YotnFZFEjr1zCsicMWpAA",
-		//   "token_type":"Bearer",
-		//   "expires_in":3600,
-		//   "refresh_token":"tGzv3JOkF0XG5Qx2TlKWIA",
-		//   "example_parameter":"example_value"
-		// }
+                // {
+                //   "access_token":"2YotnFZFEjr1zCsicMWpAA",
+                //   "token_type":"Bearer",
+                //   "expires_in":3600,
+                //   "refresh_token":"tGzv3JOkF0XG5Qx2TlKWIA",
+                //   "example_parameter":"example_value"
+                // }
 
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("access_token", "2YotnFZFEjr1zCsicMWpAA");
-		jsonObject.put("token_type", "Bearer");
-		jsonObject.put("expires_in", 3600);
-		jsonObject.put("refresh_token", "tGzv3JOkF0XG5Qx2TlKWIA");
-		jsonObject.put("example_parameter", "example_value");
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("access_token", "2YotnFZFEjr1zCsicMWpAA");
+                jsonObject.put("token_type", "Bearer");
+                jsonObject.put("expires_in", 3600);
+                jsonObject.put("refresh_token", "tGzv3JOkF0XG5Qx2TlKWIA");
+                jsonObject.put("example_parameter", "example_value");
 
                 Set<String> keys = jsonObject.keySet();
 
-		AccessTokenResponse response = AccessTokenResponse.parse(jsonObject);
-		assertEquals("2YotnFZFEjr1zCsicMWpAA", response.getTokens().getBearerAccessToken().getValue());
-		assertEquals(3600L, response.getTokens().getBearerAccessToken().getLifetime());
-		assertEquals("tGzv3JOkF0XG5Qx2TlKWIA", response.getTokens().getRefreshToken().getValue());
-		assertEquals("example_value", response.getCustomParameters().get(("example_parameter")));
-		assertEquals(1, response.getCustomParameters().size());
+                AccessTokenResponse response = AccessTokenResponse.parse(jsonObject);
+                assertEquals("2YotnFZFEjr1zCsicMWpAA", response.getTokens().getBearerAccessToken().getValue());
+                assertEquals(3600L, response.getTokens().getBearerAccessToken().getLifetime());
+                assertEquals("tGzv3JOkF0XG5Qx2TlKWIA", response.getTokens().getRefreshToken().getValue());
+                assertEquals("example_value", response.getCustomParameters().get(("example_parameter")));
+                assertEquals(1, response.getCustomParameters().size());
 
-		assertEquals(keys, jsonObject.keySet());
-	}
-
-
-	// https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/281/json-object-member-with-key-scope-has-null
-	@Test
-	void parseScopeNull()
-		throws Exception {
-
-		String json = "{\"access_token\":\"valid access token with a lot of characters\",\"expires_in\":1800,\"" +
-			"token_type\":\"bearer\",\"scope\":null,\"refresh_token\":\"valid refresh token\"}";
-
-		AccessTokenResponse response = AccessTokenResponse.parse(JSONObjectUtils.parse(json));
-		assertEquals("valid access token with a lot of characters", response.getTokens().getBearerAccessToken().getValue());
-		assertEquals(1800L, response.getTokens().getBearerAccessToken().getLifetime());
-		assertEquals("valid refresh token", response.getTokens().getRefreshToken().getValue());
-		assertNull(response.getTokens().getAccessToken().getScope());
-	}
+                assertEquals(keys, jsonObject.keySet());
+        }
 
 
-	// https://www.rfc-editor.org/rfc/rfc9396.html#figure-15
-	@Test
-	void parseRAR()
-		throws Exception {
+        // https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions/issues/281/json-object-member-with-key-scope-has-null
+        @Test
+        void parseScopeNull()
+                throws Exception {
 
-		String jsonString = "{" +
-			"   \"access_token\": \"2YotnFZFEjr1zCsicMWpAA\"," +
-			"   \"token_type\": \"Bearer\"," +
-			"   \"expires_in\": 3600," +
-			"   \"refresh_token\": \"tGzv3JOkF0XG5Qx2TlKWIA\"," +
-			"   \"authorization_details\": [" +
-			"      {" +
-			"         \"type\": \"payment_initiation\"," +
-			"         \"actions\": [" +
-			"            \"initiate\"," +
-			"            \"status\"," +
-			"            \"cancel\"" +
-			"         ]," +
-			"         \"locations\": [" +
-			"            \"https://example.com/payments\"" +
-			"         ]," +
-			"         \"instructedAmount\": {" +
-			"            \"currency\": \"EUR\"," +
-			"            \"amount\": \"123.50\"" +
-			"         }," +
-			"         \"creditorName\": \"Merchant A\"," +
-			"         \"creditorAccount\": {" +
-			"            \"iban\": \"DE02100100109307118603\"" +
-			"         }," +
-			"         \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
-			"      }" +
-			"   ]" +
-			"}";
+                String json = "{\"access_token\":\"valid access token with a lot of characters\",\"expires_in\":1800,\"" +
+                        "token_type\":\"bearer\",\"scope\":null,\"refresh_token\":\"valid refresh token\"}";
 
-		AccessTokenResponse response = AccessTokenResponse.parse(JSONObjectUtils.parse(jsonString));
-
-		AuthorizationDetail authzDetail = AuthorizationDetail.parse(
-				JSONObjectUtils.parse(
-				"{" +
-				"         \"type\": \"payment_initiation\"," +
-				"         \"actions\": [" +
-				"            \"initiate\"," +
-				"            \"status\"," +
-				"            \"cancel\"" +
-				"         ]," +
-				"         \"locations\": [" +
-				"            \"https://example.com/payments\"" +
-				"         ]," +
-				"         \"instructedAmount\": {" +
-				"            \"currency\": \"EUR\"," +
-				"            \"amount\": \"123.50\"" +
-				"         }," +
-				"         \"creditorName\": \"Merchant A\"," +
-				"         \"creditorAccount\": {" +
-				"            \"iban\": \"DE02100100109307118603\"" +
-				"         }," +
-				"         \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
-				"}"));
-
-		assertEquals(
-			new BearerAccessToken(
-				"2YotnFZFEjr1zCsicMWpAA",
-				3600,
-				null,
-				Collections.singletonList(authzDetail),
-				null
-				),
-			response.getTokens().getBearerAccessToken()
-		);
-
-		assertEquals(
-			new RefreshToken("tGzv3JOkF0XG5Qx2TlKWIA"),
-			response.getTokens().getRefreshToken()
-		);
-	}
+                AccessTokenResponse response = AccessTokenResponse.parse(JSONObjectUtils.parse(json));
+                assertEquals("valid access token with a lot of characters", response.getTokens().getBearerAccessToken().getValue());
+                assertEquals(1800L, response.getTokens().getBearerAccessToken().getLifetime());
+                assertEquals("valid refresh token", response.getTokens().getRefreshToken().getValue());
+                assertNull(response.getTokens().getAccessToken().getScope());
+        }
 
 
-	// https://datatracker.ietf.org/doc/html/rfc8693#section-2.3
-	@Test
-	void parseTokenExchangeResponse()
-		throws Exception {
-		String jsonString = "\n"
-				+ "    {\n"
-				+ "     \"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjllciJ9.eyJhdWQiOiJodHRwczovL2JhY2tlbmQuZXhhbXBsZS5jb20i"
-				+ "LCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZXhwIjoxNDQxOTE3NTkzLCJpYXQiOjE0NDE5MTc1MzMsInN1YiI6ImJkY0BleGFt"
-				+ "cGxlLmNvbSIsInNjb3BlIjoiYXBpIn0.40y3ZgQedw6rxf59WlwHDD9jryFOr0_Wh3CGozQBihNBhnXEQgU85AI9x3KmsPottVMLPIWvmDCMy"
-				+ "5-kdXjwhw\",\n"
-				+ "     \"issued_token_type\":\n"
-				+ "         \"urn:ietf:params:oauth:token-type:access_token\",\n"
-				+ "     \"token_type\":\"Bearer\",\n"
-				+ "     \"expires_in\":60\n"
-				+ "    }";
+        // https://www.rfc-editor.org/rfc/rfc9396.html#figure-15
+        @Test
+        void parseRAR()
+                throws Exception {
 
-		String expectedAccessToken = "eyJhbGciOiJFUzI1NiIsImtpZCI6IjllciJ9.eyJhdWQiOiJodHRwczovL2JhY2tlbmQuZXhhbXBsZS5jb20i"
-				+ "LCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZXhwIjoxNDQxOTE3NTkzLCJpYXQiOjE0NDE5MTc1MzMsInN1YiI6ImJkY0BleGFt"
-				+ "cGxlLmNvbSIsInNjb3BlIjoiYXBpIn0.40y3ZgQedw6rxf59WlwHDD9jryFOr0_Wh3CGozQBihNBhnXEQgU85AI9x3KmsPottVMLPIWvmDCMy"
-				+ "5-kdXjwhw";
+                String jsonString = "{" +
+                        "   \"access_token\": \"2YotnFZFEjr1zCsicMWpAA\"," +
+                        "   \"token_type\": \"Bearer\"," +
+                        "   \"expires_in\": 3600," +
+                        "   \"refresh_token\": \"tGzv3JOkF0XG5Qx2TlKWIA\"," +
+                        "   \"authorization_details\": [" +
+                        "      {" +
+                        "         \"type\": \"payment_initiation\"," +
+                        "         \"actions\": [" +
+                        "            \"initiate\"," +
+                        "            \"status\"," +
+                        "            \"cancel\"" +
+                        "         ]," +
+                        "         \"locations\": [" +
+                        "            \"https://example.com/payments\"" +
+                        "         ]," +
+                        "         \"instructedAmount\": {" +
+                        "            \"currency\": \"EUR\"," +
+                        "            \"amount\": \"123.50\"" +
+                        "         }," +
+                        "         \"creditorName\": \"Merchant A\"," +
+                        "         \"creditorAccount\": {" +
+                        "            \"iban\": \"DE02100100109307118603\"" +
+                        "         }," +
+                        "         \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
+                        "      }" +
+                        "   ]" +
+                        "}";
 
-		AccessTokenResponse response = AccessTokenResponse.parse(JSONObjectUtils.parse(jsonString));
-		BearerAccessToken bearerAccessToken = response.getTokens().getBearerAccessToken();
-		assertEquals(expectedAccessToken, bearerAccessToken.getValue());
-		assertEquals(60, bearerAccessToken.getLifetime());
-		assertEquals(TokenTypeURI.ACCESS_TOKEN, bearerAccessToken.getIssuedTokenType());
-		assertNull(bearerAccessToken.getScope());
-	}
+                AccessTokenResponse response = AccessTokenResponse.parse(JSONObjectUtils.parse(jsonString));
+
+                AuthorizationDetail authzDetail = AuthorizationDetail.parse(
+                        JSONObjectUtils.parse(
+                                "{" +
+                                        "         \"type\": \"payment_initiation\"," +
+                                        "         \"actions\": [" +
+                                        "            \"initiate\"," +
+                                        "            \"status\"," +
+                                        "            \"cancel\"" +
+                                        "         ]," +
+                                        "         \"locations\": [" +
+                                        "            \"https://example.com/payments\"" +
+                                        "         ]," +
+                                        "         \"instructedAmount\": {" +
+                                        "            \"currency\": \"EUR\"," +
+                                        "            \"amount\": \"123.50\"" +
+                                        "         }," +
+                                        "         \"creditorName\": \"Merchant A\"," +
+                                        "         \"creditorAccount\": {" +
+                                        "            \"iban\": \"DE02100100109307118603\"" +
+                                        "         }," +
+                                        "         \"remittanceInformationUnstructured\": \"Ref Number Merchant\"" +
+                                        "}"));
+
+                assertEquals(
+                        new BearerAccessToken(
+                                "2YotnFZFEjr1zCsicMWpAA",
+                                3600,
+                                null,
+                                Collections.singletonList(authzDetail),
+                                null
+                        ),
+                        response.getTokens().getBearerAccessToken()
+                );
+
+                assertEquals(
+                        new RefreshToken("tGzv3JOkF0XG5Qx2TlKWIA"),
+                        response.getTokens().getRefreshToken()
+                );
+        }
 
 
-	// Reproduces the following example, adding a scope parameter
-	// https://datatracker.ietf.org/doc/html/rfc6749#section-5.1
-	@Test
-	void responseWithScope()
-		throws Exception {
+        // https://datatracker.ietf.org/doc/html/rfc8693#section-2.3
+        @Test
+        void parseTokenExchangeResponse()
+                throws Exception {
+                String jsonString = "\n"
+                        + "    {\n"
+                        + "     \"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjllciJ9.eyJhdWQiOiJodHRwczovL2JhY2tlbmQuZXhhbXBsZS5jb20i"
+                        + "LCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZXhwIjoxNDQxOTE3NTkzLCJpYXQiOjE0NDE5MTc1MzMsInN1YiI6ImJkY0BleGFt"
+                        + "cGxlLmNvbSIsInNjb3BlIjoiYXBpIn0.40y3ZgQedw6rxf59WlwHDD9jryFOr0_Wh3CGozQBihNBhnXEQgU85AI9x3KmsPottVMLPIWvmDCMy"
+                        + "5-kdXjwhw\",\n"
+                        + "     \"issued_token_type\":\n"
+                        + "         \"urn:ietf:params:oauth:token-type:access_token\",\n"
+                        + "     \"token_type\":\"Bearer\",\n"
+                        + "     \"expires_in\":60\n"
+                        + "    }";
 
-		BearerAccessToken accessToken = new BearerAccessToken(
-			"2YotnFZFEjr1zCsicMWpAA", // value
-			3600, // expires_in
-			new Scope("read", "write") // access token scope
-		);
+                String expectedAccessToken = "eyJhbGciOiJFUzI1NiIsImtpZCI6IjllciJ9.eyJhdWQiOiJodHRwczovL2JhY2tlbmQuZXhhbXBsZS5jb20i"
+                        + "LCJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZXhwIjoxNDQxOTE3NTkzLCJpYXQiOjE0NDE5MTc1MzMsInN1YiI6ImJkY0BleGFt"
+                        + "cGxlLmNvbSIsInNjb3BlIjoiYXBpIn0.40y3ZgQedw6rxf59WlwHDD9jryFOr0_Wh3CGozQBihNBhnXEQgU85AI9x3KmsPottVMLPIWvmDCMy"
+                        + "5-kdXjwhw";
 
-		RefreshToken refreshToken = new RefreshToken("tGzv3JOkF0XG5Qx2TlKWIA");
+                AccessTokenResponse response = AccessTokenResponse.parse(JSONObjectUtils.parse(jsonString));
+                BearerAccessToken bearerAccessToken = response.getTokens().getBearerAccessToken();
+                assertEquals(expectedAccessToken, bearerAccessToken.getValue());
+                assertEquals(60, bearerAccessToken.getLifetime());
+                assertEquals(TokenTypeURI.ACCESS_TOKEN, bearerAccessToken.getIssuedTokenType());
+                assertNull(bearerAccessToken.getScope());
+        }
 
-		Map<String, Object> customParams = new HashMap<>();
-		customParams.put("example_parameter", "example_value");
 
-		AccessTokenResponse tokenResponse = new AccessTokenResponse(new Tokens(accessToken, refreshToken), customParams);
+        // Reproduces the following example, adding a scope parameter
+        // https://datatracker.ietf.org/doc/html/rfc6749#section-5.1
+        @Test
+        void responseWithScope()
+                throws Exception {
 
-		HTTPResponse httpResponse = tokenResponse.toHTTPResponse();
-		assertEquals(200, httpResponse.getStatusCode());
-		assertEquals(tokenResponse.toJSONObject(), httpResponse.getBodyAsJSONObject());
+                BearerAccessToken accessToken = new BearerAccessToken(
+                        "2YotnFZFEjr1zCsicMWpAA", // value
+                        3600, // expires_in
+                        new Scope("read", "write") // access token scope
+                );
 
-		tokenResponse = AccessTokenResponse.parse(httpResponse);
-		assertEquals(accessToken, tokenResponse.getTokens().getAccessToken());
-		assertEquals(refreshToken, tokenResponse.getTokens().getRefreshToken());
-		assertEquals(customParams, tokenResponse.getCustomParameters());
-	}
+                RefreshToken refreshToken = new RefreshToken("tGzv3JOkF0XG5Qx2TlKWIA");
+
+                Map<String, Object> customParams = new HashMap<>();
+                customParams.put("example_parameter", "example_value");
+
+                AccessTokenResponse tokenResponse = new AccessTokenResponse(new Tokens(accessToken, refreshToken), customParams);
+
+                HTTPResponse httpResponse = tokenResponse.toHTTPResponse();
+                assertEquals(200, httpResponse.getStatusCode());
+                assertEquals(tokenResponse.toJSONObject(), httpResponse.getBodyAsJSONObject());
+
+                tokenResponse = AccessTokenResponse.parse(httpResponse);
+                assertEquals(accessToken, tokenResponse.getTokens().getAccessToken());
+                assertEquals(refreshToken, tokenResponse.getTokens().getRefreshToken());
+                assertEquals(customParams, tokenResponse.getCustomParameters());
+        }
 }

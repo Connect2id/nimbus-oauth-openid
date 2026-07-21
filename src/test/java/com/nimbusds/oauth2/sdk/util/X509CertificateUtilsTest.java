@@ -38,265 +38,263 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.Collections;
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class X509CertificateUtilsTest {
 
 
-	public static final RSAPublicKey RSA_PUBLIC_KEY;
+        public static final RSAPublicKey RSA_PUBLIC_KEY;
 
 
-	public static final RSAPrivateKey RSA_PRIVATE_KEY;
+        public static final RSAPrivateKey RSA_PRIVATE_KEY;
 
 
-	static {
-		try {
-			KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-			keyPairGenerator.initialize(2048);
-			KeyPair keyPair = keyPairGenerator.generateKeyPair();
+        static {
+                try {
+                        KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+                        keyPairGenerator.initialize(2048);
+                        KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
-			RSA_PUBLIC_KEY = (RSAPublicKey)keyPair.getPublic();
-			RSA_PRIVATE_KEY = (RSAPrivateKey)keyPair.getPrivate();
+                        RSA_PUBLIC_KEY = (RSAPublicKey)keyPair.getPublic();
+                        RSA_PRIVATE_KEY = (RSAPrivateKey)keyPair.getPrivate();
 
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
-	}
+                } catch (Exception e) {
+                        throw new RuntimeException(e);
+                }
+        }
 
 
-	@Test
-	void hasMatchingIssuerAndSubjectTrue()
-		throws Exception {
+        @Test
+        void hasMatchingIssuerAndSubjectTrue()
+                throws Exception {
 
-		X509Certificate cert = X509CertificateGenerator.generateCertificate(
-			new Issuer("123"),
-			new Subject("123"),
-			RSA_PUBLIC_KEY,
-			RSA_PRIVATE_KEY);
+                X509Certificate cert = X509CertificateGenerator.generateCertificate(
+                        new Issuer("123"),
+                        new Subject("123"),
+                        RSA_PUBLIC_KEY,
+                        RSA_PRIVATE_KEY);
 
-		assertTrue(X509CertificateUtils.hasMatchingIssuerAndSubject(cert));
-	}
+                assertTrue(X509CertificateUtils.hasMatchingIssuerAndSubject(cert));
+        }
 
 
-	@Test
-	void hasMatchingIssuerAndSubjectFalse()
-		throws Exception {
+        @Test
+        void hasMatchingIssuerAndSubjectFalse()
+                throws Exception {
 
-		X509Certificate cert = X509CertificateGenerator.generateCertificate(
-			new Issuer("123"),
-			new Subject("456"),
-			RSA_PUBLIC_KEY,
-			RSA_PRIVATE_KEY);
+                X509Certificate cert = X509CertificateGenerator.generateCertificate(
+                        new Issuer("123"),
+                        new Subject("456"),
+                        RSA_PUBLIC_KEY,
+                        RSA_PRIVATE_KEY);
 
-		assertFalse(X509CertificateUtils.hasMatchingIssuerAndSubject(cert));
-	}
+                assertFalse(X509CertificateUtils.hasMatchingIssuerAndSubject(cert));
+        }
 
 
-	@Test
-	void isSelfIssuedPositive()
-		throws Exception {
+        @Test
+        void isSelfIssuedPositive()
+                throws Exception {
 
-		X509Certificate cert = X509CertificateGenerator.generateSelfSignedCertificate(
-			new Issuer("123"),
-			RSA_PUBLIC_KEY,
-			RSA_PRIVATE_KEY
-		);
+                X509Certificate cert = X509CertificateGenerator.generateSelfSignedCertificate(
+                        new Issuer("123"),
+                        RSA_PUBLIC_KEY,
+                        RSA_PRIVATE_KEY
+                );
 
-		assertTrue(X509CertificateUtils.isSelfIssued(cert));
-		assertTrue(X509CertificateUtils.isSelfSigned(cert));
-	}
+                assertTrue(X509CertificateUtils.isSelfIssued(cert));
+                assertTrue(X509CertificateUtils.isSelfSigned(cert));
+        }
 
 
-	@Test
-	void isSelfIssuedNegative()
-		throws Exception {
+        @Test
+        void isSelfIssuedNegative()
+                throws Exception {
 
-		X509Certificate cert = X509CertificateGenerator.generateCertificate(
-			new Issuer("123"),
-			new Subject("456"),
-			RSA_PUBLIC_KEY,
-			RSA_PRIVATE_KEY
-		);
+                X509Certificate cert = X509CertificateGenerator.generateCertificate(
+                        new Issuer("123"),
+                        new Subject("456"),
+                        RSA_PUBLIC_KEY,
+                        RSA_PRIVATE_KEY
+                );
 
-		assertFalse(X509CertificateUtils.isSelfIssued(cert));
-		assertTrue(X509CertificateUtils.isSelfSigned(cert));
-	}
+                assertFalse(X509CertificateUtils.isSelfIssued(cert));
+                assertTrue(X509CertificateUtils.isSelfSigned(cert));
+        }
 
 
-	@Test
-	void publicKeyMatches()
-		throws Exception {
+        @Test
+        void publicKeyMatches()
+                throws Exception {
 
-		X509Certificate cert = X509CertificateGenerator.generateCertificate(
-			new Issuer("123"),
-			new Subject("456"),
-			RSA_PUBLIC_KEY,
-			RSA_PRIVATE_KEY
-		);
+                X509Certificate cert = X509CertificateGenerator.generateCertificate(
+                        new Issuer("123"),
+                        new Subject("456"),
+                        RSA_PUBLIC_KEY,
+                        RSA_PRIVATE_KEY
+                );
 
-		assertTrue(X509CertificateUtils.publicKeyMatches(cert, RSA_PUBLIC_KEY));
-	}
+                assertTrue(X509CertificateUtils.publicKeyMatches(cert, RSA_PUBLIC_KEY));
+        }
 
 
-	@Test
-	void publicKeyMatchesFalse()
-		throws Exception {
+        @Test
+        void publicKeyMatchesFalse()
+                throws Exception {
 
-		X509Certificate cert = X509CertificateGenerator.generateCertificate(
-			new Issuer("123"),
-			new Subject("456"),
-			RSA_PUBLIC_KEY,
-			RSA_PRIVATE_KEY
-		);
+                X509Certificate cert = X509CertificateGenerator.generateCertificate(
+                        new Issuer("123"),
+                        new Subject("456"),
+                        RSA_PUBLIC_KEY,
+                        RSA_PRIVATE_KEY
+                );
 
-		KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
-		gen.initialize(2048);
-		KeyPair keyPair = gen.generateKeyPair();
-		PublicKey otherPublicKey = keyPair.getPublic();
+                KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+                gen.initialize(2048);
+                KeyPair keyPair = gen.generateKeyPair();
+                PublicKey otherPublicKey = keyPair.getPublic();
 
-		assertFalse(X509CertificateUtils.publicKeyMatches(cert, otherPublicKey));
-	}
+                assertFalse(X509CertificateUtils.publicKeyMatches(cert, otherPublicKey));
+        }
 
 
-	@Test
-	void publicKeyMatchesViaJWK()
-		throws Exception {
+        @Test
+        void publicKeyMatchesViaJWK()
+                throws Exception {
 
-		X509Certificate cert = X509CertificateGenerator.generateCertificate(
-			new Issuer("123"),
-			new Subject("456"),
-			RSA_PUBLIC_KEY,
-			RSA_PRIVATE_KEY
-		);
+                X509Certificate cert = X509CertificateGenerator.generateCertificate(
+                        new Issuer("123"),
+                        new Subject("456"),
+                        RSA_PUBLIC_KEY,
+                        RSA_PRIVATE_KEY
+                );
 
-		RSAKey rsaJWK = com.nimbusds.jose.jwk.RSAKey.parse(cert);
+                RSAKey rsaJWK = com.nimbusds.jose.jwk.RSAKey.parse(cert);
 
-		assertTrue(X509CertificateUtils.publicKeyMatches(cert, rsaJWK.toPublicKey()));
-	}
+                assertTrue(X509CertificateUtils.publicKeyMatches(cert, rsaJWK.toPublicKey()));
+        }
 
 
-	@Test
-	void generateSignRSA()
-		throws Exception {
+        @Test
+        void generateSignRSA()
+                throws Exception {
 
-		Date now = new Date();
-		Date nbf = new Date(now.getTime() - 1000);
-		Date exp = new Date(now.getTime() + 3600_1000);
+                Date now = new Date();
+                Date nbf = new Date(now.getTime() - 1000);
+                Date exp = new Date(now.getTime() + 3600_1000);
 
-		Issuer issuer = new Issuer("https://c2id.com");
-		Subject subject = new Subject("123");
+                Issuer issuer = new Issuer("https://c2id.com");
+                Subject subject = new Subject("123");
 
-		X509Certificate cert = X509CertificateUtils.generate(issuer, subject, nbf, exp, RSA_PUBLIC_KEY, RSA_PRIVATE_KEY);
+                X509Certificate cert = X509CertificateUtils.generate(issuer, subject, nbf, exp, RSA_PUBLIC_KEY, RSA_PRIVATE_KEY);
 
-		assertEquals("CN=" + issuer, cert.getIssuerDN().getName());
-		assertEquals("CN=" + subject, cert.getSubjectDN().getName());
+                assertEquals("CN=" + issuer, cert.getIssuerDN().getName());
+                assertEquals("CN=" + subject, cert.getSubjectDN().getName());
 
-		assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
-		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
+                assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
+                assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
 
-		assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
-		cert.verify(RSA_PUBLIC_KEY);
-	}
+                assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
+                cert.verify(RSA_PUBLIC_KEY);
+        }
 
 
-	@Test
-	void generateSignECDSA()
-		throws Exception {
+        @Test
+        void generateSignECDSA()
+                throws Exception {
 
-		Date now = new Date();
-		Date nbf = new Date(now.getTime() - 1000);
-		Date exp = new Date(now.getTime() + 3600_1000);
+                Date now = new Date();
+                Date nbf = new Date(now.getTime() - 1000);
+                Date exp = new Date(now.getTime() + 3600_1000);
 
-		Issuer issuer = new Issuer("https://c2id.com");
-		Subject subject = new Subject("123");
+                Issuer issuer = new Issuer("https://c2id.com");
+                Subject subject = new Subject("123");
 
-		ECKey ecJWK = new ECKeyGenerator(Curve.P_256).generate();
+                ECKey ecJWK = new ECKeyGenerator(Curve.P_256).generate();
 
-		X509Certificate cert = X509CertificateUtils.generate(issuer, subject, nbf, exp, ecJWK.toPublicKey(), ecJWK.toECPrivateKey());
+                X509Certificate cert = X509CertificateUtils.generate(issuer, subject, nbf, exp, ecJWK.toPublicKey(), ecJWK.toECPrivateKey());
 
-		assertEquals("CN=" + issuer, cert.getIssuerDN().getName());
-		assertEquals("CN=" + subject, cert.getSubjectDN().getName());
+                assertEquals("CN=" + issuer, cert.getIssuerDN().getName());
+                assertEquals("CN=" + subject, cert.getSubjectDN().getName());
 
-		assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
-		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
+                assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
+                assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
 
-		assertArrayEquals(ecJWK.toECPublicKey().getEncoded(), cert.getPublicKey().getEncoded());
-		cert.verify(ecJWK.toPublicKey());
-	}
+                assertArrayEquals(ecJWK.toECPublicKey().getEncoded(), cert.getPublicKey().getEncoded());
+                cert.verify(ecJWK.toPublicKey());
+        }
 
 
-	@Test
-	void generateSelfSigned()
-		throws Exception {
+        @Test
+        void generateSelfSigned()
+                throws Exception {
 
-		Date now = new Date();
-		Date nbf = new Date(now.getTime() - 1000);
-		Date exp = new Date(now.getTime() + 3600_1000);
+                Date now = new Date();
+                Date nbf = new Date(now.getTime() - 1000);
+                Date exp = new Date(now.getTime() + 3600_1000);
 
-		Issuer issuer = new Issuer("https://c2id.com");
+                Issuer issuer = new Issuer("https://c2id.com");
 
-		X509Certificate cert = X509CertificateUtils.generateSelfSigned(issuer, nbf, exp, RSA_PUBLIC_KEY, RSA_PRIVATE_KEY);
+                X509Certificate cert = X509CertificateUtils.generateSelfSigned(issuer, nbf, exp, RSA_PUBLIC_KEY, RSA_PRIVATE_KEY);
 
-		assertEquals("CN=" + issuer, cert.getIssuerDN().getName());
-		assertEquals("CN=" + issuer, cert.getSubjectDN().getName());
+                assertEquals("CN=" + issuer, cert.getIssuerDN().getName());
+                assertEquals("CN=" + issuer, cert.getSubjectDN().getName());
 
-		assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
-		assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
+                assertEquals(DateUtils.toSecondsSinceEpoch(nbf), DateUtils.toSecondsSinceEpoch(cert.getNotBefore()));
+                assertEquals(DateUtils.toSecondsSinceEpoch(exp), DateUtils.toSecondsSinceEpoch(cert.getNotAfter()));
 
-		assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
-		cert.verify(RSA_PUBLIC_KEY);
-	}
+                assertArrayEquals(RSA_PUBLIC_KEY.getEncoded(), cert.getPublicKey().getEncoded());
+                cert.verify(RSA_PUBLIC_KEY);
+        }
 
 
-	@Test
-	void entraIDAddCertToJWK() throws Exception {
+        @Test
+        void entraIDAddCertToJWK()
+                throws Exception {
 
-		// Parse the RSA JWK
-		String jwkString =
-			"{" +
-			"  \"kty\" : \"RSA\"," +
-			"  \"use\" : \"sig\"," +
-			"  \"kid\" : \"CXup\"," +
-			"  \"n\"   : \"hrwD-lc-IwzwidCANmy4qsiZk11yp9kHykOuP0yOnwi36VomYTQVEzZXgh2sDJpGgAutdQudgwLoV8tVSsTG9SQHgJjH9Pd_9V4Ab6PANyZNG6DSeiq1QfiFlEP6Obt0JbRB3W7X2vkxOVaNoWrYskZodxU2V0ogeVL_LkcCGAyNu2jdx3j0DjJatNVk7ystNxb9RfHhJGgpiIkO5S3QiSIVhbBKaJHcZHPF1vq9g0JMGuUCI-OTSVg6XBkTLEGw1C_R73WD_oVEBfdXbXnLukoLHBS11p3OxU7f4rfxA_f_72_UwmWGJnsqS3iahbms3FkvqoL9x_Vj3GhuJSf97Q\"," +
-			"  \"e\"   : \"AQAB\"," +
-			"  \"d\"   : \"bmpuqB4PIhJcndRs_i0jOXKjyQzwBXXq2GuWxPEsgFBYx7fFdCuGifQiytMeSEW2OQFY6W7XaqJbXneYMmoI0qTwMQcD91FNX_vlR5he0dNlpZqqYsvVN3c_oT4ENoPUr4GF6L4Jz74gBOlVsE8rvw3MVqrfmbF543ONBJPUt3d1TjKwaZQlgPji-ycGg_P7K-dKxpyfQsC8xMmVmiAF4QQtnUa9vMgiChiO8-6VzGm2yWWyIUVRLxSohrbSNFhqF2zeWXePAw0_nzeZh3IDIMS5ABo92Pry4N3X-X7v_7nf8MGngK4duQ_1UkkLk-3u0I3tk_glsarDN0tYhzPwAQ\"" +
-			"}";
+                // Parse the RSA JWK
+                String jwkString =
+                        "{" +
+                                "  \"kty\" : \"RSA\"," +
+                                "  \"use\" : \"sig\"," +
+                                "  \"kid\" : \"CXup\"," +
+                                "  \"n\"   : \"hrwD-lc-IwzwidCANmy4qsiZk11yp9kHykOuP0yOnwi36VomYTQVEzZXgh2sDJpGgAutdQudgwLoV8tVSsTG9SQHgJjH9Pd_9V4Ab6PANyZNG6DSeiq1QfiFlEP6Obt0JbRB3W7X2vkxOVaNoWrYskZodxU2V0ogeVL_LkcCGAyNu2jdx3j0DjJatNVk7ystNxb9RfHhJGgpiIkO5S3QiSIVhbBKaJHcZHPF1vq9g0JMGuUCI-OTSVg6XBkTLEGw1C_R73WD_oVEBfdXbXnLukoLHBS11p3OxU7f4rfxA_f_72_UwmWGJnsqS3iahbms3FkvqoL9x_Vj3GhuJSf97Q\"," +
+                                "  \"e\"   : \"AQAB\"," +
+                                "  \"d\"   : \"bmpuqB4PIhJcndRs_i0jOXKjyQzwBXXq2GuWxPEsgFBYx7fFdCuGifQiytMeSEW2OQFY6W7XaqJbXneYMmoI0qTwMQcD91FNX_vlR5he0dNlpZqqYsvVN3c_oT4ENoPUr4GF6L4Jz74gBOlVsE8rvw3MVqrfmbF543ONBJPUt3d1TjKwaZQlgPji-ycGg_P7K-dKxpyfQsC8xMmVmiAF4QQtnUa9vMgiChiO8-6VzGm2yWWyIUVRLxSohrbSNFhqF2zeWXePAw0_nzeZh3IDIMS5ABo92Pry4N3X-X7v_7nf8MGngK4duQ_1UkkLk-3u0I3tk_glsarDN0tYhzPwAQ\"" +
+                                "}";
 
-		RSAKey rsaJWK = RSAKey.parse(jwkString);
+                RSAKey rsaJWK = RSAKey.parse(jwkString);
 
-		// Set the validity time window of the certificate
-		Date notBefore = new Date();
-		Date notAfter = new Date(notBefore.getTime() + 365 * 24 * 60 * 60 * 1000L);
+                // Set the validity time window of the certificate
+                Date notBefore = new Date();
+                Date notAfter = new Date(notBefore.getTime() + 365 * 24 * 60 * 60 * 1000L);
 
-		// Create a self-signed certificate
-		X509Certificate x509Cert = X509CertificateUtils.generate(
-			new Issuer("idp.c2id.com"),
-			new Subject("idp.c2id.com"),
-			notBefore,
-			notAfter,
-			rsaJWK.toPublicKey(),
-			rsaJWK.toRSAPrivateKey()
-		);
+                // Create a self-signed certificate
+                X509Certificate x509Cert = X509CertificateUtils.generate(
+                        new Issuer("idp.c2id.com"),
+                        new Subject("idp.c2id.com"),
+                        notBefore,
+                        notAfter,
+                        rsaJWK.toPublicKey(),
+                        rsaJWK.toRSAPrivateKey()
+                );
 
-		System.out.println(x509Cert.getIssuerX500Principal());
-		System.out.println(x509Cert.getSubjectX500Principal());
-		System.out.println(x509Cert.getNotBefore());
-		System.out.println(x509Cert.getNotAfter());
-		// Example output:
-		// CN=idp.c2id.com
-		// CN=idp.c2id.com
-		// Mon May 27 12:28:39 CET 2024
-		// Tue May 27 12:28:39 CET 2025
+                System.out.println(x509Cert.getIssuerX500Principal());
+                System.out.println(x509Cert.getSubjectX500Principal());
+                System.out.println(x509Cert.getNotBefore());
+                System.out.println(x509Cert.getNotAfter());
+                // Example output:
+                // CN=idp.c2id.com
+                // CN=idp.c2id.com
+                // Mon May 27 12:28:39 CET 2024
+                // Tue May 27 12:28:39 CET 2025
 
-		// Add the certificate to the RSA JWK
-		rsaJWK = new RSAKey.Builder(rsaJWK)
-			.x509CertChain(Collections.singletonList(Base64.encode(x509Cert.getEncoded())))
-			.build();
+                // Add the certificate to the RSA JWK
+                rsaJWK = new RSAKey.Builder(rsaJWK)
+                        .x509CertChain(Collections.singletonList(Base64.encode(x509Cert.getEncoded())))
+                        .build();
 
-		System.out.println(rsaJWK);
-	}
+                System.out.println(rsaJWK);
+        }
 }

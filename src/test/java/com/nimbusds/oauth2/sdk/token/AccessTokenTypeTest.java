@@ -18,39 +18,39 @@
 package com.nimbusds.oauth2.sdk.token;
 
 
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
-import org.junit.jupiter.api.Test;
 
 
 class AccessTokenTypeTest {
 
 
-	@Test
-	void typeConstants() {
+        @Test
+        void typeConstants() {
 
-		assertEquals("Bearer", AccessTokenType.BEARER.getValue());
-		assertEquals("DPoP", AccessTokenType.DPOP.getValue());
-		assertEquals("mac", AccessTokenType.MAC.getValue());
-		assertEquals("unknown", AccessTokenType.UNKNOWN.getValue());
-		assertEquals("N_A", AccessTokenType.N_A.getValue());
-	}
-
-
-	@Test
-	void equality() {
-
-		assertEquals(new AccessTokenType("bearer"), new AccessTokenType("bearer"));
-		assertEquals(new AccessTokenType("Bearer"), new AccessTokenType("Bearer"));
-		assertEquals(new AccessTokenType("Bearer"), new AccessTokenType("bearer"));
-		assertEquals(new AccessTokenType("bearer"), new AccessTokenType("BEARER"));
-	}
+                assertEquals("Bearer", AccessTokenType.BEARER.getValue());
+                assertEquals("DPoP", AccessTokenType.DPOP.getValue());
+                assertEquals("mac", AccessTokenType.MAC.getValue());
+                assertEquals("unknown", AccessTokenType.UNKNOWN.getValue());
+                assertEquals("N_A", AccessTokenType.N_A.getValue());
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void equality() {
 
-		assertNotEquals(new AccessTokenType("bearer"), new AccessTokenType("mac"));
-	}
+                assertEquals(new AccessTokenType("bearer"), new AccessTokenType("bearer"));
+                assertEquals(new AccessTokenType("Bearer"), new AccessTokenType("Bearer"));
+                assertEquals(new AccessTokenType("Bearer"), new AccessTokenType("bearer"));
+                assertEquals(new AccessTokenType("bearer"), new AccessTokenType("BEARER"));
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotEquals(new AccessTokenType("bearer"), new AccessTokenType("mac"));
+        }
 }

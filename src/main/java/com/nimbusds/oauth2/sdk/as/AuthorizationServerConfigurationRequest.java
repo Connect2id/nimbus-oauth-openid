@@ -18,27 +18,22 @@
 package com.nimbusds.oauth2.sdk.as;
 
 
-import java.net.URI;
-
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.oauth2.sdk.AbstractConfigurationRequest;
 import com.nimbusds.oauth2.sdk.WellKnownPathComposeStrategy;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import net.jcip.annotations.Immutable;
+
+import java.net.URI;
 
 
 /**
  * OAuth 2.0 Authorisation Server (AS) configuration request.
- *
  * <p>Example HTTP request:
- *
  * <pre>
  * GET /.well-known/oauth-authorization-server HTTP/1.1
  * Host: example.com
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  * </ul>
@@ -47,32 +42,32 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 public class AuthorizationServerConfigurationRequest extends AbstractConfigurationRequest {
 
 
-	/**
-	 * The well-known path for OAuth 2.0 Authorisation Server metadata.
-	 */
-	public static final String OAUTH_SERVER_WELL_KNOWN_PATH = "/.well-known/oauth-authorization-server";
+        /**
+         * The well-known path for OAuth 2.0 Authorisation Server metadata.
+         */
+        public static final String OAUTH_SERVER_WELL_KNOWN_PATH = "/.well-known/oauth-authorization-server";
 
 
-	/**
-	 * Creates a new OAuth 2.0 Authorisation Server configuration request
-	 * using the {@link WellKnownPathComposeStrategy#POSTFIX postfix
-	 * well-known path composition strategy}.
-	 *
-	 * @param issuer The issuer. Must represent a valid URL.
-	 */
-	public AuthorizationServerConfigurationRequest(final Issuer issuer) {
-		this(issuer, WellKnownPathComposeStrategy.POSTFIX);
-	}
+        /**
+         * Creates a new OAuth 2.0 Authorisation Server configuration request using the
+         * {@link WellKnownPathComposeStrategy#POSTFIX postfix well-known path composition
+         * strategy}.
+         *
+         * @param issuer The issuer. Must represent a valid URL.
+         */
+        public AuthorizationServerConfigurationRequest(final Issuer issuer) {
+                this(issuer, WellKnownPathComposeStrategy.POSTFIX);
+        }
 
 
-	/**
-	 * Creates a new OAuth 2.0 Authorisation Server configuration request.
-	 *
-	 * @param issuer   The issuer. Must represent a valid URL.
-	 * @param strategy The well-known path composition strategy. Must not
-	 *                 be {@code null}.
-	 */
-	public AuthorizationServerConfigurationRequest(final Issuer issuer, final WellKnownPathComposeStrategy strategy) {
-		super(URI.create(issuer.getValue()), OAUTH_SERVER_WELL_KNOWN_PATH, strategy);
-	}
+        /**
+         * Creates a new OAuth 2.0 Authorisation Server configuration request.
+         *
+         * @param issuer   The issuer. Must represent a valid URL.
+         * @param strategy The well-known path composition strategy. Must not be {@code null}.
+         */
+        public AuthorizationServerConfigurationRequest(final Issuer issuer,
+                                                       final WellKnownPathComposeStrategy strategy) {
+                super(URI.create(issuer.getValue()), OAUTH_SERVER_WELL_KNOWN_PATH, strategy);
+        }
 }

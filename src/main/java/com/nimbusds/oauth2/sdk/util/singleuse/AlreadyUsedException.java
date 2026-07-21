@@ -24,15 +24,15 @@ package com.nimbusds.oauth2.sdk.util.singleuse;
 public class AlreadyUsedException extends Exception {
 
 
-	private static final long serialVersionUID = -496592623903335352L;
+        private static final long serialVersionUID = -496592623903335352L;
 
 
-	/**
-	 * Creates a new already used exception.
-	 *
-	 * @param message The message, {@code null} if not specified.
-	 */
-	public AlreadyUsedException(final String message) {
-		super(message);
-	}
+        /**
+         * Creates a new already used exception.
+         *
+         * @param message The message, {@code null} if not specified.
+         */
+        public AlreadyUsedException(final String message) {
+                super(message);
+        }
 }

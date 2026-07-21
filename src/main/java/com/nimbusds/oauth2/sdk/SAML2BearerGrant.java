@@ -18,20 +18,16 @@
 package com.nimbusds.oauth2.sdk;
 
 
-import java.util.*;
-
-import net.jcip.annotations.Immutable;
-
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
+import net.jcip.annotations.Immutable;
+
+import java.util.*;
 
 
 /**
- * SAML 2.0 bearer grant. Used in access token requests with a SAML 2.0 bearer
- * assertion.
- *
+ * SAML 2.0 bearer grant. Used in access token requests with a SAML 2.0 bearer assertion.
  * <p>Related specifications:
- *
  * <ul>
  *     <li>Assertion Framework for OAuth 2.0 Client Authentication and
  *         Authorization Grants (RFC 7521)
@@ -43,106 +39,107 @@ import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 public class SAML2BearerGrant extends AssertionGrant {
 
 
-	/**
-	 * The grant type.
-	 */
-	public static final GrantType GRANT_TYPE = GrantType.SAML2_BEARER;
+        /**
+         * The grant type.
+         */
+        public static final GrantType GRANT_TYPE = GrantType.SAML2_BEARER;
 
 
-	/**
-	 * The SAML 2.0 assertion.
-	 */
-	private final Base64URL assertion;
+        /**
+         * The SAML 2.0 assertion.
+         */
+        private final Base64URL assertion;
 
 
-	/**
-	 * Creates a new SAML 2.0 bearer assertion grant.
-	 *
-	 * @param assertion The SAML 2.0 bearer assertion. Must not be
-	 *                  {@code null}.
-	 */
-	public SAML2BearerGrant(final Base64URL assertion) {
+        /**
+         * Creates a new SAML 2.0 bearer assertion grant.
+         *
+         * @param assertion The SAML 2.0 bearer assertion. Must not be {@code null}.
+         */
+        public SAML2BearerGrant(final Base64URL assertion) {
 
-		super(GRANT_TYPE);
-		this.assertion = Objects.requireNonNull(assertion);
-	}
-
-
-	/**
-	 * Gets the SAML 2.0 bearer assertion.
-	 *
-	 * @return The SAML 2.0 bearer assertion.
-	 */
-	public Base64URL getSAML2Assertion() {
-
-		return assertion;
-	}
+                super(GRANT_TYPE);
+                this.assertion = Objects.requireNonNull(assertion);
+        }
 
 
-	@Override
-	public String getAssertion() {
+        /**
+         * Gets the SAML 2.0 bearer assertion.
+         *
+         * @return The SAML 2.0 bearer assertion.
+         */
+        public Base64URL getSAML2Assertion() {
 
-		return assertion.toString();
-	}
-
-
-	@Override
-	public Map<String,List<String>> toParameters() {
-
-		Map<String,List<String>> params = new LinkedHashMap<>();
-		params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
-		params.put("assertion", Collections.singletonList(assertion.toString()));
-		return params;
-	}
+                return assertion;
+        }
 
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (o == null || getClass() != o.getClass()) return false;
+        @Override
+        public String getAssertion() {
 
-		SAML2BearerGrant that = (SAML2BearerGrant) o;
-
-		return assertion.equals(that.assertion);
-
-	}
+                return assertion.toString();
+        }
 
 
-	@Override
-	public int hashCode() {
-		return assertion.hashCode();
-	}
+        @Override
+        public Map<String, List<String>> toParameters() {
+
+                Map<String, List<String>> params = new LinkedHashMap<>();
+                params.put("grant_type", Collections.singletonList(GRANT_TYPE.getValue()));
+                params.put("assertion", Collections.singletonList(assertion.toString()));
+                return params;
+        }
 
 
-	/**
-	 * Parses a SAML 2.0 bearer grant from the specified request body
-	 * parameters.
-	 *
-	 * <p>Example:
-	 *
-	 * <pre>
-	 * grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Asaml2-
-	 * bearer&amp;assertion=PEFzc2VydGlvbiBJc3N1ZUluc3RhbnQ9IjIwMTEtMDU
-	 * [...omitted for brevity...]aG5TdGF0ZW1lbnQ-PC9Bc3NlcnRpb24-
-	 * </pre>
-	 *
-	 * @param params The parameters.
-	 *
-	 * @return The SAML 2.0 bearer grant.
-	 *
-	 * @throws ParseException If parsing failed.
-	 */
-	public static SAML2BearerGrant parse(final Map<String,List<String>> params)
-		throws ParseException {
+        @Override
+        public boolean equals(Object o) {
+                if (this == o) {
+                        return true;
+                }
+                if (o == null || getClass() != o.getClass()) {
+                        return false;
+                }
 
-		GrantType.ensure(GRANT_TYPE, params);
+                SAML2BearerGrant that = (SAML2BearerGrant)o;
 
-		// Parse JWT assertion
-		String assertionString = MultivaluedMapUtils.getFirstValue(params, "assertion");
+                return assertion.equals(that.assertion);
 
-		if (assertionString == null || assertionString.trim().isEmpty())
-			throw MISSING_ASSERTION_PARAM_EXCEPTION;
+        }
 
-		return new SAML2BearerGrant(new Base64URL(assertionString));
-	}
+
+        @Override
+        public int hashCode() {
+                return assertion.hashCode();
+        }
+
+
+        /**
+         * Parses a SAML 2.0 bearer grant from the specified request body parameters.
+         * <p>Example:
+         * <pre>
+         * grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Asaml2-
+         * bearer&amp;assertion=PEFzc2VydGlvbiBJc3N1ZUluc3RhbnQ9IjIwMTEtMDU
+         * [...omitted for brevity...]aG5TdGF0ZW1lbnQ-PC9Bc3NlcnRpb24-
+         * </pre>
+         *
+         * @param params The parameters.
+         *
+         * @return The SAML 2.0 bearer grant.
+         *
+         * @throws ParseException If parsing failed.
+         */
+        public static SAML2BearerGrant parse(final Map<String, List<String>> params)
+                throws ParseException {
+
+                GrantType.ensure(GRANT_TYPE, params);
+
+                // Parse JWT assertion
+                String assertionString = MultivaluedMapUtils.getFirstValue(params, "assertion");
+
+                if (assertionString == null || assertionString.trim().isEmpty()) {
+                        throw MISSING_ASSERTION_PARAM_EXCEPTION;
+                }
+
+                return new SAML2BearerGrant(new Base64URL(assertionString));
+        }
 }

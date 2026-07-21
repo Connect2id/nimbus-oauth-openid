@@ -36,47 +36,47 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class JWTAuthenticationTest {
 
 
-	@Test
-	void assertionTypeConstant() {
+        @Test
+        void assertionTypeConstant() {
 
-		assertEquals("urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
-			     JWTAuthentication.CLIENT_ASSERTION_TYPE);
-	}
-
-
-	@Test
-	void parseClientIDSuccess() {
-
-		Map<String, List<String>> params = new HashMap<>();
-		params.put("client_id", Collections.singletonList("123"));
-
-		assertEquals(new ClientID("123"), JWTAuthentication.parseClientID(params));
-	}
+                assertEquals("urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+                             JWTAuthentication.CLIENT_ASSERTION_TYPE);
+        }
 
 
-	@Test
-	void parseClientIDNone() {
+        @Test
+        void parseClientIDSuccess() {
 
-		assertNull(JWTAuthentication.parseClientID(Collections.<String, List<String>>emptyMap()));
-	}
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("client_id", Collections.singletonList("123"));
 
-
-	@Test
-	void parseClientIDEmptyString() {
-
-		Map<String, List<String>> params = new HashMap<>();
-		params.put("client_id", Collections.singletonList(""));
-
-		assertNull(JWTAuthentication.parseClientID(params));
-	}
+                assertEquals(new ClientID("123"), JWTAuthentication.parseClientID(params));
+        }
 
 
-	@Test
-	void parseClientIDBlankString() {
+        @Test
+        void parseClientIDNone() {
 
-		Map<String, List<String>> params = new HashMap<>();
-		params.put("client_id", Collections.singletonList(" "));
+                assertNull(JWTAuthentication.parseClientID(Collections.emptyMap()));
+        }
 
-		assertNull(JWTAuthentication.parseClientID(params));
-	}
+
+        @Test
+        void parseClientIDEmptyString() {
+
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("client_id", Collections.singletonList(""));
+
+                assertNull(JWTAuthentication.parseClientID(params));
+        }
+
+
+        @Test
+        void parseClientIDBlankString() {
+
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("client_id", Collections.singletonList(" "));
+
+                assertNull(JWTAuthentication.parseClientID(params));
+        }
 }

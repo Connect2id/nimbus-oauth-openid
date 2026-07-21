@@ -30,23 +30,25 @@ import java.net.URI;
 import static net.jadler.Jadler.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
 class DeviceAuthorizationRequestHTTPTest {
 
 
-	@BeforeEach
-	void setUp() {
+        @BeforeEach
+        void setUp() {
                 initJadler();
         }
 
 
-	@AfterEach
-	void tearDown() {
+        @AfterEach
+        void tearDown() {
                 closeJadler();
         }
 
 
-	@Test
-	void acceptHeader() throws Exception {
+        @Test
+        void acceptHeader()
+                throws Exception {
 
                 DeviceAuthorizationRequest request = new DeviceAuthorizationRequest.Builder(new ClientID())
                         .endpointURI(URI.create("http://localhost:" + port() + "/device"))

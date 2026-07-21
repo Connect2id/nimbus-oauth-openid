@@ -24,16 +24,15 @@ package com.nimbusds.oauth2.sdk.util.singleuse;
  * @param <C> The object class.
  */
 public interface SingleUseChecker<C> {
-	
-	
-	/**
-	 * Marks the specified object as used.
-	 *
-	 * @param object The object to mark as used. Must not be {@code null}.
-	 *
-	 * @throws AlreadyUsedException If the object was already marked as
-	 *                              used.
-	 */
-	void markAsUsed(final C object)
-		throws AlreadyUsedException;
+
+
+        /**
+         * Marks the specified object as used.
+         *
+         * @param object The object to mark as used. Must not be {@code null}.
+         *
+         * @throws AlreadyUsedException If the object was already marked as used.
+         */
+        void markAsUsed(final C object)
+                throws AlreadyUsedException;
 }

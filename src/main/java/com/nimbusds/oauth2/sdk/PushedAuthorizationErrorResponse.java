@@ -27,22 +27,17 @@ import java.util.Objects;
 
 /**
  * Pushed authorisation error response.
- *
  * <p>Example HTTP response:
- *
  * <pre>
  * HTTP/1.1 400 Bad Request
  * Content-Type: application/json
  * Cache-Control: no-cache, no-store
- *
  * {
  *  "error ": "invalid_request",
  *  "error_description" : "The redirect_uri is not valid for the given client"
  * }
  * </pre>
- *
  * <p>Related specifications:
- *
  * <ul>
  *     <li>OAuth 2.0 Pushed Authorization Requests (RFC 9126)
  * </ul>
@@ -51,67 +46,66 @@ import java.util.Objects;
 public class PushedAuthorizationErrorResponse extends PushedAuthorizationResponse implements ErrorResponse {
 
 
-	/**
-	 * The error.
-	 */
-	private final ErrorObject error;
+        /**
+         * The error.
+         */
+        private final ErrorObject error;
 
 
-	/**
-	 * Creates a new pushed authorisation error response.
-	 *
-	 * @param error The error. Must not be {@code null}.
-	 */
-	public PushedAuthorizationErrorResponse(final ErrorObject error) {
-		this.error = Objects.requireNonNull(error);
-	}
+        /**
+         * Creates a new pushed authorisation error response.
+         *
+         * @param error The error. Must not be {@code null}.
+         */
+        public PushedAuthorizationErrorResponse(final ErrorObject error) {
+                this.error = Objects.requireNonNull(error);
+        }
 
 
-	@Override
-	public boolean indicatesSuccess() {
-		return false;
-	}
+        @Override
+        public boolean indicatesSuccess() {
+                return false;
+        }
 
 
-	@Override
-	public ErrorObject getErrorObject() {
-		return error;
-	}
+        @Override
+        public ErrorObject getErrorObject() {
+                return error;
+        }
 
 
-	@Override
-	public HTTPResponse toHTTPResponse() {
-		return getErrorObject().toHTTPResponse();
-	}
+        @Override
+        public HTTPResponse toHTTPResponse() {
+                return getErrorObject().toHTTPResponse();
+        }
 
 
-	/**
-	 * Parses a pushed authorisation error response from the specified HTTP
-	 * response.
-	 *
-	 * @param httpResponse The HTTP response. Must not be {@code null}.
-	 *
-	 * @return The pushed authorisation error response.
-	 *
-	 * @throws ParseException If the HTTP response couldn't be parsed to a
-	 *                        pushed authorisation error response.
-	 */
-	public static PushedAuthorizationErrorResponse parse(final HTTPResponse httpResponse)
-		throws ParseException {
+        /**
+         * Parses a pushed authorisation error response from the specified HTTP response.
+         *
+         * @param httpResponse The HTTP response. Must not be {@code null}.
+         *
+         * @return The pushed authorisation error response.
+         *
+         * @throws ParseException If the HTTP response couldn't be parsed to a pushed authorisation
+         *                        error response.
+         */
+        public static PushedAuthorizationErrorResponse parse(final HTTPResponse httpResponse)
+                throws ParseException {
 
-		int statusCode = httpResponse.getStatusCode();
+                int statusCode = httpResponse.getStatusCode();
 
-		if (statusCode == HTTPResponse.SC_CREATED || statusCode == HTTPResponse.SC_OK) {
-			throw new ParseException("The HTTP status code must be other than 201 and 200");
-		}
+                if (statusCode == HTTPResponse.SC_CREATED || statusCode == HTTPResponse.SC_OK) {
+                        throw new ParseException("The HTTP status code must be other than 201 and 200");
+                }
 
-		ErrorObject errorObject;
-		if (httpResponse.getEntityContentType() != null && ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType())) {
-			errorObject = ErrorObject.parse(httpResponse.getBodyAsJSONObject());
-		} else {
-			errorObject = new ErrorObject(null);
-		}
+                ErrorObject errorObject;
+                if (httpResponse.getEntityContentType() != null && ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType())) {
+                        errorObject = ErrorObject.parse(httpResponse.getBodyAsJSONObject());
+                } else {
+                        errorObject = new ErrorObject(null);
+                }
 
-		return new PushedAuthorizationErrorResponse(errorObject.setHTTPStatusCode(statusCode));
-	}
+                return new PushedAuthorizationErrorResponse(errorObject.setHTTPStatusCode(statusCode));
+        }
 }

@@ -18,18 +18,15 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import com.nimbusds.oauth2.sdk.auth.Secret;
+import org.junit.jupiter.api.Test;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.nimbusds.oauth2.sdk.auth.Secret;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -38,121 +35,121 @@ import org.junit.jupiter.api.Test;
 class ResourceOwnerPasswordCredentialsGrantTest {
 
 
-	@Test
-	void constructor() {
+        @Test
+        void constructor() {
 
-		String username = "alice";
-		Secret password = new Secret("secret");
-		ResourceOwnerPasswordCredentialsGrant grant = new ResourceOwnerPasswordCredentialsGrant(username, password);
-		assertEquals(GrantType.PASSWORD, grant.getType());
-		assertEquals(username, grant.getUsername());
-		assertEquals(password, grant.getPassword());
+                String username = "alice";
+                Secret password = new Secret("secret");
+                ResourceOwnerPasswordCredentialsGrant grant = new ResourceOwnerPasswordCredentialsGrant(username, password);
+                assertEquals(GrantType.PASSWORD, grant.getType());
+                assertEquals(username, grant.getUsername());
+                assertEquals(password, grant.getPassword());
 
-		Map<String,List<String>> params = grant.toParameters();
-		assertEquals(Collections.singletonList("password"), params.get("grant_type"));
-		assertEquals(Collections.singletonList("alice"), params.get("username"));
-		assertEquals(Collections.singletonList("secret"), params.get("password"));
-		assertEquals(3, params.size());
-	}
-
-
-	@Test
-	void parse()
-		throws Exception {
-
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("password"));
-		params.put("username", Collections.singletonList("alice"));
-		params.put("password", Collections.singletonList("secret"));
-
-		ResourceOwnerPasswordCredentialsGrant grant = ResourceOwnerPasswordCredentialsGrant.parse(params);
-		assertEquals(GrantType.PASSWORD, grant.getType());
-		assertEquals("alice", grant.getUsername());
-		assertEquals("secret", grant.getPassword().getValue());
-	}
+                Map<String, List<String>> params = grant.toParameters();
+                assertEquals(Collections.singletonList("password"), params.get("grant_type"));
+                assertEquals(Collections.singletonList("alice"), params.get("username"));
+                assertEquals(Collections.singletonList("secret"), params.get("password"));
+                assertEquals(3, params.size());
+        }
 
 
-	@Test
-	void parseMissingGrantType() {
+        @Test
+        void parse()
+                throws Exception {
 
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("username", Collections.singletonList("alice"));
-		params.put("password", Collections.singletonList("secret"));
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("password"));
+                params.put("username", Collections.singletonList("alice"));
+                params.put("password", Collections.singletonList("secret"));
 
-		try {
-			ResourceOwnerPasswordCredentialsGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Missing grant_type parameter", e.getErrorObject().getDescription());
-		}
-	}
-
-
-	@Test
-	void parseUnsupportedGrantType() {
-
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("invalid_grant"));
-		params.put("username", Collections.singletonList("alice"));
-		params.put("password", Collections.singletonList("secret"));
-
-		try {
-			ResourceOwnerPasswordCredentialsGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.UNSUPPORTED_GRANT_TYPE.getCode(), e.getErrorObject().getCode());
-			assertEquals("Unsupported grant type: The grant_type must be password", e.getErrorObject().getDescription());
-		}
-	}
+                ResourceOwnerPasswordCredentialsGrant grant = ResourceOwnerPasswordCredentialsGrant.parse(params);
+                assertEquals(GrantType.PASSWORD, grant.getType());
+                assertEquals("alice", grant.getUsername());
+                assertEquals("secret", grant.getPassword().getValue());
+        }
 
 
-	@Test
-	void parseMissingUsername() {
+        @Test
+        void parseMissingGrantType() {
 
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("password"));
-		params.put("password", Collections.singletonList("secret"));
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("username", Collections.singletonList("alice"));
+                params.put("password", Collections.singletonList("secret"));
 
-		try {
-			ResourceOwnerPasswordCredentialsGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Missing or empty username parameter", e.getErrorObject().getDescription());
-		}
-	}
-
-
-	@Test
-	void parseMissingPassword() {
-
-		Map<String,List<String>> params = new HashMap<>();
-		params.put("grant_type", Collections.singletonList("password"));
-		params.put("username", Collections.singletonList("alice"));
-
-		try {
-			ResourceOwnerPasswordCredentialsGrant.parse(params);
-			fail();
-		} catch (ParseException e) {
-			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
-			assertEquals("Invalid request: Missing or empty password parameter", e.getErrorObject().getDescription());
-		}
-	}
+                try {
+                        ResourceOwnerPasswordCredentialsGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Invalid request: Missing grant_type parameter", e.getErrorObject().getDescription());
+                }
+        }
 
 
-	@Test
-	void equality() {
+        @Test
+        void parseUnsupportedGrantType() {
 
-		assertEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")));
-	}
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("invalid_grant"));
+                params.put("username", Collections.singletonList("alice"));
+                params.put("password", Collections.singletonList("secret"));
+
+                try {
+                        ResourceOwnerPasswordCredentialsGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.UNSUPPORTED_GRANT_TYPE.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Unsupported grant type: The grant_type must be password", e.getErrorObject().getDescription());
+                }
+        }
 
 
-	@Test
-	void inequality() {
+        @Test
+        void parseMissingUsername() {
 
-		assertNotEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("bob", new Secret("secret")));
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("password"));
+                params.put("password", Collections.singletonList("secret"));
 
-		assertNotEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("no-secret")));
-	}
+                try {
+                        ResourceOwnerPasswordCredentialsGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Invalid request: Missing or empty username parameter", e.getErrorObject().getDescription());
+                }
+        }
+
+
+        @Test
+        void parseMissingPassword() {
+
+                Map<String, List<String>> params = new HashMap<>();
+                params.put("grant_type", Collections.singletonList("password"));
+                params.put("username", Collections.singletonList("alice"));
+
+                try {
+                        ResourceOwnerPasswordCredentialsGrant.parse(params);
+                        fail();
+                } catch (ParseException e) {
+                        assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());
+                        assertEquals("Invalid request: Missing or empty password parameter", e.getErrorObject().getDescription());
+                }
+        }
+
+
+        @Test
+        void equality() {
+
+                assertEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")));
+        }
+
+
+        @Test
+        void inequality() {
+
+                assertNotEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("bob", new Secret("secret")));
+
+                assertNotEquals(new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("secret")), new ResourceOwnerPasswordCredentialsGrant("alice", new Secret("no-secret")));
+        }
 }
