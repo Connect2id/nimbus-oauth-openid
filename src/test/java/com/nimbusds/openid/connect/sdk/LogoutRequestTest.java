@@ -411,8 +411,8 @@ class LogoutRequestTest {
 	void toHTTPRequestEndpointWithQueryParamsMinimal() throws Exception {
 
 		String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
-		String encodedQuery = URLEncoder.encode(query, "utf-8");;
-		URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?" + encodedQuery);
+		String encodedQuery = URLEncoder.encode(query, "utf-8");
+                URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?" + encodedQuery);
 		LogoutRequest logoutRequest = new LogoutRequest(endpoint);
 
 		assertTrue(logoutRequest.toParameters().isEmpty());
@@ -432,8 +432,8 @@ class LogoutRequestTest {
 	void toHTTPRequestEndpointWithQueryParamsWithParam() throws Exception {
 
 		String query = "client_id=my-id&logout_uri=com.myclientapp://myclient/logout";
-		String encodedQuery = URLEncoder.encode(query, "utf-8");;
-		URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?" + encodedQuery);
+		String encodedQuery = URLEncoder.encode(query, "utf-8");
+                URI endpoint = URI.create("https://mydomain.auth.us-east-1.amazoncognito.com/logout?" + encodedQuery);
 		JWT idToken = createIDTokenHint();
 		URI postLogoutRedirectURI = new URI("https://client.com/post-logout");
 		State state = new State();

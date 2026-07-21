@@ -2251,13 +2251,10 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 							  final int readTimeout)
 		throws GeneralException, IOException {
 
-		HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
-			@Override
-			public void configure(HTTPRequest httpRequest) {
-				httpRequest.setConnectTimeout(connectTimeout);
-				httpRequest.setReadTimeout(readTimeout);
-			}
-		};
+		HTTPRequestConfigurator requestConfigurator = httpRequest->{
+                        httpRequest.setConnectTimeout(connectTimeout);
+                        httpRequest.setReadTimeout(readTimeout);
+                };
 
 		return resolve(issuer, requestConfigurator);
 	}
@@ -2291,13 +2288,10 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 							  final int readTimeout)
 		throws GeneralException, IOException {
 
-		HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
-			@Override
-			public void configure(HTTPRequest httpRequest) {
-				httpRequest.setConnectTimeout(connectTimeout);
-				httpRequest.setReadTimeout(readTimeout);
-			}
-		};
+		HTTPRequestConfigurator requestConfigurator = httpRequest->{
+                        httpRequest.setConnectTimeout(connectTimeout);
+                        httpRequest.setReadTimeout(readTimeout);
+                };
 
 		return resolve(issuer, altBaseURL, requestConfigurator);
 	}
@@ -2360,13 +2354,10 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
 		return resolve(
 			issuer,
 			altBaseURL,
-			new HTTPRequestModifier() {
-				@Override
-				public HTTPRequest modify(HTTPRequest httpRequest) {
-					requestConfigurator.configure(httpRequest);
-					return httpRequest;
-				}
-			},
+                        httpRequest->{
+                                requestConfigurator.configure(httpRequest);
+                                return httpRequest;
+                        },
 			false);
 	}
 

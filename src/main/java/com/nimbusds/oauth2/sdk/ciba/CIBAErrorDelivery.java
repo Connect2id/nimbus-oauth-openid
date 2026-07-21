@@ -155,7 +155,7 @@ public class CIBAErrorDelivery extends CIBAPushCallback {
 				"auth_req_id")
 		);
 
-		ErrorObject errorObject = ErrorObject.parse(httpRequest.getQueryAsJSONObject());
+		ErrorObject errorObject = ErrorObject.parse(httpRequest.getBodyAsJSONObject());
 
 		return new CIBAErrorDelivery(uri, clientNotificationToken, authRequestID, errorObject);
 	}

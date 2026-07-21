@@ -37,7 +37,7 @@ import com.nimbusds.openid.connect.sdk.claims.PersonClaims;
 class VerifiedClaimsSetTest {
 
 
-	private static final IdentityVerification createSampleVerification() {
+	private static IdentityVerification createSampleVerification() {
 
 		return new IdentityVerification(
 			IdentityTrustFramework.DE_AML,
@@ -47,7 +47,7 @@ class VerifiedClaimsSetTest {
 	}
 
 
-	private static final PersonClaims createSampleClaims() {
+	private static PersonClaims createSampleClaims() {
 
 		PersonClaims claims = new PersonClaims();
 		claims.setName("Alice Adams");

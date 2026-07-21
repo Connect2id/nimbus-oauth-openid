@@ -144,9 +144,9 @@ class UtilityBillEvidenceTest {
 		);
 		List<Attachment> attachments = Collections.singletonList(attachment);
 
-		UtilityBillEvidence evidence = new UtilityBillEvidence(name, address, ts, dtz, method, attachments);;
+		UtilityBillEvidence evidence = new UtilityBillEvidence(name, address, ts, dtz, method, attachments);
 
-		assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
+                assertEquals(IdentityEvidenceType.UTILITY_BILL, evidence.getEvidenceType());
 		assertEquals(name, evidence.getUtilityProviderName());
 		assertEquals(address, evidence.getUtilityProviderAddress());
 		assertEquals(ts, evidence.getUtilityBillDate());

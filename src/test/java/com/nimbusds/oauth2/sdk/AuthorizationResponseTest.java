@@ -517,7 +517,7 @@ class AuthorizationResponseTest {
 			null,
 			ResponseMode.QUERY);
 
-		assertEquals(successResponse.getRedirectionURI().toString() + "code=" + successResponse.getAuthorizationCode(), successResponse.toURI().toString());
+		assertEquals(successResponse.getRedirectionURI() + "code=" + successResponse.getAuthorizationCode(), successResponse.toURI().toString());
 	}
 
 

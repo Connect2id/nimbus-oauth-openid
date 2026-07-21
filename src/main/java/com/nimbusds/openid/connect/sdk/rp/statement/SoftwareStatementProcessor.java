@@ -91,7 +91,7 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 					  final Set<JWSAlgorithm> jwsAlgs,
 					  final JWKSet jwkSet) {
 
-		this(issuer, required, jwsAlgs, new ImmutableJWKSet<C>(jwkSet));
+		this(issuer, required, jwsAlgs, new ImmutableJWKSet<>(jwkSet));
 	}
 
 
@@ -133,12 +133,12 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 					  final int sizeLimitBytes) {
 
 		this(issuer, required, jwsAlgs,
-			new RemoteJWKSet<C>(
-				jwkSetURL,
-				new DefaultResourceRetriever(
-					connectTimeoutMs,
-					readTimeoutMs,
-					sizeLimitBytes)));
+                     new RemoteJWKSet<>(
+                             jwkSetURL,
+                             new DefaultResourceRetriever(
+                                     connectTimeoutMs,
+                                     readTimeoutMs,
+                                     sizeLimitBytes)));
 	}
 
 
@@ -252,14 +252,14 @@ public class SoftwareStatementProcessor <C extends SecurityContext> {
 		processor = new DefaultJWTProcessor<>();
 
 		if (CollectionUtils.isNotEmpty(jwtTypes)) {
-			processor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<C>(jwtTypes));
+			processor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(jwtTypes));
 		}
 		processor.setJWSKeySelector(new JWSVerificationKeySelector<>(jwsAlgs, jwkSource));
-		processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<C>(
-			new JWTClaimsSet.Builder()
-				.issuer(issuer.getValue())
-				.build(),
-			allRequiredClaims));
+		processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>(
+                        new JWTClaimsSet.Builder()
+                                .issuer(issuer.getValue())
+                                .build(),
+                        allRequiredClaims));
 	}
 
 

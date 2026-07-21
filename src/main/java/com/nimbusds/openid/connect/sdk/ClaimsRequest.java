@@ -1663,7 +1663,7 @@ public class ClaimsRequest implements JSONAware {
 		if (containingObject.get("verified_claims") instanceof JSONArray) {
 			// Try JSON array, take first element, ignore rest (use new OIDCClaimsRequest class to handle this case)
 			List<JSONObject> elements = JSONArrayUtils.toJSONObjectList(JSONObjectUtils.getJSONArray(containingObject, "verified_claims"));
-			if (elements.size() > 0) {
+			if (!elements.isEmpty()) {
 				return elements.get(0);
 			}
 		}

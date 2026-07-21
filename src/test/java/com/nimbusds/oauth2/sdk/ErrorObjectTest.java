@@ -332,7 +332,7 @@ class ErrorObjectTest {
 	@Test
 	void parseParamsNone() {
 
-		ErrorObject errorObject = ErrorObject.parse(new HashMap<String, List<String>>());
+		ErrorObject errorObject = ErrorObject.parse(new HashMap<>());
 
 		assertEquals(0, errorObject.getHTTPStatusCode());
 		assertNull(errorObject.getCode());

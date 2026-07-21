@@ -102,18 +102,17 @@ public enum Display {
 		if (StringUtils.isBlank(s))
 			return getDefault();
 
-		if (s.equals("page"))
-			return PAGE;
+                switch (s) {
+                        case "page":
+                                return PAGE;
+                        case "popup":
+                                return POPUP;
+                        case "touch":
+                                return TOUCH;
+                        case "wap":
+                                return WAP;
+                }
 
-		if (s.equals("popup"))
-			return POPUP;
-
-		if (s.equals("touch"))
-			return TOUCH;
-
-		if (s.equals("wap"))
-			return WAP;
-
-		throw new ParseException("Unknown display type");
+                throw new ParseException("Unknown display type");
 	}
 }

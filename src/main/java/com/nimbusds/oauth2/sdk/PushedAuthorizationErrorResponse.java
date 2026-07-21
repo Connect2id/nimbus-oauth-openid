@@ -107,7 +107,7 @@ public class PushedAuthorizationErrorResponse extends PushedAuthorizationRespons
 
 		ErrorObject errorObject;
 		if (httpResponse.getEntityContentType() != null && ContentType.APPLICATION_JSON.matches(httpResponse.getEntityContentType())) {
-			errorObject = ErrorObject.parse(httpResponse.getContentAsJSONObject());
+			errorObject = ErrorObject.parse(httpResponse.getBodyAsJSONObject());
 		} else {
 			errorObject = new ErrorObject(null);
 		}

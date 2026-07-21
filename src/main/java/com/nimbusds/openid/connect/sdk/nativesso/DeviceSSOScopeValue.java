@@ -34,6 +34,9 @@ import net.jcip.annotations.Immutable;
 public class DeviceSSOScopeValue extends Scope.Value {
 
 
+        private static final long serialVersionUID = -7214795880592619991L;
+
+
         /**
          * Informs the authorisation server that the client is making an OpenID
          * Connect Native SSO request.

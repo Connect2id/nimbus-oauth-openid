@@ -78,15 +78,15 @@ public enum ClaimType {
 	public static ClaimType parse(final String s)
 		throws ParseException {
 
-		if (s.equals("normal"))
-			return NORMAL;
+                switch (s) {
+                        case "normal":
+                                return NORMAL;
+                        case "aggregated":
+                                return AGGREGATED;
+                        case "distributed":
+                                return DISTRIBUTED;
+                }
 
-		if (s.equals("aggregated"))
-			return AGGREGATED;
-
-		if (s.equals("distributed"))
-			return DISTRIBUTED;
-
-		throw new ParseException("Unknow claim type: " + s);
+                throw new ParseException("Unknow claim type: " + s);
 	}
 }

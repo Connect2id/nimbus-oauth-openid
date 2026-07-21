@@ -44,7 +44,7 @@ class JOSEUtilsTest {
 
 	@Test
 	void containsNoneJWSAlgEmptyCollection() {
-                assertFalse(JOSEUtils.containsNoneJWSAlg(new ArrayList<JWSAlgorithm>()));
+                assertFalse(JOSEUtils.containsNoneJWSAlg(new ArrayList<>()));
         }
 
 
@@ -80,7 +80,7 @@ class JOSEUtilsTest {
 
 	@Test
 	void ensureNoNoneJWSAlgEmptyCollection() {
-                JOSEUtils.ensureNoNoneJWSAlg(new ArrayList<JWSAlgorithm>());
+                JOSEUtils.ensureNoNoneJWSAlg(new ArrayList<>());
         }
 
 

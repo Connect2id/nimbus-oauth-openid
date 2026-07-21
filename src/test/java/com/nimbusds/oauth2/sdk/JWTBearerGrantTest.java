@@ -125,7 +125,7 @@ class JWTBearerGrantTest {
 
 		EncryptedJWT assertion = new EncryptedJWT(new JWEHeader(JWEAlgorithm.DIR, EncryptionMethod.A128CBC_HS256), claimsSet);
 
-		byte secret[] = new byte[32];
+		byte[] secret = new byte[32];
 		new SecureRandom().nextBytes(secret);
 
 		assertion.encrypt(new DirectEncrypter(secret));

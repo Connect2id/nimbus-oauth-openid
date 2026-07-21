@@ -114,7 +114,7 @@ class ExplicitClientRegistrationStatementClaimsSetTest {
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.ISS_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.SUB_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.IAT_CLAIM_NAME));
-                assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.EXP_CLAIM_NAME));;
+                assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.EXP_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.AUD_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.TRUST_ANCHOR_CLAIM_NAME));
                 assertTrue(ExplicitClientRegistrationClaimsSet.getRequiredClaimNames().contains(ExplicitClientRegistrationClaimsSet.AUTHORITY_HINTS_CLAIM_NAME));

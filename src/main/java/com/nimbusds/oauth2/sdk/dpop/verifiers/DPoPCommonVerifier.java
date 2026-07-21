@@ -200,7 +200,7 @@ class DPoPCommonVerifier {
 		DefaultJWTProcessor<DPoPProofContext> proc = new DefaultJWTProcessor<>();
 
 		// Check JWS header "typ"
-		proc.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<DPoPProofContext>(DPoPProofFactory.TYPE));
+		proc.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(DPoPProofFactory.TYPE));
 
 		// Use the JWK embedded into the header to validate the JWT signature
 		proc.setJWSKeySelector(new DPoPKeySelector(acceptedJWSAlgs));

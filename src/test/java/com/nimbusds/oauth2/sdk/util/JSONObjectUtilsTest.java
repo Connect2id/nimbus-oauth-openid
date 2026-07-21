@@ -90,7 +90,7 @@ public class JSONObjectUtilsTest {
 		
 		Map<String,String> orderedMap = new LinkedHashMap<>();
 		for (int i=0; i < 10; i++) {
-			orderedMap.put(i+"-"+UUID.randomUUID().toString(), "v" + i);
+			orderedMap.put(i+"-"+ UUID.randomUUID(), "v" + i);
 		}
 
 		String json = JSONObject.toJSONString(orderedMap);

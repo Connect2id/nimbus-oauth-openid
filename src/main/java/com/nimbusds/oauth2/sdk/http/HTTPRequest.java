@@ -1155,7 +1155,7 @@ public class HTTPRequest extends HTTPMessage implements ReadOnlyHTTPRequest {
 		String line;
 		while ((line = reader.readLine()) != null) {
 			body.append(line);
-			body.append(System.getProperty("line.separator"));
+			body.append(System.lineSeparator());
 		}
 		reader.close();
 

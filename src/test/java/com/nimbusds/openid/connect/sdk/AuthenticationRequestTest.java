@@ -61,6 +61,7 @@ import org.junit.jupiter.api.Test;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
@@ -2016,7 +2017,7 @@ class AuthenticationRequestTest {
 
 //		System.out.println(authRequest);
 
-		Base64URL fragment = Base64URL.encode(MessageDigest.getInstance("SHA-256").digest(jwtString.getBytes(Charset.forName("UTF-8"))));
+		Base64URL fragment = Base64URL.encode(MessageDigest.getInstance("SHA-256").digest(jwtString.getBytes(StandardCharsets.UTF_8)));
 
 		URI requestURI = URI.create("https://myapp.io/request.jwt+" + fragment);
 

@@ -58,7 +58,7 @@ public class StandardOperators implements OperatorSchema {
 	/**
 	 * An instance of this class.
 	 */
-	public static StandardOperators INSTANCE = new StandardOperators();
+	public static final StandardOperators INSTANCE = new StandardOperators();
 
 
 	private static final List<OperatorName> NAMES_IN_PROCESSING_ORDER =

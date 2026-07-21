@@ -65,7 +65,7 @@ class ClientCredentialsGrantTest {
 	void parseMissingGrantType() {
 
 		try {
-			ClientCredentialsGrant.parse(new HashMap<String,List<String>>());
+			ClientCredentialsGrant.parse(new HashMap<>());
 			fail();
 		} catch (ParseException e) {
 			assertEquals(OAuth2Error.INVALID_REQUEST.getCode(), e.getErrorObject().getCode());

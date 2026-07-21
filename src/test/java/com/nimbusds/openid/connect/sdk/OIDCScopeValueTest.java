@@ -123,7 +123,7 @@ class OIDCScopeValueTest {
 
 		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope()).isEmpty());
 		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(), null).isEmpty());
-		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(), new HashMap<Scope.Value, Set<String>>()).isEmpty());
+		assertTrue(OIDCScopeValue.resolveClaimNames(new Scope(), new HashMap<>()).isEmpty());
 	}
 
 
@@ -134,7 +134,7 @@ class OIDCScopeValueTest {
 
 		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read")));
 		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read"), null));
-		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read"), new HashMap<Scope.Value, Set<String>>()));
+		assertEquals(claims, OIDCScopeValue.resolveClaimNames(new Scope("openid", "email", "read"), new HashMap<>()));
 	}
 
 

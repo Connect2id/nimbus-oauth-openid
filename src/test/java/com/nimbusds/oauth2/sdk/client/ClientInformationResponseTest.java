@@ -32,7 +32,7 @@ import com.nimbusds.oauth2.sdk.id.ClientID;
 class ClientInformationResponseTest {
 
 
-	private static final ClientInformation createSampleClientInformation() {
+	private static ClientInformation createSampleClientInformation() {
 
 		ClientID clientID = new ClientID();
 		Date iat = new Date();

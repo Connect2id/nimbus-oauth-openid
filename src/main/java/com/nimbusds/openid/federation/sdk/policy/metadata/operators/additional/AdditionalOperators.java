@@ -55,7 +55,7 @@ public class AdditionalOperators extends StandardOperators {
         /**
          * An instance of this class.
          */
-        public static AdditionalOperators INSTANCE = new AdditionalOperators();
+        public static final AdditionalOperators INSTANCE = new AdditionalOperators();
 
 
         /**

@@ -303,7 +303,6 @@ public class BearerAccessToken extends AccessToken {
 
 		// Try alternative token locations, form and query string are
 		// parameters are not differentiated here
-		Map<String,List<String>> params = request.getQueryParameters();
-		return parse(params);
+		return parse(request.getQueryStringParameters());
 	}
 }

@@ -21,8 +21,8 @@ class CIBAAuthorizationErrorResponseTest{
 	void stdErrors() {
 
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_REQUEST));
-		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_SCOPE));;
-		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_CLIENT));
+		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_SCOPE));
+                assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.INVALID_CLIENT));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.UNAUTHORIZED_CLIENT));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(OAuth2Error.ACCESS_DENIED));
 		assertTrue(CIBAErrorResponse.getStandardErrors().contains(CIBAError.EXPIRED_LOGIN_HINT_TOKEN));

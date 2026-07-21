@@ -24,7 +24,10 @@ package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 public class DigestMismatchException extends Exception {
 
 
-	/**
+        private static final long serialVersionUID = 1683535282323464176L;
+
+
+        /**
 	 * Creates a new digest mismatch exception.
 	 *
 	 * @param message The message, {@code null} if not specified.

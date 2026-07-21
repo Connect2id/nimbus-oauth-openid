@@ -100,7 +100,7 @@ class JWTAuthenticationClaimsSetVerifierTest {
 	void emptyAud() {
 
 		try {
-			new JWTAuthenticationClaimsSetVerifier(new HashSet<Audience>());
+			new JWTAuthenticationClaimsSetVerifier(new HashSet<>());
 			fail();
 		} catch (IllegalArgumentException e) {
 			assertEquals("The expected audience set must not be null or empty", e.getMessage());

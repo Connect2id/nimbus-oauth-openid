@@ -34,6 +34,9 @@ import net.jcip.annotations.Immutable;
 public class LoginHintToken extends Identifier {
 
 
+        private static final long serialVersionUID = -1504000619350325688L;
+
+
         /**
          * Creates a new login hint token with the specified value.
          *

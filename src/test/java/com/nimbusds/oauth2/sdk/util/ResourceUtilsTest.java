@@ -92,7 +92,7 @@ class ResourceUtilsTest {
 	@Test
 	void parseResourceURIsEmpty() throws Exception {
 
-		assertNull(ResourceUtils.parseResourceURIs(new LinkedList<String>()));
+		assertNull(ResourceUtils.parseResourceURIs(new LinkedList<>()));
 	}
 
 

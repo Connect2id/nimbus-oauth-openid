@@ -61,7 +61,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HTTPRequestTest {
 
-	private static final String LINE_SEPARATOR = System.getProperty("line.separator");
+	private static final String LINE_SEPARATOR = System.lineSeparator();
 
 	@Test
 	void defaultHostnameVerifier() {

@@ -417,7 +417,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 
 	private void ensureAtLeastOneSubjectType(final List<SubjectType> subjectTypes) {
-		if (subjectTypes.size() < 1)
+		if (subjectTypes.isEmpty())
 			throw new IllegalArgumentException("At least one supported subject type must be specified");
 	}
 
@@ -1783,14 +1783,10 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 						   final int readTimeout)
 		throws GeneralException, IOException {
 
-		HTTPRequestConfigurator requestConfigurator = new HTTPRequestConfigurator() {
-
-			@Override
-			public void configure(HTTPRequest httpRequest) {
-				httpRequest.setConnectTimeout(connectTimeout);
-				httpRequest.setReadTimeout(readTimeout);
-			}
-		};
+		HTTPRequestConfigurator requestConfigurator = httpRequest->{
+                        httpRequest.setConnectTimeout(connectTimeout);
+                        httpRequest.setReadTimeout(readTimeout);
+                };
 
 		return resolve(issuer, altBaseURL, requestConfigurator);
 	}
@@ -1853,13 +1849,10 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 		return resolve(
 			issuer,
 			altBaseURL,
-			new HTTPRequestModifier() {
-				@Override
-				public HTTPRequest modify(HTTPRequest httpRequest) {
-					requestConfigurator.configure(httpRequest);
-					return httpRequest;
-				}
-			},
+                        httpRequest->{
+                                requestConfigurator.configure(httpRequest);
+                                return httpRequest;
+                        },
 			false);
 	}
 

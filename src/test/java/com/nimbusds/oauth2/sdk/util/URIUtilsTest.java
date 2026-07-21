@@ -300,9 +300,9 @@ class URIUtilsTest {
 	void ensureSchemeIsNotProhibited() {
 
 		URIUtils.ensureSchemeIsNotProhibited(null, null);
-		URIUtils.ensureSchemeIsNotProhibited(null, new HashSet<String>());
+		URIUtils.ensureSchemeIsNotProhibited(null, new HashSet<>());
 		URIUtils.ensureSchemeIsNotProhibited(URI.create("/about/profile"), null);
-		URIUtils.ensureSchemeIsNotProhibited(URI.create("/about/profile"), new HashSet<String>());
+		URIUtils.ensureSchemeIsNotProhibited(URI.create("/about/profile"), new HashSet<>());
 
 		URIUtils.ensureSchemeIsNotProhibited(URI.create("https://example.com/about/profile"), Collections.singleton("data"));
 		URIUtils.ensureSchemeIsNotProhibited(URI.create("https://example.com/about/profile"), new HashSet<>(Arrays.asList("data", "javascript")));
@@ -320,9 +320,9 @@ class URIUtilsTest {
 	void ensureQueryIsNotProhibited() {
 
 		URIUtils.ensureQueryIsNotProhibited(null, null);
-		URIUtils.ensureQueryIsNotProhibited(null, new HashSet<String>());
+		URIUtils.ensureQueryIsNotProhibited(null, new HashSet<>());
 		URIUtils.ensureQueryIsNotProhibited(URI.create("https://rp.example.com/cb"), null);
-		URIUtils.ensureQueryIsNotProhibited(URI.create("https://rp.example.com/cb"), new HashSet<String>());
+		URIUtils.ensureQueryIsNotProhibited(URI.create("https://rp.example.com/cb"), new HashSet<>());
 
 		URIUtils.ensureQueryIsNotProhibited(URI.create("https://rp.example.com/cb"), Collections.singleton("code"));
 		URIUtils.ensureQueryIsNotProhibited(URI.create("https://rp.example.com/cb?app"), new HashSet<>(Arrays.asList("code", "state")));

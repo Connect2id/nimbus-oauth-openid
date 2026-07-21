@@ -189,12 +189,12 @@ public class ExternalAttachment extends Attachment {
 			throw new IOException("Missing Content-Type header in HTTP response: " + url);
 		}
 
-		if (StringUtils.isBlank(httpResponse.getContent())) {
+		if (StringUtils.isBlank(httpResponse.getBody())) {
 			throw new IOException("The HTTP response has no content: " + url);
 		}
 
 		// Trim whitespace to ensure digest gets computed over base64 text only
-		Base64 contentBase64 = new Base64(httpResponse.getContent().trim());
+		Base64 contentBase64 = new Base64(httpResponse.getBody().trim());
 
 		if (! getDigest().matches(contentBase64)) {
 			throw new DigestMismatchException("The computed " + digest.getHashAlgorithm() + " digest for the retrieved content doesn't match the expected: " + getURL());
