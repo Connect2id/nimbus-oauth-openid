@@ -362,21 +362,20 @@
                 <version>3.8.0</version>
                 <configuration>
                     <java>
+                        <includes>
+                            <include>src/main/**/*.java</include>
+                            <include>src/test/**/*.java</include>
+                        </includes>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
                         <removeUnusedImports/>
-                        <importOrder/>
-                        <eclipse>
-                            <version>4.26</version>
-                            <file>${project.basedir}/eclipse-formatter.xml</file>
-                        </eclipse>
+                        <idea>
+                            <codeStyleSettingsPath>idea-formatter.xml</codeStyleSettingsPath>
+                            <withDefaults>false</withDefaults>
+                            <binaryPath>idea.sh</binaryPath>
+                        </idea>
                     </java>
                 </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
             </plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
