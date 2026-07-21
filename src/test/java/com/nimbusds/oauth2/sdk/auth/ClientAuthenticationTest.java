@@ -22,6 +22,7 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.jose.util.Base64;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.TokenIntrospectionRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
@@ -267,7 +268,40 @@ public class ClientAuthenticationTest extends TestCase {
 	}
 
 
-	public void testParseClientSecretPost()
+        // iss559
+        public void testParseGetRequest_withBasicAuthCaseInsensitive()
+                throws Exception {
+
+                ClientID clientID = new ClientID("my-client");
+                Secret secret = new Secret("my-secret");
+
+                HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/token"));
+                httpRequest.setAuthorization("basic " + Base64.encode(clientID.getValue() + ":" + secret.getValue()));
+
+                ClientAuthentication auth = ClientAuthentication.parse(httpRequest);
+                assertNotNull(auth);
+                assertTrue(auth instanceof ClientSecretBasic);
+                assertEquals(clientID, auth.getClientID());
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
+
+                httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/token"));
+                httpRequest.setAuthorization("BASIC " + Base64.encode(clientID.getValue() + ":" + secret.getValue()));
+
+                auth = ClientAuthentication.parse(httpRequest);
+                assertNotNull(auth);
+                assertTrue(auth instanceof ClientSecretBasic);
+                assertEquals(clientID, auth.getClientID());
+                assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, auth.getMethod());
+
+                httpRequest = new HTTPRequest(HTTPRequest.Method.GET, new URL("https://c2id.com/token"));
+                httpRequest.setAuthorization("invalid " + Base64.encode(clientID.getValue() + ":" + secret.getValue()));
+
+                auth = ClientAuthentication.parse(httpRequest);
+                assertNull(auth);
+        }
+
+
+        public void testParseClientSecretPost()
 		throws Exception {
 
 		HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.POST, new URL("https://c2id.com/token"));
