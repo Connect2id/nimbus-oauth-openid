@@ -18,14 +18,15 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
+import junit.framework.TestCase;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import junit.framework.TestCase;
 
 
 public class IssuerTest extends TestCase {
@@ -193,9 +194,9 @@ public class IssuerTest extends TestCase {
 		assertFalse(issuer2.isValid());
 	}
 
-
-	public void testParse() {
-
+	
+	public void testParse() throws ParseException {
+		
 		Issuer issuer = new Issuer("https://c2id.com");
 		assertEquals(issuer, Issuer.parse(issuer.getValue()));
 	}
@@ -203,16 +204,26 @@ public class IssuerTest extends TestCase {
 
 	public void testParseNull() {
 
-		assertNull(Issuer.parse(null));
+		try {
+			assertNull(Issuer.parse(null));
+			fail();
+		} catch (ParseException e) {
+			assertEquals("The value must not be null or blank", e.getMessage());
+		}
 	}
+	
+	
+	public void testParseWithWhitespace()
+		throws ParseException {
 
-
-	public void testParseWithWhitespace() {
-
-		assertNull(Issuer.parse(""));
-		assertNull(Issuer.parse("   "));
-		assertNull(Issuer.parse("\t"));
-		assertNull(Issuer.parse("\n"));
+		for (String ws : new String[]{"", " ", "   ", "\t", "\n"}) {
+			try {
+				Issuer.parse(ws);
+				fail();
+			} catch (ParseException e) {
+				assertEquals("The value must not be null or blank", e.getMessage());
+			}
+		}
 
 		// Test with whitespace around valid issuer
 		Issuer issuer = Issuer.parse("  https://example.com  ");

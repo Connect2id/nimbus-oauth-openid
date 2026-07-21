@@ -18,15 +18,14 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences;
 
 
-import junit.framework.TestCase;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import com.nimbusds.oauth2.sdk.util.date.SimpleDate;
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.ISO3166_1Alpha2CountryCode;
 import com.nimbusds.openid.connect.sdk.claims.Address;
+import junit.framework.TestCase;
+import net.minidev.json.JSONObject;
 
 
 public class DocumentDetailsTest extends TestCase {

@@ -44,7 +44,7 @@ import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment
 import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.HashAlgorithm;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.claims.ClaimType;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import net.minidev.json.JSONObject;
 
 import java.io.IOException;
@@ -66,7 +66,7 @@ import java.util.*;
  *     <li>OpenID Connect Back-Channel Logout 1.0
  *     <li>OpenID Connect Native SSO for Mobile Apps 1.0
  *     <li>OpenID Connect for Identity Assurance 1.0
- *     <li>OpenID Connect Federation 1.0
+ *     <li>OpenID Federation 1.0
  *     <li>Initiating User Registration via OpenID Connect 1.0
  *     <li>OAuth 2.0 Authorization Server Metadata (RFC 8414)
  *     <li>OAuth 2.0 Mutual TLS Client Authentication and Certificate Bound
@@ -1333,7 +1333,7 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 
 		OIDCProviderMetadata op;
                 try {
-                        // OIDC Federation 1.0 constructor
+                        // OIDC Federation constructor
                         op = new OIDCProviderMetadata(
                                 as.getIssuer(),
                                 Collections.unmodifiableList(subjectTypes),
@@ -1416,79 +1416,15 @@ public class OIDCProviderMetadata extends AuthorizationServerMetadata implements
 			}
 		}
 
-		// ID token
+		// ID token, none allowed
+		op.idTokenJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "id_token_signing_alg_values_supported", true, null);
+		op.idTokenJWEAlgs = JSONObjectUtils.getJWEAlgList(jsonObject, "id_token_encryption_alg_values_supported", null);
+		op.idTokenJWEEncs = JSONObjectUtils.getJWEEncList(jsonObject, "id_token_encryption_enc_values_supported", null);
 
-		if (jsonObject.get("id_token_signing_alg_values_supported") != null) {
-
-			op.idTokenJWSAlgs = new ArrayList<>();
-
-			for (String v: JSONObjectUtils.getStringArray(jsonObject, "id_token_signing_alg_values_supported")) {
-
-				if (v != null)
-					op.idTokenJWSAlgs.add(JWSAlgorithm.parse(v));
-			}
-		}
-
-
-		if (jsonObject.get("id_token_encryption_alg_values_supported") != null) {
-
-			op.idTokenJWEAlgs = new ArrayList<>();
-
-			for (String v: JSONObjectUtils.getStringArray(jsonObject, "id_token_encryption_alg_values_supported")) {
-
-				if (v != null)
-					op.idTokenJWEAlgs.add(JWEAlgorithm.parse(v));
-			}
-		}
-
-
-		if (jsonObject.get("id_token_encryption_enc_values_supported") != null) {
-
-			op.idTokenJWEEncs = new ArrayList<>();
-
-			for (String v: JSONObjectUtils.getStringArray(jsonObject, "id_token_encryption_enc_values_supported")) {
-
-				if (v != null)
-					op.idTokenJWEEncs.add(EncryptionMethod.parse(v));
-			}
-		}
-
-		// UserInfo
-
-		if (jsonObject.get("userinfo_signing_alg_values_supported") != null) {
-
-			op.userInfoJWSAlgs = new ArrayList<>();
-
-			for (String v: JSONObjectUtils.getStringArray(jsonObject, "userinfo_signing_alg_values_supported")) {
-
-				if (v != null)
-					op.userInfoJWSAlgs.add(JWSAlgorithm.parse(v));
-			}
-		}
-
-
-		if (jsonObject.get("userinfo_encryption_alg_values_supported") != null) {
-
-			op.userInfoJWEAlgs = new ArrayList<>();
-
-			for (String v: JSONObjectUtils.getStringArray(jsonObject, "userinfo_encryption_alg_values_supported")) {
-
-				if (v != null)
-					op.userInfoJWEAlgs.add(JWEAlgorithm.parse(v));
-			}
-		}
-
-
-		if (jsonObject.get("userinfo_encryption_enc_values_supported") != null) {
-
-			op.userInfoJWEEncs = new ArrayList<>();
-
-			for (String v: JSONObjectUtils.getStringArray(jsonObject, "userinfo_encryption_enc_values_supported")) {
-
-					if (v != null)
-						op.userInfoJWEEncs.add(EncryptionMethod.parse(v));
-			}
-		}
+		// UserInfo, none allowed
+		op.userInfoJWSAlgs = JSONObjectUtils.getJWSAlgList(jsonObject, "userinfo_signing_alg_values_supported", true, null);
+		op.userInfoJWEAlgs = JSONObjectUtils.getJWEAlgList(jsonObject, "userinfo_encryption_alg_values_supported", null);
+		op.userInfoJWEEncs = JSONObjectUtils.getJWEEncList(jsonObject, "userinfo_encryption_enc_values_supported", null);
 
 
 		// Misc

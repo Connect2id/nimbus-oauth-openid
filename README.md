@@ -56,8 +56,9 @@ Implemented standards and drafts:
 * OpenID Connect RP-Initiated Logout 1.0
 * OpenID Connect Front-Channel Logout 1.0
 * OpenID Connect Back-Channel Logout 1.0
-* OpenID Connect Extended Authentication Profile (EAP) ACR Values 1.0 (draft)
 * OpenID Connect for Identity Assurance 1.0
+* OpenID Connect Client-Initiated Backchannel Authentication (CIBA) Core 1.0
+* OpenID Connect Extended Authentication Profile (EAP) ACR Values 1.0 (draft)
 * OpenID Connect Native SSO for Mobile Apps (draft)
 * OpenID Connect Ephemeral Subject Identifier 1.0 (draft)
 * OpenID Federation 1.0, 1.1
@@ -66,7 +67,6 @@ Implemented standards and drafts:
 * Financial-grade API: Read-Only API Security Profile 1.0 – Final
 * Financial-grade API: Read and Write API Security Profile 1.0 – Final
 * Financial-grade API: JWT Secured Authorization Response Mode for OAuth 2.0 (JARM)
-* OpenID Connect Client-Initiated Backchannel Authentication (CIBA) Core 1.0
 
 
 ## Questions, comments? 

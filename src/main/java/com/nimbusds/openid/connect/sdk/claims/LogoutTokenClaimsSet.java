@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -129,10 +129,10 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 			throw new IllegalArgumentException("Either the subject or the session ID must be set, or both");
 		}
 
-		setClaim(ISS_CLAIM_NAME, iss.getValue());
-
+		setIssuer(Objects.requireNonNull(iss));
+		
 		if (sub != null) {
-			setClaim(SUB_CLAIM_NAME, sub.getValue());
+			setSubject(sub);
 		}
 
 		JSONArray audList = new JSONArray();
@@ -200,27 +200,27 @@ public class LogoutTokenClaimsSet extends CommonOIDCTokenClaimsSet {
 		super(jsonObject);
 
 		if (getStringClaim(ISS_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iss claim");
-
+			throw new ParseException("Missing or invalid iss");
+		
 		if (getStringClaim(SUB_CLAIM_NAME) == null && getStringClaim(SID_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid sub and / or sid claim(s)");
-
+			throw new ParseException("Missing or invalid sub and / or sid");
+		
 		if (getStringClaim(AUD_CLAIM_NAME) == null && getStringListClaim(AUD_CLAIM_NAME) == null ||
 			getStringListClaim(AUD_CLAIM_NAME) != null && getStringListClaim(AUD_CLAIM_NAME).isEmpty())
-			throw new ParseException("Missing or invalid aud claim");
-
+			throw new ParseException("Missing or invalid aud");
+		
 		if (getDateClaim(IAT_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid iat claim");
+			throw new ParseException("Missing or invalid iat");
 
 		if (getDateClaim(EXP_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid exp claim");
-
+			throw new ParseException("Missing or invalid exp");
+		
 		if (getStringClaim(JTI_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid jti claim");
-
+			throw new ParseException("Missing or invalid jti");
+		
 		if (getClaim(EVENTS_CLAIM_NAME) == null)
-			throw new ParseException("Missing or invalid events claim");
-
+			throw new ParseException("Missing or invalid events");
+		
 		JSONObject events = getClaim(EVENTS_CLAIM_NAME, JSONObject.class);
 
 		if (JSONObjectUtils.getJSONObject(events, EVENT_TYPE, null) == null) {

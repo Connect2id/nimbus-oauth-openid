@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.auth;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import net.jcip.annotations.Immutable;
 
@@ -162,31 +163,38 @@ public final class ClientAuthenticationMethod extends Identifier {
 	/**
 	 * Parses a client authentication method from the specified value.
 	 *
-	 * @param value The authentication method value. Must not be
-	 *              {@code null} or empty string.
+	 * @param value The value.
 	 *
 	 * @return The client authentication method.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank value.
 	 */
-	public static ClientAuthenticationMethod parse(final String value) {
+	public static ClientAuthenticationMethod parse(final String value)
+		throws ParseException {
 
-		if (value.equals(CLIENT_SECRET_BASIC.getValue())) {
+		if (CLIENT_SECRET_BASIC.getValue().equals(value)) {
 			return CLIENT_SECRET_BASIC;
-		} else if (value.equals(CLIENT_SECRET_POST.getValue())) {
+		} else if (CLIENT_SECRET_POST.getValue().equals(value)) {
 			return CLIENT_SECRET_POST;
-		} else if (value.equals(CLIENT_SECRET_JWT.getValue())) {
+		} else if (CLIENT_SECRET_JWT.getValue().equals(value)) {
 			return CLIENT_SECRET_JWT;
-		} else if (value.equals(PRIVATE_KEY_JWT.getValue())) {
+		} else if (PRIVATE_KEY_JWT.getValue().equals(value)) {
 			return PRIVATE_KEY_JWT;
-		} else if (value.equalsIgnoreCase(TLS_CLIENT_AUTH.getValue())) {
+		} else if (TLS_CLIENT_AUTH.getValue().equals(value)) {
 			return TLS_CLIENT_AUTH;
-		} else if (value.equalsIgnoreCase(SELF_SIGNED_TLS_CLIENT_AUTH.getValue())) {
+		} else if (SELF_SIGNED_TLS_CLIENT_AUTH.getValue().equals(value)) {
 			return SELF_SIGNED_TLS_CLIENT_AUTH;
-		} else if (value.equalsIgnoreCase(REQUEST_OBJECT.getValue())) {
+		} else if (REQUEST_OBJECT.getValue().equals(value)) {
 			return REQUEST_OBJECT;
-		} else if (value.equals(NONE.getValue())) {
+		} else if (NONE.getValue().equals(value)) {
 			return NONE;
 		} else {
-			return new ClientAuthenticationMethod(value);
+			try {
+				return new ClientAuthenticationMethod(value);
+			} catch (IllegalArgumentException e) {
+				throw new ParseException("Illegal client authentication method: " + e.getMessage());
+			}
 		}
 	}
 

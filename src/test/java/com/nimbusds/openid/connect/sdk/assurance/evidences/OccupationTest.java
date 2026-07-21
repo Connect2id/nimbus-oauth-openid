@@ -44,7 +44,7 @@ public class OccupationTest extends TestCase {
 			new Occupation(null);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or empty string", e.getMessage());
+			assertEquals("The value must not be null or blank", e.getMessage());
 		}
 	}
 }

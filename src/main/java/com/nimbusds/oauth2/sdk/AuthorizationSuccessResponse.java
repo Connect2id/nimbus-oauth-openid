@@ -297,12 +297,12 @@ public class AuthorizationSuccessResponse
 		}
 
 		// Parse optional state parameter
-		State state = State.parse(MultivaluedMapUtils.getFirstValue(params, "state"));
-
+		State state = State.parseOptional(MultivaluedMapUtils.getFirstValue(params, "state"));
+		
 		// Parse optional issuer, OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
-		Issuer issuer = Issuer.parse(MultivaluedMapUtils.getFirstValue(params, "iss"));
-
-		return new AuthorizationSuccessResponse(redirectURI, code, accessToken, state, issuer,null);
+		Issuer issuer = Issuer.parseOptional(MultivaluedMapUtils.getFirstValue(params, "iss"));
+		
+		return new AuthorizationSuccessResponse(redirectURI, code, accessToken, state, issuer, null);
 	}
 
 

@@ -274,10 +274,10 @@ public class AuthorizationErrorResponse
 		error = error.setHTTPStatusCode(HTTPResponse.SC_FOUND); // need a status code
 
 		// State
-		State state = State.parse(MultivaluedMapUtils.getFirstValue(params, "state"));
+                State state = State.parseOptional(MultivaluedMapUtils.getFirstValue(params, "state"));
 
 		// Parse optional issuer, OAuth 2.0 Authorization Server Issuer Identification (RFC 9207)
-		Issuer issuer = Issuer.parse(MultivaluedMapUtils.getFirstValue(params, "iss"));
+		Issuer issuer = Issuer.parseOptional(MultivaluedMapUtils.getFirstValue(params, "iss"));
 
 		return new AuthorizationErrorResponse(redirectURI, error, state, issuer, null);
 	}

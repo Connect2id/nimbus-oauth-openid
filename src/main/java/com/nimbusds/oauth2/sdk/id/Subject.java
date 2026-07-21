@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import net.jcip.annotations.Immutable;
 
 
@@ -40,6 +41,17 @@ public final class Subject extends Identifier {
 	public Subject(final String value) {
 
 		super(value);
+	}
+
+
+	/**
+	 * Creates a new subject identifier with the specified value.
+	 *
+	 * @param value The value. Must not be {@code null}.
+	 */
+	public Subject(final Identifier value) {
+
+		super(value.getValue());
 	}
 
 
@@ -71,5 +83,25 @@ public final class Subject extends Identifier {
 
 		return object instanceof Subject &&
 		       this.toString().equals(object.toString());
+	}
+
+
+	/**
+	 * Parses a subject identifier from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The subject identifier.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
+	 */
+	public static Subject parse(final String s)
+		throws ParseException {
+		try {
+			return new Subject(s);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
 	}
 }

@@ -303,13 +303,13 @@ public final class GrantType extends Identifier {
 
 
 	/**
-	 * Parses a grant type from the specified string.
+	 * Parses a grant type from the specified value.
 	 *
-	 * @param value The string to parse.
+	 * @param value The value.
 	 *
 	 * @return The grant type.
 	 *
-	 * @throws ParseException If string is {@code null}, blank or empty.
+	 * @throws ParseException If parsing failed.
 	 */
 	public static GrantType parse(final String value)
 		throws ParseException {

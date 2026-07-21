@@ -18,10 +18,9 @@
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
-
-import com.nimbusds.oauth2.sdk.ParseException;
 
 
 public class EmbeddedAttachmentTest extends TestCase {

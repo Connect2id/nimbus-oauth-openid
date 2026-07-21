@@ -71,7 +71,7 @@ public class CodeChallengeTest extends TestCase {
 			CodeChallenge.parse(null);
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid code challenge: The value must not be null or empty string", e.getMessage());
+			assertEquals("Invalid code challenge: The value must not be null or blank", e.getMessage());
 		}
 	}
 
@@ -82,7 +82,7 @@ public class CodeChallengeTest extends TestCase {
 			CodeChallenge.parse("");
 			fail();
 		} catch (ParseException e) {
-			assertEquals("Invalid code challenge: The value must not be null or empty string", e.getMessage());
+			assertEquals("Invalid code challenge: The value must not be null or blank", e.getMessage());
 		}
 	}
 

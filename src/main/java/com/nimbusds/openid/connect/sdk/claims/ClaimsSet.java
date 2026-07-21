@@ -318,7 +318,7 @@ public class ClaimsSet implements JSONAware {
 
 
 	/**
-	 * Gets an URL string based claim.
+	 * Gets a URL string based claim.
 	 *
 	 * @param name The claim name. Must not be {@code null}.
 	 *
@@ -336,7 +336,7 @@ public class ClaimsSet implements JSONAware {
 
 
 	/**
-	 * Sets an URL string based claim.
+	 * Sets a URL string based claim.
 	 *
 	 * @param name  The claim name. Must not be {@code null}.
 	 * @param value The claim value. If {@code null} any existing claim
@@ -352,7 +352,7 @@ public class ClaimsSet implements JSONAware {
 
 
 	/**
-	 * Gets an URI string based claim.
+	 * Gets a URI string based claim.
 	 *
 	 * @param name The claim name. Must not be {@code null}.
 	 *
@@ -370,7 +370,7 @@ public class ClaimsSet implements JSONAware {
 
 
 	/**
-	 * Sets an URI string based claim.
+	 * Sets a URI string based claim.
 	 *
 	 * @param name  The claim name. Must not be {@code null}.
 	 * @param value The claim value. If {@code null} any existing claim
@@ -439,6 +439,24 @@ public class ClaimsSet implements JSONAware {
 	}
 
 
+	/**
+	 * Gets a string set based claim.
+	 *
+	 * @param name The claim name. Must not be {@code null}.
+	 *
+	 * @return The claim value, {@code null} if not specified or parsing
+	 *         failed.
+	 */
+	public Set<String> getStringSetClaim(final String name) {
+
+		try {
+			return JSONObjectUtils.getStringSet(claims, name);
+		} catch (ParseException e) {
+			return null;
+		}
+	}
+	
+	
 	/**
 	 * Gets a JSON object based claim.
 	 *

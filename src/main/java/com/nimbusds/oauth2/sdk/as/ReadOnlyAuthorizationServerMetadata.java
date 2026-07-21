@@ -18,13 +18,6 @@
 package com.nimbusds.oauth2.sdk.as;
 
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
-
-import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
-import net.minidev.json.JSONObject;
-
 import com.nimbusds.jose.EncryptionMethod;
 import com.nimbusds.jose.JWEAlgorithm;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -39,9 +32,15 @@ import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
 import com.nimbusds.oauth2.sdk.client.ClientType;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod;
+import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.openid.connect.sdk.Prompt;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
 import com.nimbusds.openid.connect.sdk.op.EndpointName;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
+import net.minidev.json.JSONObject;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -69,7 +68,7 @@ import com.nimbusds.openid.connect.sdk.op.EndpointName;
  *     <li>OAuth 2.0 Incremental Authorization
  *         (draft-ietf-oauth-incremental-authz)
  *     <li>Initiating User Registration via OpenID Connect 1.0
- *     <li>OpenID Connect Federation 1.0
+ *     <li>OpenID Federation 1.0
  * </ul>
  */
 public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizationServerEndpointMetadata {
@@ -485,12 +484,9 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 	List<Prompt.Type> getPromptTypes();
 
 
-
-
-
 	/**
-	 * Gets the organisation name (OpenID Connect Federation 1.0).
-	 * Corresponds to the {@code organization_name} metadata field.
+	 * Gets the organisation name (OpenID Federation 1.0). Corresponds to
+	 * the {@code organization_name} metadata field.
 	 *
 	 * @return The organisation name, {@code null} if not specified.
 	 */
@@ -498,7 +494,7 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 
 
 	/**
-	 * Gets the JWK set (OpenID Connect Federation 1.0). Corresponds to the
+	 * Gets the JWK set (OpenID Federation 1.0). Corresponds to the
 	 * {@code jwks} metadata field.
 	 *
 	 * @return The JWK set, {@code null} if not specified.
@@ -507,8 +503,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 
 
 	/**
-	 * Gets the signed JWK set URI (OpenID Connect Federation 1.0).
-	 * Corresponds to the {@code signed_jwks_uri} metadata field.
+	 * Gets the signed JWK set URI (OpenID Federation 1.0). Corresponds to
+	 * the {@code signed_jwks_uri} metadata field.
 	 *
 	 * @return The signed JWK set URI, {@code null} if not specified.
 	 */
@@ -516,9 +512,9 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 
 
 	/**
-	 * Gets the supported OpenID Connect Federation 1.0 client registration
-	 * types. Corresponds to the
-	 * {@code client_registration_types_supported} metadata field.
+	 * Gets the supported OpenID Connect 1.0 client registration types.
+	 * Corresponds to the {@code client_registration_types_supported}
+	 * metadata field.
 	 *
 	 * @return The supported client registration types, {@code null} if not
 	 * specified.
@@ -528,8 +524,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 
 	/**
 	 * Gets the supported request authentication methods for automatic
-	 * OpenID Connect Federation 1.0 client registration. Corresponds to
-	 * the {@code request_authentication_methods_supported} field.
+	 * OpenID Federation 1.0 client registration. Corresponds to the
+	 * {@code request_authentication_methods_supported} field.
 	 *
 	 * @return The supported request authentication methods for automatic
 	 * federation client registration, {@code null} if not specified.
@@ -539,9 +535,8 @@ public interface ReadOnlyAuthorizationServerMetadata extends ReadOnlyAuthorizati
 
 	/**
 	 * Gets the supported JWS algorithms for authenticating automatic
-	 * OpenID Connect Federation 1.0 client registration requests.
-	 * Corresponds to the
-	 * {@code request_authentication_signing_alg_values_supported}.
+	 * OpenID Federation 1.0 client registration requests. Corresponds to
+	 * the {@code request_authentication_signing_alg_values_supported}.
 	 *
 	 * @return The supported JWS algorithms, {@code null} if not specified.
 	 */

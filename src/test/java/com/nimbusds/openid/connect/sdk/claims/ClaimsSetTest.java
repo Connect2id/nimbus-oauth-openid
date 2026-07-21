@@ -18,10 +18,7 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import junit.framework.TestCase;
 import net.minidev.json.JSONArray;
@@ -165,5 +162,22 @@ public class ClaimsSetTest extends TestCase {
 
 		assertEquals("{\"iss\":\"https:\\/\\/c2id.com\"}", c.toJSONString());
 		assertEquals(c.toJSONString(), c.toString());
+	}
+
+
+	public void testGetStringSetClaim() {
+
+		ClaimsSet c = new ClaimsSet();
+
+		assertNull(c.getStringSetClaim("x_claim"));
+
+		c.setClaim("x_claim", Arrays.asList("a", "b", "c"));
+
+		assertEquals(Arrays.asList("a", "b", "c"), c.getStringListClaim("x_claim"));
+		assertEquals(new HashSet<>(Arrays.asList("a", "b", "c")), c.getStringSetClaim("x_claim"));
+
+		c.setClaim("x_claim", null);
+
+		assertNull(c.getStringSetClaim("x_claim"));
 	}
 }

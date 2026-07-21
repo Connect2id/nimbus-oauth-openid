@@ -44,7 +44,7 @@ import com.nimbusds.oauth2.sdk.id.SoftwareVersion;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.token.BearerAccessToken;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
+import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import junit.framework.TestCase;
 import net.minidev.json.JSONObject;
 import org.apache.commons.math3.util.Combinations;
@@ -151,8 +151,8 @@ public class ClientMetadataTest extends TestCase {
 		List<String> contacts = new LinkedList<>();
 		contacts.add("alice@wonderland.net");
 		contacts.add("admin@wonderland.net");
-		meta.setEmailContacts(contacts);
-
+		meta.setContacts(contacts);
+		
 		String name = "My Example App";
 		meta.setName(name);
 
@@ -257,6 +257,7 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(redirectURIs, meta.getRedirectionURIs());
 		assertEquals(scope, meta.getScope());
 		assertEquals(grantTypes, meta.getGrantTypes());
+		assertEquals(contacts, meta.getContacts());
 		assertEquals(contacts, meta.getEmailContacts());
 		assertEquals(name, meta.getName());
 		assertEquals(nameDE, meta.getName(LangTag.parse("de")));
@@ -316,6 +317,7 @@ public class ClientMetadataTest extends TestCase {
 		assertTrue(meta.hasScopeValue(new Scope.Value("read")));
 		assertTrue(meta.hasScopeValue(new Scope.Value("write")));
 		assertEquals(grantTypes, meta.getGrantTypes());
+		assertEquals(contacts, meta.getContacts());
 		assertEquals(contacts, meta.getEmailContacts());
 		assertEquals(name, meta.getName());
 		assertEquals(nameDE, meta.getName(LangTag.parse("de")));
@@ -393,8 +395,8 @@ public class ClientMetadataTest extends TestCase {
 		List<String> contacts = new LinkedList<>();
 		contacts.add("alice@wonderland.net");
 		contacts.add("admin@wonderland.net");
-		meta.setEmailContacts(contacts);
-
+		meta.setContacts(contacts);
+		
 		String name = "My Example App";
 		meta.setName(name);
 
@@ -455,6 +457,7 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(redirectURIs, meta.getRedirectionURIs());
 		assertEquals(scope, meta.getScope());
 		assertEquals(grantTypes, meta.getGrantTypes());
+		assertEquals(contacts, meta.getContacts());
 		assertEquals(contacts, meta.getEmailContacts());
 		assertEquals(name, meta.getName());
 		assertEquals(nameDE, meta.getName(LangTag.parse("de")));
@@ -497,6 +500,7 @@ public class ClientMetadataTest extends TestCase {
 		assertTrue(meta.hasScopeValue(new Scope.Value("read")));
 		assertTrue(meta.hasScopeValue(new Scope.Value("write")));
 		assertEquals(grantTypes, meta.getGrantTypes());
+		assertEquals(contacts, meta.getContacts());
 		assertEquals(contacts, meta.getEmailContacts());
 		assertEquals(name, meta.getName());
 		assertEquals(nameDE, meta.getName(LangTag.parse("de")));
@@ -556,7 +560,7 @@ public class ClientMetadataTest extends TestCase {
 		List<String> contacts = new LinkedList<>();
 		contacts.add("alice@wonderland.net");
 		contacts.add("admin@wonderland.net");
-		meta.setEmailContacts(contacts);
+		meta.setContacts(contacts);
 
 		String name = "My Example App";
 		meta.setName(name);
@@ -657,6 +661,7 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(redirectURIs, copy.getRedirectionURIs());
 		assertEquals(scope, copy.getScope());
 		assertEquals(grantTypes, copy.getGrantTypes());
+		assertEquals(contacts, copy.getContacts());
 		assertEquals(contacts, copy.getEmailContacts());
 		assertEquals(name, copy.getName());
 		assertEquals(nameDE, copy.getName(LangTag.parse("de")));
@@ -714,6 +719,7 @@ public class ClientMetadataTest extends TestCase {
 		assertEquals(redirectURIs, copy.getRedirectionURIs());
 		assertEquals(scope, copy.getScope());
 		assertEquals(grantTypes, copy.getGrantTypes());
+		assertEquals(contacts, copy.getContacts());
 		assertEquals(contacts, copy.getEmailContacts());
 		assertEquals(name, copy.getName());
 		assertEquals(nameDE, copy.getName(LangTag.parse("de")));

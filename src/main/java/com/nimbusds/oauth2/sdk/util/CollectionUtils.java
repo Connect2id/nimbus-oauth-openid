@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -97,6 +97,23 @@ public final class CollectionUtils {
 	}
 
 
+	/**
+	 * Ensures that the specified collection does not contain {@code null}
+	 * items.
+	 *
+	 * @param c The collection. May be {@code null}.
+	 */
+	public static void ensureNonNullItems(final Collection<?> c) {
+		if (c != null) {
+			for (Object o: c) {
+				if (o == null) {
+					throw new IllegalArgumentException("The collection must not contain null items");
+				}
+			}
+		}
+	}
+	
+	
 	/**
 	 * Prevents public instantiation.
 	 */

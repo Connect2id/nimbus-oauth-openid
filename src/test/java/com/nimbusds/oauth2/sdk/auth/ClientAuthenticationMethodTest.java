@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.auth;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import junit.framework.TestCase;
 
 
@@ -44,7 +45,8 @@ public class ClientAuthenticationMethodTest extends TestCase {
 	}
 
 
-	public void testParse() {
+	public void testParse()
+		throws ParseException {
 
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, ClientAuthenticationMethod.parse("client_secret_basic"));
 		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_POST, ClientAuthenticationMethod.parse("client_secret_post"));
@@ -62,8 +64,8 @@ public class ClientAuthenticationMethodTest extends TestCase {
 		try {
 			ClientAuthenticationMethod.parse(null);
 			fail();
-		} catch (NullPointerException e) {
-			//  ok
+		} catch (ParseException e) {
+			assertEquals("Illegal client authentication method: The value must not be null or blank", e.getMessage());
 		}
 	}
 
@@ -73,8 +75,8 @@ public class ClientAuthenticationMethodTest extends TestCase {
 		try {
 			ClientAuthenticationMethod.parse("");
 			fail();
-		} catch (IllegalArgumentException e) {
-			// ok
+		} catch (ParseException e) {
+			assertEquals("Illegal client authentication method: The value must not be null or blank", e.getMessage());
 		}
 	}
 }

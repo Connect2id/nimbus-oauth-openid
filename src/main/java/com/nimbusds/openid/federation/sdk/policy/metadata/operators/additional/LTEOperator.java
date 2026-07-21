@@ -1,0 +1,113 @@
+/*
+ * oauth2-oidc-sdk
+ *
+ * Copyright 2012-2024, Connect2id Ltd and contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the
+ * License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed
+ * under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+ * CONDITIONS OF ANY KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations under the License.
+ */
+
+package com.nimbusds.openid.federation.sdk.policy.metadata.operators.additional;
+
+
+import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.util.JSONUtils;
+import com.nimbusds.openid.federation.sdk.policy.PolicyViolationException;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.Operator;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.OperatorName;
+import com.nimbusds.openid.federation.sdk.policy.metadata.operators.util.Utils;
+
+
+/**
+ * {@code lte} (less-than-or-equal) operator.
+ *
+ * <p>Example policy:
+ *
+ * <pre>
+ * "default_max_age" : { "lte": 3600 }
+ * </pre>
+ *
+ * <p>Input:
+ *
+ * <pre>
+ * "default_max_age" : 1800
+ * </pre>
+ *
+ * <p>Result:
+ *
+ * <pre>
+ * "default_max_age" : 1800
+ * </pre>
+ */
+public class LTEOperator extends AbstractNumberComparisonOperator {
+
+
+        public static final OperatorName NAME = new OperatorName("lte");
+
+
+        /**
+         * Creates a new {@code lte} operator with the specified configuration.
+         *
+         * @param value The configured value. Must not be {@code null}.
+         *
+         * @return The new operator
+         */
+        public static LTEOperator create(final Number value) {
+                LTEOperator lte = new LTEOperator();
+                lte.configure(value);
+                return lte;
+        }
+
+
+        @Override
+        public OperatorName getOperatorName() {
+                return NAME;
+        }
+
+
+        @Override
+        public Operator mergeSubordinate(final Operator other)
+                throws PolicyViolationException {
+
+                LTEOperator otherTyped = Utils.castForMerge(other, LTEOperator.class);
+
+                if (isLessThanOrEqual(otherTyped.getConfiguredNumber(), getConfiguredNumber())) {
+                        return LTEOperator.create(otherTyped.getConfiguredNumber());
+                }
+
+                throw new PolicyViolationException("Subordinate lte operator must be less than or equal");
+        }
+
+
+        @Override
+        public Object apply(final Object value)
+                throws PolicyViolationException {
+
+                Utils.ensureOperatorIsConfigured(config);
+
+                if (value == null) {
+                        return null;
+                }
+
+                Number paramValue;
+                try {
+                        paramValue = JSONUtils.toNumber(value);
+                } catch (ParseException e) {
+                        throw new PolicyViolationException("Unsupported type", e);
+                }
+
+                if (isLessThanOrEqual(paramValue, getConfiguredNumber())) {
+                        return value; // pass
+                }
+
+                throw new PolicyViolationException("Failed lte check");
+        }
+}

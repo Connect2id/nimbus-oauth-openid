@@ -18,13 +18,14 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.Immutable;
 
 
 /**
  * Opaque value used to maintain state between a request and a callback. Also
- * serves as a protection against XSRF attacks, among other uses.
+ * serves as protection against XSRF attacks, among other uses.
  */
 @Immutable
 public final class State extends Identifier {
@@ -79,17 +80,35 @@ public final class State extends Identifier {
 	/**
 	 * Parses a state from the specified string.
 	 *
-	 * @param s The string to parse, {@code null} or empty if no state is
-	 *          specified.
+	 * @param s The string.
 	 *
-	 * @return The state, {@code null} if the parsed string was
-	 *         {@code null} or empty.
+	 * @return The state, {@code null} if the string is {@code null} or
+	 *         blank.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
 	 */
-	public static State parse(final String s) {
+	public static State parse(final String s)
+		throws ParseException {
 
-		if (StringUtils.isBlank(s))
-			return null;
+		try {
+			return new State(s);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
+	}
 
-		return new State(s);
+
+	/**
+	 * Parses a state from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The state, {@code null} if the string is {@code null} or
+	 *         blank.
+	 */
+	public static State parseOptional(final String s) {
+
+		return StringUtils.isNotBlank(s) ? new State(s) : null;
 	}
 }

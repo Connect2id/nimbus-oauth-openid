@@ -18,14 +18,13 @@
 package com.nimbusds.openid.connect.sdk.claims;
 
 
+import com.nimbusds.oauth2.sdk.id.Subject;
+import net.minidev.json.JSONObject;
+
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
-
-import net.minidev.json.JSONObject;
-
-import com.nimbusds.oauth2.sdk.id.Subject;
 
 
 /**
@@ -104,6 +103,20 @@ public abstract class CommonClaimsSet extends ClaimsSet {
 
 
 	/**
+	 * Sets the subject. Corresponds to the {@code sub} claim.
+	 *
+	 * @param sub The subject, {@code null} if not specified.
+	 */
+	public void setSubject(final Subject sub) {
+
+		if (sub != null)
+			setClaim(SUB_CLAIM_NAME, sub.getValue());
+		else
+			setClaim(SUB_CLAIM_NAME, null);
+	}
+
+
+	/**
 	 * Gets the issue time. Corresponds to the {@code iss} claim.
 	 *
 	 * @return The issue time, {@code null} if not specified.
@@ -111,5 +124,16 @@ public abstract class CommonClaimsSet extends ClaimsSet {
 	public Date getIssueTime() {
 
 		return getDateClaim(IAT_CLAIM_NAME);
+	}
+
+
+	/**
+	 * Sets the issue time. Corresponds to the {@code iat} claim.
+	 *
+	 * @param iat The issue time, {@code null} if not specified.
+	 */
+	public void setIssueTime(final Date iat) {
+
+                setDateClaim(IAT_CLAIM_NAME, iat);
 	}
 }

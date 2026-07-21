@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -18,6 +18,7 @@
 package com.nimbusds.oauth2.sdk.id;
 
 
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.Immutable;
 
@@ -116,7 +117,7 @@ public final class Issuer extends Identifier {
 	 * Creates a new issuer identifier with the specified value.
 	 *
 	 * @param value The issuer identifier value. Must not be {@code null}
-	 *              or empty string.
+	 *              or blank string.
 	 */
 	public Issuer(final String value) {
 
@@ -222,17 +223,34 @@ public final class Issuer extends Identifier {
 	/**
 	 * Parses an issuer from the specified string.
 	 *
-	 * @param s The string to parse, {@code null} or empty if no issuer is
-	 *          specified.
+	 * @param s The string.
 	 *
-	 * @return The issuer, {@code null} if the parsed string was
-	 *         {@code null} or empty.
+	 * @return The issuer.
+	 *
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank string.
 	 */
-	public static Issuer parse(final String s) {
+	public static Issuer parse(final String s)
+		throws ParseException {
 
-		if (StringUtils.isBlank(s))
-			return null;
+		try {
+			return new Issuer(s);
+		} catch (IllegalArgumentException e) {
+			throw new ParseException(e.getMessage());
+		}
+	}
 
-		return new Issuer(s);
+
+	/**
+	 * Parses an issuer from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The issuer, {@code null} if the string is {@code null} or
+	 *         blank.
+	 */
+	public static Issuer parseOptional(final String s) {
+
+		return StringUtils.isNotBlank(s) ? new Issuer(s) : null;
 	}
 }

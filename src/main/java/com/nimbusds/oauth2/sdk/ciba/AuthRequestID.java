@@ -112,11 +112,11 @@ public class AuthRequestID extends Identifier {
 	/**
 	 * Parses new CIBA request ID from the specified value.
 	 *
-	 * @param value The CIBA request ID value.
+	 * @param value The value.
 	 *
 	 * @return The CIBA request ID.
 	 *
-	 * @throws ParseException On a illegal value.
+	 * @throws ParseException If parsing failed.
 	 */
 	public static AuthRequestID parse(final String value)
 		throws ParseException {

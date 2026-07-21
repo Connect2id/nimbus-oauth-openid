@@ -18,12 +18,13 @@
 package com.nimbusds.oauth2.sdk.pkce;
 
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Identifier;
+import com.nimbusds.oauth2.sdk.util.StringUtils;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 
 /**
@@ -89,19 +90,34 @@ public class CodeChallenge extends Identifier {
 	/**
 	 * Parses a code challenge from the specified string.
 	 *
-	 * @param value The code challenge value.
+	 * @param s The string.
 	 *
 	 * @return The code challenge.
 	 *
-	 * @throws ParseException If parsing failed.
+	 * @throws ParseException If parsing failed due to a {@code null} or
+	 *                        blank value.
 	 */
-	public static CodeChallenge parse(final String value)
+	public static CodeChallenge parse(final String s)
 		throws ParseException {
 
 		try {
-			return new CodeChallenge(value);
+			return new CodeChallenge(s);
 		} catch (IllegalArgumentException e) {
 			throw new ParseException("Invalid code challenge: " + e.getMessage(), e);
 		}
+	}
+
+
+	/**
+	 * Parses a code challenge from the specified string.
+	 *
+	 * @param s The string.
+	 *
+	 * @return The code challenge, {@code null} if the string is
+	 *         {@code null} or blank.
+	 */
+	public static CodeChallenge parseOptional(final String s) {
+
+		return StringUtils.isNotBlank(s) ? new CodeChallenge(s) : null;
 	}
 }

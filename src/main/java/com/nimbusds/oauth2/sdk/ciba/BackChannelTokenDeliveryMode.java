@@ -81,7 +81,7 @@ public final class BackChannelTokenDeliveryMode extends Identifier {
 	 *
 	 * @return The CIBA token delivery mode.
 	 *
-	 * @throws ParseException On a illegal CIBA token delivery mode.
+	 * @throws ParseException If parsing failed.
 	 */
 	public static BackChannelTokenDeliveryMode parse(final String value)
 		throws ParseException  {

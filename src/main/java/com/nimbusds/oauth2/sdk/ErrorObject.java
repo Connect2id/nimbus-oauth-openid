@@ -18,6 +18,14 @@
 package com.nimbusds.oauth2.sdk;
 
 
+import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
+import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.MapUtils;
+import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
+import net.jcip.annotations.Immutable;
+import net.minidev.json.JSONObject;
+
 import java.io.Serializable;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -25,15 +33,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import net.jcip.annotations.Immutable;
-import net.minidev.json.JSONObject;
-
-import com.nimbusds.common.contenttype.ContentType;
-import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.oauth2.sdk.util.MapUtils;
-import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 
 
 /**
@@ -412,7 +411,7 @@ public class ErrorObject implements Serializable {
 
 		if (getCode() != null) {
 			httpResponse.setEntityContentType(ContentType.APPLICATION_JSON);
-			httpResponse.setContent(toJSONObject().toJSONString());
+			httpResponse.setBody(toJSONObject().toJSONString());
 		}
 
 		return httpResponse;
@@ -554,7 +553,7 @@ public class ErrorObject implements Serializable {
 
 		JSONObject jsonObject;
 		try {
-			jsonObject = httpResponse.getContentAsJSONObject();
+			jsonObject = httpResponse.getBodyAsJSONObject();
 		} catch (ParseException e) {
 			return new ErrorObject(null, null, httpResponse.getStatusCode());
 		}

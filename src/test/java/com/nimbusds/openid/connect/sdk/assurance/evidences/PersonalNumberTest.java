@@ -44,7 +44,7 @@ public class PersonalNumberTest extends TestCase {
 			new PersonalNumber(null);
 			fail();
 		} catch (IllegalArgumentException e) {
-			assertEquals("The value must not be null or empty string", e.getMessage());
+			assertEquals("The value must not be null or blank", e.getMessage());
 		}
 	}
 }
