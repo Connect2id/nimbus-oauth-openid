@@ -40,7 +40,6 @@ import com.nimbusds.openid.federation.sdk.policy.metadata.operators.standard.Sta
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONObject;
 
-import java.security.ProviderException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
