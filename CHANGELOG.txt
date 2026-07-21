@@ -2774,3 +2774,4 @@ version 12.0 (unreleased)
     * Adds static CollectionUtils.ensureNonNullItems method.
     * Adds JOSEUtils class with static ensureNoNoneJWSAlg and toStringList
       methods.
+    * Migrates to JUnit 5.
