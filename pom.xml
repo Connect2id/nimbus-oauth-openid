@@ -5,7 +5,7 @@
 
 	<groupId>com.nimbusds</groupId>
 	<artifactId>oauth2-oidc-sdk</artifactId>
-	<version>11.38.2-SNAPSHOT</version>
+	<version>11.38.2</version>
 	<packaging>jar</packaging>
 
 	<name>OAuth 2.0 SDK with OpenID Connect and Federation extensions</name>
@@ -32,7 +32,7 @@
 		<connection>scm:git:https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions.git</connection>
 		<developerConnection>scm:git:git@bitbucket.org:connect2id/oauth-2.0-sdk-with-openid-connect-extensions.git</developerConnection>
 		<url>https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions</url>
-		<tag>HEAD</tag>
+		<tag>11.38.2</tag>
 	</scm>
 
 	<developers>
@@ -366,9 +366,9 @@
                             <include>src/main/**/*.java</include>
                             <include>src/test/**/*.java</include>
                         </includes>
-                        <trimTrailingWhitespace/>
-                        <endWithNewline/>
-                        <removeUnusedImports/>
+                        <trimTrailingWhitespace />
+                        <endWithNewline />
+                        <removeUnusedImports />
                         <idea>
                             <codeStyleSettingsPath>idea-formatter.xml</codeStyleSettingsPath>
                             <withDefaults>false</withDefaults>
