@@ -2779,3 +2779,4 @@ version 12.0 (unreleased)
       SAML2AssertionValidator, SAML2Utils. Removed methods:
       SAML2AssertionDetails.toSAML2Assertion, SAML2AssertionDetails.parse.
     * Migrates to JUnit 5.
+    * BackChannelLogoutRequest.parse must ignore the query string (iss #568).
