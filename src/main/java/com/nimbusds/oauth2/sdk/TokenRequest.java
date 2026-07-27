@@ -1089,7 +1089,7 @@ public class TokenRequest extends AbstractOptionallyIdentifiedRequest {
 
                 for (Map.Entry<String, List<String>> p: params.entrySet()) {
 
-                        if (REGISTERED_PARAMETER_NAMES.contains(p.getKey().toLowerCase())) {
+                        if (REGISTERED_PARAMETER_NAMES.contains(p.getKey().toLowerCase(Locale.ROOT))) {
                                 continue; // skip
                         }
 

@@ -17,6 +17,8 @@
 
 package com.nimbusds.openid.connect.sdk;
 
+import java.util.Locale;
+
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
@@ -58,7 +60,7 @@ public enum SubjectType {
          */
         public String toString() {
 
-                return super.toString().toLowerCase();
+                return super.toString().toLowerCase(Locale.ROOT);
         }
 
 

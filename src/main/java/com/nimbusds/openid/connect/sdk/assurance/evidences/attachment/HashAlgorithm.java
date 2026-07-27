@@ -17,6 +17,8 @@
 
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
+import java.util.Locale;
+
 
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import net.jcip.annotations.Immutable;
@@ -61,7 +63,7 @@ public final class HashAlgorithm extends Identifier {
          * @param name The name. Must not be {@code null}.
          */
         public HashAlgorithm(final String name) {
-                super(name.toLowerCase());
+                super(name.toLowerCase(Locale.ROOT));
         }
 
 

@@ -17,6 +17,8 @@
 
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
+import java.util.Locale;
+
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
@@ -46,7 +48,7 @@ public enum AttachmentType {
 
         @Override
         public String toString() {
-                return name().toLowerCase();
+                return name().toLowerCase(Locale.ROOT);
         }
 
 
