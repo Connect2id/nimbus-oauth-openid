@@ -17,6 +17,8 @@
 
 package com.nimbusds.oauth2.sdk.device;
 
+import java.util.Locale;
+
 
 import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
@@ -186,11 +188,11 @@ public final class UserCode extends Identifier {
         public static String stripIllegalChars(final String value, final String charset) {
 
                 if (charset == null) {
-                        return value.toUpperCase();
+                        return value.toUpperCase(Locale.ROOT);
                 }
 
                 StringBuilder newValue = new StringBuilder();
-                for (char curChar: value.toUpperCase().toCharArray()) {
+                for (char curChar: value.toUpperCase(Locale.ROOT).toCharArray()) {
                         if (charset.indexOf(curChar) >= 0) {
                                 newValue.append(curChar);
                         }

@@ -27,6 +27,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
+import java.util.Locale;
+
 import static com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.ContentTest.SAMPLE_ID_CARD_JPEG;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -101,7 +103,7 @@ class DigestTest {
 
                         assertEquals(alg, digest.getHashAlgorithm());
 
-                        byte[] expectedHashBytes = MessageDigest.getInstance(alg.getValue().toUpperCase()).digest(SAMPLE_ID_CARD_JPEG.decode());
+                        byte[] expectedHashBytes = MessageDigest.getInstance(alg.getValue().toUpperCase(Locale.ROOT)).digest(SAMPLE_ID_CARD_JPEG.decode());
                         Base64 expectedHashB64 = Base64.encode(expectedHashBytes);
 
                         assertEquals(expectedHashB64, digest.getValue());

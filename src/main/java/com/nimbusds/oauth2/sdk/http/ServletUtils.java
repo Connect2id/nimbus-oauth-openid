@@ -38,6 +38,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import java.util.Locale;
+
 
 /**
  * HTTP Servlet utilities.
@@ -161,7 +163,7 @@ public class ServletUtils {
                                                     final long maxEntityLength)
                 throws IOException {
 
-                HTTPRequest.Method method = HTTPRequest.Method.valueOf(sr.getMethod().toUpperCase());
+                HTTPRequest.Method method = HTTPRequest.Method.valueOf(sr.getMethod().toUpperCase(Locale.ROOT));
 
                 String urlString = reconstructRequestURLString(sr);
 

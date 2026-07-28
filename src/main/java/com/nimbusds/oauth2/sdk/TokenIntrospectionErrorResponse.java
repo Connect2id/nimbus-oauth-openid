@@ -27,6 +27,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import java.util.Locale;
+
 import static com.nimbusds.oauth2.sdk.http.HTTPResponse.SC_FORBIDDEN;
 import static com.nimbusds.oauth2.sdk.http.HTTPResponse.SC_UNAUTHORIZED;
 
@@ -164,7 +166,7 @@ public class TokenIntrospectionErrorResponse extends TokenIntrospectionResponse 
                 String wwwAuth = httpResponse.getWWWAuthenticate();
 
                 if ((httpResponse.getStatusCode() == SC_UNAUTHORIZED || httpResponse.getStatusCode() == SC_FORBIDDEN)
-                        && wwwAuth != null && wwwAuth.toLowerCase().startsWith("bearer")) {
+                        && wwwAuth != null && wwwAuth.toLowerCase(Locale.ROOT).startsWith("bearer")) {
 
                         try {
                                 return new TokenIntrospectionErrorResponse(BearerTokenError.parse(httpResponse.getWWWAuthenticate()));

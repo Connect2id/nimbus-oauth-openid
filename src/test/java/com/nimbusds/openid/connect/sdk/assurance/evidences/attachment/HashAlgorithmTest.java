@@ -17,6 +17,8 @@
 
 package com.nimbusds.openid.connect.sdk.assurance.evidences.attachment;
 
+import java.util.Locale;
+
 
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +51,7 @@ class HashAlgorithmTest {
 
                 String name = "SHA-256-128";
                 HashAlgorithm alg = new HashAlgorithm(name);
-                assertEquals(name.toLowerCase(), alg.getValue());
+                assertEquals(name.toLowerCase(Locale.ROOT), alg.getValue());
         }
 
 
