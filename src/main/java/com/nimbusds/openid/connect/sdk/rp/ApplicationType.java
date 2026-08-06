@@ -17,6 +17,8 @@
 
 package com.nimbusds.openid.connect.sdk.rp;
 
+import java.util.Locale;
+
 
 /**
  * Enumeration of OpenID Connect client application types.
@@ -55,6 +57,6 @@ public enum ApplicationType {
         @Override
         public String toString() {
 
-                return super.toString().toLowerCase();
+                return super.toString().toLowerCase(Locale.ROOT);
         }
 }

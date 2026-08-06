@@ -17,6 +17,8 @@
 
 package com.nimbusds.openid.connect.sdk.assurance.claims;
 
+import java.util.Locale;
+
 
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 
@@ -37,7 +39,7 @@ public abstract class ISO3166_1AlphaCountryCode extends CountryCode {
          * @param value The country code value. Must be alphabetic.
          */
         public ISO3166_1AlphaCountryCode(final String value) {
-                super(value.toUpperCase());
+                super(value.toUpperCase(Locale.ROOT));
                 if (!StringUtils.isAlpha(value)) {
                         throw new IllegalArgumentException("The ISO 3166-1 alpha country code must consist of letters");
                 }

@@ -93,7 +93,7 @@ public class Prompt extends LinkedHashSet<Prompt.Type> {
                 @Override
                 public String toString() {
 
-                        return super.toString().toLowerCase();
+                        return super.toString().toLowerCase(Locale.ROOT);
                 }
 
 

@@ -35,6 +35,8 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+import java.util.Locale;
+
 
 /**
  * UserInfo error response.
@@ -228,7 +230,7 @@ public class UserInfoErrorResponse
 
                 if (StringUtils.isNotBlank(wwwAuth)) {
 
-                        if (wwwAuth.toLowerCase().startsWith(AccessTokenType.BEARER.getValue().toLowerCase())) {
+                        if (wwwAuth.toLowerCase(Locale.ROOT).startsWith(AccessTokenType.BEARER.getValue().toLowerCase(Locale.ROOT))) {
 
                                 // Bearer token error?
                                 try {
@@ -246,7 +248,7 @@ public class UserInfoErrorResponse
                                         // Ignore parse exception for WWW-auth header and continue
                                 }
 
-                        } else if (wwwAuth.toLowerCase().startsWith(AccessTokenType.DPOP.getValue().toLowerCase())) {
+                        } else if (wwwAuth.toLowerCase(Locale.ROOT).startsWith(AccessTokenType.DPOP.getValue().toLowerCase(Locale.ROOT))) {
 
                                 // Bearer token error?
                                 try {

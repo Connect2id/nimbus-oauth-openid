@@ -1636,7 +1636,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
                         stringList = new ArrayList<>(incrementalAuthzTypes.size());
                         for (ClientType clientType: incrementalAuthzTypes) {
                                 if (clientType != null) {
-                                        stringList.add(clientType.name().toLowerCase());
+                                        stringList.add(clientType.name().toLowerCase(Locale.ROOT));
                                 }
                         }
                         o.put("incremental_authz_types_supported", stringList);
@@ -1998,7 +1998,7 @@ public class AuthorizationServerMetadata extends AuthorizationServerEndpointMeta
                                 if (v != null) {
                                         ClientType clientType;
                                         try {
-                                                clientType = ClientType.valueOf(v.toUpperCase());
+                                                clientType = ClientType.valueOf(v.toUpperCase(Locale.ROOT));
                                         } catch (IllegalArgumentException e) {
                                                 throw new ParseException("Illegal client type in incremental_authz_types_supported field: " + v);
                                         }

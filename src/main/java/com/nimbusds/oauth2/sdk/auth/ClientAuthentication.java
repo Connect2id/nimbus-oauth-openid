@@ -142,7 +142,7 @@ public abstract class ClientAuthentication {
 
                 // Check for client_secret_basic
                 if (httpRequest.getAuthorization() != null &&
-                        httpRequest.getAuthorization().toLowerCase().startsWith("basic ")) {
+                        httpRequest.getAuthorization().toLowerCase(Locale.ROOT).startsWith("basic ")) {
 
                         candidates.put(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, ClientSecretBasic.parse(httpRequest));
                 }

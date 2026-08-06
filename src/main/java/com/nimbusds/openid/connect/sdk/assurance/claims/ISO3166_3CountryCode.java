@@ -26,6 +26,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
+import java.util.Locale;
+
 
 /**
  * ISO 3166-3 country code for former countries and territories.
@@ -229,7 +231,7 @@ public final class ISO3166_3CountryCode extends CountryCode {
          * @param value The country code value, must be four-letter.
          */
         public ISO3166_3CountryCode(final String value) {
-                super(value.toUpperCase());
+                super(value.toUpperCase(Locale.ROOT));
                 if (value.length() != 4 || !StringUtils.isAlpha(value)) {
                         throw new IllegalArgumentException("The ISO 3166-3 country code must be 4 letters");
                 }
