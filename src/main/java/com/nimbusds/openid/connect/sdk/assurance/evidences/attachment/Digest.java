@@ -28,6 +28,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
 
+import java.util.Locale;
+
 
 /**
  * Cryptographic digest.
@@ -165,7 +167,7 @@ public final class Digest {
         public static Digest compute(final HashAlgorithm alg, final byte[] content)
                 throws NoSuchAlgorithmException {
 
-                MessageDigest md = MessageDigest.getInstance(alg.getValue().toUpperCase());
+                MessageDigest md = MessageDigest.getInstance(alg.getValue().toUpperCase(Locale.ROOT));
                 byte[] hash = md.digest(content);
                 return new Digest(alg, Base64.encode(hash));
         }

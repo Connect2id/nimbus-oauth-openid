@@ -92,14 +92,14 @@ public class MockJakartaServletRequest implements HttpServletRequest {
 
         public void setHeader(final String header, final String... value) {
 
-                headers.put(header.toLowerCase(), Arrays.asList(value));
+                headers.put(header.toLowerCase(Locale.ROOT), Arrays.asList(value));
         }
 
 
         @Override
         public String getHeader(String s) {
 
-                return MultivaluedMapUtils.getFirstValue(headers, s.toLowerCase());
+                return MultivaluedMapUtils.getFirstValue(headers, s.toLowerCase(Locale.ROOT));
         }
 
 

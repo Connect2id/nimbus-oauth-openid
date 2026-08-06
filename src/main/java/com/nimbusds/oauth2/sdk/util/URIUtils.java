@@ -248,7 +248,7 @@ public final class URIUtils {
                         return;
                 }
 
-                if (uri.getScheme() == null || !Arrays.asList("http", "https").contains(uri.getScheme().toLowerCase())) {
+                if (uri.getScheme() == null || !Arrays.asList("http", "https").contains(uri.getScheme().toLowerCase(Locale.ROOT))) {
                         throw new IllegalArgumentException("The URI scheme must be https or http");
                 }
         }
@@ -270,7 +270,7 @@ public final class URIUtils {
                         return;
                 }
 
-                if (prohibitedURISchemes.contains(uri.getScheme().toLowerCase())) {
+                if (prohibitedURISchemes.contains(uri.getScheme().toLowerCase(Locale.ROOT))) {
                         throw new IllegalArgumentException("The URI scheme " + uri.getScheme() + " is prohibited");
                 }
         }

@@ -91,7 +91,7 @@ public class SectorIDURIValidator {
                         throw new GeneralException("Couldn't validate sector ID: Missing HTTP Content-Type");
                 }
 
-                if (!resource.getContentType().toLowerCase().startsWith("application/json")) {
+                if (!resource.getContentType().toLowerCase(Locale.ROOT).startsWith("application/json")) {
                         throw new GeneralException("Couldn't validate sector ID: HTTP Content-Type must be application/json, found " + resource.getContentType());
                 }
 

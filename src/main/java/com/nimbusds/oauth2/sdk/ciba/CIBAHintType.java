@@ -17,6 +17,8 @@
 
 package com.nimbusds.oauth2.sdk.ciba;
 
+import java.util.Locale;
+
 
 /**
  * The hint type in a CIBA request.
@@ -44,6 +46,6 @@ public enum CIBAHintType {
 
         @Override
         public String toString() {
-                return super.toString().toLowerCase();
+                return super.toString().toLowerCase(Locale.ROOT);
         }
 }
