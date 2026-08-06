@@ -19,6 +19,7 @@ package com.nimbusds.openid.federation.sdk.entities;
 
 
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.langtag.LangTag;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.minidev.json.JSONObject;
@@ -418,5 +419,60 @@ class FederationEntityMetadataTest {
                         assertEquals("The collection must not contain null items", expected.getMessage());
                 }
         }
+
+        @Test
+        void languageTaggedInformationalMetadata()
+                throws Exception {
+
+                LangTag de = LangTag.parse("de");
+                FederationEntityMetadata metadata = new FederationEntityMetadata();
+
+                metadata.setOrganizationName("Organisation", de);
+                metadata.setDisplayName("Anzeigename", de);
+                metadata.setDescription("Beschreibung", de);
+                metadata.setKeywords(Arrays.asList("Stichwort", "Kategorie"), de);
+                metadata.setContacts(Collections.singletonList("kontakt@example.com"), de);
+                metadata.setLogoURI(URI.create("https://example.com/de/logo.png"), de);
+                metadata.setPolicyURI(URI.create("https://example.com/de/policy"), de);
+                metadata.setInformationURI(URI.create("https://example.com/de/info"), de);
+                metadata.setOrganizationURI(URI.create("https://example.com/de"), de);
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                assertEquals("Organisation", jsonObject.get("organization_name#de"));
+                assertEquals("Anzeigename", jsonObject.get("display_name#de"));
+                assertEquals("Beschreibung", jsonObject.get("description#de"));
+                assertEquals(Arrays.asList("Stichwort", "Kategorie"),
+                        JSONObjectUtils.getStringList(jsonObject, "keywords#de"));
+                assertEquals(Collections.singletonList("kontakt@example.com"),
+                        JSONObjectUtils.getStringList(jsonObject, "contacts#de"));
+                assertEquals("https://example.com/de/logo.png", jsonObject.get("logo_uri#de"));
+                assertEquals("https://example.com/de/policy", jsonObject.get("policy_uri#de"));
+                assertEquals("https://example.com/de/info", jsonObject.get("information_uri#de"));
+                assertEquals("https://example.com/de", jsonObject.get("organization_uri#de"));
+
+                ReadOnlyFederationEntityMetadata parsed =
+                        FederationEntityMetadata.parse(jsonObject);
+                assertEquals("Organisation", parsed.getOrganizationName(de));
+                assertEquals("Anzeigename", parsed.getDisplayName(de));
+                assertEquals("Beschreibung", parsed.getDescription(de));
+                assertEquals(Arrays.asList("Stichwort", "Kategorie"), parsed.getKeywords(de));
+                assertEquals(Collections.singletonList("kontakt@example.com"), parsed.getContacts(de));
+                assertEquals(URI.create("https://example.com/de/logo.png"), parsed.getLogoURI(de));
+                assertEquals(URI.create("https://example.com/de/policy"), parsed.getPolicyURI(de));
+                assertEquals(URI.create("https://example.com/de/info"), parsed.getInformationURI(de));
+                assertEquals(URI.create("https://example.com/de"), parsed.getOrganizationURI(de));
+
+                assertEquals(1, parsed.getOrganizationNameEntries().size());
+                assertEquals(1, parsed.getDisplayNameEntries().size());
+                assertEquals(1, parsed.getDescriptionEntries().size());
+                assertEquals(1, parsed.getKeywordsEntries().size());
+                assertEquals(1, parsed.getContactsEntries().size());
+                assertEquals(1, parsed.getLogoURIEntries().size());
+                assertEquals(1, parsed.getPolicyURIEntries().size());
+                assertEquals(1, parsed.getInformationURIEntries().size());
+                assertEquals(1, parsed.getOrganizationURIEntries().size());
+                assertTrue(parsed.getCustomFields().isEmpty());
+        }
+
 
 }

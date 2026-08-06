@@ -19,6 +19,8 @@ package com.nimbusds.openid.federation.sdk.entities;
 
 
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.langtag.LangTag;
+import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.JOSEUtils;
@@ -140,55 +142,55 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         /**
          * The organisation name.
          */
-        private String organizationName;
+        private final Map<LangTag, String> organizationNameEntries;
 
 
         /**
          * The display name.
          */
-        private String displayName;
+        private final Map<LangTag, String> displayNameEntries;
 
 
         /**
          * The description.
          */
-        private String description;
+        private final Map<LangTag, String> descriptionEntries;
 
 
         /**
          * The keywords.
          */
-        private List<String> keywords;
+        private final Map<LangTag, List<String>> keywordsEntries;
 
 
         /**
          * The contacts.
          */
-        private List<String> contacts;
+        private final Map<LangTag, List<String>> contactsEntries;
 
 
         /**
          * The logo URI.
          */
-        private URI logoURI;
+        private final Map<LangTag, URI> logoURIEntries;
 
 
         /**
          * The policy URI.
          */
-        private URI policyURI;
+        private final Map<LangTag, URI> policyURIEntries;
 
 
         /**
          * The information URI.
          */
-        private URI informationURI;
+        private final Map<LangTag, URI> informationURIEntries;
 
 
         /**
          * The organisation URI.
          */
-        private URI organisationURI;
+        private final Map<LangTag, URI> organizationURIEntries;
 
 
         /**
@@ -201,6 +203,15 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          * Creates a new federation entity metadata.
          */
         public FederationEntityMetadata() {
+                organizationNameEntries = new HashMap<>();
+                displayNameEntries = new HashMap<>();
+                descriptionEntries = new HashMap<>();
+                keywordsEntries = new HashMap<>();
+                contactsEntries = new HashMap<>();
+                logoURIEntries = new HashMap<>();
+                policyURIEntries = new HashMap<>();
+                informationURIEntries = new HashMap<>();
+                organizationURIEntries = new HashMap<>();
                 customFields = new JSONObject();
         }
 
@@ -350,7 +361,7 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
 
         @Override
         public String getOrganizationName() {
-                return organizationName;
+                return getOrganizationName(null);
         }
 
 
@@ -362,13 +373,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          *                         specified.
          */
         public void setOrganizationName(final String organizationName) {
-                this.organizationName = organizationName;
+
+                setOrganizationName(organizationName, null);
+        }
+
+
+        public void setOrganizationName(final String organizationName, final LangTag langTag) {
+
+                organizationNameEntries.put(langTag, organizationName);
         }
 
 
         @Override
         public String getDisplayName() {
-                return displayName;
+                return getDisplayName(null);
         }
 
 
@@ -378,13 +396,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          * @param displayName The display name of the entity, {@code null} if not specified.
          */
         public void setDisplayName(final String displayName) {
-                this.displayName = displayName;
+
+                setDisplayName(displayName, null);
+        }
+
+
+        public void setDisplayName(final String displayName, final LangTag langTag) {
+
+                displayNameEntries.put(langTag, displayName);
         }
 
 
         @Override
         public String getDescription() {
-                return description;
+                return getDescription(null);
         }
 
 
@@ -394,13 +419,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          * @param description The description of the entity, {@code null} if not specified.
          */
         public void setDescription(final String description) {
-                this.description = description;
+
+                setDescription(description, null);
+        }
+
+
+        public void setDescription(final String description, final LangTag langTag) {
+
+                descriptionEntries.put(langTag, description);
         }
 
 
         @Override
         public List<String> getKeywords() {
-                return keywords != null ? Collections.unmodifiableList(keywords) : null;
+                return getKeywords(null);
         }
 
 
@@ -411,14 +443,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          *                 specified.
          */
         public void setKeywords(final List<String> keywords) {
+
+                setKeywords(keywords, null);
+        }
+
+
+        public void setKeywords(final List<String> keywords, final LangTag langTag) {
                 CollectionUtils.ensureNonNullItems(keywords);
-                this.keywords = keywords;
+                keywordsEntries.put(langTag, keywords);
         }
 
 
         @Override
         public List<String> getContacts() {
-                return contacts != null ? Collections.unmodifiableList(contacts) : null;
+                return getContacts(null);
         }
 
 
@@ -429,14 +467,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          *                 {@code null} if not specified.
          */
         public void setContacts(final List<String> contacts) {
+
+                setContacts(contacts, null);
+        }
+
+
+        public void setContacts(final List<String> contacts, final LangTag langTag) {
                 CollectionUtils.ensureNonNullItems(contacts);
-                this.contacts = contacts;
+                contactsEntries.put(langTag, contacts);
         }
 
 
         @Override
         public URI getLogoURI() {
-                return logoURI;
+                return getLogoURI(null);
         }
 
 
@@ -446,13 +490,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          * @param logoURI The logo URI, {@code null} if not specified.
          */
         public void setLogoURI(final URI logoURI) {
-                this.logoURI = logoURI;
+
+                setLogoURI(logoURI, null);
+        }
+
+
+        public void setLogoURI(final URI logoURI, final LangTag langTag) {
+
+                logoURIEntries.put(langTag, logoURI);
         }
 
 
         @Override
         public URI getInformationURI() {
-                return informationURI;
+                return getInformationURI(null);
         }
 
 
@@ -463,13 +514,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          * @param informationURI The additional information URI, {@code null} if not specified.
          */
         public void setInformationURI(final URI informationURI) {
-                this.informationURI = informationURI;
+
+                setInformationURI(informationURI, null);
+        }
+
+
+        public void setInformationURI(final URI informationURI, final LangTag langTag) {
+
+                informationURIEntries.put(langTag, informationURI);
         }
 
 
         @Override
         public URI getPolicyURI() {
-                return policyURI;
+                return getPolicyURI(null);
         }
 
 
@@ -480,13 +538,20 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          *                  specified.
          */
         public void setPolicyURI(final URI policyURI) {
-                this.policyURI = policyURI;
+
+                setPolicyURI(policyURI, null);
+        }
+
+
+        public void setPolicyURI(final URI policyURI, final LangTag langTag) {
+
+                policyURIEntries.put(langTag, policyURI);
         }
 
 
         @Override
         public URI getOrganizationURI() {
-                return organisationURI;
+                return getOrganizationURI(null);
         }
 
 
@@ -496,7 +561,107 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          * @param organizationURI The organisation web page URI, {@code null} if not specified.
          */
         public void setOrganizationURI(final URI organizationURI) {
-                this.organisationURI = organizationURI;
+
+                setOrganizationURI(organizationURI, null);
+        }
+
+
+        public void setOrganizationURI(final URI organizationURI, final LangTag langTag) {
+
+                organizationURIEntries.put(langTag, organizationURI);
+        }
+
+
+        @Override
+        public String getOrganizationName(final LangTag langTag) {
+                return organizationNameEntries.get(langTag);
+        }
+
+        @Override
+        public Map<LangTag, String> getOrganizationNameEntries() {
+                return organizationNameEntries;
+        }
+
+        @Override
+        public String getDisplayName(final LangTag langTag) {
+                return displayNameEntries.get(langTag);
+        }
+
+        @Override
+        public Map<LangTag, String> getDisplayNameEntries() {
+                return displayNameEntries;
+        }
+
+        @Override
+        public String getDescription(final LangTag langTag) {
+                return descriptionEntries.get(langTag);
+        }
+
+        @Override
+        public Map<LangTag, String> getDescriptionEntries() {
+                return descriptionEntries;
+        }
+
+        @Override
+        public List<String> getKeywords(final LangTag langTag) {
+                List<String> keywords = keywordsEntries.get(langTag);
+                return keywords != null ? Collections.unmodifiableList(keywords) : null;
+        }
+
+        @Override
+        public Map<LangTag, List<String>> getKeywordsEntries() {
+                return keywordsEntries;
+        }
+
+        @Override
+        public List<String> getContacts(final LangTag langTag) {
+                List<String> contacts = contactsEntries.get(langTag);
+                return contacts != null ? Collections.unmodifiableList(contacts) : null;
+        }
+
+        @Override
+        public Map<LangTag, List<String>> getContactsEntries() {
+                return contactsEntries;
+        }
+
+        @Override
+        public URI getLogoURI(final LangTag langTag) {
+                return logoURIEntries.get(langTag);
+        }
+
+        @Override
+        public Map<LangTag, URI> getLogoURIEntries() {
+                return logoURIEntries;
+        }
+
+        @Override
+        public URI getInformationURI(final LangTag langTag) {
+                return informationURIEntries.get(langTag);
+        }
+
+        @Override
+        public Map<LangTag, URI> getInformationURIEntries() {
+                return informationURIEntries;
+        }
+
+        @Override
+        public URI getPolicyURI(final LangTag langTag) {
+                return policyURIEntries.get(langTag);
+        }
+
+        @Override
+        public Map<LangTag, URI> getPolicyURIEntries() {
+                return policyURIEntries;
+        }
+
+        @Override
+        public URI getOrganizationURI(final LangTag langTag) {
+                return organizationURIEntries.get(langTag);
+        }
+
+        @Override
+        public Map<LangTag, URI> getOrganizationURIEntries() {
+                return organizationURIEntries;
         }
 
 
@@ -542,6 +707,49 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Puts the specified language-tagged entries into a JSON object.
+         */
+        private static void putLangTaggedEntries(final JSONObject jsonObject,
+                                                 final String parameterName,
+                                                 final Map<LangTag, ?> entries) {
+
+                for (Map.Entry<LangTag, ?> entry: entries.entrySet()) {
+                        Object value = entry.getValue();
+                        if (value == null) {
+                                continue;
+                        }
+                        if (value instanceof URI) {
+                                value = value.toString();
+                        }
+                        LangTag langTag = entry.getKey();
+                        jsonObject.put(
+                                langTag == null ? parameterName : parameterName + "#" + langTag,
+                                value);
+                }
+        }
+
+
+        private static String getParameterName(final String parameterName, final LangTag langTag) {
+                return langTag == null ? parameterName : parameterName + "#" + langTag;
+        }
+
+
+        private static boolean isRegisteredParameterName(final String name) {
+                if (getRegisteredParameterNames().contains(name)) {
+                        return true;
+                }
+                for (String parameterName: Arrays.asList(
+                        "organization_name", "display_name", "description", "keywords", "contacts",
+                        "logo_uri", "policy_uri", "information_uri", "organization_uri")) {
+                        if (name.startsWith(parameterName + "#")) {
+                                return true;
+                        }
+                }
+                return false;
+        }
+
+
         @Override
         public JSONObject toJSONObject() {
 
@@ -571,33 +779,15 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
                 if (getAuthJWSAlgs() != null) {
                         o.put("endpoint_auth_signing_alg_values_supported", JOSEUtils.toStringList(getAuthJWSAlgs()));
                 }
-                if (getOrganizationName() != null) {
-                        o.put("organization_name", getOrganizationName());
-                }
-                if (getDisplayName() != null) {
-                        o.put("display_name", getDisplayName());
-                }
-                if (getDescription() != null) {
-                        o.put("description", getDescription());
-                }
-                if (getKeywords() != null) {
-                        o.put("keywords", getKeywords());
-                }
-                if (getContacts() != null) {
-                        o.put("contacts", getContacts());
-                }
-                if (getLogoURI() != null) {
-                        o.put("logo_uri", getLogoURI().toString());
-                }
-                if (getPolicyURI() != null) {
-                        o.put("policy_uri", getPolicyURI().toString());
-                }
-                if (getInformationURI() != null) {
-                        o.put("information_uri", getInformationURI().toString());
-                }
-                if (getOrganizationURI() != null) {
-                        o.put("organization_uri", getOrganizationURI().toString());
-                }
+                putLangTaggedEntries(o, "organization_name", getOrganizationNameEntries());
+                putLangTaggedEntries(o, "display_name", getDisplayNameEntries());
+                putLangTaggedEntries(o, "description", getDescriptionEntries());
+                putLangTaggedEntries(o, "keywords", getKeywordsEntries());
+                putLangTaggedEntries(o, "contacts", getContactsEntries());
+                putLangTaggedEntries(o, "logo_uri", getLogoURIEntries());
+                putLangTaggedEntries(o, "policy_uri", getPolicyURIEntries());
+                putLangTaggedEntries(o, "information_uri", getInformationURIEntries());
+                putLangTaggedEntries(o, "organization_uri", getOrganizationURIEntries());
                 return o;
         }
 
@@ -631,18 +821,63 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
                         metadata.setTrustMarkEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_endpoint", null));
                         metadata.setHistoricalKeysEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_historical_keys_endpoint", null));
                         metadata.setAuthJWSAlgs(JSONObjectUtils.getJWSAlgList(jsonObject, "endpoint_auth_signing_alg_values_supported", false, null));
-                        metadata.setOrganizationName(JSONObjectUtils.getString(jsonObject, "organization_name", null));
-                        metadata.setDisplayName(JSONObjectUtils.getString(jsonObject, "display_name", null));
-                        metadata.setDescription(JSONObjectUtils.getString(jsonObject, "description", null));
-                        metadata.setKeywords(JSONObjectUtils.getStringList(jsonObject, "keywords", null));
-                        metadata.setContacts(JSONObjectUtils.getStringList(jsonObject, "contacts", null));
-                        metadata.setLogoURI(JSONObjectUtils.getURI(jsonObject, "logo_uri", null));
-                        metadata.setPolicyURI(JSONObjectUtils.getURI(jsonObject, "policy_uri", null));
-                        metadata.setInformationURI(JSONObjectUtils.getURI(jsonObject, "information_uri", null));
-                        metadata.setOrganizationURI(JSONObjectUtils.getURI(jsonObject, "organization_uri", null));
+                        Map<LangTag, Object> matches =
+                                LangTagUtils.find("organization_name", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setOrganizationName(JSONObjectUtils.getString(
+                                        jsonObject, getParameterName("organization_name", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("display_name", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setDisplayName(JSONObjectUtils.getString(
+                                        jsonObject, getParameterName("display_name", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("description", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setDescription(JSONObjectUtils.getString(
+                                        jsonObject, getParameterName("description", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("keywords", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setKeywords(JSONObjectUtils.getStringList(
+                                        jsonObject, getParameterName("keywords", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("contacts", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setContacts(JSONObjectUtils.getStringList(
+                                        jsonObject, getParameterName("contacts", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("logo_uri", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setLogoURI(JSONObjectUtils.getURI(
+                                        jsonObject, getParameterName("logo_uri", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("policy_uri", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setPolicyURI(JSONObjectUtils.getURI(
+                                        jsonObject, getParameterName("policy_uri", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("information_uri", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setInformationURI(JSONObjectUtils.getURI(
+                                        jsonObject, getParameterName("information_uri", langTag), null), langTag);
+                        }
+
+                        matches = LangTagUtils.find("organization_uri", jsonObject);
+                        for (LangTag langTag: matches.keySet()) {
+                                metadata.setOrganizationURI(JSONObjectUtils.getURI(
+                                        jsonObject, getParameterName("organization_uri", langTag), null), langTag);
+                        }
 
                         for (Map.Entry<String, Object> en: jsonObject.entrySet()) {
-                                if (!getRegisteredParameterNames().contains(en.getKey())) {
+                                if (!isRegisteredParameterName(en.getKey())) {
                                         metadata.setCustomField(en.getKey(), en.getValue());
                                 }
                         }

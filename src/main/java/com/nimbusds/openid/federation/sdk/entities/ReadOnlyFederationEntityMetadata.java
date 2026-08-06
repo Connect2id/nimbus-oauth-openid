@@ -18,10 +18,12 @@
 package com.nimbusds.openid.federation.sdk.entities;
 
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.langtag.LangTag;
 import net.minidev.json.JSONObject;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -117,6 +119,14 @@ public interface ReadOnlyFederationEntityMetadata {
         String getOrganizationName();
 
 
+        /** Gets the entity organisation name with an optional language tag. */
+        String getOrganizationName(LangTag langTag);
+
+
+        /** Gets all entity organisation name entries. */
+        Map<LangTag, String> getOrganizationNameEntries();
+
+
         /**
          * Gets the entity display name. Corresponds to the {@code display_name} metadata field.
          *
@@ -125,12 +135,28 @@ public interface ReadOnlyFederationEntityMetadata {
         String getDisplayName();
 
 
+        /** Gets the entity display name with an optional language tag. */
+        String getDisplayName(LangTag langTag);
+
+
+        /** Gets all entity display name entries. */
+        Map<LangTag, String> getDisplayNameEntries();
+
+
         /**
          * Gets the entity description. Corresponds to the {@code description} metadata field.
          *
          * @return The description of the entity, {@code null} if not specified.
          */
         String getDescription();
+
+
+        /** Gets the entity description with an optional language tag. */
+        String getDescription(LangTag langTag);
+
+
+        /** Gets all entity description entries. */
+        Map<LangTag, String> getDescriptionEntries();
 
 
         /**
@@ -142,6 +168,14 @@ public interface ReadOnlyFederationEntityMetadata {
         List<String> getKeywords();
 
 
+        /** Gets the entity keywords with an optional language tag. */
+        List<String> getKeywords(LangTag langTag);
+
+
+        /** Gets all entity keyword entries. */
+        Map<LangTag, List<String>> getKeywordsEntries();
+
+
         /**
          * Gets the entity contacts. Corresponds to the {@code contacts} metadata field.
          *
@@ -151,12 +185,28 @@ public interface ReadOnlyFederationEntityMetadata {
         List<String> getContacts();
 
 
+        /** Gets the entity contacts with an optional language tag. */
+        List<String> getContacts(LangTag langTag);
+
+
+        /** Gets all entity contact entries. */
+        Map<LangTag, List<String>> getContactsEntries();
+
+
         /**
          * Gets the entity logo URI. Corresponds to the {@code logo_uri} metadata field.
          *
          * @return The logo URI, {@code null} if not specified.
          */
         URI getLogoURI();
+
+
+        /** Gets the entity logo URI with an optional language tag. */
+        URI getLogoURI(LangTag langTag);
+
+
+        /** Gets all entity logo URI entries. */
+        Map<LangTag, URI> getLogoURIEntries();
 
 
         /**
@@ -168,6 +218,14 @@ public interface ReadOnlyFederationEntityMetadata {
         URI getInformationURI();
 
 
+        /** Gets the entity information URI with an optional language tag. */
+        URI getInformationURI(LangTag langTag);
+
+
+        /** Gets all entity information URI entries. */
+        Map<LangTag, URI> getInformationURIEntries();
+
+
         /**
          * Gets the entity policy URI. Corresponds to the {@code policy_uri} metadata field.
          *
@@ -176,12 +234,28 @@ public interface ReadOnlyFederationEntityMetadata {
         URI getPolicyURI();
 
 
+        /** Gets the entity policy URI with an optional language tag. */
+        URI getPolicyURI(LangTag langTag);
+
+
+        /** Gets all entity policy URI entries. */
+        Map<LangTag, URI> getPolicyURIEntries();
+
+
         /**
          * Gets the organisation URI. Corresponds to the {@code organization_uri} metadata field.
          *
          * @return The organisation web page URI, {@code null} if not specified.
          */
         URI getOrganizationURI();
+
+
+        /** Gets the organisation URI with an optional language tag. */
+        URI getOrganizationURI(LangTag langTag);
+
+
+        /** Gets all organisation URI entries. */
+        Map<LangTag, URI> getOrganizationURIEntries();
 
 
         /**
