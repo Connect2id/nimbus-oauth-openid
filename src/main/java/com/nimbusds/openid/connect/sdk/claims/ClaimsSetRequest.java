@@ -22,7 +22,7 @@ import com.nimbusds.langtag.LangTag;
 import com.nimbusds.langtag.LangTagException;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.oauth2.sdk.util.LangTagKeyUtils;
+import com.nimbusds.oauth2.sdk.util.LangTagUtils;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
@@ -222,7 +222,7 @@ public class ClaimsSetRequest implements JSONAware {
                 public String getClaimName(final boolean withLangTag) {
 
 			if (withLangTag) {
-				return LangTagKeyUtils.format(claimName, langTag);
+				return LangTagUtils.format(claimName, langTag);
 			} else {
 				return claimName;
 			}

@@ -20,7 +20,7 @@ package com.nimbusds.openid.connect.sdk.claims;
 
 import com.nimbusds.langtag.LangTag;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.util.LangTagKeyUtils;
+import com.nimbusds.oauth2.sdk.util.LangTagUtils;
 import com.nimbusds.openid.connect.sdk.assurance.claims.Birthplace;
 import com.nimbusds.openid.connect.sdk.assurance.claims.CountryCode;
 import com.nimbusds.openid.connect.sdk.assurance.claims.MSISDN;
@@ -946,7 +946,7 @@ public class PersonClaims extends ClaimsSet {
          */
         public Address getAddress(final LangTag langTag) {
 
-		String name = LangTagKeyUtils.format(ADDRESS_CLAIM_NAME, langTag);
+		String name = LangTagUtils.format(ADDRESS_CLAIM_NAME, langTag);
 
 		JSONObject jsonObject = getClaim(name, JSONObject.class);
 
@@ -1002,7 +1002,7 @@ public class PersonClaims extends ClaimsSet {
          */
         public void setAddress(final Address address, final LangTag langTag) {
 
-		String key = LangTagKeyUtils.format(ADDRESS_CLAIM_NAME, langTag);
+		String key = LangTagUtils.format(ADDRESS_CLAIM_NAME, langTag);
 
 		if (address != null) {
                         setClaim(key, address.toJSONObject());

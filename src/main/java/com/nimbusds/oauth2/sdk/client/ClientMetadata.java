@@ -25,7 +25,6 @@ import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
@@ -35,7 +34,7 @@ import com.nimbusds.oauth2.sdk.id.SoftwareVersion;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.oauth2.sdk.util.LangTagKeyUtils;
+import com.nimbusds.oauth2.sdk.util.LangTagUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
@@ -2038,11 +2037,11 @@ public class ClientMetadata {
                 }
 
 
-		LangTagKeyUtils.putLangTaggedEntries(o, "client_name", nameEntries);
-		LangTagKeyUtils.putLangTaggedEntries(o, "logo_uri", logoURIEntries);
-		LangTagKeyUtils.putLangTaggedEntries(o, "client_uri", uriEntries);
-		LangTagKeyUtils.putLangTaggedEntries(o, "policy_uri", policyURIEntries);
-		LangTagKeyUtils.putLangTaggedEntries(o, "tos_uri", tosURIEntries);
+		LangTagUtils.putLangTaggedEntries(o, "client_name", nameEntries);
+		LangTagUtils.putLangTaggedEntries(o, "logo_uri", logoURIEntries);
+		LangTagUtils.putLangTaggedEntries(o, "client_uri", uriEntries);
+		LangTagUtils.putLangTaggedEntries(o, "policy_uri", policyURIEntries);
+		LangTagUtils.putLangTaggedEntries(o, "tos_uri", tosURIEntries);
 
 
                 if (authMethod != null) {
@@ -2284,7 +2283,7 @@ public class ClientMetadata {
 
 
                         // Find lang-tagged client_name params
-                        Map<LangTag, Object> matches = LangTagUtils.find("client_name", jsonObject);
+                        Map<LangTag, Object> matches = com.nimbusds.langtag.LangTagUtils.find("client_name", jsonObject);
 
                         for (Map.Entry<LangTag, Object> entry: matches.entrySet()) {
 
@@ -2296,11 +2295,11 @@ public class ClientMetadata {
                                         throw new ParseException("Invalid client_name (language tag) parameter");
                                 }
 
-                                LangTagKeyUtils.remove(jsonObject, "client_name", entry.getKey());
+                                LangTagUtils.remove(jsonObject, "client_name", entry.getKey());
                         }
 
 
-                        matches = LangTagUtils.find("logo_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("logo_uri", jsonObject);
 
                         for (Map.Entry<LangTag, Object> entry: matches.entrySet()) {
 
@@ -2314,11 +2313,11 @@ public class ClientMetadata {
                                         throw new ParseException("Invalid logo_uri (language tag) parameter");
                                 }
 
-                                LangTagKeyUtils.remove(jsonObject, "logo_uri", entry.getKey());
+                                LangTagUtils.remove(jsonObject, "logo_uri", entry.getKey());
                         }
 
 
-                        matches = LangTagUtils.find("client_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("client_uri", jsonObject);
 
                         for (Map.Entry<LangTag, Object> entry: matches.entrySet()) {
 
@@ -2332,11 +2331,11 @@ public class ClientMetadata {
                                         throw new ParseException("Invalid client_uri (language tag) parameter: " + e.getMessage());
                                 }
 
-                                LangTagKeyUtils.remove(jsonObject, "client_uri", entry.getKey());
+                                LangTagUtils.remove(jsonObject, "client_uri", entry.getKey());
                         }
 
 
-                        matches = LangTagUtils.find("policy_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("policy_uri", jsonObject);
 
                         for (Map.Entry<LangTag, Object> entry: matches.entrySet()) {
 
@@ -2350,11 +2349,11 @@ public class ClientMetadata {
                                         throw new ParseException("Invalid policy_uri (language tag) parameter: " + e.getMessage());
                                 }
 
-                                LangTagKeyUtils.remove(jsonObject, "policy_uri", entry.getKey());
+                                LangTagUtils.remove(jsonObject, "policy_uri", entry.getKey());
                         }
 
 
-                        matches = LangTagUtils.find("tos_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("tos_uri", jsonObject);
 
                         for (Map.Entry<LangTag, Object> entry: matches.entrySet()) {
 
@@ -2368,7 +2367,7 @@ public class ClientMetadata {
                                         throw new ParseException("Invalid tos_uri (language tag) parameter: " + e.getMessage());
                                 }
 
-                                LangTagKeyUtils.remove(jsonObject, "tos_uri", entry.getKey());
+                                LangTagUtils.remove(jsonObject, "tos_uri", entry.getKey());
                         }
 
 

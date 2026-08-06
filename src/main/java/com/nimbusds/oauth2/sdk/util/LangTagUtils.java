@@ -36,7 +36,7 @@ import com.nimbusds.langtag.LangTag;
  * {@link com.nimbusds.langtag.LangTagUtils#strip}, which removes the language
  * tag from a key.
  */
-public final class LangTagKeyUtils {
+public final class LangTagUtils {
 
 
 	/**
@@ -134,6 +134,6 @@ public final class LangTagKeyUtils {
 	/**
 	 * Prevents public instantiation.
 	 */
-	private LangTagKeyUtils() {
+	private LangTagUtils() {
 	}
 }

@@ -20,12 +20,11 @@ package com.nimbusds.openid.federation.sdk.entities;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.JOSEUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.oauth2.sdk.util.LangTagKeyUtils;
+import com.nimbusds.oauth2.sdk.util.LangTagUtils;
 import net.minidev.json.JSONObject;
 
 import java.net.URI;
@@ -1036,15 +1035,15 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
                 if (getAuthJWSAlgs() != null) {
                         o.put("endpoint_auth_signing_alg_values_supported", JOSEUtils.toStringList(getAuthJWSAlgs()));
                 }
-                LangTagKeyUtils.putLangTaggedEntries(o, "organization_name", getOrganizationNameEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "display_name", getDisplayNameEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "description", getDescriptionEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "keywords", getKeywordsEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "contacts", getContactsEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "logo_uri", getLogoURIEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "policy_uri", getPolicyURIEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "information_uri", getInformationURIEntries());
-                LangTagKeyUtils.putLangTaggedEntries(o, "organization_uri", getOrganizationURIEntries());
+                LangTagUtils.putLangTaggedEntries(o, "organization_name", getOrganizationNameEntries());
+                LangTagUtils.putLangTaggedEntries(o, "display_name", getDisplayNameEntries());
+                LangTagUtils.putLangTaggedEntries(o, "description", getDescriptionEntries());
+                LangTagUtils.putLangTaggedEntries(o, "keywords", getKeywordsEntries());
+                LangTagUtils.putLangTaggedEntries(o, "contacts", getContactsEntries());
+                LangTagUtils.putLangTaggedEntries(o, "logo_uri", getLogoURIEntries());
+                LangTagUtils.putLangTaggedEntries(o, "policy_uri", getPolicyURIEntries());
+                LangTagUtils.putLangTaggedEntries(o, "information_uri", getInformationURIEntries());
+                LangTagUtils.putLangTaggedEntries(o, "organization_uri", getOrganizationURIEntries());
                 return o;
         }
 
@@ -1079,62 +1078,62 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
                         metadata.setHistoricalKeysEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_historical_keys_endpoint", null));
                         metadata.setAuthJWSAlgs(JSONObjectUtils.getJWSAlgList(jsonObject, "endpoint_auth_signing_alg_values_supported", false, null));
                         Map<LangTag, Object> matches =
-                                LangTagUtils.find("organization_name", jsonObject);
+                                com.nimbusds.langtag.LangTagUtils.find("organization_name", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setOrganizationName(JSONObjectUtils.getString(
-                                        jsonObject, LangTagKeyUtils.format("organization_name", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("organization_name", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("display_name", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("display_name", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setDisplayName(JSONObjectUtils.getString(
-                                        jsonObject, LangTagKeyUtils.format("display_name", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("display_name", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("description", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("description", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setDescription(JSONObjectUtils.getString(
-                                        jsonObject, LangTagKeyUtils.format("description", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("description", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("keywords", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("keywords", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setKeywords(JSONObjectUtils.getStringList(
-                                        jsonObject, LangTagKeyUtils.format("keywords", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("keywords", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("contacts", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("contacts", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setContacts(JSONObjectUtils.getStringList(
-                                        jsonObject, LangTagKeyUtils.format("contacts", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("contacts", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("logo_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("logo_uri", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setLogoURI(JSONObjectUtils.getURI(
-                                        jsonObject, LangTagKeyUtils.format("logo_uri", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("logo_uri", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("policy_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("policy_uri", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setPolicyURI(JSONObjectUtils.getURI(
-                                        jsonObject, LangTagKeyUtils.format("policy_uri", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("policy_uri", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("information_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("information_uri", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setInformationURI(JSONObjectUtils.getURI(
-                                        jsonObject, LangTagKeyUtils.format("information_uri", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("information_uri", langTag), null), langTag);
                         }
 
-                        matches = LangTagUtils.find("organization_uri", jsonObject);
+                        matches = com.nimbusds.langtag.LangTagUtils.find("organization_uri", jsonObject);
                         for (LangTag langTag: matches.keySet()) {
                                 metadata.setOrganizationURI(JSONObjectUtils.getURI(
-                                        jsonObject, LangTagKeyUtils.format("organization_uri", langTag), null), langTag);
+                                        jsonObject, LangTagUtils.format("organization_uri", langTag), null), langTag);
                         }
 
                         for (Map.Entry<String, Object> en: jsonObject.entrySet()) {
-                                if (!LangTagKeyUtils.isRegisteredParameterName(en.getKey(), getRegisteredParameterNames(), LANG_TAGGABLE_PARAMETER_NAMES)) {
+                                if (!LangTagUtils.isRegisteredParameterName(en.getKey(), getRegisteredParameterNames(), LANG_TAGGABLE_PARAMETER_NAMES)) {
                                         metadata.setCustomField(en.getKey(), en.getValue());
                                 }
                         }
