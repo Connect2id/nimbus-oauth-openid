@@ -21,11 +21,11 @@ package com.nimbusds.openid.connect.sdk.claims;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.langtag.LangTagUtils;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.LangTagUtils;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
@@ -187,13 +187,13 @@ public class ClaimsSet implements JSONAware {
          */
         public <T> Map<LangTag, T> getLangTaggedClaim(final String name, final Class<T> clazz) {
 
-                Map<LangTag, Object> matches = LangTagUtils.find(name, claims);
+                Map<LangTag, Object> matches = com.nimbusds.langtag.LangTagUtils.find(name, claims);
                 Map<LangTag, T> out = new HashMap<>();
 
                 for (Map.Entry<LangTag, Object> entry: matches.entrySet()) {
 
-                        LangTag langTag = entry.getKey();
-                        String compositeKey = name + (langTag != null ? "#" + langTag : "");
+			LangTag langTag = entry.getKey();
+			String compositeKey = LangTagUtils.format(name, langTag);
 
                         try {
                                 out.put(langTag, JSONObjectUtils.getGeneric(claims, compositeKey, clazz));
@@ -234,8 +234,8 @@ public class ClaimsSet implements JSONAware {
          */
         public void setClaim(final String name, final Object value, final LangTag langTag) {
 
-                String keyName = langTag != null ? name + "#" + langTag : name;
-                setClaim(keyName, value);
+		String keyName = LangTagUtils.format(name, langTag);
+		setClaim(keyName, value);
         }
 
 
